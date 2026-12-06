@@ -1,0 +1,26 @@
+-- Turns a CarCatalog car's stats into A-Chassis tune values. VehicleService stores the result as attributes on the
+-- spawned car; the patched A-Chassis Tune (tools/BuildCars.luau) and DriftController read them.
+local CarStats = {}
+
+-- Engine power multiplier = ACCEL_K * Weight / Acceleration (more mass or a quicker 0-100 needs more torque).
+-- Calibrated in playtest against measured 0-100 km/h times (see PROGRESS.md): 0.0016 gave times 10-11% under target
+-- for both the slowest and the quickest car, so it was scaled by 0.895.
+CarStats.ACCEL_K = 0.00143
+
+function CarStats.TuneValues(car)
+	local steer = 16 + 1.2 * car.Handling -- outer wheel lock in degrees: Handling 5 = 22, 10 = 28
+	return {
+		TuneSpeedLimit = car.TopSpeed, -- km/h
+		TuneWeight = car.Weight,
+		TuneTorqueScale = CarStats.ACCEL_K * car.Weight / car.Acceleration,
+		TuneSteerOuter = steer,
+		TuneSteerInner = steer * 1.1,
+		-- Tyre friction (Roblox caps it at 2). Rear a bit grippier than front so normal driving stays stable.
+		TuneFrontGrip = 1.5 + 0.05 * car.Handling,
+		TuneRearGrip = math.min(2, 1.7 + 0.03 * car.Handling),
+		TuneBrakeForce = car.Weight * (0.9 + 0.1 * car.Braking), -- kgf; Braking 5 = 1.4 x weight (A-Chassis default ratio)
+		TuneDriftGrip = 0.75 - 0.03 * car.DriftAbility, -- rear grip multiplier while DRIFT is held: 5 = 0.6
+	}
+end
+
+return CarStats

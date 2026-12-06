@@ -1,4 +1,6 @@
 -- Drift button (LeftShift / gamepad B / on-screen DRIFT button on touch screens) for A-Chassis cars.
+-- Also applies the car's tyre grip (TuneFrontGrip / TuneRearGrip attributes from its Handling stat). Normal driving
+-- always has full grip; the lower rear grip (TuneDriftGrip) and the drift assist only apply while DRIFT is held.
 -- On touch screens it also hides A-Chassis's big gauges (they cover most of a phone screen) and shows a small speed readout.
 -- Holding drift lowers rear tyre grip. DriftLogic (Config.Drift) turns a long enough drift into a short top-speed boost.
 -- Works by editing the client's shared Tune tables, which A-Chassis re-reads every tick:
@@ -22,7 +24,7 @@ local player = Players.LocalPlayer
 local DriftController = {}
 
 local held = false
-local session -- { car, seat, carTune, wheelTune, baseLimit, baseRearGrip, logic, push, mass }
+local session -- { car, seat, carTune, wheelTune, baseLimit, baseRearGrip, driftGrip, logic, push, mass }
 local label: TextLabel
 local speedLabel: TextLabel
 local driftButton: TextButton
@@ -88,6 +90,9 @@ local function startSession(seat: VehicleSeat)
 		seat = seat,
 		carTune = carTune,
 		baseLimit = carTune.SpeedLimit,
+		frontGrip = car:GetAttribute("TuneFrontGrip"),
+		rearGrip = car:GetAttribute("TuneRearGrip"),
+		driftGrip = car:GetAttribute("TuneDriftGrip") or 0.6,
 		logic = DriftLogic.new(Config.Drift),
 	}
 	-- No ContextActionService touch button: it does not appear while A-Chassis's touch UI is active, so we draw our own.
@@ -111,6 +116,9 @@ local function findWheelTune()
 	end
 	local tires = ui and ui:FindFirstChild("Tires")
 	local tune = tires and tires:FindFirstChild("Tune")
+	if session and ui and ui:FindFirstChild("Values") then
+		session.steerValue = ui.Values:FindFirstChild("SteerC")
+	end
 	return tune and tune:IsA("ModuleScript") and require(tune) or nil
 end
 
@@ -128,12 +136,15 @@ local function step(dt: number)
 	end
 	if not session.wheelTune then
 		session.wheelTune = findWheelTune()
-		session.baseRearGrip = session.wheelTune and session.wheelTune.RMaxFriction
+		if session.wheelTune then
+			session.wheelTune.FMaxFriction = session.frontGrip or session.wheelTune.FMaxFriction
+			session.baseRearGrip = session.rearGrip or session.wheelTune.RMaxFriction
+		end
 	end
 
 	local cfg = Config.Drift
 	if session.wheelTune then
-		session.wheelTune.RMaxFriction = held and session.baseRearGrip * cfg.RearGripMultiplier or session.baseRearGrip
+		session.wheelTune.RMaxFriction = held and session.baseRearGrip * session.driftGrip or session.baseRearGrip
 	end
 	local velocity = session.seat.AssemblyLinearVelocity
 	speedLabel.Text = ("%d km/h"):format(velocity.Magnitude * 1.008)
@@ -146,13 +157,27 @@ local function step(dt: number)
 	local flat = session.seat.CFrame.LookVector * Vector3.new(1, 0, 1)
 	session.push.Force = pushing and flat.Unit * session.mass * cfg.BoostAccel or Vector3.zero
 
-	-- Drift assist: past AssistSlipAngle, turn the nose back toward the direction of travel and damp the spin.
-	-- Below it the car is free, so turn-in is not dulled.
+	-- Drift assist (only while DRIFT is held, above MinSpeed). Rigid steering gives the car no natural way to rotate
+	-- into a slide, so:
+	--  * steering: a yaw torque steers the slip angle toward DriftTargetSlip x steering amount (nose into the turn),
+	--    damped on how fast the slip changes so it settles instead of spinning;
+	--  * not steering: past AssistSlipAngle the nose is pulled back toward the direction of travel.
 	local assistTorque = Vector3.zero
-	if held and cfg.AssistStrength > 0 and velocity.Magnitude >= cfg.MinSpeed and slip > cfg.AssistSlipAngle then
-		local yawRate = session.seat.AssemblyAngularVelocity.Y
-		local towardVelocity = math.sign(flat:Cross(velocity).Y) -- +Y torque turns the nose toward the velocity
-		local alpha = towardVelocity * 40 * math.rad(slip - cfg.AssistSlipAngle) - 4 * yawRate -- rad/s^2
+	local towardVelocity = math.sign(flat:Cross(velocity).Y) -- +Y torque turns the nose toward the velocity
+	local steer = session.steerValue and session.steerValue.Value or 0 -- A-Chassis SteerC: -1 left .. 1 right
+	local yawDir = -math.sign(steer) -- steering right yaws the car negative
+	local slipInto = (towardVelocity == -yawDir) and slip or -slip -- + when the nose points into the turn
+	local slipRate = (slipInto - (session.lastSlipInto or slipInto)) / math.max(dt, 1 / 240)
+	session.lastSlipInto = slipInto
+	if held and cfg.AssistStrength > 0 and velocity.Magnitude >= cfg.MinSpeed then
+		local alpha = 0 -- rad/s^2
+		if math.abs(steer) > 0.2 then
+			local err = cfg.DriftTargetSlip * math.abs(steer) - slipInto
+			alpha = yawDir * (cfg.DriftKp * math.rad(err) - cfg.DriftKd * math.rad(slipRate))
+		elseif slip > cfg.AssistSlipAngle then
+			alpha = towardVelocity * 40 * math.rad(slip - cfg.AssistSlipAngle) - 4 * session.seat.AssemblyAngularVelocity.Y
+		end
+		alpha = math.clamp(alpha, -cfg.DriftMaxYawAccel, cfg.DriftMaxYawAccel)
 		assistTorque = Vector3.new(0, alpha * session.yawInertia * cfg.AssistStrength, 0)
 	end
 	session.assist.Torque = assistTorque
@@ -203,8 +228,9 @@ function DriftController.Start()
 	driftButton.BackgroundColor3 = Color3.fromRGB(40, 20, 60)
 	driftButton.BackgroundTransparency = 0.3
 	driftButton.Size = UDim2.fromOffset(76, 76)
-	driftButton.AnchorPoint = Vector2.new(1, 0.5)
-	driftButton.Position = UDim2.new(1, -24, 0.42, 0) -- right side, between A-Chassis's jump button and steering pad
+	-- Left side, above the steering pad, so the right thumb stays on the throttle while drifting.
+	driftButton.AnchorPoint = Vector2.new(0, 0.5)
+	driftButton.Position = UDim2.new(0, 24, 0.42, 0)
 	driftButton.Visible = false
 	Instance.new("UICorner", driftButton).CornerRadius = UDim.new(0.5, 0)
 	driftButton.InputBegan:Connect(function(input)

@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local CarCatalog = require(ReplicatedStorage.Shared.CarCatalog)
+local CarStats = require(ReplicatedStorage.Shared.CarStats)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 
 local VehicleService = {}
@@ -39,6 +40,29 @@ function VehicleService.GetActiveCar(player: Player): Model?
 	return activeCars[player]
 end
 
+-- Same position/heading, lifted so the tyres rest on whatever is below (no float-then-drop on spawn).
+local function onGround(model: Model, cframe: CFrame): CFrame
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local exclude = { carsFolder }
+	for _, p in Players:GetPlayers() do
+		table.insert(exclude, p.Character)
+	end
+	params.FilterDescendantsInstances = exclude
+	local hit = workspace:Raycast(cframe.Position + Vector3.new(0, 10, 0), Vector3.new(0, -60, 0), params)
+	if not hit then
+		return cframe
+	end
+	local lowest = math.huge
+	for _, wheel in model.Wheels:GetChildren() do
+		if wheel:IsA("BasePart") then
+			lowest = math.min(lowest, wheel.Position.Y - wheel.Size.Y / 2)
+		end
+	end
+	local rideHeight = model.PrimaryPart.Position.Y - lowest -- seat to tyre bottom
+	return cframe.Rotation + Vector3.new(cframe.X, hit.Position.Y + rideHeight, cframe.Z)
+end
+
 function VehicleService.SpawnCar(player: Player, carId: string, cframe: CFrame): Model?
 	local car = CarCatalog[carId]
 	local models = ReplicatedStorage:FindFirstChild("CarModels")
@@ -64,11 +88,11 @@ function VehicleService.SpawnCar(player: Player, carId: string, cframe: CFrame):
 	model:SetAttribute("Rarity", car.Rarity)
 	model:SetAttribute("State", "Parked")
 	model:SetAttribute("InChase", false)
-	-- Read by the patched A-Chassis Tune (tools/BuildCars.luau). 1 stud = 0.28 m, so km/h = studs/s * 1.008.
-	model:SetAttribute("TuneSpeedLimit", car.TopSpeed * 1.008)
-	model:SetAttribute("TuneWeight", car.Weight)
-	model:SetAttribute("TuneTorqueScale", 0.5 + 0.5 * (car.TopSpeed - 110) / 100) -- Stock 0.5x .. Hyper 1x power
-	model:PivotTo(cframe)
+	-- Read by the patched A-Chassis Tune (tools/BuildCars.luau) and DriftController.
+	for name, value in CarStats.TuneValues(car) do
+		model:SetAttribute(name, value)
+	end
+	model:PivotTo(onGround(model, cframe))
 	model.Parent = carsFolder
 	activeCars[player] = model
 
@@ -82,7 +106,6 @@ function VehicleService.SpawnCar(player: Player, carId: string, cframe: CFrame):
 		prompt.ObjectText = car.Name
 		prompt.MaxActivationDistance = Config.Vehicle.EnterRange
 		prompt.RequiresLineOfSight = false
-		prompt.Enabled = false -- A-Chassis keeps the seat disabled until it has initialised
 		local door = Instance.new("Attachment") -- driver's door (left side), so the prompt shows next to the car
 		door.Name = "DriverDoor"
 		door.Position = Vector3.new(-4.5, 1.5, 0)
@@ -93,15 +116,24 @@ function VehicleService.SpawnCar(player: Player, carId: string, cframe: CFrame):
 			if who.UserId ~= model:GetAttribute("OwnerUserId") or not humanoid or humanoid.Health <= 0 then
 				return
 			end
-			if seat.Occupant or seat.Disabled or humanoid.SeatPart then
+			-- SeatPart can be left stale after an interrupted sit; only a seat this humanoid really occupies counts.
+			local inSeat = humanoid.SeatPart and humanoid.SeatPart.Occupant == humanoid
+			if seat.Occupant or inSeat then
 				return
 			end
-			seat:Sit(humanoid)
+			-- A-Chassis keeps the seat disabled for its first moments; the prompt is shown anyway and the
+			-- player is seated as soon as it is ready.
+			local waited = 0
+			while seat.Disabled and waited < 5 do
+				waited += task.wait()
+			end
+			if not seat.Disabled and not seat.Occupant and humanoid.Health > 0 then
+				seat:Sit(humanoid)
+			end
 		end)
 		local function refresh()
-			prompt.Enabled = not seat.Disabled and seat.Occupant == nil
+			prompt.Enabled = seat.Occupant == nil
 		end
-		seat:GetPropertyChangedSignal("Disabled"):Connect(refresh)
 		local lastDriver: Humanoid? = nil
 		seat:GetPropertyChangedSignal("Occupant"):Connect(function()
 			refresh()
@@ -162,7 +194,7 @@ local function onTestCarRequest(player: Player, carId: unknown)
 	end
 	-- No clear spot: fall back to the right side so a car still appears (the player can reverse out).
 	chosen = chosen or CFrame.lookAt(root.Position + right * 14, root.Position + right * 14 + look)
-	VehicleService.SpawnCar(player, carId, chosen + Vector3.new(0, 1, 0))
+	VehicleService.SpawnCar(player, carId, chosen)
 end
 
 function VehicleService.Init()

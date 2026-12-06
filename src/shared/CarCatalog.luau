@@ -1,13 +1,26 @@
 -- Placeholder cars with fictional brands only (design doc section 3). ModelName = model in ReplicatedStorage.CarModels.
--- TopSpeed in studs/s (map size is based on these), Weight in kg (A-Chassis Tune.Weight).
+-- Per-car stats (the designer sets these; shared/CarStats turns them into A-Chassis tune values):
+--   TopSpeed      km/h
+--   Acceleration  seconds from 0 to 100 km/h (lower = quicker)
+--   Handling      1-10: tyre grip and steering lock
+--   Braking       1-10: brake strength
+--   Weight        kg
+--   DriftAbility  1-10: how easily the rear slides while DRIFT is held
 local cars = {
-	{ Id = "BoltMini", Name = "Bolt Mini", Rarity = "Stock", BaseValue = 800, IsBeginner = true, TopSpeed = 110, Weight = 1150 },
-	{ Id = "PacerHatch", Name = "Pacer Hatch", Rarity = "Stock", BaseValue = 1200, IsBeginner = true, TopSpeed = 110, Weight = 1200 },
-	{ Id = "RookWagon", Name = "Rook Wagon", Rarity = "Stock", BaseValue = 1500, IsBeginner = true, TopSpeed = 110, Weight = 1300 },
-	{ Id = "VantaCoupe", Name = "Vanta Coupe", Rarity = "Street", BaseValue = 6000, IsBeginner = false, TopSpeed = 135, Weight = 1350 },
-	{ Id = "KestrelGT", Name = "Kestrel GT", Rarity = "Sport", BaseValue = 22000, IsBeginner = false, TopSpeed = 160, Weight = 1400 },
-	{ Id = "NyxSpectre", Name = "Nyx Spectre", Rarity = "Super", BaseValue = 60000, IsBeginner = false, TopSpeed = 185, Weight = 1450 },
-	{ Id = "AurexZenith", Name = "Aurex Zenith", Rarity = "Hyper", BaseValue = 180000, IsBeginner = false, TopSpeed = 210, Weight = 1500 },
+	{ Id = "BoltMini", Name = "Bolt Mini", Rarity = "Stock", BaseValue = 800, IsBeginner = true,
+		TopSpeed = 110, Acceleration = 7.5, Handling = 5, Braking = 5, Weight = 1150, DriftAbility = 5 },
+	{ Id = "PacerHatch", Name = "Pacer Hatch", Rarity = "Stock", BaseValue = 1200, IsBeginner = true,
+		TopSpeed = 110, Acceleration = 7.0, Handling = 4, Braking = 5, Weight = 1200, DriftAbility = 4 },
+	{ Id = "RookWagon", Name = "Rook Wagon", Rarity = "Stock", BaseValue = 1500, IsBeginner = true,
+		TopSpeed = 110, Acceleration = 8.0, Handling = 4, Braking = 4, Weight = 1300, DriftAbility = 3 },
+	{ Id = "VantaCoupe", Name = "Vanta Coupe", Rarity = "Street", BaseValue = 6000, IsBeginner = false,
+		TopSpeed = 135, Acceleration = 5.5, Handling = 6, Braking = 6, Weight = 1350, DriftAbility = 6 },
+	{ Id = "KestrelGT", Name = "Kestrel GT", Rarity = "Sport", BaseValue = 22000, IsBeginner = false,
+		TopSpeed = 160, Acceleration = 4.5, Handling = 7, Braking = 7, Weight = 1400, DriftAbility = 6 },
+	{ Id = "NyxSpectre", Name = "Nyx Spectre", Rarity = "Super", BaseValue = 60000, IsBeginner = false,
+		TopSpeed = 185, Acceleration = 3.8, Handling = 8, Braking = 8, Weight = 1450, DriftAbility = 7 },
+	{ Id = "AurexZenith", Name = "Aurex Zenith", Rarity = "Hyper", BaseValue = 180000, IsBeginner = false,
+		TopSpeed = 210, Acceleration = 3.2, Handling = 9, Braking = 9, Weight = 1500, DriftAbility = 7 },
 }
 
 local CarCatalog = {}

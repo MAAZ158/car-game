@@ -26,17 +26,19 @@ end
 
 local LOOKS = {
 	day = {
-		lighting = { Ambient = Color3.fromRGB(70, 70, 80), OutdoorAmbient = Color3.fromRGB(128, 128, 140), Brightness = 2 },
+		lighting = { Ambient = Color3.fromRGB(70, 70, 80), OutdoorAmbient = Color3.fromRGB(128, 128, 140), Brightness = 2,
+			ExposureCompensation = 0 },
 		grade = { Saturation = 0, Contrast = 0, TintColor = Color3.fromRGB(255, 255, 255) },
 		atmosphere = { Density = 0.3, Color = Color3.fromRGB(199, 199, 199), Decay = Color3.fromRGB(106, 112, 125), Haze = 0, Glare = 0 },
 		bloom = { Intensity = 0.6, Size = 24, Threshold = 1.5 },
 	},
 	night = {
-		-- Tuned in playtest: darker and less hazy so the neon carries the scene.
-		lighting = { Ambient = Color3.fromRGB(60, 42, 100), OutdoorAmbient = Color3.fromRGB(80, 58, 135), Brightness = 1 },
-		grade = { Saturation = 0.35, Contrast = 0.15, TintColor = Color3.fromRGB(235, 225, 255) },
-		atmosphere = { Density = 0.34, Color = Color3.fromRGB(85, 55, 155), Decay = Color3.fromRGB(38, 20, 85), Haze = 1.0, Glare = 0 },
-		bloom = { Intensity = 1.4, Size = 36, Threshold = 0.85 },
+		-- Playtest v2: brighter base so roads/buildings read at night; softer bloom so neon doesn't sting.
+		lighting = { Ambient = Color3.fromRGB(125, 122, 150), OutdoorAmbient = Color3.fromRGB(135, 132, 165), Brightness = 2,
+			ExposureCompensation = 1 }, -- Roblox dims ambient a lot at night; exposure 1 keeps streets readable
+		grade = { Saturation = 0.15, Contrast = 0.05, TintColor = Color3.fromRGB(240, 235, 255) },
+		atmosphere = { Density = 0.28, Color = Color3.fromRGB(110, 95, 160), Decay = Color3.fromRGB(60, 50, 105), Haze = 0.4, Glare = 0 },
+		bloom = { Intensity = 0.45, Size = 20, Threshold = 1.4 },
 	},
 }
 

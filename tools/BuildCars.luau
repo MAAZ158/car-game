@@ -1,8 +1,8 @@
 --!nocheck
 -- Builds one greybox car template per CarCatalog car into ReplicatedStorage.CarModels (Phase 1).
 -- Run in Studio EDIT mode after A-Chassis 1.7.2 is in ServerStorage.ChassisSource (asset 13999609938).
--- Per-car numbers (top speed, weight, power) are NOT baked in: VehicleService sets Tune* attributes from
--- CarCatalog on spawn and the patched A-Chassis Tune reads them. Returns a text report.
+-- Per-car numbers are NOT baked in: VehicleService sets Tune* attributes from CarCatalog stats (shared/CarStats)
+-- on spawn and the patched A-Chassis Tune reads them. Returns a text report.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
@@ -27,18 +27,19 @@ local RARITY_GLOW = {
 }
 
 local TUNE_PATCH = [==[
--- [car game] per-car values from CarCatalog, set as attributes by VehicleService before the car is parented.
+-- [car game] per-car values from CarCatalog stats, set as attributes by VehicleService before the car is parented.
 do
 	local car = script.Parent
-	local s = car:GetAttribute("TuneSpeedLimit")
-	if s then Tune.SpeedLimit = s end
-	local w = car:GetAttribute("TuneWeight")
-	if w then Tune.Weight = w end
+	for _, key in { "SpeedLimit", "Weight", "SteerOuter", "SteerInner", "BrakeForce" } do
+		local v = car:GetAttribute("Tune" .. key)
+		if v then Tune[key] = v end
+	end
 	local t = car:GetAttribute("TuneTorqueScale")
 	if t then
 		Tune.PeakTorque *= t
 		Tune.IdleTorque *= t
 		Tune.RedlineTorque *= t
+		Tune.T_Efficiency *= t -- turbo torque per PSI (2 turbos add up to 200 lb-ft unscaled otherwise)
 	end
 end
 
@@ -59,9 +60,37 @@ local function patchTune(tune: ModuleScript)
 	src, n6 = src:gsub("(Tune%.SteerDecay%s*=%s*)260", "%1160")
 	src, n7 = src:gsub("(Tune%.MinSteer%s*=%s*)25", "%120")
 	assert(n6 == 1 and n7 == 1, "steering patch failed")
+	-- "Old" steering turns each front wheel with a world-space BodyGyro: its torque has no reaction on the car, so
+	-- when the tyre resists it spins the whole car (self-rotation at low speed) and its damping lags the steering.
+	-- "New" is a rigid AlignOrientation with reaction torque: forces stay inside the car, wheels follow input exactly.
+	-- Manual = SteerOuter/SteerInner from the Handling stat. Faster steer-in and return (per tick, eased by SteerSmoothing).
+	for _, pair in {
+		{ '(PowerSteeringType%s*=%s*)"Old"', '%1"New"' },
+		{ '(Tune%.SteeringType%s*=%s*)"Auto"', '%1"Manual"' },
+		{ "(Tune%.SteerSpeed%s*=%s*)%.05", "%1.09" },
+		{ "(Tune%.ReturnSpeed%s*=%s*)%.1", "%1.15" },
+		{ "(Tune%.LoadDelay%s*=%s*)3", "%10" }, -- the car hung anchored in the air for 3 s before dropping
+	} do
+		local n
+		src, n = src:gsub(pair[1], pair[2])
+		assert(n == 1, "patch failed: " .. pair[1])
+	end
 	src, n3 = src:gsub("\nreturn Tune%s*$", "\n" .. TUNE_PATCH .. "\n")
 	assert(n1 == 1 and n2 == 1 and n3 == 1 and n4 == 1, ("Tune patch failed (%d, %d, %d, %d)"):format(n1, n2, n3, n4))
 	tune.Source = src
+
+	-- Seat is enabled 1 s after setup finishes; enable it as soon as setup is done.
+	local init = tune.Initialize
+	local isrc, n = init.Source:gsub("task%.wait%(1%)%s*(script%.Parent%.Parent%.DriveSeat%.Disabled = false)", "%1")
+	assert(n == 1, "Initialize patch failed")
+	init.Source = isrc
+
+	-- Tyres: TireWearOn = false keeps friction at its maximum (with wear on, cold tyres lost about 0.3 grip at the
+	-- start of every drive). DriftController sets the per-car grip values.
+	local tires = tune.Plugins.Tires.Tune
+	local tsrc, m = tires.Source:gsub("(Tune%.TireWearOn%s*=%s*)true", "%1false")
+	assert(m == 1, "Tires patch failed")
+	tires.Source = tsrc
 end
 
 local folder = ReplicatedStorage:FindFirstChild("CarModels")

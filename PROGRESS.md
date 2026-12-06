@@ -1,5 +1,84 @@
 # Progress Log
 
+## 2026-12-06 — Phase 1 designer feedback (7 items) — fixed, waiting for retest
+
+**1. Cars drift on their own**
+- Cause: A-Chassis `PowerSteeringType "Old"` steers with a world-space BodyGyro. It twists the whole car with no reaction, so W + D at 5–8 km/h spun the car at 300°/s and swung the tail out. Cold tyres (Tires plugin, 22 °C) also cost about 0.29 friction. The road surface doesn't matter (wheel FrictionWeight is 100).
+- Fix: `"New"` power steering (AlignOrientation). Tyre wear and temperature are off. Front and rear grip come from Handling, with the rear grippier than the front. Rear grip is lowered (× TuneDriftGrip) only while DRIFT is held.
+- Test: full lock at about 90 km/h without drift gave at most 5.4° of slip; at 145 km/h, at most 3°. Holding Shift drops rear grip from 1.85 to 1.11, and it comes back on release.
+
+**2. Steering slippery, too sensitive, delayed**
+- Network ownership is fine: all 71 unanchored parts belong to the driver.
+- Cause:
+  - The BodyGyro (as above) stalled the wheels at 7.7° instead of 26° and overshot to −7° on return.
+  - "Auto" steering used a lock of 26° / 28.6°.
+- Fix:
+  - Manual steering at `16 + 1.2 × Handling` degrees (22–27°).
+  - SteerSpeed 0.05 → 0.09 and ReturnSpeed 0.1 → 0.15.
+- Test (measured):
+  - Input reaches the steering the next frame.
+  - Full lock in about 0.3 s.
+  - Back to centre in about 0.2 s with no overshoot.
+- Drift was rebuilt on top of this. The old BodyGyro was what rotated cars into slides, so DriftController now adds a PD yaw assist while DRIFT is held and you steer (`Config.Drift.DriftTargetSlip/Kp/Kd/MaxYawAccel`).
+  - Test, Kestrel at 100 km/h with real W + Shift + D: slip went 5 → 30°, the 1.5 s drift fired the boost (limit 160 → 176 for 2 s), then the cooldown ran.
+
+**3. Spawn float and late entry**
+- Cause: A-Chassis `LoadDelay 3` kept the car anchored for 3 s. The spawn sat 3.9 studs up. Initialize waited another 1 s before enabling the seat.
+- Fix:
+  - LoadDelay 0 and the extra wait removed.
+  - VehicleService raycasts down and places the tyres on the ground.
+  - The prompt is always shown; if the seat isn't ready yet, the server waits up to 5 s and then seats you.
+  - It also ignores a stale SeatPart left over from an interrupted sit.
+- Test: the car drops 0.04 studs, unanchors at 0.085 s, and the seat is enabled at 0.10 s. E works at once.
+
+**4. Night look**
+- Night lighting:
+  - Ambient (125, 122, 150), OutdoorAmbient (135, 132, 165), Brightness 2, ExposureCompensation 1. Roblox dims ambient heavily at night, so exposure does the lifting.
+  - Bloom 0.45 / size 20 / threshold 1.4, and Atmosphere density 0.28.
+- Signs:
+  - Softer 8-colour palette.
+  - Dark panels with SurfaceGui words in varied fonts, plus a neon frame.
+  - Shapes: panel 50% (a quarter of them big), vertical blade 32%, round 18%.
+  - Rooftop billboards on 35% of buildings taller than 110 studs.
+  - 8% of signs flicker and 12% slowly cycle colour (LightingController, 20 Hz, at night only).
+- Day and night downtown screenshots were taken for approval.
+
+**5. Wider roads** (all widths in `ROAD_WIDTH` in tools/BuildCity.luau)
+- Alleys 28, downtown streets 48, residential 48, touge 36, docks 60 (lanes between containers 28), highway 80.
+- Kept as before: avenues 90/60, arterials 50, local roads 40, runway 60.
+- The city was regenerated with the same layout: 6884 parts, 128 roads, 1410 buildings.
+- Runway lights no longer collide.
+- Marker check:
+  - All 20 DealershipPlots and 31 CarSpawnPoints are on the ground with nothing inside them.
+  - Distance from each plot to its nearest neighbour: 1128 min / 1347 average / 1688 max.
+
+**6. Mobile:** the DRIFT button is on the left (x 24, 42% down). A-Chassis steers with the dynamic thumbstick, so there's no fixed control for it to overlap. Checked with the iPhone 13 simulator in landscape.
+
+**7. Per-car stats** (`CarCatalog`: TopSpeed km/h, Acceleration s 0–100, Handling, Braking, Weight kg, DriftAbility)
+- `src/shared/CarStats.luau` turns them into tune values.
+- VehicleService sets them as attributes, and the patched A-Chassis Tune reads them (tools/BuildCars.luau).
+- Cause of all cars feeling the same: turbo torque wasn't scaled, so every car did 0–100 in about 3 s.
+- Fix: torque scale = `0.00143 × Weight / Acceleration`.
+
+Measured with real W:
+
+| Car | 0–100 target | measured | top target | measured |
+|---|---|---|---|---|
+| Bolt Mini | 7.5 | 7.40 | 110 | 108 |
+| Pacer Hatch | 7.0 | 6.85 | 110 | 108 |
+| Rook Wagon | 8.0 | 7.77 | 110 | 108 |
+| Vanta Coupe | 5.5 | 5.38 | 135 | 133 |
+| Kestrel GT | 4.5 | 4.48 | 160 | 158 |
+| Nyx Spectre | 3.8 | 3.63 | 185 | 182 |
+| Aurex Zenith | 3.2 | 3.12 | 210 | 208 |
+
+**Known / open**
+- A drift bleeds a lot of speed (about 100 → 35 km/h over a long slide); this may need feel tuning on retest.
+- Test harness only: the first E after a server-side teleport is sometimes ignored. Real play (walk up, press E) works.
+- The city and CarModels live in the place file, so **publish the place** for these to reach the live game.
+
+**Next step:** designer retest of Phase 1.
+
 ## 2026-12-06 — Fix: couldn't get into a spawned car
 
 **Bug (reported by you):** walking into a spawned car never seated you. The driver's seat sits inside the car body's solid floor block, so your character could never touch it. My Phase 1 tests seated the player by script, so they missed it.

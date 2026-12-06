@@ -21,14 +21,16 @@ return {
 
 	Freeze = { Duration = 5, UsesPerDay = 1, DurationDays = 7 },
 
-	-- Hold drift to slide; MinDriftTime of real drifting gives +BoostPercent top speed for BoostDuration, then BoostCooldown.
+	-- Hold drift to slide (rear grip x the car's TuneDriftGrip, from its DriftAbility stat); MinDriftTime of real drifting gives +BoostPercent top speed for BoostDuration, then BoostCooldown.
 	-- A "real" drift needs speed >= MinSpeed (studs/s) and a slip angle between MinSlipAngle and MaxSlipAngle (degrees;
 	-- above that it is a spin). During the boost the car is pushed forward at BoostAccel (studs/s^2) up to the raised limit.
 	-- Assist (forgiving drift): while held, a yaw torque pulls the slide back once it passes AssistSlipAngle and damps
 	-- spinning. AssistStrength 0 turns it off.
 	Drift = { MinDriftTime = 1.5, BoostPercent = 0.10, BoostDuration = 2, BoostCooldown = 5,
-		MinSlipAngle = 15, MaxSlipAngle = 70, MinSpeed = 30, RearGripMultiplier = 0.6, BoostAccel = 30,
-		AssistSlipAngle = 40, AssistStrength = 1 },
+		MinSlipAngle = 15, MaxSlipAngle = 70, MinSpeed = 30, BoostAccel = 30,
+		AssistSlipAngle = 40, AssistStrength = 1,
+		-- While held and steering, a yaw torque aims for DriftTargetSlip degrees x steering amount (PD gains in 1/s^2).
+		DriftTargetSlip = 30, DriftKp = 10, DriftKd = 4, DriftMaxYawAccel = 8 },
 
 	-- One full day takes CycleMinutes real minutes. Night is ClockTime >= NightStart or < NightEnd.
 	DayNight = { CycleMinutes = 20, NightStart = 18.5, NightEnd = 6.0 },

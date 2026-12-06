@@ -11,15 +11,44 @@ local rng = Random.new(20261206)
 local LAND_X0, LAND_X1, LAND_Z0, LAND_Z1 = -3050, 3050, -3750, 3750
 local ROAD_TOP = 0.2
 
+-- Road widths in studs (full width, kerb to kerb). Change here and re-run the generator.
+local ROAD_WIDTH = {
+	alley = 28, -- downtown alleys: two cars side by side
+	street = 48, -- downtown streets
+	avenueNS = 90, avenueEW = 60, -- downtown main avenues (x = 0 runs under the expressway)
+	residential = 48,
+	touge = 36, -- hills pass
+	docks = 60, -- docks roads
+	dockLane = 28, -- lanes between container rows
+	highway = 80,
+	arterial = 50, -- district boundary roads
+	["local"] = 40, -- open lots / airfield service roads
+	runway = 60,
+}
+local RW = ROAD_WIDTH
+
 local C = {
 	ground = Color3.fromRGB(52, 54, 58), road = Color3.fromRGB(28, 28, 32), alley = Color3.fromRGB(40, 37, 42),
 	pad = Color3.fromRGB(92, 94, 100), lot = Color3.fromRGB(44, 44, 50), barrier = Color3.fromRGB(150, 150, 150),
 	pole = Color3.fromRGB(60, 60, 66), water = Color3.fromRGB(18, 36, 64), white = Color3.fromRGB(230, 230, 230),
 }
+-- Softer neon: pinks, purples, cyans, warm yellows (full 255 primaries glowed too hard at night).
 local NEON = {
-	Color3.fromRGB(255, 40, 150), Color3.fromRGB(0, 230, 255), Color3.fromRGB(170, 60, 255),
-	Color3.fromRGB(255, 220, 40), Color3.fromRGB(60, 255, 120), Color3.fromRGB(255, 90, 40),
+	Color3.fromRGB(255, 120, 190), Color3.fromRGB(175, 125, 255), Color3.fromRGB(100, 215, 250),
+	Color3.fromRGB(255, 205, 120), Color3.fromRGB(255, 150, 110), Color3.fromRGB(130, 240, 190),
+	Color3.fromRGB(235, 100, 215), Color3.fromRGB(125, 170, 255),
 }
+-- Generic shop words and fonts for lettered signs (no real brands).
+local SIGN_WORDS = {
+	"NOODLE BAR", "KARAOKE", "HOTEL", "24/7", "ARCADE", "PHARMACY", "RAMEN", "CLUB NOVA", "LUNA", "TATTOO", "PARTS",
+	"GARAGE", "DINER", "PIZZA", "BOWLING", "CINEMA", "BAR", "MOTEL", "OPEN", "SUSHI", "VINYL", "GYM", "CAFE", "TURBO",
+	"DRIFT", "CHROME", "AUTO SPA", "BEATS", "PIXEL", "DUMPLINGS", "LAUNDRY", "NIGHT OWL", "TACOS", "SKYLINE",
+}
+local SIGN_FONTS = {
+	Enum.Font.GothamBlack, Enum.Font.Arcade, Enum.Font.Bangers, Enum.Font.FredokaOne, Enum.Font.Michroma,
+	Enum.Font.Oswald, Enum.Font.PermanentMarker, Enum.Font.SciFi,
+}
+local SIGN_BACK = Color3.fromRGB(22, 20, 30)
 local BUILDING = {
 	Color3.fromRGB(58, 62, 74), Color3.fromRGB(46, 48, 58), Color3.fromRGB(70, 70, 80),
 	Color3.fromRGB(40, 44, 56), Color3.fromRGB(84, 80, 90),
@@ -125,6 +154,65 @@ local function neonPart(parent, name, size, cf, color, tag)
 	return p
 end
 
+-- Some signs flicker or slowly shift colour at night (LightingController reads NeonEffect).
+local function rollEffect()
+	local r = rng:NextNumber()
+	return (r < 0.08 and "Flicker") or (r < 0.2 and "Cycle") or nil
+end
+
+-- Lettered sign: dark panel with glowing SurfaceGui text, plus a thinner neon slab behind it whose
+-- edges stick out 0.4 studs all round (a glowing frame). faces = panel faces that get text.
+local function textSign(parent, size, cf, color, faces, vertical)
+	local effect = rollEffect()
+	local frameSize = size.X < size.Z and Vector3.new(size.X * 0.6, size.Y + 0.8, size.Z + 0.8)
+		or Vector3.new(size.X + 0.8, size.Y + 0.8, size.Z * 0.6)
+	local frame = neonPart(parent, "SignFrame", frameSize, cf, color, "NeonSign")
+	frame:SetAttribute("NeonEffect", effect)
+	local panel = newPart(parent, "SignPanel", size, cf, SIGN_BACK)
+	panel.CastShadow = false
+	panel:SetAttribute("TextColor", color)
+	panel:SetAttribute("NeonEffect", effect)
+	CollectionService:AddTag(panel, "NeonSign")
+	local word = SIGN_WORDS[rng:NextInteger(1, #SIGN_WORDS)]
+	local font = SIGN_FONTS[rng:NextInteger(1, #SIGN_FONTS)]
+	local text = word
+	if vertical then
+		text = word:gsub(" ", ""):gsub("(.)", "%1\n"):sub(1, -2)
+	end
+	for _, face in faces do
+		local gui = Instance.new("SurfaceGui")
+		gui.Face = face
+		gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+		gui.PixelsPerStud = 12
+		gui.MaxDistance = 700
+		gui.LightInfluence = 1
+		local label = Instance.new("TextLabel")
+		label.Size = UDim2.fromScale(0.9, 0.84)
+		label.Position = UDim2.fromScale(0.05, 0.08)
+		label.BackgroundTransparency = 1
+		label.TextScaled = true
+		label.Font = font
+		label.Text = text
+		label.TextColor3 = color
+		label.Parent = gui
+		gui.Parent = panel
+	end
+	return panel
+end
+
+-- Round logo sign: neon disc with a dark centre (no text). axis = direction the disc faces.
+local function roundSign(parent, radius, pos, axis, color)
+	local cf = CFrame.lookAt(pos, pos + axis) * CFrame.Angles(0, math.rad(90), 0) -- cylinder axis is X
+	local ring = neonPart(parent, "SignRound", Vector3.new(0.5, radius * 2, radius * 2), cf, color, "NeonSign")
+	ring.Shape = Enum.PartType.Cylinder
+	ring:SetAttribute("NeonEffect", rollEffect())
+	local inner = newPart(parent, "SignPanel", Vector3.new(0.7, radius * 1.4, radius * 1.4), cf, SIGN_BACK)
+	inner.Shape = Enum.PartType.Cylinder
+	inner.CastShadow = false
+	local dot = neonPart(parent, "SignRound", Vector3.new(0.9, radius * 0.5, radius * 0.5), cf, NEON[rng:NextInteger(1, #NEON)], "NeonSign")
+	dot.Shape = Enum.PartType.Cylinder
+end
+
 local function overlaps(a, b, pad)
 	pad = pad or 0
 	return a.x0 < b.x1 + pad and a.x1 > b.x0 - pad and a.z0 < b.z1 + pad and a.z1 > b.z0 - pad
@@ -193,10 +281,10 @@ end
 slab(F.Props, "QuayWall", LAND_X1 - 2, LAND_X1, LAND_Z0, LAND_Z1, 3, 3.2, C.barrier, Enum.Material.Concrete)
 
 -- ── Highway ring + arterials ───────────────────────────────────────────
-addRoad("highway", 0, -3550, 5680, 80, "Highway")
-addRoad("highway", 0, 3550, 5680, 80, "Highway")
-addRoad("highway", -2800, 0, 80, 7180, "Highway")
-addRoad("highway", 2800, 0, 80, 7180, "Highway")
+addRoad("highway", 0, -3550, 5680, RW.highway, "Highway")
+addRoad("highway", 0, 3550, 5680, RW.highway, "Highway")
+addRoad("highway", -2800, 0, RW.highway, 7180, "Highway")
+addRoad("highway", 2800, 0, RW.highway, 7180, "Highway")
 -- Outer jersey barriers (gap on the east side where the docks quay is).
 slab(F.Props, "Barrier", -2842, 2842, -3594, -3590, 3.2, 3, C.barrier, Enum.Material.Concrete)
 slab(F.Props, "Barrier", -2842, 2842, 3590, 3594, 3.2, 3, C.barrier, Enum.Material.Concrete)
@@ -204,11 +292,11 @@ slab(F.Props, "Barrier", -2844, -2840, -3594, 3594, 3.2, 3, C.barrier, Enum.Mate
 slab(F.Props, "Barrier", 2840, 2844, -3594, -1050, 3.2, 3, C.barrier, Enum.Material.Concrete)
 slab(F.Props, "Barrier", 2840, 2844, 1650, 3594, 3.2, 3, C.barrier, Enum.Material.Concrete)
 
-addRoad("arterial", -1000, 0, 50, 7100)
-addRoad("arterial", 1000, -975, 50, 5150)
-addRoad("arterial", 0, -1000, 5600, 50)
-addRoad("arterial", -900, 1000, 3800, 50)
-addRoad("arterial", 900, 1600, 3800, 50)
+addRoad("arterial", -1000, 0, RW.arterial, 7100)
+addRoad("arterial", 1000, -975, RW.arterial, 5150)
+addRoad("arterial", 0, -1000, 5600, RW.arterial)
+addRoad("arterial", -900, 1000, 3800, RW.arterial)
+addRoad("arterial", 900, 1600, 3800, RW.arterial)
 
 -- ── Expressway (elevated, x = 0) ───────────────────────────────────────
 local DECK_TOP, DECK_HALF = 45, 35
@@ -226,9 +314,11 @@ do
 	end
 end
 
--- ── Downtown: tight streets, 14-stud alleys, tall towers ──────────────
-local dtX = { { -1000, 25 }, { -750, 15 }, { -500, 15 }, { -250, 15 }, { 0, 45 }, { 250, 15 }, { 500, 15 }, { 750, 15 }, { 1000, 25 } }
-local dtZ = { { -1000, 25 }, { -750, 15 }, { -500, 15 }, { -250, 15 }, { 0, 30 }, { 250, 15 }, { 500, 15 }, { 750, 15 }, { 1000, 25 } }
+-- ── Downtown: streets, alleys, tall towers ────────────────────────────
+-- { position, half width }
+local ST, ART = RW.street / 2, RW.arterial / 2
+local dtX = { { -1000, ART }, { -750, ST }, { -500, ST }, { -250, ST }, { 0, RW.avenueNS / 2 }, { 250, ST }, { 500, ST }, { 750, ST }, { 1000, ART } }
+local dtZ = { { -1000, ART }, { -750, ST }, { -500, ST }, { -250, ST }, { 0, RW.avenueEW / 2 }, { 250, ST }, { 500, ST }, { 750, ST }, { 1000, ART } }
 for i = 2, #dtX - 1 do
 	addRoad(dtX[i][1] == 0 and "avenue" or "street", dtX[i][1], 0, dtX[i][2] * 2, 1950)
 end
@@ -249,9 +339,9 @@ local function forBlocks(xs, zs, fn)
 end
 
 -- ── Open Lots: parking pads, local roads ──────────────────────────────
-addRoad("local", 880, -2000, 3760, 40)
-addRoad("local", 880, -2700, 3760, 40)
-addRoad("local", 1400, -2267, 40, 2485)
+addRoad("local", 880, -2000, 3760, RW["local"])
+addRoad("local", 880, -2700, 3760, RW["local"])
+addRoad("local", 1400, -2267, RW["local"], 2485)
 local pads = {
 	{ -500, -1500, 600, 560 }, { 700, -1500, 480, 560 }, { 2100, -1500, 760, 560 },
 	{ -500, -2350, 560, 520 }, { 2100, -2350, 700, 520 }, { 700, -3100, 760, 600 },
@@ -272,9 +362,9 @@ for k = 0, 7 do
 end
 
 -- ── Docks / Industrial ────────────────────────────────────────────────
-addRoad("local", 1900, 300, 50, 2550)
-addRoad("local", 1893, 300, 1735, 50)
-addRoad("local", 0, 1300, 1950, 40)
+addRoad("local", 1900, 300, RW.docks, 2550)
+addRoad("local", 1893, 300, 1735, RW.docks)
+addRoad("local", 0, 1300, 1950, RW.docks)
 local function containerYard(x0, x1, z0, z1)
 	local x = x0 + 4
 	local col = 0
@@ -290,12 +380,12 @@ local function containerYard(x0, x1, z0, z1)
 				newPart(F.Props, "Containers", Vector3.new(8, 8.6 * stack, len), CFrame.new(x + 4, 4.3 * stack, z + len / 2),
 					CONTAINER[rng:NextInteger(1, #CONTAINER)], Enum.Material.CorrodedMetal)
 			end
-			z += len + 20 -- cross lane
+			z += len + RW.dockLane -- cross lane
 		end
-		if col % 3 == 0 then -- register some 14-stud lanes as drivable (spawn points use them)
-			addRoad("lane", x + 15, (z0 + z1) / 2, 14, z1 - z0, "Docks", true)
+		if col % 3 == 0 then -- register some lanes as drivable (spawn points use them)
+			addRoad("lane", x + 8 + RW.dockLane / 2, (z0 + z1) / 2, RW.dockLane, z1 - z0, "Docks", true)
 		end
-		x += 22
+		x += 8 + RW.dockLane
 	end
 end
 containerYard(1030, 1870, -970, 270)
@@ -312,27 +402,29 @@ for _, z in { -700, -200, 300, 800, 1300 } do -- quay cranes
 end
 
 -- ── Airfield: 3,000-stud straight + taxiway ──────────────────────────
-addRoad("runway", 750, 2600, 3000, 60)
-addRoad("local", 893, 2000, 3735, 40)
-addRoad("local", -700, 2090, 40, 960)
-addRoad("local", 2200, 2090, 40, 960)
+addRoad("runway", 750, 2600, 3000, RW.runway)
+addRoad("local", 893, 2000, 3735, RW["local"])
+addRoad("local", -700, 2090, RW["local"], 960)
+addRoad("local", 2200, 2090, RW["local"], 960)
 for x = -700, 2200, 100 do
 	newPart(F.Props, "RunwayDash", Vector3.new(30, 0.05, 1.5), CFrame.new(x, ROAD_TOP + 0.03, 2600), C.white)
 	for _, side in { -1, 1 } do
-		neonPart(F.Lights, "RunwayLight", Vector3.new(1.5, 0.6, 1.5), CFrame.new(x, 0.5, 2600 + side * 33), LAMP.runway, "StreetLight")
+		local light = neonPart(F.Lights, "RunwayLight", Vector3.new(1.5, 0.6, 1.5), CFrame.new(x, 0.5, 2600 + side * (RW.runway / 2 + 3)), LAMP.runway, "StreetLight")
+		light.CanCollide = false -- cars snagged on them
 	end
 end
 
--- ── Residential: grid of 36-stud streets ──────────────────────────────
-local resX = { { -2800, 40 }, { -2500, 18 }, { -2200, 18 }, { -1900, 18 }, { -1600, 18 }, { -1300, 18 }, { -1000, 25 } }
-local resZ = { { -1000, 25 }, { -700, 18 }, { -400, 18 }, { -100, 18 }, { 200, 18 }, { 500, 18 }, { 1000, 25 }, { 1300, 18 },
-	{ 1600, 18 }, { 1900, 18 }, { 2200, 18 }, { 2500, 18 }, { 2800, 18 }, { 3100, 18 }, { 3550, 40 } }
+-- ── Residential: street grid ─────────────────────────────────────────
+local RES, HW = RW.residential / 2, RW.highway / 2
+local resX = { { -2800, HW }, { -2500, RES }, { -2200, RES }, { -1900, RES }, { -1600, RES }, { -1300, RES }, { -1000, ART } }
+local resZ = { { -1000, ART }, { -700, RES }, { -400, RES }, { -100, RES }, { 200, RES }, { 500, RES }, { 1000, ART }, { 1300, RES },
+	{ 1600, RES }, { 1900, RES }, { 2200, RES }, { 2500, RES }, { 2800, RES }, { 3100, RES }, { 3550, HW } }
 for i = 2, #resX - 1 do
-	addRoad("residential", resX[i][1], 1265, 36, 4490)
+	addRoad("residential", resX[i][1], 1265, RW.residential, 4490)
 end
 for i = 2, #resZ - 1 do
 	if resZ[i][1] ~= 1000 then
-		addRoad("residential", -1900, resZ[i][1], 1775, 36)
+		addRoad("residential", -1900, resZ[i][1], 1775, RW.residential)
 	end
 end
 
@@ -444,10 +536,10 @@ for i = 1, #samples - 1 do
 	local yaw = CFrame.lookAt(Vector3.new(a.X, 0, a.Z), Vector3.new(b.X, 0, b.Z)).Rotation
 	if mid.Y > 6 then
 		local top = mid.Y - 4
-		T:FillBlock(CFrame.new(mid.X, (top - 12) / 2, mid.Z) * yaw, Vector3.new(60, top + 12, len + 8), Enum.Material.Grass)
+		T:FillBlock(CFrame.new(mid.X, (top - 12) / 2, mid.Z) * yaw, Vector3.new(RW.touge + 36, top + 12, len + 8), Enum.Material.Grass)
 		if mid.Y > 20 then
 			local t2 = mid.Y - 16
-			T:FillBlock(CFrame.new(mid.X, (t2 - 12) / 2, mid.Z) * yaw, Vector3.new(150, t2 + 12, len + 8), Enum.Material.Rock)
+			T:FillBlock(CFrame.new(mid.X, (t2 - 12) / 2, mid.Z) * yaw, Vector3.new(RW.touge + 126, t2 + 12, len + 8), Enum.Material.Rock)
 		end
 	end
 end
@@ -469,41 +561,73 @@ for i = 1, #samples - 1 do
 	local a, b = samples[i], samples[i + 1]
 	local mid, len = (a + b) / 2, (b - a).Magnitude
 	local cf = CFrame.lookAt(mid, b)
-	newPart(F.Touge, "TougeRoad", Vector3.new(24, 6, len + 4), cf * CFrame.new(0, ROAD_TOP - 3, 0), C.road, Enum.Material.Asphalt)
+	newPart(F.Touge, "TougeRoad", Vector3.new(RW.touge, 6, len + 4), cf * CFrame.new(0, ROAD_TOP - 3, 0), C.road, Enum.Material.Asphalt)
 	if mid.Y > 6 then
-		for _, sx in { -12.4, 12.4 } do
+		for _, sx in { -(RW.touge / 2 + 0.4), RW.touge / 2 + 0.4 } do
 			newPart(F.Touge, "GuardRail", Vector3.new(0.8, 3, len + 1), cf * CFrame.new(sx, ROAD_TOP + 1.5, 0), C.barrier, Enum.Material.Metal)
 		end
 	end
 end
 
 -- ── Buildings ─────────────────────────────────────────────────────────
+-- One wall sign on a random face: a lettered panel (some large), a vertical blade sign, or a round logo.
+local FACES = { -- wall normal, axis the face runs along, text face of a flat panel
+	{ n = Vector3.xAxis, along = "z", face = Enum.NormalId.Right },
+	{ n = -Vector3.xAxis, along = "z", face = Enum.NormalId.Left },
+	{ n = Vector3.zAxis, along = "x", face = Enum.NormalId.Back },
+	{ n = -Vector3.zAxis, along = "x", face = Enum.NormalId.Front },
+}
 local function sign(rect, h)
 	local color = NEON[rng:NextInteger(1, #NEON)]
-	local face = rng:NextInteger(1, 4)
-	local blade = rng:NextNumber() < 0.5
-	local faceW = (face <= 2) and (rect.z1 - rect.z0) or (rect.x1 - rect.x0)
-	local w = blade and 4 or math.min(rng:NextInteger(16, 36), faceW - 4)
-	local sh = math.min(blade and rng:NextInteger(18, 36) or rng:NextInteger(5, 9), h - 4)
+	local fi = rng:NextInteger(1, 4)
+	local f = FACES[fi]
+	local faceW = f.along == "z" and (rect.z1 - rect.z0) or (rect.x1 - rect.x0)
+	local cx, cz = (rect.x0 + rect.x1) / 2, (rect.z0 + rect.z1) / 2
+	local wall = Vector3.new(fi == 1 and rect.x1 or fi == 2 and rect.x0 or cx, 0, fi == 3 and rect.z1 or fi == 4 and rect.z0 or cz)
+	local roll = rng:NextNumber()
+	local kind = roll < 0.5 and "panel" or roll < 0.82 and "blade" or "round"
+	local big = kind == "panel" and rng:NextNumber() < 0.25
+	local w = kind == "blade" and 4 or kind == "round" and rng:NextInteger(5, 10)
+		or math.min(big and rng:NextInteger(30, 50) or rng:NextInteger(14, 30), faceW - 4)
+	local sh = kind == "blade" and rng:NextInteger(18, 36) or kind == "round" and w
+		or (big and rng:NextInteger(10, 16) or rng:NextInteger(5, 9))
+	sh = math.min(sh, h - 4)
 	if sh < 4 or w < 4 then
 		return
 	end
 	local maxY = math.min(h - sh / 2 - 1, 120)
 	local y = maxY > sh / 2 + 2 and rng:NextNumber(sh / 2 + 2, maxY) or sh / 2 + 2
-	local along = rng:NextNumber(-faceW / 2 + w / 2 + 1, faceW / 2 - w / 2 - 1)
-	local cx, cz = (rect.x0 + rect.x1) / 2, (rect.z0 + rect.z1) / 2
-	local out = blade and 2.2 or 0.35
-	local size, pos
-	if face == 1 then
-		size, pos = blade and Vector3.new(4, sh, 0.8) or Vector3.new(0.6, sh, w), Vector3.new(rect.x1 + out, y, cz + along)
-	elseif face == 2 then
-		size, pos = blade and Vector3.new(4, sh, 0.8) or Vector3.new(0.6, sh, w), Vector3.new(rect.x0 - out, y, cz + along)
-	elseif face == 3 then
-		size, pos = blade and Vector3.new(0.8, sh, 4) or Vector3.new(w, sh, 0.6), Vector3.new(cx + along, y, rect.z1 + out)
+	local span = kind == "blade" and 0.8 or w
+	local along = rng:NextNumber(-faceW / 2 + span / 2 + 1, faceW / 2 - span / 2 - 1)
+	local alongV = f.along == "z" and Vector3.new(0, 0, along) or Vector3.new(along, 0, 0)
+	if kind == "round" then
+		roundSign(F.Signs, w / 2, wall + alongV + f.n * 0.4 + Vector3.new(0, y, 0), f.n, color)
+	elseif kind == "blade" then
+		local size = f.along == "z" and Vector3.new(4, sh, 0.8) or Vector3.new(0.8, sh, 4)
+		local faces = f.along == "z" and { Enum.NormalId.Front, Enum.NormalId.Back } or { Enum.NormalId.Left, Enum.NormalId.Right }
+		textSign(F.Signs, size, CFrame.new(wall + alongV + f.n * 2.4 + Vector3.new(0, y, 0)), color, faces, true)
 	else
-		size, pos = blade and Vector3.new(0.8, sh, 4) or Vector3.new(w, sh, 0.6), Vector3.new(cx + along, y, rect.z0 - out)
+		local size = f.along == "z" and Vector3.new(0.6, sh, w) or Vector3.new(w, sh, 0.6)
+		textSign(F.Signs, size, CFrame.new(wall + alongV + f.n * 0.35 + Vector3.new(0, y, 0)), color, { f.face }, false)
 	end
-	neonPart(F.Signs, "NeonSign", size, CFrame.new(pos), color, "NeonSign")
+end
+
+-- Billboard on poles on top of a tall building, facing a random side.
+local function roofSign(rect, h)
+	local f = FACES[rng:NextInteger(1, 4)]
+	local faceW = f.along == "z" and (rect.z1 - rect.z0) or (rect.x1 - rect.x0)
+	local w = math.min(rng:NextInteger(30, 60), faceW - 6)
+	if w < 16 then
+		return
+	end
+	local sh = rng:NextInteger(12, 20)
+	local c = Vector3.new((rect.x0 + rect.x1) / 2, h + 4 + sh / 2, (rect.z0 + rect.z1) / 2)
+	local size = f.along == "z" and Vector3.new(0.8, sh, w) or Vector3.new(w, sh, 0.8)
+	textSign(F.Signs, size, CFrame.new(c), NEON[rng:NextInteger(1, #NEON)], { f.face }, false)
+	local side = f.along == "z" and Vector3.zAxis or Vector3.xAxis
+	for _, k in { -0.35, 0.35 } do
+		newPart(F.Signs, "SignPole", Vector3.new(1, 5, 1), CFrame.new(c + side * w * k - Vector3.new(0, sh / 2 + 2.5, 0)), C.pole, Enum.Material.Metal)
+	end
 end
 
 local function building(x0, x1, z0, z1, h, signs, material)
@@ -522,6 +646,9 @@ local function building(x0, x1, z0, z1, h, signs, material)
 	for _ = 1, signs do
 		sign(rect, h)
 	end
+	if h > 110 and rng:NextNumber() < 0.35 then
+		roofSign(rect, h)
+	end
 	return rect
 end
 
@@ -530,12 +657,12 @@ forBlocks(dtX, dtZ, function(x0, x1, z0, z1, i, j)
 	local halves
 	if (i + j) % 2 == 0 then
 		local mx = (x0 + x1) / 2
-		addRoad("alley", mx, (z0 + z1) / 2, 14, z1 - z0)
-		halves = { { x0, mx - 7, z0, z1 }, { mx + 7, x1, z0, z1 } }
+		addRoad("alley", mx, (z0 + z1) / 2, RW.alley, z1 - z0)
+		halves = { { x0, mx - RW.alley / 2, z0, z1 }, { mx + RW.alley / 2, x1, z0, z1 } }
 	else
 		local mz = (z0 + z1) / 2
-		addRoad("alley", (x0 + x1) / 2, mz, x1 - x0, 14)
-		halves = { { x0, x1, z0, mz - 7 }, { x0, x1, mz + 7, z1 } }
+		addRoad("alley", (x0 + x1) / 2, mz, x1 - x0, RW.alley)
+		halves = { { x0, x1, z0, mz - RW.alley / 2 }, { x0, x1, mz + RW.alley / 2, z1 } }
 	end
 	for _, hb in halves do
 		local hx0, hx1, hz0, hz1 = hb[1] + 4, hb[2] - 4, hb[3] + 4, hb[4] - 4
@@ -620,7 +747,7 @@ for _, r in roads do
 			local side = (i % 2 == 0) and 1 or -1
 			local off = r.hw + 3
 			local x, z = (r.dir == "x") and t or r.cx + side * off, (r.dir == "x") and r.cz + side * off or t
-			if not onRoad(x, z, 2) and not inRects(x, z, buildings, 1) and not inRects(x, z, blockers, 0) and not nearTouge(x, z, 16) then
+			if not onRoad(x, z, 2) and not inRects(x, z, buildings, 1) and not inRects(x, z, blockers, 0) and not nearTouge(x, z, RW.touge / 2 + 4) then
 				lampCount += 1
 				local isReal = real and lampCount % 2 == 0
 				if isReal then
@@ -639,7 +766,7 @@ for i = 1, #samples, 7 do -- sparse touge lamps
 	local s = samples[i]
 	local nxt = samples[math.min(i + 1, #samples)]
 	local right = CFrame.lookAt(s, nxt + Vector3.new(0, 0.001, 0)).RightVector
-	local p = s + right * 15
+	local p = s + right * (RW.touge / 2 + 3)
 	lampCount += 1
 	lamp(p.X, p.Z, false, LAMP.warm, s.Y)
 end
@@ -788,4 +915,31 @@ for k, v in spawnPlan do
 end
 table.sort(sp)
 table.insert(lines, ("Car spawn points: %d | %s"):format(spawnCount, table.concat(sp, ", ")))
+
+-- Check: every plot / spawn marker stands on drivable ground with nothing solid inside its box (car height).
+local solid = OverlapParams.new()
+solid.FilterType = Enum.RaycastFilterType.Include
+solid.FilterDescendantsInstances = { F.Buildings, F.Props, F.Signs, F.Lights, F.Expressway }
+local floor = RaycastParams.new()
+floor.FilterType = Enum.RaycastFilterType.Include
+floor.FilterDescendantsInstances = { F.Ground, F.Roads, F.Plots, F.Touge }
+local problems = {}
+for _, folder in { F.Plots, F.SpawnPoints } do
+	for _, m in folder:GetChildren() do
+		if m.Name == "DealershipPlot" or m.Name == "CarSpawnPoint" then
+			local hit = workspace:Raycast(m.Position + Vector3.new(0, 5, 0), Vector3.new(0, -20, 0), floor)
+			local inside = 0
+			for _, p in workspace:GetPartBoundsInBox(m.CFrame * CFrame.new(0, 4, 0), Vector3.new(m.Size.X, 6, m.Size.Z), solid) do
+				if p.Name ~= "DealerSign" then -- the plot's own sign
+					inside += 1
+				end
+			end
+			if not hit or inside > 0 then
+				table.insert(problems, ("%s %s: %s"):format(m.Name, tostring(m.Position), not hit and "no ground" or inside .. " parts inside"))
+			end
+		end
+	end
+end
+table.insert(lines, #problems == 0 and "Marker check: all plots and spawn points on ground, nothing inside"
+	or "Marker check FAILED:\n" .. table.concat(problems, "\n"))
 return table.concat(lines, "\n")
