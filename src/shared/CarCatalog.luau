@@ -6,6 +6,7 @@ local cars = {
 	{ Id = "VantaCoupe", Name = "Vanta Coupe", Rarity = "Street", BaseValue = 6000, IsBeginner = false },
 	{ Id = "KestrelGT", Name = "Kestrel GT", Rarity = "Sport", BaseValue = 22000, IsBeginner = false },
 	{ Id = "NyxSpectre", Name = "Nyx Spectre", Rarity = "Super", BaseValue = 60000, IsBeginner = false },
+	{ Id = "AurexZenith", Name = "Aurex Zenith", Rarity = "Hyper", BaseValue = 180000, IsBeginner = false },
 }
 
 local CarCatalog = {}

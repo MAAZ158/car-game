@@ -1,6 +1,7 @@
 -- Loads/saves player data with ProfileStore (session-locked, so data can't duplicate across servers).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local ProfileStore = require(ServerScriptService.Packages.ProfileStore)
@@ -16,7 +17,9 @@ local TEMPLATE = {
 	HasPickedBeginner = false,
 }
 
-local store = ProfileStore.New("PlayerData_v1", TEMPLATE)
+-- Studio playtests use their own store so tests never touch live player data.
+local STORE_NAME = if RunService:IsStudio() then "PlayerData_Studio" else "PlayerData_v1"
+local store = ProfileStore.New(STORE_NAME, TEMPLATE)
 local profiles: { [Player]: any } = {}
 
 local DataService = {}
@@ -67,6 +70,7 @@ function DataService.GetData(player: Player)
 	return profile and profile.Data
 end
 
+-- ALL cash changes must go through AddCash (never write data.Cash directly) so leaderstats stays in sync.
 -- Adds (or with a negative amount, removes) cash. Returns false if not loaded or it would go below 0.
 function DataService.AddCash(player: Player, amount: number): boolean
 	local data = DataService.GetData(player)

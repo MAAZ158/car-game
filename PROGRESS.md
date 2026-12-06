@@ -1,5 +1,16 @@
 # Progress Log
 
+## 2026-12-06 — Review fixes before Phase 1 — DONE
+
+- Added `src/client/Main.client.luau`: client controller loader (mirrors Main.server; loads ModuleScripts in a `Controllers` folder if it exists). Fresh clones now have `src/client`; verified a fresh clone builds with `rojo build`.
+- CarCatalog: added Hyper placeholder `AurexZenith` (Aurex Zenith, $180,000). Every rarity in `Config.RarityWeights` now has at least one car (checked in playtest).
+- DataService: Studio uses store `PlayerData_Studio`; live servers use `PlayerData_v1`. Studio tests never touch live data. (The Phase 0 1234 test wrote to `PlayerData_v1` from Studio, then reset to 1000.)
+- DataService: comment that all cash changes must go through `AddCash` so leaderstats stays in sync.
+- Removed the UTF-8 BOM from `.gitignore`.
+- Deleted the leftover `StarterPlayer.StarterPlayerScripts.Client` LocalScript (source: `print("[car game] client synced via Rojo")`).
+- `rbxassetid://203785492` is a Creator Store **sound**, "Pop Close Sound" by Zyleak. Nothing in the place references it (edit DataModel, server or client at runtime). The warning also fires in edit mode with no playtest running → most likely a Studio plugin loading the sound as an image. Not part of the game; left alone.
+- Playtest: data loads (Cash 1000, leaderstats in sync), ProfileStore says data will be saved, no errors.
+
 ## 2026-12-06 — Phase 0 retest — PASSED
 
 - Studio API access turned on. Log: `[ProfileStore]: Roblox API services available - data will be saved`.
