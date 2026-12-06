@@ -3,7 +3,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local NAMES = {
-	"RequestTestCar", -- Phase 1 testing only; removed in Phase 2
+	"PickBeginnerCar", -- C->S carId: first-join beginner pick
+	"SpawnOwnedCar", -- C->S carUuid: take an owned car out of your garage
+	"OpenGarage", -- S->C list of { uuid, carId, out }: garage menu
+	"Notify", -- S->C text: short message toast
 }
 
 local folder

@@ -6,6 +6,8 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local ProfileStore = require(ServerScriptService.Packages.ProfileStore)
 local Config = require(ReplicatedStorage.Shared.Config)
+local CarCatalog = require(ReplicatedStorage.Shared.CarCatalog)
+local HttpService = game:GetService("HttpService")
 
 -- Design doc section 16 schema
 local TEMPLATE = {
@@ -55,6 +57,7 @@ local function onPlayerAdded(player: Player)
 	cash.Value = profile.Data.Cash
 	cash.Parent = leaderstats
 	leaderstats.Parent = player
+	player:SetAttribute("HasPickedBeginner", profile.Data.HasPickedBeginner) -- client shows the beginner pick when false
 end
 
 local function onPlayerRemoving(player: Player)
@@ -87,6 +90,22 @@ function DataService.AddCash(player: Player, amount: number): boolean
 		stats.Cash.Value = newCash
 	end
 	return true
+end
+
+-- Adds a CarCatalog car to the player's Cars (design doc section 16 record). Returns its new uuid, or nil.
+function DataService.AddCar(player: Player, carId: string): string?
+	local data = DataService.GetData(player)
+	local car = CarCatalog[carId]
+	if not data or not car then
+		return nil
+	end
+	local uuid = HttpService:GenerateGUID(false)
+	data.Cars[uuid] = {
+		ModelId = carId, Rarity = car.Rarity, BaseValue = car.BaseValue, IsBeginner = car.IsBeginner,
+		Customization = {}, Tuning = {}, LockedUntil = 0, ProtectedUntil = 0, AcquiredAt = os.time(),
+		ForSale = false, SalePrice = 0,
+	}
+	return uuid
 end
 
 function DataService.Init()

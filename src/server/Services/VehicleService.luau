@@ -6,12 +6,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local CarCatalog = require(ReplicatedStorage.Shared.CarCatalog)
 local CarStats = require(ReplicatedStorage.Shared.CarStats)
-local Remotes = require(ReplicatedStorage.Shared.Remotes)
 
 local VehicleService = {}
 
 local activeCars: { [Player]: Model } = {}
-local lastTestRequest: { [Player]: number } = {}
 local carsFolder: Folder
 
 -- Stolen/hot or in-chase cars belong to the chase, not to the owner's "active car" slot.
@@ -63,7 +61,29 @@ local function onGround(model: Model, cframe: CFrame): CFrame
 	return cframe.Rotation + Vector3.new(cframe.X, hit.Position.Y + rideHeight, cframe.Z)
 end
 
-function VehicleService.SpawnCar(player: Player, carId: string, cframe: CFrame): Model?
+-- Seats the humanoid in the car's driver seat. A-Chassis keeps the seat disabled for its first moments, so this
+-- waits (up to 5 s) until it is ready. Does nothing if the seat is taken or the humanoid already sits in it.
+function VehicleService.SeatDriver(model: Model, humanoid: Humanoid)
+	local seat = model:FindFirstChildWhichIsA("VehicleSeat", true)
+	if not seat or humanoid.Health <= 0 then
+		return
+	end
+	-- SeatPart can be left stale after an interrupted sit; only a seat this humanoid really occupies counts.
+	local inSeat = humanoid.SeatPart and humanoid.SeatPart.Occupant == humanoid
+	if seat.Occupant or inSeat then
+		return
+	end
+	local waited = 0
+	while seat.Disabled and waited < 5 and model.Parent do
+		waited += task.wait()
+	end
+	if model.Parent and not seat.Disabled and not seat.Occupant and humanoid.Health > 0 then
+		seat:Sit(humanoid)
+	end
+end
+
+-- carUuid: the player's saved car record this model represents (Cars[carUuid] in DataService).
+function VehicleService.SpawnCar(player: Player, carId: string, cframe: CFrame, carUuid: string?): Model?
 	local car = CarCatalog[carId]
 	local models = ReplicatedStorage:FindFirstChild("CarModels")
 	local template = car and models and models:FindFirstChild(car.ModelName)
@@ -88,6 +108,7 @@ function VehicleService.SpawnCar(player: Player, carId: string, cframe: CFrame):
 	model:SetAttribute("Rarity", car.Rarity)
 	model:SetAttribute("State", "Parked")
 	model:SetAttribute("InChase", false)
+	model:SetAttribute("CarUuid", carUuid)
 	-- Read by the patched A-Chassis Tune (tools/BuildCars.luau) and DriftController.
 	for name, value in CarStats.TuneValues(car) do
 		model:SetAttribute(name, value)
@@ -113,23 +134,10 @@ function VehicleService.SpawnCar(player: Player, carId: string, cframe: CFrame):
 		prompt.Parent = door
 		prompt.Triggered:Connect(function(who)
 			local humanoid = who.Character and who.Character:FindFirstChildOfClass("Humanoid")
-			if who.UserId ~= model:GetAttribute("OwnerUserId") or not humanoid or humanoid.Health <= 0 then
+			if who.UserId ~= model:GetAttribute("OwnerUserId") or not humanoid then
 				return
 			end
-			-- SeatPart can be left stale after an interrupted sit; only a seat this humanoid really occupies counts.
-			local inSeat = humanoid.SeatPart and humanoid.SeatPart.Occupant == humanoid
-			if seat.Occupant or inSeat then
-				return
-			end
-			-- A-Chassis keeps the seat disabled for its first moments; the prompt is shown anyway and the
-			-- player is seated as soon as it is ready.
-			local waited = 0
-			while seat.Disabled and waited < 5 do
-				waited += task.wait()
-			end
-			if not seat.Disabled and not seat.Occupant and humanoid.Health > 0 then
-				seat:Sit(humanoid)
-			end
+			VehicleService.SeatDriver(model, humanoid)
 		end)
 		local function refresh()
 			prompt.Enabled = seat.Occupant == nil
@@ -153,60 +161,14 @@ function VehicleService.SpawnCar(player: Player, carId: string, cframe: CFrame):
 	return model
 end
 
-local function onTestCarRequest(player: Player, carId: unknown)
-	if typeof(carId) ~= "string" or not CarCatalog[carId] then
-		return
-	end
-	local now = os.clock()
-	if lastTestRequest[player] and now - lastTestRequest[player] < Config.Vehicle.TestCarCooldown then
-		return
-	end
-	lastTestRequest[player] = now
-
-	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-	if not root then
-		return
-	end
-	local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
-	if look.Magnitude < 0.01 then
-		look = Vector3.new(0, 0, -1)
-	end
-	look = look.Unit
-	local right = look:Cross(Vector3.yAxis)
-	-- First spot (right, left, behind, ahead) whose car-sized box is free of buildings, props and other cars.
-	local params = OverlapParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	local old = activeCars[player]
-	local replaced = old and not VehicleService.IsProtected(old) and old or nil -- it is about to be despawned
-	params.FilterDescendantsInstances = { player.Character, replaced }
-	local chosen
-	for _, offset in { right * 14, -right * 14, -look * 20, look * 20 } do
-		for _, facing in { look, right, -right, -look } do -- e.g. along a narrow street rather than across it
-			local cf = CFrame.lookAt(root.Position + offset, root.Position + offset + facing)
-			if #workspace:GetPartBoundsInBox(cf, Vector3.new(9, 4, 34), params) == 0 then -- car + room to drive off
-				chosen = cf
-				break
-			end
-		end
-		if chosen then
-			break
-		end
-	end
-	-- No clear spot: fall back to the right side so a car still appears (the player can reverse out).
-	chosen = chosen or CFrame.lookAt(root.Position + right * 14, root.Position + right * 14 + look)
-	VehicleService.SpawnCar(player, carId, chosen)
-end
-
 function VehicleService.Init()
 	carsFolder = workspace:FindFirstChild("Cars") or Instance.new("Folder")
 	carsFolder.Name = "Cars"
 	carsFolder.Parent = workspace
 
-	Remotes.RequestTestCar.OnServerEvent:Connect(onTestCarRequest)
 	Players.PlayerRemoving:Connect(function(player)
 		VehicleService.Despawn(activeCars[player]) -- protected cars stay (chase rules decide, Phase 5)
 		activeCars[player] = nil
-		lastTestRequest[player] = nil
 	end)
 end
 

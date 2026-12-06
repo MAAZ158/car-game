@@ -1,0 +1,306 @@
+-- Dealership plots (one per player, random on join, freed on leave), spawning at your dealership, the beginner
+-- car pick, and the mini garage: take an owned car out via the terminal menu, drive it back in to store it.
+-- "Stored" is the default: saved data never marks a car as out. A car in the world is just a model with a CarUuid
+-- attribute; when it despawns (stored, owner left, server shut down) it is back in the garage.
+-- Geometry comes from tools/BuildDealerships.luau (workspace.Dealerships.<PlotId>).
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local CarCatalog = require(ReplicatedStorage.Shared.CarCatalog)
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local RateLimit = require(ServerScriptService.RateLimit)
+local DataService = require(script.Parent.DataService)
+local VehicleService = require(script.Parent.VehicleService)
+
+type Plot = { id: number, marker: BasePart, model: Model?, owner: Player? }
+
+local DealershipService = {}
+
+local plots: { Plot } = {}
+local playerPlot: { [Player]: Plot } = {}
+
+local function part(plot: Plot, name: string): BasePart?
+	return plot.model and plot.model:FindFirstChild(name) :: BasePart?
+end
+
+local function inBox(box: BasePart, pos: Vector3): boolean
+	local p = box.CFrame:PointToObjectSpace(pos)
+	local h = box.Size / 2
+	return math.abs(p.X) <= h.X and math.abs(p.Y) <= h.Y and math.abs(p.Z) <= h.Z
+end
+
+local function inPlotArea(plot: Plot, pos: Vector3): boolean -- ignores height
+	local p = plot.marker.CFrame:PointToObjectSpace(pos)
+	return math.abs(p.X) <= plot.marker.Size.X / 2 and math.abs(p.Z) <= plot.marker.Size.Z / 2
+end
+
+local function notify(player: Player, text: string)
+	Remotes.Notify:FireClient(player, text)
+end
+
+-- The car folder child that a part belongs to, or nil.
+local function carOf(p: BasePart): Model?
+	local cars = workspace:FindFirstChild("Cars")
+	local node: Instance? = p
+	while node and node.Parent ~= cars do
+		node = node.Parent
+	end
+	return node :: Model?
+end
+
+-- ── Public hooks for later phases ──────────────────────────────────────────
+
+-- The owner's garage interior (store zone; Phase 5 chase delivery point).
+function DealershipService.GetGarageZone(player: Player): BasePart?
+	local plot = playerPlot[player]
+	return plot and part(plot, "GarageZone")
+end
+
+-- Cars in the garage (owned and not out in the world) < Dealership.GarageSize. Phase 3+ checks this before adding a car.
+function DealershipService.GarageHasRoom(player: Player): boolean
+	local data = DataService.GetData(player)
+	if not data then
+		return false
+	end
+	local active = VehicleService.GetActiveCar(player)
+	local outUuid = active and active:GetAttribute("CarUuid")
+	local stored = 0
+	for uuid in data.Cars do
+		if uuid ~= outUuid then
+			stored += 1
+		end
+	end
+	return stored < data.Dealership.GarageSize
+end
+
+-- Whether driving this car into the owner's garage stores it.
+-- shortcut: Phase 5 adds the Config.Steal.DealershipLockTime check for stolen cars here (Hot cars are refused for now).
+function DealershipService.CanStore(player: Player, model: Model): boolean
+	local data = DataService.GetData(player)
+	local uuid = model:GetAttribute("CarUuid")
+	return data ~= nil and uuid ~= nil and data.Cars[uuid] ~= nil and model:GetAttribute("State") ~= "Hot"
+end
+
+-- ── Plots and spawning ─────────────────────────────────────────────────────
+
+local function spawnAtDealership(player: Player, character: Model)
+	local plot = playerPlot[player]
+	local spawn = plot and part(plot, "PlayerSpawn")
+	if not spawn then
+		return
+	end
+	pcall(player.RequestStreamAroundAsync, player, spawn.Position) -- StreamingEnabled: load the plot before arriving
+	if character.Parent and character:WaitForChild("HumanoidRootPart", 5) then
+		character:PivotTo(spawn.CFrame)
+	end
+end
+
+local function onPlayerAdded(player: Player)
+	local free = {}
+	for _, plot in plots do
+		if not plot.owner then
+			table.insert(free, plot)
+		end
+	end
+	if #free == 0 then
+		warn("[DealershipService] no free plot for", player.Name)
+	else
+		local plot = free[math.random(#free)]
+		plot.owner = player
+		playerPlot[player] = plot
+		player:SetAttribute("PlotId", plot.id)
+		local prompt = part(plot, "GarageTerminal") and plot.model.GarageTerminal:FindFirstChild("GaragePrompt")
+		if prompt then
+			prompt:SetAttribute("OwnerUserId", player.UserId) -- clients hide prompts of plots that aren't theirs
+		end
+	end
+	player.CharacterAdded:Connect(function(character)
+		spawnAtDealership(player, character)
+	end)
+	if player.Character then
+		task.spawn(spawnAtDealership, player, player.Character)
+	end
+end
+
+local function onPlayerRemoving(player: Player)
+	local plot = playerPlot[player]
+	if plot then
+		plot.owner = nil
+		local prompt = plot.model and plot.model:FindFirstChild("GaragePrompt", true)
+		if prompt then
+			prompt:SetAttribute("OwnerUserId", nil)
+		end
+	end
+	playerPlot[player] = nil
+end
+
+-- ── Garage menu and spawning ───────────────────────────────────────────────
+
+local function openGarage(player: Player, plot: Plot)
+	if plot.owner ~= player then
+		return
+	end
+	local data = DataService.GetData(player)
+	if not data then
+		return
+	end
+	local active = VehicleService.GetActiveCar(player)
+	local outUuid = active and active:GetAttribute("CarUuid")
+	local list = {}
+	for uuid, record in data.Cars do
+		table.insert(list, { uuid = uuid, carId = record.ModelId, out = uuid == outUuid })
+	end
+	Remotes.OpenGarage:FireClient(player, list)
+end
+
+local function onSpawnOwnedCar(player: Player, uuid: unknown)
+	if not RateLimit.Allow(player, "SpawnOwnedCar", Config.Garage.SpawnCooldown) then
+		notify(player, "Wait a moment before taking out another car.")
+		return
+	end
+	local data = DataService.GetData(player)
+	local record = data and typeof(uuid) == "string" and data.Cars[uuid]
+	local plot = playerPlot[player]
+	local zone, carSpawn = plot and part(plot, "GarageZone"), plot and part(plot, "GarageSpawn")
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if not record or not zone or not carSpawn or not root or not humanoid or not CarCatalog[record.ModelId] then
+		return
+	end
+	if (root.Position - zone.Position).Magnitude > Config.Garage.RequestRange then
+		notify(player, "Go to your garage to take out a car.")
+		return
+	end
+	-- Anything car-shaped in the bay blocks it, except your own active car (SpawnCar returns it to the garage).
+	local active = VehicleService.GetActiveCar(player)
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { workspace:FindFirstChild("Cars") }
+	for _, p in workspace:GetPartBoundsInBox(zone.CFrame, zone.Size, params) do
+		local car = carOf(p)
+		if car and not (car == active and not VehicleService.IsProtected(active)) then
+			notify(player, "Your garage is blocked by another car.")
+			return
+		end
+	end
+	local model = VehicleService.SpawnCar(player, record.ModelId, carSpawn.CFrame, uuid :: string)
+	if model then
+		model:SetAttribute("LeftGarage", false)
+		task.spawn(VehicleService.SeatDriver, model, humanoid)
+	end
+end
+
+local function onPickBeginnerCar(player: Player, carId: unknown)
+	if not RateLimit.Allow(player, "PickBeginnerCar", Config.Garage.PickCooldown) then
+		return
+	end
+	local data = DataService.GetData(player)
+	local car = typeof(carId) == "string" and CarCatalog[carId]
+	if not data or data.HasPickedBeginner or not car or not car.IsBeginner then
+		return
+	end
+	if DataService.AddCar(player, carId :: string) then
+		data.HasPickedBeginner = true
+		player:SetAttribute("HasPickedBeginner", true)
+	end
+end
+
+-- ── Drive-in storing + safe flag (5 Hz) ────────────────────────────────────
+
+local function store(player: Player, plot: Plot, model: Model)
+	local seat = model:FindFirstChildWhichIsA("VehicleSeat", true)
+	local driver = seat and seat.Occupant
+	if not VehicleService.Despawn(model) then
+		return
+	end
+	local spawn = part(plot, "PlayerSpawn")
+	if driver and spawn then
+		task.defer(function() -- after the seat's exit handling
+			if driver.Parent then
+				driver.Sit = false
+				driver.Parent:PivotTo(spawn.CFrame)
+			end
+		end)
+	end
+	notify(player, "Car stored in your garage.")
+end
+
+local function update()
+	local cars = workspace:FindFirstChild("Cars")
+	if not cars then
+		return
+	end
+	for _, model in cars:GetChildren() do
+		local seat = model:IsA("Model") and model.PrimaryPart
+		if not seat then
+			continue
+		end
+		local pos = seat.Position
+		local inDealership = false
+		for _, plot in plots do
+			if inPlotArea(plot, pos) then
+				inDealership = true
+				break
+			end
+		end
+		if model:GetAttribute("InDealership") ~= inDealership then
+			model:SetAttribute("InDealership", inDealership) -- safe from stealing (Phase 4 reads this)
+		end
+
+		local owner = model:GetAttribute("CarUuid") and Players:GetPlayerByUserId(model:GetAttribute("OwnerUserId"))
+		local plot = owner and playerPlot[owner]
+		local zone = plot and part(plot, "GarageZone")
+		if zone then
+			if not inBox(zone, pos) then
+				model:SetAttribute("LeftGarage", true)
+			elseif model:GetAttribute("LeftGarage") and DealershipService.CanStore(owner, model) then
+				store(owner, plot, model)
+			end
+		end
+	end
+end
+
+function DealershipService.Init()
+	local folder = workspace:FindFirstChild("Dealerships")
+	for _, marker in CollectionService:GetTagged("DealershipPlot") do
+		local id = marker:GetAttribute("PlotId")
+		local plot: Plot = { id = id, marker = marker, model = folder and folder:FindFirstChild(tostring(id)), owner = nil }
+		table.insert(plots, plot)
+		local terminal = part(plot, "GarageTerminal")
+		if terminal then
+			local prompt = Instance.new("ProximityPrompt")
+			prompt.Name = "GaragePrompt"
+			prompt.ActionText = "Garage"
+			prompt.ObjectText = "Your cars"
+			prompt.MaxActivationDistance = Config.Garage.PromptRange
+			prompt.RequiresLineOfSight = false
+			prompt.Parent = terminal
+			prompt.Triggered:Connect(function(player)
+				openGarage(player, plot)
+			end)
+		end
+	end
+	if not folder then
+		warn("[DealershipService] workspace.Dealerships missing: run tools/BuildDealerships.luau in edit mode")
+	end
+
+	Remotes.SpawnOwnedCar.OnServerEvent:Connect(onSpawnOwnedCar)
+	Remotes.PickBeginnerCar.OnServerEvent:Connect(onPickBeginnerCar)
+	Players.PlayerAdded:Connect(onPlayerAdded)
+	Players.PlayerRemoving:Connect(onPlayerRemoving)
+	for _, player in Players:GetPlayers() do
+		task.spawn(onPlayerAdded, player)
+	end
+end
+
+function DealershipService.Start()
+	while true do
+		task.wait(0.2)
+		update()
+	end
+end
+
+return DealershipService
