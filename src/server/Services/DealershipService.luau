@@ -211,20 +211,26 @@ end
 -- ── Drive-in storing + safe flag (5 Hz) ────────────────────────────────────
 
 local function store(player: Player, plot: Plot, model: Model)
-	local seat = model:FindFirstChildWhichIsA("VehicleSeat", true)
-	local driver = seat and seat.Occupant
-	if not VehicleService.Despawn(model) then
+	if VehicleService.IsProtected(model) then
 		return
 	end
-	local spawn = part(plot, "PlayerSpawn")
-	if driver and spawn then
-		task.defer(function() -- after the seat's exit handling
-			if driver.Parent then
-				driver.Sit = false
-				driver.Parent:PivotTo(spawn.CFrame)
-			end
-		end)
+	model:SetAttribute("Storing", true) -- update() skips it from now on
+	local seat = model:FindFirstChildWhichIsA("VehicleSeat", true)
+	local driver = seat and seat.Occupant
+	-- Unseat normally first: A-Chassis removes the driver's gauges when the SeatWeld goes, not when the car is destroyed.
+	local weld = seat and seat:FindFirstChild("SeatWeld")
+	if weld then
+		weld:Destroy()
 	end
+	local spawn = part(plot, "PlayerSpawn")
+	-- The client moves its character out of the seat itself; a server move before that is overwritten.
+	-- shortcut: fixed 0.5 s delay, fine at normal ping; wait for the client's seat exit if players report it.
+	task.delay(0.5, function()
+		VehicleService.Despawn(model)
+		if driver and spawn and driver.Parent and driver.Health > 0 then
+			driver.Parent:PivotTo(spawn.CFrame)
+		end
+	end)
 	notify(player, "Car stored in your garage.")
 end
 
@@ -235,7 +241,7 @@ local function update()
 	end
 	for _, model in cars:GetChildren() do
 		local seat = model:IsA("Model") and model.PrimaryPart
-		if not seat then
+		if not seat or model:GetAttribute("Storing") then
 			continue
 		end
 		local pos = seat.Position
