@@ -1,5 +1,100 @@
 # Progress Log
 
+## 2026-12-06 — Phase 1 plan (revised) — AWAITING APPROVAL, not built yet
+
+**Done when:** a player can spawn any test car, drive across the city's districts, drift for a boost on PC and mobile, and see the city change from day to night. All of it streams smoothly on a simulated phone.
+
+### 1. Map size
+Top speeds per rarity (studs per second, stored in CarCatalog):
+
+| Rarity | Top speed | Time to cross the map at top speed |
+|---|---|---|
+| Stock | 110 sps | ~2 min 50 s |
+| Street | 135 sps | ~2 min 20 s |
+| Sport | 160 sps | ~2 min |
+| Super | 185 sps | ~1 min 45 s |
+| Hyper | 210 sps | ~1 min 30 s |
+
+- Hyper: 210 sps × 90 s = 18,900 studs of road. Roads are about 15% longer than a straight line, so the map is about **16,000 × 16,000 studs**, centred on (0, 0) (everything within ±8,000, so physics stays stable).
+- Trade-off: that's big for 20 players (dealerships about 3,500 studs apart). If playtests feel empty, lower Hyper's top speed rather than rebuild the map. For example, 160 sps gives a map of about 12,500 × 12,500.
+
+### 2. City layout: districts (neon night city, Tokyo street-racing vibe)
+
+| District | Where | Feel | Roads |
+|---|---|---|---|
+| Neon Downtown | Centre, ~4,000 × 4,000 | Tall towers, the most neon and signs | Tight 30-stud streets, 14-stud alleys for losing chasers |
+| Docks / Industrial | East coast | Warehouses, container rows, cranes, dim lights | Wide 50-stud roads, container mazes |
+| Hills / Touge pass | North-west | Winding mountain road with switchbacks and drops, few lights | One 24-stud winding two-lane road |
+| Residential | South-west | Low houses, quieter | 36-stud streets |
+| Open Lots / Meet Spot | North | Big car parks for car meets and spawns | Open tarmac |
+| Airfield Straight | South | A 4,000-stud dead-straight road for racing later | 60 studs wide |
+| Highway | Ring around the city, plus an elevated expressway through downtown | Fast chases | 80 studs wide, on/off ramps into every district |
+
+- **Neon signs** (tagged `NeonSign`) go on building fronts: densest downtown and in alleys, a few at the docks and lots, none in the hills.
+- **Streetlights** (tagged `StreetLight`): about every 150 studs on main roads and the highway, every 80 studs downtown, sparse on the touge.
+- Both are greybox parts for now; real art comes in Phase 12.
+
+### 3. Dealerships and spawn points
+- 20 `DealershipPlot` spots spread across districts, each 2,500–4,000 studs from its nearest neighbour: roughly 4 downtown, 3 docks, 2 hills, 4 residential, 3 lots, 2 airfield side, 2 along the highway. A distance report will show none is stuck far from everything.
+- About 36 `CarSpawnPoint` markers, at least 4 per district, mixing alleys and wide roads.
+
+### 4. StreamingEnabled (big map on mobile)
+
+| Setting | Value | Why |
+|---|---|---|
+| StreamingEnabled | on | Required for this map size |
+| StreamingTargetRadius | 2,048 studs | At 210 sps you cover about 2,000 studs in 10 s |
+| StreamingMinRadius | 512 studs | The 400-stud chase zone always stays loaded |
+| StreamOutBehavior | Opportunistic | Frees memory on phones |
+| StreamingIntegrityMode | PauseOutsideLoadedArea | Brief pause instead of driving into the void |
+| Car models | ModelStreamingMode = Atomic | A car always streams in whole |
+
+Rule for all client code: use WaitForChild and CollectionService "added" signals; never assume a part already exists on the client. The server always has the whole map.
+
+### 5. Day-night cycle
+- **LightingService (server)** advances `Lighting.ClockTime` and sets an `IsNight` attribute.
+- **LightingController (client)** switches the tagged lights on each device:
+  - Night: neon signs, streetlights and car headlights on; purple-blue fog and more saturated colours.
+  - Day: normal sun, lights off.
+- For phone performance, signs and lamp heads use the glowing Neon material. Real light sources only downtown and on headlights, with shadows off.
+- New Config values: `DayNight = { CycleMinutes = 20, NightStart = 18.5, NightEnd = 6.0 }`.
+
+### 6. Driving feel (semi-realistic, forgiving)
+- A-Chassis tuning per car: weight goes up with rarity, strong brakes, ABS and traction control on, speed-sensitive steering.
+- Mobile: check what this A-Chassis version offers on touchscreens. If it's weak, add on-screen throttle, brake and steering controls.
+
+### 7. Drift and boost
+- `DriftController` uses ContextActionService: Left Shift on PC, an on-screen button on mobile, B on gamepad.
+- Holding drift lowers rear tyre grip. It counts as drifting only while speed is at least `MinSpeed` and the slide angle is at least `MinSlipAngle`.
+- After `MinDriftTime` (1.5 s) of drifting: top speed +`BoostPercent` (10%) for `BoostDuration` (2 s), then `BoostCooldown` (5 s). A small indicator shows boost and cooldown.
+- New Config values: `Drift = { MinDriftTime = 1.5, BoostPercent = 0.10, BoostDuration = 2, BoostCooldown = 5, MinSlipAngle = 15, MinSpeed = 30 }`.
+- The boost runs on the driver's device. Server-side speed checks against cheating come in the Phase 12 anti-exploit review.
+
+### 8. VehicleService: replace rule
+- Each player has at most one active, safe car. A new spawn despawns the old one only if its `State` isn't `Hot` and `InChase` isn't true; otherwise the old car stays.
+- `Despawn()` itself refuses to remove a Hot or in-chase car.
+- From Phase 4, a stolen car is taken off the owner's active-car slot entirely.
+
+### 9. Build approach
+- **A-Chassis:** search the Creator Store, show the asset, scan every script for `require(<number>)`, `loadstring`, `getfenv`/`setfenv`, obfuscated text and HttpService. Nothing is inserted without approval.
+- **City generator:** `tools/build_city.luau` in the repo, run through the Studio MCP; output under `Workspace.City` in the place file (about 8,000–10,000 parts).
+- **New code:**
+  - `src/shared/Remotes.luau`
+  - `src/server/Services/VehicleService.luau`, `LightingService.luau`
+  - `src/client/Controllers/DriftController.luau`, `LightingController.luau`, a temporary `TestCarPicker`, mobile controls if needed
+  - Config additions; car stats (top speed, weight) in CarCatalog
+
+### 10. Tests
+1. `rojo build` passes; map size, plot spacing and spawn-point counts check out.
+2. All 7 cars spawn with the right attributes. Measure each car's top speed on the airfield straight against CarCatalog, and work out the Hyper crossing time.
+3. Drift: grip drops, boost starts after 1.5 s, lasts 2 s, then 5 s cooldown. Test with PC keys and the mobile touch button.
+4. Day-night: shortened cycle; day vs night screenshots downtown.
+5. Mobile: phone device simulator, memory and frame rate at top speed on the highway.
+6. Replace rule: set a car to Hot, spawn again, both cars exist.
+7. A human drives it to judge the feel.
+
+**Approval points:** the A-Chassis asset, the day/night look, and the driving/drift feel.
+
 ## 2026-12-06 — Review fixes before Phase 1 — DONE
 
 - Added `src/client/Main.client.luau`: client controller loader (mirrors Main.server; loads ModuleScripts in a `Controllers` folder if it exists). Fresh clones now have `src/client`; verified a fresh clone builds with `rojo build`.
