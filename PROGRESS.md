@@ -1,6 +1,88 @@
 # Progress Log
 
-## 2026-12-06 — Phase 1 plan (revised) — AWAITING APPROVAL, not built yet
+## 2026-12-06 — Phase 1 build + tests — PASSED (tests 1–6); test 7 (human drive) pending
+
+**Verdict:** every automated test (1–6) passed. Test 7 (a human drives and judges the feel) and the two approval points (day/night look, driving/drift feel) are waiting for you.
+
+### What was built
+- **City** (`tools/BuildCity.luau`, run in Studio → `Workspace.City`, lives in the place file): 5,808 parts, 138 roads, 1,596 buildings/containers, 1,087 lamps (133 real lights). Land 6,100 × 7,500 studs. Districts: Downtown, Docks, Hills/touge, Residential, Open Lots, Airfield, Highway ring + elevated expressway.
+- **A-Chassis 1.7.2** (asset 13999609938, approved) in `ServerStorage.ChassisSource` (scripts there don't run). Loaded with `game:GetObjects`.
+- **7 car templates** (`tools/BuildCars.luau` → `ReplicatedStorage.CarModels`, place file): greybox body per car, neon head/tail lights and a rarity-coloured underglow (tagged `Headlight`). The builder patches each car's A-Chassis Tune:
+  - reads `TuneSpeedLimit`, `TuneWeight`, `TuneTorqueScale` attributes, which VehicleService sets from CarCatalog on spawn (CarCatalog stays the only source of car numbers);
+  - clutch key moved off LeftShift (drift key) to C, mouse-mode handbrake to X;
+  - `AutoShiftVers = "Old"`: W/S shift into Drive/Reverse from a stop (stock "New" needs an E press first);
+  - `Stall = false` (stock tune stalls and players have no ignition key);
+  - speed-sensitive steering: `SteerDecay` 260 → 160 km/h, `MinSteer` 25 → 20% (stock is twitchy at speed).
+- **CarCatalog weights** changed to kg (A-Chassis units): 1,150–1,500.
+- **DriftController** (`src/client/Controllers/DriftController.luau`): LeftShift / gamepad B / own on-screen DRIFT button on touch screens. Holding drift lowers rear grip (Tires plugin `RMaxFriction`). DriftLogic times the boost: raises the A-Chassis speed limit +10% and pushes the car forward (`BoostAccel`) for 2 s, then 5 s cooldown. Drift assist: past 40° slip a yaw torque pulls the slide back and damps spinning (forgiving on PC and mobile). HUD label shows drift time / boost / cooldown. On touch screens it hides A-Chassis's big gauges and shows a small km/h readout.
+- **Config.Drift** additions: `MaxSlipAngle = 70` (above it is a spin, not a drift), `RearGripMultiplier` 0.45 → 0.6, `BoostAccel = 30`, `AssistSlipAngle = 40`, `AssistStrength = 1`.
+- **Night look** retuned in playtest (darker, less haze, more bloom) so the neon carries the scene.
+- **TestCarPicker** hides while you're driving (it covered the touch steering buttons).
+- `tools/TestDriftLogic.luau`: self-check for the boost timing rules.
+- Streaming settings applied in Studio too (target 2,048, min 512, Opportunistic, PauseOutsideLoadedArea).
+
+### Test results
+1. **Build and map: PASS.** `rojo build` OK. 20 plots (Airfield 3, Docks 3, Downtown 2, Hills 2, OpenLots 5, Residential 5), nearest-neighbour distance min 1,155 / avg 1,383 / max 1,836 studs. 31 spawn points, at least 4 per district (Downtown 6 incl. 2 alleys, Docks 5 incl. 2 container lanes, Airfield 4, Highway 4, Hills 4, OpenLots 4, Residential 4).
+2. **Cars: PASS.** All 7 spawn with correct `CarId`, `OwnerUserId`, `Rarity`, `State=Parked`, `InChase=false`, Atomic streaming, Tune values. Top speed on the airfield straight (holding W):
+
+| Car | Rarity | Target (studs/s) | Measured | 0–100 |
+|---|---|---|---|---|
+| Bolt Mini | Stock | 110 | 109.0 | 3.0 s |
+| Pacer Hatch | Stock | 110 | 109.0 | 3.0 s |
+| Rook Wagon | Stock | 110 | 109.0 | 4.0 s |
+| Vanta Coupe | Street | 135 | 133.9 | 3.0 s |
+| Kestrel GT | Sport | 160 | 158.8 | 3.0 s |
+| Nyx Spectre | Super | 185 | 183.7 | 3.0 s |
+| Aurex Zenith | Hyper | 210 | 208.6 | ~2.5 s (0–200 in 9 s) |
+
+   Hyper crossing time at the measured 208.6 studs/s: ~41 s long axis, ~33 s short axis (unchanged from the plan). Note: 0–100 is about the same for every car (grip-limited), so rarity shows in top speed, not launch. Can be revisited in Phase 9 (tuning).
+3. **Drift: PASS.**
+   - LeftShift via real Studio key input: rear grip 2.0 → 1.2 while held, back to 2.0 on release. Real-key drift (W, Shift + D at ~125 studs/s): drift time counted, boost started at 1.5 s, lasted 2.0 s, cooldown 5 s.
+   - Boost at top speed (Kestrel GT): 158.8 → 175.9 studs/s within 0.6 s (+10% target 176), held for 2 s, back to 159 after.
+   - Touch DRIFT button on a simulated Samsung Galaxy A06: press → grip 1.2 and label responds; release → grip 2.0.
+   - `TestDriftLogic`: all checks passed (no boost before 1.5 s, boost lasts 2 s, nothing during cooldown, spin above 70° doesn't count, releasing resets).
+   - Tuning history: at first (0.45 grip, stock steering) a steering input at speed spun the car past 150°; fixed with gentler high-speed steering, 0.6 grip and the drift assist. With full lock held the car now holds a steady 55–64° drift.
+4. **Day/night: PASS.** Shortened cycle crosses into night on its own (18.4 → 18.5 in 5.5 s with the 20-minute day). At night all 660 neon signs, 758 streetlights and 40 car lights (in streaming range) turn Neon, all 149 real lights enable; by day all off. Screenshots taken downtown day and night. **Your approval needed on the look.**
+5. **Mobile: PASS (simulated).** Samsung Galaxy A06 (800×360) in Studio's device simulator: A-Chassis's own touch controls (steer, throttle, brake) plus our DRIFT button; gauges hidden, speed readout shown. Hyper flat out on the highway: 57–61 FPS (on this PC's hardware, so a real low-end phone will be slower). Streaming: client had 1,590 parts loaded vs ~5,800 in the city. Memory readings in Studio include Studio itself, so they aren't phone numbers. **A real-phone test is still worth doing.**
+6. **Replace rule: PASS.** Normal car replaced; Hot car kept when a new car spawns; InChase car kept; `Despawn()` refuses both; a normal active car despawns fine.
+7. **Human drive: PENDING.** Please drive (PC and phone) and judge the feel. Known thing to check: on a phone the DRIFT button and throttle are both on the right thumb.
+
+### Incidents
+- The first generator run froze Studio (picker loop bug, fixed before this run). Studio restarted.
+- The MCP `insert_asset` call failed ("Allow Loading Third Party Assets" is off) **and rolled back my previous edits** (the city and the streaming settings). Rebuilt the city (same seed, same layout) and reapplied the settings. A-Chassis was then loaded with `game:GetObjects` instead.
+
+### For the friend
+The city, car models and A-Chassis source live in the **place file** (Team Create), not in git. Git has the generators: `tools/BuildCity.luau` and `tools/BuildCars.luau` rebuild them (Rojo syncs `tools/` to `ServerStorage.Tools`; require a clone in edit mode).
+
+### Next
+Your drive test + approval of the night look and drift feel; then Phase 2 (dealerships + beginner cars, removes TestCarPicker).
+
+## 2026-12-06 — Phase 1 plan (revised v2) — APPROVED, building
+
+**Changes approved in v2 (these override the sections below where they differ):**
+- **Map size: about 6,000 × 7,500 studs (X × Z), centred on (0, 0).** Car top speeds unchanged.
+  - Neon Downtown about 2,000 × 2,000 in the centre, still with tight streets and alleys.
+  - Docks, Hills/touge, Residential, Open Lots and the Highway ring all still present, scaled down.
+  - Airfield Straight 3,000 studs.
+  - 20 DealershipPlot spots spread across districts, roughly 1,500 studs apart.
+  - About 30 CarSpawnPoint markers, at least 3 per district.
+- **Crossing times** (long axis, Z = 7,500 studs; the road route is about 15% longer, so about 8,625 studs):
+
+| Rarity | Top speed | Long axis (~8,625 road studs) | Short axis (~6,900 road studs) |
+|---|---|---|---|
+| Stock | 110 sps | ~78 s | ~63 s |
+| Street | 135 sps | ~64 s | ~51 s |
+| Sport | 160 sps | ~54 s | ~43 s |
+| Super | 185 sps | ~47 s | ~37 s |
+| Hyper | 210 sps | ~41 s | ~33 s |
+
+- **Config changes:** `Spawn.DespawnAfter = 120`, `Spawn.IntervalMin = 75`, `Spawn.IntervalMax = 105`, new `Spawn.MaxActiveSpawns = 2` (up to two world spawns at once; Phase 3), `Chase.ZoneRadius = 800`.
+- **Streaming review for the smaller map:** settings stay the same (target 2,048, min 512, Opportunistic, PauseOutsideLoadedArea, cars Atomic). They now live in `default.project.json`, so they're versioned. A 2,048 radius covers roughly a third of the map, which is fine on mobile. The one change: the 800-stud chase zone is now **bigger than the 512 min radius**, so a chaser at the edge of the zone may not have the stolen car loaded. That's what the Phase 5 note below covers.
+- **Phase 5 note:** chasers must track the stolen car through **server-replicated position data** (an attribute or remote updated by the server), not by finding the car model on the client, because the model can stream out.
+- **A-Chassis:** scanned before inserting; waiting for approval (see the build log below).
+- Everything else (districts, neon, day-night, drift boost, replace rule, tests) stays as planned below.
+
+### Original v1 plan (for reference; v2 changes above win)
 
 **Done when:** a player can spawn any test car, drive across the city's districts, drift for a boost on PC and mobile, and see the city change from day to night. All of it streams smoothly on a simulated phone.
 

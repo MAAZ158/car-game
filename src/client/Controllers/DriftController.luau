@@ -1,0 +1,248 @@
+-- Drift button (LeftShift / gamepad B / on-screen DRIFT button on touch screens) for A-Chassis cars.
+-- On touch screens it also hides A-Chassis's big gauges (they cover most of a phone screen) and shows a small speed readout.
+-- Holding drift lowers rear tyre grip. DriftLogic (Config.Drift) turns a long enough drift into a short top-speed boost.
+-- Works by editing the client's shared Tune tables, which A-Chassis re-reads every tick:
+--   car["A-Chassis Tune"].SpeedLimit                         (Drive script speed limiter)
+--   PlayerGui["A-Chassis Interface"].Tires.Tune.RMaxFriction (Tires plugin friction)
+-- The boost also pushes the car forward (a drift scrubs speed, so a higher limit alone is not felt). The force is
+-- created on this client only; that works because the driver's client simulates the car (network owner).
+-- shortcut: the boost is client-side (the driver owns the car's physics anyway); add a server check if exploits show up.
+local ContextActionService = game:GetService("ContextActionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local DriftLogic = require(ReplicatedStorage.Shared.DriftLogic)
+
+local ACTION = "CarDrift"
+local player = Players.LocalPlayer
+
+local DriftController = {}
+
+local held = false
+local session -- { car, seat, carTune, wheelTune, baseLimit, baseRearGrip, logic, push, mass }
+local label: TextLabel
+local speedLabel: TextLabel
+local driftButton: TextButton
+-- A-Chassis UI frames hidden on touch screens (scripts inside keep running).
+local HIDE_ON_TOUCH = { "Gauges", "GForces", "Tires" }
+
+local function setHeld(_, state)
+	held = state == Enum.UserInputState.Begin
+	return Enum.ContextActionResult.Sink
+end
+
+local function endSession()
+	if not session then
+		return
+	end
+	session.carTune.SpeedLimit = session.baseLimit
+	session.push.Parent:Destroy()
+	if session.wheelTune and session.baseRearGrip then
+		session.wheelTune.RMaxFriction = session.baseRearGrip
+	end
+	session = nil
+	held = false
+	ContextActionService:UnbindAction(ACTION)
+	label.Visible = false
+	speedLabel.Visible = false
+	driftButton.Visible = false
+end
+
+local function startSession(seat: VehicleSeat)
+	local car = seat.Parent
+	local tuneModule = car and car:FindFirstChild("A-Chassis Tune")
+	if not (tuneModule and tuneModule:IsA("ModuleScript")) then
+		return
+	end
+	local carTune = require(tuneModule)
+	local attachment = Instance.new("Attachment")
+	attachment.Name = "DriftBoostAttachment"
+	attachment.Parent = seat
+	local push = Instance.new("VectorForce")
+	push.Attachment0 = attachment
+	push.RelativeTo = Enum.ActuatorRelativeTo.World
+	push.ApplyAtCenterOfMass = true
+	push.Force = Vector3.zero
+	push.Parent = attachment
+	local assist = Instance.new("Torque")
+	assist.Attachment0 = attachment
+	assist.RelativeTo = Enum.ActuatorRelativeTo.World
+	assist.Torque = Vector3.zero
+	assist.Parent = attachment
+	local mass = 0
+	for _, p in car:GetDescendants() do
+		if p:IsA("BasePart") and not p.Massless then
+			mass += p:GetMass()
+		end
+	end
+	local _, size = car:GetBoundingBox()
+	session = {
+		push = push,
+		assist = assist,
+		yawInertia = mass * (size.X ^ 2 + size.Z ^ 2) / 12, -- box approximation
+		mass = mass,
+		car = car,
+		seat = seat,
+		carTune = carTune,
+		baseLimit = carTune.SpeedLimit,
+		logic = DriftLogic.new(Config.Drift),
+	}
+	-- No ContextActionService touch button: it does not appear while A-Chassis's touch UI is active, so we draw our own.
+	ContextActionService:BindAction(ACTION, setHeld, false, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonB)
+	local touch = UserInputService.TouchEnabled
+	label.Visible = true
+	speedLabel.Visible = touch
+	driftButton.Visible = touch
+end
+
+-- The chassis UI (with the Tires plugin) is cloned into PlayerGui a moment after sitting down.
+local function findWheelTune()
+	local ui = player.PlayerGui:FindFirstChild("A-Chassis Interface")
+	if ui and UserInputService.TouchEnabled then
+		for _, name in HIDE_ON_TOUCH do
+			local frame = ui:FindFirstChild(name)
+			if frame and frame:IsA("GuiObject") then
+				frame.Visible = false
+			end
+		end
+	end
+	local tires = ui and ui:FindFirstChild("Tires")
+	local tune = tires and tires:FindFirstChild("Tune")
+	return tune and tune:IsA("ModuleScript") and require(tune) or nil
+end
+
+local function step(dt: number)
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	local seat = humanoid and humanoid.SeatPart
+	if session and seat ~= session.seat then
+		endSession()
+	end
+	if not session and seat and seat:IsA("VehicleSeat") then
+		startSession(seat)
+	end
+	if not session then
+		return
+	end
+	if not session.wheelTune then
+		session.wheelTune = findWheelTune()
+		session.baseRearGrip = session.wheelTune and session.wheelTune.RMaxFriction
+	end
+
+	local cfg = Config.Drift
+	if session.wheelTune then
+		session.wheelTune.RMaxFriction = held and session.baseRearGrip * cfg.RearGripMultiplier or session.baseRearGrip
+	end
+	local velocity = session.seat.AssemblyLinearVelocity
+	speedLabel.Text = ("%d km/h"):format(velocity.Magnitude * 1.008)
+	local slip = DriftLogic.SlipAngle(session.seat.CFrame.LookVector, velocity)
+	local logic = session.logic
+	local boosting = logic:Update(dt, held, velocity.Magnitude, slip)
+	session.carTune.SpeedLimit = boosting and session.baseLimit * (1 + cfg.BoostPercent) or session.baseLimit
+	-- SpeedLimit is km/h and 1 stud = 0.28 m, so km/h / 1.008 = studs/s.
+	local pushing = boosting and velocity.Magnitude < session.carTune.SpeedLimit / 1.008
+	local flat = session.seat.CFrame.LookVector * Vector3.new(1, 0, 1)
+	session.push.Force = pushing and flat.Unit * session.mass * cfg.BoostAccel or Vector3.zero
+
+	-- Drift assist: past AssistSlipAngle, turn the nose back toward the direction of travel and damp the spin.
+	-- Below it the car is free, so turn-in is not dulled.
+	local assistTorque = Vector3.zero
+	if held and cfg.AssistStrength > 0 and velocity.Magnitude >= cfg.MinSpeed and slip > cfg.AssistSlipAngle then
+		local yawRate = session.seat.AssemblyAngularVelocity.Y
+		local towardVelocity = math.sign(flat:Cross(velocity).Y) -- +Y torque turns the nose toward the velocity
+		local alpha = towardVelocity * 40 * math.rad(slip - cfg.AssistSlipAngle) - 4 * yawRate -- rad/s^2
+		assistTorque = Vector3.new(0, alpha * session.yawInertia * cfg.AssistStrength, 0)
+	end
+	session.assist.Torque = assistTorque
+
+	if boosting then
+		label.Text = ("BOOST +%d%%  %.1fs"):format(cfg.BoostPercent * 100, logic.boostLeft)
+		label.TextColor3 = Color3.fromRGB(255, 200, 40)
+	elseif logic.cooldownLeft > 0 then
+		label.Text = ("boost ready in %.1fs"):format(logic.cooldownLeft)
+		label.TextColor3 = Color3.fromRGB(150, 150, 160)
+	elseif logic.driftTime > 0 then
+		label.Text = ("DRIFT %.1f / %.1fs"):format(logic.driftTime, cfg.MinDriftTime)
+		label.TextColor3 = Color3.fromRGB(0, 230, 255)
+	else
+		label.Text = held and "drift: turn harder" or (UserInputService.TouchEnabled and "hold DRIFT" or "hold DRIFT (Shift / B)")
+		label.TextColor3 = Color3.fromRGB(200, 200, 210)
+	end
+end
+
+function DriftController.Start()
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "DriftHUD"
+	gui.ResetOnSpawn = false
+	label = Instance.new("TextLabel")
+	label.Size = UDim2.fromOffset(260, 30)
+	label.Position = UDim2.new(0.5, 0, 0, 60)
+	label.AnchorPoint = Vector2.new(0.5, 0)
+	label.BackgroundTransparency = 0.5
+	label.BackgroundColor3 = Color3.fromRGB(15, 10, 25)
+	label.Font = Enum.Font.GothamBold
+	label.TextScaled = true
+	label.Visible = false
+	label.Parent = gui
+
+	speedLabel = label:Clone()
+	speedLabel.Size = UDim2.fromOffset(120, 28)
+	speedLabel.Position = UDim2.new(0.5, 0, 1, -40)
+	speedLabel.AnchorPoint = Vector2.new(0.5, 1)
+	speedLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+	speedLabel.Parent = gui
+
+	driftButton = Instance.new("TextButton")
+	driftButton.Name = "DriftButton"
+	driftButton.Text = "DRIFT"
+	driftButton.Font = Enum.Font.GothamBold
+	driftButton.TextScaled = true
+	driftButton.TextColor3 = Color3.fromRGB(0, 230, 255)
+	driftButton.BackgroundColor3 = Color3.fromRGB(40, 20, 60)
+	driftButton.BackgroundTransparency = 0.3
+	driftButton.Size = UDim2.fromOffset(76, 76)
+	driftButton.AnchorPoint = Vector2.new(1, 0.5)
+	driftButton.Position = UDim2.new(1, -24, 0.42, 0) -- right side, between A-Chassis's jump button and steering pad
+	driftButton.Visible = false
+	Instance.new("UICorner", driftButton).CornerRadius = UDim.new(0.5, 0)
+	driftButton.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			held = true
+		end
+	end)
+	driftButton.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			held = false
+		end
+	end)
+	driftButton.Parent = gui
+	gui.Parent = player:WaitForChild("PlayerGui")
+
+	RunService.Heartbeat:Connect(step)
+end
+
+-- Exposed for tests.
+function DriftController._State()
+	return session and {
+		held = held,
+		limit = session.carTune.SpeedLimit,
+		baseLimit = session.baseLimit,
+		rearGrip = session.wheelTune and session.wheelTune.RMaxFriction,
+		baseRearGrip = session.baseRearGrip,
+		driftTime = session.logic.driftTime,
+		boostLeft = session.logic.boostLeft,
+		cooldownLeft = session.logic.cooldownLeft,
+	}
+end
+function DriftController._SetHeld(v: boolean)
+	held = v
+end
+function DriftController._ForceBoost()
+	if session then
+		session.logic.boostLeft = Config.Drift.BoostDuration
+	end
+end
+
+return DriftController

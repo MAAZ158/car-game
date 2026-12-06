@@ -1,0 +1,140 @@
+--!nocheck
+-- Builds one greybox car template per CarCatalog car into ReplicatedStorage.CarModels (Phase 1).
+-- Run in Studio EDIT mode after A-Chassis 1.7.2 is in ServerStorage.ChassisSource (asset 13999609938).
+-- Per-car numbers (top speed, weight, power) are NOT baked in: VehicleService sets Tune* attributes from
+-- CarCatalog on spawn and the patched A-Chassis Tune reads them. Returns a text report.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+local CollectionService = game:GetService("CollectionService")
+
+local CarCatalog = require(ReplicatedStorage.Shared.CarCatalog)
+local chassis = ServerStorage.ChassisSource["A-Chassis 1.7.2"]
+
+-- Looks only. Length is body length (wheelbase is fixed at 10), Height is the cabin height.
+local STYLE = {
+	BoltMini = { color = Color3.fromRGB(240, 200, 60), length = 13.5, height = 2.2 },
+	PacerHatch = { color = Color3.fromRGB(70, 140, 220), length = 14, height = 2.0 },
+	RookWagon = { color = Color3.fromRGB(120, 130, 110), length = 16, height = 2.2, wagon = true },
+	VantaCoupe = { color = Color3.fromRGB(200, 30, 50), length = 15, height = 1.7 },
+	KestrelGT = { color = Color3.fromRGB(30, 160, 120), length = 15.5, height = 1.5 },
+	NyxSpectre = { color = Color3.fromRGB(25, 25, 35), length = 16, height = 1.3 },
+	AurexZenith = { color = Color3.fromRGB(235, 235, 240), length = 16.5, height = 1.2 },
+}
+local RARITY_GLOW = {
+	Stock = Color3.fromRGB(230, 230, 230), Street = Color3.fromRGB(60, 255, 120), Sport = Color3.fromRGB(0, 170, 255),
+	Super = Color3.fromRGB(170, 60, 255), Hyper = Color3.fromRGB(255, 200, 40),
+}
+
+local TUNE_PATCH = [==[
+-- [car game] per-car values from CarCatalog, set as attributes by VehicleService before the car is parented.
+do
+	local car = script.Parent
+	local s = car:GetAttribute("TuneSpeedLimit")
+	if s then Tune.SpeedLimit = s end
+	local w = car:GetAttribute("TuneWeight")
+	if w then Tune.Weight = w end
+	local t = car:GetAttribute("TuneTorqueScale")
+	if t then
+		Tune.PeakTorque *= t
+		Tune.IdleTorque *= t
+		Tune.RedlineTorque *= t
+	end
+end
+
+return Tune]==]
+
+local function patchTune(tune: ModuleScript)
+	local src = tune.Source
+	local n1, n2, n3
+	src, n1 = src:gsub("(\tClutch%s*=%s*)Enum%.KeyCode%.LeftShift", "%1Enum.KeyCode.C") -- LeftShift is the drift key
+	src, n2 = src:gsub("(MousePBrake%s*=%s*)Enum%.KeyCode%.LeftShift", "%1Enum.KeyCode.X")
+	-- "Old" = auto-shifts into Drive/Reverse from a stop (no E press needed; A-Chassis already does this on mobile).
+	local n4, n5
+	src, n4 = src:gsub('(AutoShiftVers%s*=%s*)"New"', '%1"Old"')
+	src, n5 = src:gsub("(Tune%.Stall%s*=%s*)true", "%1false") -- no stalling: players have no ignition key
+	assert(n5 == 1, "Stall patch failed")
+	-- Forgiving steering: full lock only at low speed, 20% lock from 160 km/h (stock keeps near full lock to 260 km/h).
+	local n6, n7
+	src, n6 = src:gsub("(Tune%.SteerDecay%s*=%s*)260", "%1160")
+	src, n7 = src:gsub("(Tune%.MinSteer%s*=%s*)25", "%120")
+	assert(n6 == 1 and n7 == 1, "steering patch failed")
+	src, n3 = src:gsub("\nreturn Tune%s*$", "\n" .. TUNE_PATCH .. "\n")
+	assert(n1 == 1 and n2 == 1 and n3 == 1 and n4 == 1, ("Tune patch failed (%d, %d, %d, %d)"):format(n1, n2, n3, n4))
+	tune.Source = src
+end
+
+local folder = ReplicatedStorage:FindFirstChild("CarModels")
+if folder then
+	folder:Destroy()
+end
+folder = Instance.new("Folder")
+folder.Name = "CarModels"
+folder.Parent = ReplicatedStorage
+
+local report = {}
+for id, car in CarCatalog do
+	local style = STYLE[id]
+	assert(style, "no STYLE for " .. id)
+	local m = chassis:Clone()
+	m.Name = car.ModelName
+	patchTune(m["A-Chassis Tune"])
+	local seatCF = m.DriveSeat.CFrame -- front is -Z, wheel centres at seat height, ground 1.2 below
+	local L = style.length
+
+	local function part(name, size, offset, color, material, collide, transparency)
+		local p = Instance.new("Part")
+		p.Name = name
+		p.Size = size
+		p.CFrame = seatCF * CFrame.new(offset)
+		p.Color = color
+		p.Material = material or Enum.Material.SmoothPlastic
+		p.CanCollide = collide == true
+		p.Massless = true -- A-Chassis sets the real mass with its weight brick
+		p.Anchored = true -- Initialize unanchors after welding
+		p.Transparency = transparency or 0
+		p.TopSurface = Enum.SurfaceType.Smooth
+		p.BottomSurface = Enum.SurfaceType.Smooth
+		p.Parent = m.Body
+		return p
+	end
+	local function light(name, size, offset, color, spot)
+		local p = part(name, size, offset, color, Enum.Material.Neon)
+		p:SetAttribute("NeonColor", color)
+		CollectionService:AddTag(p, "Headlight")
+		if spot then
+			local s = Instance.new("SpotLight")
+			s.Face = Enum.NormalId.Front
+			s.Range = 60
+			s.Angle = 70
+			s.Brightness = 3
+			s.Color = color
+			s.Enabled = false
+			s.Parent = p
+		end
+		return p
+	end
+
+	-- Collision: a floor pan between the wheels and a full-width shell above the wheel tops (no wheel rubbing).
+	part("Floor", Vector3.new(4.4, 1.2, L - 1), Vector3.new(0, 0.3, 0), style.color, nil, true)
+	part("Shell", Vector3.new(7.2, 0.9, L), Vector3.new(0, 2.05, 0), style.color, nil, true)
+	part("SideL", Vector3.new(0.3, 1.1, L - 6.4), Vector3.new(-3.45, 1.0, 0), style.color)
+	part("SideR", Vector3.new(0.3, 1.1, L - 6.4), Vector3.new(3.45, 1.0, 0), style.color)
+	local cabinLen = style.wagon and L * 0.62 or L * 0.45
+	local cabinZ = style.wagon and L * 0.12 or L * 0.05
+	part("Cabin", Vector3.new(6.2, style.height, cabinLen), Vector3.new(0, 2.5 + style.height / 2, cabinZ),
+		Color3.fromRGB(20, 25, 35), Enum.Material.Glass, true, 0.35)
+	part("Roof", Vector3.new(6.0, 0.2, cabinLen - 0.4), Vector3.new(0, 2.6 + style.height, cabinZ), style.color)
+	light("HeadlightL", Vector3.new(1.4, 0.4, 0.2), Vector3.new(-2.6, 2.0, -L / 2 - 0.1), Color3.fromRGB(255, 245, 220), true)
+	light("HeadlightR", Vector3.new(1.4, 0.4, 0.2), Vector3.new(2.6, 2.0, -L / 2 - 0.1), Color3.fromRGB(255, 245, 220), true)
+	light("TaillightL", Vector3.new(1.4, 0.4, 0.2), Vector3.new(-2.6, 2.0, L / 2 + 0.1), Color3.fromRGB(255, 30, 40))
+	light("TaillightR", Vector3.new(1.4, 0.4, 0.2), Vector3.new(2.6, 2.0, L / 2 + 0.1), Color3.fromRGB(255, 30, 40))
+	light("Underglow", Vector3.new(4.2, 0.15, L - 2), Vector3.new(0, -0.35, 0), RARITY_GLOW[car.Rarity])
+
+	m:SetAttribute("CarId", id)
+	m.PrimaryPart = m.DriveSeat
+	m.Parent = folder
+	table.insert(report, ("%s: %d parts"):format(id, #m.Body:GetDescendants()))
+end
+table.sort(report)
+return "CarModels built:\n" .. table.concat(report, "\n")

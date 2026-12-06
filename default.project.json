@@ -1,26 +1,42 @@
 {
-    "name":  "car-game",
-    "tree":  {
-                 "$className":  "DataModel",
-                 "ServerScriptService":  {
-                                             "$path":  "src/server",
-                                             "$ignoreUnknownInstances":  true,
-                                             "Packages":  {
-                                                              "$path":  "src/packages"
-                                                          }
-                                         },
-                 "ReplicatedStorage":  {
-                                           "$ignoreUnknownInstances":  true,
-                                           "Shared":  {
-                                                          "$path":  "src/shared"
-                                                      }
-                                       },
-                 "StarterPlayer":  {
-                                       "$ignoreUnknownInstances":  true,
-                                       "StarterPlayerScripts":  {
-                                                                    "$path":  "src/client",
-                                                                    "$ignoreUnknownInstances":  true
-                                                                }
-                                   }
-             }
+  "name": "car-game",
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": {
+      "$path": "src/server",
+      "$ignoreUnknownInstances": true,
+      "Packages": {
+        "$path": "src/packages"
+      }
+    },
+    "ReplicatedStorage": {
+      "$ignoreUnknownInstances": true,
+      "Shared": {
+        "$path": "src/shared"
+      }
+    },
+    "StarterPlayer": {
+      "$ignoreUnknownInstances": true,
+      "StarterPlayerScripts": {
+        "$path": "src/client",
+        "$ignoreUnknownInstances": true
+      }
+    },
+    "Workspace": {
+      "$ignoreUnknownInstances": true,
+      "$properties": {
+        "StreamingEnabled": true,
+        "StreamingTargetRadius": 2048,
+        "StreamingMinRadius": 512,
+        "StreamOutBehavior": "Opportunistic",
+        "StreamingIntegrityMode": "PauseOutsideLoadedArea"
+      }
+    },
+    "ServerStorage": {
+      "$ignoreUnknownInstances": true,
+      "Tools": {
+        "$path": "tools"
+      }
+    }
+  }
 }
