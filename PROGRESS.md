@@ -1,5 +1,41 @@
 # Progress Log
 
+## 2026-12-06 — Drift keeps its speed (Drift.SpeedRetention)
+
+**Problem:** a long drift bled about 100 → 35 km/h, so drifting made you slower even with the +10% boost.
+
+**Diagnosis** (Bolt Mini, real W + Shift + D from 103 km/h, per-frame log): 105 → 47 km/h over 3 s at a steady 38–43° slip.
+- **Braking:** none (brake 0 throughout).
+- **Drift assist:** a pure yaw torque, so it doesn't slow the car directly.
+- **Main cause, front-tyre scrub:**
+  - The car slides about 40° nose-in, and the player holds D, so the front wheels point a further 21° into the turn (no countersteer).
+  - Measured front-left tyre surface speed was 14–23 while the wheel moved over the ground at 46–80. Its rolling direction was 60–76° off the direction of travel.
+  - Both front tyres (grip 1.75) drag sideways like brakes: about 20–30 km/h lost per second.
+- **Also contributing:**
+  - TCS cut 20–88% of the power while the tyres slipped.
+  - The automatic gearbox downshifted mid-drift (3 → 2 → 1), with clutch slip at each shift.
+- **Rear tyres:** roughly rolling, so the rear is not the problem.
+
+**Fix** (`Config.Drift.SpeedRetention = 0.9`, `RetentionMaxAccel = 40`):
+- In a real drift under throttle (held, speed ≥ MinSpeed, slip 15–70°, applied throttle > 0.5), the speed may fall by at most 10% per second.
+- `DriftLogic:SpeedFloor` keeps a floor that starts at the current speed and decays by 0.9 per second.
+- DriftController pushes along the direction of travel (up to 40 studs/s²) only when the car drops below that floor.
+- Spins (slip > 70°), lifting off the throttle and slow speeds get no help, so they still lose speed normally.
+- Steering, grip and TCS are unchanged.
+
+**Tests**
+- `tools/TestDriftLogic.luau`: new retention checks (the floor follows the speed up, about 81% after 2 s, no floor for spin / no throttle / not held) — all checks passed.
+
+Real input, W + Shift + D at 100 km/h:
+
+| Car | Drift start | After 2 s drifting | After 3 s | Before the fix |
+|---|---|---|---|---|
+| Bolt Mini (Stock) | 104 | 82 | 74 | 47 after 3 s |
+| Aurex Zenith (Hyper) | 113 | 92 | 83 | — |
+
+- Slip held at 42–46°, and the boost still fires.
+- Spin check: a hard flick from D to A while drifting didn't spin (slip peaked at 37°; the assist holds slip under about 46°). The "no help in a spin" rule is covered by the self-check only.
+
 ## 2026-12-06 — Drift boost after 1 s (was 1.5 s)
 
 - `Config.Drift.MinDriftTime` 1.5 → 1.

@@ -46,7 +46,22 @@ run(l, cfg.MinDriftTime - 0.2, true, FAST, SLIP)
 run(l, DT, false, FAST, SLIP)
 assert(l.driftTime == 0, "releasing did not reset drift time")
 
--- 5. Slip angle helper.
+-- 5. Speed retention: a powered real drift may lose at most (1 - SpeedRetention) per second; spins and lifting off get no floor.
+l = DriftLogic.new(cfg)
+local floor
+for _ = 1, 120 do -- 2 s, car losing speed fast
+	floor = l:SpeedFloor(DT, true, true, 10, SLIP)
+end
+assert(l:SpeedFloor(DT, true, true, 100, SLIP) == 100, "floor must follow the speed up")
+for _ = 1, 120 do
+	floor = l:SpeedFloor(DT, true, true, 50, SLIP)
+end
+assert(math.abs(floor - 100 * cfg.SpeedRetention ^ 2) < 0.5, "floor after 2 s: " .. tostring(floor))
+assert(l:SpeedFloor(DT, true, true, 100, cfg.MaxSlipAngle + 1) == nil, "spin got a speed floor")
+assert(l:SpeedFloor(DT, true, false, 100, SLIP) == nil, "no throttle got a speed floor")
+assert(l:SpeedFloor(DT, false, true, 100, SLIP) == nil, "not held got a speed floor")
+
+-- 6. Slip angle helper.
 assert(math.abs(DriftLogic.SlipAngle(Vector3.new(0, 0, -1), Vector3.new(0, 0, -50))) < 0.01)
 assert(math.abs(DriftLogic.SlipAngle(Vector3.new(0, 0, -1), Vector3.new(50, 0, -50)) - 45) < 0.01)
 assert(DriftLogic.SlipAngle(Vector3.new(0, 0, -1), Vector3.new(0, 0, 0)) == 0)

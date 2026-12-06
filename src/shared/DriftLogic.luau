@@ -18,6 +18,23 @@ function DriftLogic.SlipAngle(look: Vector3, velocity: Vector3): number
 	return math.deg(math.acos(math.clamp(v.Unit:Dot(l.Unit), -1, 1)))
 end
 
+-- A "real" drift: held, fast enough, sliding but not spinning.
+function DriftLogic:IsDrifting(held: boolean, speed: number, slipDeg: number): boolean
+	local cfg = self.cfg
+	return held and speed >= cfg.MinSpeed and slipDeg >= cfg.MinSlipAngle and slipDeg <= cfg.MaxSlipAngle
+end
+
+-- Speed retention: in a real drift under throttle, speed may fall by at most (1 - SpeedRetention) per second.
+-- Call every frame. Returns the minimum speed to hold now, or nil (spins, no throttle or no drift lose speed normally).
+function DriftLogic:SpeedFloor(dt: number, held: boolean, powered: boolean, speed: number, slipDeg: number): number?
+	if not (powered and self:IsDrifting(held, speed, slipDeg)) then
+		self.floor = nil
+		return nil
+	end
+	self.floor = math.max(speed, (self.floor or speed) * self.cfg.SpeedRetention ^ dt)
+	return self.floor
+end
+
 -- Call every frame. Returns true while the boost is active.
 function DriftLogic:Update(dt: number, held: boolean, speed: number, slipDeg: number): boolean
 	local cfg = self.cfg
@@ -31,7 +48,7 @@ function DriftLogic:Update(dt: number, held: boolean, speed: number, slipDeg: nu
 		self.cooldownLeft = math.max(0, self.cooldownLeft - dt)
 	end
 
-	local drifting = held and speed >= cfg.MinSpeed and slipDeg >= cfg.MinSlipAngle and slipDeg <= cfg.MaxSlipAngle
+	local drifting = self:IsDrifting(held, speed, slipDeg)
 	if drifting and self.boostLeft == 0 and self.cooldownLeft == 0 then
 		self.driftTime += dt
 		if self.driftTime >= cfg.MinDriftTime then

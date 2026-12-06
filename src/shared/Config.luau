@@ -30,7 +30,11 @@ return {
 		MinSlipAngle = 15, MaxSlipAngle = 70, MinSpeed = 30, BoostAccel = 30,
 		AssistSlipAngle = 40, AssistStrength = 1,
 		-- While held and steering, a yaw torque aims for DriftTargetSlip degrees x steering amount (PD gains in 1/s^2).
-		DriftTargetSlip = 30, DriftKp = 10, DriftKd = 4, DriftMaxYawAccel = 8 },
+		DriftTargetSlip = 30, DriftKp = 10, DriftKd = 4, DriftMaxYawAccel = 8,
+		-- In a real drift (held, MinSlipAngle..MaxSlipAngle) under throttle, speed falls at most to SpeedRetention x
+		-- per second (0.9: 100 km/h -> ~81 after 2 s, ~73 after 3 s). A push of up to RetentionMaxAccel (studs/s^2)
+		-- makes up the difference. Spins (> MaxSlipAngle) and lifting off get no help.
+		SpeedRetention = 0.9, RetentionMaxAccel = 40 },
 
 	-- One full day takes CycleMinutes real minutes. Night is ClockTime >= NightStart or < NightEnd.
 	DayNight = { CycleMinutes = 20, NightStart = 18.5, NightEnd = 6.0 },

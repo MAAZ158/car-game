@@ -118,6 +118,7 @@ local function findWheelTune()
 	local tune = tires and tires:FindFirstChild("Tune")
 	if session and ui and ui:FindFirstChild("Values") then
 		session.steerValue = ui.Values:FindFirstChild("SteerC")
+		session.throttleValue = ui.Values:FindFirstChild("Throttle") -- applied throttle 0..1
 	end
 	return tune and tune:IsA("ModuleScript") and require(tune) or nil
 end
@@ -155,7 +156,17 @@ local function step(dt: number)
 	-- SpeedLimit is km/h and 1 stud = 0.28 m, so km/h / 1.008 = studs/s.
 	local pushing = boosting and velocity.Magnitude < session.carTune.SpeedLimit / 1.008
 	local flat = session.seat.CFrame.LookVector * Vector3.new(1, 0, 1)
-	session.push.Force = pushing and flat.Unit * session.mass * cfg.BoostAccel or Vector3.zero
+	local force = pushing and flat.Unit * session.mass * cfg.BoostAccel or Vector3.zero
+	-- Speed retention: the steered-in front tyres scrub sideways in a drift (plus TCS cuts and downshifts), which
+	-- bled 100 -> 35 km/h. Top the speed back up to the drift's speed floor, along the direction of travel.
+	local powered = session.throttleValue ~= nil and session.throttleValue.Value > 0.5
+	local floor = logic:SpeedFloor(dt, held, powered, velocity.Magnitude, slip)
+	local travel = velocity * Vector3.new(1, 0, 1)
+	if floor and floor > velocity.Magnitude and travel.Magnitude > 1 then
+		local accel = math.min((floor - velocity.Magnitude) / 0.15, cfg.RetentionMaxAccel)
+		force += travel.Unit * session.mass * accel
+	end
+	session.push.Force = force
 
 	-- Drift assist (only while DRIFT is held, above MinSpeed). Rigid steering gives the car no natural way to rotate
 	-- into a slide, so:
