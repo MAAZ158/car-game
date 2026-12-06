@@ -1,5 +1,74 @@
 # Progress Log
 
+## 2026-12-07 — Phase 2 (dealerships, garage, beginner pick) — PASSED (branch `phase2-draft`, not merged)
+
+**Done-test passed** (real input): a fresh player joins at their own dealership, picks a beginner car (saved), takes it out of their garage, drives into the city, drives back in to store it, and it is all still there after rejoining.
+
+**Background**
+- The first attempt was started without approval: the test picker was removed before any garage existed, so no cars could load.
+- Recovery:
+  - The draft was saved on `phase2-draft`.
+  - `main` was restored to `a1b42e5`, and Rojo was resynced.
+  - The leftover `ServerScriptService.RateLimit` was deleted; it's now in `src/server/Util/`.
+- The plan is in `PHASE2_PLAN.md` on the `phase2-plan` branch.
+- The owner approved the plan with these changes:
+  - Safe zone only on the owner's own plot.
+  - Driveway lamps may be removed.
+  - Geometry first.
+  - Test picker removed only once the garage works.
+
+**Built**
+- `tools/BuildDealerships.luau`, run in edit mode with the owner's OK, built `workspace.Dealerships.<PlotId>` on all 20 plots:
+  - Showroom, office, and a mini garage (22 × 30 bay, open to the road).
+  - Invisible markers: `GarageZone`, `GarageSpawn`, `GarageTerminal`, `PlayerSpawn`.
+  - **Lamps removed: none.** No lamp stood in any garage driveway (still 1047).
+  - Each plot's `DealerSign` overlaps the driveway edge by 1 stud, but 15–21 studs up (above the 11-stud bay), so nothing blocks a car.
+- `DealershipService` (new):
+  - Plot assignment and spawning at `PlayerSpawn`.
+  - "Garage" prompt; other players' prompts are hidden.
+  - `SpawnOwnedCar`: rate limit, ownership, range 40, bay must be clear. The driver is seated automatically.
+  - `PickBeginnerCar`: once only, beginner cars only.
+  - Drive-in store loop at 5 Hz.
+  - `InDealership` is true **only on the car owner's own plot**. Another player's plot gives no cover.
+  - Hooks for later phases: `CanStore`, `GetGarageZone`, `GarageHasRoom`.
+- `DataService.AddCar` (GUID record, §16 schema) and the `HasPickedBeginner` attribute.
+- `VehicleService`: `SeatDriver`, and `SpawnCar(..., carUuid)`.
+- `src/server/Util/RateLimit.luau`.
+- Remotes: `PickBeginnerCar`, `SpawnOwnedCar`, `OpenGarage`, `Notify`.
+- Client: `BeginnerPickController` and `GarageController`.
+- **Removed:** `TestCarPicker`, `RequestTestCar`, `Vehicle.TestCarCooldown`. This happened only after the garage worked.
+
+**Bugs fixed**
+- **Auto-seat after spawn ejected the driver.** A-Chassis `Initialize` disables the DriveSeat on start; `SeatDriver` had already seated the player, so the disable kicked them out. `SpawnCar` now disables the seat before parenting, so `SeatDriver` waits for A-Chassis to enable it.
+- **Drive-in store left the A-Chassis gauges on screen** and didn't move the player to `PlayerSpawn`. Two causes:
+  - The car was destroyed while occupied.
+  - The client's own seat exit overwrote the server's move.
+
+  Now the `SeatWeld` is removed first (A-Chassis's normal exit removes the gauges), then after 0.5 s the car despawns and the player is moved.
+
+**Tests** (real E / clicks / W unless noted; positioning the player at the terminal and lining the car up at the bay is scripted)
+1. **Fresh player** (Studio profile reset with the owner's OK; old data was 1 Bolt Mini):
+   - The player spawns at their own `PlayerSpawn` (0 studs off).
+   - The pick screen shows on PC and on a Samsung Galaxy A06 in landscape (800×360). Everything fits.
+2. **Pick Pacer Hatch** (real tap on the phone): data has 1 car (`PacerHatch`, `IsBeginner`), `HasPickedBeginner` is true, and the screen closes. A second pick (Rook Wagon) is ignored.
+3. **Garage menu** with E lists the car. Clicking it spawns the car in the bay with the driver seated (gauges on).
+4. **Drive out:** `LeftGarage` turns true, and `InDealership` turns false on the road.
+5. **Drive in:** the car is stored, "Car stored in your garage." is shown, the player is at `PlayerSpawn` (0–0.1 studs), the gauges are gone, and the car is still in the data.
+6. **Rejoin:** no pick screen, no test picker, the car is listed in the menu and drives.
+7. **Abuse checks** (sent from the client like an exploiter):
+   - Ignored: a fake uuid, a number or table as uuid, a second pick, and picking a Hyper car.
+   - Refused when far from the garage ("Go to your garage...").
+   - Five spawns in a row → 1 car.
+   - Driving fully into plot 13's garage → not stored, and `InDealership` false.
+- **Output:** no script errors. The only warning is the old `rbxassetid://203785492` one from a plugin.
+
+**Known / open**
+- Teleporting a test character next to the terminal doesn't show the prompt until the character moves. Real players walk up, so this only affects the test harness.
+- `store()` waits a fixed 0.5 s before moving the driver. It's marked `shortcut:` in the code; upgrade it if high-ping players report landing in the bay.
+- The dealership geometry is in the place file, not in git. **Save the place.**
+
+**Next step:** the owner reviews `phase2-draft`. It is merged into `main` only after approval.
+
 ## 2026-12-06 — Drift keeps its speed (Drift.SpeedRetention)
 
 **Problem:** a long drift bled about 100 → 35 km/h, so drifting made you slower even with the +10% boost.
