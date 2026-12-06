@@ -74,11 +74,49 @@ function VehicleService.SpawnCar(player: Player, carId: string, cframe: CFrame):
 
 	local seat = model:FindFirstChildWhichIsA("VehicleSeat", true)
 	if seat then
+		-- Enter by prompt: the seat is enclosed by the body, so walking into it never seats you.
+		-- Only the owner can drive for now (others take cars through the steal flow, Phase 3-4).
+		-- shortcut: other players still see the prompt (it does nothing for them); hide it client-side in Phase 4.
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.ActionText = "Drive"
+		prompt.ObjectText = car.Name
+		prompt.MaxActivationDistance = Config.Vehicle.EnterRange
+		prompt.RequiresLineOfSight = false
+		prompt.Enabled = false -- A-Chassis keeps the seat disabled until it has initialised
+		local door = Instance.new("Attachment") -- driver's door (left side), so the prompt shows next to the car
+		door.Name = "DriverDoor"
+		door.Position = Vector3.new(-4.5, 1.5, 0)
+		door.Parent = seat
+		prompt.Parent = door
+		prompt.Triggered:Connect(function(who)
+			local humanoid = who.Character and who.Character:FindFirstChildOfClass("Humanoid")
+			if who.UserId ~= model:GetAttribute("OwnerUserId") or not humanoid or humanoid.Health <= 0 then
+				return
+			end
+			if seat.Occupant or seat.Disabled or humanoid.SeatPart then
+				return
+			end
+			seat:Sit(humanoid)
+		end)
+		local function refresh()
+			prompt.Enabled = not seat.Disabled and seat.Occupant == nil
+		end
+		seat:GetPropertyChangedSignal("Disabled"):Connect(refresh)
+		local lastDriver: Humanoid? = nil
 		seat:GetPropertyChangedSignal("Occupant"):Connect(function()
+			refresh()
+			-- On exit, put the driver beside the car (left side), not inside the body.
+			if not seat.Occupant and lastDriver and lastDriver.Parent and lastDriver.RootPart then
+				local _, size = model:GetBoundingBox()
+				local side = (seat.CFrame * CFrame.new(-(size.X / 2 + 3), 0, 0)).Position
+				lastDriver.RootPart.CFrame = CFrame.new(side + Vector3.new(0, 3, 0)) -- upright even if the car is tilted
+			end
+			lastDriver = seat.Occupant
 			if model:GetAttribute("State") ~= "Hot" then
 				model:SetAttribute("State", seat.Occupant and "Driven" or "Parked")
 			end
 		end)
+		refresh()
 	end
 	return model
 end
@@ -101,8 +139,30 @@ local function onTestCarRequest(player: Player, carId: unknown)
 	if look.Magnitude < 0.01 then
 		look = Vector3.new(0, 0, -1)
 	end
-	local pos = root.Position + root.CFrame.RightVector * 14 + Vector3.new(0, 3, 0)
-	VehicleService.SpawnCar(player, carId, CFrame.lookAt(pos, pos + look.Unit))
+	look = look.Unit
+	local right = look:Cross(Vector3.yAxis)
+	-- First spot (right, left, behind, ahead) whose car-sized box is free of buildings, props and other cars.
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local old = activeCars[player]
+	local replaced = old and not VehicleService.IsProtected(old) and old or nil -- it is about to be despawned
+	params.FilterDescendantsInstances = { player.Character, replaced }
+	local chosen
+	for _, offset in { right * 14, -right * 14, -look * 20, look * 20 } do
+		for _, facing in { look, right, -right, -look } do -- e.g. along a narrow street rather than across it
+			local cf = CFrame.lookAt(root.Position + offset, root.Position + offset + facing)
+			if #workspace:GetPartBoundsInBox(cf, Vector3.new(9, 4, 34), params) == 0 then -- car + room to drive off
+				chosen = cf
+				break
+			end
+		end
+		if chosen then
+			break
+		end
+	end
+	-- No clear spot: fall back to the right side so a car still appears (the player can reverse out).
+	chosen = chosen or CFrame.lookAt(root.Position + right * 14, root.Position + right * 14 + look)
+	VehicleService.SpawnCar(player, carId, chosen + Vector3.new(0, 1, 0))
 end
 
 function VehicleService.Init()

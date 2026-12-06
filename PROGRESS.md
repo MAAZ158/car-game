@@ -1,5 +1,18 @@
 # Progress Log
 
+## 2026-12-06 — Fix: couldn't get into a spawned car
+
+**Bug (reported by you):** walking into a spawned car never seated you. The driver's seat sits inside the car body's solid floor block, so your character could never touch it. My Phase 1 tests seated the player by script, so they missed it.
+
+**Fixes (VehicleService + Config):**
+- Spawned cars get a **"Drive" prompt** at the driver's door (press E on PC, tap on mobile, `Config.Vehicle.EnterRange = 16` studs, no line-of-sight needed). Only the car's owner can use it for now; others will take cars through the steal flow (Phase 3–4). The prompt turns off while the seat is taken or the chassis is still loading.
+- **Getting out** (Space / jump) now puts you beside the car's left side, upright, instead of inside the body.
+- **Test car placement:** the picker used to spawn the car at your side facing where you look, which could put its nose against a building (it then couldn't drive). It now tries right, left, behind and ahead of you, each facing 4 ways, and uses the first spot with a clear 9 × 34-stud box (car plus room to drive off). If none is clear, it falls back to the old spot.
+
+**Tested with real input** (picker request → real E key → real W/S → real Space): seated on E; drove forward to 42 studs/s and braked/reversed; on exit, landed 6.7 studs to the car's left and the prompt came back.
+
+**Also:** the Rojo server crashed (file-watcher error, `change_processor.rs`). It's restarted, but the Studio plugin must be reconnected (Plugins → Rojo → Connect). This fix was pushed into Studio directly and matches the file in git.
+
 ## 2026-12-06 — Phase 1 build + tests — PASSED (tests 1–6); test 7 (human drive) pending
 
 **Verdict:** every automated test (1–6) passed. Test 7 (a human drives and judges the feel) and the two approval points (day/night look, driving/drift feel) are waiting for you.

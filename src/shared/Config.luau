@@ -33,5 +33,6 @@ return {
 	-- One full day takes CycleMinutes real minutes. Night is ClockTime >= NightStart or < NightEnd.
 	DayNight = { CycleMinutes = 20, NightStart = 18.5, NightEnd = 6.0 },
 
-	Vehicle = { TestCarCooldown = 3 },
+	-- EnterRange: studs from the car for the "Drive" prompt (the seat sits inside the body, so touching it can't seat you).
+	Vehicle = { TestCarCooldown = 3, EnterRange = 16 },
 }
