@@ -1,0 +1,26 @@
+{
+    "name":  "car-game",
+    "tree":  {
+                 "$className":  "DataModel",
+                 "ServerScriptService":  {
+                                             "$path":  "src/server",
+                                             "$ignoreUnknownInstances":  true,
+                                             "Packages":  {
+                                                              "$path":  "src/packages"
+                                                          }
+                                         },
+                 "ReplicatedStorage":  {
+                                           "$ignoreUnknownInstances":  true,
+                                           "Shared":  {
+                                                          "$path":  "src/shared"
+                                                      }
+                                       },
+                 "StarterPlayer":  {
+                                       "$ignoreUnknownInstances":  true,
+                                       "StarterPlayerScripts":  {
+                                                                    "$path":  "src/client",
+                                                                    "$ignoreUnknownInstances":  true
+                                                                }
+                                   }
+             }
+}

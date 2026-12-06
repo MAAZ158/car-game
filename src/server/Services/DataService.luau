@@ -1,0 +1,96 @@
+-- Loads/saves player data with ProfileStore (session-locked, so data can't duplicate across servers).
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local ProfileStore = require(ServerScriptService.Packages.ProfileStore)
+local Config = require(ReplicatedStorage.Shared.Config)
+
+-- Design doc section 16 schema
+local TEMPLATE = {
+	Cash = Config.StartingCash,
+	Cars = {}, -- [carUuid] = { ModelId, Rarity, BaseValue, IsBeginner, Customization, Tuning, LockedUntil, ProtectedUntil, AcquiredAt, ForSale, SalePrice }
+	Dealership = { Level = 1, DisplaySlots = 2, GarageSize = 5, Upgrades = {} },
+	Freeze = { ExpiresAt = 0, LastUsed = 0 },
+	RaceStats = { DailyPrizeEarned = 0, LastReset = 0, Wins = 0 },
+	HasPickedBeginner = false,
+}
+
+local store = ProfileStore.New("PlayerData_v1", TEMPLATE)
+local profiles: { [Player]: any } = {}
+
+local DataService = {}
+
+local function onPlayerAdded(player: Player)
+	local profile = store:StartSessionAsync(tostring(player.UserId), {
+		Cancel = function()
+			return player.Parent ~= Players
+		end,
+	})
+	if not profile then
+		player:Kick("Could not load your data. Please rejoin.")
+		return
+	end
+
+	profile:AddUserId(player.UserId)
+	profile:Reconcile()
+	profile.OnSessionEnd:Connect(function()
+		profiles[player] = nil
+		player:Kick("Your data was loaded on another server. Please rejoin.")
+	end)
+
+	if player.Parent ~= Players then
+		profile:EndSession() -- left while loading
+		return
+	end
+	profiles[player] = profile
+
+	local leaderstats = Instance.new("Folder")
+	leaderstats.Name = "leaderstats"
+	local cash = Instance.new("IntValue")
+	cash.Name = "Cash"
+	cash.Value = profile.Data.Cash
+	cash.Parent = leaderstats
+	leaderstats.Parent = player
+end
+
+local function onPlayerRemoving(player: Player)
+	local profile = profiles[player]
+	if profile then
+		profile:EndSession()
+	end
+end
+
+-- Returns the live data table, or nil if the profile isn't loaded.
+function DataService.GetData(player: Player)
+	local profile = profiles[player]
+	return profile and profile.Data
+end
+
+-- Adds (or with a negative amount, removes) cash. Returns false if not loaded or it would go below 0.
+function DataService.AddCash(player: Player, amount: number): boolean
+	local data = DataService.GetData(player)
+	if not data or amount ~= amount or math.floor(amount) ~= amount then
+		return false
+	end
+	local newCash = data.Cash + amount
+	if newCash < 0 then
+		return false
+	end
+	data.Cash = newCash
+	local stats = player:FindFirstChild("leaderstats")
+	if stats then
+		stats.Cash.Value = newCash
+	end
+	return true
+end
+
+function DataService.Init()
+	Players.PlayerAdded:Connect(onPlayerAdded)
+	Players.PlayerRemoving:Connect(onPlayerRemoving)
+	for _, player in Players:GetPlayers() do
+		task.spawn(onPlayerAdded, player)
+	end
+end
+
+return DataService
