@@ -40,7 +40,7 @@ return {
 	DayNight = { CycleMinutes = 20, NightStart = 18.5, NightEnd = 6.0 },
 
 	-- EnterRange: studs from the car for the "Drive" prompt (the seat sits inside the body, so touching it can't seat you).
-	Vehicle = { EnterRange = 16 },
+	Vehicle = { TestCarCooldown = 3, EnterRange = 16 },
 
 	-- SpawnCooldown/PickCooldown: seconds between requests. RequestRange: max studs from your own garage to spawn a car.
 	-- PromptRange: studs for the "Garage" menu prompt on the terminal.

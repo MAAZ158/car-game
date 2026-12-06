@@ -4,8 +4,8 @@
 -- Plot-local frame: x across the plot (-55..55), z from the road side (-60) to the back (+60); the marker's -Z faces the road.
 local CollectionService = game:GetService("CollectionService")
 
--- false: only list street lamps that block a garage driveway. true: also remove them (needs the owner's OK).
-local REMOVE_LAMPS = false
+-- false: only list street lamps that block a garage driveway. true: also remove them (approved by the owner).
+local REMOVE_LAMPS = true
 
 local GROUND = 0.25 -- PlotPad top (BuildCity: ROAD_TOP + 0.05)
 local WALL = 1
@@ -28,6 +28,7 @@ root.Name = "Dealerships"
 
 local report = {}
 local removedLamps = 0
+local seenLamps = {}
 
 local function build(marker)
 	local id = marker:GetAttribute("PlotId")
@@ -81,18 +82,29 @@ local function build(marker)
 
 	model.Parent = root
 
-	-- Driveway corridor: bay front to road edge (plot front z -60, road 8 further), 24 wide around the bay centre.
+	-- Driveway corridor: bay front to road edge (plot front z -60, road 8 further), as wide as the bay (22; sign pole at x 18 is outside).
 	local corridor = base * CFrame.new(30, 10, -60)
 	local params = OverlapParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { model, workspace.Terrain }
 	local others = {}
-	for _, p in workspace:GetPartBoundsInBox(corridor, Vector3.new(24, 19.5, 20), params) do
+	for _, p in workspace:GetPartBoundsInBox(corridor, Vector3.new(22, 19.5, 20), params) do
 		if p.Name == "LampPole" or p.Name == "LampHead" then
-			removedLamps += 1
-			table.insert(report, ("plot %s: %s %s at %s"):format(id, REMOVE_LAMPS and "removed" or "blocking", p.Name, tostring(p.Position)))
-			if REMOVE_LAMPS then
-				p:Destroy()
+			-- A lamp is a LampPole + LampHead pair at the same X/Z in City.Lights: handle both together, once.
+			local key = ("%d,%d"):format(math.round(p.Position.X), math.round(p.Position.Z))
+			if not seenLamps[key] then
+				seenLamps[key] = true
+				removedLamps += 1
+				table.insert(report, ("plot %s: %s lamp at x %s z %s"):format(id, REMOVE_LAMPS and "removed" or "blocking",
+					key:match("^(.-),"), key:match(",(.*)$")))
+				if REMOVE_LAMPS then
+					for _, part in p.Parent:GetChildren() do
+						if (part.Name == "LampPole" or part.Name == "LampHead")
+							and ("%d,%d"):format(math.round(part.Position.X), math.round(part.Position.Z)) == key then
+							part:Destroy()
+						end
+					end
+				end
 			end
 		elseif p.Name ~= "PlotPad" and p.Name ~= "DealershipPlot" and not p.Name:find("Road") and p.Parent and p.Parent.Name ~= "Roads" then
 			table.insert(others, p:GetFullName())
@@ -109,4 +121,4 @@ for _, marker in CollectionService:GetTagged("DealershipPlot") do
 	n += 1
 end
 root.Parent = workspace
-return ("Dealerships built: %d | driveway lamp parts %s: %d\n%s"):format(n, REMOVE_LAMPS and "removed" or "found (not removed)", removedLamps, table.concat(report, "\n"))
+return ("Dealerships built: %d | driveway lamps %s: %d\n%s"):format(n, REMOVE_LAMPS and "removed" or "found (not removed)", removedLamps, table.concat(report, "\n"))

@@ -3,6 +3,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local NAMES = {
+	"RequestTestCar", -- Phase 1 testing only; removed once the Phase 2 garage works
 	"PickBeginnerCar", -- C->S carId: first-join beginner pick
 	"SpawnOwnedCar", -- C->S carUuid: take an owned car out of your garage
 	"OpenGarage", -- S->C list of { uuid, carId, out }: garage menu

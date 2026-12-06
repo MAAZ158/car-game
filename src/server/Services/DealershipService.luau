@@ -11,7 +11,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local CarCatalog = require(ReplicatedStorage.Shared.CarCatalog)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
-local RateLimit = require(ServerScriptService.RateLimit)
+local RateLimit = require(ServerScriptService.Util.RateLimit)
 local DataService = require(script.Parent.DataService)
 local VehicleService = require(script.Parent.VehicleService)
 
@@ -239,20 +239,16 @@ local function update()
 			continue
 		end
 		local pos = seat.Position
-		local inDealership = false
-		for _, plot in plots do
-			if inPlotArea(plot, pos) then
-				inDealership = true
-				break
-			end
-		end
+		local ownerId = model:GetAttribute("OwnerUserId")
+		local owner = ownerId and Players:GetPlayerByUserId(ownerId)
+		local plot = owner and playerPlot[owner]
+		-- Safe only on its OWNER'S plot (garage included); another player's plot gives no cover during a chase.
+		local inDealership = plot ~= nil and inPlotArea(plot, pos)
 		if model:GetAttribute("InDealership") ~= inDealership then
 			model:SetAttribute("InDealership", inDealership) -- safe from stealing (Phase 4 reads this)
 		end
 
-		local owner = model:GetAttribute("CarUuid") and Players:GetPlayerByUserId(model:GetAttribute("OwnerUserId"))
-		local plot = owner and playerPlot[owner]
-		local zone = plot and part(plot, "GarageZone")
+		local zone = model:GetAttribute("CarUuid") and plot and part(plot, "GarageZone")
 		if zone then
 			if not inBox(zone, pos) then
 				model:SetAttribute("LeftGarage", true)
