@@ -93,7 +93,9 @@ function DataService.AddCash(player: Player, amount: number): boolean
 end
 
 -- Adds a CarCatalog car to the player's Cars (design doc section 16 record). Returns its new uuid, or nil.
-function DataService.AddCar(player: Player, carId: string): string?
+-- isBeginner: true only for the first-join pick (beginner cars can never be stolen); a Stock car won or stolen
+-- from a world spawn is a normal car even if its model is also offered as a beginner pick.
+function DataService.AddCar(player: Player, carId: string, isBeginner: boolean): string?
 	local data = DataService.GetData(player)
 	local car = CarCatalog[carId]
 	if not data or not car then
@@ -101,7 +103,7 @@ function DataService.AddCar(player: Player, carId: string): string?
 	end
 	local uuid = HttpService:GenerateGUID(false)
 	data.Cars[uuid] = {
-		ModelId = carId, Rarity = car.Rarity, BaseValue = car.BaseValue, IsBeginner = car.IsBeginner,
+		ModelId = carId, Rarity = car.Rarity, BaseValue = car.BaseValue, IsBeginner = isBeginner == true,
 		Customization = {}, Tuning = {}, LockedUntil = 0, ProtectedUntil = 0, AcquiredAt = os.time(),
 		ForSale = false, SalePrice = 0,
 	}

@@ -3,13 +3,25 @@ return {
 	StartingCash = 1000,
 	MaxPlayers = 20,
 
+	-- World car spawns. ZoneJitter: max studs the alert circle's centre is moved off the real spot (circle = RadiusSize).
+	-- Bids: the first bid is at least the car's BaseValue, each next bid beats the top bid by MinBidStep, and no bid may
+	-- exceed the bidder's cash (no maximum). BidRateLimit: seconds between bids per player.
 	Spawn = { IntervalMin = 75, IntervalMax = 105, Countdown = 15, DespawnAfter = 120,
-		RadiusSize = 300, InteractRange = 12, MaxActiveSpawns = 2 },
+		RadiusSize = 300, InteractRange = 12, MaxActiveSpawns = 2,
+		ZoneJitter = 150, MinBidStep = 50, BidRateLimit = 0.3 },
 	RarityWeights = { Stock = 50, Street = 28, Sport = 14, Super = 6, Hyper = 2 },
-	BidCaps = { Stock = 2000, Street = 8000, Sport = 25000, Super = 80000, Hyper = 200000 },
 
+	-- Unlock bar: the marker crosses the bar at MarkerSpeed bar-widths per second; UnlockZone is the target's width as a
+	-- fraction of the bar (Hyper is meant to be really hard). MinPressGap/UnlockTimeout/MaxUnlockPresses bound a
+	-- plausible attempt. AbandonTime: a stolen (Hot) car with no driver for this long is removed (Phase 3 spawn cars;
+	-- from Phase 4 a stolen player-owned car returns to its owner's garage instead).
 	Steal = { JackSpeedThreshold = 10, JackHoldTime = 2, JackRange = 15, UnlockHitsNeeded = 3,
-		DealershipLockTime = 120 },
+		DealershipLockTime = 120,
+		UnlockZone = { Stock = 0.25, Street = 0.21, Sport = 0.17, Super = 0.14, Hyper = 0.07 },
+		MarkerSpeed = 1.0, MinPressGap = 0.25, UnlockTimeout = 30, MaxUnlockPresses = 20, AbandonTime = 30 },
+
+	-- Studio playtests only (never active in a live server): "+$10,000" test cash button.
+	Studio = { TestCashAmount = 10000 },
 
 	Chase = { ZoneRadius = 800, JoinWindow = 30, MaxChasers = 5, StolenCarHP = 100,
 		DamagePerHit = 10, HitMinRelSpeed = 20, HitCooldown = 1,

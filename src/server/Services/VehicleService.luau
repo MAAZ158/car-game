@@ -82,8 +82,9 @@ function VehicleService.SeatDriver(model: Model, humanoid: Humanoid)
 	end
 end
 
--- carUuid: the player's saved car record this model represents (Cars[carUuid] in DataService).
-function VehicleService.SpawnCar(player: Player, carId: string, cframe: CFrame, carUuid: string?): Model?
+-- Builds a car model from CarCatalog (attributes, tune values, Drive prompt) and parents it to workspace.Cars.
+-- ownerUserId nil = a world spawn nobody owns yet (its Drive prompt stays off until it gets an owner).
+local function build(carId: string, cframe: CFrame, ownerUserId: number?, state: string, carUuid: string?): Model?
 	local car = CarCatalog[carId]
 	local models = ReplicatedStorage:FindFirstChild("CarModels")
 	local template = car and models and models:FindFirstChild(car.ModelName)
@@ -92,21 +93,12 @@ function VehicleService.SpawnCar(player: Player, carId: string, cframe: CFrame, 
 		return nil
 	end
 
-	local old = activeCars[player]
-	if old then
-		if VehicleService.IsProtected(old) then
-			activeCars[player] = nil -- leave it in the world; the chase owns it now
-		else
-			VehicleService.Despawn(old)
-		end
-	end
-
 	local model = template:Clone()
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic -- always streams in whole
 	model:SetAttribute("CarId", carId)
-	model:SetAttribute("OwnerUserId", player.UserId)
+	model:SetAttribute("OwnerUserId", ownerUserId)
 	model:SetAttribute("Rarity", car.Rarity)
-	model:SetAttribute("State", "Parked")
+	model:SetAttribute("State", state)
 	model:SetAttribute("InChase", false)
 	model:SetAttribute("CarUuid", carUuid)
 	-- Read by the patched A-Chassis Tune (tools/BuildCars.luau) and DriftController.
@@ -121,7 +113,6 @@ function VehicleService.SpawnCar(player: Player, carId: string, cframe: CFrame, 
 		driveSeat.Disabled = true
 	end
 	model.Parent = carsFolder
-	activeCars[player] = model
 
 	local seat = model:FindFirstChildWhichIsA("VehicleSeat", true)
 	if seat then
@@ -146,8 +137,9 @@ function VehicleService.SpawnCar(player: Player, carId: string, cframe: CFrame, 
 			VehicleService.SeatDriver(model, humanoid)
 		end)
 		local function refresh()
-			prompt.Enabled = seat.Occupant == nil
+			prompt.Enabled = seat.Occupant == nil and model:GetAttribute("OwnerUserId") ~= nil
 		end
+		model:GetAttributeChangedSignal("OwnerUserId"):Connect(refresh)
 		local lastDriver: Humanoid? = nil
 		seat:GetPropertyChangedSignal("Occupant"):Connect(function()
 			refresh()
@@ -158,13 +150,72 @@ function VehicleService.SpawnCar(player: Player, carId: string, cframe: CFrame, 
 				lastDriver.RootPart.CFrame = CFrame.new(side + Vector3.new(0, 3, 0)) -- upright even if the car is tilted
 			end
 			lastDriver = seat.Occupant
-			if model:GetAttribute("State") ~= "Hot" then
+			local state = model:GetAttribute("State")
+			if state ~= "Hot" and state ~= "WorldSpawn" then
 				model:SetAttribute("State", seat.Occupant and "Driven" or "Parked")
 			end
 		end)
 		refresh()
 	end
 	return model
+end
+
+-- Returns the player's current active car to the garage (unless it's Hot / in a chase, which stays in the world).
+local function replaceActive(player: Player)
+	local old = activeCars[player]
+	if old then
+		if VehicleService.IsProtected(old) then
+			activeCars[player] = nil -- leave it in the world; the chase owns it now
+		else
+			VehicleService.Despawn(old)
+		end
+	end
+end
+
+-- carUuid: the player's saved car record this model represents (Cars[carUuid] in DataService).
+function VehicleService.SpawnCar(player: Player, carId: string, cframe: CFrame, carUuid: string?): Model?
+	if not CarCatalog[carId] then
+		return nil
+	end
+	replaceActive(player)
+	local model = build(carId, cframe, player.UserId, "Parked", carUuid)
+	activeCars[player] = model
+	return model
+end
+
+-- A random world spawn (Phase 3): no owner, State "WorldSpawn". It's anchored once A-Chassis has set it up
+-- (Initialize unanchors the car itself), so nobody can push it away before it's won or stolen.
+function VehicleService.SpawnWorldCar(carId: string, cframe: CFrame): Model?
+	local model = build(carId, cframe, nil, "WorldSpawn", nil)
+	local seat = model and model:FindFirstChildWhichIsA("VehicleSeat", true)
+	if seat then
+		task.spawn(function()
+			local waited = 0
+			while seat.Disabled and waited < 10 and model.Parent do
+				waited += task.wait()
+			end
+			if model.Parent and model:GetAttribute("State") == "WorldSpawn" then
+				seat.Anchored = true -- the whole car is welded to the seat
+			end
+		end)
+	end
+	return model
+end
+
+-- Hands a world spawn to a player. Won by bid (carUuid set): it becomes their active car (replace rule applies).
+-- Stolen (hot = true): State "Hot", not their active car and not in their data until they deliver it.
+function VehicleService.ClaimWorldCar(model: Model, player: Player, carUuid: string?, hot: boolean?)
+	if not hot then
+		replaceActive(player)
+		activeCars[player] = model
+	end
+	model:SetAttribute("CarUuid", carUuid)
+	model:SetAttribute("State", if hot then "Hot" else "Parked")
+	model:SetAttribute("OwnerUserId", player.UserId)
+	local seat = model:FindFirstChildWhichIsA("VehicleSeat", true)
+	if seat then
+		seat.Anchored = false
+	end
 end
 
 function VehicleService.Init()

@@ -1,5 +1,87 @@
 # Progress Log
 
+## 2026-12-07 — Phase 3 (random spawns + bid-or-steal) — PASSED (branch `phase3-draft`, not merged)
+
+**Done-test passed:** spawned cars can be won by bidding or stolen with the unlock bar, and the winner owns the car in their data (checked again in a new session).
+
+**Plan:** `PHASE3_PLAN.md` v2 on `phase3-plan`. Approved changes:
+- Minimum bid = BaseValue (`BidCaps` removed).
+- Studio test cash.
+- Abandon timer of 30 s.
+- Unlock tuning.
+- Bid or steal on foot only.
+- Phase 6 prize note.
+
+**Built**
+- `Config`: `BidCaps` removed. Added `Spawn.ZoneJitter`, `Spawn.MinBidStep`, `Spawn.BidRateLimit`, the `Steal.UnlockZone` widths, `Steal.MarkerSpeed = 1.0`, `MinPressGap`, `UnlockTimeout`, `MaxUnlockPresses` and `AbandonTime = 30`, and `Studio.TestCashAmount`.
+- `Remotes`: `CarSpawned`, `SpawnEnded`, `CountdownUpdate`, `PlaceBid`, `UnlockStarted` and `SubmitUnlock`. `StudioAddCash` is created only when `RunService:IsStudio()`.
+- `VehicleService`:
+  - One shared `build()`.
+  - `SpawnWorldCar`: no owner, no Drive prompt, anchored.
+  - `ClaimWorldCar`: a won car becomes the active car under the replace rule; a stolen car becomes Hot.
+- `CarSpawnService` (new):
+  - Weighted rarity, a free spawn point, and a zone alert with jitter.
+  - The countdown starts on the first player who is on foot and in range.
+  - Bids are checked for: integer, countdown running, on foot, in range, at least the minimum or top + `MinBidStep`, at most your cash, and garage room.
+  - When the countdown ends, the highest bidder who can still pay gets the car. Nobody else pays.
+  - Despawn after 120 s.
+  - `SpawnNow` is a server-only test hook.
+- `StealService` (new):
+  - A Steal prompt (F / tap) starts an attempt. The server picks the zones and replays the press times with `shared/UnlockBar`, so the client can't claim hits.
+  - A steal cancels all bids, makes the car Hot (no data change) and seats the thief.
+  - Abandon: the car is removed 30 s after the thief left it, and the timer resets when they get back in.
+  - If the thief leaves the game, the car is removed.
+- `DealershipService`: a Hot spawn car can be stored 120 s after the steal, if the garage has room. Only then is it added to data.
+- `StudioTestService` + `StudioCashController`: the "+$10000 (Studio)" button. Both return early outside Studio.
+- Client: `SpawnAlertController` (banner, ring, bid panel) and `UnlockBarController` (bar, STOP button, Space, and the Hot HUD).
+- `tools/TestUnlockBar.luau`: self-check, passes.
+
+**Deviations from the plan**
+- `DataService.AddCar(player, carId, isBeginner)`: won and stolen cars are saved with `IsBeginner = false`. Stock spawns are allowed, because every Stock catalog car is a beginner model.
+- No `StartUnlock` remote: the server-side Steal prompt starts the attempt.
+- The server decides hits from the press times (stricter than the plan's timing-only check).
+- There are 31 `CarSpawnPoint` markers, not 36.
+
+**Test results** (two-player `multiplayer_playtest` and solo, with real clicks and keys where timing allows)
+- **Rarity:** 200 rolls gave Stock 57.5% (about 2σ of noise). 20,000 rolls were within 0.52% of the weights.
+- **Spawning:**
+  - The banner and ring are correct, and the ring contains the car (zone 125 studs from the car).
+  - Despawn at 120 s works, and the natural spawn loop works.
+- **Studio cash button:** 1,000 → 11,000.
+- **Bids:**
+  - Refused: below the minimum, not a step of $50, over your cash, a non-integer, a fake id, and while seated.
+  - A seated player does not start the countdown.
+  - A single bidder paid exactly BaseValue ($22,000).
+  - Outbid P2 → P1 → P2. P2 couldn't pay at the end, so P1 got the car at $6,050 and P2 paid nothing.
+  - Spam: 1 of 30 back-to-back bids was accepted.
+- **Steal:**
+  - A second thief is blocked.
+  - Space and tap presses count, and Space doesn't make you jump.
+  - Submitting after the car was sold → "Too late".
+  - A perfectly timed steal → Hot, the thief is seated, and the spawn ends.
+  - Steal during the countdown with P2's valid $800 bid → bids cancelled, nobody paid.
+- **Unlock abuse, all refused:** a fake id, presses closer than `MinPressGap`, press times later than the server's elapsed time, only 2 hits, a second submission, and 30 spammed submissions.
+- **Delivery:**
+  - The HUD shows "STOLEN: wait 1:49".
+  - Driving in early → "Wait 101s before you can store this car."
+  - After 120 s the drive-in stored the car: it's in data with `IsBeginner = false`, the player is back at `PlayerSpawn`, and the HUD and gauges are cleared.
+- **Abandon:**
+  - The HUD shows "Get back in the stolen car! Gone in 27s".
+  - Getting back in (real E) clears the timer.
+  - Leaving the car removed it after about 30 s, with the toast "You left the stolen car too long…".
+- **Thief leaves the game:** the Hot car is removed immediately.
+- **Rejoin (new solo session):** the won KestrelGT and $9,000 are still in data, and it spawns from the garage with the driver seated.
+- **Phone (Galaxy A06 landscape):**
+  - The banner, bid panel and unlock bar all fit.
+  - Taps on STOP count.
+  - The bid panel sits behind the unlock bar while unlocking. It's cosmetic; the bar is on top.
+- **Hyper attempts:** **not measured with a human.** Simulated input lags about 1 s and the Hyper window is only ±35 ms, so the automated taps can't aim.
+  - Estimate from the real `UnlockBar.Check`, with a player aiming at every pass and Gaussian timing error, inside the 30 s limit: average attempts for Hyper are about **1.2 at 50 ms error, 2.4 at 80 ms, and 4.9 at 120 ms**. Every other rarity is 1.0–1.4.
+  - So Hyper is the only hard rarity, and maybe not "really hard" yet. The main lever is the number of presses that fit in 30 s, about 15. Owner to tap-test on a phone.
+- **Logs:** no script errors. The only red lines are A-Chassis `…Sounds … discarded event` after a stolen car was destroyed (the car's own sound script). Harmless.
+
+**Next step:** the owner tests the Hyper unlock on a real phone (and retunes `UnlockZone.Hyper` / `MaxUnlockPresses` / `UnlockTimeout` if needed). Then approve the merge into `main`.
+
 ## 2026-12-07 — Phase 2 (dealerships, garage, beginner pick) — PASSED (branch `phase2-draft`, not merged)
 
 **Done-test passed** (real input): a fresh player joins at their own dealership, picks a beginner car (saved), takes it out of their garage, drives into the city, drives back in to store it, and it is all still there after rejoining.

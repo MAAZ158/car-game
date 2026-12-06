@@ -44,13 +44,15 @@ Car spawns → reach it → bid or steal → (if stolen) survive the chase → d
 
 Five tiers (names are working names; may change):
 
-| Tier | Name | Example value range [TUNE] | Bid cap [TUNE] | Race heat class |
+| Tier | Name | Example value range [TUNE] | Min bid | Race heat class |
 |---|---|---|---|---|
-| 1 | **Stock** | $500 – $2,500 | $2,000 | Heat 1 |
-| 2 | **Street** | $2,500 – $10,000 | $8,000 | Heat 2 |
-| 3 | **Sport** | $10,000 – $35,000 | $25,000 | Heat 3 |
-| 4 | **Super** | $35,000 – $100,000 | $80,000 | Heat 4 |
-| 5 | **Hyper** | $100,000 – $300,000 | $200,000 | Heat 5 |
+| 1 | **Stock** | $500 – $2,500 | car value | Heat 1 |
+| 2 | **Street** | $2,500 – $10,000 | car value | Heat 2 |
+| 3 | **Sport** | $10,000 – $35,000 | car value | Heat 3 |
+| 4 | **Super** | $35,000 – $100,000 | car value | Heat 4 |
+| 5 | **Hyper** | $100,000 – $300,000 | car value | Heat 5 |
+
+> Changed 2026-12-07 (Phase 3): the per-rarity **bid caps were removed**, replaced by **min bid = car value** (the car's `BaseValue`). Each new bid must beat the top bid by `Spawn.MinBidStep` and can't exceed the bidder's cash; there is no maximum.
 
 - **Rarity** = car tier. **Heat** = race class. They are separate systems, linked only by: *a car's rarity decides which heat class it can race in.*
 - ⚠️ Use **fictional car brands/models**. No real brand names or logos (Roblox IP takedown risk).
@@ -63,7 +65,7 @@ Five tiers (names are working names; may change):
 2. All players get an alert (iPad + on-screen) showing a **radius zone**, not the exact spot.
 3. The **first player to reach the car** starts a **15-second countdown**.
 4. During the countdown, players **standing at the car** (small interaction range, not the general radius) can:
-   - **Bid:** highest bid when the countdown ends buys the car legally. Bids are **capped by rarity** (table above). Bid money is removed from the game (money sink).
+   - **Bid:** highest bid when the countdown ends buys the car legally. The **minimum bid is the car's value**; each new bid must beat the top bid by at least `Spawn.MinBidStep`, up to the bidder's cash (no maximum). Bidding and stealing need the player **on foot**. Bid money is removed from the game (money sink).
    - **Steal:** complete the **unlock bar minigame** (section 6). Success → thief drives off immediately, the car becomes **hot**, and a chase starts (section 8).
 5. If nobody bids or steals → car despawns after **60s** [TUNE].
 6. Tie on bid → earliest bid wins.
@@ -246,7 +248,7 @@ Config = {
   Spawn = { IntervalMin = 120, IntervalMax = 180, Countdown = 15, DespawnAfter = 60,
             RadiusSize = 300, InteractRange = 12 },
   RarityWeights = { Stock = 50, Street = 28, Sport = 14, Super = 6, Hyper = 2 },
-  BidCaps = { Stock = 2000, Street = 8000, Sport = 25000, Super = 80000, Hyper = 200000 },
+  -- BidCaps removed (Phase 3): min bid = car value, see section 3.
 
   Steal = { JackSpeedThreshold = 10, JackHoldTime = 2, JackRange = 15, UnlockHitsNeeded = 3,
             DealershipLockTime = 120 },
@@ -354,6 +356,7 @@ StarterGui/            -- iPad UI, HUD, chase HUD, countdown, bid UI
 
 ### Phase 6 — Core economy
 - Instant sell (50%), net worth calculation, leaderboard.
+- **Note (decided 2026-12-07, not built yet):** Heat 1 first place pays about **Street car value / 5.5 (≈ $1,100)**, so 5–6 wins buy a Street car.
 - **Done when:** players can sell cars and see a net worth leaderboard. → **MVP PLAYTEST**
 
 ### Phase 7 — Showroom trading

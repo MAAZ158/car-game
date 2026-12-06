@@ -76,12 +76,28 @@ function DealershipService.GarageHasRoom(player: Player): boolean
 	return stored < data.Dealership.GarageSize
 end
 
+local lastWarn: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any -- weak: removed cars drop out
+
 -- Whether driving this car into the owner's garage stores it.
--- shortcut: Phase 5 adds the Config.Steal.DealershipLockTime check for stolen cars here (Hot cars are refused for now).
+-- A stolen world spawn (HotSpawnCar) can be stored once Steal.DealershipLockTime has passed since StolenAt and the
+-- garage has room; storing it is what adds it to the thief's data. Other Hot cars are refused (chase rules, Phase 5).
 function DealershipService.CanStore(player: Player, model: Model): boolean
 	local data = DataService.GetData(player)
+	if not data then
+		return false
+	end
+	if model:GetAttribute("HotSpawnCar") then
+		local wait = Config.Steal.DealershipLockTime - (workspace:GetServerTimeNow() - (model:GetAttribute("StolenAt") or 0))
+		local problem = if wait > 0 then ("Wait %ds before you can store this car."):format(math.ceil(wait))
+			elseif not DealershipService.GarageHasRoom(player) then "Your garage is full." else nil
+		if problem and os.clock() - (lastWarn[model] or 0) > 3 then
+			lastWarn[model] = os.clock()
+			notify(player, problem)
+		end
+		return problem == nil
+	end
 	local uuid = model:GetAttribute("CarUuid")
-	return data ~= nil and uuid ~= nil and data.Cars[uuid] ~= nil and model:GetAttribute("State") ~= "Hot"
+	return uuid ~= nil and data.Cars[uuid] ~= nil and model:GetAttribute("State") ~= "Hot"
 end
 
 -- ── Plots and spawning ─────────────────────────────────────────────────────
@@ -202,7 +218,7 @@ local function onPickBeginnerCar(player: Player, carId: unknown)
 	if not data or data.HasPickedBeginner or not car or not car.IsBeginner then
 		return
 	end
-	if DataService.AddCar(player, carId :: string) then
+	if DataService.AddCar(player, carId :: string, true) then
 		data.HasPickedBeginner = true
 		player:SetAttribute("HasPickedBeginner", true)
 	end
@@ -211,6 +227,17 @@ end
 -- ── Drive-in storing + safe flag (5 Hz) ────────────────────────────────────
 
 local function store(player: Player, plot: Plot, model: Model)
+	if model:GetAttribute("HotSpawnCar") then
+		-- Delivered: the stolen spawn becomes a normal car in the thief's data, then is stored like any other.
+		local uuid = DataService.AddCar(player, model:GetAttribute("CarId"), false)
+		if not uuid then
+			return
+		end
+		model:SetAttribute("CarUuid", uuid)
+		model:SetAttribute("HotSpawnCar", nil)
+		model:SetAttribute("State", "Parked")
+		notify(player, "Delivered! The car is yours.")
+	end
 	if VehicleService.IsProtected(model) then
 		return
 	end
@@ -254,7 +281,8 @@ local function update()
 			model:SetAttribute("InDealership", inDealership) -- safe from stealing (Phase 4 reads this)
 		end
 
-		local zone = model:GetAttribute("CarUuid") and plot and part(plot, "GarageZone")
+		local storable = model:GetAttribute("CarUuid") or model:GetAttribute("HotSpawnCar")
+		local zone = storable and plot and part(plot, "GarageZone")
 		if zone then
 			if not inBox(zone, pos) then
 				model:SetAttribute("LeftGarage", true)

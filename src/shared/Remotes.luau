@@ -7,7 +7,17 @@ local NAMES = {
 	"SpawnOwnedCar", -- C->S carUuid: take an owned car out of your garage
 	"OpenGarage", -- S->C list of { uuid, carId, out }: garage menu
 	"Notify", -- S->C text: short message toast
+	"CarSpawned", -- S->C { id, carId, rarity, minBid, zone: Vector3, radius }: world car alert
+	"SpawnEnded", -- S->C id, reason ("sold" | "stolen" | "gone")
+	"CountdownUpdate", -- S->C { id, timeLeft, topBid, topBidder }
+	"PlaceBid", -- C->S spawnId, amount
+	"UnlockStarted", -- S->C { id, zones, width, speed, hitsNeeded, maxPresses, timeout } (the Steal prompt starts it)
+	"SubmitUnlock", -- C->S spawnId, presses { seconds since start } (the server decides hits)
 }
+-- Studio playtests only: the test cash button. Not created at all in a live server.
+if RunService:IsStudio() then
+	table.insert(NAMES, "StudioAddCash") -- C->S
+end
 
 local folder
 if RunService:IsServer() then

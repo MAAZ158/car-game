@@ -50,7 +50,7 @@ The user has a locked design doc (`Car_Game_Design_Doc.md`) for a Roblox car-dea
 - **Done when:** a new player picks a beginner car, it saves, and they can spawn it from their dealership.
 
 ## Phase 3 — Random spawns + bid-or-steal
-- **Server:** `CarSpawnService.lua`: a loop with a random interval (`Spawn.IntervalMin/Max`) and a weighted roll (`RarityWeights`); picks a random `CarSpawnPoint`; broadcasts a zone centre offset randomly inside `RadiusSize`; starts the 15s countdown when the first player is within `InteractRange`; takes bids (cap `BidCaps[rarity]`, cash checked when the bid is placed and again when the countdown ends, earliest bid wins a tie, money removed); despawns after `DespawnAfter`.
+- **Server:** `CarSpawnService.lua`: a loop with a random interval (`Spawn.IntervalMin/Max`) and a weighted roll (`RarityWeights`); picks a random `CarSpawnPoint`; broadcasts a zone centre offset randomly inside `RadiusSize`; starts the 15s countdown when the first player is within `InteractRange`; takes bids (min bid = car `BaseValue`, no cap — `BidCaps` removed in Phase 3; cash checked when the bid is placed and again when the countdown ends, earliest bid wins a tie, money removed); despawns after `DespawnAfter`.
 - **Server:** `StealService.lua` (part 1): `StartUnlock(player, car)` records the start time and target-zone size by rarity; `SubmitUnlock(player, hits, elapsed)` checks the result is plausible (minimum time per hit, attempt count).
 - **Client:** `SpawnAlertController`, `BidController`, `UnlockBarController` (the marker-and-zone minigame, `UnlockHitsNeeded` hits, a miss resets progress).
 - **Remotes:** `CarSpawned` (S→C), `CountdownUpdate` (S→C), `PlaceBid`, `StartUnlock`, `SubmitUnlock`.
