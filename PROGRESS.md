@@ -1,5 +1,15 @@
 # Progress Log
 
+## 2026-12-06 — Drift boost after 1 s (was 1.5 s)
+
+- `Config.Drift.MinDriftTime` 1.5 → 1.
+- `tools/TestDriftLogic.luau`: no change needed. It already reads every timing from `Config.Drift` (no hard-coded 1.5).
+- Self-check, run in a playtest (fresh VM): `DriftLogic: all checks passed` with MinDriftTime = 1.
+  - In edit mode it first failed on `cfg.MaxSlipAngle` (nil), most likely an old Config still cached by Studio's edit-mode `require`; the current file defines it.
+- Real-input test, Kestrel GT at about 100 km/h, W + LeftShift + D:
+  - The counter showed "DRIFT x / 1.0s" and slip reached 46°.
+  - The boost fired 1.00 s after the drift counter started (+10% for 2.0 s), then the 5 s cooldown ran.
+
 ## 2026-12-06 — Bug: W + steer = car stuck, then launches on release — FIXED
 
 **Reproduced** (real W/D keys, per-frame log of throttle, gear, RPM, clutch, TCS, ESC, brake, steer, speed, each wheel's tyre speed vs ground speed):

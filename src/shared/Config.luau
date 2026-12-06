@@ -26,7 +26,7 @@ return {
 	-- above that it is a spin). During the boost the car is pushed forward at BoostAccel (studs/s^2) up to the raised limit.
 	-- Assist (forgiving drift): while held, a yaw torque pulls the slide back once it passes AssistSlipAngle and damps
 	-- spinning. AssistStrength 0 turns it off.
-	Drift = { MinDriftTime = 1.5, BoostPercent = 0.10, BoostDuration = 2, BoostCooldown = 5,
+	Drift = { MinDriftTime = 1, BoostPercent = 0.10, BoostDuration = 2, BoostCooldown = 5,
 		MinSlipAngle = 15, MaxSlipAngle = 70, MinSpeed = 30, BoostAccel = 30,
 		AssistSlipAngle = 40, AssistStrength = 1,
 		-- While held and steering, a yaw torque aims for DriftTargetSlip degrees x steering amount (PD gains in 1/s^2).
