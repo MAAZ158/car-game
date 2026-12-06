@@ -145,7 +145,9 @@ for id, car in CarCatalog do
 	end
 
 	-- Collision: a floor pan between the wheels and a full-width shell above the wheel tops (no wheel rubbing).
-	part("Floor", Vector3.new(4.4, 1.2, L - 1), Vector3.new(0, 0.3, 0), style.color, nil, true)
+	-- Floor 3.2 wide: a front tyre (centre x 2.9, 1.2 wide, radius 1.2) at the max lock (Handling 10: 28 deg, inner
+	-- 30.8 deg) reaches x 1.77; a 4.4 floor jammed the turned wheels (W + full steer = car stuck).
+	part("Floor", Vector3.new(3.2, 1.2, L - 1), Vector3.new(0, 0.3, 0), style.color, nil, true)
 	part("Shell", Vector3.new(7.2, 0.9, L), Vector3.new(0, 2.05, 0), style.color, nil, true)
 	part("SideL", Vector3.new(0.3, 1.1, L - 6.4), Vector3.new(-3.45, 1.0, 0), style.color)
 	part("SideR", Vector3.new(0.3, 1.1, L - 6.4), Vector3.new(3.45, 1.0, 0), style.color)

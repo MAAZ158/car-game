@@ -1,5 +1,44 @@
 # Progress Log
 
+## 2026-12-06 — Bug: W + steer = car stuck, then launches on release — FIXED
+
+**Reproduced** (real W/D keys, per-frame log of throttle, gear, RPM, clutch, TCS, ESC, brake, steer, speed, each wheel's tyre speed vs ground speed):
+- Bolt Mini (Stock), W + D from a standstill:
+  - throttle 1.00, gear 1, clutch engaged (0.65–0.93), RPM 1300–2300, TCS 0–0.10, ESC off, brake 0.
+  - The car crept at 2.5–14 km/h.
+  - The front-left wheel's tyre turned at about 1 stud/s while it moved over the ground at 3–16, so the wheel was jammed.
+- Aurex Zenith (Hyper, AWD), same test: both front wheels jammed (1/12 and 1/11), RPM bogged to about 1150 with the clutch slipping (0.70), and the car was stuck at about 12 km/h.
+- Releasing D straightens the wheels and frees them while the throttle is still pinned, which is the "launch".
+
+**Cause:** the car body's collision floor (`Body.Floor`, 4.4 studs wide) sat only 0.1 stud inside the front tyres.
+- At full lock (21–30°) a tyre's edge swings about 0.4 stud inward and digs into the floor. Wheel and floor are allowed to collide (default group, no NoCollisionConstraint), so the floor jammed the wheel.
+- It appeared after the steering fix because the old BodyGyro steering never reached full lock (it stalled at 7.7°).
+- Ruled out:
+  - TCS: at most 0.10 while stuck.
+  - Clutch: stayed engaged.
+  - ESC and brake: both 0.
+  - Drift assist: only active while Shift is held.
+
+**Fix** (tools/BuildCars.luau): Floor narrowed to 3.2 studs.
+- The worst case is a Handling 10 car (inner wheel at 30.8°), where the tyre reaches 1.77 studs from the centre line. A half-width of 1.6 clears it.
+- All 7 CarModels rebuilt.
+
+**Retest after the fix** (real input):
+
+| Test | Result |
+|---|---|
+| Bolt, W + D from standstill, 3 s, release | 0 → 59 km/h smoothly; coasts on release, no launch |
+| Bolt, W + A from standstill | 0 → 55 km/h; 5 of 1008 wheel-frames slipped (brief, inner wheel at full lock) |
+| Aurex, W + D from standstill | 0 → 98 km/h; 0 of 1054 jammed wheel-frames |
+| Aurex, W + D at 65 km/h, release D then W | holds 67–71 then climbs to 85 in the turn; TCS trims power by at most 0.29 (gentle, not a cut); straightens and keeps accelerating, no launch |
+| 0–100 | Aurex 3.23 s (target 3.2); Bolt 7.52 s (target 7.5; the key-press simulator dropped W for part of that run, so the real time is at most this) |
+| Steering | full lock about 0.3 s after pressing, back to centre about 0.3 s after release (unchanged) |
+| Drift (Kestrel, 100 km/h, W + Shift + D) | slip up to 44°, 1.5 s drift → BOOST +10% for 2 s → 5 s cooldown; grip returns on release |
+
+TCS was not the cause, so its tuning is unchanged.
+
+**Publish the place:** the CarModels live in the place file.
+
 ## 2026-12-06 — Phase 1 designer feedback (7 items) — fixed, waiting for retest
 
 **1. Cars drift on their own**
