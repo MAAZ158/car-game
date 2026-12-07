@@ -27,9 +27,6 @@ local cfg = Config.Spawn
 local spawns: { [number]: Spawn } = {}
 local nextId = 0
 
--- Set by StealService: called when a player triggers a spawn's "Steal" prompt.
-CarSpawnService.OnStealPrompt = nil :: ((player: Player, spawn: Spawn) -> ())?
-
 local function notifyAll(text: string)
 	Remotes.Notify:FireAllClients(text)
 end
@@ -90,11 +87,7 @@ function CarSpawnService.EndSpawn(spawn: Spawn, reason: string, destroy: boolean
 	if destroy and spawn.model.Parent then
 		spawn.model:Destroy()
 	end
-	local prompt = spawn.model:FindFirstChild("StealPrompt", true)
-	if prompt then
-		prompt:Destroy()
-	end
-	spawn.model:SetAttribute("SpawnId", nil)
+	spawn.model:SetAttribute("SpawnId", nil) -- its Steal prompt (StealService) now treats it as a player or Hot car
 	Remotes.SpawnEnded:FireAllClients(spawn.id, reason)
 end
 
@@ -194,22 +187,7 @@ function CarSpawnService.SpawnNow(carId: string?, pointIndex: (number | BasePart
 	model:SetAttribute("SpawnId", spawn.id)
 	spawns[spawn.id] = spawn
 
-	local seat = model:FindFirstChildWhichIsA("VehicleSeat", true)
-	if seat then
-		local prompt = Instance.new("ProximityPrompt")
-		prompt.Name = "StealPrompt"
-		prompt.ActionText = "Steal"
-		prompt.ObjectText = CarCatalog[carId :: string].Name
-		prompt.KeyboardKeyCode = Enum.KeyCode.F -- E is the Drive / Garage key
-		prompt.MaxActivationDistance = cfg.InteractRange
-		prompt.RequiresLineOfSight = false
-		prompt.Parent = seat
-		prompt.Triggered:Connect(function(player)
-			if spawns[spawn.id] == spawn and CarSpawnService.OnStealPrompt then
-				CarSpawnService.OnStealPrompt(player, spawn)
-			end
-		end)
-	end
+	-- The "Steal" prompt is added by StealService (every car in workspace.Cars has one).
 	model.Destroying:Connect(function()
 		CarSpawnService.EndSpawn(spawn, "gone", false)
 	end)

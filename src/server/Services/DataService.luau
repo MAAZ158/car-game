@@ -39,6 +39,18 @@ local function onPlayerAdded(player: Player)
 
 	profile:AddUserId(player.UserId)
 	profile:Reconcile()
+	-- Cars delivered by a thief while this player was away (or playing in another server). The handler runs right
+	-- here for messages already waiting (before the profile is usable, so the car can't be spawned), and again
+	-- whenever a new message arrives during the session.
+	profile:MessageHandler(function(message, processed)
+		if type(message) == "table" and message.Type == "CarStolen" and type(message.CarUuid) == "string" then
+			profile.Data.Cars[message.CarUuid] = nil
+			if DataService.OnCarTaken then
+				task.spawn(DataService.OnCarTaken, player, message)
+			end
+		end
+		processed()
+	end)
 	profile.OnSessionEnd:Connect(function()
 		profiles[player] = nil
 		player:Kick("Your data was loaded on another server. Please rejoin.")
@@ -108,6 +120,37 @@ function DataService.AddCar(player: Player, carId: string, isBeginner: boolean):
 		ForSale = false, SalePrice = 0,
 	}
 	return uuid
+end
+
+-- Set by StealService: called after a CarStolen message removed a car from this player's data.
+DataService.OnCarTaken = nil :: ((player: Player, message: { [string]: any }) -> ())?
+
+-- Gives the player a copy of another player's car record (a delivered stolen car) under a new uuid. Value,
+-- customisation and tuning are kept; sale, lock and protection state are reset. Returns the new uuid, or nil.
+function DataService.AddRecord(player: Player, record: { [string]: any }): string?
+	local data = DataService.GetData(player)
+	if not data or not CarCatalog[record.ModelId] then
+		return nil
+	end
+	local copy = table.clone(record)
+	copy.Customization = table.clone(record.Customization or {})
+	copy.Tuning = table.clone(record.Tuning or {})
+	copy.IsBeginner, copy.ForSale, copy.SalePrice = false, false, 0
+	copy.LockedUntil, copy.ProtectedUntil, copy.AcquiredAt = 0, 0, os.time()
+	local uuid = HttpService:GenerateGUID(false)
+	data.Cars[uuid] = copy
+	return uuid
+end
+
+-- Removes a car from a player who isn't in this server: queued in their save (ProfileStore message), applied the
+-- next time their profile loads, or right away by the server they're playing on. Yields (DataStore). Returns success.
+function DataService.SendCarStolen(userId: number, carUuid: string, carId: string, thiefName: string): boolean
+	local ok, sent = pcall(store.MessageAsync, store, tostring(userId),
+		{ Type = "CarStolen", CarUuid = carUuid, CarId = carId, ThiefName = thiefName })
+	if not ok then
+		warn("[DataService] CarStolen message failed:", sent)
+	end
+	return ok and sent == true
 end
 
 -- Wipes the player's saved data back to a fresh player (TEMPLATE). Only the Studio dev panel calls this.

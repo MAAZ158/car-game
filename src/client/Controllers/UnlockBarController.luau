@@ -3,7 +3,9 @@
 -- time of each press (Space, click or tap on STOP) and sends the times. The server replays them (shared/UnlockBar)
 -- and decides. A press is timed with the same clock sample that drew the marker now on screen (drawT), so a press
 -- that looks inside the zone is judged inside it (input is handled before the next frame is drawn). Cancel and
--- timeout also send the presses: every attempt ends on the server, and a failed one starts Steal.RetryCooldown. The HUD shows the 2-minute delivery lock and the abandon timer for your Hot car.
+-- timeout also send the presses: every attempt ends on the server, and a failed one starts Steal.RetryCooldown; the
+-- server can also end it (UnlockEnded: the owner got away). The HUD shows the 2-minute delivery lock and the abandon
+-- timer for your Hot car. Also decides which Steal / Drive prompts this player sees.
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -204,7 +206,7 @@ end
 local function myHotCar(): Model?
 	local cars = workspace:FindFirstChild("Cars")
 	for _, m in cars and cars:GetChildren() or {} do
-		if m:GetAttribute("HotSpawnCar") and m:GetAttribute("OwnerUserId") == player.UserId then
+		if m:GetAttribute("State") == "Hot" and m:GetAttribute("OwnerUserId") == player.UserId then
 			return m
 		end
 	end
@@ -231,16 +233,41 @@ local function updateHud()
 	hud.Visible = true
 end
 
--- The retry cooldown on the Steal prompt of the car you just failed (local text only; the server enforces it).
+-- Driven cars you may break into right now (the server's jack window: slow, close, you on foot).
+-- (Not a weak table: Instance keys there can be collected while the car still exists.)
+local jackOpen: { [Model]: boolean } = {}
+
+-- Which prompts this player sees (local only; the server checks everything again):
+-- Steal: a world spawn, or a stealable car that isn't yours and is parked or in your jack window, while you're on
+-- foot; with the retry cooldown of the car you just failed. Drive: only on your own car.
 local function updateStealPrompt()
 	local id = player:GetAttribute("StealCooldownId")
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	local onFoot = humanoid ~= nil and humanoid.SeatPart == nil
+	for m in jackOpen do
+		if not m.Parent then
+			jackOpen[m] = nil
+		end
+	end
 	local cars = workspace:FindFirstChild("Cars")
 	for _, m in cars and cars:GetChildren() or {} do
+		local mine = m:GetAttribute("OwnerUserId") == player.UserId
+		local seat = m:FindFirstChildWhichIsA("VehicleSeat", true)
+		local drive = m:FindFirstChild("DrivePrompt", true) :: ProximityPrompt?
+		if drive then
+			drive.Enabled = mine and seat ~= nil and seat.Occupant == nil
+		end
 		local prompt = m:FindFirstChild("StealPrompt", true) :: ProximityPrompt?
 		if prompt then
-			local left = if m:GetAttribute("SpawnId") == id
+			local spawnCar = m:GetAttribute("SpawnId") ~= nil
+			local driven = seat ~= nil and seat.Occupant ~= nil
+			prompt.Enabled = onFoot and (spawnCar
+				or (m:GetAttribute("Stealable") == true and not mine and (not driven or jackOpen[m] == true)))
+			prompt.MaxActivationDistance = if spawnCar then Config.Spawn.InteractRange else Config.Steal.JackRange
+			local left = if m:GetAttribute("CarKey") == id
 				then (player:GetAttribute("StealCooldownUntil") or 0) - workspace:GetServerTimeNow() else 0
-			prompt.ActionText = if left > 0 then ("Steal in %ds"):format(math.ceil(left)) else "Steal"
+			local verb = if m:GetAttribute("OriginalOwnerUserId") == player.UserId then "Take back" else "Steal"
+			prompt.ActionText = if left > 0 then ("%s in %ds"):format(verb, math.ceil(left)) else verb
 		end
 	end
 end
@@ -251,6 +278,17 @@ UnlockBarController.Press = press
 function UnlockBarController.Start()
 	build()
 	Remotes.UnlockStarted.OnClientEvent:Connect(onStarted)
+	Remotes.UnlockEnded.OnClientEvent:Connect(function(key)
+		if run and run.id == key then
+			close(false) -- the server already ended it (the owner got away)
+		end
+	end)
+	Remotes.JackWindow.OnClientEvent:Connect(function(model, open)
+		if typeof(model) == "Instance" and model:IsA("Model") then
+			jackOpen[model] = if open then true else nil
+			updateStealPrompt()
+		end
+	end)
 	local acc = 0
 	RunService.RenderStepped:Connect(function(dt)
 		local r = run

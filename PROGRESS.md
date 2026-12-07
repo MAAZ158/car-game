@@ -1,5 +1,97 @@
 # Progress Log
 
+## 2026-12-07 — Phase 4 build: stealing player cars (branch `phase4-draft`, not merged)
+
+**Built** (plan: PHASE4_PLAN.md with your answers)
+- **`StealService`** (rewritten):
+  - **One Steal prompt (F) on every car.** It sits on a `StealPoint` attachment on the seat, and each client shows it only when it's usable. A car is a target of one of three kinds:
+    - **spawn:** a world spawn (Phase 3).
+    - **player:** another player's car.
+    - **hot:** a stolen car. Anyone can steal it again; for its original owner the prompt says **"Take back"**.
+  - **`IsStealable(model)`:** refuses beginner cars, cars `InDealership` on the owner's plot, `LockedUntil`/`ProtectedUntil` in the future, `CutsceneCar`, and cars being stored. A Hot car is always stealable. The server mirrors the result into a `Stealable` attribute.
+  - **Trusted speed:** the smaller of the reported velocity and the measured position change over the last 0.2 s.
+  - **Jack window:** per (thief on foot, driven car) pair. The car must stay at or below 10 studs/s for 2 s with the thief within 15 studs. Remote `JackWindow`.
+  - **Alarm** (`StealAlert`) goes to the driver and the owner. On a Hot car, it goes to the thief and the original owner.
+  - **Cancel at 5 Hz:** the car speeds up, the thief moves more than 17 studs away or sits down, the car becomes safe, or the car is gone. The bar closes (`UnlockEnded`), the 10 s cooldown starts, and the alarm stops.
+  - **Success:** the driver is ejected and placed on the ground beside the car (left side). The car becomes Hot under the thief (`HotPlayerCar`, `OriginalOwnerUserId`, `StolenAt`), and the thief is seated. Owner recovery clears all of that and makes it their active car again.
+  - **Abandon (30 s) and thief leaving:** the car is removed and the owner is told "returned to your garage". Their data never lost it.
+  - **Delivery** (`DealershipService.DeliverStolen` hook):
+    - Owner here: the record is removed from their data directly.
+    - Owner away: a ProfileStore `CarStolen` message is sent **first**, then the thief gets a copy (new uuid, sale/lock/protection reset).
+  - **Protection while being stolen:** a car being unlocked has `BeingStolen`, so `VehicleService` won't despawn it. The owner leaving or spawning another car doesn't save it.
+- **`DataService`:**
+  - `MessageHandler`, registered right after the profile loads and before it's usable, removes cars named in `CarStolen` messages, then shows "Your <car> was stolen by X".
+  - New: `AddRecord`, `SendCarStolen`, `OnCarTaken`.
+- **`DealershipService`:**
+  - `HotPlayerCar` delivery (the same lock time and garage-room checks as Phase 3).
+  - The garage list marks stolen cars (**STOLEN**, red), and spawning one is refused ("That car has been stolen.").
+- **`VehicleService`:** `BeingStolen` protection, `ReleaseActive`, and the Drive prompt named `DrivePrompt`. Clients now hide it on cars that aren't theirs (the old Phase 1 shortcut is done).
+- **`CarSpawnService`:** its own Steal prompt was removed (StealService makes it), and `EndSpawn` keeps the prompt.
+- **Client:**
+  - New **`StealAlertController`**: a red banner "!! X is breaking into your <car> !!", plus an alarm if `Config.Sounds.StealAlarm` is set. It's empty for now (Q8).
+  - **`UnlockBarController`:** prompt visibility, jack window, server cancel, and the Hot HUD for any Hot car you hold.
+  - **`GarageController`:** the STOLEN tag.
+- **Remotes:** `UnlockEnded`, `JackWindow`, `StealAlert`. **Config:** `Sounds.StealAlarm = ""`.
+
+**Bugs found while testing (fixed)**
+- **A prompt parented directly to the car's VehicleSeat never showed for other clients.** A prompt on an attachment at the same spot did. The Steal prompt is now on a `StealPoint` attachment.
+- **Weak tables keyed by Instances lost entries while the car still existed.** The client's jack-window table cleared itself, and the server's retry cooldown could have been skipped the same way. The cooldown is now keyed by the `CarKey` number; the client uses a normal table that is pruned.
+
+**Tests** (multiplayer playtests with 2–3 players; real F presses; the bar was played by a script pressing when the drawn marker was inside the zone)
+1. **Parked car: PASS.**
+   - P2 gets the prompt and P1 doesn't. Real F opens the bar, and P1 gets the banner "Player2 is breaking into your Kestrel GT" (`BeingStolen` was set).
+   - Steal → Hot, `OwnerUserId` −2, `OriginalOwnerUserId` −1, P2 seated, the car out of P1's active slot. The alarm turned off, and everyone got the toast.
+   - P1's garage shows "Kestrel GT (Sport) - STOLEN", and spawning it says "That car has been stolen."
+2. **Driven car (jack): PASS.**
+   - The window closed when P2 left range and opened **2.13 s** after P2 came back.
+   - P1 drove up to 92 studs/s with P2 kept beside the car by the server: the open window closed and never reopened.
+   - Jack steal: P1 was ejected and standing on the road 5.4 studs from the seat; P2 was seated.
+3. **Cancel: PASS.**
+   - P1 drove off mid-unlock: P2's bar closed with "The owner got away. Try again in 10s." The prompt showed "Steal in 8s", and P1's alarm went off.
+   - P2 moved 25 studs away mid-unlock: "You moved away from the car."
+4. **Safe rules: PASS (all 5).** Beginner, `LockedUntil` +1 h, `ProtectedUntil` +1 h, `CutsceneCar`, and the car on P1's own plot (`InDealership`):
+   - Each one: `Stealable` false and no prompt for P2.
+   - With the prompt **forced on in P2's client** and a real F press, the server refused: "This car can't be stolen right now."
+   - Each one switched back to stealable when the rule was removed.
+5. **Re-steal and recovery: PASS.**
+   - P3 jacked P2 in the Hot car: P1 and P2 both got the alarm, `StolenAt` reset, and `OriginalOwnerUserId` stayed −1. P3's first try missed ("Unlock failed. Try again in 10s"); the second worked.
+   - P1 then used **"Take back"**: Hot cleared, it was P1's active car again with the same uuid, P1 seated. P3 was told "Player1 took their Kestrel GT back."
+6. **Abandon: PASS.** P2 got out; `AbandonAt` set; the timer was ended (dev hook). The car was removed, P1 got "Your Kestrel GT was returned to your garage", and P1 spawned it from the garage again.
+7. **Thief leaves the game: PASS.** P3 stole P1's parked car, then P3's client left. The car was removed, P1 still has the record, and P1 got "returned to your garage".
+8. **Delivery: PASS.**
+   - Early: "Wait 113s before you can store this car."
+   - After the lock time:
+     - P1's data no longer has the uuid, and P2 has a new Kestrel GT.
+     - P1 got "Your Kestrel GT was stolen by Player2". P2 got "Delivered! The car is yours." and "Car stored in your garage."
+   - **Owner offline: PASS.**
+     - P2 stole P1's car, P1's client left, and P2 delivered after 1.1 s, with no warnings. P2 gained the car.
+     - **New playtest session:** Player1 (−1) loaded again. The car's uuid is gone from their data, and the toast read **"Your Kestrel GT was stolen by Player2."**
+   - **Speed spoof: PASS.** P1's client (which owns the car's physics) held the car still while reporting 60 studs/s. The server measured **60 reported / 0 trusted** for 3.5 s, and the jack window opened anyway.
+9. **Abuse: PASS.** With the prompt forced on, F on a car driving at 40 studs/s (P2 kept beside it) was refused: "Wait for the car to slow down." The other abuse cases are covered by the same server checks as Phase 3: the owner's own car, while seated, too far away, a wrong car key in `SubmitUnlock`, and rate limits.
+10. **Phase 3 regression: PASS.**
+    - Stealing a world spawn via the shared prompt works: Hot spawn car, HUD "STOLEN: wait 1:52 before storing".
+    - It keeps its prompt, so anyone can steal it again.
+    - Delivery added it to the thief's data.
+    - "Your garage is full." still blocks a full garage.
+- No script errors in any server or client log.
+
+**Test notes**
+- A prompt only shows when it's on screen, so each test pointed the thief's camera at the car.
+- The first simulated key press to a client window is sometimes dropped, so a second press was used.
+- To steal a world spawn in test 10, P1's Studio test save had 6 cars against a garage size of 5. I raised `GarageSize` to 10 for that test and set it back to 5. Player1 and Player2's Studio test saves now hold extra Kestrel GTs from these tests.
+
+**Q8: alarm sound candidates (played in the playtest, not inserted)**
+- A: `rbxassetid://9073758730` "Car Alarm" by KadenZombie8, 10 s.
+- B: `rbxassetid://5632794949` "toyota tundra car alarm" by xxxkodakxxx42, 9.5 s.
+- C: `rbxassetid://104846954018987` "Car Alarm" by Calveyan, 6 s.
+- All three are free and load in this place. Your pick goes into `Config.Sounds.StealAlarm` (looped while the alert is on).
+
+**Not done / risks**
+- **Delivery race:** if the thief leaves during the DataStore call of an offline delivery, the car is lost (not duplicated). If the server crashes between the message and the thief's save, it's also lost.
+- **"Stolen" toast on join:** it waits a fixed 5 s, so it could be missed on a very slow load.
+- **Not tested:** the owner playing in another server when the message arrives. That needs live servers; Studio can't run two.
+- The dev panel's SkipStore and SkipAbandon now find any Hot car you hold. Not re-clicked in the panel.
+
 ## 2026-12-07 — Phase 3 playtest feedback: unlock bar timing, 5 tries, retry cooldown (branch `phase3-draft`, not merged)
 
 **Changed**

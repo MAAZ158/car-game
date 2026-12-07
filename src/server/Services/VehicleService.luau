@@ -12,9 +12,20 @@ local VehicleService = {}
 local activeCars: { [Player]: Model } = {}
 local carsFolder: Folder
 
--- Stolen/hot or in-chase cars belong to the chase, not to the owner's "active car" slot.
+-- Stolen/hot or in-chase cars belong to the chase, not to the owner's "active car" slot. A car someone is breaking
+-- into (BeingStolen, set by StealService) is protected too, so leaving the game or spawning another car can't save it.
 function VehicleService.IsProtected(model: Model): boolean
 	return model:GetAttribute("State") == "Hot" or model:GetAttribute("InChase") == true
+		or model:GetAttribute("BeingStolen") == true
+end
+
+-- Takes a car out of its player's active slot without removing it (it was just stolen).
+function VehicleService.ReleaseActive(model: Model)
+	for player, car in activeCars do
+		if car == model then
+			activeCars[player] = nil
+		end
+	end
 end
 
 -- Returns false (and does nothing) for a protected car.
@@ -117,9 +128,10 @@ local function build(carId: string, cframe: CFrame, ownerUserId: number?, state:
 	local seat = model:FindFirstChildWhichIsA("VehicleSeat", true)
 	if seat then
 		-- Enter by prompt: the seat is enclosed by the body, so walking into it never seats you.
-		-- Only the owner can drive for now (others take cars through the steal flow, Phase 3-4).
-		-- shortcut: other players still see the prompt (it does nothing for them); hide it client-side in Phase 4.
+		-- Only the owner (OwnerUserId) can drive; others take cars through the steal flow. Clients hide the prompt on
+		-- cars that aren't theirs (UnlockBarController).
 		local prompt = Instance.new("ProximityPrompt")
+		prompt.Name = "DrivePrompt"
 		prompt.ActionText = "Drive"
 		prompt.ObjectText = car.Name
 		prompt.MaxActivationDistance = Config.Vehicle.EnterRange

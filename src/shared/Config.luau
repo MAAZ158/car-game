@@ -14,13 +14,18 @@ return {
 	-- Unlock bar: the marker crosses the bar at MarkerSpeed bar-widths per second; UnlockZone is the target's width as a
 	-- fraction of the bar (Hyper is meant to be really hard). MinPressGap/UnlockTimeout/MaxUnlockPresses bound a
 	-- plausible attempt (MaxUnlockPresses = tries per attempt). RetryCooldown: seconds before the same player can
-	-- start a new unlock on the same car after a failed attempt. AbandonTime: a stolen (Hot) car with no driver for this long is removed (Phase 3 spawn cars;
-	-- from Phase 4 a stolen player-owned car returns to its owner's garage instead).
+	-- start a new unlock on the same car after a failed attempt. AbandonTime: a stolen (Hot) car with no driver for this long is removed
+	-- (a stolen player car goes back to its owner's garage). Jack*: a driven player car can be broken into after it stays
+	-- below JackSpeedThreshold (studs/s) for JackHoldTime with the thief on foot within JackRange; the steal cancels if it
+	-- speeds up again or the thief gets farther than JackRange.
 	Steal = { JackSpeedThreshold = 10, JackHoldTime = 2, JackRange = 15, UnlockHitsNeeded = 3,
 		DealershipLockTime = 120,
 		UnlockZone = { Stock = 0.25, Street = 0.21, Sport = 0.17, Super = 0.14, Hyper = 0.07 },
 		MarkerSpeed = 1.0, MinPressGap = 0.15, UnlockTimeout = 30, MaxUnlockPresses = 5, RetryCooldown = 10,
 		AbandonTime = 30 },
+
+	-- StealAlarm: alarm sound asset for the owner's steal alert ("rbxassetid://..."). Empty = banner only.
+	Sounds = { StealAlarm = "" },
 
 	-- Studio playtests only (never active in a live server): the dev panel (toggle key, "+cash" amount, fly speeds).
 	Studio = { TestCashAmount = 10000, DevPanelKey = "F4", FlySpeedMin = 16, FlySpeedMax = 300, FlySpeedDefault = 80 },
