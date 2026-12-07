@@ -59,6 +59,16 @@ function DealershipService.GetGarageZone(player: Player): BasePart?
 	return plot and part(plot, "GarageZone")
 end
 
+-- The PlayerSpawn marker of a plot (Studio dev panel teleport).
+function DealershipService.GetPlotSpawn(plotId: number): BasePart?
+	for _, plot in plots do
+		if plot.id == plotId then
+			return part(plot, "PlayerSpawn")
+		end
+	end
+	return nil
+end
+
 -- Cars in the garage (owned and not out in the world) < Dealership.GarageSize. Phase 3+ checks this before adding a car.
 function DealershipService.GarageHasRoom(player: Player): boolean
 	local data = DataService.GetData(player)

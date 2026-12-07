@@ -168,6 +168,18 @@ local function update()
 	end
 end
 
+-- Studio dev panel: ends the abandon timer of the player's Hot cars that nobody is driving (removed on the next update).
+function StealService.ExpireAbandon(player: Player): number
+	local n = 0
+	for _, hot in hotCars do
+		if hot.thief == player then
+			hot.lastDriven = -math.huge
+			n += 1
+		end
+	end
+	return n
+end
+
 function StealService.Init()
 	CarSpawnService.OnStealPrompt = startUnlock
 	Remotes.SubmitUnlock.OnServerEvent:Connect(onSubmitUnlock)

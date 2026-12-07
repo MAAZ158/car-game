@@ -123,6 +123,10 @@ function CarSpawnService.RollRarity(rng: Random?): string
 	return options[#options].rarity
 end
 
+function CarSpawnService.GetSpawns(): { [number]: Spawn }
+	return spawns
+end
+
 local function randomCar(rarity: string): string
 	local ids = {}
 	for id, car in CarCatalog do
@@ -133,6 +137,8 @@ local function randomCar(rarity: string): string
 	table.sort(ids)
 	return ids[math.random(#ids)]
 end
+
+CarSpawnService.RandomCar = randomCar
 
 -- A CarSpawnPoint with no car (or active spawn) within 30 studs.
 local function freePoints(): { BasePart }
@@ -155,13 +161,16 @@ local function freePoints(): { BasePart }
 	end
 	return free
 end
+CarSpawnService.FreePoints = freePoints
 
--- Spawns carId (random by rarity roll if nil) at CarSpawnPoint number pointIndex (random free point if nil).
--- Also the test hook: called from a server eval only, never from a remote.
-function CarSpawnService.SpawnNow(carId: string?, pointIndex: number?): Spawn?
+-- Spawns carId (random by rarity roll if nil) at CarSpawnPoint number pointIndex, or at that point if a part is given
+-- (random free point if nil). Test hook: called from a server eval or the Studio dev panel, never from a live remote.
+function CarSpawnService.SpawnNow(carId: string?, pointIndex: (number | BasePart)?): Spawn?
 	carId = carId or randomCar(CarSpawnService.RollRarity())
 	local point
-	if pointIndex then
+	if typeof(pointIndex) == "Instance" then
+		point = pointIndex
+	elseif pointIndex then
 		local all = CollectionService:GetTagged("CarSpawnPoint")
 		table.sort(all, function(a, b) return a:GetFullName() < b:GetFullName() or (a:GetFullName() == b:GetFullName() and a.Position.X < b.Position.X) end)
 		point = all[pointIndex]

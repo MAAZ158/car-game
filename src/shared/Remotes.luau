@@ -14,9 +14,9 @@ local NAMES = {
 	"UnlockStarted", -- S->C { id, zones, width, speed, hitsNeeded, maxPresses, timeout } (the Steal prompt starts it)
 	"SubmitUnlock", -- C->S spawnId, presses { seconds since start } (the server decides hits)
 }
--- Studio playtests only: the test cash button. Not created at all in a live server.
+-- Studio playtests only: the dev panel (DevPanelService / DevPanelController). Not created at all in a live server.
 if RunService:IsStudio() then
-	table.insert(NAMES, "StudioAddCash") -- C->S
+	table.insert(NAMES, "DevCommand") -- C->S action, arg
 end
 
 local folder

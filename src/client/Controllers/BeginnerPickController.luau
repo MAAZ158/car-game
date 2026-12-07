@@ -115,16 +115,16 @@ local function build(): ScreenGui
 end
 
 function BeginnerPickController.Start()
-	while player:GetAttribute("HasPickedBeginner") == nil do -- set when the data finishes loading
+	-- Loops so the pick shows again after a Studio data reset (dev panel) sets the attribute back to false.
+	while true do
+		while player:GetAttribute("HasPickedBeginner") ~= false do -- nil until the data finishes loading
+			player:GetAttributeChangedSignal("HasPickedBeginner"):Wait()
+		end
+		local gui = build()
+		gui.Parent = player:WaitForChild("PlayerGui")
 		player:GetAttributeChangedSignal("HasPickedBeginner"):Wait()
+		gui:Destroy()
 	end
-	if player:GetAttribute("HasPickedBeginner") then
-		return
-	end
-	local gui = build()
-	gui.Parent = player:WaitForChild("PlayerGui")
-	player:GetAttributeChangedSignal("HasPickedBeginner"):Wait()
-	gui:Destroy()
 end
 
 return BeginnerPickController

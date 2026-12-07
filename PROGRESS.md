@@ -1,5 +1,53 @@
 # Progress Log
 
+## 2026-12-07 — Studio dev panel (branch `phase3-draft`, not merged)
+
+**Built.** It replaces the "+$10,000" button: `StudioTestService` and `StudioCashController` were removed, and the `StudioAddCash` remote is now `DevCommand`.
+- **`DevPanelService`** (server):
+  - It returns early outside Studio, and `Remotes` creates `DevCommand` only in Studio.
+  - Each request is checked again: `IsStudio`, a 0.3 s rate limit, and the type of each value.
+  - `shortcut:` comment: upgrade to a live admin whitelist later.
+- **`DevPanelController`** (client):
+  - Studio only. **F4** (`Config.Studio.DevPanelKey`) or the **DEV** button opens it.
+  - The tools: give a car; force a spawn (random, any car of a rarity, or a chosen car) at the nearest free `CarSpawnPoint`; fly + noclip with a speed slider (client-side); teleport (my plot, plot #, nearest spawn car, a player); cash (+$10,000, set exact); skip timers (store wait, countdown, abandon); day/night; reset data with a confirm dialog.
+- **Small hooks in existing code:**
+  - `CarSpawnService`: `GetSpawns`, `RandomCar` and `FreePoints`; `SpawnNow` also accepts a point part.
+  - `DealershipService.GetPlotSpawn`, `StealService.ExpireAbandon`, `DataService.ResetData`.
+  - `Config.Studio`: key and fly speeds.
+  - `BeginnerPickController` loops, so the pick shows again after a reset.
+
+**Tests** (two-player playtest with real F4, clicks, typing and keys; then a solo playtest on PC and the Galaxy A06 simulator)
+1. **Give car:** chose Nyx Spectre in the dropdown and clicked Give. It was added to the garage (3 → 4 cars), with the toast.
+2. **Spawn:** "Any Sport" spawned a Kestrel GT at the nearest `CarSpawnPoint`, 747 studs away (the nearest of all points).
+3. **Fly + noclip:**
+   - On: `PlatformStand`, and collisions off.
+   - W: 113 studs in 1.5 s at speed 80 (it follows the camera pitch, so it dove through the ground).
+   - Space: up 123 studs. Ctrl: down. No input: no drift.
+   - Slider dragged to 300.
+   - Off: landed on concrete with collisions back on.
+   - Phone: tapping DEV and the Fly toggle works. **The thumbstick isn't verified:** the simulator can't drag it (taps only). The code reads `Humanoid.MoveDirection`, the same value WASD drove.
+4. **Teleport:** nearest spawn car (8 studs away), Player1 (5 studs), plot #1 typed in the box (3 studs from its spawn), my plot (3 studs).
+5. **Cash:** +$10,000 took 5,600 → 15,600. Typed 50000 + Set gave exactly 50,000, and the leaderboard matched.
+6. **Skip timers:**
+   - Countdown: with a real $22,000 bid, the skip resolved at once; won and paid $22,000.
+   - Store wait: on a stolen Bolt Mini, the HUD switched to "drive it into your garage" and `CanStore` = true.
+   - Abandon: refused while seated ("Get out of the stolen car first."). Once out, the car was removed within 0.5 s.
+7. **Time:** Night set the clock to 22:00 (`IsNight` true); Day set 12:00.
+8. **Reset:**
+   - Cancel closed the dialog and changed nothing.
+   - Yes reset to $1,000 (leaderboard too), 0 cars, garage 5 and `HasPickedBeginner` false.
+   - Picked a beginner car, then reset again: the pick screen came back without rejoining.
+- **Server checks:** ignored all of these — bad cash ("abc", −5, 1.5, NaN), a fake or numeric car id, a bad rarity, a bad teleport value, a bad time value and an unknown action. Plot 999 gave "No such plot." 20 +cash spams added $10,000 once.
+- **Logs:** no errors from the dev panel.
+
+**Bugs found and fixed while testing**
+- The fly code waited forever for `PlayerScripts.PlayerModule`, which this place doesn't have, so the panel never appeared. Fly now reads `Humanoid.MoveDirection`.
+- Row controls were out of order, because the row layouts sorted by Name (e.g. the box before +$10000, and Cancel before Yes). They now sort by LayoutOrder.
+- The dropdown arrow "▾" showed as a missing-glyph box in Gotham; it's now "v".
+- The panel was much taller than its rows; it's now capped at 300 px, and scrolls on phones.
+
+**Known:** on the phone the open panel covers the jump button. Close it with DEV. Once, a first Space press didn't get the player out of a stolen car; the second press did. That's not panel code (the panel ignores Space unless flying), so it's noted only.
+
 ## 2026-12-07 — Phase 3 (random spawns + bid-or-steal) — PASSED (branch `phase3-draft`, not merged)
 
 **Done-test passed:** spawned cars can be won by bidding or stolen with the unlock bar, and the winner owns the car in their data (checked again in a new session).

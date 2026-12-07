@@ -110,6 +110,22 @@ function DataService.AddCar(player: Player, carId: string, isBeginner: boolean):
 	return uuid
 end
 
+-- Wipes the player's saved data back to a fresh player (TEMPLATE). Only the Studio dev panel calls this.
+function DataService.ResetData(player: Player): boolean
+	local profile = profiles[player]
+	if not profile then
+		return false
+	end
+	table.clear(profile.Data)
+	profile:Reconcile() -- refills every key from TEMPLATE (tables deep-copied)
+	local stats = player:FindFirstChild("leaderstats")
+	if stats then
+		stats.Cash.Value = profile.Data.Cash
+	end
+	player:SetAttribute("HasPickedBeginner", false)
+	return true
+end
+
 function DataService.Init()
 	Players.PlayerAdded:Connect(onPlayerAdded)
 	Players.PlayerRemoving:Connect(onPlayerRemoving)

@@ -20,8 +20,8 @@ return {
 		UnlockZone = { Stock = 0.25, Street = 0.21, Sport = 0.17, Super = 0.14, Hyper = 0.07 },
 		MarkerSpeed = 1.0, MinPressGap = 0.25, UnlockTimeout = 30, MaxUnlockPresses = 20, AbandonTime = 30 },
 
-	-- Studio playtests only (never active in a live server): "+$10,000" test cash button.
-	Studio = { TestCashAmount = 10000 },
+	-- Studio playtests only (never active in a live server): the dev panel (toggle key, "+cash" amount, fly speeds).
+	Studio = { TestCashAmount = 10000, DevPanelKey = "F4", FlySpeedMin = 16, FlySpeedMax = 300, FlySpeedDefault = 80 },
 
 	Chase = { ZoneRadius = 800, JoinWindow = 30, MaxChasers = 5, StolenCarHP = 100,
 		DamagePerHit = 10, HitMinRelSpeed = 20, HitCooldown = 1,
