@@ -1,5 +1,51 @@
 # Progress Log
 
+## 2026-12-07 — Phase 3 playtest feedback: unlock bar timing, 5 tries, retry cooldown (branch `phase3-draft`, not merged)
+
+**Changed**
+- **Config:** `Steal.MinPressGap` 0.25 → **0.15**; `MaxUnlockPresses` 20 → **5** (all rarities); new **`RetryCooldown = 10`**. `UnlockZone.Hyper` stays 0.07.
+- **`UnlockBarController`:**
+  - A press is timed with the same clock sample that drew the marker now on screen (`drawT`, set when the marker is drawn), not the later time the input event arrives. Input is handled before the next frame is drawn, so the judged position is exactly the one on screen.
+  - A press inside `MinPressGap` shows **"Too fast!"** with an orange flash, instead of being silently dropped.
+  - "Tries left" counts down from 5.
+  - Cancel (X) and the 30 s timeout now send the presses, so the server always ends the attempt.
+  - The Steal prompt shows **"Steal in Ns"** during your cooldown on that car (local text; the server enforces it).
+  - Test hook: `UnlockBarController.Press` (the same press as Space/STOP).
+- **`StealService`:**
+  - Every attempt that ends without a steal starts a 10 s cooldown for that player on that car: failed check, too slow, moved away, cancel, a timeout without a submission, or restarting mid-attempt.
+  - Starting again during the cooldown is refused with "Wait Ns before trying this car again." The failure toast now says "Try again in 10s."
+- **`CLAUDE.md`** (new): `execute_luau` runs freely inside playtests; ask before any edit-mode `execute_luau` that changes the saved place.
+
+**Measurement: 20 presses that land visually inside the Hyper zone (0.07)**
+- **Method:**
+  - A solo playtest, 7 Hyper (Aurex Zenith) attempts.
+  - After each frame was drawn, the test read the marker and zone positions from the on-screen GUI, then pressed (the same function as Space/STOP) on frames where the drawn marker was inside the drawn zone. Presses rotated between the first frame inside, the zone centre and the last frame inside (the hardest edge).
+  - The judgement was read from the bar's own hit/miss flash.
+  - Simulated keys arrive about 1 s late, so a human can't be imitated: this tests the timing fix, not screen or finger delay.
+- **Result: 18 of 20 counted as hits, 0 were judged misses.**
+  - The other 2 (#17, #20) were refused as "Too fast!". Each came about 67 ms after the previous hit, when the next zone happened to sit where the marker already was, so it fell inside the 0.15 s gap. That's the gap rule, not a timing error; a human can't react that quickly.
+  - 6 of the 7 attempts stole the car with 3 presses. Attempt 6 was cut short by its "Too fast" press.
+- **Old timing, same presses:**
+  - This Studio window **drew only 15 frames/s** (physics ran at 60/s), so the marker jumped about 0.067 per drawn frame, almost the whole Hyper zone.
+  - Judged one frame later (the old input-time clock), **only 1 of 20** would have counted; at about 100 ms delay, 0 of 20.
+  - That's likely the "clicks feel unregistered" effect: the zone is about one frame wide, so any gap between the drawn and the judged marker turns a visible hit into a miss.
+
+**Other tests** (same playtest, real F / Space / mouse where possible)
+- A real F opens the bar at "Hits 0 / 3 · tries left 5"; a real Space press gives "tries left 4".
+- 5 presses end the attempt (the bar closes) with "Unlock failed. Try again in 10s."
+- **Cancel (real click on X)** counts as a fail: same toast, and the prompt shows "Steal in 10s".
+- A real F during the cooldown is refused ("Wait 5s before trying this car again.") while the prompt counts down. After 10 s the prompt is back to "Steal", and F opens a new attempt with 5 tries.
+- The 30 s timeout without a press also submitted, failed, and started the cooldown.
+- **Server:** a modified client sending 6 presses, with the last 3 perfect hits, was refused; the car stayed unstolen.
+- **Logs:** no errors from this code. A-Chassis "Tune is not a valid member" errors came from the test harness, which deleted each stolen car 0.3 s after un-seating the player, before the driver screen cleaned up.
+
+**How hard Hyper is now (estimate, real `UnlockBar.Check`, modelled human timing error)**
+- Average attempts for Hyper: **1.5** at 30 ms error, **3.4** at 50 ms, **9** at 80 ms, **22** at 120 ms. Each failure adds the 10 s wait.
+- Sport is 1–2.9, and Stock/Street 1–2.1.
+- The old 20-press estimate for Hyper was 1.2–4.9.
+
+**Next step:** the owner retests the Hyper unlock by hand (PC and phone).
+
 ## 2026-12-07 — Studio dev panel (branch `phase3-draft`, not merged)
 
 **Built.** It replaces the "+$10,000" button: `StudioTestService` and `StudioCashController` were removed, and the `StudioAddCash` remote is now `DevCommand`.

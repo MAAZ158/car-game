@@ -25,6 +25,7 @@ local PING_ALLOWANCE = 0.5 -- seconds; the client's clock starts after the serve
 
 local attempts: { [Player]: Attempt } = {}
 local hotCars: { [Model]: { thief: Player, lastDriven: number } } = {}
+local cooldowns: { [Player]: { [number]: number } } = {} -- spawn id -> os.clock() when the player may retry it
 
 local function notify(player: Player, text: string)
 	Remotes.Notify:FireClient(player, text)
@@ -37,6 +38,15 @@ local function endAttempt(attempt: Attempt)
 	if attempt.spawn.unlocking == attempt.player then
 		attempt.spawn.unlocking = nil
 	end
+end
+
+-- A failed (or abandoned) attempt: this player waits Steal.RetryCooldown before trying the same car again.
+-- The attributes let the client show the countdown on the Steal prompt.
+local function startCooldown(player: Player, spawn: CarSpawnService.Spawn)
+	cooldowns[player] = cooldowns[player] or {}
+	cooldowns[player][spawn.id] = os.clock() + cfg.RetryCooldown
+	player:SetAttribute("StealCooldownId", spawn.id)
+	player:SetAttribute("StealCooldownUntil", workspace:GetServerTimeNow() + cfg.RetryCooldown)
 end
 
 local function startUnlock(player: Player, spawn: CarSpawnService.Spawn)
@@ -52,6 +62,16 @@ local function startUnlock(player: Player, spawn: CarSpawnService.Spawn)
 	if not root or not primary or (root.Position - primary.Position).Magnitude > Config.Spawn.InteractRange + 2 then
 		return
 	end
+	local old = attempts[player]
+	if old then -- restarting mid-attempt counts as a failed attempt, so it can't skip the cooldown
+		endAttempt(old)
+		startCooldown(player, old.spawn)
+	end
+	local wait = (cooldowns[player] and cooldowns[player][spawn.id] or 0) - os.clock()
+	if wait > 0 then
+		notify(player, ("Wait %ds before trying this car again."):format(math.ceil(wait)))
+		return
+	end
 	if spawn.unlocking and spawn.unlocking ~= player and spawn.unlocking.Parent == Players then
 		notify(player, "Someone is already breaking into this car.")
 		return
@@ -59,10 +79,6 @@ local function startUnlock(player: Player, spawn: CarSpawnService.Spawn)
 	if not DealershipService.GarageHasRoom(player) then
 		notify(player, "Your garage is full.")
 		return
-	end
-	local old = attempts[player]
-	if old then
-		endAttempt(old)
 	end
 	local rarity = spawn.model:GetAttribute("Rarity")
 	local width = cfg.UnlockZone[rarity] or cfg.UnlockZone.Stock
@@ -109,14 +125,22 @@ local function onSubmitUnlock(player: Player, id: unknown, presses: unknown)
 		notify(player, "Too late, the car is gone.")
 		return
 	end
+	-- Every way out below except the steal is a failed attempt and starts the retry cooldown.
+	local function fail(text: string?)
+		startCooldown(player, spawn)
+		if text then
+			notify(player, ("%s Try again in %ds."):format(text, cfg.RetryCooldown))
+		end
+	end
 	local elapsed = os.clock() - attempt.startedAt
 	if elapsed > cfg.UnlockTimeout + PING_ALLOWANCE then
-		notify(player, "Too slow, try again.")
+		fail("Too slow.")
 		return
 	end
 	local list = {}
 	for i, t in presses :: { any } do
 		if typeof(i) ~= "number" or i > cfg.MaxUnlockPresses + 1 then
+			fail(nil)
 			return
 		end
 		list[i] = t
@@ -124,16 +148,17 @@ local function onSubmitUnlock(player: Player, id: unknown, presses: unknown)
 	local ok = UnlockBar.Check(list, attempt.zones, attempt.width, cfg.MarkerSpeed, cfg.UnlockHitsNeeded,
 		cfg.MinPressGap, cfg.MaxUnlockPresses, elapsed + PING_ALLOWANCE)
 	if not ok then
-		notify(player, "Unlock failed, try again.")
+		fail("Unlock failed.")
 		return
 	end
 	if not CarSpawnService.OnFoot(player) then
+		fail(nil)
 		return
 	end
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local primary = spawn.model.PrimaryPart
 	if not root or not primary or (root.Position - primary.Position).Magnitude > Config.Spawn.InteractRange + 4 then
-		notify(player, "You moved away from the car.")
+		fail("You moved away from the car.")
 		return
 	end
 	steal(player, spawn)
@@ -163,7 +188,8 @@ local function update()
 	end
 	for _, attempt in attempts do
 		if now - attempt.startedAt > cfg.UnlockTimeout + 2 then
-			endAttempt(attempt)
+			endAttempt(attempt) -- the client never sent its presses
+			startCooldown(attempt.player, attempt.spawn)
 		end
 	end
 end
@@ -184,6 +210,7 @@ function StealService.Init()
 	CarSpawnService.OnStealPrompt = startUnlock
 	Remotes.SubmitUnlock.OnServerEvent:Connect(onSubmitUnlock)
 	Players.PlayerRemoving:Connect(function(player)
+		cooldowns[player] = nil
 		local attempt = attempts[player]
 		if attempt then
 			endAttempt(attempt)

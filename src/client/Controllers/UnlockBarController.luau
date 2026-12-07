@@ -1,7 +1,9 @@
 -- The unlock bar minigame (design doc section 6) and the stolen-car HUD.
 -- The server starts an attempt (Steal prompt) and sends the target zones; this draws the bouncing marker, records the
 -- time of each press (Space, click or tap on STOP) and sends the times. The server replays them (shared/UnlockBar)
--- and decides. The HUD shows the 2-minute delivery lock and the abandon timer for your Hot car.
+-- and decides. A press is timed with the same clock sample that drew the marker now on screen (drawT), so a press
+-- that looks inside the zone is judged inside it (input is handled before the next frame is drawn). Cancel and
+-- timeout also send the presses: every attempt ends on the server, and a failed one starts Steal.RetryCooldown. The HUD shows the 2-minute delivery lock and the abandon timer for your Hot car.
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -22,13 +24,25 @@ local status: TextLabel
 local hud: TextLabel
 
 type Run = { id: number, zones: { number }, width: number, speed: number, hitsNeeded: number, maxPresses: number,
-	timeout: number, start: number, presses: { number }, progress: number }
+	timeout: number, start: number, presses: { number }, progress: number, drawT: number }
 local run: Run? = nil
 
-local function close()
+local function close(submit: boolean)
+	local r = run
+	if submit and r then
+		Remotes.SubmitUnlock:FireServer(r.id, r.presses)
+	end
 	run = nil
 	frame.Visible = false
 	ContextActionService:UnbindAction("UnlockPress")
+end
+
+local ZONE_COLOR = Color3.fromRGB(0, 200, 230)
+local function flashZone(color: Color3)
+	zoneFrame.BackgroundColor3 = color
+	task.delay(0.15, function()
+		zoneFrame.BackgroundColor3 = ZONE_COLOR
+	end)
 end
 
 local function placeZone()
@@ -50,21 +64,21 @@ local function press()
 	if not r then
 		return
 	end
-	local t = os.clock() - r.start
+	local t = r.drawT -- the marker the player is looking at, not the later clock time of the input event
 	local last = r.presses[#r.presses]
 	if last and t - last < Config.Steal.MinPressGap then
-		return -- too soon after the last press; the server would refuse the whole attempt
+		-- Not counted (the server would refuse the whole attempt), but say so instead of ignoring it.
+		status.Text = "Too fast!"
+		flashZone(Color3.fromRGB(255, 160, 0))
+		task.delay(0.4, setStatus)
+		return
 	end
 	table.insert(r.presses, t)
 	local hit = UnlockBar.IsHit(t, r.speed, r.zones[r.progress + 1], r.width)
 	r.progress = if hit then r.progress + 1 else 0
-	zoneFrame.BackgroundColor3 = if hit then Color3.fromRGB(60, 230, 90) else Color3.fromRGB(230, 60, 60)
-	task.delay(0.15, function()
-		zoneFrame.BackgroundColor3 = Color3.fromRGB(0, 200, 230)
-	end)
+	flashZone(if hit then Color3.fromRGB(60, 230, 90) else Color3.fromRGB(230, 60, 60))
 	if r.progress >= r.hitsNeeded or #r.presses >= r.maxPresses then
-		Remotes.SubmitUnlock:FireServer(r.id, r.presses)
-		close()
+		close(true)
 		return
 	end
 	placeZone()
@@ -74,7 +88,7 @@ end
 local function onStarted(data)
 	run = {
 		id = data.id, zones = data.zones, width = data.width, speed = data.speed, hitsNeeded = data.hitsNeeded,
-		maxPresses = data.maxPresses, timeout = data.timeout, start = os.clock(), presses = {}, progress = 0,
+		maxPresses = data.maxPresses, timeout = data.timeout, start = os.clock(), presses = {}, progress = 0, drawT = 0,
 	}
 	frame.Visible = true
 	placeZone()
@@ -127,7 +141,9 @@ local function build()
 	cancel.BackgroundColor3 = Color3.fromRGB(90, 40, 60)
 	cancel.Parent = frame
 	Instance.new("UICorner", cancel).CornerRadius = UDim.new(0, 6)
-	cancel.Activated:Connect(close)
+	cancel.Activated:Connect(function()
+		close(true)
+	end)
 
 	local bar = Instance.new("Frame")
 	bar.Name = "Bar"
@@ -139,7 +155,7 @@ local function build()
 
 	zoneFrame = Instance.new("Frame")
 	zoneFrame.Name = "Zone"
-	zoneFrame.BackgroundColor3 = Color3.fromRGB(0, 200, 230)
+	zoneFrame.BackgroundColor3 = ZONE_COLOR
 	zoneFrame.BorderSizePixel = 0
 	zoneFrame.Parent = bar
 
@@ -215,6 +231,23 @@ local function updateHud()
 	hud.Visible = true
 end
 
+-- The retry cooldown on the Steal prompt of the car you just failed (local text only; the server enforces it).
+local function updateStealPrompt()
+	local id = player:GetAttribute("StealCooldownId")
+	local cars = workspace:FindFirstChild("Cars")
+	for _, m in cars and cars:GetChildren() or {} do
+		local prompt = m:FindFirstChild("StealPrompt", true) :: ProximityPrompt?
+		if prompt then
+			local left = if m:GetAttribute("SpawnId") == id
+				then (player:GetAttribute("StealCooldownUntil") or 0) - workspace:GetServerTimeNow() else 0
+			prompt.ActionText = if left > 0 then ("Steal in %ds"):format(math.ceil(left)) else "Steal"
+		end
+	end
+end
+
+-- Test hook for playtest measurements: the same press as Space / STOP.
+UnlockBarController.Press = press
+
 function UnlockBarController.Start()
 	build()
 	Remotes.UnlockStarted.OnClientEvent:Connect(onStarted)
@@ -223,15 +256,17 @@ function UnlockBarController.Start()
 		local r = run
 		if r then
 			local t = os.clock() - r.start
+			r.drawT = t -- one sample for both the drawn marker and the next press
 			marker.Position = UDim2.fromScale(UnlockBar.MarkerAt(t, r.speed), 0)
 			if t > r.timeout then
-				close()
+				close(true)
 			end
 		end
 		acc += dt
 		if acc >= 0.25 then
 			acc = 0
 			updateHud()
+			updateStealPrompt()
 		end
 	end)
 end
