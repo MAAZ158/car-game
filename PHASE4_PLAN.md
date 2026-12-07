@@ -52,12 +52,13 @@
 - The model needs:
   - `not model:GetAttribute("InDealership")`.
   - `not model:GetAttribute("CutsceneCar")`, the attribute Phase 5 will set.
-- A Hot car (a player car or a Phase 3 `HotSpawnCar`) is always stealable, unless it's inside its current holder's dealership (see question Q3).
+- A Hot car (a player car or a Phase 3 `HotSpawnCar`) is always stealable (Q3), except as a chase cutscene car.
 - The server mirrors the result onto a `Stealable` attribute at 2 Hz, so the prompt can show or hide.
 
 ## 3. Server: jack window (`StealService`, 5 Hz)
 - **Tracked pairs:** every pair of (thief on foot, player car with a driver) within `JackRange`, keeping `slowSince[thief][model]`.
-- **Window opens:** when the car's speed (`AssemblyLinearVelocity.Magnitude` of the seat) stays under the threshold for `JackHoldTime`. The server fires `JackWindow(carKey, true)` to that thief.
+- **Trusted speed (anti-spoof):** the driver's client owns the car's physics, so its reported velocity can be faked. Every 5 Hz tick the server also measures how far the car really moved since the last tick (distance / time). The speed it uses is the **smaller** of the reported velocity and the measured one. A faked high velocity on a car that isn't really moving can't keep the window shut or cancel a steal. Shaking back and forth barely moves the car over 0.2 s, so it can't fake real movement either.
+- **Window opens:** when that trusted speed stays under the threshold for `JackHoldTime`. The server fires `JackWindow(car, true)` to that thief.
 - **Window closes:** if the car speeds up or the thief leaves range. The server fires `JackWindow(carKey, false)`.
 - **Parked cars** (no driver, State `Parked`) need no window.
 
@@ -99,7 +100,14 @@
     2. Remove it from their `Cars`.
     3. Add the copy to the thief as a new uuid, with `AcquiredAt = now`, `ForSale = false`, `ProtectedUntil = 0`.
     4. Then store the car as usual.
-  - With the original owner **offline**, see Q1.
+  - With the original owner **offline or in another server** (Q1 = b):
+    1. The server sends `{ Type = "CarStolen", CarUuid, CarId, ThiefName }` to the owner's save with ProfileStore `MessageAsync`. A copy of the record, taken when the car was first stolen, is what goes to the thief.
+    2. Once the message is written, the copy is added to the thief.
+    3. The owner's `DataService` registers a `MessageHandler` as soon as their profile loads, before the profile is usable. So the car is removed before they can open the garage or spawn anything. They then get "Your <car> was stolen by X." If the owner is playing in another server, the message reaches that server: the record is removed there, and if that car is out, its model is removed too.
+  - **Leaving the game never saves a stolen car:**
+    - The thief's data gets the car only at delivery.
+    - A thief leaving returns the car to the owner (Q2).
+    - An owner leaving while their car is being unlocked doesn't make the car vanish: a car being stolen is protected from despawning.
 
 ## 7. Config / Remotes / client
 - **Config:** no new values; it uses `Steal.JackSpeedThreshold`, `JackHoldTime`, `JackRange`, `DealershipLockTime`, `AbandonTime`, `RetryCooldown`, `UnlockZone`. An alarm sound id goes in `Config.Sounds.StealAlarm` (see Q8).
@@ -121,6 +129,8 @@
 6. **Abandon:** P2 leaves the Hot car for 30 s → it's removed, and P1 is told and can spawn it again. With P1 having left the game first → removed, and P1's data still has it after a rejoin.
 7. **Thief leaves the game** → the car is back to P1 (Q2).
 8. **Delivery:** early → refused. After 120 s → P1's data no longer has it, P2's data has it (value and customisation kept). After rejoins, it's still that way.
+   - **Owner offline:** P1 leaves after the steal, and P2 delivers. A new playtest session starts, and P1 loads again: the car is gone from P1's garage, and P1 sees "Your <car> was stolen by P2".
+8b. **Speed spoof:** set a fake high velocity on a car that isn't moving. The trusted speed stays low, so the jack window still opens and a steal isn't cancelled.
 9. **Abuse:** a forced unlock start on a car outside the jack window, too far away, while seated, or by the owner; fake car keys; remote spam. All refused.
 10. **Phase 3 regression:** spawn steal, bid, abandon and the dev panel still work.
 
@@ -132,19 +142,17 @@
 5. Delivery transfer.
 6. Tests, PROGRESS.md, push. No merge until you approve.
 
-## Open questions (not guessed; the owner decides)
-- **Q1, delivery while the original owner is offline.** Their save is locked to whichever server they last played on, or saved and closed. Options:
-  - (a) Allow delivery only while the original owner is in this server. If they've left, it's refused with "Owner offline" and the car stays Hot until abandoned, then returns to them.
-  - (b) Deliver anyway: add the car to the thief now, and remove it from the owner with ProfileStore `MessageAsync`, which is applied the next time they load. For a short window both saves have the car.
-  - Recommendation: **(a)**. It's simple and can't create duplicate cars.
-- **Q2, thief leaves the game** holding a stolen player car. Return it to the original owner, as with abandon (planned), or remove it?
-- **Q3, Hot car parked in the current thief's dealership plot** (before the lock time ends). Is it safe there, or still stealable by anyone? Planned: **still stealable**, since only the original owner's plot counts as "its owner's plot".
-- **Q4, original owner re-steals their own Hot car.** Planned: allowed, and it immediately counts as recovered. It's no longer Hot, goes back to being their active car, and nothing changes in data. Or should they have to deliver it like any other thief?
-- **Q5, who gets the alert on a re-steal of a Hot car:** the current thief (driver), the original owner, or both? Planned: both.
-- **Q6, can the owner's friend or teammate steal?** There are no teams yet, so planned: anyone except the original owner, who uses Q4 instead.
-- **Q7, does an owner-caused cancel** (speeding off or leaving range) start the thief's 10 s retry cooldown? Planned: yes, the same as any failed attempt.
-- **Q8, alarm sound.** It needs a sound asset id. Pick one from the Creator Store yourself, or I suggest one and you approve it (I won't insert assets without asking).
-- **Q9, stolen record in the owner's garage count.** While the car is out stolen, does it still count toward the owner's `GarageSize`? Planned: yes, it's still their car until delivery.
-- **Q10, ejected owner.** Phase 5 adds the cutscene car choice. In Phase 4 they're left on foot (they can walk or fast-travel later). OK for now?
+## Answers (approved by the owner)
+- **Q1: (b).** Deliver even if the original owner is offline or in another server. The thief gets the car now, and it's removed from the owner with ProfileStore `MessageAsync`, applied when their profile loads, before they can spawn any car (see §6). Known risk: if the server crashes after the message is written but before the thief's save, the car is lost rather than duplicated. The message is sent first on purpose.
+- **Q2:** the thief leaves → the car returns to the original owner (same as abandon).
+- **Q3:** a Hot car is stealable everywhere, including the thief's plot. `InDealership` only protects cars that aren't Hot.
+- **Q4:** the original owner can steal back their own Hot car with the unlock bar. It's recovered right away: no longer Hot, their active car again, and nothing changes in data.
+- **Q5:** on a re-steal, both the current thief (driver) and the original owner get the alert.
+- **Q6:** anyone can steal except the original owner, who uses Q4.
+- **Q7:** an owner-caused cancel starts the thief's 10 s retry cooldown.
+- **Q8:** I suggest 2–3 free alarm sounds from the Creator Store and play each in a playtest. The owner picks one; nothing is inserted before that. Until then `Config.Sounds.StealAlarm` is empty and the banner shows with no sound.
+- **Q9:** a stolen record still counts toward the owner's `GarageSize` until delivery.
+- **Q10:** the ejected owner is left on foot in Phase 4.
+- **Extra:** the server checks the jack-window speed against measured position change (§3).
 
 **Not in Phase 4:** chases, HP and the cutscene car choice (Phase 5); the freeze button (§10); buying car locks or protection (Phases 6/11). The `LockedUntil` / `ProtectedUntil` checks are built now and tested by setting the values in a playtest.
