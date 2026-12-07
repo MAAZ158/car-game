@@ -1,0 +1,40 @@
+{
+  "skills": {
+    "roblox-gui": {
+      "commit": "f2b1910a7fb898ed35cf2f856e2a2e48e38276bf",
+      "computedHash": "5a9c7771564f35dbda50551933e3e82f707ad084c272719da646bdd0c41db9b7",
+      "skillPath": "roblox-gui/SKILL.md",
+      "source": "sentinelcore/roblox-skills",
+      "sourceType": "github"
+    },
+    "roblox-luau": {
+      "commit": "523eb36dee00ab9c4c1d7a5eff1406e49ea5bc10",
+      "computedHash": "fb2cfda9647643539969e987adaba6e77961e62265df5e8ce2a5b15c3359b8d0",
+      "skillPath": "skills/other-engines/roblox-luau/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "roblox-physics": {
+      "commit": "523eb36dee00ab9c4c1d7a5eff1406e49ea5bc10",
+      "computedHash": "e24664b18e2fb0587fa6ead467282d4f1bad7098c117534a0eef9075e9292da1",
+      "skillPath": "skills/other-engines/roblox-physics/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "roblox-security": {
+      "commit": "f2b1910a7fb898ed35cf2f856e2a2e48e38276bf",
+      "computedHash": "18799f549eb9ffc05ca05a98d4816a104bd8e8cc864731698f699a955ec227d5",
+      "skillPath": "roblox-security/SKILL.md",
+      "source": "sentinelcore/roblox-skills",
+      "sourceType": "github"
+    },
+    "roblox-studio-workflow": {
+      "commit": "523eb36dee00ab9c4c1d7a5eff1406e49ea5bc10",
+      "computedHash": "be37a766e48a2500f043464d025e0dffe9d83559691b703a410d17d08d4d3b2e",
+      "skillPath": "skills/other-engines/roblox-studio-workflow/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
