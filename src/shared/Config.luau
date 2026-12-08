@@ -59,7 +59,16 @@ return {
 	DayNight = { CycleMinutes = 20, NightStart = 18.5, NightEnd = 6.0 },
 
 	-- EnterRange: studs from the car for the "Drive" prompt (the seat sits inside the body, so touching it can't seat you).
-	Vehicle = { EnterRange = 16 },
+	-- OwnerRange: a car with no driver is simulated by the server and held by its parking brake (a walker can't push
+	-- it), unless a driven car is within this many studs: then that driver simulates it too and the brake lets go, so
+	-- their crash is worked out on one machine and the parked car gets shoved by mass and speed.
+	-- ParkBrakeAccel: the brake's hold (studs/s^2 of the car's mass). HullLift: studs from the ground to the bottom of
+	-- the flat, invisible box cars hit each other with (so a bumper never rides up another car).
+	Vehicle = { EnterRange = 16, OwnerRange = 60, ParkBrakeAccel = 400, HullLift = 0.6 },
+
+	-- The "Flip car [R]" button: shown when the car is tilted more than TiltDeg, slower than MaxSpeed studs/s, for
+	-- ShowAfter s. A flip rolls it upright over Duration s and lifts it Lift studs. Cooldown s per player.
+	Flip = { TiltDeg = 60, MaxSpeed = 4, ShowAfter = 1, Duration = 0.5, Lift = 3, Cooldown = 5 },
 
 	-- SpawnCooldown/PickCooldown: seconds between requests. RequestRange: max studs from your own garage to spawn a car.
 	-- PromptRange: studs for the "Garage" menu prompt on the terminal.

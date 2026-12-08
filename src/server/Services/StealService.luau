@@ -595,7 +595,7 @@ local function fastUpdate()
 		end
 	end
 
-	-- Cancel attempts on player / Hot cars (spawns are anchored and can't drive off).
+	-- Cancel attempts on player / Hot cars (nobody can drive a world spawn off).
 	for player, attempt in attempts do
 		if attempt.spawn then
 			continue

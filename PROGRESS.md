@@ -1,5 +1,76 @@
 # Progress Log
 
+## 2026-12-08 — Phase 4 playtest fixes: car physics, collisions, jack feedback, flip button (branch `phase4-draft`, not merged)
+
+**Diagnosis (measured before changing anything)**
+- **Launch cause: geometry, not bounce.** Cars touched each other with thin slabs at different heights (Floor, Shell) and exposed round tyres. A box edge or tyre meeting another car's edge pushes upward, like a ramp. With elasticity set to 0 the launch stayed the same (rise 4.6 studs), so bounciness wasn't the cause. The cars' low effective gravity (A-Chassis `GravComp` 35 instead of 196.2) makes any upward push float for a long time.
+- **Walker push cause:**
+  - A walking player near a parked car got its network ownership. Roblox gives a car with no driver to the nearest player, so the walker's own client simulated the car.
+  - The low effective gravity means low tyre friction.
+  - The stacked body slabs worked as stairs, so a character could walk right over a car.
+- **Weight was already right:** all 7 cars weigh exactly their CarCatalog weight (1150–1500 kg). Nothing was anchored except Phase 3 world spawns.
+- **Cars simulated on different machines:** with a parked car forced to server ownership, a driven car hit it like a wall (stopped dead, parked car moved 0.0 studs). So a parked car near a driver must be simulated by that driver.
+
+**Fixes**
+- **`VehicleService`**, applied when a car is built at runtime; templates unchanged, mass unchanged:
+  - **`CarHull`:** an invisible, massless, flat box from 0.6 studs above the ground to the top of the Shell. Elasticity 0, friction 0.3.
+  - **Collision groups:** cars hit each other only hull to hull (`CarHull` ↔ `CarHull`); the visible parts (`CarBody`) don't collide car to car. The hull also blocks characters (`Characters` group), so no more climbing. Characters still collide with all car parts as before.
+  - **Parking brake:** a `ParkBrake` `LinearVelocity` (flat plane, target 0, force cap = assembly mass × `Vehicle.ParkBrakeAccel` 400).
+  - **5 Hz ownership rule** for each car with no driver:
+    - If a driven car is within `Vehicle.OwnerRange` (60 studs), that driver simulates it and the brake is off. The crash runs on one machine, so the parked car is pushed by mass and speed.
+    - Otherwise the server simulates it and the brake is on.
+    - A walker never gets ownership.
+  - **World spawns are no longer anchored.** The brake and server ownership hold them instead.
+- **`src/shared/CarImpact.luau`:**
+  - `Speed(a, b)`: relative closing speed along the line between two cars, for Phase 5 damage.
+  - `Closing`: the same calculation from positions and velocities.
+  - `GentleSpeed = 15`.
+  - Self-check: `CarImpact.Check()`.
+  - No extra low-speed softening step was needed: with the hull, a 13 studs/s bump is a 0.7-stud nudge with no bounce.
+- **Jack hint (`JackHintController`, new):** for a thief on foot within `JackRange` of someone's driven, stealable car, a billboard over that car shows:
+  - "Too fast - make it slow down to steal" while the car is above the threshold.
+  - A 2 s ring with "Stay close..." while it's slow.
+  - Then the Steal prompt.
+- **Flip button (`FlipController`, new; `FlipCar` remote; `Config.Flip`):**
+  - Shown when tilted more than 60° and slower than 4 studs/s for 1 s. It reads "Flip car [R]"; on touch screens it's a bigger 240×96 button.
+  - The server checks: driver only, the car isn't `BeingStolen`, 5 s cooldown, still tilted and slow.
+  - It then rolls the car upright over 0.5 s (smoothstep, heading kept) and lifts it 3 studs, briefly anchored so physics can't fight it, then hands it back to the driver.
+- **`tools/BuildCars.luau`** (needs a template rebuild in edit mode, not run yet):
+  - A-Chassis's `ToggleMouseDrive` key is R, which is now the flip key, so it gets no key.
+  - `Tune.AutoFlip` is set to false. A-Chassis's own client-side auto flip, after 3 s upside down, would right a car even while it's being stolen.
+
+**Before → after** (2-player playtest, real W)
+| Test | Before | After |
+|---|---|---|
+| Side hit into a parked car, 52–54 studs/s | driving car rose 3.9–6.2 studs, parked car rose 2.6–3.9 | both rise **0.0**; parked car shoved 26.3 studs |
+| Rear-end, 53 studs/s (before: 36) | both rose 0.5; parked car pushed 69 | rise **0.0**; driver bounce-back 0.7 studs/s; parked car rolled 50 studs (pushed along its wheels) |
+| Low-speed bump, 13 studs/s | (not measured) | rise 0.0; parked car nudged **0.7** studs |
+| Head-on, both driven, closing 98 studs/s | (not measured) | rise **0.1** each, both upright |
+| Heavy hits light (Aurex 1500 → Bolt 1150 kg, 63 studs/s) / light hits heavy (Bolt → Aurex, 67 studs/s) | — | light car shoved **21.2** studs / heavy car **9.2** studs |
+| Walker pushes a parked car side-on | **2.8** studs in 3 s, still moving; walker took ownership | **0.45** studs in 4 s, then stops; server keeps ownership |
+| Walker pushes a parked car head-on | 0.8 studs | **0.21** studs |
+| Walking into a car | walks up and over the body | stopped at the side |
+| VantaCoupe 0–100 on the same harness | 5.18 s (fix removed) | 5.12 s (fix on): same within noise. Drift self-test: all checks passed. |
+
+**Jack window re-test with real driving (item 3a)**
+- **It works.** With the car rolling at 7.5 studs/s and the thief walking alongside, the ring filled and the Steal prompt appeared after **1.92 s**, while the car rolled 13.8 studs. Real F opened the bar, and the owner got "!! Player2 is breaking into your Kestrel GT !!".
+- **Why playtesters never saw it:**
+  - A car coasting with no throttle stays above 10 studs/s for a long time (it loses only about 0.4 studs/s per second).
+  - At 15 studs/s a walking thief (16 studs/s) falls out of the 15-stud range within about 4 s.
+  - So the owner really has to brake. The new "Too fast" hint now says so. `JackSpeedThreshold` is unchanged at 10.
+- **Flip tests:**
+  - The button shows after 1 s upside down and stays hidden at a 45° tilt.
+  - R flipped the car: upY −1.00 → 1.00 in 0.5 s, +3 studs.
+  - A second flip 2 s later was refused with "Flip again in 3s".
+  - `BeingStolen` was refused with "Can't flip while someone breaks in."
+  - A request from a non-driver was ignored.
+- **Test-data note:** P2's test profile has 8 cars, so a steal was first refused with "garage full" (correct). GarageSize was raised to 20 for that one test and restored to 5.
+
+**Open**
+- **Rebuild the car templates** with `tools/BuildCars.luau` (edit mode, waiting for approval). Until then, R also toggles A-Chassis mouse steering, and its auto-flip can still right a car during a steal after 3 s upside down.
+- Two *driven* cars are each simulated by their own driver, so their crash is worked out on both screens separately. With the hull they no longer launch (head-on rise 0.1), but the push is approximate.
+- A walker can still turn a parked car a little by pushing a corner. The brake holds position, not rotation.
+
 ## 2026-12-07 — Phase 4 build: stealing player cars (branch `phase4-draft`, not merged)
 
 **Built** (plan: PHASE4_PLAN.md with your answers)

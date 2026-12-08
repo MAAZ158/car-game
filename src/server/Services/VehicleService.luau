@@ -1,16 +1,210 @@
 -- Spawns/despawns cars from ReplicatedStorage.CarModels and tags them with ownership attributes.
 -- Replace rule: each player has one active safe car. A Hot or in-chase car is never despawned by a new spawn.
 local Players = game:GetService("Players")
+local PhysicsService = game:GetService("PhysicsService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local CarCatalog = require(ReplicatedStorage.Shared.CarCatalog)
 local CarStats = require(ReplicatedStorage.Shared.CarStats)
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
 
 local VehicleService = {}
 
 local activeCars: { [Player]: Model } = {}
 local carsFolder: Folder
+local flipCooldown: { [Player]: number } = {}
+
+-- Collision groups (playtest, Phase 4 feedback): cars hit each other only with their flat CarHull box, so a bumper
+-- or a round tyre can't ride up another car and launch it. The visible parts (CarBody) still collide with the world
+-- and with characters; the hull also blocks characters, so they can't climb the body like stairs.
+local function setupCollisionGroups()
+	for _, name in { "CarBody", "CarHull", "Characters" } do
+		if not PhysicsService:IsCollisionGroupRegistered(name) then
+			PhysicsService:RegisterCollisionGroup(name)
+		end
+	end
+	PhysicsService:CollisionGroupSetCollidable("CarBody", "CarBody", false)
+	PhysicsService:CollisionGroupSetCollidable("CarBody", "CarHull", false)
+	PhysicsService:CollisionGroupSetCollidable("CarHull", "Default", false)
+	PhysicsService:CollisionGroupSetCollidable("CarHull", "CarHull", true)
+	PhysicsService:CollisionGroupSetCollidable("CarHull", "Characters", true)
+end
+
+local function setCharacterGroup(character: Model)
+	local function set(part: Instance)
+		if part:IsA("BasePart") then
+			part.CollisionGroup = "Characters"
+		end
+	end
+	for _, d in character:GetDescendants() do
+		set(d)
+	end
+	character.DescendantAdded:Connect(set)
+end
+
+-- Adds the hull and the parking brake. Mass is untouched: the hull is massless, so driving feel stays the same.
+local function setupPhysics(model: Model)
+	local primary = model.PrimaryPart
+	local shell = model:FindFirstChild("Shell", true) :: BasePart?
+	local wheels = model:FindFirstChild("Wheels")
+	local wheel = wheels and wheels:FindFirstChildWhichIsA("BasePart")
+	if not primary or not shell or not wheel then
+		warn("[VehicleService] no hull for", model.Name)
+		return
+	end
+	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.CollisionGroup = "CarBody"
+		end
+	end
+	local frame = primary.CFrame
+	local ground = frame:PointToObjectSpace(wheel.Position).Y - wheel.Size.Y / 2
+	local shellAt = frame:PointToObjectSpace(shell.Position)
+	local top = shellAt.Y + shell.Size.Y / 2
+	local bottom = ground + Config.Vehicle.HullLift
+	local hull = Instance.new("Part")
+	hull.Name = "CarHull"
+	hull.Size = Vector3.new(shell.Size.X, top - bottom, shell.Size.Z)
+	hull.CFrame = frame * CFrame.new(0, (top + bottom) / 2, shellAt.Z)
+	hull.Transparency = 1
+	hull.Massless = true
+	hull.CanQuery = false
+	hull.CastShadow = false
+	hull.CollisionGroup = "CarHull"
+	-- Elasticity 0: a crash never bounces. Low friction: cars slide off each other instead of snagging.
+	hull.CustomPhysicalProperties = PhysicalProperties.new(0.01, 0.3, 0, 1, 100)
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0, weld.Part1 = primary, hull
+	weld.Parent = hull
+	hull.Parent = model
+
+	local attachment = Instance.new("Attachment")
+	attachment.Name = "ParkBrakeAttachment"
+	attachment.Parent = primary
+	local brake = Instance.new("LinearVelocity")
+	brake.Name = "ParkBrake"
+	brake.Attachment0 = attachment
+	brake.RelativeTo = Enum.ActuatorRelativeTo.World
+	brake.VelocityConstraintMode = Enum.VelocityConstraintMode.Plane
+	brake.PrimaryTangentAxis, brake.SecondaryTangentAxis = Vector3.xAxis, Vector3.zAxis
+	brake.PlaneVelocity = Vector2.zero
+	brake.Enabled = false -- the 5 Hz update turns it on (and sizes it) when nobody drives the car
+	brake.Parent = primary
+end
+
+local function seatOf(model: Instance): VehicleSeat?
+	return model:FindFirstChildWhichIsA("VehicleSeat", true)
+end
+
+local function driverOf(seat: VehicleSeat?): Player?
+	local occupant = seat and seat.Occupant
+	return occupant and Players:GetPlayerFromCharacter(occupant.Parent)
+end
+
+-- 5 Hz: who simulates each car nobody drives, and whether its parking brake holds. A-Chassis gives a driver the
+-- physics of their car when they sit and never takes it back; a walking player must never get it (they could push
+-- the car around on their own screen).
+local function updateParkedCars()
+	local driven = {}
+	for _, model in carsFolder:GetChildren() do
+		local driver = driverOf(seatOf(model))
+		if driver and model.PrimaryPart then
+			table.insert(driven, { pos = model.PrimaryPart.Position, player = driver })
+		end
+	end
+	for _, model in carsFolder:GetChildren() do
+		local primary = model.PrimaryPart
+		local brake = primary and primary:FindFirstChild("ParkBrake") :: LinearVelocity?
+		local seat = seatOf(model)
+		if not primary or not brake or not seat or model:GetAttribute("Flipping") then
+			continue
+		end
+		if seat.Occupant then
+			brake.Enabled = false
+			continue
+		end
+		local owner, best = nil, Config.Vehicle.OwnerRange
+		for _, d in driven do
+			local dist = (d.pos - primary.Position).Magnitude
+			if dist < best then
+				owner, best = d.player, dist
+			end
+		end
+		-- Sized here: A-Chassis sets the weight brick's density after the car spawns.
+		brake.MaxForce = primary.AssemblyMass * Config.Vehicle.ParkBrakeAccel
+		brake.Enabled = owner == nil
+		if primary:CanSetNetworkOwnership() and primary:GetNetworkOwner() ~= owner then
+			primary:SetNetworkOwner(owner)
+		end
+	end
+end
+
+local function carOfSeat(seat: Instance?): Model?
+	local node = seat
+	while node and node.Parent ~= carsFolder do
+		node = node.Parent
+	end
+	return node :: Model?
+end
+
+-- Flip button (FlipController): the driver only, nearly stopped, tilted, not while someone breaks in, 5 s cooldown.
+-- The server rolls the car upright (yaw kept) and lifts it, anchored for the half second so physics can't fight it.
+local function onFlip(player: Player)
+	local cfg = Config.Flip
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	local seat = humanoid and humanoid.SeatPart
+	local model = seat and seat:IsA("VehicleSeat") and seat.Occupant == humanoid and carOfSeat(seat)
+	local primary = model and model.PrimaryPart
+	if not model or not primary or model:GetAttribute("Flipping") then
+		return
+	end
+	local now = os.clock()
+	if model:GetAttribute("BeingStolen") then
+		Remotes.Notify:FireClient(player, "Can't flip while someone breaks in.")
+		return
+	elseif now < (flipCooldown[player] or 0) then
+		Remotes.Notify:FireClient(player, ("Flip again in %ds"):format(math.ceil(flipCooldown[player] - now)))
+		return
+	elseif primary.AssemblyLinearVelocity.Magnitude > cfg.MaxSpeed
+		or primary.CFrame.UpVector.Y > math.cos(math.rad(cfg.TiltDeg)) then
+		return -- not stopped or not tilted (the button only shows when it is; a late press is just ignored)
+	end
+	flipCooldown[player] = now + cfg.Cooldown
+	model:SetAttribute("Flipping", true)
+	local from = model:GetPivot()
+	local look = from.LookVector * Vector3.new(1, 0, 1)
+	if look.Magnitude < 0.1 then -- nose straight up or down: keep the heading the roof points to
+		look = from.UpVector * Vector3.new(1, 0, 1)
+	end
+	if look.Magnitude < 0.1 then
+		look = Vector3.zAxis
+	end
+	local to = CFrame.lookAt(from.Position, from.Position + look) + Vector3.new(0, cfg.Lift, 0)
+	local vehicleSeat = seat :: VehicleSeat
+	vehicleSeat.Anchored = true -- the body is welded to the seat; PivotTo carries the wheels along
+	local start = os.clock()
+	while model.Parent and os.clock() - start < cfg.Duration do
+		local a = (os.clock() - start) / cfg.Duration
+		model:PivotTo(from:Lerp(to, a * a * (3 - 2 * a))) -- smoothstep
+		RunService.Heartbeat:Wait()
+	end
+	if model.Parent then
+		model:PivotTo(to)
+		for _, part in model:GetDescendants() do
+			if part:IsA("BasePart") then
+				part.AssemblyLinearVelocity, part.AssemblyAngularVelocity = Vector3.zero, Vector3.zero
+			end
+		end
+		vehicleSeat.Anchored = false
+		local driver = driverOf(vehicleSeat)
+		if driver and primary:CanSetNetworkOwnership() then
+			primary:SetNetworkOwner(driver)
+		end
+		model:SetAttribute("Flipping", nil)
+	end
+end
 
 -- Stolen/hot or in-chase cars belong to the chase, not to the owner's "active car" slot. A car someone is breaking
 -- into (BeingStolen, set by StealService) is protected too, so leaving the game or spawning another car can't save it.
@@ -117,6 +311,7 @@ local function build(carId: string, cframe: CFrame, ownerUserId: number?, state:
 		model:SetAttribute(name, value)
 	end
 	model:PivotTo(onGround(model, cframe))
+	setupPhysics(model)
 	-- A-Chassis Initialize disables the seat on start and enables it when ready. Disable it already, so a SeatDriver
 	-- call right after spawning waits for that instead of seating the driver just before Initialize ejects them.
 	local driveSeat = model:FindFirstChildWhichIsA("VehicleSeat", true)
@@ -195,23 +390,10 @@ function VehicleService.SpawnCar(player: Player, carId: string, cframe: CFrame, 
 	return model
 end
 
--- A random world spawn (Phase 3): no owner, State "WorldSpawn". It's anchored once A-Chassis has set it up
--- (Initialize unanchors the car itself), so nobody can push it away before it's won or stolen.
+-- A random world spawn (Phase 3): no owner, State "WorldSpawn". Not anchored: like every car nobody drives, the
+-- server simulates it and its parking brake keeps walkers from pushing it away before it's won or stolen.
 function VehicleService.SpawnWorldCar(carId: string, cframe: CFrame): Model?
-	local model = build(carId, cframe, nil, "WorldSpawn", nil)
-	local seat = model and model:FindFirstChildWhichIsA("VehicleSeat", true)
-	if seat then
-		task.spawn(function()
-			local waited = 0
-			while seat.Disabled and waited < 10 and model.Parent do
-				waited += task.wait()
-			end
-			if model.Parent and model:GetAttribute("State") == "WorldSpawn" then
-				seat.Anchored = true -- the whole car is welded to the seat
-			end
-		end)
-	end
-	return model
+	return build(carId, cframe, nil, "WorldSpawn", nil)
 end
 
 -- Hands a world spawn to a player. Won by bid (carUuid set): it becomes their active car (replace rule applies).
@@ -224,20 +406,36 @@ function VehicleService.ClaimWorldCar(model: Model, player: Player, carUuid: str
 	model:SetAttribute("CarUuid", carUuid)
 	model:SetAttribute("State", if hot then "Hot" else "Parked")
 	model:SetAttribute("OwnerUserId", player.UserId)
-	local seat = model:FindFirstChildWhichIsA("VehicleSeat", true)
-	if seat then
-		seat.Anchored = false
-	end
 end
 
 function VehicleService.Init()
 	carsFolder = workspace:FindFirstChild("Cars") or Instance.new("Folder")
 	carsFolder.Name = "Cars"
 	carsFolder.Parent = workspace
+	setupCollisionGroups()
 
+	local function onPlayer(player: Player)
+		player.CharacterAdded:Connect(setCharacterGroup)
+		if player.Character then
+			setCharacterGroup(player.Character)
+		end
+	end
+	Players.PlayerAdded:Connect(onPlayer)
+	for _, player in Players:GetPlayers() do
+		onPlayer(player)
+	end
 	Players.PlayerRemoving:Connect(function(player)
 		VehicleService.Despawn(activeCars[player]) -- protected cars stay (chase rules decide, Phase 5)
 		activeCars[player] = nil
+		flipCooldown[player] = nil
+	end)
+
+	Remotes.FlipCar.OnServerEvent:Connect(onFlip)
+	task.spawn(function()
+		while true do
+			task.wait(0.2)
+			updateParkedCars()
+		end
 	end)
 end
 
