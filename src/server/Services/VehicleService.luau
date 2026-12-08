@@ -19,29 +19,48 @@ local flipCooldown: { [Player]: number } = {}
 -- Collision groups (playtest, Phase 4 feedback): cars hit each other only with their flat CarHull box, so a bumper
 -- or a round tyre can't ride up another car and launch it. The visible parts (CarBody) still collide with the world
 -- and with characters; the hull also blocks characters, so they can't climb the body like stairs.
+-- CarHullMine / CarHullDriven are set on each client only (CrashController): your own hull and other players' driven
+-- hulls don't collide on your screen, because CrashController works that crash out instead (each car is simulated
+-- by its own driver, so the engine's answer there is lag-dependent). Both still hit parked cars and characters.
+-- CharactersSeated: a driver's own body touches no car part, or another car's hull would hit the driver's copy on
+-- that screen and get the lag-dependent engine answer anyway.
 local function setupCollisionGroups()
-	for _, name in { "CarBody", "CarHull", "Characters" } do
+	local hulls = { "CarHull", "CarHullMine", "CarHullDriven" }
+	for _, name in { "CarBody", "Characters", "CharactersSeated", table.unpack(hulls) } do
 		if not PhysicsService:IsCollisionGroupRegistered(name) then
 			PhysicsService:RegisterCollisionGroup(name)
 		end
 	end
 	PhysicsService:CollisionGroupSetCollidable("CarBody", "CarBody", false)
-	PhysicsService:CollisionGroupSetCollidable("CarBody", "CarHull", false)
-	PhysicsService:CollisionGroupSetCollidable("CarHull", "Default", false)
-	PhysicsService:CollisionGroupSetCollidable("CarHull", "CarHull", true)
-	PhysicsService:CollisionGroupSetCollidable("CarHull", "Characters", true)
+	PhysicsService:CollisionGroupSetCollidable("CharactersSeated", "CarBody", false)
+	for _, hull in hulls do
+		PhysicsService:CollisionGroupSetCollidable(hull, "CarBody", false)
+		PhysicsService:CollisionGroupSetCollidable(hull, "Default", false)
+		PhysicsService:CollisionGroupSetCollidable(hull, "Characters", true)
+		PhysicsService:CollisionGroupSetCollidable(hull, "CharactersSeated", false)
+		for _, other in hulls do
+			PhysicsService:CollisionGroupSetCollidable(hull, other, true)
+		end
+	end
+	PhysicsService:CollisionGroupSetCollidable("CarHullMine", "CarHullDriven", false)
+end
+
+local function groupCharacter(character: Instance?, group: string)
+	for _, part in character and character:GetDescendants() or {} do
+		if part:IsA("BasePart") then
+			part.CollisionGroup = group
+		end
+	end
 end
 
 local function setCharacterGroup(character: Model)
-	local function set(part: Instance)
+	groupCharacter(character, "Characters")
+	character.DescendantAdded:Connect(function(part)
 		if part:IsA("BasePart") then
-			part.CollisionGroup = "Characters"
+			local humanoid = character:FindFirstChildOfClass("Humanoid")
+			part.CollisionGroup = if humanoid and humanoid.SeatPart then "CharactersSeated" else "Characters"
 		end
-	end
-	for _, d in character:GetDescendants() do
-		set(d)
-	end
-	character.DescendantAdded:Connect(set)
+	end)
 end
 
 -- Adds the hull and the parking brake. Mass is untouched: the hull is massless, so driving feel stays the same.
@@ -355,6 +374,12 @@ local function build(carId: string, cframe: CFrame, ownerUserId: number?, state:
 				local _, size = model:GetBoundingBox()
 				local side = (seat.CFrame * CFrame.new(-(size.X / 2 + 3), 0, 0)).Position
 				lastDriver.RootPart.CFrame = CFrame.new(side + Vector3.new(0, 3, 0)) -- upright even if the car is tilted
+			end
+			if lastDriver and lastDriver ~= seat.Occupant then
+				groupCharacter(lastDriver.Parent, "Characters")
+			end
+			if seat.Occupant then
+				groupCharacter(seat.Occupant.Parent, "CharactersSeated")
 			end
 			lastDriver = seat.Occupant
 			local state = model:GetAttribute("State")

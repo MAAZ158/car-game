@@ -8,7 +8,7 @@
    - When the unlock starts, the owner gets a banner and an alarm sound.
    - The steal cancels if the car goes faster than the threshold, or if the thief and car are more than `JackRange` apart.
 4. **Success:** the owner is ejected and left standing on the road next to the car. The car becomes Hot, with the thief in the seat.
-5. **A Hot car can be stolen again by anyone.** The new thief's `DealershipLockTime` (120 s) starts over.
+5. **A Hot car can be stolen again by anyone.** The new thief's `DealershipLockTime` (60 s) starts over.
 6. **Abandoned stolen player car:** with no driver for `Steal.AbandonTime` (30 s), it returns to the original owner's garage. If the original owner has left the game, it simply stays in their data. Nothing ever left it, so the model is just removed.
 7. **Delivery:** after the lock time, driving it into the thief's garage moves the record from the original owner's data to the thief's. This is the only moment data changes.
 8. **One `IsStealable(model)` function.** A car is stealable only if all of these hold:
@@ -128,7 +128,7 @@
 5. **Re-steal:** P3 steals P2's Hot car (3-player test). `StolenAt` resets, and `OriginalOwnerUserId` is still P1.
 6. **Abandon:** P2 leaves the Hot car for 30 s → it's removed, and P1 is told and can spawn it again. With P1 having left the game first → removed, and P1's data still has it after a rejoin.
 7. **Thief leaves the game** → the car is back to P1 (Q2).
-8. **Delivery:** early → refused. After 120 s → P1's data no longer has it, P2's data has it (value and customisation kept). After rejoins, it's still that way.
+8. **Delivery:** early → refused. After 60 s → P1's data no longer has it, P2's data has it (value and customisation kept). After rejoins, it's still that way.
    - **Owner offline:** P1 leaves after the steal, and P2 delivers. A new playtest session starts, and P1 loads again: the car is gone from P1's garage, and P1 sees "Your <car> was stolen by P2".
 8b. **Speed spoof:** set a fake high velocity on a car that isn't moving. The trusted speed stays low, so the jack window still opens and a steal isn't cancelled.
 9. **Abuse:** a forced unlock start on a car outside the jack window, too far away, while seated, or by the owner; fake car keys; remote spam. All refused.

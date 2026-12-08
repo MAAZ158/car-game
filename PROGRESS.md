@@ -1,5 +1,50 @@
 # Progress Log
 
+## 2026-12-09 — Car templates rebuilt, crashes between driven cars, 1-minute store lock (branch `phase4-draft`, not merged)
+
+**1. Car templates rebuilt** (`tools/BuildCars.luau` in edit mode, approved): all 7 cars, `Tune.AutoFlip = false`, `ToggleMouseDrive` unbound.
+- Re-test: 5 s upside down, the car stays upside down (no auto-flip) and the "Flip car [R]" button shows.
+- R flips it upright (seat up 1.00).
+- `MouseSteerOn` stays false, so R no longer toggles mouse steering.
+
+**2. Crashes between two driven cars** (`CrashController`, new; `CarImpact.Response`; `Config.Crash`)
+- **Why:** each driven car is simulated by its own driver, and on your screen the other car is a late copy you can't push. The engine's result depended on lag.
+- **Measured before:**
+  - **Head-on, about 55 studs/s each (closing 116):** the cars swapped speeds. In 1.5 s one went back 61 studs, the other 78; one ended 127 studs behind its start and turned about 120°.
+  - **T-bone at 45 into a stopped driven car:** the striker stopped dead (moved 0.5) and the hit car moved 1.3.
+- **How it works now:**
+  - On your screen, your hull (`CarHullMine`) ignores other driven cars' hulls (`CarHullDriven`). Local collision groups; seated characters are in `CharactersSeated`.
+  - Each frame the controller tests hull overlap (flat separating-axis test) against where the other car really is. Its copy is moved forward along its velocity by twice your ping plus `Crash.Lookahead`.
+  - On a new contact, **your own car only** gets the two-car result along the hit: `CarImpact.Response`, using the speeds from just before, CarCatalog weights (a heavier car moves less), and `Restitution` 0.3 above `GentleSpeed` (15). The other screen does the same with the same numbers.
+    - Capped at `MaxKnock` 120 and flat, so it can't launch a car.
+    - A yaw spin on hard hits (above 30).
+  - The wheels' spin is set to the new speed. Otherwise their grip drove the car back up to the old speed and into the other car.
+  - **Ongoing contact:**
+    - Pushes start after one replication delay.
+    - They can only slow a car moving into the other one, never speed one up. Otherwise one screen's early guess dragged the other car along.
+    - The hit direction is fixed when contact starts.
+    - An ongoing contact also counts on the shown copy, because a car knocked sideways loses that speed to its tyres faster than its copy shows.
+  - **Below GentleSpeed:** restitution 0 and no feedback. The cars meet and stop together rather than passing through each other, since your hull no longer collides with theirs.
+  - Parked cars: unchanged; the engine handles them. A hit just adds the feedback.
+- **Lag measured:** another driver's car shows 0.19–0.25 s behind its owner, both ways, at 5 ms ping (Roblox interpolation buffer). So `Lookahead` is 0.22 s; at 0.1 s the cars still passed through each other.
+- **Feedback above GentleSpeed:** sparks at the contact point (built-in `sparkles_main` texture, no asset), camera shake scaled by the impact (at most 1.2 studs, 0.4 s), and a crash sound. The sound is a placeholder: `Config.Sounds.Crash = ""` until an id is approved. **Suggested: 1694557134** ("Car Crash", 2 s, free, verified creator).
+- **After (2-player playtest, server measurements):**
+  - **Head-on**, closing 114: both cars bounce back within 0.1 s (to -9 and +15 along the hit), no yaw, rise 0, closest centre gap 13.0, no pass-through. Both screens measured closing 108.7 / 108.8. An earlier run: closing 115, gap 14.1.
+  - **T-bone** at 55 into a stopped driven car, striker keeping the throttle on: striker 55 → 19.5, hit car knocked to 32 and moved 11.2 studs, rise 0, closest gap 8.0, no pass-through.
+  - **Light contact** at 15.4 (just above GentleSpeed): 15 → 5 and 0 → 6, then both stop. No pass-through.
+  - **Parked car hit at 55:** engine physics as before. The striker went to 24, the parked car moved 15.1, rise 0. The sparks fire.
+- **Driving feel unchanged:** VantaCoupe 0–100 km/h in 5.15 s (5.12 before), drift self-test passes, `CarImpact.Check()` passes. `CrashController.Log` is kept as a test hook (last 10 hits).
+
+**3. Store lock 120 s → 60 s** (`Steal.DealershipLockTime = 60`)
+- The HUD and the server message already read the config.
+- The design doc section 7 is now "the 1-minute rule"; the phase plan and `PHASE4_PLAN.md` are updated.
+- **Re-test** with a real steal (Player2 stole Player1's parked car with F):
+  - Driven into Player2's garage at about 14 s: "Wait 46s before you can store this car." repeated every 3 s down to "Wait 2s". The HUD read "STOLEN: wait 0:43 before storing".
+  - At 60 s: "Delivered! The car is yours." The record left Player1's data and Player2 has it.
+
+**Found while testing (not fixed)**
+- The Steal prompt didn't show at 10.5 studs from the seat (range 15) but did at 5.3. Worth checking in a real playtest whether it shows at the full range.
+- The Studio test profiles (UserId -1/-2) now hold about 20 test VantaCoupes each, because the test harness adds one per playtest. Player2's garage (size 5) counts as full, so stealing fails with "Your garage is full". They need a cleanup (not deleted without your OK).
 ## 2026-12-08 — Phase 4 playtest fixes: car physics, collisions, jack feedback, flip button (branch `phase4-draft`, not merged)
 
 **Diagnosis (measured before changing anything)**

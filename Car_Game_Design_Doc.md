@@ -99,10 +99,10 @@ Five tiers (names are working names; may change):
 
 ---
 
-## 7. After a steal — the 2-minute rule
+## 7. After a steal — the 1-minute rule
 
-- The thief **cannot enter their dealership for 2 minutes** after the steal.
-- After 2 minutes, they must **drive the car into their dealership** to keep it.
+- The thief **cannot enter their dealership for 1 minute** after the steal.
+- After 1 minute, they must **drive the car into their dealership** to keep it.
 
 ---
 
@@ -251,7 +251,7 @@ Config = {
   -- BidCaps removed (Phase 3): min bid = car value, see section 3.
 
   Steal = { JackSpeedThreshold = 10, JackHoldTime = 2, JackRange = 15, UnlockHitsNeeded = 3,
-            DealershipLockTime = 120 },
+            DealershipLockTime = 60 },
 
   Chase = { ZoneRadius = 400, JoinWindow = 30, MaxChasers = 5, StolenCarHP = 100,
             DamagePerHit = 10, HitMinRelSpeed = 20, HitCooldown = 1,
@@ -351,7 +351,7 @@ StarterGui/            -- iPad UI, HUD, chase HUD, countdown, bid UI
 - **Done when:** one player can steal another's car out in the city, and every safe rule blocks stealing correctly.
 
 ### Phase 5 — Chase system
-- Owner cutscene + car choice; chase zone + join prompt; HP bar UI; server hit detection; phase 1 & 2; 2-minute dealership lock; leave/timeout rules.
+- Owner cutscene + car choice; chase zone + join prompt; HP bar UI; server hit detection; phase 1 & 2; 1-minute dealership lock; leave/timeout rules.
 - **Done when:** a full chase works in a 3+ player test with every outcome (thief keeps, chaser takes, owner recovers, leave, timeout).
 
 ### Phase 6 — Core economy

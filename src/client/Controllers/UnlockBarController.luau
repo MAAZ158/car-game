@@ -4,7 +4,7 @@
 -- and decides. A press is timed with the same clock sample that drew the marker now on screen (drawT), so a press
 -- that looks inside the zone is judged inside it (input is handled before the next frame is drawn). Cancel and
 -- timeout also send the presses: every attempt ends on the server, and a failed one starts Steal.RetryCooldown; the
--- server can also end it (UnlockEnded: the owner got away). The HUD shows the 2-minute delivery lock and the abandon
+-- server can also end it (UnlockEnded: the owner got away). The HUD shows the 1-minute delivery lock and the abandon
 -- timer for your Hot car. Also decides which Steal / Drive prompts this player sees.
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")

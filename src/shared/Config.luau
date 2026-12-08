@@ -19,13 +19,24 @@ return {
 	-- below JackSpeedThreshold (studs/s) for JackHoldTime with the thief on foot within JackRange; the steal cancels if it
 	-- speeds up again or the thief gets farther than JackRange.
 	Steal = { JackSpeedThreshold = 10, JackHoldTime = 2, JackRange = 15, UnlockHitsNeeded = 3,
-		DealershipLockTime = 120,
+		DealershipLockTime = 60,
 		UnlockZone = { Stock = 0.25, Street = 0.21, Sport = 0.17, Super = 0.14, Hyper = 0.07 },
 		MarkerSpeed = 1.0, MinPressGap = 0.15, UnlockTimeout = 30, MaxUnlockPresses = 5, RetryCooldown = 10,
 		AbandonTime = 30 },
 
 	-- StealAlarm: alarm sound asset for the owner's steal alert ("rbxassetid://..."). Empty = banner only.
-	Sounds = { StealAlarm = "" },
+	-- Crash: car-to-car crash sound (CrashController). Empty = no sound (camera shake and sparks still play).
+	Sounds = { StealAlarm = "", Crash = "" },
+
+	-- Crashes between two driven cars (CrashController). Each driver sets their own car to the two-car result, heavier
+	-- cars move less. Above CarImpact.GentleSpeed: Restitution (0 = cars stop together, 1 = full bounce) and feedback
+	-- (sound, shake, sparks; Cooldown s per car); below it the cars just push (restitution 0). MaxKnock: cap on the
+	-- speed change (studs/s, flat only, so it can't launch). Hits above HardSpeed also spin you: SpinPerSpeed rad/s
+	-- per stud/s of closing speed, at most MaxSpin. Shake: studs per stud/s of closing speed, at most MaxShake.
+	-- Lookahead: s added to twice your ping when guessing where another driver's car really is (Roblox's interpolation
+	-- buffer: measured 0.19-0.25 s behind its owner at 5 ms ping, 2026-12-09).
+	Crash = { Restitution = 0.3, MaxKnock = 120, HardSpeed = 30, SpinPerSpeed = 0.03, MaxSpin = 1.5, Cooldown = 0.6,
+		ShakePerSpeed = 0.02, MaxShake = 1.2, ShakeTime = 0.4, Lookahead = 0.22 },
 
 	-- Studio playtests only (never active in a live server): the dev panel (toggle key, "+cash" amount, fly speeds).
 	Studio = { TestCashAmount = 10000, DevPanelKey = "F4", FlySpeedMin = 16, FlySpeedMax = 300, FlySpeedDefault = 80 },
