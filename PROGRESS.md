@@ -1,5 +1,14 @@
 # Progress Log
 
+## 2026-12-11 — Phase 5 — APPROVED and merged
+
+- The owner playtested all of Phase 5 and approved it, with one change: shorter chases (120 s; phase 2 has its own 60 s timer). That change was built and tested; see the entry below.
+- `phase5-draft` was merged into `main` as a merge commit (e3a250a, no squash), and `main` is pushed. `main`'s files are identical to `phase5-draft` (53968c4).
+- `rojo build` passes (423 KB .rbxlx). `rojo serve` is still connected.
+- Quick solo playtest on `main`: data loaded, MapData built, and every GUI was created (ChaseHUD, MiniMap, DriftHUD, …). No script errors. The log only has Studio "Failed to load sound … SslConnectFail" network errors for sound assets, which aren't from our code.
+- `phase5-draft` stays on GitHub; it won't be deleted without the owner's OK.
+- Publish: see the next step in the session report.
+
 ## 2026-12-11 — Phase 5 approval change: shorter chases (branch `phase5-draft`)
 
 The owner playtested all of Phase 5 and approved it, with one change: chases were too long.
