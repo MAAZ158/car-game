@@ -7,7 +7,7 @@
 - `rojo build` passes (423 KB .rbxlx). `rojo serve` is still connected.
 - Quick solo playtest on `main`: data loaded, MapData built, and every GUI was created (ChaseHUD, MiniMap, DriftHUD, …). No script errors. The log only has Studio "Failed to load sound … SslConnectFail" network errors for sound assets, which aren't from our code.
 - `phase5-draft` stays on GitHub; it won't be deleted without the owner's OK.
-- Publish: see the next step in the session report.
+- **Published:** File → Publish to Roblox (Alt+P) in the edit Studio after the merge. Studio confirmed: "car game" was published to Roblox / "Published. Eligible players can play now." The live game now has Phase 5 and the F15-rebuilt cars.
 
 ## 2026-12-11 — Phase 5 approval change: shorter chases (branch `phase5-draft`)
 
