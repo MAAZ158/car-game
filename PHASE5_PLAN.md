@@ -1,7 +1,7 @@
 # Phase 5: police-free PvP chases + mini map (design doc §8, §17)
 **Done when** (doc §17): a full chase works in a 3+ player test with every outcome:
 - thief keeps, chaser takes, owner recovers (by hits and by Take back);
-- owner leaves, holder leaves, abandon, timeout.
+- holder leaves, abandon, timeout, and a chase that goes on after the owner leaves.
 
 The mini map shows the player, every other player, roads, dealerships and, during a chase, the chased car and chasers, on PC and on mobile.
 
@@ -55,7 +55,12 @@ The mini map shows the player, every other player, roads, dealerships and, durin
 11. **Several chases at once:** allowed.
 12. **Chasers who fall behind:** they stay in.
 13. **The OWNER leaves the game mid-chase:** the chase ends, and the current holder gets the car immediately (the record moves now, like a delivery). The holder leaving keeps the planned rule: back to the owner, or a spawn car is removed.
-    - **Changed after approval point 2 (option b):** the holder gets the car only if the chase has run at least `Chase.OwnerLeaveMinTime` (60 s, from the official start). If the owner leaves earlier (or during the cutscene), the car goes back to the owner's garage with no transfer, and every participant gets "Owner left — car returned". This stops friends passing cars to each other by leaving.
+    - ~~Changed after approval point 2 (option b): `OwnerLeaveMinTime`, "Owner left — car returned".~~ Replaced.
+    - **Owner's final decision (after approval point 3), replaces both (a) and (b):** the chase **goes on** without the owner. `OwnerLeaveMinTime` and the "Owner left — car returned" ending are removed.
+      - Participants get "<Owner> left — the chase goes on". Chasers keep chasing and earning; phase 2 runs with the chasers only (like a spawn-car chase), and the owner's 10% share stops.
+      - The thief delivers → the car moves to the thief through the Phase 4 offline path (`MessageAsync`); on rejoin the owner's record is gone. The same for a chaser who wins it in phase 2.
+      - Any other end while the owner is away (timeout, holder leaves, abandon) → back to the owner's garage (nothing in their data changed, so it is offline-safe).
+      - An owner who rejoins while the chase is on is not put back in (no invite, can't join, no share); the chase just finishes.
 
 ## Fix after approval point 2
 - **Mouse clicks while driving:** the A-Chassis Tune's `ToggleMouseDrive` is `Enum.KeyCode.F15` (a key no keyboard sends), not `Unknown`. Every mouse click has KeyCode `Unknown`, so one click turned mouse steering on and W/S stopped working. The value is set in `tools/BuildCars.luau`. R is still Flip.
@@ -100,7 +105,7 @@ The mini map shows the player, every other player, roads, dealerships and, durin
   - On each participant: `InChase` (Phase 11 fast travel checks it).
 - **Loops:**
   - Every Heartbeat: hit checks for chase pairs only (§5).
-  - 10 Hz: zone and invites, timeout, owner left.
+  - 10 Hz: zone and invites, timeout, owner-left notice.
 - **Ownership in data changes only when the chase ends,** through the Phase 4 paths. A server shutdown mid-chase leaves the car with the owner, because nothing was written yet.
 - **Ending a chase:**
   - **Delivery:** spawn: `AddCar`; player car: `deliverStolen`.
@@ -155,7 +160,7 @@ The mini map shows the player, every other player, roads, dealerships and, durin
 - **On-foot re-steal by a non-participant:** they become the holder; HP and phase are kept, and their 60 s lock starts.
 - **Owner Take back:** **owner recovers**, in any phase. It can't happen during the 7 s hold, when nobody can steal.
 - **Leave rules:**
-  - **The owner leaves** → the chase ends. After `OwnerLeaveMinTime` (60 s) the current holder gets the car now; earlier, the car goes back to the owner's garage ("Owner left — car returned"). The record moves through the offline `MessageAsync` path, because the owner's save is closing. **Outcome: owner left.**
+  - **The owner leaves** → the chase goes on (decision 13): "<Owner> left — the chase goes on", no owner share, a rejoined owner isn't put back in. It ends by the other rules; a delivery or a phase-2 win moves the record through the offline `MessageAsync` path, every other end leaves the car with the owner.
   - **The holder leaves** → player car: back to the owner; spawn car: removed. **Outcome: holder left.**
   - **A chaser leaves** → dropped from the list.
 - **Abandon:** the holder leaves the car for `Steal.AbandonTime` (30 s) → the same as holder leaves. Cash already paid is kept.
@@ -290,7 +295,8 @@ Map = { SizePC = 220, SizeMobile = 140, StudsPerPixel = 6, BigMapKey = "M", DotR
    - Thief keeps.
    - Chaser takes: by phase-2 HP 0, and by delivery in phase 2.
    - Owner recovers: phase-1 most hits, 5 phase-2 hits, Take back.
-   - Owner leaves: at about 20 s → returned; after 60 s → the holder gets it, and the record is gone from the owner's data on rejoin.
+   - Owner leaves → the chase goes on → the thief delivers → the owner's record is gone on rejoin.
+   - Owner leaves → timeout → the car is back with the owner on rejoin.
    - Holder leaves.
    - Abandon.
    - Timeout (shortened with a Studio-only override).
@@ -312,7 +318,7 @@ Map = { SizePC = 220, SizeMobile = 140, StudsPerPixel = 6, BigMapKey = "M", DotR
    - Cutscene hold, server-side pick and auto-pick.
    - Zone, invites, join.
    - Attributes.
-   - End rules: delivery, Take back, owner leaves, holder leaves, abandon, timeout.
+   - End rules: delivery, Take back, holder leaves, abandon, timeout; the owner leaving doesn't end it.
 2. **Hits:** Heartbeat check with the 0.3 s peak window, HP, both phases, HP-0 transfers, instant rewards with anti-farming.
 3. **Client chase UI:** `ChaseController`, `ChaseCutsceneController`, zone ring.
 4. **Map:** `MapService` + `MapController` (PC, then mobile), with player dots.

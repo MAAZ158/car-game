@@ -59,8 +59,7 @@ return {
 		HitReach = 3, HitBounceDrop = 10, HitBounceTime = 0.15,
 		HitReward = 50, MaxRewardPerChase = 300, OwnerHitShare = 0.1, OwnerShareCap = 150,
 		MinRewardDistance = 300, PairRewardCap = 600, PairRewardWindow = 3600,
-		UpdateRate = 2, -- Hz of ChaseUpdate (map markers, zone ring, HUD) to participants and players in the zone
-		OwnerLeaveMinTime = 60 }, -- s: the owner leaving gives the holder the car only after this long, else it is returned
+		UpdateRate = 2 }, -- Hz of ChaseUpdate (map markers, zone ring, HUD) to participants and players in the zone
 
 	-- Mini map: SizePC / SizeMobile px circle, StudsPerPixel at the small map's scale, DotRate Hz of PlayerDots.
 	Map = { SizePC = 220, SizeMobile = 140, StudsPerPixel = 6, BigMapKey = "M", DotRate = 1 },

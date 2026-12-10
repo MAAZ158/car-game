@@ -1,5 +1,43 @@
 # Progress Log
 
+## 2026-12-11 — Phase 5: owner-leave final rule (chase goes on), phone drift hint/button moved (branch `phase5-draft`, not merged)
+
+**Owner's final decision (replaces options (a) and (b)):** if the owner leaves mid-chase, the chase keeps going without them.
+- `Chase.OwnerLeaveMinTime` and the "Owner left — car returned" ending are removed.
+- Participants get "<Owner> left — the chase goes on".
+- The owner's part is dropped, so there's no 10% share, and phase 2 runs with the chasers only.
+- `ownerOf()` returns nil once the owner has left, even if they rejoin. A rejoined owner gets no invite and can't join.
+- Endings use the Phase 4 paths, which work with the owner offline:
+  - Delivery, or a chaser's phase-2 win: the record moves via `MessageAsync`.
+  - Timeout, holder leaves or abandon: the model is removed, and the owner's data never changed.
+- PHASE5_PLAN.md decision 13, §4 and the test list are updated.
+
+**Tests** (multiplayer playtests; leaving and rejoining are real client leaves and playtest restarts):
+
+| Test | Result |
+|---|---|
+| Owner leaves mid-chase (3 players) | Thief and chaser both got "Player1 left — the chase goes on"; the chase stayed in phase 1 with Player3 still a chaser |
+| ... then the thief delivers (lock time skipped by eval; car moved into the thief's garage) | Ended "thief keeps"; Player2's data has the Kestrel GT |
+| ... owner rejoins | Player1's data no longer has Kestrel `ddd75338` |
+| Owner leaves → timeout (`MaxDuration` set to 25 s in the playtest) | Thief got the notice and then "Timed out"; model removed |
+| ... owner rejoins | Player1's data has Kestrel `be9a8f7a` back, with the same uuid |
+
+**Phone drift hint:**
+- On touch screens the "hold DRIFT" hint is now right of the mini map (150 px wide).
+- Re-measuring with no keyboard turned up a second overlap: the DRIFT button was under the mini map (top left on touch, since steps 3–5). It's moved below the map.
+- DriftController now uses the map's touch rule, `TouchEnabled and not KeyboardEnabled`. With a keyboard, the PC layout is used and no DRIFT button is shown.
+- Measured on the phone (749×388): the hint, chase HUD, mini map and DRIFT button don't overlap. The hint ends 9 px before the HUD. The DRIFT button ends 8 px above the steering arrows.
+- Tablet: the same, with no overlaps.
+- A real tap on the tablet's DRIFT button holds it, and releasing it lets go.
+- Screenshots 12 and 13 are in `G:\roblox games\car-game-backups\phase5-step3-5-screens\`.
+
+**Version history:** not checked. There's no tool for it, and the owner was using the PC, so taking over the screen to open Studio's File → Version History was skipped.
+
+**Cleanup:**
+- Test cars swept for all three players; 0 owned models left in the world.
+- Cash is 13950 / 11000 / 1000, unchanged.
+- No cash was paid out in these tests.
+
 ## 2026-12-11 — Phase 5 steps 3–5: chase UI, cutscene, zone ring, mini map; mouse-click fix; owner-leave rule (b) (branch `phase5-draft`, not merged) — STOP at approval point 3
 
 **Approval point 2 passed.** Owner's follow-ups, all done:

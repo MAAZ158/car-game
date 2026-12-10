@@ -97,7 +97,11 @@ local function startSession(seat: VehicleSeat)
 	}
 	-- No ContextActionService touch button: it does not appear while A-Chassis's touch UI is active, so we draw our own.
 	ContextActionService:BindAction(ACTION, setHeld, false, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonB)
-	local touch = UserInputService.TouchEnabled
+	local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled -- same rule as MapController
+	-- Touch: right of the mini map (top left, MapController); the top centre is crowded on phones (chase HUD, alerts).
+	label.AnchorPoint = if touch then Vector2.zero else Vector2.new(0.5, 0)
+	label.Position = if touch then UDim2.fromOffset(Config.Map.SizeMobile + 16, 8) else UDim2.new(0.5, 0, 0, 60)
+	label.Size = UDim2.fromOffset(if touch then 150 else 260, 30)
 	label.Visible = true
 	speedLabel.Visible = touch
 	driftButton.Visible = touch
@@ -203,7 +207,7 @@ local function step(dt: number)
 		label.Text = ("DRIFT %.1f / %.1fs"):format(logic.driftTime, cfg.MinDriftTime)
 		label.TextColor3 = Color3.fromRGB(0, 230, 255)
 	else
-		label.Text = held and "drift: turn harder" or (UserInputService.TouchEnabled and "hold DRIFT" or "hold DRIFT (Shift / B)")
+		label.Text = held and "drift: turn harder" or (UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled and "hold DRIFT" or "hold DRIFT (Shift / B)")
 		label.TextColor3 = Color3.fromRGB(200, 200, 210)
 	end
 end
@@ -239,9 +243,9 @@ function DriftController.Start()
 	driftButton.BackgroundColor3 = Color3.fromRGB(40, 20, 60)
 	driftButton.BackgroundTransparency = 0.3
 	driftButton.Size = UDim2.fromOffset(76, 76)
-	-- Left side, above the steering pad, so the right thumb stays on the throttle while drifting.
-	driftButton.AnchorPoint = Vector2.new(0, 0.5)
-	driftButton.Position = UDim2.new(0, 24, 0.42, 0)
+	-- Left side, under the mini map and above the steering pad, so the right thumb stays on the throttle.
+	driftButton.AnchorPoint = Vector2.zero
+	driftButton.Position = UDim2.fromOffset(24, Config.Map.SizeMobile + 16)
 	driftButton.Visible = false
 	Instance.new("UICorner", driftButton).CornerRadius = UDim.new(0.5, 0)
 	driftButton.InputBegan:Connect(function(input)

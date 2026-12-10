@@ -9,9 +9,9 @@
 --           a chaser is seated in it -> phase 2.
 --   Phase 2: HP Phase2HP, the new holder's store lock starts. Owner at OwnerHitsToRecover phase-2 hits -> recovered.
 --           HP 0: the top phase-2 hitter gets the car (owner -> recovered).
--- Ends: delivery (DealershipService stores it), Take back (StealService), owner leaves (holder gets the car if the
--- chase has run OwnerLeaveMinTime s, else it goes back to the owner's garage),
--- holder leaves / abandon (StealService returns it), timeout. Data changes only at the end, by the Phase 4 paths.
+-- Ends: delivery (DealershipService stores it), Take back (StealService), holder leaves / abandon (StealService
+-- returns it), timeout. If the owner leaves, the chase goes on without them (chasers only, no owner share); a rejoined
+-- owner isn't put back in. Every ending works with the owner offline (Phase 4 paths: ProfileStore message on delivery). Data changes only at the end, by the Phase 4 paths.
 -- The holder is always the car's OwnerUserId, so an on-foot re-steal by someone outside the chase just changes it.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -35,7 +35,7 @@ type Chase = {
 	id: number, model: Model, kind: string, ownerId: number?, phase: number, hp: number, startedAt: number?,
 	joinUntil: number, parts: { [Player]: Part }, invited: { [Player]: boolean }, marked: { [Player]: boolean },
 	travelled: number, lastPos: Vector3?, holdUntil: number, holdFrom: CFrame?, holdMax: number, picked: boolean,
-	ownerCar: Model?, ended: boolean,
+	ownerCar: Model?, ended: boolean, ownerName: string?, ownerGone: boolean,
 }
 type Sample = { pos: Vector3, vel: Vector3 }
 
@@ -75,8 +75,9 @@ local function holderOf(chase: Chase): Player?
 	return Players:GetPlayerByUserId(chase.model:GetAttribute("OwnerUserId") or 0)
 end
 
+-- nil once the owner has left, even if they rejoin: they're out of the chase for good.
 local function ownerOf(chase: Chase): Player?
-	return chase.ownerId and Players:GetPlayerByUserId(chase.ownerId) or nil
+	return chase.ownerId and not chase.ownerGone and Players:GetPlayerByUserId(chase.ownerId) or nil
 end
 
 -- Holder, owner and chasers still in the game.
@@ -308,7 +309,7 @@ function ChaseService.OnSteal(model: Model, thief: Player, kind: string)
 	local chase: Chase = {
 		id = nextId, model = model, kind = kind, ownerId = nil, phase = 0, hp = cfg.StolenCarHP, startedAt = nil,
 		joinUntil = 0, parts = {}, invited = {}, marked = {}, travelled = 0, lastPos = nil, holdUntil = 0,
-		holdFrom = nil, holdMax = 0, picked = false, ownerCar = nil, ended = false,
+		holdFrom = nil, holdMax = 0, picked = false, ownerCar = nil, ended = false, ownerName = nil, ownerGone = false,
 	}
 	chases[model], byId[chase.id] = chase, chase
 	model:SetAttribute("ChaseId", chase.id)
@@ -329,6 +330,9 @@ function ChaseService.OnSteal(model: Model, thief: Player, kind: string)
 	local owner = ownerOf(chase)
 	if owner then
 		chase.parts[owner] = newPart("owner")
+		chase.ownerName = owner.DisplayName
+	else
+		chase.ownerGone = true
 	end
 	setHP(chase, 0, cfg.StolenCarHP)
 	chase.holdUntil = os.clock() + cfg.CutsceneTime
@@ -371,7 +375,7 @@ local function onJoinChase(player: Player, id: unknown)
 	end
 	local chase = typeof(id) == "number" and byId[id]
 	local problem
-	if not chase or chase.phase < 1 or os.clock() > chase.joinUntil then
+	if not chase or chase.phase < 1 or os.clock() > chase.joinUntil or chase.ownerId == player.UserId then
 		problem = "This chase can't be joined any more."
 	elseif chaseOf(player) then
 		problem = "You're already in a chase."
@@ -564,7 +568,7 @@ local function hit(chase: Chase, hitter: Player, part: Part, peak: number, gap: 
 		StealService.Handover(chase.model, top)
 		award(chase, top, "chaser takes")
 	else
-		local text = if chase.ownerId then ("%s took the car — owner's last chance!"):format(top.DisplayName)
+		local text = if ownerOf(chase) then ("%s took the car — owner's last chance!"):format(top.DisplayName)
 			else ("%s took the car — last chance to grab it!"):format(top.DisplayName)
 		tell(chase, text) -- before the handover, so the thief who loses it hears it too
 		local thief = holderOf(chase)
@@ -721,18 +725,13 @@ local function update()
 				finish(chase, "thief keeps", "Thief escaped")
 			end
 			continue
-		elseif chase.ownerId and not ownerOf(chase) then
-			-- Only a chase that has run OwnerLeaveMinTime pays out, so friends can't pass a car on by leaving.
-			local ran = if chase.startedAt then now - chase.startedAt else 0
-			if holder and ran >= cfg.OwnerLeaveMinTime then
-				award(chase, holder, "owner left")
-			else
-				finish(chase, "owner left", "Owner left — car returned")
-				log(("#%d owner left after %.1fs: car returned"):format(chase.id, ran))
-				StealService.ReturnCar(model)
-			end
-			continue
-		elseif chase.phase == 0 then
+		end
+		if chase.ownerId and not chase.ownerGone and not Players:GetPlayerByUserId(chase.ownerId) then
+			chase.ownerGone = true -- the chase goes on; their part is dropped below
+			tell(chase, ("%s left — the chase goes on"):format(chase.ownerName or "The owner"))
+			log(("#%d owner %s left, chase goes on"):format(chase.id, chase.ownerName or "?"))
+		end
+		if chase.phase == 0 then
 			continue
 		elseif now - (chase.startedAt :: number) >= cfg.MaxDuration then
 			finish(chase, "timeout", "Timed out")
@@ -761,7 +760,7 @@ local function update()
 		if primary and now < chase.joinUntil then
 			for _, p in Players:GetPlayers() do
 				local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-				if not chase.invited[p] and root and p ~= holder and not chase.parts[p] and not chaseOf(p)
+				if not chase.invited[p] and root and p ~= holder and p.UserId ~= chase.ownerId and not chase.parts[p] and not chaseOf(p)
 					and ((root.Position - primary.Position) * FLAT).Magnitude <= cfg.ZoneRadius then
 					chase.invited[p] = true
 					Remotes.ChaseInvite:FireClient(p, { chaseId = chase.id, carName = carName(model),
