@@ -56,13 +56,13 @@ local function choices(gui: ScreenGui, info, onPick: (string) -> ())
 	panel.Name = "Choice"
 	panel.AnchorPoint = Vector2.new(0.5, 1)
 	panel.Position = UDim2.new(0.5, 0, 0.88, -6)
-	panel.Size = UDim2.new(0.94, 0, 0, 150)
+	panel.Size = UDim2.new(0.94, 0, 0, 170)
 	panel.BackgroundColor3 = Color3.fromRGB(12, 10, 20)
 	panel.BackgroundTransparency = 0.15
 	panel.Parent = gui
 	Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 12)
 	local max = Instance.new("UISizeConstraint")
-	max.MaxSize = Vector2.new(760, 150)
+	max.MaxSize = Vector2.new(760, 170)
 	max.Parent = panel
 	local title = text(panel, Enum.Font.GothamBold, UDim2.new(1, -20, 0, 24), UDim2.fromOffset(10, 6))
 	title.Name = "Title"
@@ -74,7 +74,7 @@ local function choices(gui: ScreenGui, info, onPick: (string) -> ())
 	scroll.CanvasSize = UDim2.new()
 	scroll.AutomaticCanvasSize = Enum.AutomaticSize.X
 	scroll.ScrollingDirection = Enum.ScrollingDirection.X
-	scroll.ScrollBarThickness = 6
+	scroll.ScrollBarThickness = 4
 	scroll.Parent = panel
 	local layout = Instance.new("UIListLayout")
 	layout.FillDirection = Enum.FillDirection.Horizontal
@@ -90,7 +90,7 @@ local function choices(gui: ScreenGui, info, onPick: (string) -> ())
 		local car = CarCatalog[c.carId]
 		local card = Instance.new("TextButton")
 		card.Name = c.uuid
-		card.Size = UDim2.new(0, 150, 1, -10) -- >= 90 px tall: easy to tap
+		card.Size = UDim2.new(0, 160, 1, -12) -- ~110 px tall: easy to tap
 		card.BackgroundColor3 = Color3.fromRGB(35, 30, 50)
 		card.Text = ""
 		card.Parent = scroll
@@ -147,7 +147,8 @@ local function play(info)
 		bar.Position = if top then UDim2.new() else UDim2.fromScale(0, 0.88)
 		bar.Parent = gui
 	end
-	local headline = text(gui, Enum.Font.GothamBlack, UDim2.fromScale(0.9, 0.07), UDim2.fromScale(0.05, 0.025))
+	-- Right of the Roblox menu buttons (top left), which sit over the letterbox on phones.
+	local headline = text(gui, Enum.Font.GothamBlack, UDim2.fromScale(0.68, 0.07), UDim2.fromScale(0.3, 0.025))
 	headline.Name = "Headline"
 	headline.TextColor3 = Color3.fromRGB(255, 70, 70)
 	local carName = car and car.Name or "car"

@@ -1,7 +1,8 @@
 -- Mini map (PHASE5_PLAN.md section 7): north-up (-Z is up), roads / expressway / touge / dealership plots from
 -- ReplicatedStorage.MapData (MapService), every player as a dot (live position when streamed in, else the server's
 -- PlayerDots), you as an arrow, and chase markers + zone circle from ChaseController (only chases the server sends
--- you: participants and players in the zone). PC: 220 px bottom-left, M opens the big map (drag to pan, wheel to
+-- you: participants and players in the zone). A rounded square (a CanvasGroup's circular clip fell back to no clipping
+-- on Studio test clients; a Frame's ClipsDescendants always clips). PC: 220 px bottom-left, M opens the big map (drag to pan, wheel to
 -- zoom). Phone / tablet: 140 px top-left, tap opens the big map, X closes it. The big map can hide the mini map.
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
@@ -23,14 +24,13 @@ local ROAD_COLOR = { [0] = Color3.fromRGB(78, 76, 96), Color3.fromRGB(135, 130, 
 local GROUND = Color3.fromRGB(22, 20, 32)
 local BUILD_PER_FRAME = 150 -- road frames created per frame at join
 
-local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
-local SIZE = if touch then Config.Map.SizeMobile else Config.Map.SizePC
+local SIZE = Config.Map.SizePC
 
 local data
 local minX, minZ = 0, 0
 local gui: ScreenGui
 local mini: Frame
-local clip: CanvasGroup
+local clip: Frame
 local big: Frame
 local view: Frame
 local canvas: Frame
@@ -82,20 +82,14 @@ local function buildGui()
 	mini = Instance.new("Frame")
 	mini.Name = "Mini"
 	mini.BackgroundTransparency = 1
-	mini.Size = UDim2.fromOffset(SIZE, SIZE)
-	if touch then
-		mini.Position = UDim2.fromOffset(8, 8)
-	else
-		mini.AnchorPoint = Vector2.new(0, 1)
-		mini.Position = UDim2.new(0, 12, 1, -12)
-	end
 	mini.Parent = gui
-	clip = Instance.new("CanvasGroup") -- clips the canvas to the circle (a Frame only clips to its rectangle)
+	clip = Instance.new("Frame")
 	clip.Name = "Clip"
 	clip.Size = UDim2.fromScale(1, 1)
 	clip.BackgroundColor3 = GROUND
+	clip.ClipsDescendants = true
 	clip.Parent = mini
-	Instance.new("UICorner", clip).CornerRadius = UDim.new(1, 0)
+	Instance.new("UICorner", clip).CornerRadius = UDim.new(0, 10)
 	local ring = Instance.new("UIStroke")
 	ring.Thickness = 3
 	ring.Color = Color3.fromRGB(200, 190, 255)
@@ -208,6 +202,15 @@ local function buildGui()
 	gui.Parent = player:WaitForChild("PlayerGui")
 end
 
+-- Phone / tablet (touch, no keyboard): small, top-left. PC: bottom-left. Re-run when the input type changes.
+local function layout()
+	local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	SIZE = if touch then Config.Map.SizeMobile else Config.Map.SizePC
+	mini.Size = UDim2.fromOffset(SIZE, SIZE)
+	mini.AnchorPoint = if touch then Vector2.zero else Vector2.new(0, 1)
+	mini.Position = if touch then UDim2.fromOffset(8, 8) else UDim2.new(0, 12, 1, -12)
+end
+
 -- Roads and plots, BUILD_PER_FRAME frames per frame so joining doesn't hitch.
 local function buildCanvas()
 	local b = data.b
@@ -293,6 +296,7 @@ end
 function MapController.SetBig(on: boolean)
 	bigOpen = on
 	big.Visible = on
+	gui.DisplayOrder = if on then 15 else 5 -- the big map covers the HUD and alerts while it's open
 	canvas.Parent = if on then view else clip
 	if on then
 		-- Fit the whole city, centred.
@@ -334,7 +338,7 @@ local function step(dt: number)
 	local px = 1 / s -- marker sizes stay the same on screen at any zoom
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local me = root and toCanvas(root.Position.X, root.Position.Z)
-	mini.Visible = not miniHidden and not bigOpen
+	mini.Visible = not miniHidden and not bigOpen and not gui.Parent:FindFirstChild("ChaseCutscene")
 	scale.Scale = s
 	if bigOpen then
 		canvas.Position = UDim2.fromOffset(pan.X, pan.Y)
@@ -399,6 +403,9 @@ end
 
 function MapController.Start()
 	buildGui()
+	layout()
+	UserInputService:GetPropertyChangedSignal("TouchEnabled"):Connect(layout)
+	UserInputService:GetPropertyChangedSignal("KeyboardEnabled"):Connect(layout)
 	local value = ReplicatedStorage:WaitForChild("MapData") :: StringValue
 	data = HttpService:JSONDecode(value.Value)
 	buildCanvas()

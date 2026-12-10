@@ -9,7 +9,8 @@
 --           a chaser is seated in it -> phase 2.
 --   Phase 2: HP Phase2HP, the new holder's store lock starts. Owner at OwnerHitsToRecover phase-2 hits -> recovered.
 --           HP 0: the top phase-2 hitter gets the car (owner -> recovered).
--- Ends: delivery (DealershipService stores it), Take back (StealService), owner leaves (holder gets the car now),
+-- Ends: delivery (DealershipService stores it), Take back (StealService), owner leaves (holder gets the car if the
+-- chase has run OwnerLeaveMinTime s, else it goes back to the owner's garage),
 -- holder leaves / abandon (StealService returns it), timeout. Data changes only at the end, by the Phase 4 paths.
 -- The holder is always the car's OwnerUserId, so an on-foot re-steal by someone outside the chase just changes it.
 local Players = game:GetService("Players")
@@ -721,10 +722,14 @@ local function update()
 			end
 			continue
 		elseif chase.ownerId and not ownerOf(chase) then
-			if holder then
+			-- Only a chase that has run OwnerLeaveMinTime pays out, so friends can't pass a car on by leaving.
+			local ran = if chase.startedAt then now - chase.startedAt else 0
+			if holder and ran >= cfg.OwnerLeaveMinTime then
 				award(chase, holder, "owner left")
 			else
-				finish(chase, "owner left", "Chase over")
+				finish(chase, "owner left", "Owner left — car returned")
+				log(("#%d owner left after %.1fs: car returned"):format(chase.id, ran))
+				StealService.ReturnCar(model)
 			end
 			continue
 		elseif chase.phase == 0 then

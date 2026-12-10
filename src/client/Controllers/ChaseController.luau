@@ -78,11 +78,11 @@ local function pop(text: string, color: Color3, offset: number)
 	local l = label(gui, Enum.Font.GothamBlack)
 	l.AnchorPoint = Vector2.new(0.5, 0.5)
 	l.Size = UDim2.fromOffset(120, 34)
-	l.Position = UDim2.new(0.5, offset, 0, 92)
+	l.Position = UDim2.new(1, -200 + offset, 0, 80)
 	l.TextColor3 = color
 	l.TextStrokeTransparency = 0.3
 	l.Text = text
-	TweenService:Create(l, TweenInfo.new(1.2), { Position = UDim2.new(0.5, offset, 0, 40), TextTransparency = 1,
+	TweenService:Create(l, TweenInfo.new(1.2), { Position = UDim2.new(1, -200 + offset, 0, 50), TextTransparency = 1,
 		TextStrokeTransparency = 1 }):Play()
 	task.delay(1.3, l.Destroy, l)
 end
@@ -95,33 +95,33 @@ local function build()
 
 	hud = Instance.new("Frame")
 	hud.Name = "Hud"
-	hud.AnchorPoint = Vector2.new(0.5, 0)
-	hud.Position = UDim2.new(0.5, 0, 0, 4)
-	hud.Size = UDim2.new(0.6, 0, 0, 74)
+	hud.AnchorPoint = Vector2.new(1, 0) -- top right: the top centre holds spawn alerts, the drift hint and the Hot HUD
+	hud.Position = UDim2.new(1, -12, 0, 2) -- step() moves it left of A-Chassis's mobile Jump button on touch
+	hud.Size = UDim2.new(0.45, 0, 0, 54) -- ends above the spawn alerts (y 58)
 	hud.BackgroundColor3 = Color3.fromRGB(18, 8, 14)
 	hud.BackgroundTransparency = 0.15
 	hud.Visible = false
 	hud.Parent = gui
 	Instance.new("UICorner", hud).CornerRadius = UDim.new(0, 10)
 	local max = Instance.new("UISizeConstraint")
-	max.MaxSize = Vector2.new(440, 74)
+	max.MaxSize = Vector2.new(380, 54)
 	max.Parent = hud
 	hudTitle = label(hud, Enum.Font.GothamBlack)
-	hudTitle.Size = UDim2.new(1, -16, 0, 22)
-	hudTitle.Position = UDim2.fromOffset(8, 4)
+	hudTitle.Size = UDim2.new(1, -16, 0, 16)
+	hudTitle.Position = UDim2.fromOffset(8, 3)
 	hudInfo = label(hud, Enum.Font.Gotham)
-	hudInfo.Size = UDim2.new(1, -16, 0, 18)
-	hudInfo.Position = UDim2.fromOffset(8, 26)
-	hpFill = bar(hud, UDim2.new(1, -16, 0, 20), UDim2.fromOffset(8, 48))
+	hudInfo.Size = UDim2.new(1, -16, 0, 14)
+	hudInfo.Position = UDim2.fromOffset(8, 19)
+	hpFill = bar(hud, UDim2.new(1, -16, 0, 16), UDim2.fromOffset(8, 35))
 	hpText = label(hpFill.Parent :: Frame, Enum.Font.GothamBold)
 	hpText.Size = UDim2.fromScale(1, 1)
 	hpText.ZIndex = 2
 
 	invite = Instance.new("Frame")
 	invite.Name = "Invite"
-	invite.AnchorPoint = Vector2.new(0.5, 0)
-	invite.Position = UDim2.new(0.5, 0, 0, 84)
-	invite.Size = UDim2.new(0.8, 0, 0, 56)
+	invite.AnchorPoint = Vector2.new(1, 0.5) -- right side, under the HUD
+	invite.Position = UDim2.new(1, -12, 0.42, 0)
+	invite.Size = UDim2.new(0.5, 0, 0, 56)
 	invite.BackgroundColor3 = Color3.fromRGB(120, 20, 30)
 	invite.Visible = false
 	invite.Parent = gui
@@ -141,7 +141,6 @@ local function build()
 	join.TextColor3 = Color3.fromRGB(30, 20, 0)
 	join.Font = Enum.Font.GothamBlack
 	join.TextScaled = true
-	join.Text = if UserInputService.KeyboardEnabled then "JOIN (J)" else "JOIN"
 	join.Parent = invite
 	Instance.new("UICorner", join).CornerRadius = UDim.new(0, 8)
 	join.Activated:Connect(function()
@@ -274,6 +273,8 @@ local function step()
 		end
 	end
 	hud.Visible = mine ~= nil
+	local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	hud.Position = UDim2.new(1, if touch then -96 else -12, 0, 2)
 	if mine then
 		local info = mine.info
 		hudTitle.Text = if info.phase == 2 then "OWNER'S LAST CHANCE" else "CHASE"
@@ -300,6 +301,7 @@ local function onInvite(info)
 		return
 	end
 	invited = { chaseId = info.chaseId, carName = tostring(info.carName), joinUntil = info.joinUntil }
+	(invite :: any).Join.Text = if UserInputService.KeyboardEnabled then "JOIN (J)" else "JOIN"
 	invite.Visible = true
 end
 

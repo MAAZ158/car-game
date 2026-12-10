@@ -55,7 +55,7 @@ The mini map shows the player, every other player, roads, dealerships and, durin
 11. **Several chases at once:** allowed.
 12. **Chasers who fall behind:** they stay in.
 13. **The OWNER leaves the game mid-chase:** the chase ends, and the current holder gets the car immediately (the record moves now, like a delivery). The holder leaving keeps the planned rule: back to the owner, or a spawn car is removed.
-    - **Confirmed after approval point 2 (option a):** this stays as it is, whatever the chase's length. The other option, a 60 s minimum before the holder gets the car, was turned down.
+    - **Changed after approval point 2 (option b):** the holder gets the car only if the chase has run at least `Chase.OwnerLeaveMinTime` (60 s, from the official start). If the owner leaves earlier (or during the cutscene), the car goes back to the owner's garage with no transfer, and every participant gets "Owner left — car returned". This stops friends passing cars to each other by leaving.
 
 ## Fix after approval point 2
 - **Mouse clicks while driving:** the A-Chassis Tune's `ToggleMouseDrive` is `Enum.KeyCode.F15` (a key no keyboard sends), not `Unknown`. Every mouse click has KeyCode `Unknown`, so one click turned mouse steering on and W/S stopped working. The value is set in `tools/BuildCars.luau`. R is still Flip.
@@ -155,7 +155,7 @@ The mini map shows the player, every other player, roads, dealerships and, durin
 - **On-foot re-steal by a non-participant:** they become the holder; HP and phase are kept, and their 60 s lock starts.
 - **Owner Take back:** **owner recovers**, in any phase. It can't happen during the 7 s hold, when nobody can steal.
 - **Leave rules:**
-  - **The owner leaves** → the chase ends, and the current holder gets the car now. The record moves through the offline `MessageAsync` path, because the owner's save is closing. **Outcome: owner left.**
+  - **The owner leaves** → the chase ends. After `OwnerLeaveMinTime` (60 s) the current holder gets the car now; earlier, the car goes back to the owner's garage ("Owner left — car returned"). The record moves through the offline `MessageAsync` path, because the owner's save is closing. **Outcome: owner left.**
   - **The holder leaves** → player car: back to the owner; spawn car: removed. **Outcome: holder left.**
   - **A chaser leaves** → dropped from the list.
 - **Abandon:** the holder leaves the car for `Steal.AbandonTime` (30 s) → the same as holder leaves. Cash already paid is kept.
@@ -290,7 +290,7 @@ Map = { SizePC = 220, SizeMobile = 140, StudsPerPixel = 6, BigMapKey = "M", DotR
    - Thief keeps.
    - Chaser takes: by phase-2 HP 0, and by delivery in phase 2.
    - Owner recovers: phase-1 most hits, 5 phase-2 hits, Take back.
-   - Owner leaves.
+   - Owner leaves: at about 20 s → returned; after 60 s → the holder gets it, and the record is gone from the owner's data on rejoin.
    - Holder leaves.
    - Abandon.
    - Timeout (shortened with a Studio-only override).
