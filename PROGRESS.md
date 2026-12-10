@@ -1,5 +1,13 @@
 # Progress Log
 
+## 2026-12-10 — Phase 4 — APPROVED and merged
+
+- **Approved** by the owner after a full 2-player playtest. `phase4-draft` merged into `main` with a merge commit (bf649e8), pushed.
+- **Checks on `main`:**
+  - `rojo build` passes.
+  - A 1-player playtest loads data with no script errors: cash, cars, garage size 5, plot assigned. The only warning is the known plugin asset (`203785492`).
+- **Deferred known limit:** the first crash in the first minute or so after a client joins can still sink in, because the replication delay is about 0.34 s right after join instead of about 0.21 s. Fix only if it shows up on live servers.
+
 ## 2026-12-10 — Bumpers meet in crashes, crash and alarm sounds, test profiles cleaned, steal prompt on every side (branch `phase4-draft`, not merged)
 
 **1. Head-on overlap** (`CrashController`, `VehicleService` hull, `Config.Crash.ContactMargin` / `MaxSnap`)
