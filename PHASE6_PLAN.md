@@ -1,221 +1,256 @@
 # Phase 6: core economy → MVP playtest (design doc §9 Selling, §14, §17)
-**Done when** (doc §17, Car_Game_Phase_Plan.md Phase 6):
-- players can instant-sell cars;
-- players see a net worth leaderboard;
-- then the owner runs the MVP playtest of the steal → chase loop with 4–5 friends.
+**Done when** (doc §17, Car_Game_Phase_Plan.md Phase 6), in order:
+1. Players can instant-sell cars.
+2. Players see a net worth leaderboard.
+3. Players have two early income sources: car earnings (§B) and courier jobs (§C).
+4. The owner runs the MVP playtest of the steal → chase loop with 4–5 friends.
 
-Nothing in this plan is built until the owner answers the open questions (§9) and approves it.
+The owner answered the open questions on 2026-12-11; see **Decisions**. Build steps 1–3 (selling and net worth) come first. Car earnings and courier jobs are built only after the owner approves their numbers (approval point 2).
+
+## Decisions (owner, 2026-12-11)
+**Selling and net worth**
+1. **Instant sell** happens at the garage terminal and pays 50% of the car's value. Allowed for:
+   - a stored car;
+   - your active car parked on your own plot with nobody in it.
+2. **Beginner cars can't be sold.**
+3. **Stolen hold:** a car you got by stealing (a delivered stolen car) can't be sold for **10 minutes** after delivery (`Config.Economy.StolenSellHold = 600`). The Sell button shows the time left.
+4. **Net worth** = cash + value of owned cars, **excluding the beginner car**. A car in an active chase keeps counting for its owner until the chase ends; its value moves only when the chase ends.
+5. **Player list:** NetWorth and Cash as two separate columns, NetWorth first.
+6. **During a chase,** you can still sell your stored cars while another of your cars is being chased. Only the chased car is refused.
+7. **Leaderboard:** the in-server player list only, for now.
+8. **Spawn rate:** unchanged. The owner will redesign the spawn system later, so it isn't touched in Phase 6.
+9. **MVP playtest:** in the **published game**. **All player data is wiped before the real launch.** Before launch:
+   - switch `DataService` to a new store name (e.g. `PlayerData_v2`), or clear `PlayerData_v1`;
+   - write this in the launch checklist.
+10. **Note for Phase 7 (not built in Phase 6):** a separate **marketplace building** where players list their cars and others browse them. One marketplace per server (not cross-server). Minimum listing price: 50% of value.
+
+**New income sources**
+- **B. Car earnings** (the owner's design): §B.
+- **C. Courier jobs:** §C.
+- **The numbers for both are proposed at approval point 2**, and the owner approves them before they're built.
 
 ## What the docs list for Phase 6
-- **Instant sell:** any car for `Economy.InstantSellPercent` (50%) of its value. The owner's rule for this phase: **the car must be in the dealership**.
-- **Net worth** = cash + the total value of owned cars (§14), shown on the leaderboard.
+- **Instant sell** for `Economy.InstantSellPercent` (50%) of value, in the dealership (decision 1).
+- **Net worth** = cash + owned car values (§14), on the leaderboard (decision 4 excludes the beginner car).
 - **Phase plan:**
   - `EconomyService` with `InstantSell(player, carId)` and `GetNetWorth(player)`.
   - A `leaderstats` NetWorth value.
   - Remote `InstantSell`.
-- **Design-doc note (2026-12-07, not built yet):** Heat 1 first place pays about $1,100, so 5–6 race wins buy a Street car. Racing is Phase 10, so this income doesn't exist yet. See §8 and open question 1.
+- **Design-doc note:** Heat 1 first place pays about $1,100. Racing is Phase 10, so the early income comes from §B and §C instead.
 - **Not in Phase 6:**
-  - Showroom listings, the sales tax and purchase protection (Phase 7).
+  - The marketplace / showroom, sales tax and purchase protection (Phase 7).
   - The iPad Leaderboard app (Phase 8).
-  - Detailing or tuning that changes value (Phase 9).
+  - Value changes (Phase 9).
   - Racing (Phase 10).
   - Cash locks (Phase 11).
+  - Spawn system changes (decision 8).
 
 ## Reused from Phases 0–5
 - **`DataService`:**
   - `GetData`.
-  - `AddCash` is the only way cash changes, and it keeps `leaderstats.Cash` in sync.
-  - `AddCar` / `AddRecord`, and the `CarStolen` message handler.
-  - The `leaderstats` folder (created in `onPlayerAdded`).
+  - `AddCash`, the only way cash changes; it keeps `leaderstats.Cash` in sync.
+  - `AddCar` / `AddRecord`.
+  - The `CarStolen` message handler.
+  - `leaderstats`.
 - **`DealershipService`:**
-  - The garage terminal prompt → `openGarage` → `OpenGarage` list `{ uuid, carId, out, stolen }`.
+  - The garage terminal → `openGarage` → `OpenGarage` list.
   - `stolenUuids`.
-  - The `Garage.RequestRange` distance check, as `onSpawnOwnedCar` does it.
-  - The `InDealership` attribute (5 Hz, own plot only).
-  - `GarageHasRoom`.
-- **`VehicleService`:** `GetActiveCar`, `IsProtected`.
-- **`RateLimit.Allow(player, key, seconds)`:** the same pattern as `SpawnOwnedCar`.
-- **Client:** the `GarageController` menu (one row per car) and its toasts.
-- **Values:** `CarCatalog` `BaseValue`, copied into each record's `BaseValue`. A car's value in this phase is its record's `BaseValue`, since nothing changes value until Phase 9.
+  - The `Garage.RequestRange` check.
+  - `InDealership` (5 Hz, own plot only).
+  - `GarageHasRoom`, `GetGarageZone`.
+- **`VehicleService`:** `GetActiveCar`, `IsProtected` (Hot / InChase / BeingStolen), `Despawn`.
+- **`StealService`:** `TrustedSpeed` (server-measured speed, used by §B and §C), `GiveCar`, `deliverStolen`.
+- **`RateLimit.Allow(player, key, seconds)`.**
+- **Client:** `GarageController` (menu and toasts).
+- **Values:** each record's `BaseValue`. Nothing changes value until Phase 9.
 
 ## 1. Server: `EconomyService` (new, `src/server/Services/EconomyService.luau`)
-- **`EconomyService.SellPrice(record)`:** `math.floor(record.BaseValue * Config.Economy.InstantSellPercent)`. It's shared with the garage list, so the button and the payout always match.
-- **`EconomyService.GetNetWorth(player)`:** `data.Cash + Σ record.BaseValue` over `data.Cars`. What it counts:
-  - Every record in your data counts, including a car currently out stolen (it's still yours until delivery) and your beginner car (open question 6).
-  - A stolen car counts for the thief only after delivery, when it moves into their data.
-- **`InstantSell(player, uuid)`** handles the `InstantSell` remote. It only applies the sale when every check in §2 passes:
-  1. Remove the record from `data.Cars`.
-  2. `DataService.AddCash(player, price)`.
-  3. If the car is your active car parked on your plot, destroy the model and clear the active slot.
+- **`SellPrice(record)`:** `math.floor(record.BaseValue * Config.Economy.InstantSellPercent)`.
+- **`GetNetWorth(player)`:** `data.Cash + Σ record.BaseValue` over `data.Cars` where `not record.IsBeginner` (decision 4).
+  - **Chased car:** a car stolen from you (Hot, in a chase or not) is still a record in your data until delivery or a chase handover with `GiveCar`, so it keeps counting for you. It moves to the new owner only at that moment.
+  - **Hot spawn car:** it's in nobody's data until delivered, so it counts for no one until then.
+- **`SellInfo(player, uuid, record, ctx) → canSell, why, holdLeft`:** used by both the garage list and the sale, so the button and the server always agree.
+- **`InstantSell(player, uuid)`:** only when every §2 check passes:
+  1. If it's the active car, `VehicleService.Despawn` it (a protected car is refused).
+  2. Remove the record.
+  3. `DataService.AddCash(player, price)`.
   4. Refresh NetWorth.
-  5. Re-send the `OpenGarage` list.
+  5. Re-send the garage list.
   6. Toast: "Sold <car> for $X".
 
-  Steps 1–2 run with no yield in between. Profile data is in memory, so a sale is all-or-nothing within one frame.
+  Steps 2–3 run with no yield between them, so a sale is all-or-nothing.
 
 ## 2. Instant-sell checks (all on the server; anything else is refused)
-- `uuid` is a string, and the record exists in **this player's** data.
+- `uuid` is a string and the record is in **this player's** data.
 - **Rate limit:** `RateLimit.Allow(player, "InstantSell", Config.Economy.SellCooldown)` (1 s).
-- **The player is at their garage:** within `Garage.RequestRange` of their own `GarageZone`. You can't sell from across the map.
-- **"In the dealership"** (open question 3 decides the exact meaning). Planned:
-  - **Allowed:** the car is stored (not out in the world).
-  - **Also allowed:** it's your active car with `InDealership = true` on your plot and no driver.
+- **At your garage:** within `Garage.RequestRange` of your own `GarageZone`.
+- **In the dealership** (decision 1):
+  - **Allowed:**
+    - Stored (not out in the world).
+    - Your active car with `InDealership = true`, no driver, and not `IsProtected`.
   - **Refused:**
-    - A car out in the city.
-    - A car you're sitting in.
-    - A Hot car (stolen from you, in `stolenUuids`).
-    - A car in a chase (`InChase` / `CutsceneCar`).
-- **Beginner rule:** see open question 2.
-- **Hold rule for freshly acquired cars:** see open question 4. If chosen, it uses `record.AcquiredAt`, which already exists.
-- **Phase 7 guard:** `record.ForSale == false` (always false until Phase 7).
+    - A car out in the city ("Out in the city").
+    - A car with someone in it.
+    - A car stolen from you ("Stolen").
+    - The chased car ("In a chase"). Your other stored cars stay sellable (decision 6).
+- **Beginner car:** refused ("Beginner car") (decision 2).
+- **Stolen hold** (decision 3):
+  - Refused while `os.time() - record.StolenDeliveredAt < StolenSellHold`. The server sends `holdLeft`, and the button shows "Sell in m:ss".
+  - `StolenDeliveredAt` is set when a stolen car becomes yours:
+    - `DataService.AddRecord`: a delivered stolen player car, including a chase handover through `GiveCar`.
+    - The two HotSpawnCar delivery paths (garage delivery and `GiveCar`).
+  - Not set for bid wins, or for cars given with the dev panel.
+- **Phase 7 guard:** `record.ForSale == false`.
 
 ## 3. Net worth on the leaderboard
-- `leaderstats` gets an `IntValue` **NetWorth**, created **before** `Cash`. Roblox sorts the player list by the first stat, so the list is ranked by net worth.
-- **Refresh:** `EconomyService` recomputes every player's NetWorth at 1 Hz, plus immediately after a sale.
-  - Why a loop: cash and cars change in many places (bids, chase cash, steals, deliveries, offline `CarStolen` messages). A 1 Hz loop can't miss one.
-  - Cost: 20 players × a handful of cars, which is trivial.
-- **Global (all-servers) leaderboard:** not planned unless the owner wants one for the MVP (open question 7).
+- `leaderstats` gets an `IntValue` **NetWorth**, created **before** `Cash`. The player list shows both columns, NetWorth first, and is ranked by it (decision 5).
+- **Refresh:** every player at 1 Hz, plus immediately after a sale. A loop can't miss any of the many places cash and cars change.
+- In-server only (decision 7).
 
 ## 4. Client
-- **`GarageController`:** each row gets a **Sell $X** button.
-  - The server sends `sellPrice` and `canSell` (plus a short `why` when it's refused: "Out in the city", "Beginner car", "Stolen").
-  - Tapping Sell opens a **confirm step** ("Sell Vanta Coupe for $3,000? Yes / No"), so a misclick doesn't cost a car. The same layout works on PC, phone and tablet.
-- The NetWorth column is in the Roblox player list (no new UI). Phase 8 adds the iPad Leaderboard app.
+- **`GarageController`:** each row gets a **Sell** button on the right. It shows one of:
+  - "Sell $X";
+  - the refusal reason, greyed out;
+  - "Sell in m:ss" during the stolen hold, counting down locally.
+- **Confirm step:** "Sell <car> for $X? Yes / No".
+- Same layout on PC, phone and tablet.
+- §B adds each car's stored cash and collect distance to the row.
 
 ## 5. Remotes, network and rate limits
 | Remote | Direction | Payload | Server checks |
 |---|---|---|---|
-| `InstantSell` | C→S | `uuid` | type, ownership, §2 checks, `SellCooldown` 1 s rate limit |
-| `OpenGarage` (changed) | S→C | list rows gain `sellPrice`, `canSell`, `why` | — |
-
-No new S→C traffic beyond that: NetWorth replicates through `leaderstats` like Cash.
+| `InstantSell` | C→S | `uuid` | type, ownership, §2 checks, `SellCooldown` 1 s |
+| `OpenGarage` (changed) | S→C | rows gain `sellPrice`, `canSell`, `why`, `holdLeft` (+ §B: `storedCash`, `collectDistance`) | — |
+| §B / §C remotes | | listed in §B and §C | |
 
 ## 6. Config (all `[TUNE]`)
 ```lua
-Economy = { InstantSellPercent = 0.5, SellCooldown = 1, NetWorthRate = 1, -- new: SellCooldown, NetWorthRate (Hz)
+Economy = { InstantSellPercent = 0.5, SellCooldown = 1, StolenSellHold = 600, -- new: SellCooldown, StolenSellHold
 	SalesTax = 0.10, ProtectionDays = 3, ProtectionMinPricePercent = 0.5, ProtectionMinOwnedHours = 24,
 	CashLockPercent = 0.30, LockDays = 7 },
+CarEarnings = { ... }, -- §B, values after approval point 2
+Courier = { ... },     -- §C, values after approval point 2
 ```
-- Values for the early income source (open question 1) are added only once the owner picks one.
-- The same goes for a sell hold time (open question 4).
+
+## B. Car earnings (owner's design; built after the numbers are approved)
+- **Earning:**
+  - Every owned car earns money **every 30 s**, only while its owner is in the game. There's no offline earning.
+  - Rarer cars earn more. The beginner car earns a very small amount.
+- **Stored in the car:**
+  - The money builds up on the car's record (`record.StoredCash`), up to a cap of about 2 hours' worth per car.
+  - It's saved with the record.
+- **Collecting:**
+  1. Take the car out and drive it a set distance. Rarer cars need a longer drive.
+  2. When the distance is reached, the car's whole amount is paid at once through `AddCash`.
+- **Distance is measured on the server and cheat-proof:**
+  - Samples use `TrustedSpeed` (the existing 5 Hz position samples).
+  - A sample faster than the car's top speed × 1.3 is ignored.
+  - A teleport (a jump between samples) counts 0.
+  - No progress while airborne or upside down.
+  - Getting out of the car, or the car being stolen, **resets the run's progress**. The money stays in the car.
+- **Stolen cars:**
+  - Uncollected money goes with the car: it's on the record, so whoever owns the car after delivery can collect it.
+  - A stolen car doesn't earn for anyone while it's Hot (owner decision needed only if this should change).
+- **Highlight bar:** while a car carrying money is out on a collection drive, a bar above it that **every player can see** shows the cash amount and the drive progress. It makes the driver a target.
+- **Garage list:** shows each car's stored cash and its collect distance.
+- **Exploit notes:**
+  - Earnings tick on the server from the player's join time, so the client can't speed them up.
+  - Alt accounts only earn on their own cars.
+  - Server-side distance stops teleport and speed hacks. A bot driving loops is still possible; the cap limits it.
+- **Tests:**
+  - Earn rate per rarity.
+  - The cap.
+  - No earning while offline.
+  - Collect distance per rarity.
+  - The run resets on exit and on steal.
+  - Teleport / overspeed / airborne samples count 0.
+  - A stolen car's cash is collectable by the thief after delivery.
+  - The bar is visible to other players.
+  - The garage list shows cash and distance.
+
+## C. Courier jobs (built after the numbers are approved)
+- **Job board:** one at each dealership. Take a job to drive a job car from A to B for about $300–600.
+- **Server checks:**
+  - Checkpoints in order.
+  - A minimum time per leg: leg length ÷ (job car top speed × 1.3).
+  - A per-player hourly cap.
+  - The same route is never given twice in a row.
+- **Exploit notes:**
+  - Teleport and speed hacks fail the checkpoint and minimum-time checks.
+  - Auto-drive bots are limited by the hourly cap.
+  - Alts are limited by the per-player cap.
+- **Tests:**
+  - Pay per route.
+  - Checkpoint order.
+  - Too-fast legs are refused.
+  - Hourly cap.
+  - No repeated route.
+  - Job car cleanup when abandoned or the player leaves.
+- **Open question C1 (owner):** can job cars be stolen?
+  - (a) No, job cars are safe.
+  - (b) Yes, and the thief can finish the delivery for the pay.
+  - (c) Yes, and the thief keeps it as a normal Stock car.
 
 ## 7. Tests (2–3 player playtests; setup in playtest evals; every test car removed at the end)
-1. **Sell a stored car:** open the garage terminal with a real key press and press Sell, then Yes.
-   - Cash rises by exactly `floor(0.5 × BaseValue)`.
-   - The record is gone, and NetWorth drops by the other half.
-   - After a rejoin, it's still that way.
+1. **Sell a stored car:** real key press on the garage terminal, Sell, Yes.
+   - Cash rises by `floor(0.5 × BaseValue)`.
+   - The record is gone.
+   - It stays that way after a rejoin.
 2. **Sell your parked active car on your own plot:** the model is removed and the cash is paid.
-3. **Refusals**, each with a toast and no change to data:
-   - A car out in the city.
-   - Selling while seated in it.
-   - A Hot car (stolen from you, during a chase).
-   - Selling from far away (a forced remote call).
-   - A beginner car, if question 2 says no.
+3. **Refusals** (each with a toast and no data change):
+   - Out in the city.
+   - Seated in it.
+   - Stolen from you.
+   - The chased car; another stored car still sells.
+   - Beginner car.
+   - From far away (forced remote call).
    - A fake or another player's uuid.
-4. **Spam:** 20 forced `InstantSell` calls in one second → at most one sale. The same uuid can't pay twice.
-5. **Net worth:** P1, P2 and P3 have different cash and cars, and the player list is ordered by NetWorth. NetWorth updates within 1 s after each of these:
-   - A bid.
-   - A chase hit payout.
-   - A spawn-car delivery.
-   - A stolen player-car delivery: the owner's NetWorth drops and the thief's rises.
-   - An offline `CarStolen` message applied on rejoin.
-6. **Steal → deliver → sell:** steal a Street spawn car, deliver it after 60 s, then sell it for $3,000.
-7. **Phone and tablet:** the Sell button and confirm step fit and work with a real tap. Screenshots for the owner.
-8. **Phase 3–5 regression:** spawn bid and steal, player-car steal, a full chase and its payouts, and the garage spawn all still work.
-9. **Early income source** (once chosen): its own tests, including its exploit checks.
+4. **Stolen hold:** deliver a stolen car → the button shows "Sell in 9:5x" and the server refuses. After 600 s (or with `StolenDeliveredAt` moved back in an eval) it sells. A bid-won car has no hold.
+5. **Spam:** 20 forced calls in one second → at most one sale.
+6. **Net worth:**
+   - It excludes the beginner car.
+   - Columns are NetWorth then Cash, ranked by NetWorth.
+   - It updates within 1 s after a bid, a chase payout, a delivery, a sale or an offline `CarStolen` message.
+   - A chased player car keeps counting for its owner until the chase ends.
+7. **Phone and tablet:** the Sell button and confirm step work with a real tap. Screenshots for the owner.
+8. **Phase 3–5 regression:** bid, spawn steal, player-car steal, a full chase with payouts, and the garage spawn.
+9. **§B and §C** tests, once built.
 
-## 8. What a new player can earn right now (racing doesn't exist until Phase 10)
-All numbers come from the current `Config` and `CarCatalog`.
+## 8. What a new player can earn (racing doesn't exist until Phase 10)
+**Before Phase 6** (current `Config`):
+- $1,000 `StartingCash`.
+- Chase hit cash: $50/hit, at most $300 per chase, $600/hour per pair.
+- Realistically **$0–600/hour**, so a Street car (~$6,000) takes **8+ hours, or never**.
 
-**Earning sources today**
+**With Phase 6 selling:**
+- Steal-and-sell: about 40 spawns/hour per server, worth about $6,300 each when sold.
+- In a 20-player server, about **1.5–3 h** to $6,000, with huge variance; nothing for a player who keeps losing the steal race.
+- In a 4–5 player test, under 30 min.
+- Spawns stay as they are (decision 8).
 
-| Source | Amount | Limits |
-|---|---|---|
-| `StartingCash` | **$1,000** once | — |
-| Chase hit cash (chaser) | **$50/hit** | Pays only after the chased car has gone 300 studs. At most **$300 per chase**, and **$600/hour per chaser–holder pair**. Needs a car fast enough to catch the thief. |
-| Chase owner share | 10% of chaser hits, at most $150/chase | Only when your car is the one stolen. |
-| Bidding on spawns | **costs** money | Min bid = full car value. Buying then instant-selling loses 50%. |
-| **Phase 6: instant-selling a stolen spawn car** | 50% of its value | Win the steal race, wait the 60 s lock, deliver, then sell. |
-| Phase 6: selling your beginner car | $400 / $600 / $750 | Only if open question 2 allows it. Then you have no car. |
+**With §B and §C:**
+- A steady income that doesn't depend on winning steals. The target set by the owner:
+  - A new player with only a beginner car plus courier jobs affords a Street car in about **1.5–2 hours of active play**.
+  - Owning more, and rarer, cars clearly earns more.
+- **The numbers are proposed at approval point 2.**
 
-**What gets stolen.** Spawns come every 75–105 s, about **40 an hour per server**. Stealing is free. The roll:
-
-| Rarity | Chance | Cars in the catalog | Value | Sell price |
-|---|---|---|---|---|
-| Stock | 50% | 3 models (non-beginner copies) | $800–1,500 | **$400–750** |
-| Street | 28% | Vanta Coupe | $6,000 | **$3,000** |
-| Sport | 14% | Kestrel GT | $22,000 | **$11,000** |
-| Super | 6% (with a chase) | Nyx Spectre | $60,000 | $30,000 |
-| Hyper | 2% (with a chase) | Aurex Zenith | $180,000 | $90,000 |
-
-- On average a spawn is worth about **$12,500**, so about **$6,300** if sold. That's about **$250,000 an hour** entering a server's economy if every spawn is stolen and sold.
-- There's **no car shop.** The only legal way to "buy" a Street car is to win a bid of at least **$6,000** on a Street spawn. Stealing one is free, so a new player's first Street car will usually be a stolen one, not a bought one.
-
-**Time to $6,000 cash for a new player** (starting from $1,000, so $5,000 more):
-
-| Situation | Estimate |
-|---|---|
-| **Today (no selling):** chase hit cash only | About 17 fully-paid chases. Chases need a player-car steal or a Super/Hyper spawn (about 3 an hour per server). A beginner car (110 km/h top speed) rarely catches a Street or better thief. Realistically **$0–600/hour, so 8+ hours, or never**. |
-| **Phase 6, full 20-player server** | About 40 spawns/hour shared by 20 → roughly 1–2 steals/hour for a new player. Each steal is **$400–750** (50% of the time), **$3,000** (28%) or **$11,000** (14%). That's about 2 Street-equivalents. Typically **1.5–3 hours**, with huge variance: a player who only ever gets Stock cars needs about 9 steals. |
-| **Phase 6, 4–5 player MVP playtest** | About 8–10 spawns/hour per player. Typically **under 30 minutes**. After an hour most players have $20,000+. **Money comes too easily in a small test.** |
-
-**Conclusion.**
-- With Phase 6 selling, steal-and-sell becomes the main income, and in small servers it's very generous.
-- It has **no sink** except bids, and it gives nothing to a player who keeps losing the steal race. The steal race is won by whoever is closest and fastest, which favours players who already own fast cars.
-- Chase hit cash is too small and too rare to be an early income.
-
-## 9. Open questions (gameplay only; the owner decides)
-
-1. **Early income source for the MVP playtest** (racing comes in Phase 10). Pick one, combine them, or none.
-   - **(a) Dealership walk-in customers (passive pay):** every N minutes your dealership earns a small amount while you're in the game. Example: $100 every 2 min = $3,000/hour, so a Street car in about 1.7 hours of pure waiting. Temporary: switch it off or shrink it when racing arrives.
-     - *Exploit risks:* AFK farming (Roblox kicks after 20 min idle, but anti-AFK macros exist), and alt accounts farming in parallel.
-     - *Mitigations:* pay only if you moved or drove in the last N minutes; an hourly cap.
-     - *Downside:* it teaches nothing about the core loop.
-   - **(b) Courier jobs (deliver a car A → B):** a job board at each dealership. Drive a job car to a marked spot for about $300–600 per run. Example: $400 per ~3 min run ≈ $8,000/hour, so a Street car in about 40 min. The job car could be stealable, adding to the loop.
-     - *Exploit risks:* teleport or speed hacks (the server must check checkpoints in order and a minimum time per leg, from the car's top speed), and auto-drive bots.
-     - *Mitigations:* a per-player hourly cap; no repeat of the same route back to back.
-     - *Cost:* more to build: routes, a job car and markers.
-     - Could be permanent.
-   - **(c) Early Heat 1 time trial (bring part of Phase 10 forward):** one checkpoint loop. Beat a target time with a Stock car for about $1,100, the amount the design doc already decided for Heat 1 first place, with a daily cap. Example: a ~2 min lap, 5 paid laps a day = $5,500/day.
-     - *Exploit risks:* speed or teleport hacks (checkpoint order and minimum segment times, as for (b)), and alts.
-     - *Mitigations:* the daily cap.
-     - Becomes the real Phase 10 racing later.
-   - **(d) No new source:** steal-and-sell only (§8). Optionally lower `InstantSellPercent` or the spawn rate for small servers.
-     - *Exploit risks:* friends or alts stealing each other's cars at no risk and instant-selling.
-     - *Downside:* players who never win a steal earn nothing.
-   - **Recommendation:** **(a)** for the MVP. It's the smallest to build, easy to switch off, and keeps the playtest focused on steal → chase. **(b)** is the better long-term option if you want a permanent non-PvP income.
-2. **Beginner cars:** can they be instant-sold ($400–750)?
-   - If yes, the player may end up with no car. Can they pick a new beginner car?
-   - Should they keep at least one car?
-   - Planned: **beginner cars can't be sold.**
-3. **"In the dealership" means:**
-   - (a) stored in the garage only; or
-   - (b) stored, **or** your active car parked inside your plot with nobody in it.
-   - Planned: **(b)**.
-4. **Hold time before selling a newly acquired car.** Without one, a thief can steal your car, deliver it after 60 s and dump it for 50% at once. You lose 100%, they get 50%, and the car leaves the game.
-   - Options: no hold (planned); hold only for stolen-delivered cars (e.g. 10 min); or hold for every newly acquired car.
-5. **InstantSellPercent:** keep 50% for every car? Or lower it for cars acquired by stealing (e.g. 30%) so stealing to sell pays less than stealing to keep or race?
-6. **Net worth contents:**
-   - Count the beginner car? Planned: yes, the doc says "all owned cars".
-   - Count a car that's currently stolen from you, until the thief delivers it? Planned: yes.
-7. **Leaderboard scope for the MVP:** only the in-server player list (planned), or also an all-servers top-10 board in the world, as a physical board or later in the iPad app?
-8. **Player list columns:** NetWorth and Cash (planned, NetWorth first), or NetWorth only so cash stays private?
-9. **Spawn rate in small servers:** about 40 spawns/hour is very generous for 4–5 players (§8). Keep it for the MVP playtest, or scale the interval with the player count?
-10. **Selling during a chase:** may a player sell their own **stored** cars while one of their cars is being chased (it lowers what a chaser-thief takes, nothing else)? Planned: yes. Only the chased car itself is refused.
-11. **MVP playtest setup:**
-    - Where: the published game (live data, `PlayerData_v1`) or a Studio Team Test (`PlayerData_Studio`)?
-    - Should the playtest's cash and cars be wiped before launch?
-    - What counts as "the loop is fun": a short feedback list for the 4–5 friends?
-
-## Build order (after approval, on branch `phase6-draft`)
-1. `EconomyService`: `SellPrice`, `GetNetWorth`, the NetWorth leaderstat and its 1 Hz refresh.
-2. `InstantSell` remote with every §2 check; the garage list gains `sellPrice` / `canSell` / `why`.
-3. `GarageController`: the Sell button and confirm step (PC, phone, tablet).
-4. The early income source from question 1, if one is chosen.
-5. Tests §7, PROGRESS.md, push. No merge until you approve.
+## Build order (on branch `phase6-draft`)
+1. `EconomyService`: `SellPrice`, `GetNetWorth`, the NetWorth leaderstat (before Cash) and its 1 Hz refresh.
+2. `InstantSell` with every §2 check (including the stolen hold); the garage list gains `sellPrice` / `canSell` / `why` / `holdLeft`.
+3. `GarageController`: the Sell button, hold countdown and confirm step (PC, phone, tablet).
+4. **Approval point 2:** the owner approves the §B and §C numbers.
+5. Car earnings (§B).
+6. Courier jobs (§C), once C1 is answered.
+7. Tests §7, PROGRESS.md, push. No merge until the owner approves.
 
 ## Approval points
-1. **This plan:** answers to the open questions.
-2. **After build steps 1–3:** test results for the sell refusals and spam, a net-worth check, and phone/tablet screenshots of the Sell button.
-3. **After step 4** (if built): an income-rate check against the numbers in question 1, plus its exploit tests.
-4. **Final playtest → merge and publish** when you approve. Then the owner's MVP playtest with 4–5 friends.
+1. **This plan** (decisions recorded).
+2. **After build steps 1–3:**
+   - Sell refusal, hold and spam tests.
+   - A net-worth check.
+   - Phone and tablet screenshots.
+   - **Proposed numbers for §B and §C.**
+3. **After §B and §C:**
+   - An income-rate check against the approved numbers.
+   - Their exploit tests.
+4. **Final playtest → merge and publish** when the owner approves. Then the owner's MVP playtest with 4–5 friends in the published game, and a data wipe before the real launch.
