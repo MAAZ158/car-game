@@ -54,7 +54,8 @@ return {
 	-- and PairRewardCap per PairRewardWindow s off one holder; the owner gets OwnerHitShare of it (OwnerShareCap).
 	Chase = { ZoneRadius = 800, JoinWindow = 30, MaxChasers = 5, StolenCarHP = 100,
 		DamagePerHit = 10, HitMinRelSpeed = 20, HitCooldown = 1,
-		Phase2HP = 50, OwnerHitsToRecover = 5, MaxDuration = 480, CutsceneTime = 7,
+		Phase2HP = 50, OwnerHitsToRecover = 5, MaxDuration = 120, CutsceneTime = 7,
+		Phase2Duration = 60, -- s: phase 2's own timer, from the handover (same length as the new holder's store lock)
 		Rarities = { Super = true, Hyper = true }, HitRange = 1.5, HitWindow = 0.3, MaxPlausibleSpeedFactor = 1.3,
 		HitReach = 3, HitBounceDrop = 10, HitBounceTime = 0.15,
 		HitReward = 50, MaxRewardPerChase = 300, OwnerHitShare = 0.1, OwnerShareCap = 150,

@@ -1,5 +1,30 @@
 # Progress Log
 
+## 2026-12-11 — Phase 5 approval change: shorter chases (branch `phase5-draft`)
+
+The owner playtested all of Phase 5 and approved it, with one change: chases were too long.
+
+- **`Chase.MaxDuration` 480 → 120 s.** Counted from the owner's pick, or from the start for spawn-car chases.
+- **New `Chase.Phase2Duration` = 60 s.** At the HP-0 handover, phase 2 gets its own timer, starting with the new holder's 60 s store lock.
+  - The phase-2 timeout waits 0.5 s more, so DealershipService (checked 5 times a second) can take a delivery right at the end.
+  - It never fires while a delivery is in progress (`Storing`).
+  - Either timeout uses the same rule: the car goes back to the owner, and a stolen spawn car is removed.
+- **HUD:** the server sends the current phase's time left (`chase.endsAt`). The phase-2 title is "PHASE 2 · OWNER'S LAST CHANCE", or "PHASE 2 · LAST CHANCE" with no owner (spawn-car chases, or the owner has left).
+- PHASE5_PLAN.md (decisions, timeout, config) and the design doc's §8 and §15 are updated.
+
+**Tests** (3-player playtest; steals by real F and joins by real J; the HP-0 hit by a real ram with W held, peak 45–50 studs/s):
+
+| Test | Result |
+|---|---|
+| Phase-1 timeout, real time | HUD 1:57 left after the pick; ended "Timed out" after 120.1 s; Kestrel back in the owner's data; owner told "returned to your garage" |
+| HP 0 "at about 1:30" (HP set to 10 and the timer to 0:33 left by eval, then one real ram) | Phase 2: P3 seated as holder; timer and store lock both 53.68 s left; HUD "PHASE 2 · OWNER'S LAST CHANCE … 0:53 left" |
+| ... holder delivers at the end (waiting in their garage zone) | Stored 60.15 s after the handover ("Wait 2s…" → "Delivered!"); ended "chaser takes"; P3 has the Kestrel and the owner doesn't |
+| Phase-2 timeout | HUD 0:56 left; ended "Timed out" 60.5 s after the handover; Kestrel back in the owner's data; owner told |
+
+**Cleanup:** 10 test cars removed, 0 owned models in the world. The $50 / $5 hit payouts were reverted. Cash is 13950 / 11000 / 1000.
+
+**Test note:** a chaser car pivoted while seated, or aimed across the curb next to the test spot, spun its wheels without moving. Spawning a fresh car behind the target fixed it. This was a test-setup problem, not a game bug.
+
 ## 2026-12-11 — Phase 5: owner-leave final rule (chase goes on), phone drift hint/button moved (branch `phase5-draft`, not merged)
 
 **Owner's final decision (replaces options (a) and (b)):** if the owner leaves mid-chase, the chase keeps going without them.

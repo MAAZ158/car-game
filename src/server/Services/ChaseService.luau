@@ -35,7 +35,7 @@ type Chase = {
 	id: number, model: Model, kind: string, ownerId: number?, phase: number, hp: number, startedAt: number?,
 	joinUntil: number, parts: { [Player]: Part }, invited: { [Player]: boolean }, marked: { [Player]: boolean },
 	travelled: number, lastPos: Vector3?, holdUntil: number, holdFrom: CFrame?, holdMax: number, picked: boolean,
-	ownerCar: Model?, ended: boolean, ownerName: string?, ownerGone: boolean,
+	ownerCar: Model?, ended: boolean, ownerName: string?, ownerGone: boolean, endsAt: number,
 }
 type Sample = { pos: Vector3, vel: Vector3 }
 
@@ -257,6 +257,7 @@ local function begin(chase: Chase)
 	end
 	setHP(chase, 1, cfg.StolenCarHP)
 	chase.startedAt = os.clock()
+	chase.endsAt = os.clock() + cfg.MaxDuration
 	chase.joinUntil = os.clock() + cfg.JoinWindow
 	chase.lastPos = chase.model.PrimaryPart and chase.model.PrimaryPart.Position
 	tell(chase, "The chase is on!")
@@ -309,7 +310,7 @@ function ChaseService.OnSteal(model: Model, thief: Player, kind: string)
 	local chase: Chase = {
 		id = nextId, model = model, kind = kind, ownerId = nil, phase = 0, hp = cfg.StolenCarHP, startedAt = nil,
 		joinUntil = 0, parts = {}, invited = {}, marked = {}, travelled = 0, lastPos = nil, holdUntil = 0,
-		holdFrom = nil, holdMax = 0, picked = false, ownerCar = nil, ended = false, ownerName = nil, ownerGone = false,
+		holdFrom = nil, holdMax = 0, picked = false, ownerCar = nil, ended = false, ownerName = nil, ownerGone = false, endsAt = math.huge,
 	}
 	chases[model], byId[chase.id] = chase, chase
 	model:SetAttribute("ChaseId", chase.id)
@@ -575,6 +576,7 @@ local function hit(chase: Chase, hitter: Player, part: Part, peak: number, gap: 
 		chase.parts[top] = nil -- the new holder; never earns
 		StealService.Handover(chase.model, top)
 		setHP(chase, 2, cfg.Phase2HP)
+		chase.endsAt = os.clock() + cfg.Phase2Duration -- the holder's store lock started in Handover just now
 		markPlayers(chase, false)
 		log(("#%d phase 2: %s took it from %s"):format(chase.id, top.Name, thief and thief.Name or "?"))
 	end
@@ -683,7 +685,7 @@ local function sendUpdate(chase: Chase, now: number)
 	end
 	local info = { chaseId = chase.id, x = math.floor(primary.Position.X + 0.5), z = math.floor(primary.Position.Z + 0.5),
 		hp = chase.hp, maxHp = if chase.phase == 2 then cfg.Phase2HP else cfg.StolenCarHP, phase = chase.phase,
-		timeLeft = math.max(0, math.floor(cfg.MaxDuration - (now - (chase.startedAt :: number)))),
+		timeLeft = math.max(0, math.ceil(chase.endsAt - now)),
 		holder = holder and holder.DisplayName or "?", carName = carName(chase.model), radius = cfg.ZoneRadius,
 		chasers = chasers, owner = flatPos(owner), role = nil :: string? }
 	for _, p in Players:GetPlayers() do
@@ -733,7 +735,9 @@ local function update()
 		end
 		if chase.phase == 0 then
 			continue
-		elseif now - (chase.startedAt :: number) >= cfg.MaxDuration then
+		-- Phase 2's timer ends with the holder's store lock: 0.5 s more lets DealershipService (5 Hz) take a delivery
+		-- made right at the end, and a delivery in progress (Storing, yields on DataStores) is never timed out.
+		elseif now >= chase.endsAt + (if chase.phase == 2 then 0.5 else 0) and not model:GetAttribute("Storing") then
 			finish(chase, "timeout", "Timed out")
 			StealService.ReturnCar(model)
 			continue

@@ -277,7 +277,8 @@ local function step()
 	hud.Position = UDim2.new(1, if touch then -96 else -12, 0, 2)
 	if mine then
 		local info = mine.info
-		hudTitle.Text = if info.phase == 2 then "OWNER'S LAST CHANCE" else "CHASE"
+		hudTitle.Text = if info.phase == 2 and info.owner then "PHASE 2 · OWNER'S LAST CHANCE" elseif info.phase == 2 then "PHASE 2 · LAST CHANCE"
+			else "CHASE"
 		hudTitle.TextColor3 = if info.phase == 2 then Color3.fromRGB(255, 200, 40) else Color3.new(1, 1, 1)
 		local who = if info.role == "holder" then "You have the " .. info.carName
 			else ("%s has the %s"):format(info.holder, info.carName)

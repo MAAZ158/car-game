@@ -9,7 +9,7 @@ The mini map shows the player, every other player, roads, dealerships and, durin
 1. **Spawn cars:** stealing a world-spawn car of rarity **Super or Hyper** starts a chase. Stock, Street and Sport spawn steals work as in Phase 3, with no chase.
 2. **Chase values:**
    - `ZoneRadius` 800 studs, at most 5 chasers (plus the owner), car HP 100.
-   - Phase 2 at HP 50, `OwnerHitsToRecover` 5, `MaxDuration` 480 s.
+   - Phase 2 at HP 50, `OwnerHitsToRecover` 5, `MaxDuration` ~~480~~ **120 s** (changed at Phase 5 approval).
 3. **On-foot steals are still allowed during a chase** for players who aren't in it (Phase 4 rules).
 4. **The owner keeps "Take back"** during a chase. A successful take-back ends the chase as "owner recovers".
 5. **Hit cash:** about $50 per hit, at most $300 per chaser per chase. These are Config values, protected against farming (§5).
@@ -164,7 +164,7 @@ The mini map shows the player, every other player, roads, dealerships and, durin
   - **The holder leaves** → player car: back to the owner; spawn car: removed. **Outcome: holder left.**
   - **A chaser leaves** → dropped from the list.
 - **Abandon:** the holder leaves the car for `Steal.AbandonTime` (30 s) → the same as holder leaves. Cash already paid is kept.
-- **Timeout:** `MaxDuration` (480 s from the official start) → player car back to the owner; spawn car removed. **"Timed out".**
+- **Timeout (changed at Phase 5 approval):** phase 1 ends at `MaxDuration` (120 s from the owner's pick; from the start for spawn-car chases). When the car changes hands at HP 0, phase 2 gets its own timer, `Phase2Duration` (60 s), which starts with the new holder's 60 s store lock, so a holder who survives can deliver right at the end (the phase-2 timeout waits 0.5 s for the dealership check, and never fires during a delivery in progress). Either timeout → player car back to the owner; spawn car removed. **"Timed out".** The HUD shows the current phase's time left.
 - **Every end** sends `ChaseEnded` and a toast to all participants.
 
 ## 5. Hits: server-verified, with farm protection
@@ -252,8 +252,9 @@ Wrong types, unknown ids and spam are ignored (`RateLimit`, as in Phases 3–4).
 ```lua
 Chase = { ZoneRadius = 800, JoinWindow = 30, MaxChasers = 5, StolenCarHP = 100,
 	DamagePerHit = 10, HitMinRelSpeed = 20, HitCooldown = 1,
-	Phase2HP = 50, OwnerHitsToRecover = 5, MaxDuration = 480, CutsceneTime = 7,
+	Phase2HP = 50, OwnerHitsToRecover = 5, MaxDuration = 120, CutsceneTime = 7,
 	-- new in Phase 5:
+	Phase2Duration = 60, -- phase 2's own timer, from the handover (added at Phase 5 approval)
 	Rarities = { Super = true, Hyper = true }, -- spawn-car steals of these rarities start a chase
 	HitRange = 1.5, -- studs between hulls (server) that count as contact
 	HitWindow = 0.3, -- s of samples searched for the peak closing speed
