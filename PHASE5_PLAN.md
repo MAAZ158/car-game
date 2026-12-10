@@ -92,7 +92,7 @@ The mini map shows the player, every other player, roads, dealerships and, durin
   - A player car (first steal) → chase, cutscene first.
   - A car that already has a chase → nothing new.
 - **Attributes, so clients can draw without a remote per change:**
-  - On the model: `InChase`, `ChaseId`, `ChaseHP`, `ChasePhase`, `ChaseHold` (during the cutscene).
+  - On the model: `ChaseId`, `ChaseHP`, `ChasePhase`, `ChaseHold` (during the cutscene). Not `InChase`: on the model it would make `IsProtected` block delivery into the garage.
   - On each participant: `InChase` (Phase 11 fast travel checks it).
 - **Loops:**
   - Every Heartbeat: hit checks for chase pairs only (§5).

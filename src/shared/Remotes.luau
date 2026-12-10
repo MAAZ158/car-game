@@ -17,6 +17,12 @@ local NAMES = {
 	"JackWindow", -- S->C car model, open: a driven car you can break into right now (slow, close, you on foot)
 	"StealAlert", -- S->C { active, carName, thiefName }: someone is breaking into your car
 	"FlipCar", -- C->S: roll the car you're driving back onto its wheels (the server checks tilt, speed, cooldown)
+	"ChaseCutscene", -- S->C { chaseId, car, cars = { { uuid, carId } }, endsAt }: owner (picks) and thief, player-car chase
+	"PickChaseCar", -- C->S chaseId, uuid: the owner's chase car
+	"ChaseInvite", -- S->C { chaseId, carName, rarity, joinUntil }: a chase started near you
+	"JoinChase", -- C->S chaseId
+	"ChaseHit", -- S->C { chaseId, hitter, hp, phase, paid }
+	"ChaseEnded", -- S->C { chaseId, outcome, text }
 }
 -- Studio playtests only: the dev panel (DevPanelService / DevPanelController). Not created at all in a live server.
 if RunService:IsStudio() then

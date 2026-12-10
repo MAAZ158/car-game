@@ -52,6 +52,11 @@ local speeds: { [Model]: { pos: Vector3, t: number, speed: number } } = {}
 local jack: { [Player]: { [Model]: { since: number, open: boolean } } } = {}
 local nextKey = 0
 
+-- Set by ChaseService. OnSteal: after a first steal (kind "spawn" or "player"; re-steals of Hot cars don't call it).
+-- CanSteal: returns why this player may not start an unlock on this car (a registered chaser), or nil.
+StealService.OnSteal = nil :: ((model: Model, thief: Player, kind: string) -> ())?
+StealService.CanSteal = nil :: ((player: Player, model: Model) -> string?)?
+
 local function notify(player: Player?, text: string)
 	if player and player.Parent == Players then
 		Remotes.Notify:FireClient(player, text)
@@ -112,10 +117,11 @@ end
 
 -- Design doc section 5: whether this car can be stolen right now (the server checks it again at every step).
 -- Safe: a beginner car, a car in its owner's dealership (InDealership, set by DealershipService on the owner's plot),
--- a locked (LockedUntil) or protected (ProtectedUntil) car, and the owner's chase cutscene car (CutsceneCar, Phase 5).
--- A Hot car is always stealable, wherever it is.
+-- a locked (LockedUntil) or protected (ProtectedUntil) car, the owner's chase car (CutsceneCar) and a car held during
+-- a chase cutscene (ChaseHold). A Hot car is otherwise always stealable, wherever it is.
 function StealService.IsStealable(model: Model): boolean
-	if not model.Parent or model:GetAttribute("CutsceneCar") or model:GetAttribute("Storing") then
+	if not model.Parent or model:GetAttribute("CutsceneCar") or model:GetAttribute("Storing")
+		or model:GetAttribute("ChaseHold") then
 		return false
 	end
 	local kind = kindOf(model)
@@ -200,6 +206,11 @@ local function startUnlock(player: Player, model: Model)
 	local holderId = model:GetAttribute("OwnerUserId")
 	if kind ~= "spawn" and holderId == player.UserId then
 		return -- your own car, or the one you just stole
+	end
+	local refused = StealService.CanSteal and StealService.CanSteal(player, model)
+	if refused then
+		notify(player, refused)
+		return
 	end
 	local recover = kind == "hot" and model:GetAttribute("OriginalOwnerUserId") == player.UserId
 	local old = attempts[player]
@@ -340,6 +351,9 @@ local function steal(attempt: Attempt)
 		hotCars[model] = { thief = player, lastDriven = os.clock() }
 		seatThief(model, player)
 		Remotes.Notify:FireAllClients(("%s stole the %s!"):format(player.DisplayName, name))
+		if StealService.OnSteal then
+			StealService.OnSteal(model, player, "spawn")
+		end
 		return
 	end
 
@@ -376,6 +390,9 @@ local function steal(attempt: Attempt)
 	seatThief(model, player)
 	Remotes.Notify:FireAllClients(("%s stole %s's %s!"):format(player.DisplayName,
 		victim and victim.DisplayName or "someone", name))
+	if attempt.kind == "player" and StealService.OnSteal then
+		StealService.OnSteal(model, player, "player")
+	end
 end
 
 local function onSubmitUnlock(player: Player, id: unknown, presses: unknown)
@@ -647,6 +664,72 @@ local function update()
 			endAttempt(attempt, true) -- the client never sent its presses
 		end
 	end
+end
+
+-- ── Chase endings (ChaseService) ───────────────────────────────────────────
+
+-- Ends a Hot car's run: the driver is put beside it, a stolen player car goes back to its owner's garage, a stolen
+-- spawn is removed.
+function StealService.ReturnCar(model: Model)
+	eject(model)
+	if model:GetAttribute("HotPlayerCar") then
+		returnToOwner(model)
+	else
+		hotCars[model] = nil
+		model:Destroy()
+	end
+end
+
+-- Hands a Hot car to another player on the spot (a chase's top hitter): the driver is ejected, the new holder is
+-- taken out of whatever they drive (that car stays where it is) and seated in it; their DealershipLockTime starts.
+function StealService.Handover(model: Model, player: Player)
+	eject(model)
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	local own = humanoid and humanoid.SeatPart
+	if own then
+		local weld = own:FindFirstChild("SeatWeld")
+		if weld then
+			weld:Destroy()
+		end
+		(humanoid :: Humanoid).Sit = false
+	end
+	model:SetAttribute("StolenAt", workspace:GetServerTimeNow())
+	model:SetAttribute("AbandonAt", nil)
+	model:SetAttribute("OwnerUserId", player.UserId)
+	hotCars[model] = { thief = player, lastDriven = os.clock() }
+	local seat = seatOf(model)
+	if not humanoid or not seat then
+		return
+	end
+	task.spawn(function()
+		local t = 0
+		while (seat.Occupant or humanoid.SeatPart) and t < 2 and model.Parent do
+			t += task.wait()
+		end
+		VehicleService.SeatDriver(model, humanoid)
+	end)
+end
+
+-- Makes a Hot car the player's own now, as a delivery would (a chase won outright, or its owner left): a stolen
+-- player car's record moves out of the original owner's data, a stolen spawn is added as a new car. The model stays
+-- in the world as the player's active car. Yields. Returns false if it couldn't be given (nothing changed).
+function StealService.GiveCar(model: Model, player: Player): boolean
+	local uuid
+	if model:GetAttribute("HotPlayerCar") then
+		uuid = deliverStolen(player, model)
+	elseif model:GetAttribute("HotSpawnCar") then
+		uuid = DataService.AddCar(player, model:GetAttribute("CarId"), false)
+	end
+	if not uuid or not model.Parent then
+		return false
+	end
+	hotCars[model], ownerInfo[model] = nil, nil
+	for _, attr in { "HotPlayerCar", "HotSpawnCar", "OriginalOwnerUserId", "StolenAt", "AbandonAt" } do
+		model:SetAttribute(attr, nil)
+	end
+	VehicleService.ClaimWorldCar(model, player, uuid, false)
+	notify(player, ("The %s is yours now!"):format(carName(model)))
+	return true
 end
 
 -- Studio dev panel: ends the abandon timer of the player's Hot cars that nobody is driving (removed on the next update).

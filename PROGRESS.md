@@ -1,5 +1,73 @@
 # Progress Log
 
+## 2026-12-10 — Phase 5 steps 1–2: server chase core, hits, HP, phases, outcomes, rewards (branch `phase5-draft`, not merged) — STOP at approval point 2
+
+**Built** (server only; no UI beyond the `[Chase]` debug log and notify toasts; no mini map)
+- `ChaseService` (new):
+  - **Start:** a stolen player car always starts a chase; a stolen spawn car only if its rarity is in `Chase.Rarities` (Super, Hyper).
+  - **Cutscene hold (player cars):** the thief's car is held for `CutsceneTime` 7 s (`ChaseHold`, park brake on, server simulates it). The owner picks a car (`PickChaseCar`). When time runs out, the owner's highest-value spawnable car is auto-picked. The picked car spawns beside the owner. Invites and the 30 s join window start only after the pick.
+  - **Joining:** `JoinChase` requires driving; registered chasers can't steal the chased car.
+  - **Hits:** checked every Heartbeat for chase pairs only.
+  - **Phase 1:** HP 0 → the top hitter gets the car, phase 2 at HP 50.
+  - **Phase 2:** 5 owner hits → owner recovers; HP 0 → the top phase-2 hitter gets the car.
+  - **Pay:** instant cash with the anti-farming checks.
+  - **Endings:** abandon, timeout, the owner or holder leaving, Take back, delivery.
+- `StealService`:
+  - New hooks: `OnSteal` and `CanSteal`.
+  - New functions: `ReturnCar`, `Handover`, `GiveCar`.
+  - `ChaseHold` blocks stealing.
+- `CarImpact.Gap`: a flat hull gap, with cases added to `CarImpact.Check`.
+- `VehicleService`:
+  - Parked-car upkeep skips `ChaseHold`.
+  - **`ClaimWorldCar` fix:** when the winner is already seated it sets `Driven`, not `Parked`.
+- `Config.Chase`, plus 6 remotes.
+
+**Hit check (final):**
+- Contact is hull gap ≤ `HitRange` 1.5, or ≤ `HitReach` 3 when the closing speed suddenly drops (≥ `HitBounceDrop` 10 within `HitBounceTime` 0.15 s). The bounce test catches rams where the hitter's prediction bounces it a little short.
+- A hit needs peak closing speed ≥ 20 over the last 0.3 s. Each sample is the lower of the reported and measured speed, ignored if faster than top speed × 1.3.
+- One hit per contact; `HitCooldown` 1 s.
+
+**Tests** (3–4 Studio clients; real W/F input; positioning and setup through playtest evals)
+
+| What | Result |
+|---|---|
+| Rams on screen (hitter ≥ 20 studs/s, actually reached the target) | **20 hits / 22 rams**. 14/16 by P1 (spawn chase #1), 6/6 by P2 (player chase #3). Server gap at hit 0.80–1.50, peak 22.8–34.5. |
+| The 2 misses | Both against a sliding target: the hitter bounced 3.1 / 3.4 studs short on its own screen, and the server never saw contact, even at HitReach 6. That's a CrashController prediction limit, not the server check. |
+| Not counted | 7 rams where the throttle didn't register (hitter < 15 studs/s), plus 2 that missed (client gap 6.6 / 10.8). |
+| Gentle pushes 15.8–17.3 studs/s | 0 hits (first build; the speed rule is unchanged since) |
+| Cash | $50 per chaser hit, owner +$5 (10%). P2 +$250 and P1 +$25 in chase #3. A hit before the car had travelled 300 studs paid $0. The $300 per-chase cap and the pair cap both stop payment. Owner hits and the holder earn nothing. |
+| Cutscene hold | Auto-pick at 7.01–7.03 s (4 times). Manual pick at 3.77 s. A forged uuid is refused. The car moved **0.00 studs** with real W held each time; the thief hit 62 studs/s within 1.5 s of the pick. |
+| Phase 1 → 2 | HP 0 → P2 (top hitter) seated, P3 ejected, HP 50, `StolenAt` reset |
+
+**Outcomes** (all tested):
+- **Chaser takes (spawn car, phase-2 HP 0):** P1 got the NyxSpectre.
+- **Owner recovers by 5 phase-2 hits.**
+- **Owner Take back:** P1 on foot, real F + solver → "Owner recovered the car".
+- **Thief keeps:** P3 drove into their garage after the lock (StolenAt backdated in an eval). The record moved from P1's data to P3's, and the chase ended "Thief escaped".
+- **Owner leaves:** the holder gets the car at once under a new uuid. On rejoin the owner's record is gone (removed with `MessageAsync`).
+- **Holder leaves:** the car goes back to the owner.
+- **Abandon (30 s):** the car went back to the owner's garage.
+- **Timeout (480 s):** a spawn car is removed; a player car goes back to its owner.
+
+**Bugs fixed:**
+- A chaser who stole another car stayed a chaser in the first chase. Now removed.
+- After a chase award, the car showed `Parked` while driven (so it could be stolen without the jack window). Now `Driven`; checked in a playtest.
+
+**Found, not fixed (from before Phase 5, owner to decide):**
+- **A-Chassis Tune** has `ToggleMouseDrive = Enum.KeyCode.Unknown`. Any mouse click while driving (KeyCode Unknown) turns mouse steering on. The camera switches to Scriptable and W/S stop working until you get out and back in.
+- Reproduced with one left click. Clicking again did not turn it back off.
+- The fix is one value per car model's Tune: an unused key. That's an edit to the place, not Rojo files.
+
+**Known limits:**
+- A ram against a sliding target can stop short on the hitter's screen and not count (above).
+- A fast close pass within 3 studs with a sudden drop in closing speed could count as a hit.
+- The end-of-chase log line leaves out a chaser who later became the holder. Log only; cash is unaffected.
+
+**Cleanup:**
+- All test cars removed (records and models).
+- Cash reset: P1 13950, P2 11000, P3 1000.
+- A Studio test profile for Player4 (id −4, 1000 cash, no cars) now exists from the leave/rejoin test.
+
 ## 2026-12-10 — Phase 4 — APPROVED and merged
 
 - **Approved** by the owner after a full 2-player playtest. `phase4-draft` merged into `main` with a merge commit (bf649e8), pushed.
