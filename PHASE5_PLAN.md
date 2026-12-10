@@ -55,6 +55,10 @@ The mini map shows the player, every other player, roads, dealerships and, durin
 11. **Several chases at once:** allowed.
 12. **Chasers who fall behind:** they stay in.
 13. **The OWNER leaves the game mid-chase:** the chase ends, and the current holder gets the car immediately (the record moves now, like a delivery). The holder leaving keeps the planned rule: back to the owner, or a spawn car is removed.
+    - **Confirmed after approval point 2 (option a):** this stays as it is, whatever the chase's length. The other option, a 60 s minimum before the holder gets the car, was turned down.
+
+## Fix after approval point 2
+- **Mouse clicks while driving:** the A-Chassis Tune's `ToggleMouseDrive` is `Enum.KeyCode.F15` (a key no keyboard sends), not `Unknown`. Every mouse click has KeyCode `Unknown`, so one click turned mouse steering on and W/S stopped working. The value is set in `tools/BuildCars.luau`. R is still Flip.
 
 **Defaults I picked (not asked):**
 - **Owner already driving:** if the owner is driving a car when the pick is made, they keep that car and nothing spawns.

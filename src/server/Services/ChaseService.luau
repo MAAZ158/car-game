@@ -1,5 +1,6 @@
--- Police-free PvP chases (design doc section 8, PHASE5_PLAN.md). Server only; Phase 5 steps 1-2 (no chase UI yet:
--- participants get Notify toasts, and every event is printed as "[Chase] ...").
+-- Police-free PvP chases (design doc section 8, PHASE5_PLAN.md). Every event is printed as "[Chase] ...".
+-- Clients draw from the model's Chase* attributes, ChaseHit / ChaseEnded, and ChaseUpdate (UpdateRate Hz, sent to
+-- participants and players in the zone: map markers, zone ring, HUD).
 -- A chase starts on any player-car steal, and on a world-spawn steal of a rarity in Config.Chase.Rarities.
 --   Phase 0 (player cars): the car is held (park brake, server physics) for CutsceneTime while the owner picks a car
 --           (PickChaseCar; their best car when time runs out). It spawns beside them and the chase starts.
@@ -198,9 +199,8 @@ local function finish(chase: Chase, outcome: string, text: string)
 		chase.ownerCar:SetAttribute("CutsceneCar", nil)
 	end
 	markPlayers(chase, true)
-	for _, p in who do
+	for _, p in who do -- ChaseController shows the end banner
 		Remotes.ChaseEnded:FireClient(p, { chaseId = chase.id, outcome = outcome, text = text })
-		notify(p, text)
 	end
 	local stats = {}
 	for p, part in chase.parts do
@@ -655,10 +655,53 @@ local function heartbeat()
 	end
 end
 
+-- ── ChaseUpdate: participants and players in the zone (map markers, ring, HUD) ──
+
+local function flatPos(player: Player?): { number }?
+	local root = player and player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	return root and { math.floor(root.Position.X + 0.5), math.floor(root.Position.Z + 0.5) } or nil
+end
+
+local function sendUpdate(chase: Chase, now: number)
+	local primary = chase.model.PrimaryPart
+	if not primary then
+		return
+	end
+	local holder = holderOf(chase)
+	local owner = ownerOf(chase)
+	local chasers = {}
+	for p, part in chase.parts do
+		local pos = part.role == "chaser" and p.Parent == Players and flatPos(p)
+		if pos then
+			table.insert(chasers, pos)
+		end
+	end
+	local info = { chaseId = chase.id, x = math.floor(primary.Position.X + 0.5), z = math.floor(primary.Position.Z + 0.5),
+		hp = chase.hp, maxHp = if chase.phase == 2 then cfg.Phase2HP else cfg.StolenCarHP, phase = chase.phase,
+		timeLeft = math.max(0, math.floor(cfg.MaxDuration - (now - (chase.startedAt :: number)))),
+		holder = holder and holder.DisplayName or "?", carName = carName(chase.model), radius = cfg.ZoneRadius,
+		chasers = chasers, owner = flatPos(owner), role = nil :: string? }
+	for _, p in Players:GetPlayers() do
+		local part = chase.parts[p]
+		local role = if p == holder then "holder" elseif part then part.role else nil
+		local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if role or (root and ((root.Position - primary.Position) * FLAT).Magnitude <= cfg.ZoneRadius) then
+			info.role = role
+			Remotes.ChaseUpdate:FireClient(p, info)
+		end
+	end
+end
+
 -- ── 10 Hz: ends, owner leaving, timeout, distance, invites ─────────────────
+
+local nextUpdate = 0
 
 local function update()
 	local now = os.clock()
+	local sendNow = now >= nextUpdate
+	if sendNow then
+		nextUpdate = now + 1 / cfg.UpdateRate
+	end
 	for model, chase in chases do
 		local holder = holderOf(chase)
 		if not model.Parent then
@@ -707,6 +750,9 @@ local function update()
 			end
 		end
 		markPlayers(chase, false)
+		if sendNow then
+			sendUpdate(chase, now)
+		end
 		if primary and now < chase.joinUntil then
 			for _, p in Players:GetPlayers() do
 				local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?

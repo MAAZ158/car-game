@@ -50,9 +50,10 @@ local function patchTune(tune: ModuleScript)
 	local n1, n2, n3
 	src, n1 = src:gsub("(\tClutch%s*=%s*)Enum%.KeyCode%.LeftShift", "%1Enum.KeyCode.C") -- LeftShift is the drift key
 	src, n2 = src:gsub("(MousePBrake%s*=%s*)Enum%.KeyCode%.LeftShift", "%1Enum.KeyCode.X")
-	-- R is the "Flip car" key (FlipController); mouse steering gets no key at all.
+	-- R is the "Flip car" key (FlipController); mouse steering gets a key nobody has (F15). Not Unknown: every
+	-- mouse click has KeyCode Unknown, so a click while driving turned mouse steering on and W/S stopped working.
 	local nR
-	src, nR = src:gsub("(ToggleMouseDrive%s*=%s*)Enum%.KeyCode%.R", "%1Enum.KeyCode.Unknown")
+	src, nR = src:gsub("(ToggleMouseDrive%s*=%s*)Enum%.KeyCode%.R", "%1Enum.KeyCode.F15")
 	assert(nR == 1, "ToggleMouseDrive patch failed")
 	-- No client-side auto flip: the server-checked Flip button is the only way (it's refused while a car is stolen).
 	local nF
