@@ -42,9 +42,28 @@ return {
 	-- Studio playtests only (never active in a live server): the dev panel (toggle key, "+cash" amount, fly speeds).
 	Studio = { TestCashAmount = 10000, DevPanelKey = "F4", FlySpeedMin = 16, FlySpeedMax = 300, FlySpeedDefault = 80 },
 
+	-- PvP chases (ChaseService, PHASE5_PLAN.md). A chase starts on any player-car steal and on a spawn-car steal of a
+	-- rarity in Rarities. Player-car chases first hold the car for CutsceneTime s while the owner picks a car; then the
+	-- chase starts: players in ZoneRadius can join for JoinWindow s (MaxChasers). A hit: the hulls within HitRange studs
+	-- on the server and a peak closing speed >= HitMinRelSpeed over the last HitWindow s (samples faster than the car's
+	-- top speed x MaxPlausibleSpeedFactor ignored), one per contact and per HitCooldown s; -DamagePerHit HP. Within
+	-- HitReach studs also counts as contact when the hitter's closing speed fell by HitBounceDrop in HitBounceTime s (it
+	-- bounced off: the server often never sees the frame where the bumpers touched). HP 0 in
+	-- phase 1: the top hitter takes the car (phase 2, Phase2HP; the owner wins at OwnerHitsToRecover phase-2 hits).
+	-- Cash: HitReward per chaser hit once the car has travelled MinRewardDistance, at most MaxRewardPerChase per chase
+	-- and PairRewardCap per PairRewardWindow s off one holder; the owner gets OwnerHitShare of it (OwnerShareCap).
 	Chase = { ZoneRadius = 800, JoinWindow = 30, MaxChasers = 5, StolenCarHP = 100,
 		DamagePerHit = 10, HitMinRelSpeed = 20, HitCooldown = 1,
-		Phase2HP = 50, OwnerHitsToRecover = 5, MaxDuration = 480, CutsceneTime = 5 },
+		Phase2HP = 50, OwnerHitsToRecover = 5, MaxDuration = 120, CutsceneTime = 7,
+		Phase2Duration = 60, -- s: phase 2's own timer, from the handover (same length as the new holder's store lock)
+		Rarities = { Super = true, Hyper = true }, HitRange = 1.5, HitWindow = 0.3, MaxPlausibleSpeedFactor = 1.3,
+		HitReach = 3, HitBounceDrop = 10, HitBounceTime = 0.15,
+		HitReward = 50, MaxRewardPerChase = 300, OwnerHitShare = 0.1, OwnerShareCap = 150,
+		MinRewardDistance = 300, PairRewardCap = 600, PairRewardWindow = 3600,
+		UpdateRate = 2 }, -- Hz of ChaseUpdate (map markers, zone ring, HUD) to participants and players in the zone
+
+	-- Mini map: SizePC / SizeMobile px circle, StudsPerPixel at the small map's scale, DotRate Hz of PlayerDots.
+	Map = { SizePC = 220, SizeMobile = 140, StudsPerPixel = 6, BigMapKey = "M", DotRate = 1 },
 
 	Economy = { InstantSellPercent = 0.5, SalesTax = 0.10,
 		ProtectionDays = 3, ProtectionMinPricePercent = 0.5, ProtectionMinOwnedHours = 24,

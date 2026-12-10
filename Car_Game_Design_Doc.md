@@ -125,12 +125,13 @@ Five tiers (names are working names; may change):
 - Car resets to **50 HP**; the new holder must drive it to their dealership.
 - **Only the original owner** can still chase. If the owner lands **5 hits** → owner gets the car back.
 - New holder reaches their dealership → **they keep it**.
+- Phase 2 has its **own 60-second timer** [TUNE], starting at the handover together with the new holder's 1-minute store lock: a holder who survives it can deliver right at the end.
 
 ### Rules
 - The owner's **cutscene car can't be stolen** during the chase.
 - **Fast travel is disabled** for everyone involved in a chase.
 - A thief/holder who **leaves the game** mid-chase → car returns to the original owner.
-- If the chase lasts more than **8 minutes** [TUNE] with no result → car returns to the owner.
+- **Time limit:** phase 1 lasts at most **2 minutes** [TUNE] (from the owner's car pick); phase 2 at most **60 seconds** [TUNE]. Time runs out with no result → car returns to the owner (a stolen spawn car is removed).
 
 ---
 
@@ -255,7 +256,7 @@ Config = {
 
   Chase = { ZoneRadius = 400, JoinWindow = 30, MaxChasers = 5, StolenCarHP = 100,
             DamagePerHit = 10, HitMinRelSpeed = 20, HitCooldown = 1,
-            Phase2HP = 50, OwnerHitsToRecover = 5, MaxDuration = 480, CutsceneTime = 5 },
+            Phase2HP = 50, OwnerHitsToRecover = 5, MaxDuration = 120, Phase2Duration = 60, CutsceneTime = 5 },
 
   Economy = { InstantSellPercent = 0.5, SalesTax = 0.10,
               ProtectionDays = 3, ProtectionMinPricePercent = 0.5, ProtectionMinOwnedHours = 24,

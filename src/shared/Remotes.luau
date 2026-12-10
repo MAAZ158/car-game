@@ -17,7 +17,21 @@ local NAMES = {
 	"JackWindow", -- S->C car model, open: a driven car you can break into right now (slow, close, you on foot)
 	"StealAlert", -- S->C { active, carName, thiefName }: someone is breaking into your car
 	"FlipCar", -- C->S: roll the car you're driving back onto its wheels (the server checks tilt, speed, cooldown)
+	"ChaseCutscene", -- S->C { chaseId, car, cars = { { uuid, carId } }, endsAt }: owner (picks) and thief, player-car chase
+	"PickChaseCar", -- C->S chaseId, uuid: the owner's chase car
+	"ChaseInvite", -- S->C { chaseId, carName, rarity, joinUntil }: a chase started near you
+	"JoinChase", -- C->S chaseId
+	"ChaseHit", -- S->C { chaseId, hitter, hp, phase, paid }
+	"ChaseEnded", -- S->C { chaseId, outcome, text }
+	"ChaseUpdate", -- S->C { chaseId, x, z, hp, maxHp, phase, timeLeft, holder, carName, radius, role, chasers, owner }
 }
+-- Unreliable (a lost message is replaced by the next one).
+local UNRELIABLE = {
+	PlayerDots = true, -- S->C buffer: per player u8 MapIndex, i16 x, i16 z (MapService, Config.Map.DotRate Hz)
+}
+for name in UNRELIABLE do
+	table.insert(NAMES, name)
+end
 -- Studio playtests only: the dev panel (DevPanelService / DevPanelController). Not created at all in a live server.
 if RunService:IsStudio() then
 	table.insert(NAMES, "DevCommand") -- C->S action, arg
@@ -29,7 +43,7 @@ if RunService:IsServer() then
 	folder.Name = "Remotes"
 	for _, name in NAMES do
 		if not folder:FindFirstChild(name) then
-			local remote = Instance.new("RemoteEvent")
+			local remote = Instance.new(if UNRELIABLE[name] then "UnreliableRemoteEvent" else "RemoteEvent")
 			remote.Name = name
 			remote.Parent = folder
 		end

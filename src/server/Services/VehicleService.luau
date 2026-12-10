@@ -149,7 +149,8 @@ local function updateParkedCars()
 		local primary = model.PrimaryPart
 		local brake = primary and primary:FindFirstChild("ParkBrake") :: LinearVelocity?
 		local seat = seatOf(model)
-		if not primary or not brake or not seat or model:GetAttribute("Flipping") then
+		-- ChaseHold: ChaseService holds the car itself during a chase cutscene.
+		if not primary or not brake or not seat or model:GetAttribute("Flipping") or model:GetAttribute("ChaseHold") then
 			continue
 		end
 		if seat.Occupant then
@@ -441,7 +442,9 @@ function VehicleService.ClaimWorldCar(model: Model, player: Player, carUuid: str
 		activeCars[player] = model
 	end
 	model:SetAttribute("CarUuid", carUuid)
-	model:SetAttribute("State", if hot then "Hot" else "Parked")
+	-- A chase award hands the car over with the winner already seated (no Occupant change to update it later).
+	local seat = model:FindFirstChildWhichIsA("VehicleSeat", true) :: VehicleSeat?
+	model:SetAttribute("State", if hot then "Hot" elseif seat and seat.Occupant then "Driven" else "Parked")
 	model:SetAttribute("OwnerUserId", player.UserId)
 end
 

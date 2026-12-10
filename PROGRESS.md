@@ -1,5 +1,214 @@
 # Progress Log
 
+## 2026-12-11 — Phase 5 approval change: shorter chases (branch `phase5-draft`)
+
+The owner playtested all of Phase 5 and approved it, with one change: chases were too long.
+
+- **`Chase.MaxDuration` 480 → 120 s.** Counted from the owner's pick, or from the start for spawn-car chases.
+- **New `Chase.Phase2Duration` = 60 s.** At the HP-0 handover, phase 2 gets its own timer, starting with the new holder's 60 s store lock.
+  - The phase-2 timeout waits 0.5 s more, so DealershipService (checked 5 times a second) can take a delivery right at the end.
+  - It never fires while a delivery is in progress (`Storing`).
+  - Either timeout uses the same rule: the car goes back to the owner, and a stolen spawn car is removed.
+- **HUD:** the server sends the current phase's time left (`chase.endsAt`). The phase-2 title is "PHASE 2 · OWNER'S LAST CHANCE", or "PHASE 2 · LAST CHANCE" with no owner (spawn-car chases, or the owner has left).
+- PHASE5_PLAN.md (decisions, timeout, config) and the design doc's §8 and §15 are updated.
+
+**Tests** (3-player playtest; steals by real F and joins by real J; the HP-0 hit by a real ram with W held, peak 45–50 studs/s):
+
+| Test | Result |
+|---|---|
+| Phase-1 timeout, real time | HUD 1:57 left after the pick; ended "Timed out" after 120.1 s; Kestrel back in the owner's data; owner told "returned to your garage" |
+| HP 0 "at about 1:30" (HP set to 10 and the timer to 0:33 left by eval, then one real ram) | Phase 2: P3 seated as holder; timer and store lock both 53.68 s left; HUD "PHASE 2 · OWNER'S LAST CHANCE … 0:53 left" |
+| ... holder delivers at the end (waiting in their garage zone) | Stored 60.15 s after the handover ("Wait 2s…" → "Delivered!"); ended "chaser takes"; P3 has the Kestrel and the owner doesn't |
+| Phase-2 timeout | HUD 0:56 left; ended "Timed out" 60.5 s after the handover; Kestrel back in the owner's data; owner told |
+
+**Cleanup:** 10 test cars removed, 0 owned models in the world. The $50 / $5 hit payouts were reverted. Cash is 13950 / 11000 / 1000.
+
+**Test note:** a chaser car pivoted while seated, or aimed across the curb next to the test spot, spun its wheels without moving. Spawning a fresh car behind the target fixed it. This was a test-setup problem, not a game bug.
+
+## 2026-12-11 — Phase 5: owner-leave final rule (chase goes on), phone drift hint/button moved (branch `phase5-draft`, not merged)
+
+**Owner's final decision (replaces options (a) and (b)):** if the owner leaves mid-chase, the chase keeps going without them.
+- `Chase.OwnerLeaveMinTime` and the "Owner left — car returned" ending are removed.
+- Participants get "<Owner> left — the chase goes on".
+- The owner's part is dropped, so there's no 10% share, and phase 2 runs with the chasers only.
+- `ownerOf()` returns nil once the owner has left, even if they rejoin. A rejoined owner gets no invite and can't join.
+- Endings use the Phase 4 paths, which work with the owner offline:
+  - Delivery, or a chaser's phase-2 win: the record moves via `MessageAsync`.
+  - Timeout, holder leaves or abandon: the model is removed, and the owner's data never changed.
+- PHASE5_PLAN.md decision 13, §4 and the test list are updated.
+
+**Tests** (multiplayer playtests; leaving and rejoining are real client leaves and playtest restarts):
+
+| Test | Result |
+|---|---|
+| Owner leaves mid-chase (3 players) | Thief and chaser both got "Player1 left — the chase goes on"; the chase stayed in phase 1 with Player3 still a chaser |
+| ... then the thief delivers (lock time skipped by eval; car moved into the thief's garage) | Ended "thief keeps"; Player2's data has the Kestrel GT |
+| ... owner rejoins | Player1's data no longer has Kestrel `ddd75338` |
+| Owner leaves → timeout (`MaxDuration` set to 25 s in the playtest) | Thief got the notice and then "Timed out"; model removed |
+| ... owner rejoins | Player1's data has Kestrel `be9a8f7a` back, with the same uuid |
+
+**Phone drift hint:**
+- On touch screens the "hold DRIFT" hint is now right of the mini map (150 px wide).
+- Re-measuring with no keyboard turned up a second overlap: the DRIFT button was under the mini map (top left on touch, since steps 3–5). It's moved below the map.
+- DriftController now uses the map's touch rule, `TouchEnabled and not KeyboardEnabled`. With a keyboard, the PC layout is used and no DRIFT button is shown.
+- Measured on the phone (749×388): the hint, chase HUD, mini map and DRIFT button don't overlap. The hint ends 9 px before the HUD. The DRIFT button ends 8 px above the steering arrows.
+- Tablet: the same, with no overlaps.
+- A real tap on the tablet's DRIFT button holds it, and releasing it lets go.
+- Screenshots 12 and 13 are in `G:\roblox games\car-game-backups\phase5-step3-5-screens\`.
+
+**Version history:** not checked. There's no tool for it, and the owner was using the PC, so taking over the screen to open Studio's File → Version History was skipped.
+
+**Cleanup:**
+- Test cars swept for all three players; 0 owned models left in the world.
+- Cash is 13950 / 11000 / 1000, unchanged.
+- No cash was paid out in these tests.
+
+## 2026-12-11 — Phase 5 steps 3–5: chase UI, cutscene, zone ring, mini map; mouse-click fix; owner-leave rule (b) (branch `phase5-draft`, not merged) — STOP at approval point 3
+
+**Approval point 2 passed.** Owner's follow-ups, all done:
+1. **Mouse-click bug:**
+   - `tools/BuildCars.luau` sets the Tune's `ToggleMouseDrive` to `Enum.KeyCode.F15`. It was `Unknown`, which every mouse click matches.
+   - The 7 templates were rebuilt in edit mode (approved).
+   - Backups before the rebuild:
+     - **Save to Roblox:** a version-history restore point, not Publish, because Studio held the unmerged Phase 5 code. This save wasn't confirmed on screen.
+     - **Local export:** `G:\roblox games\car-game-backups\CarModels-before-F15-2026-12-11.rbxm`.
+2. **Owner leaves mid-chase:** option (b).
+   - The holder gets the car only if the chase has run `Chase.OwnerLeaveMinTime` (60 s, counted from the pick).
+   - If the owner leaves earlier, or during the cutscene, the car goes back to their garage and everyone in the chase sees "Owner left — car returned".
+3. **Build steps 3–5.**
+
+**Built**
+- **`ChaseController`** (new):
+  - **Invite:** a banner on the right with a Join button (J on PC, and a 44 px button for touch) and a join countdown.
+  - **HUD (participants):** top right, 54 px tall. It shows the phase ("CHASE" / "OWNER'S LAST CHANCE"), who has the car, time left and an HP bar. On touch screens it moves left of A-Chassis's mobile Jump button.
+  - **Over the chased car:** an HP bar (BillboardGui, 600 studs).
+  - **Pops:** "−10" and "+$50".
+  - **End:** a banner for 4 s. The server no longer sends an end toast as well.
+  - **Zone ring:** 48 local neon segments on the ground, moved with `BulkMoveTo`.
+- **`ChaseCutsceneController`** (new):
+  - 7 s of letterbox and an orbiting camera around the stolen car, for the owner and the thief.
+  - The owner gets a choice panel: scrolling cards about 110 px tall, best car first, marked AUTO-PICK, with an "auto-pick in Ns" countdown.
+  - It ends when the server releases the hold. The headline sits to the right of the Roblox menu buttons.
+- **`MapService`** (new):
+  - Packs `workspace.City` Roads, Expressway and Touge into `ReplicatedStorage.MapData`: 405 pieces plus 20 plots, as JSON.
+  - Sends `PlayerDots` (an `UnreliableRemoteEvent`, 1 Hz) with 5 bytes per player: u8 `MapIndex`, then i16 x and i16 z.
+- **`MapController`** (new):
+  - North-up rounded square: 220 px bottom-left on PC, 140 px top-left on touch. The layout updates when the input type changes.
+  - Shows roads, plots (yours in gold), you as an arrow, other players as dots (live position when streamed in, else the server dot, smoothed), and chase markers plus the zone circle.
+  - **Big map:** M or a tap opens it; drag pans, wheel or +/− zoom, X closes. It has a "Mini map: ON/OFF" switch and draws above the HUD while open.
+  - The mini map is hidden during the cutscene.
+- **`ChaseService`:** `ChaseUpdate` at 2 Hz to participants and players in the zone, for the markers, ring and HUD. Also the (b) owner-leave rule.
+- **`SpawnAlertController`:** unchanged in the end. Its list was moved and then moved back.
+
+**Round map → rounded square:** the CanvasGroup's circular clip didn't clip at all on the Studio test clients, so roads spilled across the screen. A Frame with `ClipsDescendants` clips everywhere. This was a correctness problem, not the budget.
+
+**Tests** (3 Studio clients; client 1 as an iPhone 14 and client 3 as an iPad 10th gen in the device simulator; real key, click and tap input, with positioning in playtest evals)
+
+| Check | Result |
+|---|---|
+| Mouse fix: W held + 6 left/right clicks | throttle 1, MouseSteerOn false, 79 studs/s, camera Custom |
+| Mouse fix: S + a click | brake 1, MouseSteerOn false |
+| Mouse fix: R on a car tipped to 95° | flipped upright; MouseSteerOn still false |
+| Cutscene (PC owner / PC thief, then phone owner / PC thief) | both screens shown; real click / real tap picked the Nyx Spectre; hold moved 0.00 studs (auto-pick 7.03 s, manual 21.5 s / 24.1 s / 16.9 s with `CutsceneTime` raised to 40 live) |
+| Invite + join | real J on PC and a real tap on the tablet's JOIN both joined |
+| Hit pops | ram from the tablet chaser: server HIT (peak 43.4) and "−10" shown; after setting `travelled` to 400 live: "−10" and "+$50" both shown |
+| Big map | M on PC, a tap on the mini map on phone and tablet; X closes on the phone (real tap) |
+| Dots and markers (phone) | 2 other-player dots, 4 chase markers |
+| Owner leaves after 66 s | Player2 got the Kestrel GT ("Player2 got the car — chase over"); after a playtest restart, Player1's data had no Kestrel |
+| Owner leaves after 21.4 s | "Owner left — car returned" to the participants; model removed; thief got nothing; after the restart, Player3 still had the Nyx Spectre (same uuid) |
+| End banner | "The car went back to its owner — chase over" (PC) |
+
+**Map performance** (PC client; Studio clients are vsync-capped at 60 fps)
+
+| Budget | Measured |
+|---|---|
+| < 0.3 ms client frame time | map script 0.046 ms average, 0.19 ms max (small map); 0.047 ms (big map); phone 0.044 / 0.067 ms. Frame time with the map on vs hidden: 16.67 vs 16.66 ms, no measurable difference |
+| < 3 MB extra memory | 0.89 MB Gui memory, 1.27 MB total per map (average of 10 copies) |
+| JSON < 30 KB | 10,258 bytes, built on the server in 1.4 ms |
+| Dots ≤ 0.2 KB/s per client | 5 bytes per player per second: 0.1 KB/s at 20 players (computed, not measured) |
+| Build spread over frames | 150 road frames per frame (3 frames for 405) |
+
+**Screenshots:** `G:\roblox games\car-game-backups\phase5-step3-5-screens\`. These cover the cutscene and choice screen (phone, PC), the HUD with the mini map (PC, phone, tablet), the ring (tablet; the PC ring shot is from the earlier round-map build), the big map (PC, phone, tablet), the invite (tablet) and the end banner (PC).
+
+**Known limits:**
+- The thief's unlock bar stayed open during the cutscene. This only happens because the test solver submits presses directly instead of through the bar; real presses close it.
+- On the phone, the "hold DRIFT" hint touches the bottom of the chase HUD.
+- The DEV button (Studio only) sits next to the big map's X.
+- A chased car that isn't streamed in on the owner's client gives an orbit around the owner instead of the car.
+
+**Cleanup:**
+- `H.Cleanup` removed every test car. Each player has only a beginner car, and there are 0 owned models in the world.
+- The $50 and $5 test payouts were taken back; cash is 13950 / 11000 / 1000.
+- The playtest ended. `CutsceneTime` and `travelled` were only changed live in the playtest; Config is unchanged.
+
+## 2026-12-10 — Phase 5 steps 1–2: server chase core, hits, HP, phases, outcomes, rewards (branch `phase5-draft`, not merged) — STOP at approval point 2
+
+**Built** (server only; no UI beyond the `[Chase]` debug log and notify toasts; no mini map)
+- `ChaseService` (new):
+  - **Start:** a stolen player car always starts a chase; a stolen spawn car only if its rarity is in `Chase.Rarities` (Super, Hyper).
+  - **Cutscene hold (player cars):** the thief's car is held for `CutsceneTime` 7 s (`ChaseHold`, park brake on, server simulates it). The owner picks a car (`PickChaseCar`). When time runs out, the owner's highest-value spawnable car is auto-picked. The picked car spawns beside the owner. Invites and the 30 s join window start only after the pick.
+  - **Joining:** `JoinChase` requires driving; registered chasers can't steal the chased car.
+  - **Hits:** checked every Heartbeat for chase pairs only.
+  - **Phase 1:** HP 0 → the top hitter gets the car, phase 2 at HP 50.
+  - **Phase 2:** 5 owner hits → owner recovers; HP 0 → the top phase-2 hitter gets the car.
+  - **Pay:** instant cash with the anti-farming checks.
+  - **Endings:** abandon, timeout, the owner or holder leaving, Take back, delivery.
+- `StealService`:
+  - New hooks: `OnSteal` and `CanSteal`.
+  - New functions: `ReturnCar`, `Handover`, `GiveCar`.
+  - `ChaseHold` blocks stealing.
+- `CarImpact.Gap`: a flat hull gap, with cases added to `CarImpact.Check`.
+- `VehicleService`:
+  - Parked-car upkeep skips `ChaseHold`.
+  - **`ClaimWorldCar` fix:** when the winner is already seated it sets `Driven`, not `Parked`.
+- `Config.Chase`, plus 6 remotes.
+
+**Hit check (final):**
+- Contact is hull gap ≤ `HitRange` 1.5, or ≤ `HitReach` 3 when the closing speed suddenly drops (≥ `HitBounceDrop` 10 within `HitBounceTime` 0.15 s). The bounce test catches rams where the hitter's prediction bounces it a little short.
+- A hit needs peak closing speed ≥ 20 over the last 0.3 s. Each sample is the lower of the reported and measured speed, ignored if faster than top speed × 1.3.
+- One hit per contact; `HitCooldown` 1 s.
+
+**Tests** (3–4 Studio clients; real W/F input; positioning and setup through playtest evals)
+
+| What | Result |
+|---|---|
+| Rams on screen (hitter ≥ 20 studs/s, actually reached the target) | **20 hits / 22 rams**. 14/16 by P1 (spawn chase #1), 6/6 by P2 (player chase #3). Server gap at hit 0.80–1.50, peak 22.8–34.5. |
+| The 2 misses | Both against a sliding target: the hitter bounced 3.1 / 3.4 studs short on its own screen, and the server never saw contact, even at HitReach 6. That's a CrashController prediction limit, not the server check. |
+| Not counted | 7 rams where the throttle didn't register (hitter < 15 studs/s), plus 2 that missed (client gap 6.6 / 10.8). |
+| Gentle pushes 15.8–17.3 studs/s | 0 hits (first build; the speed rule is unchanged since) |
+| Cash | $50 per chaser hit, owner +$5 (10%). P2 +$250 and P1 +$25 in chase #3. A hit before the car had travelled 300 studs paid $0. The $300 per-chase cap and the pair cap both stop payment. Owner hits and the holder earn nothing. |
+| Cutscene hold | Auto-pick at 7.01–7.03 s (4 times). Manual pick at 3.77 s. A forged uuid is refused. The car moved **0.00 studs** with real W held each time; the thief hit 62 studs/s within 1.5 s of the pick. |
+| Phase 1 → 2 | HP 0 → P2 (top hitter) seated, P3 ejected, HP 50, `StolenAt` reset |
+
+**Outcomes** (all tested):
+- **Chaser takes (spawn car, phase-2 HP 0):** P1 got the NyxSpectre.
+- **Owner recovers by 5 phase-2 hits.**
+- **Owner Take back:** P1 on foot, real F + solver → "Owner recovered the car".
+- **Thief keeps:** P3 drove into their garage after the lock (StolenAt backdated in an eval). The record moved from P1's data to P3's, and the chase ended "Thief escaped".
+- **Owner leaves:** the holder gets the car at once under a new uuid. On rejoin the owner's record is gone (removed with `MessageAsync`).
+- **Holder leaves:** the car goes back to the owner.
+- **Abandon (30 s):** the car went back to the owner's garage.
+- **Timeout (480 s):** a spawn car is removed; a player car goes back to its owner.
+
+**Bugs fixed:**
+- A chaser who stole another car stayed a chaser in the first chase. Now removed.
+- After a chase award, the car showed `Parked` while driven (so it could be stolen without the jack window). Now `Driven`; checked in a playtest.
+
+**Found, not fixed (from before Phase 5, owner to decide):**
+- **A-Chassis Tune** has `ToggleMouseDrive = Enum.KeyCode.Unknown`. Any mouse click while driving (KeyCode Unknown) turns mouse steering on. The camera switches to Scriptable and W/S stop working until you get out and back in.
+- Reproduced with one left click. Clicking again did not turn it back off.
+- The fix is one value per car model's Tune: an unused key. That's an edit to the place, not Rojo files.
+
+**Known limits:**
+- A ram against a sliding target can stop short on the hitter's screen and not count (above).
+- A fast close pass within 3 studs with a sudden drop in closing speed could count as a hit.
+- The end-of-chase log line leaves out a chaser who later became the holder. Log only; cash is unaffected.
+
+**Cleanup:**
+- All test cars removed (records and models).
+- Cash reset: P1 13950, P2 11000, P3 1000.
+- A Studio test profile for Player4 (id −4, 1000 cash, no cars) now exists from the leave/rejoin test.
+
 ## 2026-12-10 — Phase 4 — APPROVED and merged
 
 - **Approved** by the owner after a full 2-player playtest. `phase4-draft` merged into `main` with a merge commit (bf649e8), pushed.
