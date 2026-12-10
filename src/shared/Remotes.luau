@@ -12,7 +12,11 @@ local NAMES = {
 	"CountdownUpdate", -- S->C { id, timeLeft, topBid, topBidder }
 	"PlaceBid", -- C->S spawnId, amount
 	"UnlockStarted", -- S->C { id, zones, width, speed, hitsNeeded, maxPresses, timeout } (the Steal prompt starts it)
-	"SubmitUnlock", -- C->S spawnId, presses { seconds since start } (the server decides hits)
+	"SubmitUnlock", -- C->S carKey, presses { seconds since start } (the server decides hits)
+	"UnlockEnded", -- S->C carKey: the server ended the attempt (owner got away), close the bar without submitting
+	"JackWindow", -- S->C car model, open: a driven car you can break into right now (slow, close, you on foot)
+	"StealAlert", -- S->C { active, carName, thiefName }: someone is breaking into your car
+	"FlipCar", -- C->S: roll the car you're driving back onto its wheels (the server checks tilt, speed, cooldown)
 }
 -- Studio playtests only: the dev panel (DevPanelService / DevPanelController). Not created at all in a live server.
 if RunService:IsStudio() then

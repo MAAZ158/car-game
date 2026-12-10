@@ -1,5 +1,271 @@
 # Progress Log
 
+## 2026-12-10 — Bumpers meet in crashes, crash and alarm sounds, test profiles cleaned, steal prompt on every side (branch `phase4-draft`, not merged)
+
+**1. Head-on overlap** (`CrashController`, `VehicleService` hull, `Config.Crash.ContactMargin` / `MaxSnap`)
+- **Why the cars sank in** (measured, 2 test clients):
+  - **The check came too late.** It only reacted once the hulls already overlapped the other car's predicted position. A head-on closes 107 studs/s, so the overlap grew between checks, and Studio's test clients render at about 15 fps.
+  - **The hull was short.** On every car the head- and taillights stick out 0.2 studs past the `Shell` the hull was copied from, so even a perfect meeting showed 0.4.
+  - **The lag guess was right.** The other car's copy measured 200–217 ms behind, against the 226 ms the code assumes.
+- **Fixes:**
+  - **The hull reaches the visible body.** Its front and back come from the visible parts (wheels excluded), and it doesn't stick out past them. VantaCoupe: 15.0 → 15.4 studs. Built at spawn, so the templates weren't rebuilt.
+  - **The response starts the frame before contact.** It triggers when the predicted gap is below closing speed × frame time + `ContactMargin` (0.3).
+  - **The car moves the last bit to meet the other bumper.** It moves by its own speed × the time left until contact, capped at `MaxSnap` (3 studs), and both screens use the same numbers.
+  - **Still overlapping the car you see** (lag, a bad guess): your car backs out by its share of the overlap (the other car's weight ÷ both cars' weight), flat, capped at `MaxSnap`. Only your own car moves.
+  - **The hit direction comes from the car as shown on screen, not the guess.** After a slow frame the guess could already be past your car's middle. That flipped the direction in one test run: a car didn't respond and was pushed the wrong way, and on the server the cars sank in 14.7 studs.
+- **Overlap of the visible bodies on each driver's screen, in studs** (greatest over the crash; negative = gap):
+
+  | Test | Before | After |
+  |---|---|---|
+  | Head-on 55 + 55 (closing ~107) | 6.06 / 6.12 (server 5.2) | 0.30 / 0.12, 0.24 / 0.28, 0.25 / 0.24, 0.09 / −0.01 (server 0.03–1.2) |
+  | T-bone at 55 into a stopped driven car | 10.2 / 10.2 | striker 0.43–0.60; struck car −0.01 (another run −2.0: it starts moving at the predicted hit, before the striker's late copy arrives) |
+  | Light contact (~15) | 0.61 / −0.17 | 0.10 / −0.27, 0.11 / −0.63 |
+  | Parked car at 55 | 0.22 | 0.01 (server 0.29) |
+
+- **Known limit: the first crash after a test client joins can still sink in.** In 3 of 4 fresh playtests it did: 1.9 / 6.9 and 3.75 / 0.63 studs on the two screens, about 7 on the server. That's the other car's copy running about 0.34 s late instead of 0.21 s for a minute or so after joining. Every later crash in the same playtest met the target. Preloading the crash sound and spark texture didn't change it. A real fix would have each driver send their car's timestamped position, so the others don't have to guess the delay. That's a new remote and more network traffic, so it's for the owner to decide.
+- **Bounce feel unchanged:**
+  - Head-on response 60 → −8 to −11 (before: −7 / −8).
+  - T-bone: striker 55 → 19, struck car knocked about 11 studs (before: 11.2).
+  - Rise ≤ 0.05, except one T-bone at 0.54.
+- **Driving feel unchanged:** 0–100 in 5.15 s; drift self-test and `CarImpact.Check()` pass.
+
+**2. Sounds:** `Config.Sounds.Crash = "rbxassetid://7340406517"`, `StealAlarm = "rbxassetid://9073758730"`.
+- **Crash sound:**
+  - It plays only on hits above GentleSpeed (15): heard at 15.8, 53, 55 and 107; no sound at 4.8 and 14.
+  - Volume is closing speed / 60, between 0.3 and 1.
+  - The sound is loaded once at start and copied for each hit. The first hit of each playtest used to play it before it had loaded.
+- **Alarm:** plays only on the owner's screen (volume 0.6, 10 s loop, loaded) when a steal starts, never on the thief's, and stops when the attempt is cancelled.
+
+**3. Studio test profiles cleaned:**
+- **Deleted:** 21 test cars from Player1 and 20 from Player2, all non-beginner and added on Dec 6–8. The list was printed first.
+- **Kept:** each profile's beginner car. Both garages are size 5.
+- **New harness, `tools/TestHarness.luau`** (ServerStorage.Tools):
+  - `Pair`, `TBone`, `Place`, `GiveCar`.
+  - Every car it adds is marked `TestCar = true`.
+  - `Cleanup()` removes those records and models. It runs at the end of every test and also when the harness is loaded, to catch leftovers from a test that stopped early. After each test both profiles were back to 1 car.
+
+**4. Steal prompt range** (new `src/shared/CarReach.luau`)
+- **Cause:**
+  - A ProximityPrompt only shows while the point it's attached to is on screen. The steal prompt sat on the seat, in the middle of the car, which was often off screen standing beside the car. At 12 studs on the right side the prompt was enabled and in range but its point was off-screen; turning the camera to it showed it.
+  - The range was measured from that middle, so 12 studs off a bumper was about 20 from the middle: out of range.
+  - Not the cause: `RequiresLineOfSight` (already off) or a client-side check (the prompt was enabled).
+- **Fix:**
+  - Each client moves the prompt's attachment, every frame and locally only, to the point of the car's body nearest the player.
+  - Reach is measured from the car's body (`CarReach.Distance`) everywhere: the steal start, attempt and jack-window checks in StealService, the spawn bid range (CarSpawnService, SpawnAlertController) and the jack hint.
+  - So world-spawn cars are also reachable from 12 studs off their body, not 12 from their middle.
+- **Test, 12 studs from the body:** front (19.8 from the middle), back, left and right all show the prompt; 16 studs doesn't. A real F from the right side and from the front starts the steal on the server (the owner's alarm plays).
+- **Also fixed:** in StealService's jack-window loop, a player in a car had `root = false`, not nil, so the next check could index `false`.
+
+**Tooling:** Rojo 7.7.1 crashes on saves that write a temporary file and rename it (`sed -i`, editor-style atomic saves) under `src/` or `tools/`, and Studio then has to reconnect. Files there are now written in place.
+
+## 2026-12-09 — Car templates rebuilt, crashes between driven cars, 1-minute store lock (branch `phase4-draft`, not merged)
+
+**1. Car templates rebuilt** (`tools/BuildCars.luau` in edit mode, approved): all 7 cars, `Tune.AutoFlip = false`, `ToggleMouseDrive` unbound.
+- Re-test: 5 s upside down, the car stays upside down (no auto-flip) and the "Flip car [R]" button shows.
+- R flips it upright (seat up 1.00).
+- `MouseSteerOn` stays false, so R no longer toggles mouse steering.
+
+**2. Crashes between two driven cars** (`CrashController`, new; `CarImpact.Response`; `Config.Crash`)
+- **Why:** each driven car is simulated by its own driver, and on your screen the other car is a late copy you can't push. The engine's result depended on lag.
+- **Measured before:**
+  - **Head-on, about 55 studs/s each (closing 116):** the cars swapped speeds. In 1.5 s one went back 61 studs, the other 78; one ended 127 studs behind its start and turned about 120°.
+  - **T-bone at 45 into a stopped driven car:** the striker stopped dead (moved 0.5) and the hit car moved 1.3.
+- **How it works now:**
+  - On your screen, your hull (`CarHullMine`) ignores other driven cars' hulls (`CarHullDriven`). Local collision groups; seated characters are in `CharactersSeated`.
+  - Each frame the controller tests hull overlap (flat separating-axis test) against where the other car really is. Its copy is moved forward along its velocity by twice your ping plus `Crash.Lookahead`.
+  - On a new contact, **your own car only** gets the two-car result along the hit: `CarImpact.Response`, using the speeds from just before, CarCatalog weights (a heavier car moves less), and `Restitution` 0.3 above `GentleSpeed` (15). The other screen does the same with the same numbers.
+    - Capped at `MaxKnock` 120 and flat, so it can't launch a car.
+    - A yaw spin on hard hits (above 30).
+  - The wheels' spin is set to the new speed. Otherwise their grip drove the car back up to the old speed and into the other car.
+  - **Ongoing contact:**
+    - Pushes start after one replication delay.
+    - They can only slow a car moving into the other one, never speed one up. Otherwise one screen's early guess dragged the other car along.
+    - The hit direction is fixed when contact starts.
+    - An ongoing contact also counts on the shown copy, because a car knocked sideways loses that speed to its tyres faster than its copy shows.
+  - **Below GentleSpeed:** restitution 0 and no feedback. The cars meet and stop together rather than passing through each other, since your hull no longer collides with theirs.
+  - Parked cars: unchanged; the engine handles them. A hit just adds the feedback.
+- **Lag measured:** another driver's car shows 0.19–0.25 s behind its owner, both ways, at 5 ms ping (Roblox interpolation buffer). So `Lookahead` is 0.22 s; at 0.1 s the cars still passed through each other.
+- **Feedback above GentleSpeed:** sparks at the contact point (built-in `sparkles_main` texture, no asset), camera shake scaled by the impact (at most 1.2 studs, 0.4 s), and a crash sound. The sound is a placeholder: `Config.Sounds.Crash = ""` until an id is approved. **Suggested: 1694557134** ("Car Crash", 2 s, free, verified creator).
+- **After (2-player playtest, server measurements):**
+  - **Head-on**, closing 114: both cars bounce back within 0.1 s (to -9 and +15 along the hit), no yaw, rise 0, closest centre gap 13.0, no pass-through. Both screens measured closing 108.7 / 108.8. An earlier run: closing 115, gap 14.1.
+  - **T-bone** at 55 into a stopped driven car, striker keeping the throttle on: striker 55 → 19.5, hit car knocked to 32 and moved 11.2 studs, rise 0, closest gap 8.0, no pass-through.
+  - **Light contact** at 15.4 (just above GentleSpeed): 15 → 5 and 0 → 6, then both stop. No pass-through.
+  - **Parked car hit at 55:** engine physics as before. The striker went to 24, the parked car moved 15.1, rise 0. The sparks fire.
+- **Driving feel unchanged:** VantaCoupe 0–100 km/h in 5.15 s (5.12 before), drift self-test passes, `CarImpact.Check()` passes. `CrashController.Log` is kept as a test hook (last 10 hits).
+
+**3. Store lock 120 s → 60 s** (`Steal.DealershipLockTime = 60`)
+- The HUD and the server message already read the config.
+- The design doc section 7 is now "the 1-minute rule"; the phase plan and `PHASE4_PLAN.md` are updated.
+- **Re-test** with a real steal (Player2 stole Player1's parked car with F):
+  - Driven into Player2's garage at about 14 s: "Wait 46s before you can store this car." repeated every 3 s down to "Wait 2s". The HUD read "STOLEN: wait 0:43 before storing".
+  - At 60 s: "Delivered! The car is yours." The record left Player1's data and Player2 has it.
+
+**Found while testing (not fixed)**
+- The Steal prompt didn't show at 10.5 studs from the seat (range 15) but did at 5.3. Worth checking in a real playtest whether it shows at the full range.
+- The Studio test profiles (UserId -1/-2) now hold about 20 test VantaCoupes each, because the test harness adds one per playtest. Player2's garage (size 5) counts as full, so stealing fails with "Your garage is full". They need a cleanup (not deleted without your OK).
+## 2026-12-08 — Phase 4 playtest fixes: car physics, collisions, jack feedback, flip button (branch `phase4-draft`, not merged)
+
+**Diagnosis (measured before changing anything)**
+- **Launch cause: geometry, not bounce.** Cars touched each other with thin slabs at different heights (Floor, Shell) and exposed round tyres. A box edge or tyre meeting another car's edge pushes upward, like a ramp. With elasticity set to 0 the launch stayed the same (rise 4.6 studs), so bounciness wasn't the cause. The cars' low effective gravity (A-Chassis `GravComp` 35 instead of 196.2) makes any upward push float for a long time.
+- **Walker push cause:**
+  - A walking player near a parked car got its network ownership. Roblox gives a car with no driver to the nearest player, so the walker's own client simulated the car.
+  - The low effective gravity means low tyre friction.
+  - The stacked body slabs worked as stairs, so a character could walk right over a car.
+- **Weight was already right:** all 7 cars weigh exactly their CarCatalog weight (1150–1500 kg). Nothing was anchored except Phase 3 world spawns.
+- **Cars simulated on different machines:** with a parked car forced to server ownership, a driven car hit it like a wall (stopped dead, parked car moved 0.0 studs). So a parked car near a driver must be simulated by that driver.
+
+**Fixes**
+- **`VehicleService`**, applied when a car is built at runtime; templates unchanged, mass unchanged:
+  - **`CarHull`:** an invisible, massless, flat box from 0.6 studs above the ground to the top of the Shell. Elasticity 0, friction 0.3.
+  - **Collision groups:** cars hit each other only hull to hull (`CarHull` ↔ `CarHull`); the visible parts (`CarBody`) don't collide car to car. The hull also blocks characters (`Characters` group), so no more climbing. Characters still collide with all car parts as before.
+  - **Parking brake:** a `ParkBrake` `LinearVelocity` (flat plane, target 0, force cap = assembly mass × `Vehicle.ParkBrakeAccel` 400).
+  - **5 Hz ownership rule** for each car with no driver:
+    - If a driven car is within `Vehicle.OwnerRange` (60 studs), that driver simulates it and the brake is off. The crash runs on one machine, so the parked car is pushed by mass and speed.
+    - Otherwise the server simulates it and the brake is on.
+    - A walker never gets ownership.
+  - **World spawns are no longer anchored.** The brake and server ownership hold them instead.
+- **`src/shared/CarImpact.luau`:**
+  - `Speed(a, b)`: relative closing speed along the line between two cars, for Phase 5 damage.
+  - `Closing`: the same calculation from positions and velocities.
+  - `GentleSpeed = 15`.
+  - Self-check: `CarImpact.Check()`.
+  - No extra low-speed softening step was needed: with the hull, a 13 studs/s bump is a 0.7-stud nudge with no bounce.
+- **Jack hint (`JackHintController`, new):** for a thief on foot within `JackRange` of someone's driven, stealable car, a billboard over that car shows:
+  - "Too fast - make it slow down to steal" while the car is above the threshold.
+  - A 2 s ring with "Stay close..." while it's slow.
+  - Then the Steal prompt.
+- **Flip button (`FlipController`, new; `FlipCar` remote; `Config.Flip`):**
+  - Shown when tilted more than 60° and slower than 4 studs/s for 1 s. It reads "Flip car [R]"; on touch screens it's a bigger 240×96 button.
+  - The server checks: driver only, the car isn't `BeingStolen`, 5 s cooldown, still tilted and slow.
+  - It then rolls the car upright over 0.5 s (smoothstep, heading kept) and lifts it 3 studs, briefly anchored so physics can't fight it, then hands it back to the driver.
+- **`tools/BuildCars.luau`** (needs a template rebuild in edit mode, not run yet):
+  - A-Chassis's `ToggleMouseDrive` key is R, which is now the flip key, so it gets no key.
+  - `Tune.AutoFlip` is set to false. A-Chassis's own client-side auto flip, after 3 s upside down, would right a car even while it's being stolen.
+
+**Before → after** (2-player playtest, real W)
+| Test | Before | After |
+|---|---|---|
+| Side hit into a parked car, 52–54 studs/s | driving car rose 3.9–6.2 studs, parked car rose 2.6–3.9 | both rise **0.0**; parked car shoved 26.3 studs |
+| Rear-end, 53 studs/s (before: 36) | both rose 0.5; parked car pushed 69 | rise **0.0**; driver bounce-back 0.7 studs/s; parked car rolled 50 studs (pushed along its wheels) |
+| Low-speed bump, 13 studs/s | (not measured) | rise 0.0; parked car nudged **0.7** studs |
+| Head-on, both driven, closing 98 studs/s | (not measured) | rise **0.1** each, both upright |
+| Heavy hits light (Aurex 1500 → Bolt 1150 kg, 63 studs/s) / light hits heavy (Bolt → Aurex, 67 studs/s) | — | light car shoved **21.2** studs / heavy car **9.2** studs |
+| Walker pushes a parked car side-on | **2.8** studs in 3 s, still moving; walker took ownership | **0.45** studs in 4 s, then stops; server keeps ownership |
+| Walker pushes a parked car head-on | 0.8 studs | **0.21** studs |
+| Walking into a car | walks up and over the body | stopped at the side |
+| VantaCoupe 0–100 on the same harness | 5.18 s (fix removed) | 5.12 s (fix on): same within noise. Drift self-test: all checks passed. |
+
+**Jack window re-test with real driving (item 3a)**
+- **It works.** With the car rolling at 7.5 studs/s and the thief walking alongside, the ring filled and the Steal prompt appeared after **1.92 s**, while the car rolled 13.8 studs. Real F opened the bar, and the owner got "!! Player2 is breaking into your Kestrel GT !!".
+- **Why playtesters never saw it:**
+  - A car coasting with no throttle stays above 10 studs/s for a long time (it loses only about 0.4 studs/s per second).
+  - At 15 studs/s a walking thief (16 studs/s) falls out of the 15-stud range within about 4 s.
+  - So the owner really has to brake. The new "Too fast" hint now says so. `JackSpeedThreshold` is unchanged at 10.
+- **Flip tests:**
+  - The button shows after 1 s upside down and stays hidden at a 45° tilt.
+  - R flipped the car: upY −1.00 → 1.00 in 0.5 s, +3 studs.
+  - A second flip 2 s later was refused with "Flip again in 3s".
+  - `BeingStolen` was refused with "Can't flip while someone breaks in."
+  - A request from a non-driver was ignored.
+- **Test-data note:** P2's test profile has 8 cars, so a steal was first refused with "garage full" (correct). GarageSize was raised to 20 for that one test and restored to 5.
+
+**Open**
+- **Rebuild the car templates** with `tools/BuildCars.luau` (edit mode, waiting for approval). Until then, R also toggles A-Chassis mouse steering, and its auto-flip can still right a car during a steal after 3 s upside down.
+- Two *driven* cars are each simulated by their own driver, so their crash is worked out on both screens separately. With the hull they no longer launch (head-on rise 0.1), but the push is approximate.
+- A walker can still turn a parked car a little by pushing a corner. The brake holds position, not rotation.
+
+## 2026-12-07 — Phase 4 build: stealing player cars (branch `phase4-draft`, not merged)
+
+**Built** (plan: PHASE4_PLAN.md with your answers)
+- **`StealService`** (rewritten):
+  - **One Steal prompt (F) on every car.** It sits on a `StealPoint` attachment on the seat, and each client shows it only when it's usable. A car is a target of one of three kinds:
+    - **spawn:** a world spawn (Phase 3).
+    - **player:** another player's car.
+    - **hot:** a stolen car. Anyone can steal it again; for its original owner the prompt says **"Take back"**.
+  - **`IsStealable(model)`:** refuses beginner cars, cars `InDealership` on the owner's plot, `LockedUntil`/`ProtectedUntil` in the future, `CutsceneCar`, and cars being stored. A Hot car is always stealable. The server mirrors the result into a `Stealable` attribute.
+  - **Trusted speed:** the smaller of the reported velocity and the measured position change over the last 0.2 s.
+  - **Jack window:** per (thief on foot, driven car) pair. The car must stay at or below 10 studs/s for 2 s with the thief within 15 studs. Remote `JackWindow`.
+  - **Alarm** (`StealAlert`) goes to the driver and the owner. On a Hot car, it goes to the thief and the original owner.
+  - **Cancel at 5 Hz:** the car speeds up, the thief moves more than 17 studs away or sits down, the car becomes safe, or the car is gone. The bar closes (`UnlockEnded`), the 10 s cooldown starts, and the alarm stops.
+  - **Success:** the driver is ejected and placed on the ground beside the car (left side). The car becomes Hot under the thief (`HotPlayerCar`, `OriginalOwnerUserId`, `StolenAt`), and the thief is seated. Owner recovery clears all of that and makes it their active car again.
+  - **Abandon (30 s) and thief leaving:** the car is removed and the owner is told "returned to your garage". Their data never lost it.
+  - **Delivery** (`DealershipService.DeliverStolen` hook):
+    - Owner here: the record is removed from their data directly.
+    - Owner away: a ProfileStore `CarStolen` message is sent **first**, then the thief gets a copy (new uuid, sale/lock/protection reset).
+  - **Protection while being stolen:** a car being unlocked has `BeingStolen`, so `VehicleService` won't despawn it. The owner leaving or spawning another car doesn't save it.
+- **`DataService`:**
+  - `MessageHandler`, registered right after the profile loads and before it's usable, removes cars named in `CarStolen` messages, then shows "Your <car> was stolen by X".
+  - New: `AddRecord`, `SendCarStolen`, `OnCarTaken`.
+- **`DealershipService`:**
+  - `HotPlayerCar` delivery (the same lock time and garage-room checks as Phase 3).
+  - The garage list marks stolen cars (**STOLEN**, red), and spawning one is refused ("That car has been stolen.").
+- **`VehicleService`:** `BeingStolen` protection, `ReleaseActive`, and the Drive prompt named `DrivePrompt`. Clients now hide it on cars that aren't theirs (the old Phase 1 shortcut is done).
+- **`CarSpawnService`:** its own Steal prompt was removed (StealService makes it), and `EndSpawn` keeps the prompt.
+- **Client:**
+  - New **`StealAlertController`**: a red banner "!! X is breaking into your <car> !!", plus an alarm if `Config.Sounds.StealAlarm` is set. It's empty for now (Q8).
+  - **`UnlockBarController`:** prompt visibility, jack window, server cancel, and the Hot HUD for any Hot car you hold.
+  - **`GarageController`:** the STOLEN tag.
+- **Remotes:** `UnlockEnded`, `JackWindow`, `StealAlert`. **Config:** `Sounds.StealAlarm = ""`.
+
+**Bugs found while testing (fixed)**
+- **A prompt parented directly to the car's VehicleSeat never showed for other clients.** A prompt on an attachment at the same spot did. The Steal prompt is now on a `StealPoint` attachment.
+- **Weak tables keyed by Instances lost entries while the car still existed.** The client's jack-window table cleared itself, and the server's retry cooldown could have been skipped the same way. The cooldown is now keyed by the `CarKey` number; the client uses a normal table that is pruned.
+
+**Tests** (multiplayer playtests with 2–3 players; real F presses; the bar was played by a script pressing when the drawn marker was inside the zone)
+1. **Parked car: PASS.**
+   - P2 gets the prompt and P1 doesn't. Real F opens the bar, and P1 gets the banner "Player2 is breaking into your Kestrel GT" (`BeingStolen` was set).
+   - Steal → Hot, `OwnerUserId` −2, `OriginalOwnerUserId` −1, P2 seated, the car out of P1's active slot. The alarm turned off, and everyone got the toast.
+   - P1's garage shows "Kestrel GT (Sport) - STOLEN", and spawning it says "That car has been stolen."
+2. **Driven car (jack): PASS.**
+   - The window closed when P2 left range and opened **2.13 s** after P2 came back.
+   - P1 drove up to 92 studs/s with P2 kept beside the car by the server: the open window closed and never reopened.
+   - Jack steal: P1 was ejected and standing on the road 5.4 studs from the seat; P2 was seated.
+3. **Cancel: PASS.**
+   - P1 drove off mid-unlock: P2's bar closed with "The owner got away. Try again in 10s." The prompt showed "Steal in 8s", and P1's alarm went off.
+   - P2 moved 25 studs away mid-unlock: "You moved away from the car."
+4. **Safe rules: PASS (all 5).** Beginner, `LockedUntil` +1 h, `ProtectedUntil` +1 h, `CutsceneCar`, and the car on P1's own plot (`InDealership`):
+   - Each one: `Stealable` false and no prompt for P2.
+   - With the prompt **forced on in P2's client** and a real F press, the server refused: "This car can't be stolen right now."
+   - Each one switched back to stealable when the rule was removed.
+5. **Re-steal and recovery: PASS.**
+   - P3 jacked P2 in the Hot car: P1 and P2 both got the alarm, `StolenAt` reset, and `OriginalOwnerUserId` stayed −1. P3's first try missed ("Unlock failed. Try again in 10s"); the second worked.
+   - P1 then used **"Take back"**: Hot cleared, it was P1's active car again with the same uuid, P1 seated. P3 was told "Player1 took their Kestrel GT back."
+6. **Abandon: PASS.** P2 got out; `AbandonAt` set; the timer was ended (dev hook). The car was removed, P1 got "Your Kestrel GT was returned to your garage", and P1 spawned it from the garage again.
+7. **Thief leaves the game: PASS.** P3 stole P1's parked car, then P3's client left. The car was removed, P1 still has the record, and P1 got "returned to your garage".
+8. **Delivery: PASS.**
+   - Early: "Wait 113s before you can store this car."
+   - After the lock time:
+     - P1's data no longer has the uuid, and P2 has a new Kestrel GT.
+     - P1 got "Your Kestrel GT was stolen by Player2". P2 got "Delivered! The car is yours." and "Car stored in your garage."
+   - **Owner offline: PASS.**
+     - P2 stole P1's car, P1's client left, and P2 delivered after 1.1 s, with no warnings. P2 gained the car.
+     - **New playtest session:** Player1 (−1) loaded again. The car's uuid is gone from their data, and the toast read **"Your Kestrel GT was stolen by Player2."**
+   - **Speed spoof: PASS.** P1's client (which owns the car's physics) held the car still while reporting 60 studs/s. The server measured **60 reported / 0 trusted** for 3.5 s, and the jack window opened anyway.
+9. **Abuse: PASS.** With the prompt forced on, F on a car driving at 40 studs/s (P2 kept beside it) was refused: "Wait for the car to slow down." The other abuse cases are covered by the same server checks as Phase 3: the owner's own car, while seated, too far away, a wrong car key in `SubmitUnlock`, and rate limits.
+10. **Phase 3 regression: PASS.**
+    - Stealing a world spawn via the shared prompt works: Hot spawn car, HUD "STOLEN: wait 1:52 before storing".
+    - It keeps its prompt, so anyone can steal it again.
+    - Delivery added it to the thief's data.
+    - "Your garage is full." still blocks a full garage.
+- No script errors in any server or client log.
+
+**Test notes**
+- A prompt only shows when it's on screen, so each test pointed the thief's camera at the car.
+- The first simulated key press to a client window is sometimes dropped, so a second press was used.
+- To steal a world spawn in test 10, P1's Studio test save had 6 cars against a garage size of 5. I raised `GarageSize` to 10 for that test and set it back to 5. Player1 and Player2's Studio test saves now hold extra Kestrel GTs from these tests.
+
+**Q8: alarm sound candidates (played in the playtest, not inserted)**
+- A: `rbxassetid://9073758730` "Car Alarm" by KadenZombie8, 10 s.
+- B: `rbxassetid://5632794949` "toyota tundra car alarm" by xxxkodakxxx42, 9.5 s.
+- C: `rbxassetid://104846954018987` "Car Alarm" by Calveyan, 6 s.
+- All three are free and load in this place. Your pick goes into `Config.Sounds.StealAlarm` (looped while the alert is on).
+
+**Not done / risks**
+- **Delivery race:** if the thief leaves during the DataStore call of an offline delivery, the car is lost (not duplicated). If the server crashes between the message and the thief's save, it's also lost.
+- **"Stolen" toast on join:** it waits a fixed 5 s, so it could be missed on a very slow load.
+- **Not tested:** the owner playing in another server when the message arrives. That needs live servers; Studio can't run two.
+- The dev panel's SkipStore and SkipAbandon now find any Hot car you hold. Not re-clicked in the panel.
+
 ## 2026-12-07 — Phase 3 playtest feedback: unlock bar timing, 5 tries, retry cooldown (branch `phase3-draft`, not merged)
 
 **Changed**

@@ -14,13 +14,30 @@ return {
 	-- Unlock bar: the marker crosses the bar at MarkerSpeed bar-widths per second; UnlockZone is the target's width as a
 	-- fraction of the bar (Hyper is meant to be really hard). MinPressGap/UnlockTimeout/MaxUnlockPresses bound a
 	-- plausible attempt (MaxUnlockPresses = tries per attempt). RetryCooldown: seconds before the same player can
-	-- start a new unlock on the same car after a failed attempt. AbandonTime: a stolen (Hot) car with no driver for this long is removed (Phase 3 spawn cars;
-	-- from Phase 4 a stolen player-owned car returns to its owner's garage instead).
+	-- start a new unlock on the same car after a failed attempt. AbandonTime: a stolen (Hot) car with no driver for this long is removed
+	-- (a stolen player car goes back to its owner's garage). Jack*: a driven player car can be broken into after it stays
+	-- below JackSpeedThreshold (studs/s) for JackHoldTime with the thief on foot within JackRange; the steal cancels if it
+	-- speeds up again or the thief gets farther than JackRange.
 	Steal = { JackSpeedThreshold = 10, JackHoldTime = 2, JackRange = 15, UnlockHitsNeeded = 3,
-		DealershipLockTime = 120,
+		DealershipLockTime = 60,
 		UnlockZone = { Stock = 0.25, Street = 0.21, Sport = 0.17, Super = 0.14, Hyper = 0.07 },
 		MarkerSpeed = 1.0, MinPressGap = 0.15, UnlockTimeout = 30, MaxUnlockPresses = 5, RetryCooldown = 10,
 		AbandonTime = 30 },
+
+	-- StealAlarm: alarm sound asset for the owner's steal alert ("rbxassetid://..."). Empty = banner only.
+	-- Crash: car-to-car crash sound (CrashController). Empty = no sound (camera shake and sparks still play).
+	Sounds = { StealAlarm = "rbxassetid://9073758730", Crash = "rbxassetid://7340406517" },
+
+	-- Crashes between two driven cars (CrashController). Each driver sets their own car to the two-car result, heavier
+	-- cars move less. Above CarImpact.GentleSpeed: Restitution (0 = cars stop together, 1 = full bounce) and feedback
+	-- (sound, shake, sparks; Cooldown s per car); below it the cars just push (restitution 0). MaxKnock: cap on the
+	-- speed change (studs/s, flat only, so it can't launch). Hits above HardSpeed also spin you: SpinPerSpeed rad/s
+	-- per stud/s of closing speed, at most MaxSpin. Shake: studs per stud/s of closing speed, at most MaxShake.
+	-- Lookahead: s added to twice your ping when guessing where another driver's car really is (Roblox's interpolation
+	-- buffer: measured 0.19-0.25 s behind its owner at 5 ms ping, 2026-12-09). ContactMargin: studs of gap that already count
+	-- as touching. MaxSnap: most studs your car is moved in one frame to meet the other bumper or back out of an overlap.
+	Crash = { Restitution = 0.3, MaxKnock = 120, HardSpeed = 30, SpinPerSpeed = 0.03, MaxSpin = 1.5, Cooldown = 0.6,
+		ShakePerSpeed = 0.02, MaxShake = 1.2, ShakeTime = 0.4, Lookahead = 0.22, ContactMargin = 0.3, MaxSnap = 3 },
 
 	-- Studio playtests only (never active in a live server): the dev panel (toggle key, "+cash" amount, fly speeds).
 	Studio = { TestCashAmount = 10000, DevPanelKey = "F4", FlySpeedMin = 16, FlySpeedMax = 300, FlySpeedDefault = 80 },
@@ -54,7 +71,16 @@ return {
 	DayNight = { CycleMinutes = 20, NightStart = 18.5, NightEnd = 6.0 },
 
 	-- EnterRange: studs from the car for the "Drive" prompt (the seat sits inside the body, so touching it can't seat you).
-	Vehicle = { EnterRange = 16 },
+	-- OwnerRange: a car with no driver is simulated by the server and held by its parking brake (a walker can't push
+	-- it), unless a driven car is within this many studs: then that driver simulates it too and the brake lets go, so
+	-- their crash is worked out on one machine and the parked car gets shoved by mass and speed.
+	-- ParkBrakeAccel: the brake's hold (studs/s^2 of the car's mass). HullLift: studs from the ground to the bottom of
+	-- the flat, invisible box cars hit each other with (so a bumper never rides up another car).
+	Vehicle = { EnterRange = 16, OwnerRange = 60, ParkBrakeAccel = 400, HullLift = 0.6 },
+
+	-- The "Flip car [R]" button: shown when the car is tilted more than TiltDeg, slower than MaxSpeed studs/s, for
+	-- ShowAfter s. A flip rolls it upright over Duration s and lifts it Lift studs. Cooldown s per player.
+	Flip = { TiltDeg = 60, MaxSpeed = 4, ShowAfter = 1, Duration = 0.5, Lift = 3, Cooldown = 5 },
 
 	-- SpawnCooldown/PickCooldown: seconds between requests. RequestRange: max studs from your own garage to spawn a car.
 	-- PromptRange: studs for the "Garage" menu prompt on the terminal.

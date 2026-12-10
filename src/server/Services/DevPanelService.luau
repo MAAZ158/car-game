@@ -36,7 +36,7 @@ function DevPanelService.Init()
 
 	local function myHotCar(player: Player): Model?
 		for _, m in workspace.Cars:GetChildren() do
-			if m:GetAttribute("HotSpawnCar") and m:GetAttribute("OwnerUserId") == player.UserId then
+			if m:GetAttribute("State") == "Hot" and m:GetAttribute("OwnerUserId") == player.UserId then
 				return m
 			end
 		end

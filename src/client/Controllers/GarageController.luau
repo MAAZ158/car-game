@@ -56,8 +56,9 @@ local function open(cars)
 	for _, entry in cars do
 		local car = CarCatalog[entry.carId]
 		if car then
-			local b = textButton(list, ("%s  (%s)%s"):format(car.Name, car.Rarity, entry.out and "  - OUT" or ""), 52,
-				Color3.fromRGB(40, 25, 65))
+			local tag = if entry.stolen then "  - STOLEN" elseif entry.out then "  - OUT" else ""
+			local b = textButton(list, ("%s  (%s)%s"):format(car.Name, car.Rarity, tag), 52,
+				if entry.stolen then Color3.fromRGB(110, 25, 35) else Color3.fromRGB(40, 25, 65))
 			b.Name = entry.carId
 			b.TextXAlignment = Enum.TextXAlignment.Left
 			b.Activated:Connect(function()

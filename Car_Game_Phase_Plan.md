@@ -68,7 +68,7 @@ The user has a locked design doc (`Car_Game_Design_Doc.md`) for a Roblox car-dea
   - Owner cutscene (`CutsceneTime`), then the owner picks a car, which spawns marked as the cutscene car.
   - A zone of `ZoneRadius` follows the car; players inside get an invite during the first `JoinWindow` seconds; at most `MaxChasers`.
   - Hit detection on the server: on `Touched` between a registered chaser's car and the hot car, check relative speed ≥ `HitMinRelSpeed` and the per-chaser `HitCooldown`, then subtract `DamagePerHit`.
-  - Phase 1 / Phase 2 rules, `OwnerHitsToRecover`, the 2-minute dealership lock (`DealershipLockTime`, enforced by DealershipService), the leave rule, the `MaxDuration` timeout.
+  - Phase 1 / Phase 2 rules, `OwnerHitsToRecover`, the 1-minute dealership lock (`DealershipLockTime`, enforced by DealershipService), the leave rule, the `MaxDuration` timeout.
   - Ownership moves in DataService only when the chase ends. A pending steal is held in memory; if the server shuts down, the car stays with the owner.
 - **Client:** `ChaseHUDController` (HP bar, zone ring, timer), `ChaseInviteController`, owner cutscene camera.
 - **Remotes:** `ChaseStarted`, `ChaseInvite`, `JoinChase`, `ChaseUpdate`, `ChaseEnded`, `PickCutsceneCar`.

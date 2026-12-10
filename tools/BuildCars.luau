@@ -50,6 +50,14 @@ local function patchTune(tune: ModuleScript)
 	local n1, n2, n3
 	src, n1 = src:gsub("(\tClutch%s*=%s*)Enum%.KeyCode%.LeftShift", "%1Enum.KeyCode.C") -- LeftShift is the drift key
 	src, n2 = src:gsub("(MousePBrake%s*=%s*)Enum%.KeyCode%.LeftShift", "%1Enum.KeyCode.X")
+	-- R is the "Flip car" key (FlipController); mouse steering gets no key at all.
+	local nR
+	src, nR = src:gsub("(ToggleMouseDrive%s*=%s*)Enum%.KeyCode%.R", "%1Enum.KeyCode.Unknown")
+	assert(nR == 1, "ToggleMouseDrive patch failed")
+	-- No client-side auto flip: the server-checked Flip button is the only way (it's refused while a car is stolen).
+	local nF
+	src, nF = src:gsub("(Tune%.AutoFlip%s*=%s*)true", "%1false")
+	assert(nF == 1, "AutoFlip patch failed")
 	-- "Old" = auto-shifts into Drive/Reverse from a stop (no E press needed; A-Chassis already does this on mobile).
 	local n4, n5
 	src, n4 = src:gsub('(AutoShiftVers%s*=%s*)"New"', '%1"Old"')
