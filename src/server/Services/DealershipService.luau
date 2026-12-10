@@ -90,6 +90,9 @@ end
 -- thief's. Yields (the owner may be offline). Returns the thief's new uuid, or nil if it can't be delivered.
 DealershipService.DeliverStolen = nil :: ((thief: Player, model: Model) -> string?)?
 
+-- Set by EconomyService: extra fields for one garage-list row (sell price, can it be sold, why not, hold left).
+DealershipService.SellInfo = nil :: ((player: Player, uuid: string, record: any, stolen: { [string]: boolean }) -> { [string]: any })?
+
 -- uuid -> true for this player's cars that are out in the world stolen (Hot, still in their data until delivery).
 local function stolenUuids(player: Player): { [string]: boolean }
 	local set = {}
@@ -102,6 +105,8 @@ local function stolenUuids(player: Player): { [string]: boolean }
 	end
 	return set
 end
+
+DealershipService.StolenUuids = stolenUuids
 
 local lastWarn: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any -- weak: removed cars drop out
 
@@ -196,9 +201,21 @@ local function openGarage(player: Player, plot: Plot)
 	local stolen = stolenUuids(player)
 	local list = {}
 	for uuid, record in data.Cars do
-		table.insert(list, { uuid = uuid, carId = record.ModelId, out = uuid == outUuid, stolen = stolen[uuid] })
+		local row = { uuid = uuid, carId = record.ModelId, out = uuid == outUuid, stolen = stolen[uuid] }
+		for k, v in DealershipService.SellInfo and DealershipService.SellInfo(player, uuid, record, stolen) or {} do
+			row[k] = v
+		end
+		table.insert(list, row)
 	end
 	Remotes.OpenGarage:FireClient(player, list)
+end
+
+-- Re-sends the garage menu (after a sale).
+function DealershipService.OpenGarage(player: Player)
+	local plot = playerPlot[player]
+	if plot then
+		openGarage(player, plot)
+	end
 end
 
 local function onSpawnOwnedCar(player: Player, uuid: unknown)
@@ -286,6 +303,7 @@ local function store(player: Player, plot: Plot, model: Model)
 		if not uuid then
 			return
 		end
+		DataService.MarkStolen(player, uuid)
 		model:SetAttribute("CarUuid", uuid)
 		model:SetAttribute("HotSpawnCar", nil)
 		model:SetAttribute("State", "Parked")

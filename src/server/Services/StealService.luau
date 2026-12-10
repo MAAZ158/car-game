@@ -719,6 +719,9 @@ function StealService.GiveCar(model: Model, player: Player): boolean
 		uuid = deliverStolen(player, model)
 	elseif model:GetAttribute("HotSpawnCar") then
 		uuid = DataService.AddCar(player, model:GetAttribute("CarId"), false)
+		if uuid then
+			DataService.MarkStolen(player, uuid)
+		end
 	end
 	if not uuid or not model.Parent then
 		return false

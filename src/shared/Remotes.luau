@@ -5,7 +5,8 @@ local RunService = game:GetService("RunService")
 local NAMES = {
 	"PickBeginnerCar", -- C->S carId: first-join beginner pick
 	"SpawnOwnedCar", -- C->S carUuid: take an owned car out of your garage
-	"OpenGarage", -- S->C list of { uuid, carId, out }: garage menu
+	"OpenGarage", -- S->C list of { uuid, carId, out, stolen, sellPrice, canSell, why, holdLeft }: garage menu
+	"InstantSell", -- C->S carUuid: sell a car in your dealership for Economy.InstantSellPercent of its value
 	"Notify", -- S->C text: short message toast
 	"CarSpawned", -- S->C { id, carId, rarity, minBid, zone: Vector3, radius }: world car alert
 	"SpawnEnded", -- S->C id, reason ("sold" | "stolen" | "gone")

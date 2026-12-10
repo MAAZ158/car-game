@@ -1,5 +1,103 @@
 # Progress Log
 
+## 2026-12-11 — Phase 6 steps 1–3: instant sell, net worth, garage Sell button (branch `phase6-draft`, not merged) — STOP at approval point 2
+
+**Built** (PHASE6_PLAN.md build steps 1–3, following the owner's decisions):
+- **`EconomyService` (new):**
+  - `SellPrice`: `floor(BaseValue × InstantSellPercent)`.
+  - `GetNetWorth`: cash + `BaseValue` of every owned car except beginner cars.
+  - `InstantSell` handler.
+  - 1 Hz NetWorth refresh, plus an immediate refresh after a sale.
+- **Server checks on a sale:**
+  - Rate limit (`SellCooldown` 1 s).
+  - The uuid is a string and is in this player's data.
+  - The player is within `Garage.RequestRange` of their own garage.
+  - The car isn't a beginner car and isn't stolen from you (Hot).
+  - Stored, or your active car parked on your own plot (`InDealership`) with nobody in it and not protected (`InChase` / Hot / BeingStolen).
+  - Not `ForSale`.
+  - Stolen hold (`StolenSellHold` 600 s).
+  - Removing the record and paying happen with no yield between them.
+- **Stolen hold:** new `record.StolenDeliveredAt`.
+  - Set by `DataService.AddRecord` (a delivered stolen player car, including `GiveCar` at a chase's end) and by the new `DataService.MarkStolen` (both HotSpawnCar delivery paths).
+  - Not set for bid wins or dev-panel cars.
+- **Leaderboard:** `leaderstats.NetWorth` is created before `Cash`, so the list shows NetWorth then Cash, ranked by NetWorth.
+- **`DealershipService`:**
+  - `OpenGarage(player)` and `StolenUuids` are public.
+  - The garage rows gain `sellPrice` / `canSell` / `why` / `holdLeft` through the `SellInfo` hook, set by EconomyService the same way as the `DeliverStolen` hook.
+- **`GarageController`:**
+  - Each row has the car button plus a Sell button: "Sell $X", the reason greyed out, or "Sell in m:ss" counting down during the hold.
+  - The confirm step is "Sell <car> for $X? — Yes, sell / No".
+  - Compact layout on short screens (under 500 px): before this, only 1.5 rows fit on a 360 px phone.
+- **Config:** `Economy.SellCooldown = 1`, `Economy.StolenSellHold = 600`.
+- **Remotes:** `InstantSell` (C→S uuid).
+- `rojo build` passes.
+
+**Tests** (2-player multiplayer playtest; garage opened by real E, sales by a real click or tap; setup by playtest evals):
+
+| Test | Result |
+|---|---|
+| Sell a stored Vanta (real E, click Sell, click Yes) | cash 13,950 → 16,950 (+3,000); record gone; NetWorth 47,950 → 44,950 |
+| Beginner car (forced call) | "Can't sell: Beginner car." |
+| Stolen hold (forced call) | "Can't sell: Just stolen, wait 9:08." |
+| Fake uuid, a number, Player2's uuid | ignored, no change |
+| From 184 studs away | "Go to your garage to sell a car." |
+| Spam: 20 calls in one burst, then 5 more, 1.1 s apart | 1 sale ("Sold Kestrel GT for $11,000") + 19 "Wait a moment…"; the 5 later calls paid nothing; cash +11,000 exactly |
+| Active car, seated in it on the plot | "Can't sell: Get out first." |
+| Active car empty, out in the city | "Can't sell: Out in the city." |
+| Active car empty, parked on own plot (real click) | sold; model removed; active slot cleared; cash +3,000 |
+| Player car stolen by real F (P2), during the chase | Kestrel: "Can't sell: Stolen."; a stored Bolt Mini still sold ($400) (decision 6) |
+| Net worth during the chase | still counted the Kestrel for P1 (59,750 = 58,950 + 800 for the new Bolt Mini) |
+| Chase timeout | Kestrel back in P1's data; NetWorth correct (59,350) |
+| Steal again + `GiveCar` to P2 (the chase-win path) | NetWorth moved by exactly 22,000: P1 59,350 → 37,350, P2 17,000 → 39,000; hold set |
+| P2 sells it parked on their own plot | refused "Just stolen, wait 9:47"; with the hold set to 5 s left, the button showed "Sell in 0:04", then "Sell $11,000"; real click + Yes sold it (cash 11,000 → 22,000, model removed, NetWorth 39,000 → 28,000) |
+| Rejoin (new playtest) | every sold car still gone; cash 31,350 as expected |
+| Phone (Galaxy A06, 800×360) | real tap on the Garage prompt opened the menu; 4 rows fit (compact layout); Sell → confirm fits; real tap on No sold nothing |
+| Tablet (iPad 10th gen) | rows and confirm fit; real taps on Sell and Yes sold a Vanta (+3,000) and the list refreshed |
+
+**Screenshots:** `G:\roblox games\car-game-backups\phase6-step1-3-screens\`: phone rows and confirm; tablet rows, confirm and after the sale.
+
+**Cleanup:** all test cars removed (P1: Vanta and Kestrel, P2: Vanta). Cash reset to 13,950 / 11,000. 0 owned models in the world. Saved by ending the playtest.
+
+**Not tested:** the HotSpawnCar delivery path with `MarkStolen` (one added line; the hold logic itself was tested through `AddRecord` and a direct `MarkStolen`). An offline `CarStolen` message updating NetWorth (the 1 Hz loop covers it).
+
+**Known limit (from before Phase 6):** on the phone, spawn-alert banners draw over the garage panel's title area.
+
+### Proposed numbers for the owner (approval point 2, not built)
+Car earnings: 120 ticks an hour (one every 30 s, only while the owner is in the game). Drive times assume about 50–60 studs/s of city driving; they must be checked in a playtest.
+
+| Rarity | $ per 30 s | $ per hour | Cap (2 h) | Collect distance | ≈ drive |
+|---|---|---|---|---|---|
+| Beginner | 3 | 360 | 720 | 3,000 studs | 1 min |
+| Stock | 5 | 600 | 1,200 | 4,000 | 1.2 min |
+| Street | 12 | 1,440 | 2,880 | 6,000 | 1.8 min |
+| Sport | 30 | 3,600 | 7,200 | 9,000 | 2.5 min |
+| Super | 70 | 8,400 | 16,800 | 13,000 | 3.5 min |
+| Hyper | 160 | 19,200 | 38,400 | 18,000 | 5 min |
+
+**Courier jobs:**
+- Pay $300 (short route), $450 (medium), $600 (long).
+- Cap **$2,400 per player per rolling hour**.
+- Minimum leg time = leg length ÷ (job car top speed × 1.3).
+
+**New player** (beginner car + courier, steal and chase income not counted): $360 + $2,400 = **$2,760/h**. The $5,000 still needed after the $1,000 start takes **about 1.8 h**.
+
+**Example garages** (car earnings per hour; courier adds up to $2,400):
+
+| Garage | Cars | + courier |
+|---|---|---|
+| Beginner only | $360 | $2,760 |
+| Beginner + 2 Stock | $1,560 | $3,960 |
+| Beginner + Street + 2 Stock | $3,000 | $5,400 |
+| Beginner + Street + Sport | $5,400 | $7,800 |
+| Full 5: Beginner, Street, Sport, Super, Hyper | $33,000 | $35,400 |
+
+- **Rarer cars earn more per car**, but less as a share of their value: Stock earns 50% of its value an hour, Hyper about 11%. Filling the garage with cheap stolen Stock cars doesn't beat owning one Street + one Sport.
+- The Hyper's $38,400 cap makes its collection drive the biggest target in the server.
+
+**Still open for the owner:** C1, can job cars be stolen?
+
+**Next:** the owner approves or changes the numbers and answers C1. Then build §B (car earnings) and §C (courier jobs). No merge until approved.
+
 ## 2026-12-11 — Phase 5 — APPROVED and merged
 
 - The owner playtested all of Phase 5 and approved it, with one change: shorter chases (120 s; phase 2 has its own 60 s timer). That change was built and tested; see the entry below.

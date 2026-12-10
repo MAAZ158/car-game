@@ -1,5 +1,5 @@
--- Garage menu (opened by the server when you use your garage terminal), Notify toasts, and hiding the
--- garage prompts of dealerships that aren't yours.
+-- Garage menu (opened by the server when you use your garage terminal) with Sell buttons and a confirm step,
+-- Notify toasts, and hiding the garage prompts of dealerships that aren't yours.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -13,9 +13,29 @@ local gui: ScreenGui
 local panel: Frame
 local list: ScrollingFrame
 local toast: TextLabel
+local confirm: Frame
+local confirmText: TextLabel
+local confirmYes: TextButton
+local pendingSell: string? = nil -- uuid waiting for Yes
+local rowHeight = 52 -- 40 on short screens (see fit)
+local holds: { { button: TextButton, endsAt: number, price: number } } = {} -- stolen-hold countdowns
+
+local SELL_COLOR = Color3.fromRGB(30, 120, 70)
+local GREY = Color3.fromRGB(70, 70, 80)
+
+local function money(n: number): string
+	local s = tostring(math.floor(n))
+	repeat
+		local k
+		s, k = s:gsub("^(%d+)(%d%d%d)", "%1,%2")
+	until k == 0
+	return "$" .. s
+end
 
 local function close()
 	panel.Visible = false
+	confirm.Visible = false
+	pendingSell = nil
 end
 
 local function textButton(parent, text, height, color)
@@ -37,10 +57,13 @@ end
 
 local function open(cars)
 	for _, child in list:GetChildren() do
-		if child:IsA("GuiButton") or child:IsA("TextLabel") then
+		if child:IsA("GuiObject") then
 			child:Destroy()
 		end
 	end
+	table.clear(holds)
+	confirm.Visible = false
+	pendingSell = nil
 	if #cars == 0 then
 		local l = Instance.new("TextLabel")
 		l.Size = UDim2.new(1, 0, 0, 40)
@@ -56,14 +79,39 @@ local function open(cars)
 	for _, entry in cars do
 		local car = CarCatalog[entry.carId]
 		if car then
+			local row = Instance.new("Frame")
+			row.Name = entry.carId
+			row.Size = UDim2.new(1, -8, 0, rowHeight)
+			row.BackgroundTransparency = 1
+			row.Parent = list
 			local tag = if entry.stolen then "  - STOLEN" elseif entry.out then "  - OUT" else ""
-			local b = textButton(list, ("%s  (%s)%s"):format(car.Name, car.Rarity, tag), 52,
+			local b = textButton(row, ("%s  (%s)%s"):format(car.Name, car.Rarity, tag), rowHeight,
 				if entry.stolen then Color3.fromRGB(110, 25, 35) else Color3.fromRGB(40, 25, 65))
-			b.Name = entry.carId
+			b.Name = "Spawn"
+			b.Size = UDim2.fromScale(0.64, 1)
 			b.TextXAlignment = Enum.TextXAlignment.Left
 			b.Activated:Connect(function()
 				Remotes.SpawnOwnedCar:FireServer(entry.uuid)
 				close()
+			end)
+			local price = entry.sellPrice or 0
+			local sell = textButton(row, if entry.canSell then "Sell " .. money(price) else entry.why or "Can't sell", rowHeight,
+				if entry.canSell then SELL_COLOR else GREY)
+			sell.Name = "Sell"
+			sell.Size = UDim2.fromScale(0.34, 1)
+			sell.Position = UDim2.fromScale(0.66, 0)
+			sell.AutoButtonColor = entry.canSell == true
+			if entry.holdLeft then
+				table.insert(holds, { button = sell, endsAt = os.clock() + entry.holdLeft, price = price })
+			end
+			sell.Activated:Connect(function()
+				-- During a hold the button turns green when the countdown ends; the server checks again either way.
+				if sell.BackgroundColor3 ~= SELL_COLOR then
+					return
+				end
+				pendingSell = entry.uuid
+				confirmText.Text = ("Sell %s for %s?"):format(car.Name, money(price))
+				confirm.Visible = true
 			end)
 		end
 	end
@@ -128,6 +176,48 @@ local function build()
 	closeButton.Position = UDim2.new(0, 10, 1, -62)
 	closeButton.Activated:Connect(close)
 
+	-- Confirm step: covers the panel so a misclick can't sell a car.
+	confirm = Instance.new("Frame")
+	confirm.Name = "Confirm"
+	confirm.Size = UDim2.fromScale(1, 1)
+	confirm.BackgroundColor3 = Color3.fromRGB(20, 12, 32)
+	confirm.BackgroundTransparency = 0.05
+	confirm.ZIndex = 5
+	confirm.Visible = false
+	confirm.Parent = panel
+	Instance.new("UICorner", confirm).CornerRadius = UDim.new(0, 12)
+	confirmText = Instance.new("TextLabel")
+	confirmText.BackgroundTransparency = 1
+	confirmText.Position = UDim2.fromScale(0.05, 0.2)
+	confirmText.Size = UDim2.fromScale(0.9, 0.25)
+	confirmText.TextScaled = true
+	confirmText.TextWrapped = true
+	confirmText.Font = Enum.Font.GothamBold
+	confirmText.TextColor3 = Color3.new(1, 1, 1)
+	confirmText.ZIndex = 6
+	confirmText.Parent = confirm
+	confirmYes = textButton(confirm, "Yes, sell", 56, SELL_COLOR)
+	confirmYes.Name = "Yes"
+	confirmYes.Position = UDim2.fromScale(0.05, 0.6)
+	confirmYes.Size = UDim2.new(0.42, 0, 0, 56)
+	confirmYes.ZIndex = 6
+	confirmYes.Activated:Connect(function()
+		if pendingSell then
+			Remotes.InstantSell:FireServer(pendingSell)
+		end
+		confirm.Visible = false
+		pendingSell = nil
+	end)
+	local confirmNo = textButton(confirm, "No", 56, Color3.fromRGB(90, 40, 60))
+	confirmNo.Name = "No"
+	confirmNo.Position = UDim2.fromScale(0.53, 0.6)
+	confirmNo.Size = UDim2.new(0.42, 0, 0, 56)
+	confirmNo.ZIndex = 6
+	confirmNo.Activated:Connect(function()
+		confirm.Visible = false
+		pendingSell = nil
+	end)
+
 	toast = Instance.new("TextLabel")
 	toast.Name = "Toast"
 	toast.AnchorPoint = Vector2.new(0.5, 0)
@@ -146,6 +236,22 @@ local function build()
 	toastMax.Parent = toast
 
 	gui.Parent = player:WaitForChild("PlayerGui")
+
+	-- Short screens (phones in landscape): smaller title, rows and Close so 3+ cars fit in the list.
+	local function fit()
+		local compact = gui.AbsoluteSize.Y < 500
+		rowHeight = if compact then 40 else 52
+		local top, closeH = if compact then 34 else 56, if compact then 38 else 52
+		panel.Size = UDim2.fromScale(0.9, if compact then 0.94 else 0.8)
+		title.Size = UDim2.new(1, -20, 0, if compact then 26 else 40)
+		title.Position = UDim2.fromOffset(10, if compact then 4 else 8)
+		list.Position = UDim2.fromOffset(10, top)
+		list.Size = UDim2.new(1, -20, 1, -(top + closeH + 18))
+		closeButton.Size = UDim2.new(1, -20, 0, closeH)
+		closeButton.Position = UDim2.new(0, 10, 1, -(closeH + 10))
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	fit()
 end
 
 -- Only your own dealership's garage prompt is usable; the server marks each with its owner.
@@ -163,6 +269,21 @@ end
 function GarageController.Start()
 	build()
 	Remotes.OpenGarage.OnClientEvent:Connect(open)
+	task.spawn(function() -- stolen-hold countdowns on the Sell buttons
+		while true do
+			task.wait(1)
+			for _, hold in holds do
+				local left = math.ceil(hold.endsAt - os.clock())
+				if left > 0 then
+					hold.button.Text = ("Sell in %d:%02d"):format(left // 60, left % 60)
+				elseif hold.button.BackgroundColor3 ~= SELL_COLOR then
+					hold.button.Text = "Sell " .. money(hold.price)
+					hold.button.BackgroundColor3 = SELL_COLOR
+					hold.button.AutoButtonColor = true
+				end
+			end
+		end
+	end)
 	Remotes.Notify.OnClientEvent:Connect(showToast)
 	local folder = workspace:WaitForChild("Dealerships", 30)
 	if folder then

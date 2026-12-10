@@ -12,7 +12,7 @@ local HttpService = game:GetService("HttpService")
 -- Design doc section 16 schema
 local TEMPLATE = {
 	Cash = Config.StartingCash,
-	Cars = {}, -- [carUuid] = { ModelId, Rarity, BaseValue, IsBeginner, Customization, Tuning, LockedUntil, ProtectedUntil, AcquiredAt, ForSale, SalePrice }
+	Cars = {}, -- [carUuid] = { ModelId, Rarity, BaseValue, IsBeginner, Customization, Tuning, LockedUntil, ProtectedUntil, AcquiredAt, ForSale, SalePrice, StolenDeliveredAt? }
 	Dealership = { Level = 1, DisplaySlots = 2, GarageSize = 5, Upgrades = {} },
 	Freeze = { ExpiresAt = 0, LastUsed = 0 },
 	RaceStats = { DailyPrizeEarned = 0, LastReset = 0, Wins = 0 },
@@ -64,6 +64,10 @@ local function onPlayerAdded(player: Player)
 
 	local leaderstats = Instance.new("Folder")
 	leaderstats.Name = "leaderstats"
+	-- First stat = the player list's sort column. EconomyService keeps it up to date.
+	local netWorth = Instance.new("IntValue")
+	netWorth.Name = "NetWorth"
+	netWorth.Parent = leaderstats
 	local cash = Instance.new("IntValue")
 	cash.Name = "Cash"
 	cash.Value = profile.Data.Cash
@@ -137,9 +141,19 @@ function DataService.AddRecord(player: Player, record: { [string]: any }): strin
 	copy.Tuning = table.clone(record.Tuning or {})
 	copy.IsBeginner, copy.ForSale, copy.SalePrice = false, false, 0
 	copy.LockedUntil, copy.ProtectedUntil, copy.AcquiredAt = 0, 0, os.time()
+	copy.StolenDeliveredAt = os.time() -- only stolen cars arrive this way; starts Economy.StolenSellHold
 	local uuid = HttpService:GenerateGUID(false)
 	data.Cars[uuid] = copy
 	return uuid
+end
+
+-- Marks a car as just stolen (a delivered world spawn): it can't be sold until Economy.StolenSellHold has passed.
+function DataService.MarkStolen(player: Player, uuid: string)
+	local data = DataService.GetData(player)
+	local record = data and data.Cars[uuid]
+	if record then
+		record.StolenDeliveredAt = os.time()
+	end
 end
 
 -- Removes a car from a player who isn't in this server: queued in their save (ProfileStore message), applied the

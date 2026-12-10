@@ -65,7 +65,8 @@ return {
 	-- Mini map: SizePC / SizeMobile px circle, StudsPerPixel at the small map's scale, DotRate Hz of PlayerDots.
 	Map = { SizePC = 220, SizeMobile = 140, StudsPerPixel = 6, BigMapKey = "M", DotRate = 1 },
 
-	Economy = { InstantSellPercent = 0.5, SalesTax = 0.10,
+	-- SellCooldown: seconds between instant sells. StolenSellHold: seconds after a stolen car is delivered before it can be sold.
+	Economy = { InstantSellPercent = 0.5, SellCooldown = 1, StolenSellHold = 600, SalesTax = 0.10,
 		ProtectionDays = 3, ProtectionMinPricePercent = 0.5, ProtectionMinOwnedHours = 24,
 		CashLockPercent = 0.30, LockDays = 7 },
 
