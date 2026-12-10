@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
+local CarReach = require(ReplicatedStorage.Shared.CarReach)
 local Config = require(ReplicatedStorage.Shared.Config)
 local CarCatalog = require(ReplicatedStorage.Shared.CarCatalog)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -48,7 +49,7 @@ local function inRange(player: Player, spawn: Spawn): boolean
 	local humanoid = CarSpawnService.OnFoot(player)
 	local primary = spawn.model.PrimaryPart
 	return humanoid ~= nil and primary ~= nil
-		and (humanoid.RootPart.Position - primary.Position).Magnitude <= cfg.InteractRange
+		and CarReach.Distance(spawn.model, humanoid.RootPart.Position) <= cfg.InteractRange
 end
 
 function CarSpawnService.GetSpawn(id: unknown): Spawn?

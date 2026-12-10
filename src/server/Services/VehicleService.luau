@@ -83,10 +83,22 @@ local function setupPhysics(model: Model)
 	local shellAt = frame:PointToObjectSpace(shell.Position)
 	local top = shellAt.Y + shell.Size.Y / 2
 	local bottom = ground + Config.Vehicle.HullLift
+	-- Front and back reach the visible body (head- and taillights stick out 0.2 past the shell, so bumpers that met
+	-- in a head-on still showed 0.4 studs of overlap). Wheels don't count: they steer.
+	local zMin, zMax = shellAt.Z - shell.Size.Z / 2, shellAt.Z + shell.Size.Z / 2
+	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") and part.Transparency < 1 and not part:IsDescendantOf(wheels) then
+			local at = frame:ToObjectSpace(part.CFrame)
+			local half = (at.RightVector * part.Size.X):Abs() + (at.UpVector * part.Size.Y):Abs()
+				+ (at.LookVector * part.Size.Z):Abs() -- the part's extent along the car's axes, doubled
+			zMin = math.min(zMin, at.Z - half.Z / 2)
+			zMax = math.max(zMax, at.Z + half.Z / 2)
+		end
+	end
 	local hull = Instance.new("Part")
 	hull.Name = "CarHull"
-	hull.Size = Vector3.new(shell.Size.X, top - bottom, shell.Size.Z)
-	hull.CFrame = frame * CFrame.new(0, (top + bottom) / 2, shellAt.Z)
+	hull.Size = Vector3.new(shell.Size.X, top - bottom, zMax - zMin)
+	hull.CFrame = frame * CFrame.new(0, (top + bottom) / 2, (zMin + zMax) / 2)
 	hull.Transparency = 1
 	hull.Massless = true
 	hull.CanQuery = false

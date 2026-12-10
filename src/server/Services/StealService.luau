@@ -19,6 +19,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local CarCatalog = require(ReplicatedStorage.Shared.CarCatalog)
+local CarReach = require(ReplicatedStorage.Shared.CarReach)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local UnlockBar = require(ReplicatedStorage.Shared.UnlockBar)
 local RateLimit = require(ServerScriptService.Util.RateLimit)
@@ -193,7 +194,7 @@ local function startUnlock(player: Player, model: Model)
 	end
 	local root, primary = rootOf(player), model.PrimaryPart
 	local range = if kind == "spawn" then Config.Spawn.InteractRange else cfg.JackRange
-	if not root or not primary or (root.Position - primary.Position).Magnitude > range + 2 then
+	if not root or not primary or CarReach.Distance(model, root.Position) > range + 2 then
 		return
 	end
 	local holderId = model:GetAttribute("OwnerUserId")
@@ -425,7 +426,7 @@ local function onSubmitUnlock(player: Player, id: unknown, presses: unknown)
 	end
 	local root, primary = rootOf(player), model.PrimaryPart
 	local range = if attempt.spawn then Config.Spawn.InteractRange else cfg.JackRange
-	if not root or not primary or (root.Position - primary.Position).Magnitude > range + 4 then
+	if not root or not primary or CarReach.Distance(model, root.Position) > range + 4 then
 		fail("You moved away from the car.")
 		return
 	end
@@ -566,11 +567,10 @@ local function fastUpdate()
 	for _, player in Players:GetPlayers() do
 		local pairs_ = jack[player] or {}
 		jack[player] = pairs_
-		local root = CarSpawnService.OnFoot(player) and rootOf(player)
+		local root = if CarSpawnService.OnFoot(player) then rootOf(player) else nil
 		for model, driverPlayer in driven do
-			local primary = model.PrimaryPart :: BasePart
 			local ok = root ~= nil and driverPlayer ~= player and model:GetAttribute("OwnerUserId") ~= player.UserId
-				and (root.Position - primary.Position).Magnitude <= cfg.JackRange
+				and CarReach.Distance(model, root.Position) <= cfg.JackRange
 				and StealService.TrustedSpeed(model) <= cfg.JackSpeedThreshold
 			local pair = pairs_[model]
 			if ok and not pair then
@@ -607,7 +607,7 @@ local function fastUpdate()
 		elseif StealService.TrustedSpeed(model) > cfg.JackSpeedThreshold then
 			cancel(attempt, "The owner got away.")
 		elseif not CarSpawnService.OnFoot(player) or not root
-			or (root.Position - primary.Position).Magnitude > cfg.JackRange + 2 then
+			or CarReach.Distance(model, root.Position) > cfg.JackRange + 2 then
 			cancel(attempt, "You moved away from the car.")
 		elseif not StealService.IsStealable(model) then
 			cancel(attempt, "The car is safe now.")

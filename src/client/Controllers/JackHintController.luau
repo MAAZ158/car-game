@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local CarReach = require(ReplicatedStorage.Shared.CarReach)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 
@@ -94,7 +95,7 @@ local function findTarget(root: BasePart): Model?
 		local seat = primary and m:FindFirstChildWhichIsA("VehicleSeat", true)
 		if seat and seat.Occupant and m:GetAttribute("Stealable") == true and m:GetAttribute("SpawnId") == nil
 			and m:GetAttribute("OwnerUserId") ~= player.UserId then
-			local d = (primary.Position - root.Position).Magnitude
+			local d = CarReach.Distance(m, root.Position)
 			if d <= bestDist then
 				best, bestDist = m, d
 			end

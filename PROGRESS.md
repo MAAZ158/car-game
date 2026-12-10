@@ -1,5 +1,63 @@
 # Progress Log
 
+## 2026-12-10 — Bumpers meet in crashes, crash and alarm sounds, test profiles cleaned, steal prompt on every side (branch `phase4-draft`, not merged)
+
+**1. Head-on overlap** (`CrashController`, `VehicleService` hull, `Config.Crash.ContactMargin` / `MaxSnap`)
+- **Why the cars sank in** (measured, 2 test clients):
+  - **The check came too late.** It only reacted once the hulls already overlapped the other car's predicted position. A head-on closes 107 studs/s, so the overlap grew between checks, and Studio's test clients render at about 15 fps.
+  - **The hull was short.** On every car the head- and taillights stick out 0.2 studs past the `Shell` the hull was copied from, so even a perfect meeting showed 0.4.
+  - **The lag guess was right.** The other car's copy measured 200–217 ms behind, against the 226 ms the code assumes.
+- **Fixes:**
+  - **The hull reaches the visible body.** Its front and back come from the visible parts (wheels excluded), and it doesn't stick out past them. VantaCoupe: 15.0 → 15.4 studs. Built at spawn, so the templates weren't rebuilt.
+  - **The response starts the frame before contact.** It triggers when the predicted gap is below closing speed × frame time + `ContactMargin` (0.3).
+  - **The car moves the last bit to meet the other bumper.** It moves by its own speed × the time left until contact, capped at `MaxSnap` (3 studs), and both screens use the same numbers.
+  - **Still overlapping the car you see** (lag, a bad guess): your car backs out by its share of the overlap (the other car's weight ÷ both cars' weight), flat, capped at `MaxSnap`. Only your own car moves.
+  - **The hit direction comes from the car as shown on screen, not the guess.** After a slow frame the guess could already be past your car's middle. That flipped the direction in one test run: a car didn't respond and was pushed the wrong way, and on the server the cars sank in 14.7 studs.
+- **Overlap of the visible bodies on each driver's screen, in studs** (greatest over the crash; negative = gap):
+
+  | Test | Before | After |
+  |---|---|---|
+  | Head-on 55 + 55 (closing ~107) | 6.06 / 6.12 (server 5.2) | 0.30 / 0.12, 0.24 / 0.28, 0.25 / 0.24, 0.09 / −0.01 (server 0.03–1.2) |
+  | T-bone at 55 into a stopped driven car | 10.2 / 10.2 | striker 0.43–0.60; struck car −0.01 (another run −2.0: it starts moving at the predicted hit, before the striker's late copy arrives) |
+  | Light contact (~15) | 0.61 / −0.17 | 0.10 / −0.27, 0.11 / −0.63 |
+  | Parked car at 55 | 0.22 | 0.01 (server 0.29) |
+
+- **Known limit: the first crash after a test client joins can still sink in.** In 3 of 4 fresh playtests it did: 1.9 / 6.9 and 3.75 / 0.63 studs on the two screens, about 7 on the server. That's the other car's copy running about 0.34 s late instead of 0.21 s for a minute or so after joining. Every later crash in the same playtest met the target. Preloading the crash sound and spark texture didn't change it. A real fix would have each driver send their car's timestamped position, so the others don't have to guess the delay. That's a new remote and more network traffic, so it's for the owner to decide.
+- **Bounce feel unchanged:**
+  - Head-on response 60 → −8 to −11 (before: −7 / −8).
+  - T-bone: striker 55 → 19, struck car knocked about 11 studs (before: 11.2).
+  - Rise ≤ 0.05, except one T-bone at 0.54.
+- **Driving feel unchanged:** 0–100 in 5.15 s; drift self-test and `CarImpact.Check()` pass.
+
+**2. Sounds:** `Config.Sounds.Crash = "rbxassetid://7340406517"`, `StealAlarm = "rbxassetid://9073758730"`.
+- **Crash sound:**
+  - It plays only on hits above GentleSpeed (15): heard at 15.8, 53, 55 and 107; no sound at 4.8 and 14.
+  - Volume is closing speed / 60, between 0.3 and 1.
+  - The sound is loaded once at start and copied for each hit. The first hit of each playtest used to play it before it had loaded.
+- **Alarm:** plays only on the owner's screen (volume 0.6, 10 s loop, loaded) when a steal starts, never on the thief's, and stops when the attempt is cancelled.
+
+**3. Studio test profiles cleaned:**
+- **Deleted:** 21 test cars from Player1 and 20 from Player2, all non-beginner and added on Dec 6–8. The list was printed first.
+- **Kept:** each profile's beginner car. Both garages are size 5.
+- **New harness, `tools/TestHarness.luau`** (ServerStorage.Tools):
+  - `Pair`, `TBone`, `Place`, `GiveCar`.
+  - Every car it adds is marked `TestCar = true`.
+  - `Cleanup()` removes those records and models. It runs at the end of every test and also when the harness is loaded, to catch leftovers from a test that stopped early. After each test both profiles were back to 1 car.
+
+**4. Steal prompt range** (new `src/shared/CarReach.luau`)
+- **Cause:**
+  - A ProximityPrompt only shows while the point it's attached to is on screen. The steal prompt sat on the seat, in the middle of the car, which was often off screen standing beside the car. At 12 studs on the right side the prompt was enabled and in range but its point was off-screen; turning the camera to it showed it.
+  - The range was measured from that middle, so 12 studs off a bumper was about 20 from the middle: out of range.
+  - Not the cause: `RequiresLineOfSight` (already off) or a client-side check (the prompt was enabled).
+- **Fix:**
+  - Each client moves the prompt's attachment, every frame and locally only, to the point of the car's body nearest the player.
+  - Reach is measured from the car's body (`CarReach.Distance`) everywhere: the steal start, attempt and jack-window checks in StealService, the spawn bid range (CarSpawnService, SpawnAlertController) and the jack hint.
+  - So world-spawn cars are also reachable from 12 studs off their body, not 12 from their middle.
+- **Test, 12 studs from the body:** front (19.8 from the middle), back, left and right all show the prompt; 16 studs doesn't. A real F from the right side and from the front starts the steal on the server (the owner's alarm plays).
+- **Also fixed:** in StealService's jack-window loop, a player in a car had `root = false`, not nil, so the next check could index `false`.
+
+**Tooling:** Rojo 7.7.1 crashes on saves that write a temporary file and rename it (`sed -i`, editor-style atomic saves) under `src/` or `tools/`, and Studio then has to reconnect. Files there are now written in place.
+
 ## 2026-12-09 — Car templates rebuilt, crashes between driven cars, 1-minute store lock (branch `phase4-draft`, not merged)
 
 **1. Car templates rebuilt** (`tools/BuildCars.luau` in edit mode, approved): all 7 cars, `Tune.AutoFlip = false`, `ToggleMouseDrive` unbound.

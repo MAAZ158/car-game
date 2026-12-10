@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local CarReach = require(ReplicatedStorage.Shared.CarReach)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 
@@ -216,7 +217,7 @@ local function refresh()
 			local foot = onFoot()
 			local car = carOf(id)
 			if foot and car and car.PrimaryPart
-				and (foot.Position - car.PrimaryPart.Position).Magnitude <= Config.Spawn.InteractRange then
+				and CarReach.Distance(car, foot.Position) <= Config.Spawn.InteractRange then
 				bidId = id
 			end
 		end

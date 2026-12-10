@@ -26,7 +26,7 @@ return {
 
 	-- StealAlarm: alarm sound asset for the owner's steal alert ("rbxassetid://..."). Empty = banner only.
 	-- Crash: car-to-car crash sound (CrashController). Empty = no sound (camera shake and sparks still play).
-	Sounds = { StealAlarm = "", Crash = "" },
+	Sounds = { StealAlarm = "rbxassetid://9073758730", Crash = "rbxassetid://7340406517" },
 
 	-- Crashes between two driven cars (CrashController). Each driver sets their own car to the two-car result, heavier
 	-- cars move less. Above CarImpact.GentleSpeed: Restitution (0 = cars stop together, 1 = full bounce) and feedback
@@ -34,9 +34,10 @@ return {
 	-- speed change (studs/s, flat only, so it can't launch). Hits above HardSpeed also spin you: SpinPerSpeed rad/s
 	-- per stud/s of closing speed, at most MaxSpin. Shake: studs per stud/s of closing speed, at most MaxShake.
 	-- Lookahead: s added to twice your ping when guessing where another driver's car really is (Roblox's interpolation
-	-- buffer: measured 0.19-0.25 s behind its owner at 5 ms ping, 2026-12-09).
+	-- buffer: measured 0.19-0.25 s behind its owner at 5 ms ping, 2026-12-09). ContactMargin: studs of gap that already count
+	-- as touching. MaxSnap: most studs your car is moved in one frame to meet the other bumper or back out of an overlap.
 	Crash = { Restitution = 0.3, MaxKnock = 120, HardSpeed = 30, SpinPerSpeed = 0.03, MaxSpin = 1.5, Cooldown = 0.6,
-		ShakePerSpeed = 0.02, MaxShake = 1.2, ShakeTime = 0.4, Lookahead = 0.22 },
+		ShakePerSpeed = 0.02, MaxShake = 1.2, ShakeTime = 0.4, Lookahead = 0.22, ContactMargin = 0.3, MaxSnap = 3 },
 
 	-- Studio playtests only (never active in a live server): the dev panel (toggle key, "+cash" amount, fly speeds).
 	Studio = { TestCashAmount = 10000, DevPanelKey = "F4", FlySpeedMin = 16, FlySpeedMax = 300, FlySpeedDefault = 80 },

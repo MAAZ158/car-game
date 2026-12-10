@@ -11,6 +11,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local CarReach = require(ReplicatedStorage.Shared.CarReach)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local UnlockBar = require(ReplicatedStorage.Shared.UnlockBar)
@@ -236,6 +237,10 @@ end
 -- Driven cars you may break into right now (the server's jack window: slow, close, you on foot).
 -- (Not a weak table: Instance keys there can be collected while the car still exists.)
 local jackOpen: { [Model]: boolean } = {}
+-- Steal prompts shown to you, and their attachment. Each frame the attachment moves to the point of the car nearest
+-- you (local only): a prompt shows only while that point is on screen and within reach, and on the seat (the car's
+-- middle) it was often off screen beside the car, and 12 studs off a bumper was out of range.
+local stealPoints: { [Model]: Attachment } = {}
 
 -- Which prompts this player sees (local only; the server checks everything again):
 -- Steal: a world spawn, or a stealable car that isn't yours and is parked or in your jack window, while you're on
@@ -263,6 +268,7 @@ local function updateStealPrompt()
 			local driven = seat ~= nil and seat.Occupant ~= nil
 			prompt.Enabled = onFoot and (spawnCar
 				or (m:GetAttribute("Stealable") == true and not mine and (not driven or jackOpen[m] == true)))
+			stealPoints[m] = if prompt.Enabled and prompt.Parent:IsA("Attachment") then prompt.Parent else nil
 			prompt.MaxActivationDistance = if spawnCar then Config.Spawn.InteractRange else Config.Steal.JackRange
 			local left = if m:GetAttribute("CarKey") == id
 				then (player:GetAttribute("StealCooldownUntil") or 0) - workspace:GetServerTimeNow() else 0
@@ -298,6 +304,14 @@ function UnlockBarController.Start()
 			marker.Position = UDim2.fromScale(UnlockBar.MarkerAt(t, r.speed), 0)
 			if t > r.timeout then
 				close(true)
+			end
+		end
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		for m, point in stealPoints do
+			if not m.Parent or not point.Parent then
+				stealPoints[m] = nil
+			elseif root then
+				point.WorldPosition = CarReach.Closest(m, root.Position)
 			end
 		end
 		acc += dt

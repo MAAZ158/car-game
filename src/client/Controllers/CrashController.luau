@@ -3,14 +3,17 @@
 -- lag-dependent (a head-on swapped the cars' speeds or slid one through the other; a T-bone stopped the striker
 -- dead and left the other car unmoved). So on your screen your hull ignores other driven cars' hulls (local
 -- collision groups CarHullMine / CarHullDriven, VehicleService) and this works the crash out instead, for your own
--- car only: while the two hulls overlap and close in, your car's speed along the hit becomes the two-car result
--- (CarImpact.Response: CarCatalog weights, speeds from just before the contact). The other driver's screen does the
--- same for their car with the same numbers, so both agree.
+-- car only: from the frame before the hulls meet (this frame's closing movement is predicted) and while they touch,
+-- your car's speed along the hit becomes the two-car result (CarImpact.Response: CarCatalog weights, speeds from
+-- just before the contact). The other driver's screen does the
+-- same for their car with the same numbers, so both agree. On the hit your car is moved the last bit to meet the
+-- other bumper, and if it still sinks into the car you see (lag) it backs out by its share (Config.Crash.MaxSnap).
 --   Above CarImpact.GentleSpeed: Config.Crash.Restitution, a yaw spin above HardSpeed, sound, camera shake, sparks.
 --   Below it: restitution 0, nothing else (a gentle nudge stays a nudge, and you can't drive through a car).
 -- Flat and capped (MaxKnock), and only ever away from the other car, so it can't launch anything. The server
 -- doesn't check it (cosmetic physics on your own car). Parked cars near you are simulated by you
 -- (VehicleService), so the engine handles them; a hit on one gets the feedback only.
+local ContentProvider = game:GetService("ContentProvider")
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -38,6 +41,10 @@ local samples: { [Model]: { new: Sample, old: Sample } } = {}
 local touching: { [Model]: Vector3 } = {}
 local lastHit: { [Model]: number } = {} -- feedback cooldown
 local myCar: Model? = nil
+-- Loaded at start: a Sound made on the hit was still loading and the first crash was silent (playtest), and loading
+-- on the first hit can stall that frame right when the crash is worked out.
+local crashSound: Sound? = nil
+local sparkEmitter: ParticleEmitter? = nil
 
 local function carOf(part: Instance): Model?
 	local cars = workspace:FindFirstChild("Cars")
@@ -60,22 +67,33 @@ local function isDriven(car: Model): boolean
 	return seat ~= nil and seat.Occupant ~= nil
 end
 
--- Flat (X/Z) overlap of my hull with another hull at bFrame, separating-axis test, with a small margin.
-local function overlapping(a: BasePart, b: BasePart, bFrame: CFrame): boolean
+local FLAT = Vector3.new(1, 0, 1)
+
+-- How deep my hull sinks into another hull at bFrame, flat (X/Z), separating-axis test: > 0 overlap, < 0 the gap
+-- (-inf when one is above the other).
+local function depth(a: BasePart, b: BasePart, bFrame: CFrame): number
 	if math.abs(a.Position.Y - bFrame.Y) > (a.Size.Y + b.Size.Y) / 2 then
-		return false
+		return -math.huge
 	end
-	local d = (bFrame.Position - a.Position) * Vector3.new(1, 0, 1)
+	local d = (bFrame.Position - a.Position) * FLAT
 	local function radius(frame: CFrame, size: Vector3, axis: Vector3): number
 		return math.abs(frame.RightVector:Dot(axis)) * size.X / 2 + math.abs(frame.LookVector:Dot(axis)) * size.Z / 2
 	end
+	local least = math.huge
 	for _, axis in { a.CFrame.RightVector, a.CFrame.LookVector, bFrame.RightVector, bFrame.LookVector } do
-		axis = (axis * Vector3.new(1, 0, 1)).Unit
-		if math.abs(d:Dot(axis)) > radius(a.CFrame, a.Size, axis) + radius(bFrame, b.Size, axis) + 0.2 then
-			return false
+		axis = (axis * FLAT).Unit
+		least = math.min(least, radius(a.CFrame, a.Size, axis) + radius(bFrame, b.Size, axis) - math.abs(d:Dot(axis)))
+	end
+	return least
+end
+
+-- Moves the whole car (body and wheels, every assembly) by a flat offset.
+local function shift(car: Model, offset: Vector3)
+	for _, part in car:GetDescendants() do
+		if part:IsA("BasePart") and part.AssemblyRootPart == part and not part.Anchored then
+			part.CFrame += offset
 		end
 	end
-	return true
 end
 
 -- Where another driver's car really is now: your screen shows it about one replication delay late (both pings plus
@@ -116,22 +134,11 @@ local function sparks(at: Vector3, closing: number)
 	local attachment = Instance.new("Attachment")
 	attachment.WorldPosition = at
 	attachment.Parent = workspace.Terrain
-	local emitter = Instance.new("ParticleEmitter")
-	emitter.Texture = "rbxasset://textures/particles/sparkles_main.dds" -- built into Roblox, no asset upload
-	emitter.Color = ColorSequence.new(Color3.fromRGB(255, 230, 120), Color3.fromRGB(255, 120, 20))
-	emitter.LightEmission = 1
-	emitter.Size = NumberSequence.new(0.5, 0)
-	emitter.Lifetime = NumberRange.new(0.2, 0.5)
-	emitter.Speed = NumberRange.new(20, 40)
-	emitter.SpreadAngle = Vector2.new(180, 180)
-	emitter.Acceleration = Vector3.new(0, -60, 0)
-	emitter.Drag = 3
-	emitter.Enabled = false
+	local emitter = (sparkEmitter :: ParticleEmitter):Clone()
 	emitter.Parent = attachment
 	emitter:Emit(math.clamp(math.floor(closing / 2), 10, 50))
-	if Config.Sounds.Crash ~= "" then
-		local sound = Instance.new("Sound")
-		sound.SoundId = Config.Sounds.Crash
+	if crashSound then
+		local sound = crashSound:Clone()
 		sound.Volume = math.clamp(closing / 60, 0.3, 1)
 		sound.Parent = attachment
 		sound:Play()
@@ -210,7 +217,7 @@ local function setHullGroup(car: Model, group: string)
 	end
 end
 
-local function step()
+local function step(dt: number)
 	local cars = workspace:FindFirstChild("Cars")
 	local mine = drivenCar()
 	if myCar and myCar ~= mine and myCar.Parent then
@@ -236,16 +243,40 @@ local function step()
 			if car == mine or not hull then
 				continue
 			end
+			if (hull.Position - myHull.Position).Magnitude > 60 then
+				touching[car] = nil
+				continue
+			end
 			local driven = isDriven(car)
+			local guess = if driven then presentFrame(hull) else hull.CFrame
+			-- The hit direction from the shown copy, not the guess: after a slow frame the guess can already be past
+			-- your car's middle, which flipped it (playtest: one car didn't respond and was pushed the wrong way).
+			local toward = ((hull.Position - myHull.Position) * FLAT).Unit
+			local closing = (myHull.AssemblyLinearVelocity - hull.AssemblyLinearVelocity):Dot(toward)
+			-- Respond the frame before the bumpers meet, not the frame after they sank in: the gap closes by
+			-- closing x frame time before the next check (at 15 fps a head-on closes 7 studs a frame).
+			local gap = -depth(myHull, hull, guess)
 			-- An ongoing contact also holds on the shown (late) copy: a car knocked sideways loses that speed to its
 			-- tyres faster than its copy shows, so the guess alone let you slide into it.
-			local inContact = (hull.Position - myHull.Position).Magnitude < 60
-				and (overlapping(myHull, hull, if driven then presentFrame(hull) else hull.CFrame)
-					or (touching[car] ~= nil and overlapping(myHull, hull, hull.CFrame)))
+			local shown = depth(myHull, hull, hull.CFrame)
+			local inContact = gap < math.max(closing, 0) * dt + Config.Crash.ContactMargin
+				or (touching[car] ~= nil and shown > -Config.Crash.ContactMargin)
 			if inContact then
 				local isNew = not touching[car] and samples[car] ~= nil and samples[mine] ~= nil
-				touching[car] = touching[car] or ((hull.Position - myHull.Position) * Vector3.new(1, 0, 1)).Unit
+				touching[car] = touching[car] or toward
 				if driven then
+					local n = touching[car]
+					local mA, mB = mine:GetAttribute("TuneWeight") or 1, car:GetAttribute("TuneWeight") or 1
+					if isNew and gap > 0 and closing > 0 then
+						-- Meet bumper to bumper: move on by your own speed over the time left until contact (both
+						-- screens use the same gap and closing speed, so the two moves add up to the gap).
+						local mySpeed = math.max(myHull.AssemblyLinearVelocity:Dot(n), 0)
+						shift(mine, n * math.min(mySpeed * gap / closing, Config.Crash.MaxSnap))
+					elseif shown > 0 then
+						-- Still sunk into the car you see (lag, a bad guess): back out by your share of the overlap
+						-- (heavier moves less; the other driver backs out their share), flat and capped.
+						shift(mine, -n * math.min(shown * mB / (mA + mB), Config.Crash.MaxSnap))
+					end
 					-- Right after a hard hit your screen still shows the other car's old speed (lag) until its
 					-- own response arrives; pushing against that would undo the crash, so wait that long (no longer:
 					-- a driver still on the throttle would drive into the other car meanwhile).
@@ -292,6 +323,27 @@ local function step()
 end
 
 function CrashController.Start()
+	local emitter = Instance.new("ParticleEmitter")
+	emitter.Texture = "rbxasset://textures/particles/sparkles_main.dds" -- built into Roblox, no asset upload
+	emitter.Color = ColorSequence.new(Color3.fromRGB(255, 230, 120), Color3.fromRGB(255, 120, 20))
+	emitter.LightEmission = 1
+	emitter.Size = NumberSequence.new(0.5, 0)
+	emitter.Lifetime = NumberRange.new(0.2, 0.5)
+	emitter.Speed = NumberRange.new(20, 40)
+	emitter.SpreadAngle = Vector2.new(180, 180)
+	emitter.Acceleration = Vector3.new(0, -60, 0)
+	emitter.Drag = 3
+	emitter.Enabled = false
+	sparkEmitter = emitter
+	task.spawn(ContentProvider.PreloadAsync, ContentProvider, { emitter })
+	if Config.Sounds.Crash ~= "" then
+		local sound = Instance.new("Sound")
+		sound.Name = "CrashSound"
+		sound.SoundId = Config.Sounds.Crash
+		sound.Parent = game:GetService("SoundService") -- loads only in the game tree
+		crashSound = sound
+		task.spawn(ContentProvider.PreloadAsync, ContentProvider, { sound })
+	end
 	RunService.Heartbeat:Connect(step)
 end
 
