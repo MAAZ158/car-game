@@ -5,7 +5,8 @@
 -- when the contract ends. Out of the car for AbandonTime s fails the contract (the client shows a countdown).
 -- Hot contracts pay more and everyone sees them (marker, HP bar, mini map); other players' cars damage them with the
 -- chase hit check (ChaseService.Targets). At HP 0 the contract fails and the player with the most hits (ties: the
--- last hit) gets WreckShare of the pay, counted on their own Hot cap. Server checks: checkpoints in order, a minimum
+-- last hit) takes the car: its record (stored earnings too) moves to their garage with the stolen-car sell hold, the
+-- model is removed. Full garage: nobody gets it. Beginner cars can't go on Hot contracts. Server checks: checkpoints in order, a minimum
 -- time and a trusted distance per leg, an hourly cap per player per type (saved), never the same destination twice
 -- in a row.
 local CollectionService = game:GetService("CollectionService")
@@ -172,7 +173,7 @@ local function carsFor(player: Player): { { uuid: string, carId: string } }
 	local list = {}
 	for uuid, record in data and data.Cars or {} do
 		if not stolen[uuid] and CarCatalog[record.ModelId] then
-			table.insert(list, { uuid = uuid, carId = record.ModelId })
+			table.insert(list, { uuid = uuid, carId = record.ModelId, beginner = record.IsBeginner })
 		end
 	end
 	return list
@@ -278,7 +279,7 @@ local function complete(c: Contract)
 		else ("Contract done! +%s"):format(money(pay)))
 end
 
--- A ram on a Hot contract car (ChaseService hit check). At HP 0 the player with the most hits wins WreckShare.
+-- A ram on a Hot contract car (ChaseService hit check). At HP 0 the player with the most hits takes the car.
 local function onHit(c: Contract, hitter: Player)
 	if contracts[c.player] ~= c then
 		return
@@ -302,10 +303,24 @@ local function onHit(c: Contract, hitter: Player)
 		end
 	end
 	top = top or hitter
-	local pay = payCapped(top, math.floor(c.offer.pay * cfg.WreckShare), true)
-	notify(top, if pay > 0 then ("You wrecked %s's Hot contract! +%s"):format(c.player.DisplayName, money(pay))
-		else ("You wrecked %s's Hot contract, but you've hit your Hot hourly cap: no pay."):format(c.player.DisplayName))
-	fail(c, ("Your car was wrecked by %s. Contract failed."):format(top.DisplayName))
+	local name = (CarCatalog[c.carId] or {}).Name or c.carId
+	local uuid = c.model:GetAttribute("CarUuid")
+	local data = DataService.GetData(c.player)
+	local record = data and uuid and data.Cars[uuid]
+	finish(c) -- clears ContractId first, so Despawn isn't refused
+	if not record or top.Parent ~= Players or not DealershipService.GarageHasRoom(top)
+		or not VehicleService.Despawn(c.model) then
+		notify(top, ("You wrecked %s's %s, but your garage is full: nobody gets it."):format(c.player.DisplayName, name))
+		notify(c.player, ("%s wrecked your %s. Contract failed."):format(top.DisplayName, name))
+		return
+	end
+	-- Model gone (the driver is left on foot); no yield: the record leaves the driver's data as the copy (StoredCash
+	-- and all) lands in the hitter's. AddRecord sets StolenDeliveredAt: the stolen-car sell hold.
+	if DataService.AddRecord(top, record) then
+		data.Cars[uuid] = nil
+	end
+	notify(c.player, ("%s wrecked your car and took it"):format(top.DisplayName))
+	notify(top, ("You took %s!"):format(name))
 end
 
 local function onTake(player: Player, index: unknown, uuid: unknown)
@@ -321,6 +336,10 @@ local function onTake(player: Player, index: unknown, uuid: unknown)
 	end
 	local record = data.Cars[uuid]
 	if not record or not CarCatalog[record.ModelId] then
+		return
+	end
+	if offer.hot and record.IsBeginner then
+		notify(player, "Hot contracts need a car that isn't your beginner car.")
 		return
 	end
 	if contracts[player] then

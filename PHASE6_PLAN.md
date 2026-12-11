@@ -70,6 +70,23 @@ The owner answered the open questions on 2026-12-11; see **Decisions**. Build st
    - Another player never blocks the spawn.
 5. **Cash counter** in a screen corner on PC, phone and tablet, clear of the mini map, chase HUD and menus. The owner's message was cut off after "with a short…"; built as a short "+$X" / "−$X" pop when cash changes (assumption, to confirm).
 
+## Hot contract feedback (owner, 2026-12-12, second round) — replaces the wreck rule in point 2 above
+1. **Bug: fast rams didn't count.** Contracts and chases already share one hit check (`ChaseService` Heartbeat, `Targets`), so the bug was in that shared check; chases had only been tested at 23–35 studs/s.
+   - The cause: on a fast ram the hitter's client bounces it off just before the bumpers meet, and the server's smoothed copy stops short. The faster the ram, the further short: 3.1 studs at 136 studs/s, outside `HitReach` (3).
+   - Fix, for chases and contracts alike:
+     - The reach grows with the closing speed: `max(HitReach, peak × HitReachTime 0.04 s)`, at most `HitReachMax` (8).
+     - The bounce test also needs the hitter's own speed to drop (`HitBounceDrop`, and at least half the closing-speed drop), so a fast car passing close by can't count.
+     - The plausibility cap for the car being hit is both cars' top speeds together (a knocked car can pass its own top speed).
+2. **Wrecked Hot contract: the top rammer gets the car, not cash.**
+   - At HP 0 the player with the most hits (ties: last hit) takes the car.
+     - Its record moves to their garage at once (no chase), with its stored car earnings, under a new uuid and with the stolen-car sell hold (10 min).
+     - The model is removed and the driver is left on foot.
+     - Messages: "<Name> wrecked your car and took it" and "You took <car>!".
+   - The 50% cash payout is removed (`WreckShare` is gone).
+   - If the top rammer's garage is full, nobody gets the car. It stays with its owner and the contract still fails.
+   - **No beginner cars on Hot contracts:** they're left out of the Hot car cards, and the server refuses them. Normal contracts still take them.
+   - The Hot offer on the board warns: "Everyone can ram you. Wrecked = the top rammer takes your car".
+
 ## What the docs list for Phase 6
 - **Instant sell** for `Economy.InstantSellPercent` (50%) of value, in the dealership (decision 1).
 - **Net worth** = cash + owned car values (§14), on the leaderboard (decision 4 excludes the beginner car).
@@ -177,7 +194,7 @@ CarEarnings = { Tick = 30, CapTicks = 240, -- 240 ticks = 2 h
 	PerTick = { Beginner = 3, Stock = 5, Street = 12, Sport = 30, Super = 70, Hyper = 160 },
 	CollectDistance = { Beginner = 3000, Stock = 4000, Street = 6000, Sport = 9000, Super = 13000, Hyper = 18000 },
 	SpeedFactor = 1.3, MinUpright = 0.5, GroundRay = 10, BarDistance = 400 },
-Contracts = { Pay = { Short = 300, Medium = 450, Long = 600 }, HotMultiplier = 5, HotHP = 150, WreckShare = 0.5,
+Contracts = { Pay = { Short = 300, Medium = 450, Long = 600 }, HotMultiplier = 5, HotHP = 150,
 	HourlyCap = 2400, HotHourlyCap = 4500, CapWindow = 3600,
 	Length = { Short = { 700, 1600 }, Medium = { 1600, 2800 }, Long = { 2800, 4500 } }, -- driven studs through the checkpoints
 	Checkpoints = 3, CheckpointRadius = 45, SpeedFactor = 1.3, LegDistanceShare = 0.8, AbandonTime = 60,
@@ -233,6 +250,7 @@ All amounts are placeholders until Phase 12 (`Config.CarEarnings`).
   - rate limit (2 s);
   - the offer came from this board visit;
   - the car is in your data and not out stolen (a car in a chase is out stolen);
+  - Hot only: not your beginner car (the Hot car cards leave it out too);
   - you're not in a chase;
   - you're within `Garage.RequestRange` of your garage;
   - you have no contract running;
@@ -259,14 +277,17 @@ All amounts are placeholders until Phase 12 (`Config.CarEarnings`).
   - Pay = `Pay[length]` × `HotMultiplier` (5).
   - The car has `HotHP` (150). Every other player driving a car is checked against it with the chase hit check (`ChaseService.Targets`, same Heartbeat code as chases: hull contact, peak closing speed, `HitCooldown`, plausibility caps), `Chase.DamagePerHit` (10) a hit.
   - Every player sees one server billboard above the car: "HOT CONTRACT $X" with the chase-style HP bar under it (lifted by its own height, so it sits above the §B collect bar), plus a pulsing yellow dot on every mini map (2 Hz).
-  - **At HP 0** the contract fails for the driver. The player with the most hits (ties: last hit) gets `WreckShare` (50%) of the pay, limited by and logged on **their own** Hot cap.
+  - **At HP 0** the contract fails for the driver and the player with the most hits (ties: last hit) **takes the car**:
+    - The record moves to their garage at once via `DataService.AddRecord`. It keeps its stored earnings, gets a new uuid, and `StolenDeliveredAt` starts the 10-minute sell hold.
+    - The model is removed, so the driver is on foot. Nobody gets cash.
+    - If their garage is full, nothing moves: the car stays with its owner.
 - **Pay and caps:**
   - Each player has a separate rolling cap for Normal ($2,400/h) and Hot, stored in `data.ContractLog` (saved, so rejoining doesn't reset it).
   - A payout is limited to the cap left.
 - **Ending:** the contract fails when the car is gone (destroyed), you leave, you're out of it for 60 s, a leg is too fast, or a Hot car reaches HP 0. **The car is never removed by a contract ending**; it stays your active car where it is.
 - **Hot cap proposal: $4,500 per player per hour** (placeholder): one Hot Long ($3,000) plus a bit, or two Hot Shorts ($1,500 each) and a Medium.
   - With the Normal cap, contracts top out at $6,900/h for a player nobody rams.
-  - Hot pays 5× but can be wrecked by anyone, and a wreck pays the rammer, not you. Wreck payouts use the rammer's own Hot cap.
+  - Hot pays 5× but can be wrecked by anyone, and a wreck costs you the car itself (the top rammer takes it).
   - Raise or lower it in `Config.Contracts.HotHourlyCap`.
 - **Spawning your car at your garage** (garage menu and contracts):
   - Other players' empty cars in your bay are moved to the nearest free spot (a car-sized box with nothing solid in it, on a grid around the bay).
@@ -318,7 +339,9 @@ All amounts are placeholders until Phase 12 (`Config.CarEarnings`).
    - No repeated destination.
    - The car picker lists only spawnable cars; the picked car spawns at your garage and the contract starts once you're in.
    - A contract car can't be stolen, stored or sold, and the garage won't swap it.
-   - Hot: marker, HP bar and mini-map dot seen by others, checkpoints not; a real ram takes 10 HP; at HP 0 the top rammer gets 50% (on their Hot cap) and the contract fails.
+   - Hot: marker, HP bar and mini-map dot seen by others, checkpoints not; a real ram takes 10 HP.
+   - Hot rams: 20 real high-speed rams (different cars, a fast car on a slow contract car) → at least 18 count; gentle pushes and fast close passes → 0.
+   - Hot wreck: the car moves to the top rammer with its stored cash and the sell hold; the driver is on foot. A full garage → no transfer. A beginner car is refused for Hot.
    - Get out → countdown; get back in → it stops; 60 s out → fail, the car stays.
    - The car stays after success and after failure.
    - Spam `TakeContract`.
@@ -344,7 +367,7 @@ All amounts are placeholders until Phase 12 (`Config.CarEarnings`).
   - Owning more, and rarer, cars clearly earns more.
 - **Approved numbers (approval point 2):**
   - Beginner car $360/h plus Normal contracts $2,400/h = $2,760/h, so a Street car in about **1.8 h**.
-  - Hot contracts (5× pay, cap $4,500/h proposed) can shorten that a lot for a player nobody wrecks; in a busy server, rammers take half the pay of each wreck.
+  - Hot contracts (5× pay, cap $4,500/h proposed) can shorten that a lot for a player nobody wrecks; in a busy server a wreck costs the driver the car (never a beginner car, which can't go on Hot).
 
 ## Build order (on branch `phase6-draft`)
 1. `EconomyService`: `SellPrice`, `GetNetWorth`, the NetWorth leaderstat (before Cash) and its 1 Hz refresh.

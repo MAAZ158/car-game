@@ -90,12 +90,17 @@ local function showOffers()
 end
 
 -- Step 2 after picking an offer: which of your cars does it (big touch-friendly cards, best car first).
-local function showCars(index: number, cars)
+local function showCars(index: number, cars, hot: boolean)
 	clear(picker)
 	picker.Visible, list.Visible = true, false
 	title.Text = "Pick your car"
 	close.Text = "Back"
-	local sorted = table.clone(cars or {})
+	local sorted = {}
+	for _, c in cars or {} do
+		if not (hot and c.beginner) then -- the server refuses beginner cars on Hot contracts too
+			table.insert(sorted, c)
+		end
+	end
 	table.sort(sorted, function(a, b)
 		local ca, cb = CarCatalog[a.carId], CarCatalog[b.carId]
 		return (ca and ca.BaseValue or 0) > (cb and cb.BaseValue or 0)
@@ -138,7 +143,8 @@ local function showCars(index: number, cars)
 		end)
 	end
 	if #sorted == 0 then
-		local l = label(picker, "No car you can use right now.")
+		local l = label(picker, if hot then "No car you can use: Hot contracts need a non-beginner car."
+			else "No car you can use right now.")
 		l.Size = UDim2.new(0, 300, 1, -10)
 	end
 end
@@ -155,13 +161,13 @@ local function openBoard(info)
 	for i, o in info.offers or {} do
 		local text = ("%s%s · %s studs · %s"):format(if o.hot then "HOT " else "", o.length, commas(o.distance), money(o.pay))
 		if o.hot then
-			text ..= "\nEveryone sees it, and can ram you!"
+			text ..= "\nEveryone can ram you. Wrecked = the top rammer takes your car"
 		end
 		local b = textButton(list, text, if o.hot then HOT_COLOR else NORMAL_COLOR)
 		b.Name = "Offer" .. i
 		b.Size = UDim2.new(1, -8, 0, rowHeight)
 		b.Activated:Connect(function()
-			showCars(i, info.cars)
+			showCars(i, info.cars, o.hot)
 		end)
 	end
 	if #(info.offers or {}) == 0 then

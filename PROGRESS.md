@@ -1,5 +1,51 @@
 # Progress Log
 
+## 2026-12-12 — Phase 6: Hot contract feedback, round 2 (branch `phase6-draft`, not merged) — built and playtested
+
+PHASE6_PLAN.md has a new "Hot contract feedback (second round)" section, and §6, §C, §7 and §8 are updated.
+
+**Fast rams didn't count: found and fixed**
+- Contracts and chases already ran the same hit code (`ChaseService` Heartbeat over chases and `Targets`), so this was a bug in the shared check. The earlier chase test (20/22) only had rams at 23–35 studs/s; fast rams had never been tested.
+- **Measured on the server with real W rams (AurexZenith into a parked BoltMini):**
+  - At 117 studs/s the hulls got to 0.46 studs, and the ram counted.
+  - At 136 studs/s the closest the server ever saw was **3.14 studs**. The rammer's client bounces it off just before contact and the server's smoothed copy stops short. That's outside `HitReach` 3, so the ram didn't count.
+  - A 141 studs/s near-miss (5.9 studs to the side, no contact) also showed the risk of simply widening the reach: the closing speed is measured between car centres, so it drops as a car passes alongside.
+- **Fix (`ChaseService` + `Config.Chase`; chases get it too):**
+  - The reach grows with the closing speed: `clamp(peak × HitReachTime 0.04, HitReach 3, HitReachMax 8)`.
+  - A bounce now also needs the **hitter's own speed** to drop (≥ `HitBounceDrop` and ≥ half the closing-speed drop). A pass-by doesn't change it.
+  - The car being hit may move up to both cars' top speeds together before its samples are ignored (a knocked slow car goes faster than its own top speed). The hitter still uses its own cap.
+
+**Wrecked Hot contract: the top rammer takes the car**
+- At HP 0, the record moves at once to the top rammer (ties: last hit):
+  - `AddRecord` gives it a new uuid, carries `StoredCash` over, and `StolenDeliveredAt` starts the 10-minute sell hold.
+  - The model is removed (`Despawn`, before any data moves), and the driver is left on foot.
+  - The messages are "<Name> wrecked your car and took it" and "You took <car>!".
+  - No cash is paid (`WreckShare` removed).
+- If the rammer's garage is full, nothing moves: the contract still fails and both players are told.
+- Hot contracts refuse beginner cars: the Hot car cards leave them out, and the server refuses them ("Hot contracts need a car that isn't your beginner car."). Normal contracts are unchanged.
+- The Hot offer on the board reads "Everyone can ram you. Wrecked = the top rammer takes your car".
+
+**Tests (2-player playtest, real W rams from Player2 on the highway; car positions set on each owner's client in playtest evals)**
+
+| Test | Result |
+|---|---|
+| 20 real high-speed rams into a Hot BoltMini (Stock), parked side-on, from behind, head-on and at 45° both ways. Rammers: AurexZenith (Hyper) ×10 at 97–148 studs/s, VantaCoupe (Street) ×5 at 89–124, RookWagon (Stock) ×5 at 72–108 | **20 / 20 counted.** Server gap at the hit 0.11–5.26. Two rams never came within the old 3-stud reach (closest 3.09 and 4.21) and count only with the new one |
+| Gentle pushes at 14.4 and 13.9 studs/s | 0 hits |
+| Fast close passes at 107.5 studs/s, 4.55 and 4.16 studs apart (the second inside the new 4.3-stud reach) | 0 hits |
+| A light ram at 24 studs/s | 1 hit (above `HitMinRelSpeed` 20, as designed) |
+| Hot car cards (real click on the Hot offer) | Kestrel GT and Bolt Mini listed, Pacer (beginner) left out |
+| Forced `TakeContract` with the Pacer on the Hot offer | Refused with the message, no contract |
+| Wreck (HP set to 10, $777 stored on the car, real ram by the RookWagon) | Player1's record gone, model removed, Player1 on foot; Player2 got a BoltMini (new uuid, not beginner) with $782 stored ($777 plus a 30 s tick). Its sell row showed "Just stolen, wait 9:53"; a forced `InstantSell` from Player2's garage was refused ("Just stolen, wait 9:43") with the record kept. No cash moved. Both messages arrived |
+| Wreck with the rammer's garage full (5/5; Hot Kestrel GT) | No transfer: Player1 keeps the Kestrel and stays seated, the contract fails, the marker is removed; "…your garage is full: nobody gets it" / "Player2 wrecked your Kestrel GT. Contract failed." |
+
+**Found, not fixed:** after the server swaps a seated player's active car (`SpawnOwnedCar` while they sit in another car), the new car's A-Chassis didn't drive until the player was seated again. That happened only in my test setup. Players spawn cars on foot at the garage terminal, but it's worth knowing.
+
+**Not tested / limits:**
+- **Every ram was against a parked contract car.** Real W input only reaches the focused window, so two players can't drive with real keys at the same time. Rams on a moving car weren't tested; the new reach and bounce rules don't depend on the target moving.
+- No screenshot of the new board text (checked by reading the button text).
+
+**Cleanup:** all test cars removed; Player1 back to Pacer Hatch and $13,950, Player2 to Rook Wagon and $11,000 (car earnings during the tests changed both); contract logs and last routes cleared.
+
 ## 2026-12-12 — Phase 6: owner's playtest feedback (branch `phase6-draft`, not merged) — built and playtested
 
 The owner's five feedback points are done; PHASE6_PLAN.md has a new "Playtest feedback decisions" section, and §5, §6, §C, §7 and §8 are updated. All money stays a placeholder.

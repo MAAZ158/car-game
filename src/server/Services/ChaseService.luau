@@ -431,8 +431,10 @@ local function topSpeed(model: Model): number
 	return (car and car.TopSpeed or 210) / 1.008 * cfg.MaxPlausibleSpeedFactor -- km/h -> studs/s (1 stud = 0.28 m)
 end
 
--- Closing speed of A toward B at frames[i]: the smaller of the reported velocities and the movement measured over
--- at least MEASURE_SPAN. nil when there's no sample, or either car moves faster than it can (teleport, speed hack).
+-- Closing speed of A (the hitter) toward B at frames[i]: the smaller of the reported velocities and the movement
+-- measured over at least MEASURE_SPAN. nil when there's no sample, or A moves faster than it can (teleport, speed
+-- hack), or B faster than both cars' top speeds together (a knocked car can pass its own top speed; too fast for
+-- that only teleports).
 local function closingAt(a: Model, b: Model, i: number): number?
 	local f = frames[i]
 	local sa, sb = f.cars[a], f.cars[b]
@@ -448,7 +450,7 @@ local function closingAt(a: Model, b: Model, i: number): number?
 				return nil
 			end
 			local va, vb = (sa.pos - pa.pos) * FLAT / dt, (sb.pos - pb.pos) * FLAT / dt
-			if va.Magnitude > topSpeed(a) or vb.Magnitude > topSpeed(b) then
+			if va.Magnitude > topSpeed(a) or vb.Magnitude > topSpeed(a) + topSpeed(b) then
 				return nil
 			end
 			return math.min(CarImpact.Closing(sa.pos, sb.pos, sa.vel, sb.vel), CarImpact.Closing(sa.pos, sb.pos, va, vb))
@@ -469,15 +471,33 @@ local function peakClosing(a: Model, b: Model, now: number, window: number): num
 	return best
 end
 
--- Whether A just bounced off B: its closing speed fell by HitBounceDrop (and by half) within HitBounceTime. Braking
--- can't do that (A-Chassis brakes lose ~7 studs/s in 0.15 s); CrashController's crash response does it in a frame.
+-- Flat speed A lost over the last HitBounceTime s (its reported velocity).
+local function speedDrop(a: Model, now: number): number
+	local latest = frames[#frames].cars[a]
+	local best = 0
+	for i = #frames, 1, -1 do
+		if now - frames[i].t > cfg.HitBounceTime then
+			break
+		end
+		local s = frames[i].cars[a]
+		best = math.max(best, s and (s.vel * FLAT).Magnitude or 0)
+	end
+	return latest and best - (latest.vel * FLAT).Magnitude or 0
+end
+
+-- Whether A just bounced off B: its closing speed fell by HitBounceDrop (and by half) within HitBounceTime, and A's
+-- own speed fell by HitBounceDrop and half that much (a car passing close by loses closing speed as it comes level,
+-- not its own speed). Braking can't do that (A-Chassis brakes lose ~7 studs/s in 0.15 s); CrashController's crash
+-- response does it in a frame.
 local function bounced(a: Model, b: Model, now: number): boolean
 	local latest = closingAt(a, b, #frames)
 	if not latest then
 		return false
 	end
 	local before = peakClosing(a, b, now, cfg.HitBounceTime)
-	return before - latest >= math.max(cfg.HitBounceDrop, before * 0.5)
+	local drop = before - latest
+	return drop >= math.max(cfg.HitBounceDrop, before * 0.5)
+		and speedDrop(a, now) >= math.max(cfg.HitBounceDrop, drop * 0.5)
 end
 
 local function pairLeft(earner: number, holder: number): (string, number)
@@ -661,9 +681,15 @@ local function heartbeat()
 		local gap = CarImpact.Gap(pr.hull, pr.target)
 		-- Contact: the hulls touch on the server, or nearly touch and the hitter just bounced off. Each driver's car
 		-- reaches the server in steps (and CrashController bounces a fast car from up to speed x frame time away), so
-		-- the frame where they really touched is often never seen here.
-		local near = gap <= cfg.HitRange or (gap <= cfg.HitReach and not part.scored and bounced(pr.car, pr.model, now))
-		if gap > cfg.HitReach + 1 then
+		-- the frame where they really touched is often never seen here; the faster the ram, the further short it stops
+		-- on the server (playtest: 3.1 studs at 136 studs/s), so the reach grows with the closing speed.
+		local reach = cfg.HitReach
+		if gap > cfg.HitRange and gap <= cfg.HitReachMax then
+			reach = math.clamp(peakClosing(pr.car, pr.model, now, cfg.HitWindow) * cfg.HitReachTime, cfg.HitReach,
+				cfg.HitReachMax)
+		end
+		local near = gap <= cfg.HitRange or (gap <= reach and not part.scored and bounced(pr.car, pr.model, now))
+		if gap > reach + 1 then
 			if part.touching and not part.scored then
 				log(("%s contact by %s, no hit: min gap %.2f, peak %.1f"):format(pr.id, pr.player.Name,
 					part.minGap, part.peak))
