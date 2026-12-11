@@ -1,6 +1,6 @@
 # Progress Log
 
-## 2026-12-11 — Phase 6 steps 5–6: car earnings + Contracts (branch `phase6-draft`, not merged) — BUILT, NOT TESTED
+## 2026-12-11 — Phase 6 steps 5–6: car earnings + Contracts (branch `phase6-draft`, not merged) — built and playtested
 
 Approval point 2 passed. The owner approved the car earnings numbers, renamed courier jobs to **Contracts** (Normal + Hot), marked every money amount as a placeholder until Phase 12, and asked for the phone spawn-alert fix. PHASE6_PLAN.md has been updated with all of this (top note, approval point 2 decisions, §B, §C, §5, §6, §7 tests 9–11, §8, build order).
 
@@ -19,10 +19,10 @@ Approval point 2 passed. The owner approved the car earnings numbers, renamed co
   - A gold "$X" bar plus a progress bar above the car, seen by everyone.
 - **`ContractService` (new) + `ContractController` (new):**
   - A "Contracts" prompt (key **G**; C is the A-Chassis clutch) on each garage terminal opens the board: Normal Short / Medium / Long plus one Hot.
-  - Routes are 3 car-spawn points in order. The length band is set by the straight distance to the last one, and the destination is never the same as last time.
+  - Routes are up to 3 car-spawn points in order, always moving forward. The length band is set by the driven length, and the destination is never the same as last time.
   - Server checks:
     - checkpoint order;
-    - a minimum leg time (a leg that's too fast fails the contract);
+    - a minimum leg time plus the distance really travelled on each leg (either check failing fails the contract);
     - rolling hourly caps per type, saved in `data.ContractLog`;
     - rate limit;
     - you're at your garage;
@@ -45,20 +45,73 @@ Approval point 2 passed. The owner approved the car earnings numbers, renamed co
   - Stealing a contract car doesn't need garage room.
   - The steal HUD ignores contract cars.
 
-**Not tested: the Studio MCP connection failed for this whole session.**
-- The tools never loaded, even though `claude mcp list` reported the server as connected.
-- Starting the MCP server through a local bridge and running the Luau syntax checker were both blocked by the session's permission classifier, so I stopped there.
-- `rojo build` passes (the project builds). There is **no Luau syntax or type check and no playtest yet.**
-- No test cars were created, so there was nothing to remove.
+**Fixes found in playtest (included):**
+1. **Teleport gap in contracts.** The minimum leg time ran from the start of the leg, so waiting it out and then teleporting to the checkpoint passed.
+   - Now the server also adds up the distance the job car really travels at 5 Hz; steps faster than top speed × 1.3 count 0.
+   - A leg with less than 80% of its straight length really travelled fails the contract (`LegDistanceShare`).
+2. **Routes backtracked**, and a "Short" could be longer than a "Medium".
+   - Checkpoints now always move forward toward the destination.
+   - The band is chosen by **driven** length.
+   - Short now starts at 700 studs (plot 5 had no Short at all).
+   - Checked: all 20 plots get at least one Short / Medium / Long; plots 6 and 13 have only one Short destination.
+3. **The phone mini map drew over the garage menu.** The garage menu and contract board now have display order 7, above the mini map (5) and spawn alerts (6).
 
-**Next session (Studio connected), the tests in PHASE6_PLAN §7 9–11:**
-- Time each rarity's collect drive.
-- Earning only while online, and the cap.
-- A stolen car's cash goes to the thief.
-- Hot contract theft pays the thief.
-- Teleport / speed / flying / spam checks.
-- Phone check of the spawn-alert fix.
-- Remove the test cars, then log the results here.
+**Tests** (2-player Studio playtests, Studio MCP; real key presses, clicks and driving where marked):
+
+| Test | Result |
+|---|---|
+| Earning tick | Beginner car +$3 every 30 s (3 → 6) |
+| Cap | Beginner set to $717, then stayed at **$720** over the next tick |
+| Only online | Player1 left with $54; after a few minutes offline and a rejoin: $57 (at most one tick, not 4–6) |
+| Stolen car earns nothing | While Hot the Aurex stayed at $1,300; Player1's Pacer ticked +3 |
+| Collection, beginner (**real driving**, W held on the expressway deck) | 3,000 studs at 107 studs/s ≈ 30 s; cash +$720 exactly, car emptied, toast "Collected $720 from your Pacer Hatch!" |
+| Collection speed, Hyper (**real driving**) | Reaches 206 studs/s (its top speed); every legal sample counted |
+| Collect times on open road (measured speeds) | Beginner ~30 s, Stock ~40 s, Street ~50 s, Sport ~65 s, Super ~80 s, Hyper ~100 s. City driving with turns is slower (likely 1.5–2×). |
+| Teleport 500 studs mid-run | +0 |
+| 2× top speed for 1,236 studs | +7 (one boundary sample) |
+| Flying 40 studs up for 300 studs | +0 |
+| Upside down for 200 studs | +0 |
+| Legal control move, 300 studs | +300 |
+| Get out | Run and bar removed; re-entering starts at 0 |
+| Bar seen by others | Player2's client sees the "$500" bar (BillboardGui, 400 studs) on Player1's car |
+| Stolen car's cash goes to thief | Real F steal (correctly timed presses through the real remote), then the chase-win handover (`GiveCar`): Player2's record has the **$1,300**, Player1's record is gone, Player2 gets a run with a "$1,300" bar |
+| Garage row | "Pacer Hatch (Stock) / $27 stored · drive 3,000 studs" |
+| Contract board (**real G press**) | 3 Normal + 1 Hot, caps shown; takes with a real click |
+| Normal contract payout | 3 checkpoints at a legal 120 studs/s (server-moved): +$600, logged, job car removed, HUD "Contract $600 · checkpoint 3/3 · 2,040 studs" |
+| Checkpoint order | Reaching checkpoint 2 first: still on 1; then 1 → 2 → 3 |
+| Teleport after waiting 10 s | Contract failed ("impossibly fast"), job car removed, HUD cleared |
+| Spam `TakeContract` ×20 | 1 contract, 1 job car |
+| No repeated destination | `LastContractRoute` saved; the next board offered other destinations |
+| Hot contract | Marker "HOT CONTRACT $1,350" and 1 yellow mini-map dot seen by Player2; job car State Hot, stealable |
+| Hot theft (**real F**, correctly timed presses) | Holder → Player2, HUD moved to them, no chase. Player2 drove the rest: **Player2 +$1,350**, Player1 +$0, toast "Player2 delivered your Hot contract and took the pay." |
+| Normal job car can't be stolen | Stealable = false; a forced-on Steal prompt + real F started nothing |
+| Cap reached | Board "Hourly cap left: $0", take refused ("You've hit the hourly contract cap") |
+| Caps saved | After a server restart: Player1 Normal cap still $0, Player2 Hot cap still $450 |
+| Abandoned job car | Removed about 60 s after the driver got out, "Contract failed: the job car was left behind." |
+| Phone (iPhone 13 landscape) | Spawn-alert banners hidden while the garage menu is open, shown again after closing; two-line garage row fits (46 px); contract board fits all 4 offers |
+
+**Screenshots:** `G:\roblox games\car-game-backups\phase6-step5-6-screens\`
+- `phone-garage-earnings-row.jpg`
+- `phone-contract-board.jpg`
+
+**Not tested / known limits:**
+- **Contract routes were driven by server moves at legal speed (120 studs/s), not by steering through the city.** The checks are the same server code, but how long a real city route takes isn't measured.
+- **Collection times for Stock–Hyper are worked out from measured top speeds on the open highway.** City driving is slower.
+- The display-order change was checked live by setting it on the client; the code is synced but hasn't run in a fresh playtest yet.
+- A holder leaving mid-contract wasn't run (the code path is the same `fail` as abandonment).
+- Hovering under 10 studs still counts toward a collection.
+- Selling a car loses its stored cash (the confirm warns).
+
+**Cleanup:**
+- Removed the test cars (Player2's Aurex).
+- Cash reset to $13,950 / $11,000.
+- Stored cash, contract logs and last routes cleared.
+- 0 owned or job cars in the world.
+- Playtest ended, so the data is saved.
+
+**Connection note:** the Studio MCP connection dropped at the start of this session. With the owner's permission I reconnected through a local bridge, and then the session's own Studio tools came back.
+
+**Next:** the owner approves the Hot cap ($1,800/h) and reviews. Then the final playtest → merge and publish (approval point 4). Not merged.
 
 ## 2026-12-11 — Phase 6 steps 1–3: instant sell, net worth, garage Sell button (branch `phase6-draft`, not merged) — STOP at approval point 2
 

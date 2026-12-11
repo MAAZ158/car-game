@@ -158,8 +158,8 @@ CarEarnings = { Tick = 30, CapTicks = 240, -- 240 ticks = 2 h
 	SpeedFactor = 1.3, MinUpright = 0.5, GroundRay = 10, BarDistance = 400 },
 Contracts = { Pay = { Short = 300, Medium = 450, Long = 600 }, HotMultiplier = 3,
 	HourlyCap = 2400, HotHourlyCap = 1800, CapWindow = 3600,
-	Length = { Short = { 800, 1600 }, Medium = { 1600, 2800 }, Long = { 2800, 4500 } }, -- straight studs, garage -> last checkpoint
-	Checkpoints = 3, CheckpointRadius = 45, SpeedFactor = 1.3, JobCarId = "PacerHatch", AbandonTime = 60,
+	Length = { Short = { 700, 1600 }, Medium = { 1600, 2800 }, Long = { 2800, 4500 } }, -- driven studs through the checkpoints
+	Checkpoints = 3, CheckpointRadius = 45, SpeedFactor = 1.3, LegDistanceShare = 0.8, JobCarId = "PacerHatch", AbandonTime = 60,
 	TakeCooldown = 2, MarkerDistance = 2000, MapRate = 2 },
 ```
 
@@ -204,8 +204,9 @@ All amounts are placeholders until Phase 12 (`Config.CarEarnings`).
   - one **Hot** contract of a random length;
   - your cap left for each type.
 - **Route:**
-  - `Checkpoints` (3) car-spawn points in order. The last one is a random spawn point whose straight distance from your garage falls in the length band (Short 800–1,600, Medium 1,600–2,800, Long 2,800–4,500 studs).
-  - The in-between checkpoints are the spawn points nearest to evenly spaced spots on the straight line.
+  - Up to `Checkpoints` (3) car-spawn points in order. The last one is a random spawn point. The **driven length** (garage → each checkpoint) picks the band: Short 700–1,600, Medium 1,600–2,800, Long 2,800–4,500 studs.
+  - The in-between checkpoints are the spawn points nearest to evenly spaced spots on the straight line, each further along than the last and not far off the line (no backtracking).
+  - The city has only 31 spawn points, so some Short routes have just the destination. Every plot gets at least one route of each length (checked for all 20 plots; plots 6 and 13 have only one Short destination).
   - The destination is never the same as your last contract's (`data.LastContractRoute`).
 - **Taking one:** the server checks:
   - rate limit (2 s);
@@ -218,7 +219,11 @@ All amounts are placeholders until Phase 12 (`Config.CarEarnings`).
   The job car (`JobCarId`, a Pacer Hatch) appears in your bay and seats you. It's your active car, so taking out another car ends a Normal contract.
 - **Driving:**
   - A checkpoint counts when the holder drives the job car within 45 studs of it.
-  - A leg done faster than its straight length ÷ (top speed × 1.3) **fails the contract** ("impossibly fast"). A teleport or speed hack can't pass.
+  - A leg **fails the contract** if either is true:
+    - it was done faster than its straight length ÷ (top speed × 1.3);
+    - the job car really travelled less than 80% of that length on it (`LegDistanceShare`), counted from 5 Hz server samples where any step faster than top speed × 1.3 counts 0.
+
+    So a teleport fails even after waiting out the minimum time; the playtest found that gap and it's now closed.
   - Checkpoints must be in order.
   - HUD (bottom centre): "Contract $X · checkpoint n/3 · N studs".
   - A tall see-through column marks the next checkpoint, and a green square shows it on the mini map.

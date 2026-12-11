@@ -24,7 +24,7 @@ local ContractService = {}
 
 type Offer = { hot: boolean, length: string, pay: number, from: Vector3, points: { Vector3 }, key: string, distance: number }
 type Contract = { model: Model, courier: Player, holder: Player?, offer: Offer, next: number, legStart: number,
-	lastDriven: number }
+	lastDriven: number, legDist: number, lastPos: Vector3, lastT: number }
 
 local offers: { [Player]: { Offer } } = {}
 local contracts: { [Model]: Contract } = {}
@@ -83,37 +83,29 @@ local function activeFor(player: Player): Contract?
 	return nil
 end
 
--- A route from `from` whose last checkpoint is a car-spawn point within the length band, with the in-between
--- checkpoints at the spawn points nearest to evenly spaced spots on the straight line. nil if no point fits.
-local function makeOffer(from: Vector3, length: string, hot: boolean, avoid: { [string]: boolean }): Offer?
-	local band = cfg.Length[length]
-	local all, candidates = {}, {}
-	for _, p in CollectionService:GetTagged("CarSpawnPoint") do
-		if p:IsA("BasePart") then
-			table.insert(all, p.Position)
-			local d = flat(p.Position - from)
-			if d >= band[1] and d <= band[2] and not avoid[pointKey(p.Position)] then
-				table.insert(candidates, p.Position)
-			end
-		end
-	end
-	if #candidates == 0 then
-		return nil
-	end
-	local dest = candidates[math.random(#candidates)]
-	local points, used = {}, { [pointKey(dest)] = true }
+-- Checkpoints from `from` to `dest`: the in-between ones are the spawn points nearest to evenly spaced spots on
+-- the straight line, each further along than the one before and not far off the line (no backtracking). Returns the
+-- points (dest last) and the driven length through them.
+local function route(from: Vector3, dest: Vector3, all: { Vector3 }): ({ Vector3 }, number)
+	local line = Vector3.new(dest.X - from.X, 0, dest.Z - from.Z)
+	local len = line.Magnitude
+	local dir = line.Unit
+	local points, progress = {}, 0
 	for i = 1, cfg.Checkpoints - 1 do
-		local target = from:Lerp(dest, i / cfg.Checkpoints)
+		local spot = from:Lerp(dest, i / cfg.Checkpoints)
 		local best, bestD = nil, math.huge
 		for _, p in all do
-			local d = flat(p - target)
-			if d < bestD and not used[pointKey(p)] then
+			local rel = Vector3.new(p.X - from.X, 0, p.Z - from.Z)
+			local along = rel:Dot(dir) / len
+			local off = (rel - dir * rel:Dot(dir)).Magnitude
+			local d = flat(p - spot)
+			if along > progress + 0.1 and along < 0.9 and off < len * 0.35 and d < bestD then
 				best, bestD = p, d
 			end
 		end
 		if best then
-			used[pointKey(best)] = true
 			table.insert(points, best)
+			progress = Vector3.new(best.X - from.X, 0, best.Z - from.Z):Dot(dir) / len
 		end
 	end
 	table.insert(points, dest)
@@ -122,8 +114,33 @@ local function makeOffer(from: Vector3, length: string, hot: boolean, avoid: { [
 		distance += flat(p - at)
 		at = p
 	end
-	return { hot = hot, length = length, pay = cfg.Pay[length] * (if hot then cfg.HotMultiplier else 1), from = from,
-		points = points, key = pointKey(dest), distance = math.floor(distance) }
+	return points, distance
+end
+
+-- A route from `from` to a random car-spawn point whose driven length fits the length band. nil if none fits.
+local function makeOffer(from: Vector3, length: string, hot: boolean, avoid: { [string]: boolean }): Offer?
+	local band = cfg.Length[length]
+	local all = {}
+	for _, p in CollectionService:GetTagged("CarSpawnPoint") do
+		if p:IsA("BasePart") then
+			table.insert(all, p.Position)
+		end
+	end
+	local order = table.clone(all)
+	for i = #order, 2, -1 do
+		local j = math.random(i)
+		order[i], order[j] = order[j], order[i]
+	end
+	for _, dest in order do
+		if flat(dest - from) <= band[2] and not avoid[pointKey(dest)] then
+			local points, distance = route(from, dest, all)
+			if distance >= band[1] and distance <= band[2] then
+				return { hot = hot, length = length, pay = cfg.Pay[length] * (if hot then cfg.HotMultiplier else 1),
+					from = from, points = points, key = pointKey(dest), distance = math.floor(distance) }
+			end
+		end
+	end
+	return nil
 end
 
 local function sendState(player: Player?, c: Contract?)
@@ -282,7 +299,7 @@ local function onTake(player: Player, index: unknown)
 	data.LastContractRoute = offer.key
 	local now = os.clock()
 	local c: Contract = { model = model, courier = player, holder = player, offer = offer, next = 1, legStart = now,
-		lastDriven = now }
+		lastDriven = now, legDist = 0, lastPos = spawn.Position, lastT = now }
 	contracts[model] = c
 	task.spawn(VehicleService.SeatDriver, model, humanoid)
 	sendState(player, c)
@@ -322,15 +339,24 @@ local function step()
 			continue
 		end
 		local primary = model.PrimaryPart
+		if primary then -- distance really travelled this leg; a step faster than the car can go counts 0
+			local moved = flat(primary.Position - c.lastPos)
+			if moved <= top * (now - c.lastT) then
+				c.legDist += moved
+			end
+			c.lastPos, c.lastT = primary.Position, now
+		end
 		local target = c.offer.points[c.next]
 		if holder and driver == holder and primary and flat(primary.Position - target) <= cfg.CheckpointRadius then
 			local from = if c.next == 1 then c.offer.from else c.offer.points[c.next - 1]
-			if now - c.legStart < flat(target - from) / top then
+			local legLength = flat(target - from)
+			if now - c.legStart < legLength / top or c.legDist < legLength * cfg.LegDistanceShare then
 				fail(c, "Contract failed: that leg was impossibly fast.")
 				continue
 			end
 			c.next += 1
 			c.legStart = now
+			c.legDist = 0
 			if c.next > #c.offer.points then
 				complete(c, holder)
 			else

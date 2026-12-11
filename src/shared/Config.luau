@@ -84,16 +84,18 @@ return {
 		SpeedFactor = 1.3, MinUpright = 0.5, GroundRay = 10, BarDistance = 400 },
 
 	-- [TUNE] Contracts (PHASE6_PLAN.md §C), from the contract board at your garage terminal. Drive the job car (JobCarId)
-	-- through Checkpoints car-spawn points in order. The straight distance from your garage to the last one picks the
-	-- length (Length bands, studs) and Pay. Hot contracts pay HotMultiplier x, can be stolen (whoever drives the job car
+	-- through up to Checkpoints car-spawn points in order, each one further along toward the last. The route's driven
+	-- length (garage -> checkpoints) picks the length (Length bands, studs) and Pay. Hot contracts pay HotMultiplier x, can be stolen (whoever drives the job car
 	-- through the last checkpoint is paid) and have their own cap. Caps: HourlyCap / HotHourlyCap paid per player over
-	-- the last CapWindow s. A leg done faster than its straight length / (top speed x SpeedFactor) fails the contract.
+	-- the last CapWindow s. A leg fails the contract if it's done faster than its straight length / (top speed x
+	-- SpeedFactor), or if the job car really travelled less than LegDistanceShare of that length on it (5 Hz samples;
+	-- steps faster than top speed x SpeedFactor count 0, so a teleport after waiting out the time still fails).
 	-- CheckpointRadius: studs. AbandonTime: s with its holder not driving before the job car is removed.
 	-- MarkerDistance: studs the Hot marker over the car shows from. MapRate: Hz of Hot contract mini-map positions.
 	Contracts = { Pay = { Short = 300, Medium = 450, Long = 600 }, HotMultiplier = 3,
 		HourlyCap = 2400, HotHourlyCap = 1800, CapWindow = 3600,
-		Length = { Short = { 800, 1600 }, Medium = { 1600, 2800 }, Long = { 2800, 4500 } },
-		Checkpoints = 3, CheckpointRadius = 45, SpeedFactor = 1.3, JobCarId = "PacerHatch", AbandonTime = 60,
+		Length = { Short = { 700, 1600 }, Medium = { 1600, 2800 }, Long = { 2800, 4500 } },
+		Checkpoints = 3, CheckpointRadius = 45, SpeedFactor = 1.3, LegDistanceShare = 0.8, JobCarId = "PacerHatch", AbandonTime = 60,
 		TakeCooldown = 2, MarkerDistance = 2000, MapRate = 2 },
 
 	Freeze = { Duration = 5, UsesPerDay = 1, DurationDays = 7 },

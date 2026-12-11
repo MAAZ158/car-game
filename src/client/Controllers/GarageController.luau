@@ -140,7 +140,7 @@ local function build()
 	gui = Instance.new("ScreenGui")
 	gui.Name = "Garage"
 	gui.ResetOnSpawn = false
-	gui.DisplayOrder = 5
+	gui.DisplayOrder = 7 -- above the mini map (5) and spawn alerts (6): menus must not be covered
 
 	panel = Instance.new("Frame")
 	panel.Name = "Panel"

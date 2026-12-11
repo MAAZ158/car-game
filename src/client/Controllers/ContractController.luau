@@ -100,7 +100,7 @@ local function build()
 	gui = Instance.new("ScreenGui")
 	gui.Name = "Contracts"
 	gui.ResetOnSpawn = false
-	gui.DisplayOrder = 5
+	gui.DisplayOrder = 7 -- above the mini map (5) and spawn alerts (6), like the garage menu
 
 	board = Instance.new("Frame")
 	board.Name = "Board"
