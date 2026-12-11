@@ -14,6 +14,14 @@
 >   screens can disagree about whether the cars met at all. Moving cars make that guess bigger.
 > - Checked in the same test: the log prints from the dev panel button (real F4 + click), and a counted ram logs as "HIT".
 
+## 2026-12-12 — Phase 6 — APPROVED and merged (with known issue)
+
+- The owner approved Phase 6. `phase6-draft` was merged into `main` as a merge commit (ce3e77c, no squash) and `main` was pushed. The branch stays on GitHub.
+- Shipped: instant sell + stolen sell hold, NetWorth/Cash player-list columns, car earnings, Contracts (Normal + Hot, own car, wreck = top rammer takes the car), garage spawn never blocked, cash counter, hit-log diagnostics.
+- Known issue carried over (see the note at the top): ram hits on moving cars don't register reliably (chases + Hot contracts).
+- Checks after the merge: `rojo build` of `main` passes; a solo playtest loads with no errors (only the old `rbxassetid://203785492` asset-type warning).
+- **Published:** File → Publish to Roblox (Alt+P) in the edit Studio. The Roblox games API shows the experience updated at 2026-12-11 21:43:19 UTC (UTC; 2026-12-12 local), right after the publish. The live game now has Phase 6.
+
 ## 2026-12-12 — Phase 6: Hot contract feedback, round 2 (branch `phase6-draft`, not merged) — built and playtested
 
 PHASE6_PLAN.md has a new "Hot contract feedback (second round)" section, and §6, §C, §7 and §8 are updated.
