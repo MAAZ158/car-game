@@ -11,6 +11,7 @@ local RateLimit = require(ServerScriptService.Util.RateLimit)
 local DataService = require(script.Parent.DataService)
 local VehicleService = require(script.Parent.VehicleService)
 local DealershipService = require(script.Parent.DealershipService)
+local EarningsService = require(script.Parent.EarningsService)
 
 local cfg = Config.Economy
 local EconomyService = {}
@@ -93,7 +94,8 @@ end
 -- Extra columns for each garage-list row (DealershipService.OpenGarage).
 local function rowInfo(player: Player, uuid: string, record: { [string]: any }, stolen: { [string]: boolean })
 	local canSell, why, holdLeft = sellInfo(player, uuid, record, stolen)
-	return { sellPrice = EconomyService.SellPrice(record), canSell = canSell, why = why, holdLeft = holdLeft }
+	return { sellPrice = EconomyService.SellPrice(record), canSell = canSell, why = why, holdLeft = holdLeft,
+		storedCash = record.StoredCash or 0, collectDistance = EarningsService.CollectDistance(record) }
 end
 
 local function onInstantSell(player: Player, uuid: unknown)

@@ -2,10 +2,12 @@
 **Done when** (doc §17, Car_Game_Phase_Plan.md Phase 6), in order:
 1. Players can instant-sell cars.
 2. Players see a net worth leaderboard.
-3. Players have two early income sources: car earnings (§B) and courier jobs (§C).
+3. Players have two early income sources: car earnings (§B) and contracts (§C).
 4. The owner runs the MVP playtest of the steal → chase loop with 4–5 friends.
 
-The owner answered the open questions on 2026-12-11; see **Decisions**. Build steps 1–3 (selling and net worth) come first. Car earnings and courier jobs are built only after the owner approves their numbers (approval point 2).
+The owner answered the open questions on 2026-12-11; see **Decisions**. Build steps 1–3 (selling and net worth) are done. Approval point 2 passed on 2026-12-11 (see **Approval point 2 decisions**), so car earnings and contracts are being built.
+
+> **Every money number is a placeholder.** Every price, payout and money amount in the game (car values, earnings, caps, contract pay, chase rewards, sell %) is a placeholder. The owner retunes all of them in the final polish (**Phase 12**). They live only in `Config` / `CarCatalog`, marked `[TUNE]`; services and UI text read them from there and never hard-code an amount.
 
 ## Decisions (owner, 2026-12-11)
 **Selling and net worth**
@@ -26,8 +28,26 @@ The owner answered the open questions on 2026-12-11; see **Decisions**. Build st
 
 **New income sources**
 - **B. Car earnings** (the owner's design): §B.
-- **C. Courier jobs:** §C.
+- **C. Contracts** (renamed from "courier jobs" everywhere): §C.
 - **The numbers for both are proposed at approval point 2**, and the owner approves them before they're built.
+
+## Approval point 2 decisions (owner, 2026-12-11)
+1. **Car earnings numbers approved as proposed** (§B table): $ per 30 s Beginner 3, Stock 5, Street 12, Sport 30, Super 70, Hyper 160; a 2-hour cap; collect distances 3,000 / 4,000 / 6,000 / 9,000 / 13,000 / 18,000 studs.
+2. **All money amounts are placeholders** until Phase 12 (see the note at the top).
+3. **Courier jobs are renamed "Contracts"** in code, UI and this plan. There are two types on the contract board:
+   - **Normal contract:**
+     - Pays $300 / $450 / $600 by route length.
+     - Can't be stolen.
+     - Hourly cap of $2,400 per player.
+   - **Hot contract:**
+     - Pays 3× the normal amount.
+     - **Can be stolen.** A marker above the car and on the mini map shows it to everyone.
+     - If a thief steals it and finishes the delivery, the thief gets the pay and the courier gets nothing.
+     - It has its own hourly cap per player: proposed **$1,800**, see §C.
+     - The same server checks as a normal contract.
+   - No speed bonus, fragile cargo or time limit for now. The owner will rework contracts later.
+   - This answers C1.
+4. **Fix:** on phones, the "car spotted" spawn alerts drew over the garage menu. They are now hidden while the garage menu (or the contract board) is open.
 
 ## What the docs list for Phase 6
 - **Instant sell** for `Economy.InstantSellPercent` (50%) of value, in the dealership (decision 1).
@@ -121,75 +141,112 @@ The owner answered the open questions on 2026-12-11; see **Decisions**. Build st
 |---|---|---|---|
 | `InstantSell` | C→S | `uuid` | type, ownership, §2 checks, `SellCooldown` 1 s |
 | `OpenGarage` (changed) | S→C | rows gain `sellPrice`, `canSell`, `why`, `holdLeft` (+ §B: `storedCash`, `collectDistance`) | — |
-| §B / §C remotes | | listed in §B and §C | |
+| `ContractBoard` | S→C | `{ offers = { { hot, length, pay, distance } }, capLeft, hotCapLeft, busy }` | — (opened by the terminal prompt, 1 s per player) |
+| `TakeContract` | C→S | offer index | rate limit 2 s, offer from this visit, at your garage, no running contract, cap left, bay free |
+| `ContractState` | S→C | `{ pay, hot, from, points, next }` or nil | — (to the job car's current holder) |
+| `HotContracts` (unreliable) | S→C all | `{ { x, z } }` | — (2 Hz, Hot contract cars for the mini map) |
+| Car earnings | — | no remotes: bar is a server BillboardGui, garage rows carry `storedCash` / `collectDistance` | — |
 
 ## 6. Config (all `[TUNE]`)
 ```lua
 Economy = { InstantSellPercent = 0.5, SellCooldown = 1, StolenSellHold = 600, -- new: SellCooldown, StolenSellHold
 	SalesTax = 0.10, ProtectionDays = 3, ProtectionMinPricePercent = 0.5, ProtectionMinOwnedHours = 24,
 	CashLockPercent = 0.30, LockDays = 7 },
-CarEarnings = { ... }, -- §B, values after approval point 2
-Courier = { ... },     -- §C, values after approval point 2
+CarEarnings = { Tick = 30, CapTicks = 240, -- 240 ticks = 2 h
+	PerTick = { Beginner = 3, Stock = 5, Street = 12, Sport = 30, Super = 70, Hyper = 160 },
+	CollectDistance = { Beginner = 3000, Stock = 4000, Street = 6000, Sport = 9000, Super = 13000, Hyper = 18000 },
+	SpeedFactor = 1.3, MinUpright = 0.5, GroundRay = 10, BarDistance = 400 },
+Contracts = { Pay = { Short = 300, Medium = 450, Long = 600 }, HotMultiplier = 3,
+	HourlyCap = 2400, HotHourlyCap = 1800, CapWindow = 3600,
+	Length = { Short = { 800, 1600 }, Medium = { 1600, 2800 }, Long = { 2800, 4500 } }, -- straight studs, garage -> last checkpoint
+	Checkpoints = 3, CheckpointRadius = 45, SpeedFactor = 1.3, JobCarId = "PacerHatch", AbandonTime = 60,
+	TakeCooldown = 2, MarkerDistance = 2000, MapRate = 2 },
 ```
 
-## B. Car earnings (owner's design; built after the numbers are approved)
-- **Earning:**
-  - Every owned car earns money **every 30 s**, only while its owner is in the game. There's no offline earning.
-  - Rarer cars earn more. The beginner car earns a very small amount.
-- **Stored in the car:**
-  - The money builds up on the car's record (`record.StoredCash`), up to a cap of about 2 hours' worth per car.
-  - It's saved with the record.
-- **Collecting:**
-  1. Take the car out and drive it a set distance. Rarer cars need a longer drive.
-  2. When the distance is reached, the car's whole amount is paid at once through `AddCash`.
-- **Distance is measured on the server and cheat-proof:**
-  - Samples use `TrustedSpeed` (the existing 5 Hz position samples).
-  - A sample faster than the car's top speed × 1.3 is ignored.
-  - A teleport (a jump between samples) counts 0.
-  - No progress while airborne or upside down.
-  - Getting out of the car, or the car being stolen, **resets the run's progress**. The money stays in the car.
-- **Stolen cars:**
-  - Uncollected money goes with the car: it's on the record, so whoever owns the car after delivery can collect it.
-  - A stolen car doesn't earn for anyone while it's Hot (owner decision needed only if this should change).
-- **Highlight bar:** while a car carrying money is out on a collection drive, a bar above it that **every player can see** shows the cash amount and the drive progress. It makes the driver a target.
-- **Garage list:** shows each car's stored cash and its collect distance.
-- **Exploit notes:**
-  - Earnings tick on the server from the player's join time, so the client can't speed them up.
-  - Alt accounts only earn on their own cars.
-  - Server-side distance stops teleport and speed hacks. A bot driving loops is still possible; the cap limits it.
-- **Tests:**
-  - Earn rate per rarity.
-  - The cap.
-  - No earning while offline.
-  - Collect distance per rarity.
-  - The run resets on exit and on steal.
-  - Teleport / overspeed / airborne samples count 0.
-  - A stolen car's cash is collectable by the thief after delivery.
-  - The bar is visible to other players.
-  - The garage list shows cash and distance.
+## B. Car earnings (approved numbers; `EarningsService`)
+| Car | $ per 30 s | $ per hour | Cap (2 h) | Collect distance |
+|---|---|---|---|---|
+| Beginner | 3 | 360 | 720 | 3,000 studs |
+| Stock | 5 | 600 | 1,200 | 4,000 |
+| Street | 12 | 1,440 | 2,880 | 6,000 |
+| Sport | 30 | 3,600 | 7,200 | 9,000 |
+| Super | 70 | 8,400 | 16,800 | 13,000 |
+| Hyper | 160 | 19,200 | 38,400 | 18,000 |
 
-## C. Courier jobs (built after the numbers are approved)
-- **Job board:** one at each dealership. Take a job to drive a job car from A to B for about $300–600.
-- **Server checks:**
-  - Checkpoints in order.
-  - A minimum time per leg: leg length ÷ (job car top speed × 1.3).
-  - A per-player hourly cap.
-  - The same route is never given twice in a row.
+All amounts are placeholders until Phase 12 (`Config.CarEarnings`).
+
+- **Earning:**
+  - Each player has their own 30 s clock, starting when their data loads. On every tick, each of their cars adds `PerTick` to `record.StoredCash`, up to `PerTick × CapTicks`.
+  - There's no offline earning: the clock only runs while the player is in the server.
+  - A car stolen from you (Hot, still in your data) earns for nobody until it's delivered or returned.
+- **Collecting** (server, 5 Hz):
+  - The run counts while the owner drives their own active car, it carries cash, and it isn't protected (Hot / in a chase / being broken into).
+  - Each sample adds the distance moved, but only if all of these hold:
+    - step speed ≤ top speed × 1.3 (a teleport or speed hack counts 0);
+    - `UpVector.Y ≥ 0.5` (not upside down);
+    - ground within 10 studs below (not flying).
+  - At the collect distance, the whole `StoredCash` is paid with `AddCash` and the car is emptied, with no yield between the two.
+  - **Getting out, swapping cars or the car being stolen resets the run.** The cash stays in the car.
+- **Stolen cars:** `StoredCash` is on the record, so it moves to the thief on delivery (`AddRecord` copies the record) and they can collect it.
+- **Highlight bar:** a server-made BillboardGui above the car (seen by every player within 400 studs, always on top) shows the cash and a progress bar while the owner is on a collection drive.
+- **Garage list:**
+  - Each row has a second line: "$X stored · drive N studs".
+  - The sell confirm warns when the car's stored cash would be lost; selling doesn't pay out stored cash.
 - **Exploit notes:**
-  - Teleport and speed hacks fail the checkpoint and minimum-time checks.
-  - Auto-drive bots are limited by the hourly cap.
-  - Alts are limited by the per-player cap.
-- **Tests:**
-  - Pay per route.
-  - Checkpoint order.
-  - Too-fast legs are refused.
-  - Hourly cap.
-  - No repeated route.
-  - Job car cleanup when abandoned or the player leaves.
-- **Open question C1 (owner):** can job cars be stolen?
-  - (a) No, job cars are safe.
-  - (b) Yes, and the thief can finish the delivery for the pay.
-  - (c) Yes, and the thief keeps it as a normal Stock car.
+  - Ticks run on the server clock.
+  - Distance is measured on the server with the checks above.
+  - A bot driving in circles is limited by the 2 h cap.
+  - Hovering within 10 studs of the ground still counts (known limit).
+
+## C. Contracts (`ContractService`, `ContractController`)
+- **Contract board:** a second prompt on your garage terminal, "Contracts", key **G** (C is the A-Chassis clutch). Only your own plot's board works. It offers:
+  - one Normal contract of each length (Short / Medium / Long);
+  - one **Hot** contract of a random length;
+  - your cap left for each type.
+- **Route:**
+  - `Checkpoints` (3) car-spawn points in order. The last one is a random spawn point whose straight distance from your garage falls in the length band (Short 800–1,600, Medium 1,600–2,800, Long 2,800–4,500 studs).
+  - The in-between checkpoints are the spawn points nearest to evenly spaced spots on the straight line.
+  - The destination is never the same as your last contract's (`data.LastContractRoute`).
+- **Taking one:** the server checks:
+  - rate limit (2 s);
+  - the offer came from this board visit;
+  - you're within `Garage.RequestRange` of your garage;
+  - you have no contract running;
+  - you have cap left;
+  - the garage bay is free.
+
+  The job car (`JobCarId`, a Pacer Hatch) appears in your bay and seats you. It's your active car, so taking out another car ends a Normal contract.
+- **Driving:**
+  - A checkpoint counts when the holder drives the job car within 45 studs of it.
+  - A leg done faster than its straight length ÷ (top speed × 1.3) **fails the contract** ("impossibly fast"). A teleport or speed hack can't pass.
+  - Checkpoints must be in order.
+  - HUD (bottom centre): "Contract $X · checkpoint n/3 · N studs".
+  - A tall see-through column marks the next checkpoint, and a green square shows it on the mini map.
+- **Normal contract:** can't be stolen (no `CarUuid`, so it isn't a stealable kind).
+- **Hot contract:**
+  - The job car has `State = "Hot"`, so anyone can steal it with the usual unlock bar (StealService kind "hot"). That includes the courier taking it back. There's no chase, and a thief doesn't need garage room.
+  - Every player sees a "HOT CONTRACT $X" marker above it, and a pulsing yellow dot on every mini map (positions sent at 2 Hz).
+  - Progress stays with the car: a thief continues from the next checkpoint.
+  - **Whoever holds the car at the last checkpoint is paid**, and the courier gets nothing.
+- **Pay and caps:**
+  - Pay = `Pay[length]` × 3 for Hot.
+  - Each player has a separate rolling cap for Normal ($2,400/h) and Hot ($1,800/h), stored in `data.ContractLog` (saved, so rejoining doesn't reset it).
+  - A payout is limited to the cap left.
+- **Ending:** the job car is removed and the contract fails when any of these happen:
+  - it's destroyed;
+  - its holder leaves;
+  - nobody holding it drives it for 60 s (a thief's stolen-car abandon timer, 30 s, comes first);
+  - a leg is too fast.
+- **Hot cap proposal: $1,800 per player per hour** (one long Hot or two short ones).
+  - With the Normal cap, contracts top out at $4,200/h.
+  - A new player who also wins Hot contracts would reach a Street car in about 1.3 h (target 1.5–2 h). Hot contracts carry the risk of losing the pay to a thief, so real income is lower.
+  - Raise or lower it in `Config.Contracts.HotHourlyCap`.
+- **Exploit notes:**
+  - Teleport and speed hacks fail the minimum leg time.
+  - Checkpoints count only in order.
+  - Caps are per player and saved.
+  - Offers live on the server, and the client only sends an index.
+- **Not built (owner):** speed bonus, fragile cargo and time limits.
 
 ## 7. Tests (2–3 player playtests; setup in playtest evals; every test car removed at the end)
 1. **Sell a stored car:** real key press on the garage terminal, Sell, Yes.
@@ -214,7 +271,25 @@ Courier = { ... },     -- §C, values after approval point 2
    - A chased player car keeps counting for its owner until the chase ends.
 7. **Phone and tablet:** the Sell button and confirm step work with a real tap. Screenshots for the owner.
 8. **Phase 3–5 regression:** bid, spawn steal, player-car steal, a full chase with payouts, and the garage spawn.
-9. **§B and §C** tests, once built.
+9. **§B car earnings:**
+   - Drive each rarity's collect distance and time it.
+   - Cash builds only while online and stops at the cap.
+   - Getting out resets the run.
+   - Teleport, overspeed and flying samples count 0.
+   - A stolen car's stored cash goes to the thief on delivery and they can collect it.
+   - Another player sees the bar.
+   - The garage row shows cash and distance.
+10. **§C contracts:**
+   - Normal pay per length.
+   - Checkpoint order.
+   - A too-fast leg fails (teleport).
+   - Hourly caps, including after a rejoin.
+   - No repeated destination.
+   - A Normal job car can't be stolen.
+   - Hot: the marker and mini-map dot are seen by others; a thief steals it and finishes, the thief is paid and the courier isn't.
+   - Spam `TakeContract`.
+   - Job car cleanup (abandoned, holder left).
+11. **Phones:** spawn-alert banners hidden while the garage menu or contract board is open.
 
 ## 8. What a new player can earn (racing doesn't exist until Phase 10)
 **Before Phase 6** (current `Config`):
@@ -230,9 +305,11 @@ Courier = { ... },     -- §C, values after approval point 2
 
 **With §B and §C:**
 - A steady income that doesn't depend on winning steals. The target set by the owner:
-  - A new player with only a beginner car plus courier jobs affords a Street car in about **1.5–2 hours of active play**.
+  - A new player with only a beginner car plus contracts affords a Street car in about **1.5–2 hours of active play**.
   - Owning more, and rarer, cars clearly earns more.
-- **The numbers are proposed at approval point 2.**
+- **Approved numbers (approval point 2):**
+  - Beginner car $360/h plus Normal contracts $2,400/h = $2,760/h, so a Street car in about **1.8 h**.
+  - Hot contracts (cap $1,800/h proposed) can shorten that to about 1.3 h for a player who doesn't lose them to thieves.
 
 ## Build order (on branch `phase6-draft`)
 1. `EconomyService`: `SellPrice`, `GetNetWorth`, the NetWorth leaderstat (before Cash) and its 1 Hz refresh.
@@ -240,7 +317,8 @@ Courier = { ... },     -- §C, values after approval point 2
 3. `GarageController`: the Sell button, hold countdown and confirm step (PC, phone, tablet).
 4. **Approval point 2:** the owner approves the §B and §C numbers.
 5. Car earnings (§B).
-6. Courier jobs (§C), once C1 is answered.
+6. Contracts (§C): Normal and Hot (C1 answered at approval point 2).
+   - Also the phone fix: spawn alerts are hidden while the garage menu is open.
 7. Tests §7, PROGRESS.md, push. No merge until the owner approves.
 
 ## Approval points

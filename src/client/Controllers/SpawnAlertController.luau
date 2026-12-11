@@ -202,7 +202,18 @@ local function onCountdown(u)
 	end
 end
 
+-- The garage menu or contract board is open: the alert banners would cover it (phones).
+local function menuOpen(): boolean
+	local playerGui = player:FindFirstChild("PlayerGui")
+	local garage = playerGui and playerGui:FindFirstChild("Garage")
+	local contracts = playerGui and playerGui:FindFirstChild("Contracts")
+	local panel = garage and garage:FindFirstChild("Panel") :: Frame?
+	local board = contracts and contracts:FindFirstChild("Board") :: Frame?
+	return (panel ~= nil and panel.Visible) or (board ~= nil and board.Visible)
+end
+
 local function refresh()
+	list.Visible = not menuOpen()
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local bidId: number? = nil
 	for id, e in entries do

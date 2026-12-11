@@ -17,19 +17,23 @@ local confirm: Frame
 local confirmText: TextLabel
 local confirmYes: TextButton
 local pendingSell: string? = nil -- uuid waiting for Yes
-local rowHeight = 52 -- 40 on short screens (see fit)
+local rowHeight = 60 -- 46 on short screens (see fit)
 local holds: { { button: TextButton, endsAt: number, price: number } } = {} -- stolen-hold countdowns
 
 local SELL_COLOR = Color3.fromRGB(30, 120, 70)
 local GREY = Color3.fromRGB(70, 70, 80)
 
-local function money(n: number): string
+local function commas(n: number): string
 	local s = tostring(math.floor(n))
 	repeat
 		local k
 		s, k = s:gsub("^(%d+)(%d%d%d)", "%1,%2")
 	until k == 0
-	return "$" .. s
+	return s
+end
+
+local function money(n: number): string
+	return "$" .. commas(n)
 end
 
 local function close()
@@ -85,7 +89,9 @@ local function open(cars)
 			row.BackgroundTransparency = 1
 			row.Parent = list
 			local tag = if entry.stolen then "  - STOLEN" elseif entry.out then "  - OUT" else ""
-			local b = textButton(row, ("%s  (%s)%s"):format(car.Name, car.Rarity, tag), rowHeight,
+			-- Second line: car earnings stored in it and the drive that collects them.
+			local b = textButton(row, ("%s  (%s)%s\n%s stored · drive %s studs"):format(car.Name, car.Rarity, tag,
+				money(entry.storedCash or 0), commas(entry.collectDistance or 0)), rowHeight,
 				if entry.stolen then Color3.fromRGB(110, 25, 35) else Color3.fromRGB(40, 25, 65))
 			b.Name = "Spawn"
 			b.Size = UDim2.fromScale(0.64, 1)
@@ -111,6 +117,7 @@ local function open(cars)
 				end
 				pendingSell = entry.uuid
 				confirmText.Text = ("Sell %s for %s?"):format(car.Name, money(price))
+					.. if (entry.storedCash or 0) > 0 then ("\nIts %s stored cash is lost."):format(money(entry.storedCash)) else ""
 				confirm.Visible = true
 			end)
 		end
@@ -240,7 +247,7 @@ local function build()
 	-- Short screens (phones in landscape): smaller title, rows and Close so 3+ cars fit in the list.
 	local function fit()
 		local compact = gui.AbsoluteSize.Y < 500
-		rowHeight = if compact then 40 else 52
+		rowHeight = if compact then 46 else 60
 		local top, closeH = if compact then 34 else 56, if compact then 38 else 52
 		panel.Size = UDim2.fromScale(0.9, if compact then 0.94 else 0.8)
 		title.Size = UDim2.new(1, -20, 0, if compact then 26 else 40)
@@ -254,9 +261,9 @@ local function build()
 	fit()
 end
 
--- Only your own dealership's garage prompt is usable; the server marks each with its owner.
+-- Only your own dealership's garage and contract prompts are usable; the server marks each with its owner.
 local function watchPrompt(prompt: Instance)
-	if not prompt:IsA("ProximityPrompt") or prompt.Name ~= "GaragePrompt" then
+	if not prompt:IsA("ProximityPrompt") or (prompt.Name ~= "GaragePrompt" and prompt.Name ~= "ContractPrompt") then
 		return
 	end
 	local function refresh()

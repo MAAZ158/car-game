@@ -12,11 +12,14 @@ local HttpService = game:GetService("HttpService")
 -- Design doc section 16 schema
 local TEMPLATE = {
 	Cash = Config.StartingCash,
-	Cars = {}, -- [carUuid] = { ModelId, Rarity, BaseValue, IsBeginner, Customization, Tuning, LockedUntil, ProtectedUntil, AcquiredAt, ForSale, SalePrice, StolenDeliveredAt? }
+	-- StoredCash?: car earnings not yet collected (EarningsService); it goes with the car when it's stolen.
+	Cars = {}, -- [carUuid] = { ModelId, Rarity, BaseValue, IsBeginner, Customization, Tuning, LockedUntil, ProtectedUntil, AcquiredAt, ForSale, SalePrice, StolenDeliveredAt?, StoredCash? }
 	Dealership = { Level = 1, DisplaySlots = 2, GarageSize = 5, Upgrades = {} },
 	Freeze = { ExpiresAt = 0, LastUsed = 0 },
 	RaceStats = { DailyPrizeEarned = 0, LastReset = 0, Wins = 0 },
 	HasPickedBeginner = false,
+	ContractLog = {}, -- { { t = os.time(), a = amount paid, h = hot } } within Contracts.CapWindow (hourly caps)
+	LastContractRoute = "", -- destination key of the last contract taken (the next one must differ)
 }
 
 -- Studio playtests use their own store so tests never touch live player data.

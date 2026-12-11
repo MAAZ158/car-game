@@ -1,5 +1,65 @@
 # Progress Log
 
+## 2026-12-11 — Phase 6 steps 5–6: car earnings + Contracts (branch `phase6-draft`, not merged) — BUILT, NOT TESTED
+
+Approval point 2 passed. The owner approved the car earnings numbers, renamed courier jobs to **Contracts** (Normal + Hot), marked every money amount as a placeholder until Phase 12, and asked for the phone spawn-alert fix. PHASE6_PLAN.md has been updated with all of this (top note, approval point 2 decisions, §B, §C, §5, §6, §7 tests 9–11, §8, build order).
+
+**Built:**
+- **`EarningsService` (new):**
+  - Each player has their own 30 s clock (from when their data loads). Every car adds `PerTick` to `record.StoredCash`, up to the 2 h cap.
+  - Cars stolen from you (Hot) don't earn.
+  - Collection drive measured on the server at 5 Hz. It counts only while:
+    - the owner drives;
+    - the car isn't protected;
+    - step speed ≤ top speed × 1.3;
+    - the car is upright;
+    - there's ground within 10 studs below.
+  - At the distance, the cash is paid with `AddCash` and the car is emptied, with no yield between them.
+  - Getting out, swapping cars or being stolen resets the run.
+  - A gold "$X" bar plus a progress bar above the car, seen by everyone.
+- **`ContractService` (new) + `ContractController` (new):**
+  - A "Contracts" prompt (key **G**; C is the A-Chassis clutch) on each garage terminal opens the board: Normal Short / Medium / Long plus one Hot.
+  - Routes are 3 car-spawn points in order. The length band is set by the straight distance to the last one, and the destination is never the same as last time.
+  - Server checks:
+    - checkpoint order;
+    - a minimum leg time (a leg that's too fast fails the contract);
+    - rolling hourly caps per type, saved in `data.ContractLog`;
+    - rate limit;
+    - you're at your garage;
+    - one contract at a time;
+    - the bay is free.
+  - The Hot job car is `State = "Hot"`, so it's stealable through the normal unlock bar.
+    - A "HOT CONTRACT $X" marker above it, and a yellow dot on every mini map.
+    - Whoever holds it at the last checkpoint is paid.
+  - HUD line, a checkpoint column, and a green square on the mini map.
+  - The job car is removed when it's abandoned (60 s), its holder leaves, or the contract ends.
+- **Config:**
+  - `CarEarnings` and `Contracts`, every value `[TUNE]`.
+  - Header note: every money amount is a placeholder until Phase 12.
+  - **Proposed `HotHourlyCap` = $1,800** (one long or two short Hot contracts), for the owner to confirm.
+- **Garage rows** show "$X stored · drive N studs". The sell confirm warns that stored cash is lost.
+- **Phone fix:** `SpawnAlertController` hides the alert banners while the garage menu or contract board is open.
+- **Small changes:**
+  - `DealershipService.GetGarageSpawn` / `BayBlocked` (the bay check moved out of `onSpawnOwnedCar`, unchanged).
+  - `CarStats.TopSpeedStuds`.
+  - Stealing a contract car doesn't need garage room.
+  - The steal HUD ignores contract cars.
+
+**Not tested: the Studio MCP connection failed for this whole session.**
+- The tools never loaded, even though `claude mcp list` reported the server as connected.
+- Starting the MCP server through a local bridge and running the Luau syntax checker were both blocked by the session's permission classifier, so I stopped there.
+- `rojo build` passes (the project builds). There is **no Luau syntax or type check and no playtest yet.**
+- No test cars were created, so there was nothing to remove.
+
+**Next session (Studio connected), the tests in PHASE6_PLAN §7 9–11:**
+- Time each rarity's collect drive.
+- Earning only while online, and the cap.
+- A stolen car's cash goes to the thief.
+- Hot contract theft pays the thief.
+- Teleport / speed / flying / spam checks.
+- Phone check of the spawn-alert fix.
+- Remove the test cars, then log the results here.
+
 ## 2026-12-11 — Phase 6 steps 1–3: instant sell, net worth, garage Sell button (branch `phase6-draft`, not merged) — STOP at approval point 2
 
 **Built** (PHASE6_PLAN.md build steps 1–3, following the owner's decisions):

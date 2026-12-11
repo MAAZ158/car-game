@@ -1,4 +1,6 @@
 -- All tunable numbers (design doc section 15). Every value is a [TUNE] starting value.
+-- Every price, payout and money amount (car values in CarCatalog, earnings, caps, contract pay, chase rewards, sell %)
+-- is a PLACEHOLDER: the owner retunes them all in the final polish (Phase 12). Keep them here, never in services or UI text.
 return {
 	StartingCash = 1000,
 	MaxPlayers = 20,
@@ -69,6 +71,30 @@ return {
 	Economy = { InstantSellPercent = 0.5, SellCooldown = 1, StolenSellHold = 600, SalesTax = 0.10,
 		ProtectionDays = 3, ProtectionMinPricePercent = 0.5, ProtectionMinOwnedHours = 24,
 		CashLockPercent = 0.30, LockDays = 7 },
+
+	-- [TUNE] Car earnings (PHASE6_PLAN.md §B). Every owned car adds PerTick[key] to its stored cash every Tick s while its
+	-- owner is in the game (key "Beginner" for the beginner car, else its rarity), up to CapTicks ticks' worth (240 = 2 h).
+	-- Driving it CollectDistance[key] studs in one go pays it all out. The server measures the drive at 5 Hz: a sample
+	-- counts only while the owner drives, upright (UpVector.Y >= MinUpright), with ground within GroundRay studs below,
+	-- and no faster than the car's top speed x SpeedFactor (a teleport counts 0). BarDistance: studs the cash bar above
+	-- the car shows from.
+	CarEarnings = { Tick = 30, CapTicks = 240,
+		PerTick = { Beginner = 3, Stock = 5, Street = 12, Sport = 30, Super = 70, Hyper = 160 },
+		CollectDistance = { Beginner = 3000, Stock = 4000, Street = 6000, Sport = 9000, Super = 13000, Hyper = 18000 },
+		SpeedFactor = 1.3, MinUpright = 0.5, GroundRay = 10, BarDistance = 400 },
+
+	-- [TUNE] Contracts (PHASE6_PLAN.md §C), from the contract board at your garage terminal. Drive the job car (JobCarId)
+	-- through Checkpoints car-spawn points in order. The straight distance from your garage to the last one picks the
+	-- length (Length bands, studs) and Pay. Hot contracts pay HotMultiplier x, can be stolen (whoever drives the job car
+	-- through the last checkpoint is paid) and have their own cap. Caps: HourlyCap / HotHourlyCap paid per player over
+	-- the last CapWindow s. A leg done faster than its straight length / (top speed x SpeedFactor) fails the contract.
+	-- CheckpointRadius: studs. AbandonTime: s with its holder not driving before the job car is removed.
+	-- MarkerDistance: studs the Hot marker over the car shows from. MapRate: Hz of Hot contract mini-map positions.
+	Contracts = { Pay = { Short = 300, Medium = 450, Long = 600 }, HotMultiplier = 3,
+		HourlyCap = 2400, HotHourlyCap = 1800, CapWindow = 3600,
+		Length = { Short = { 800, 1600 }, Medium = { 1600, 2800 }, Long = { 2800, 4500 } },
+		Checkpoints = 3, CheckpointRadius = 45, SpeedFactor = 1.3, JobCarId = "PacerHatch", AbandonTime = 60,
+		TakeCooldown = 2, MarkerDistance = 2000, MapRate = 2 },
 
 	Freeze = { Duration = 5, UsesPerDay = 1, DurationDays = 7 },
 

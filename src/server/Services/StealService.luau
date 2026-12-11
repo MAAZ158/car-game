@@ -237,7 +237,7 @@ local function startUnlock(player: Player, model: Model)
 		notify(player, "Wait for the car to slow down.")
 		return
 	end
-	if not recover and not DealershipService.GarageHasRoom(player) then
+	if not recover and not model:GetAttribute("ContractId") and not DealershipService.GarageHasRoom(player) then
 		notify(player, "Your garage is full.")
 		return
 	end

@@ -5,7 +5,10 @@ local RunService = game:GetService("RunService")
 local NAMES = {
 	"PickBeginnerCar", -- C->S carId: first-join beginner pick
 	"SpawnOwnedCar", -- C->S carUuid: take an owned car out of your garage
-	"OpenGarage", -- S->C list of { uuid, carId, out, stolen, sellPrice, canSell, why, holdLeft }: garage menu
+	"OpenGarage", -- S->C list of { uuid, carId, out, stolen, sellPrice, canSell, why, holdLeft, storedCash, collectDistance }
+	"ContractBoard", -- S->C { offers = { { hot, length, pay, distance } }, capLeft, hotCapLeft, busy }: contract board
+	"TakeContract", -- C->S offer index (the server keeps the offers)
+	"ContractState", -- S->C { pay, hot, from, points = { Vector3 }, next } or nil: the contract you're driving
 	"InstantSell", -- C->S carUuid: sell a car in your dealership for Economy.InstantSellPercent of its value
 	"Notify", -- S->C text: short message toast
 	"CarSpawned", -- S->C { id, carId, rarity, minBid, zone: Vector3, radius }: world car alert
@@ -29,6 +32,7 @@ local NAMES = {
 -- Unreliable (a lost message is replaced by the next one).
 local UNRELIABLE = {
 	PlayerDots = true, -- S->C buffer: per player u8 MapIndex, i16 x, i16 z (MapService, Config.Map.DotRate Hz)
+	HotContracts = true, -- S->C { { x, z } }: Hot contract job cars, for every mini map (Config.Contracts.MapRate Hz)
 }
 for name in UNRELIABLE do
 	table.insert(NAMES, name)

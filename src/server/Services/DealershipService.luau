@@ -59,6 +59,12 @@ function DealershipService.GetGarageZone(player: Player): BasePart?
 	return plot and part(plot, "GarageZone")
 end
 
+-- Where a car taken out of the owner's garage appears (contract job cars too).
+function DealershipService.GetGarageSpawn(player: Player): BasePart?
+	local plot = playerPlot[player]
+	return plot and part(plot, "GarageSpawn")
+end
+
 -- The PlayerSpawn marker of a plot (Studio dev panel teleport).
 function DealershipService.GetPlotSpawn(plotId: number): BasePart?
 	for _, plot in plots do
@@ -89,6 +95,9 @@ end
 -- Set by StealService: moves a delivered stolen player car (HotPlayerCar) from its original owner's data to the
 -- thief's. Yields (the owner may be offline). Returns the thief's new uuid, or nil if it can't be delivered.
 DealershipService.DeliverStolen = nil :: ((thief: Player, model: Model) -> string?)?
+
+-- Set by ContractService: opens the contract board for the plot's owner.
+DealershipService.OpenContracts = nil :: ((player: Player) -> ())?
 
 -- Set by EconomyService: extra fields for one garage-list row (sell price, can it be sold, why not, hold left).
 DealershipService.SellInfo = nil :: ((player: Player, uuid: string, record: any, stolen: { [string]: boolean }) -> { [string]: any })?
@@ -161,9 +170,10 @@ local function onPlayerAdded(player: Player)
 		plot.owner = player
 		playerPlot[player] = plot
 		player:SetAttribute("PlotId", plot.id)
-		local prompt = part(plot, "GarageTerminal") and plot.model.GarageTerminal:FindFirstChild("GaragePrompt")
-		if prompt then
-			prompt:SetAttribute("OwnerUserId", player.UserId) -- clients hide prompts of plots that aren't theirs
+		for _, prompt in plot.model and plot.model:GetDescendants() or {} do
+			if prompt.Name == "GaragePrompt" or prompt.Name == "ContractPrompt" then
+				prompt:SetAttribute("OwnerUserId", player.UserId) -- clients hide prompts of plots that aren't theirs
+			end
 		end
 	end
 	player.CharacterAdded:Connect(function(character)
@@ -178,9 +188,10 @@ local function onPlayerRemoving(player: Player)
 	local plot = playerPlot[player]
 	if plot then
 		plot.owner = nil
-		local prompt = plot.model and plot.model:FindFirstChild("GaragePrompt", true)
-		if prompt then
-			prompt:SetAttribute("OwnerUserId", nil)
+		for _, prompt in plot.model and plot.model:GetDescendants() or {} do
+			if prompt.Name == "GaragePrompt" or prompt.Name == "ContractPrompt" then
+				prompt:SetAttribute("OwnerUserId", nil)
+			end
 		end
 	end
 	playerPlot[player] = nil
@@ -218,6 +229,27 @@ function DealershipService.OpenGarage(player: Player)
 	end
 end
 
+-- Anything car-shaped in the owner's garage bay blocks a new car, except their own active car (SpawnCar returns
+-- it to the garage).
+function DealershipService.BayBlocked(player: Player): boolean
+	local plot = playerPlot[player]
+	local zone = plot and part(plot, "GarageZone")
+	if not zone then
+		return true
+	end
+	local active = VehicleService.GetActiveCar(player)
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { workspace:FindFirstChild("Cars") }
+	for _, p in workspace:GetPartBoundsInBox(zone.CFrame, zone.Size, params) do
+		local car = carOf(p)
+		if car and not (car == active and not VehicleService.IsProtected(active)) then
+			return true
+		end
+	end
+	return false
+end
+
 local function onSpawnOwnedCar(player: Player, uuid: unknown)
 	if not RateLimit.Allow(player, "SpawnOwnedCar", Config.Garage.SpawnCooldown) then
 		notify(player, "Wait a moment before taking out another car.")
@@ -240,17 +272,9 @@ local function onSpawnOwnedCar(player: Player, uuid: unknown)
 		notify(player, "Go to your garage to take out a car.")
 		return
 	end
-	-- Anything car-shaped in the bay blocks it, except your own active car (SpawnCar returns it to the garage).
-	local active = VehicleService.GetActiveCar(player)
-	local params = OverlapParams.new()
-	params.FilterType = Enum.RaycastFilterType.Include
-	params.FilterDescendantsInstances = { workspace:FindFirstChild("Cars") }
-	for _, p in workspace:GetPartBoundsInBox(zone.CFrame, zone.Size, params) do
-		local car = carOf(p)
-		if car and not (car == active and not VehicleService.IsProtected(active)) then
-			notify(player, "Your garage is blocked by another car.")
-			return
-		end
+	if DealershipService.BayBlocked(player) then
+		notify(player, "Your garage is blocked by another car.")
+		return
 	end
 	local model = VehicleService.SpawnCar(player, record.ModelId, carSpawn.CFrame, uuid :: string)
 	if model then
@@ -385,6 +409,25 @@ function DealershipService.Init()
 			prompt.Parent = terminal
 			prompt.Triggered:Connect(function(player)
 				openGarage(player, plot)
+			end)
+			-- The contract board: a second prompt (G; C is the A-Chassis clutch) on the terminal, a little higher so the
+			-- two don't overlap.
+			local board = Instance.new("Attachment")
+			board.Name = "ContractBoard"
+			board.Position = Vector3.new(0, 3, 0)
+			board.Parent = terminal
+			local contracts = Instance.new("ProximityPrompt")
+			contracts.Name = "ContractPrompt"
+			contracts.ActionText = "Contracts"
+			contracts.ObjectText = "Contract board"
+			contracts.KeyboardKeyCode = Enum.KeyCode.G
+			contracts.MaxActivationDistance = Config.Garage.PromptRange
+			contracts.RequiresLineOfSight = false
+			contracts.Parent = board
+			contracts.Triggered:Connect(function(player)
+				if plot.owner == player and DealershipService.OpenContracts then
+					DealershipService.OpenContracts(player)
+				end
 			end)
 		end
 	end
