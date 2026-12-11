@@ -59,6 +59,12 @@ function DealershipService.GetGarageZone(player: Player): BasePart?
 	return plot and part(plot, "GarageZone")
 end
 
+-- A named part of the player's dealership model (Phase 7: DisplaySpot1..4).
+function DealershipService.GetPlotPart(player: Player, name: string): BasePart?
+	local plot = playerPlot[player]
+	return plot and part(plot, name)
+end
+
 -- Where a car taken out of the owner's garage appears.
 function DealershipService.GetGarageSpawn(player: Player): BasePart?
 	local plot = playerPlot[player]
@@ -101,6 +107,9 @@ DealershipService.OpenContracts = nil :: ((player: Player) -> ())?
 
 -- Set by EconomyService: extra fields for one garage-list row (sell price, can it be sold, why not, hold left).
 DealershipService.SellInfo = nil :: ((player: Player, uuid: string, record: any, stolen: { [string]: boolean }) -> { [string]: any })?
+
+-- Set by ListingService: listing columns for one garage-list row (listed, can it be listed, minimum price, free spots).
+DealershipService.ListInfo = nil :: ((player: Player, uuid: string, record: any, stolen: { [string]: boolean }) -> { [string]: any })?
 
 -- uuid -> true for this player's cars that are out in the world stolen (Hot, still in their data until delivery).
 local function stolenUuids(player: Player): { [string]: boolean }
@@ -214,8 +223,10 @@ local function openGarage(player: Player, plot: Plot)
 	local list = {}
 	for uuid, record in data.Cars do
 		local row = { uuid = uuid, carId = record.ModelId, out = uuid == outUuid, stolen = stolen[uuid] }
-		for k, v in DealershipService.SellInfo and DealershipService.SellInfo(player, uuid, record, stolen) or {} do
-			row[k] = v
+		for _, hook in { DealershipService.SellInfo, DealershipService.ListInfo } do
+			for k, v in hook(player, uuid, record, stolen) do
+				row[k] = v
+			end
 		end
 		table.insert(list, row)
 	end
@@ -311,6 +322,10 @@ function DealershipService.SpawnOwnedCar(player: Player, uuid: string): Model?
 	end
 	if stolenUuids(player)[uuid] then
 		notify(player, "That car has been stolen.")
+		return nil
+	end
+	if record.ForSale then
+		notify(player, "That car is listed for sale. Unlist it first.")
 		return nil
 	end
 	local spot = spawnSpot(player, plot)

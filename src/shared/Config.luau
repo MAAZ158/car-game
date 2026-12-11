@@ -68,10 +68,20 @@ return {
 	-- Mini map: SizePC / SizeMobile px circle, StudsPerPixel at the small map's scale, DotRate Hz of PlayerDots.
 	Map = { SizePC = 220, SizeMobile = 140, StudsPerPixel = 6, BigMapKey = "M", DotRate = 1 },
 
-	-- SellCooldown: seconds between instant sells. StolenSellHold: seconds after a stolen car is delivered before it can be sold.
-	Economy = { InstantSellPercent = 0.5, SellCooldown = 1, StolenSellHold = 600, SalesTax = 0.10,
-		ProtectionDays = 3, ProtectionMinPricePercent = 0.5, ProtectionMinOwnedHours = 24,
+	-- SellCooldown: seconds between instant sells. StolenSellHold: seconds after a stolen car is delivered before it can be
+	-- sold or listed. SalesTax: share of a showroom/marketplace sale the seller pays (Phase 7). Purchase protection: a
+	-- bought car can't be stolen for ProtectionDays if the price was >= ProtectionMinPricePercent x value, the seller had
+	-- owned it >= ProtectionMinOwnedHours, and it hadn't been protected in the last ProtectionCooldownDays.
+	Economy = { InstantSellPercent = 0.5, SellCooldown = 1, StolenSellHold = 600, SalesTax = 0.025,
+		ProtectionDays = 3, ProtectionMinPricePercent = 1.0, ProtectionMinOwnedHours = 24, ProtectionCooldownDays = 7,
 		CashLockPercent = 0.30, LockDays = 7 },
+
+	-- [TUNE] Showroom trading (PHASE7_PLAN.md): listed cars stand on display spots (Spots in the marketplace building,
+	-- Dealership.DisplaySlots in your showroom), at most MaxListings per player, priced >= ListingMinPercent x value.
+	-- Buyers use the car's prompt (PromptRange) and must be within BuyRange studs of it (server check). Cooldowns: s per
+	-- player. TradeLogSize: sales kept in each player's data.
+	Market = { Spots = 24, MaxListings = 3, ListingMinPercent = 0.5, BuyRange = 15, PromptRange = 12, ListCooldown = 2,
+		UnlistCooldown = 1, BuyCooldown = 1, OfferCooldown = 0.5, TradeLogSize = 20 },
 
 	-- [TUNE] Car earnings (PHASE6_PLAN.md §B). Every owned car adds PerTick[key] to its stored cash every Tick s while its
 	-- owner is in the game (key "Beginner" for the beginner car, else its rarity), up to CapTicks ticks' worth (240 = 2 h).

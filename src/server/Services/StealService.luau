@@ -120,7 +120,7 @@ end
 -- a locked (LockedUntil) or protected (ProtectedUntil) car, the owner's chase car (CutsceneCar) and a car held during
 -- a chase cutscene (ChaseHold). A Hot car is otherwise always stealable, wherever it is.
 function StealService.IsStealable(model: Model): boolean
-	if not model.Parent or model:GetAttribute("CutsceneCar") or model:GetAttribute("Storing")
+	if not model.Parent or model:GetAttribute("Listed") or model:GetAttribute("CutsceneCar") or model:GetAttribute("Storing")
 		or model:GetAttribute("ChaseHold") or model:GetAttribute("ContractId") then -- a car on a contract, Normal or Hot
 		return false
 	end

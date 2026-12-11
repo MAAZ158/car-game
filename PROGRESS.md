@@ -14,6 +14,59 @@
 >   screens can disagree about whether the cars met at all. Moving cars make that guess bigger.
 > - Checked in the same test: the log prints from the dev panel button (real F4 + click), and a counted ram logs as "HIT".
 
+## 2026-12-12 — Phase 7 build steps 1–6: showroom trading (branch `phase7-draft`, not merged) — STOP at approval points 2+3
+
+Built per PHASE7_PLAN.md (owner's answers: protection option B, stored cash goes with the car, no showroom board).
+
+**What changed**
+- Config: `Economy.SalesTax` 0.025, `ProtectionMinPricePercent` 1.0, new `ProtectionCooldownDays` 7, new `Market` table (all `[TUNE]`). Remotes `ListCar`, `UnlistCar`, `ListingOffer`, `BuyListedCar`.
+- DataService:
+  - `ForSale`/`SalePrice` are cleared on every load.
+  - New `TransferRecord`: new uuid; no stolen hold; stored cash and `LastProtectedAt` go with the car; protection sets `ProtectedUntil` + `LastProtectedAt`.
+  - Also new: a `TradeLog` (last 20 sales), `LogTrade` and `Save`.
+- New `ListingService`:
+  - Listing reuses instant sell's checks (`EconomyService.SellCheck`), plus at the garage, price ≥ 50% and a whole number, max 3 listings, and a free spot.
+  - The display model is anchored with no scripts and all seats disabled, in `workspace.Listings`. It has a board (car · rarity, price, seller, "PROTECTED 3 DAYS", "+$X stored") and a Buy prompt.
+  - The seller's own prompt says Unlist and opens the unlist panel.
+  - Listings are removed when the seller leaves, plus a 1 Hz check.
+  - A buy runs every check first, then one block with no yield: remove the listing (the lock) → take the buyer's cash (rolled back on fail) → `TransferRecord` → delete the seller's record → pay 97.5% → log both → save both.
+- `VehicleService.BuildDisplay`; `DealershipService.GetPlotPart` + `ListInfo` hook (garage rows); guards: garage spawn and contracts refuse listed cars, `IsStealable` false for `Listed`.
+- Client: garage rows have **List…** / **Unlist**; the List dialog has Showroom n/2 / Marketplace n/24, a price box, "you get $X after 2.5% tax", the protection line and the stored-cash line. New `ListingController`: the Buy confirm panel.
+- Tools:
+  - New `tools/BuildMarketplace.luau`, on the empty 600×560 ParkingLot at (−500, −1500): open hall with a roof on pillars, 24 numbered spots in 2 rows facing an aisle, a "CAR MARKET" sign, and a driveway plus road sign from the arterial at z −1000.
+  - `tools/BuildDealerships.luau`: `DisplaySpot1..4` + pads in each showroom.
+  - **Neither has been run in edit mode yet** (waiting for the owner's OK, CLAUDE.md). The tests ran the same code inside the playtest runtime.
+
+**Tests** (3-player multiplayer playtest + solo; test cars and data restored afterwards)
+- Listing refusals (§10 test 2), all with a toast and no data change: beginner car; just stolen (hold 9:57); out in the city; seated; in a chase; on a contract; stolen from you; already listed; under 50% ($2,999 on a $6,000 car); a decimal price; a 4th listing; a 3rd showroom listing ("Your showroom is full (2/2)"); Marketplace full (`Spots` set to 1: "Marketplace full (1/1)"); from far away; a bad `where`, a fake uuid and another player's uuid (silently ignored).
+- A listed car (§10 test 3): no seat enabled, no scripts, everything anchored; the only prompt is BuyPrompt (no Drive, no Steal); a forced `SubmitUnlock` is ignored; garage spawn, `TakeContract` and instant sell all refuse it.
+- Buy refusals (§10 test 8): own listing; wrong price; stale id; from far away (forced); not enough cash; garage full (the offer also warned); seller left; record removed 0.1 s before the buy ("That car isn't for sale any more").
+- **Two buyers at once** (§10 test 7): Player2 and Player3 fired at the same scheduled server time; the requests arrived 18 ms apart. Exactly one got the car; the other got "Already sold" and paid nothing.
+- **§4 self-check** (asserts, passed):
+  - buyer −$22,000;
+  - seller +$21,450 ($550 tax);
+  - seller −1 car, buyer +1 car, total cars unchanged;
+  - old uuid gone and the listing + model gone;
+  - the new record has `ForSale` false, no `StolenDeliveredAt` and stored cash $810 carried over;
+  - both TradeLogs written, NetWorth updated.
+- Spam (§10 test 9): `BuyListedCar` ×20 → one sale and 19 × "Wait a moment"; `ListCar`/`UnlistCar` ×20 → rate-limited.
+- **Protection rule** (option B):
+  - 100% price from an owner of 2 days → protected (badge shown, `ProtectedUntil` = now + 3 d, `LastProtectedAt` set, `IsStealable` false in the city).
+  - $3,000 for a $6,000 car (50%) → not protected, no badge.
+  - The same Kestrel sold again at 100% within 7 days (ownership backdated past 24 h) → not protected: no badge, `ProtectedUntil` 0, and `LastProtectedAt` travelled with the car.
+  - Control: with `LastProtectedAt` 8 days old → protected again.
+- The seller leaves (§10 test 5): their listings vanish at once, and their record loaded back with `ForSale` false.
+- Real input (solo): real clicks on List… and List, a real E on the listed car (own car → the Unlist panel), a real click on Unlist. Then the same on a phone simulator (iPhone 14 landscape).
+
+**Bugs found and fixed while testing**
+- A `"\n"` in the List dialog was written as a real line break, so `GarageController` failed to load and the whole client controller loader stopped. Fixed, and checked in a fresh playtest: no errors. The multiplayer remote tests ran before the fix; they used remotes, not the menus.
+- The seller's own prompt still said "Buy $X" because the attributes could arrive after the prompt. `BuildDisplay` now returns an unparented model and is parented last.
+
+**Not done / notes**
+- The Buy confirm screenshot is the real panel fed with the real offer data, with `yours` set to false (a solo test has no second player). The real buy path was tested with 3 players through remotes.
+- Not tested yet: tablet; §10 test 12 regression; a real-E buy by a second player.
+- On a phone the board above a car is small from ~25 studs, and the Buy panel's detail lines are small but readable.
+
 ## 2026-12-12 — Phase 6 — APPROVED and merged (with known issue)
 
 - The owner approved Phase 6. `phase6-draft` was merged into `main` as a merge commit (ce3e77c, no squash) and `main` was pushed. The branch stays on GitHub.

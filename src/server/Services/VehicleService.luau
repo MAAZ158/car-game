@@ -415,6 +415,35 @@ local function build(carId: string, cframe: CFrame, ownerUserId: number?, state:
 	return model
 end
 
+-- A listed car on a display spot (Phase 7). Not a car anyone can use: no A-Chassis scripts, every part anchored, every
+-- seat disabled, attribute Listed. Returned unparented: the caller adds its board and prompt, then parents it to
+-- workspace.Listings (never workspace.Cars, so stealing, crashes and the parked-car upkeep never see it).
+function VehicleService.BuildDisplay(carId: string, cframe: CFrame): Model?
+	local car = CarCatalog[carId]
+	local models = ReplicatedStorage:FindFirstChild("CarModels")
+	local template = car and models and models:FindFirstChild(car.ModelName)
+	if not template then
+		return nil
+	end
+	local model = template:Clone()
+	for _, d in model:GetDescendants() do
+		if d:IsA("BaseScript") then
+			d:Destroy()
+		elseif d:IsA("BasePart") then
+			d.Anchored = true
+			if d:IsA("Seat") or d:IsA("VehicleSeat") then
+				d.Disabled = true
+			end
+		end
+	end
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+	model:SetAttribute("CarId", carId)
+	model:SetAttribute("Rarity", car.Rarity)
+	model:SetAttribute("Listed", true)
+	model:PivotTo(onGround(model, cframe))
+	return model
+end
+
 -- Returns the player's current active car to the garage (unless it's Hot / in a chase, which stays in the world).
 local function replaceActive(player: Player)
 	local old = activeCars[player]

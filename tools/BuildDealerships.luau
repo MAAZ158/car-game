@@ -54,6 +54,7 @@ local function build(marker)
 		p.Parent = model
 		return p
 	end
+
 	local marker_ = { Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false }
 
 	-- Showroom: x -50..0, z -50..-10, 18 tall; glass front.
@@ -61,6 +62,13 @@ local function build(marker)
 	box("ShowroomWallL", -50, 0, -50, -50 + WALL, 18, -10, C.wall)
 	box("ShowroomWallR", -WALL, 0, -50, 0, 18, -10, C.wall)
 	box("ShowroomRoof", -50, 18, -50, 0, 19, -10, C.trim)
+	-- Display spots (Phase 7): one row of 4 facing the glass; buyers walk in through the open back (x -15..0).
+	-- ListingService uses the first Dealership.DisplaySlots of them. A spot marker's -Z is the car's front.
+	for i, x in { -43, -31, -19, -7 } do
+		box("DisplayPad" .. i, x - 5.5, 0, -41, x + 5.5, 0.05, -23, C.glass, Enum.Material.SmoothPlastic, { CanCollide = false, CanQuery = false })
+		local spot = box("DisplaySpot" .. i, x - 1, 0, -33, x + 1, 1, -31, nil, nil, marker_)
+		spot.CFrame = base * CFrame.new(x, 0.5, -32)
+	end
 	-- Office: behind the showroom, x -50..-15, z -10..20, 12 tall.
 	box("Office", -50, 0, -10, -15, 12, 20, C.wall)
 	box("OfficeRoof", -51, 12, -11, -14, 13, 21, C.trim)

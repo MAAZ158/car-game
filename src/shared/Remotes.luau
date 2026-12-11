@@ -5,7 +5,12 @@ local RunService = game:GetService("RunService")
 local NAMES = {
 	"PickBeginnerCar", -- C->S carId: first-join beginner pick
 	"SpawnOwnedCar", -- C->S carUuid: take an owned car out of your garage
-	"OpenGarage", -- S->C list of { uuid, carId, out, stolen, sellPrice, canSell, why, holdLeft, storedCash, collectDistance }
+	"OpenGarage", -- S->C list of { uuid, carId, out, stolen, sellPrice, canSell, why, holdLeft, storedCash, collectDistance,
+	-- value, listed, where, listPrice, canList, listWhy, minPrice, protectEligible, showroomFree, marketFree }
+	"ListCar", -- C->S carUuid, where ("Market" | "Showroom"), price: put a car on a display spot (Phase 7)
+	"UnlistCar", -- C->S carUuid: take your listed car back to your garage
+	"ListingOffer", -- S->C { id, carId, rarity, price, seller, protected, storedCash, yours, warn }: a listed car's prompt
+	"BuyListedCar", -- C->S listingId, price: buy it (in person; the price must match)
 	"ContractBoard", -- S->C { offers = { { hot, length, pay, distance } }, cars = { { uuid, carId } }, capLeft, hotCapLeft, busy }
 	"TakeContract", -- C->S offer index, carUuid (the server keeps the offers; the car is one of yours, spawned at your garage)
 	"ContractState", -- S->C { pay, hot, carId, from, points = { Vector3 }, next, started, outUntil?, hp?, maxHp? } or nil

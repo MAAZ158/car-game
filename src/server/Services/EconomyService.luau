@@ -136,6 +136,8 @@ local function onInstantSell(player: Player, uuid: unknown)
 	notify(player, ("Sold %s for %s"):format(car and car.Name or "car", money(price)))
 end
 
+EconomyService.SellCheck = sellInfo -- ListingService: listing follows the same rules
+
 function EconomyService.Init()
 	DealershipService.SellInfo = rowInfo
 	Remotes.InstantSell.OnServerEvent:Connect(onInstantSell)
