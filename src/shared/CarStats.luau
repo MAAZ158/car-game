@@ -23,4 +23,9 @@ function CarStats.TuneValues(car)
 	}
 end
 
+-- A CarCatalog car's top speed in studs/s (TopSpeed is km/h; 1 stud = 0.28 m in A-Chassis).
+function CarStats.TopSpeedStuds(car): number
+	return car.TopSpeed / 1.008
+end
+
 return CarStats

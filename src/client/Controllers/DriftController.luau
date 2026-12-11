@@ -245,7 +245,7 @@ function DriftController.Start()
 	driftButton.Size = UDim2.fromOffset(76, 76)
 	-- Left side, under the mini map and above the steering pad, so the right thumb stays on the throttle.
 	driftButton.AnchorPoint = Vector2.zero
-	driftButton.Position = UDim2.fromOffset(24, Config.Map.SizeMobile + 16)
+	driftButton.Position = UDim2.fromOffset(24, Config.Map.SizeMobile + 48) -- below the mini map and cash counter
 	driftButton.Visible = false
 	Instance.new("UICorner", driftButton).CornerRadius = UDim.new(0.5, 0)
 	driftButton.InputBegan:Connect(function(input)

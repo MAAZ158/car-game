@@ -52,6 +52,12 @@ local nextId = 0
 local frames: { { t: number, cars: { [Model]: Sample } } } = {} -- Heartbeat samples of cars in chases
 local pairPaid: { [string]: { { t: number, amount: number } } } = {} -- "earnerId:holderId" -> payments
 
+-- Cars outside chases that other players can damage with the same hit check (Hot contracts, ContractService):
+-- model -> target. Every player but `driver` who drives a car is checked against it; onHit(hitter, part) runs on each
+-- hit, after part.hits and part.lastHit are updated.
+type Target = { driver: Player?, parts: { [Player]: Part }, onHit: (Player, Part) -> () }
+ChaseService.Targets = {} :: { [Model]: Target }
+
 local function log(text: string)
 	table.insert(ChaseService.Log, ("%.2f %s"):format(os.clock(), text))
 	if #ChaseService.Log > 50 then
@@ -425,8 +431,10 @@ local function topSpeed(model: Model): number
 	return (car and car.TopSpeed or 210) / 1.008 * cfg.MaxPlausibleSpeedFactor -- km/h -> studs/s (1 stud = 0.28 m)
 end
 
--- Closing speed of A toward B at frames[i]: the smaller of the reported velocities and the movement measured over
--- at least MEASURE_SPAN. nil when there's no sample, or either car moves faster than it can (teleport, speed hack).
+-- Closing speed of A (the hitter) toward B at frames[i]: the smaller of the reported velocities and the movement
+-- measured over at least MEASURE_SPAN. nil when there's no sample, or A moves faster than it can (teleport, speed
+-- hack), or B faster than both cars' top speeds together (a knocked car can pass its own top speed; too fast for
+-- that only teleports).
 local function closingAt(a: Model, b: Model, i: number): number?
 	local f = frames[i]
 	local sa, sb = f.cars[a], f.cars[b]
@@ -442,7 +450,7 @@ local function closingAt(a: Model, b: Model, i: number): number?
 				return nil
 			end
 			local va, vb = (sa.pos - pa.pos) * FLAT / dt, (sb.pos - pb.pos) * FLAT / dt
-			if va.Magnitude > topSpeed(a) or vb.Magnitude > topSpeed(b) then
+			if va.Magnitude > topSpeed(a) or vb.Magnitude > topSpeed(a) + topSpeed(b) then
 				return nil
 			end
 			return math.min(CarImpact.Closing(sa.pos, sb.pos, sa.vel, sb.vel), CarImpact.Closing(sa.pos, sb.pos, va, vb))
@@ -463,15 +471,108 @@ local function peakClosing(a: Model, b: Model, now: number, window: number): num
 	return best
 end
 
--- Whether A just bounced off B: its closing speed fell by HitBounceDrop (and by half) within HitBounceTime. Braking
--- can't do that (A-Chassis brakes lose ~7 studs/s in 0.15 s); CrashController's crash response does it in a frame.
-local function bounced(a: Model, b: Model, now: number): boolean
+-- Flat speed A lost over the last HitBounceTime s (its reported velocity).
+local function speedDrop(a: Model, now: number): number
+	local latest = frames[#frames].cars[a]
+	local best = 0
+	for i = #frames, 1, -1 do
+		if now - frames[i].t > cfg.HitBounceTime then
+			break
+		end
+		local s = frames[i].cars[a]
+		best = math.max(best, s and (s.vel * FLAT).Magnitude or 0)
+	end
+	return latest and best - (latest.vel * FLAT).Magnitude or 0
+end
+
+-- Whether A just bounced off B: its closing speed fell by HitBounceDrop (and by half) within HitBounceTime, and A's
+-- own speed fell by HitBounceDrop and half that much (a car passing close by loses closing speed as it comes level,
+-- not its own speed). Braking can't do that (A-Chassis brakes lose ~7 studs/s in 0.15 s); CrashController's crash
+-- response does it in a frame.
+-- The two halves separately (closing speed dropped, own speed dropped), for the hit log.
+local function bounceChecks(a: Model, b: Model, now: number): (boolean, boolean)
 	local latest = closingAt(a, b, #frames)
 	if not latest then
-		return false
+		return false, false
 	end
 	local before = peakClosing(a, b, now, cfg.HitBounceTime)
-	return before - latest >= math.max(cfg.HitBounceDrop, before * 0.5)
+	local drop = before - latest
+	return drop >= math.max(cfg.HitBounceDrop, before * 0.5),
+		speedDrop(a, now) >= math.max(cfg.HitBounceDrop, drop * 0.5)
+end
+
+local function bounced(a: Model, b: Model, now: number): boolean
+	local closingOk, speedOk = bounceChecks(a, b, now)
+	return closingOk and speedOk
+end
+
+-- ── Hit log (diagnostics for the known issue in PROGRESS.md: rams on moving cars often don't register) ──
+-- One line per close approach in a chase or Hot contract (hulls within DIAG_RANGE studs with a peak closing speed
+-- >= HitMinRelSpeed), written when they separate again: both speeds, the closest server gap, the reach, the peak
+-- closing speed, both bounce checks, and whether it counted (or the likely reason not). The last DIAG_KEEP stay in
+-- memory, live servers too; the Studio dev panel's "Hit log" prints them. Read-only: changes no hit decision.
+-- shortcut: an approach that ends because the pair goes away (chase over, driver out) is dropped unlogged; log those
+-- too if the data needs them.
+local DIAG_RANGE, DIAG_KEEP = 10, 50
+ChaseService.HitLog = {} :: { string }
+type Approach = { id: string, who: string, minGap: number, reach: number, peak: number, va: number, vb: number,
+	closingOk: boolean, speedOk: boolean, counted: boolean, why: string? }
+local approaches: { [Part]: Approach } = setmetatable({} :: any, { __mode = "k" })
+
+local function flatSpeed(model: Model): number
+	local s = frames[#frames].cars[model]
+	return s and (s.vel * FLAT).Magnitude or 0
+end
+
+local function diagFinish(a: Approach)
+	local why = if a.counted then "HIT"
+		elseif a.why then a.why
+		elseif a.minGap > math.max(a.reach, cfg.HitRange) then ("not counted: never in reach (gap %.2f > reach %.2f)")
+			:format(a.minGap, math.max(a.reach, cfg.HitRange))
+		elseif a.minGap > cfg.HitRange and not a.closingOk then "not counted: no bounce (closing speed didn't drop)"
+		elseif a.minGap > cfg.HitRange and not a.speedOk then "not counted: no bounce (hitter's own speed didn't drop)"
+		else "not counted: in reach and bounced, but not in the same frame or the peak was too low then"
+	table.insert(ChaseService.HitLog, ("%s %s by %s: hitter %.0f, target %.0f studs/s, min gap %.2f (reach %.2f), "
+		.. "peak closing %.1f, closing drop %s, own-speed drop %s -> %s"):format(os.date("!%H:%M:%S"), a.id, a.who, a.va,
+		a.vb, a.minGap, a.reach, a.peak, if a.closingOk then "yes" else "no", if a.speedOk then "yes" else "no", why))
+	if #ChaseService.HitLog > DIAG_KEEP then
+		table.remove(ChaseService.HitLog, 1)
+	end
+end
+
+local function diagUpdate(pr: any, part: Part, gap: number, reach: number, now: number)
+	local a = approaches[part]
+	if gap > DIAG_RANGE then
+		if a then
+			approaches[part] = nil
+			diagFinish(a)
+		end
+		return
+	end
+	local peak = peakClosing(pr.car, pr.model, now, cfg.HitWindow)
+	if not a then
+		if peak < cfg.HitMinRelSpeed then
+			return
+		end
+		a = { id = pr.id, who = pr.player.Name, minGap = math.huge, reach = 0, peak = 0, va = 0, vb = 0,
+			closingOk = false, speedOk = false, counted = false }
+		approaches[part] = a
+	end
+	local ap = a :: Approach
+	ap.minGap, ap.reach, ap.peak = math.min(ap.minGap, gap), math.max(ap.reach, reach), math.max(ap.peak, peak)
+	ap.va, ap.vb = math.max(ap.va, flatSpeed(pr.car)), math.max(ap.vb, flatSpeed(pr.model))
+	if gap <= cfg.HitReachMax then
+		local closingOk, speedOk = bounceChecks(pr.car, pr.model, now)
+		ap.closingOk, ap.speedOk = ap.closingOk or closingOk, ap.speedOk or speedOk
+	end
+end
+
+-- Prints the hit log to the output (Studio dev panel "Hit log").
+function ChaseService.PrintHitLog()
+	print(("[HitLog] %d approaches (newest last):"):format(#ChaseService.HitLog))
+	for _, line in ChaseService.HitLog do
+		print("[HitLog] " .. line)
+	end
 end
 
 local function pairLeft(earner: number, holder: number): (string, number)
@@ -612,8 +713,32 @@ local function heartbeat()
 			local other = car and car:FindFirstChild("CarHull") :: BasePart?
 			if car and other and car ~= model and car.PrimaryPart then
 				frame.cars[car] = { pos = other.Position, vel = car.PrimaryPart.AssemblyLinearVelocity }
-				table.insert(pairs_, { chase = chase, player = p, part = part, car = car, hull = other, target = hull })
+				table.insert(pairs_, { chase = chase, model = model, id = "#" .. chase.id, player = p, part = part, car = car,
+					hull = other, target = hull })
 			elseif part.touching then
+				part.touching, part.scored = false, false
+			end
+		end
+	end
+	for model, t in ChaseService.Targets do
+		local hull = model:FindFirstChild("CarHull") :: BasePart?
+		if not hull or not model.PrimaryPart then
+			continue
+		end
+		frame.cars[model] = { pos = hull.Position, vel = model.PrimaryPart.AssemblyLinearVelocity }
+		for _, p in Players:GetPlayers() do
+			local car = p ~= t.driver and drivenCar(p)
+			local other = car and car:FindFirstChild("CarHull") :: BasePart?
+			local part = t.parts[p]
+			if car and other and car ~= model and car.PrimaryPart then
+				if not part then
+					part = newPart("chaser")
+					t.parts[p] = part
+				end
+				frame.cars[car] = { pos = other.Position, vel = car.PrimaryPart.AssemblyLinearVelocity }
+				table.insert(pairs_, { hot = t, model = model, id = "contract", player = p, part = part, car = car,
+					hull = other, target = hull })
+			elseif part and part.touching then
 				part.touching, part.scored = false, false
 			end
 		end
@@ -625,17 +750,24 @@ local function heartbeat()
 
 	for _, pr in pairs_ do
 		local chase, part = pr.chase, pr.part
-		if chase.ended then
+		if chase and chase.ended then
 			continue
 		end
 		local gap = CarImpact.Gap(pr.hull, pr.target)
 		-- Contact: the hulls touch on the server, or nearly touch and the hitter just bounced off. Each driver's car
 		-- reaches the server in steps (and CrashController bounces a fast car from up to speed x frame time away), so
-		-- the frame where they really touched is often never seen here.
-		local near = gap <= cfg.HitRange or (gap <= cfg.HitReach and not part.scored and bounced(pr.car, chase.model, now))
-		if gap > cfg.HitReach + 1 then
+		-- the frame where they really touched is often never seen here; the faster the ram, the further short it stops
+		-- on the server (playtest: 3.1 studs at 136 studs/s), so the reach grows with the closing speed.
+		local reach = cfg.HitReach
+		if gap > cfg.HitRange and gap <= cfg.HitReachMax then
+			reach = math.clamp(peakClosing(pr.car, pr.model, now, cfg.HitWindow) * cfg.HitReachTime, cfg.HitReach,
+				cfg.HitReachMax)
+		end
+		diagUpdate(pr, part, gap, reach, now)
+		local near = gap <= cfg.HitRange or (gap <= reach and not part.scored and bounced(pr.car, pr.model, now))
+		if gap > reach + 1 then
 			if part.touching and not part.scored then
-				log(("#%d contact by %s, no hit: min gap %.2f, peak %.1f"):format(chase.id, pr.player.Name,
+				log(("%s contact by %s, no hit: min gap %.2f, peak %.1f"):format(pr.id, pr.player.Name,
 					part.minGap, part.peak))
 			end
 			part.touching, part.scored, part.minGap, part.peak = false, false, math.huge, 0
@@ -648,17 +780,31 @@ local function heartbeat()
 		if part.scored then
 			continue
 		end
-		local peak = peakClosing(pr.car, chase.model, now, cfg.HitWindow)
+		local peak = peakClosing(pr.car, pr.model, now, cfg.HitWindow)
 		part.peak = math.max(part.peak, peak)
 		if peak < cfg.HitMinRelSpeed then
 			continue -- a push; it may still become a hit while touching
 		end
 		part.scored = true
+		local approach = approaches[part]
 		if now - part.lastHit < cfg.HitCooldown then
-			log(("#%d contact by %s, no hit: cooldown (peak %.1f)"):format(chase.id, pr.player.Name, peak))
+			log(("%s contact by %s, no hit: cooldown (peak %.1f)"):format(pr.id, pr.player.Name, peak))
+			if approach and not approach.counted then
+				approach.why = "not counted: HitCooldown"
+			end
 			continue
 		end
-		hit(chase, pr.player, part, peak, gap)
+		if approach then
+			approach.counted = true
+		end
+		if chase then
+			hit(chase, pr.player, part, peak, gap)
+		else
+			part.hits += 1
+			part.lastHit = now
+			log(("contract HIT by %s: peak %.1f gap %.2f"):format(pr.player.Name, peak, gap))
+			pr.hot.onHit(pr.player, part)
+		end
 	end
 end
 

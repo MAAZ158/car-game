@@ -1,7 +1,7 @@
 -- Mini map (PHASE5_PLAN.md section 7): north-up (-Z is up), roads / expressway / touge / dealership plots from
 -- ReplicatedStorage.MapData (MapService), every player as a dot (live position when streamed in, else the server's
 -- PlayerDots), you as an arrow, and chase markers + zone circle from ChaseController (only chases the server sends
--- you: participants and players in the zone). A rounded square (a CanvasGroup's circular clip fell back to no clipping
+-- you: participants and players in the zone), Hot contract job cars and your next contract checkpoint. A rounded square (a CanvasGroup's circular clip fell back to no clipping
 -- on Studio test clients; a Frame's ClipsDescendants always clips). PC: 220 px bottom-left, M opens the big map (drag to pan, wheel to
 -- zoom). Phone / tablet: 140 px top-left, tap opens the big map, X closes it. The big map can hide the mini map.
 local HttpService = game:GetService("HttpService")
@@ -13,6 +13,7 @@ local UserInputService = game:GetService("UserInputService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local ChaseController = require(script.Parent.ChaseController)
+local ContractController = require(script.Parent.ContractController)
 
 local player = Players.LocalPlayer
 local MapController = {}
@@ -394,6 +395,16 @@ local function step(dt: number)
 			n += 1
 			marker(n, Color3.fromRGB(60, 140, 255), toCanvas(info.owner[1], info.owner[2]), 9 * px, true)
 		end
+	end
+	-- Hot contract job cars (yellow, pulsing; everyone sees them) and your next contract checkpoint (green square).
+	for _, pos in ContractController.Hot do
+		n += 1
+		marker(n, Color3.fromRGB(255, 220, 40), toCanvas(pos[1], pos[2]), pulse * px, true)
+	end
+	local nextPoint = ContractController.Next
+	if nextPoint then
+		n += 1
+		marker(n, Color3.fromRGB(80, 255, 140), toCanvas(nextPoint.X, nextPoint.Z), 14 * px, false)
 	end
 	for i = n + 1, #markers do
 		markers[i].Visible = false

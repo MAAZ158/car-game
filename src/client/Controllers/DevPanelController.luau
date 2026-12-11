@@ -403,6 +403,7 @@ function DevPanelController.Start()
 	r = row("Time")
 	button(r, "Day", 90, function() send("Time", "Day") end)
 	button(r, "Night", 90, function() send("Time", "Night") end)
+	button(r, "Hit log", 90, function() send("HitLog") end) -- ram diagnostics (ChaseService.HitLog) to the output
 
 	-- ── 8. Reset data (with a confirm dialog) ───────────────────────────────
 	local confirm = Instance.new("Frame")

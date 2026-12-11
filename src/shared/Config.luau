@@ -1,4 +1,6 @@
 -- All tunable numbers (design doc section 15). Every value is a [TUNE] starting value.
+-- Every price, payout and money amount (car values in CarCatalog, earnings, caps, contract pay, chase rewards, sell %)
+-- is a PLACEHOLDER: the owner retunes them all in the final polish (Phase 12). Keep them here, never in services or UI text.
 return {
 	StartingCash = 1000,
 	MaxPlayers = 20,
@@ -47,8 +49,9 @@ return {
 	-- chase starts: players in ZoneRadius can join for JoinWindow s (MaxChasers). A hit: the hulls within HitRange studs
 	-- on the server and a peak closing speed >= HitMinRelSpeed over the last HitWindow s (samples faster than the car's
 	-- top speed x MaxPlausibleSpeedFactor ignored), one per contact and per HitCooldown s; -DamagePerHit HP. Within
-	-- HitReach studs also counts as contact when the hitter's closing speed fell by HitBounceDrop in HitBounceTime s (it
-	-- bounced off: the server often never sees the frame where the bumpers touched). HP 0 in
+	-- HitReach studs (or peak closing speed x HitReachTime s, at most HitReachMax: a fast ram stops further short on the
+	-- server) also counts as contact when the hitter's closing speed and its own speed fell by HitBounceDrop in
+	-- HitBounceTime s (it bounced off: the server often never sees the frame where the bumpers touched). HP 0 in
 	-- phase 1: the top hitter takes the car (phase 2, Phase2HP; the owner wins at OwnerHitsToRecover phase-2 hits).
 	-- Cash: HitReward per chaser hit once the car has travelled MinRewardDistance, at most MaxRewardPerChase per chase
 	-- and PairRewardCap per PairRewardWindow s off one holder; the owner gets OwnerHitShare of it (OwnerShareCap).
@@ -57,7 +60,7 @@ return {
 		Phase2HP = 50, OwnerHitsToRecover = 5, MaxDuration = 120, CutsceneTime = 7,
 		Phase2Duration = 60, -- s: phase 2's own timer, from the handover (same length as the new holder's store lock)
 		Rarities = { Super = true, Hyper = true }, HitRange = 1.5, HitWindow = 0.3, MaxPlausibleSpeedFactor = 1.3,
-		HitReach = 3, HitBounceDrop = 10, HitBounceTime = 0.15,
+		HitReach = 3, HitReachTime = 0.04, HitReachMax = 8, HitBounceDrop = 10, HitBounceTime = 0.15,
 		HitReward = 50, MaxRewardPerChase = 300, OwnerHitShare = 0.1, OwnerShareCap = 150,
 		MinRewardDistance = 300, PairRewardCap = 600, PairRewardWindow = 3600,
 		UpdateRate = 2 }, -- Hz of ChaseUpdate (map markers, zone ring, HUD) to participants and players in the zone
@@ -65,9 +68,38 @@ return {
 	-- Mini map: SizePC / SizeMobile px circle, StudsPerPixel at the small map's scale, DotRate Hz of PlayerDots.
 	Map = { SizePC = 220, SizeMobile = 140, StudsPerPixel = 6, BigMapKey = "M", DotRate = 1 },
 
-	Economy = { InstantSellPercent = 0.5, SalesTax = 0.10,
+	-- SellCooldown: seconds between instant sells. StolenSellHold: seconds after a stolen car is delivered before it can be sold.
+	Economy = { InstantSellPercent = 0.5, SellCooldown = 1, StolenSellHold = 600, SalesTax = 0.10,
 		ProtectionDays = 3, ProtectionMinPricePercent = 0.5, ProtectionMinOwnedHours = 24,
 		CashLockPercent = 0.30, LockDays = 7 },
+
+	-- [TUNE] Car earnings (PHASE6_PLAN.md §B). Every owned car adds PerTick[key] to its stored cash every Tick s while its
+	-- owner is in the game (key "Beginner" for the beginner car, else its rarity), up to CapTicks ticks' worth (240 = 2 h).
+	-- Driving it CollectDistance[key] studs in one go pays it all out. The server measures the drive at 5 Hz: a sample
+	-- counts only while the owner drives, upright (UpVector.Y >= MinUpright), with ground within GroundRay studs below,
+	-- and no faster than the car's top speed x SpeedFactor (a teleport counts 0). BarDistance: studs the cash bar above
+	-- the car shows from.
+	CarEarnings = { Tick = 30, CapTicks = 240,
+		PerTick = { Beginner = 3, Stock = 5, Street = 12, Sport = 30, Super = 70, Hyper = 160 },
+		CollectDistance = { Beginner = 3000, Stock = 4000, Street = 6000, Sport = 9000, Super = 13000, Hyper = 18000 },
+		SpeedFactor = 1.3, MinUpright = 0.5, GroundRay = 10, BarDistance = 400 },
+
+	-- [TUNE] Contracts (PHASE6_PLAN.md §C), from the contract board at your garage terminal. Drive one of your own cars
+	-- through up to Checkpoints car-spawn points in order, each one further along toward the last. The route's driven
+	-- length (garage -> checkpoints) picks the length (Length bands, studs) and Pay. Hot contracts pay HotMultiplier x
+	-- and have their own cap; the car has HotHP and other players' cars ram it with the chase hit check (Config.Chase
+	-- DamagePerHit). At HP 0 the contract fails and the top rammer takes the car (if their garage has room). No beginner
+	-- cars on Hot.
+	-- Caps: HourlyCap / HotHourlyCap paid per player over the last CapWindow s. A leg fails the contract if it's done
+	-- faster than its straight length / (the car's top speed x SpeedFactor), or if the car really travelled less than
+	-- LegDistanceShare of that length on it (5 Hz samples; steps faster than top speed x SpeedFactor count 0, so a
+	-- teleport after waiting out the time still fails). CheckpointRadius: studs. AbandonTime: s out of the car before
+	-- the contract fails (the car stays). MarkerDistance: studs the Hot marker shows from. MapRate: Hz of Hot positions.
+	Contracts = { Pay = { Short = 300, Medium = 450, Long = 600 }, HotMultiplier = 5, HotHP = 150,
+		HourlyCap = 2400, HotHourlyCap = 4500, CapWindow = 3600,
+		Length = { Short = { 700, 1600 }, Medium = { 1600, 2800 }, Long = { 2800, 4500 } },
+		Checkpoints = 3, CheckpointRadius = 45, SpeedFactor = 1.3, LegDistanceShare = 0.8, AbandonTime = 60,
+		TakeCooldown = 2, MarkerDistance = 2000, MapRate = 2 },
 
 	Freeze = { Duration = 5, UsesPerDay = 1, DurationDays = 7 },
 

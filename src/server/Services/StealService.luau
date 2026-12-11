@@ -121,7 +121,7 @@ end
 -- a chase cutscene (ChaseHold). A Hot car is otherwise always stealable, wherever it is.
 function StealService.IsStealable(model: Model): boolean
 	if not model.Parent or model:GetAttribute("CutsceneCar") or model:GetAttribute("Storing")
-		or model:GetAttribute("ChaseHold") then
+		or model:GetAttribute("ChaseHold") or model:GetAttribute("ContractId") then -- a car on a contract, Normal or Hot
 		return false
 	end
 	local kind = kindOf(model)
@@ -719,6 +719,9 @@ function StealService.GiveCar(model: Model, player: Player): boolean
 		uuid = deliverStolen(player, model)
 	elseif model:GetAttribute("HotSpawnCar") then
 		uuid = DataService.AddCar(player, model:GetAttribute("CarId"), false)
+		if uuid then
+			DataService.MarkStolen(player, uuid)
+		end
 	end
 	if not uuid or not model.Parent then
 		return false

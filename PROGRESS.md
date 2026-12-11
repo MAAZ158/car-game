@@ -1,5 +1,324 @@
 # Progress Log
 
+> **KNOWN ISSUE — high priority: ram hits on moving cars don't register reliably (chases + Hot contracts).**
+> Found in the owner's real 2-player test after 4e0c099 (that fix was tested against parked cars only). Not fixed yet.
+> Diagnostics to collect data: `ChaseService.HitLog` keeps the last 50 close approaches (hulls within 10 studs, closing
+> speed ≥ `HitMinRelSpeed`). Each line has both speeds, the closest server gap and reach, the peak closing speed, both
+> bounce checks and why it didn't count. It runs in Studio and live, server-side and read-only; the Studio dev panel's
+> **Hit log** button prints it to the output.
+> **First data point** (2-player Studio test, real W, target parked):
+> - The target's own client crashed its car on a predicted contact: closing 121, knocked to 89 studs/s.
+> - The rammer's client saw no contact and drove on.
+> - The server's closest gap was 8.68 studs, so nothing counted.
+> - Likely lead: each screen predicts the other car ahead by its lag (`CrashController.presentFrame`), and the two
+>   screens can disagree about whether the cars met at all. Moving cars make that guess bigger.
+> - Checked in the same test: the log prints from the dev panel button (real F4 + click), and a counted ram logs as "HIT".
+
+## 2026-12-12 — Phase 6: Hot contract feedback, round 2 (branch `phase6-draft`, not merged) — built and playtested
+
+PHASE6_PLAN.md has a new "Hot contract feedback (second round)" section, and §6, §C, §7 and §8 are updated.
+
+**Fast rams didn't count: found and fixed**
+- Contracts and chases already ran the same hit code (`ChaseService` Heartbeat over chases and `Targets`), so this was a bug in the shared check. The earlier chase test (20/22) only had rams at 23–35 studs/s; fast rams had never been tested.
+- **Measured on the server with real W rams (AurexZenith into a parked BoltMini):**
+  - At 117 studs/s the hulls got to 0.46 studs, and the ram counted.
+  - At 136 studs/s the closest the server ever saw was **3.14 studs**. The rammer's client bounces it off just before contact and the server's smoothed copy stops short. That's outside `HitReach` 3, so the ram didn't count.
+  - A 141 studs/s near-miss (5.9 studs to the side, no contact) also showed the risk of simply widening the reach: the closing speed is measured between car centres, so it drops as a car passes alongside.
+- **Fix (`ChaseService` + `Config.Chase`; chases get it too):**
+  - The reach grows with the closing speed: `clamp(peak × HitReachTime 0.04, HitReach 3, HitReachMax 8)`.
+  - A bounce now also needs the **hitter's own speed** to drop (≥ `HitBounceDrop` and ≥ half the closing-speed drop). A pass-by doesn't change it.
+  - The car being hit may move up to both cars' top speeds together before its samples are ignored (a knocked slow car goes faster than its own top speed). The hitter still uses its own cap.
+
+**Wrecked Hot contract: the top rammer takes the car**
+- At HP 0, the record moves at once to the top rammer (ties: last hit):
+  - `AddRecord` gives it a new uuid, carries `StoredCash` over, and `StolenDeliveredAt` starts the 10-minute sell hold.
+  - The model is removed (`Despawn`, before any data moves), and the driver is left on foot.
+  - The messages are "<Name> wrecked your car and took it" and "You took <car>!".
+  - No cash is paid (`WreckShare` removed).
+- If the rammer's garage is full, nothing moves: the contract still fails and both players are told.
+- Hot contracts refuse beginner cars: the Hot car cards leave them out, and the server refuses them ("Hot contracts need a car that isn't your beginner car."). Normal contracts are unchanged.
+- The Hot offer on the board reads "Everyone can ram you. Wrecked = the top rammer takes your car".
+
+**Tests (2-player playtest, real W rams from Player2 on the highway; car positions set on each owner's client in playtest evals)**
+
+| Test | Result |
+|---|---|
+| 20 real high-speed rams into a Hot BoltMini (Stock), parked side-on, from behind, head-on and at 45° both ways. Rammers: AurexZenith (Hyper) ×10 at 97–148 studs/s, VantaCoupe (Street) ×5 at 89–124, RookWagon (Stock) ×5 at 72–108 | **20 / 20 counted.** Server gap at the hit 0.11–5.26. Two rams never came within the old 3-stud reach (closest 3.09 and 4.21) and count only with the new one |
+| Gentle pushes at 14.4 and 13.9 studs/s | 0 hits |
+| Fast close passes at 107.5 studs/s, 4.55 and 4.16 studs apart (the second inside the new 4.3-stud reach) | 0 hits |
+| A light ram at 24 studs/s | 1 hit (above `HitMinRelSpeed` 20, as designed) |
+| Hot car cards (real click on the Hot offer) | Kestrel GT and Bolt Mini listed, Pacer (beginner) left out |
+| Forced `TakeContract` with the Pacer on the Hot offer | Refused with the message, no contract |
+| Wreck (HP set to 10, $777 stored on the car, real ram by the RookWagon) | Player1's record gone, model removed, Player1 on foot; Player2 got a BoltMini (new uuid, not beginner) with $782 stored ($777 plus a 30 s tick). Its sell row showed "Just stolen, wait 9:53"; a forced `InstantSell` from Player2's garage was refused ("Just stolen, wait 9:43") with the record kept. No cash moved. Both messages arrived |
+| Wreck with the rammer's garage full (5/5; Hot Kestrel GT) | No transfer: Player1 keeps the Kestrel and stays seated, the contract fails, the marker is removed; "…your garage is full: nobody gets it" / "Player2 wrecked your Kestrel GT. Contract failed." |
+
+**Found, not fixed:** after the server swaps a seated player's active car (`SpawnOwnedCar` while they sit in another car), the new car's A-Chassis didn't drive until the player was seated again. That happened only in my test setup. Players spawn cars on foot at the garage terminal, but it's worth knowing.
+
+**Not tested / limits:**
+- **Every ram was against a parked contract car.** Real W input only reaches the focused window, so two players can't drive with real keys at the same time. Rams on a moving car weren't tested; the new reach and bounce rules don't depend on the target moving.
+- No screenshot of the new board text (checked by reading the button text).
+
+**Cleanup:** all test cars removed; Player1 back to Pacer Hatch and $13,950, Player2 to Rook Wagon and $11,000 (car earnings during the tests changed both); contract logs and last routes cleared.
+
+## 2026-12-12 — Phase 6: owner's playtest feedback (branch `phase6-draft`, not merged) — built and playtested
+
+The owner's five feedback points are done; PHASE6_PLAN.md has a new "Playtest feedback decisions" section, and §5, §6, §C, §7 and §8 are updated. All money stays a placeholder.
+
+**Built:**
+- **Contracts use your own car (no job car):**
+  - After tapping an offer, the board shows car cards (best first: name, rarity colour, an empty picture slot for later thumbnails). Only cars that can be spawned are listed (not out stolen / in a chase); beginner cars count.
+  - `TakeContract(index, uuid)`: the car spawns at your garage through the new `DealershipService.SpawnOwnedCar` (the same path as the garage menu) and seats you. The contract starts once you're in the car; the minimum leg time uses that car's top speed.
+  - The car carries `ContractId`: `StealService.IsStealable` refuses it (Normal and Hot), `CanStore` refuses it, Sell shows "On a contract", and the garage menu answers "Finish your contract first" instead of swapping it away.
+  - The car is never removed when a contract ends; it stays your active car (and is not auto-stored if it ended parked in the garage).
+  - HUD: "HOT Contract $X · Kestrel GT (Sport) · HP n/150 · checkpoint n/N · d studs".
+- **Hot contracts:** 5× pay; 150 HP. `ChaseService.Targets` (new): other cars to run the chase Heartbeat hit check against, sharing the same samples, closing-speed, bounce, cooldown and plausibility code; each hit is 10 HP. At HP 0 the contract fails and the top rammer (ties: last hit) gets 50% of the pay, capped by and logged on their own Hot cap. One server billboard shows "HOT CONTRACT $X" with a chase-style HP bar under it, lifted by its own height so it stays above the car-earnings bar. The mini-map dot is unchanged; checkpoints still go only to the driver. Hot cap proposal: **$4,500/h** (placeholder).
+- **Get-out countdown:** out of the car, "Get back in: 0:59" (or "Get in your car" before the start) shows above the HUD; getting back in hides it; at 60 s the contract fails and the car stays. The step loop is now wrapped in `pcall`, so one bad contract can't stop every contract's checks. I couldn't reproduce why the old version didn't fail for the owner; the old code removed a job car, and the new code path is tested with a real exit below.
+- **Garage spawn never blocked by another player:** other players' empty cars in your bay are moved (`VehicleService.MoveCar`, new) to the nearest free spot; a driven car, a car being broken into, or a player in the bay → your car spawns at the nearest free spot beside the bay. `BayBlocked` is gone.
+- **Cash counter (`CashController`, new):** PC top left (the mini map is bottom left); phone and tablet under the mini map (the drift hint uses the spot to its right, so the touch Drift button moved down 32 px). A green "+$X" / red "−$X" pop floats out beside it on every change. Menus draw over it.
+
+**Tests (2-player playtests, Studio):**
+| Test | Result |
+|---|---|
+| Player2's empty car in Player1's bay, Player1 takes a car out | PASS: Player2's car moved 24 studs out, Player1's car in the bay, seated |
+| Player2 driving in Player1's bay | PASS: Player1's car at the nearest free spot (24 studs), seated |
+| Player2 standing in the bay / bay clear | PASS: beside the bay / in the bay |
+| Board with real G | PASS: Hot pays 5× ($1,500 Short, $2,250 Medium, $3,000 Long) |
+| Real click on an offer → car cards; real click on a card | PASS: Pacer (beginner), Kestrel GT, Vanta Coupe listed; Kestrel spawned, seated, contract started |
+| Contract car stealable? | PASS: `IsStealable` false; `CanStore` false; Sell "On a contract"; garage spawn refused |
+| Real exit (Space) | PASS: "Get back in: 0:56" shown, HUD names the car |
+| Real E back in | PASS: countdown hidden |
+| Real exit again, wait | PASS: failed at 60.25 s; the Kestrel stayed, still the active car, `ContractId` cleared |
+| Normal contract driven through at 120 studs/s (car moved on the owning client) | PASS: +$300, the car stayed |
+| Hot: Player2 sees marker, HP bar (150) and map dot; no checkpoint beacon | PASS |
+| Hot: Player2 rams with real W | PASS: hit at peak 31.5 → HP 140; a soft push (peak 14.7) didn't count |
+| Hot: wreck (HP set to 10 in an eval, then a real ram) | PASS: Player1's contract failed, Player2 +$1,125 (50% of $2,250) logged on Player2's Hot cap, car stayed, marker removed |
+| Phone (iPhone 7) and tablet (iPad 6th gen) layout, driving | PASS: no overlap between the cash counter, mini map, drift hint and Drift button |
+| Car cards order | PASS after a fix: best car first |
+
+**Fixed during testing:** the cash counter didn't move when the device switched to touch (now follows the same signals as the mini map); on touch it collided with the drift hint (moved under the map); car cards were in name order (`SortOrder = LayoutOrder`); the Hot marker and HP bar overlapped the car-earnings bar (merged into one lifted billboard).
+
+**Screenshots:** `G:\roblox games\car-game-backups\phase6-feedback-screens\` (PC cash counter, PC car picker, PC countdown, phone car picker, Player2's view of the Hot marker before the billboard merge).
+
+**Not tested / limits:**
+- A full real-driven contract route; completion was tested by moving the car on its owning client at a legal speed.
+- 15 real rams to wreck from 150 HP (HP was lowered in an eval; damage per hit is checked).
+- A phone screenshot of the moved cash counter: window focus failed, so it was checked by on-screen positions instead.
+- The free-spot search is a fixed 7 × 7 grid around the bay (code comment); if all spots are full it spawns in the bay anyway.
+- The owner's point 5 message was cut off after "with a short…"; the "+$X / −$X" pop is an assumption.
+
+**Cleanup:** test cars removed, Player1 back to Pacer Hatch and $13,950, Player2 to $11,000, contract logs and last routes cleared.
+
+## 2026-12-11 — Phase 6 steps 5–6: car earnings + Contracts (branch `phase6-draft`, not merged) — built and playtested
+
+Approval point 2 passed. The owner approved the car earnings numbers, renamed courier jobs to **Contracts** (Normal + Hot), marked every money amount as a placeholder until Phase 12, and asked for the phone spawn-alert fix. PHASE6_PLAN.md has been updated with all of this (top note, approval point 2 decisions, §B, §C, §5, §6, §7 tests 9–11, §8, build order).
+
+**Built:**
+- **`EarningsService` (new):**
+  - Each player has their own 30 s clock (from when their data loads). Every car adds `PerTick` to `record.StoredCash`, up to the 2 h cap.
+  - Cars stolen from you (Hot) don't earn.
+  - Collection drive measured on the server at 5 Hz. It counts only while:
+    - the owner drives;
+    - the car isn't protected;
+    - step speed ≤ top speed × 1.3;
+    - the car is upright;
+    - there's ground within 10 studs below.
+  - At the distance, the cash is paid with `AddCash` and the car is emptied, with no yield between them.
+  - Getting out, swapping cars or being stolen resets the run.
+  - A gold "$X" bar plus a progress bar above the car, seen by everyone.
+- **`ContractService` (new) + `ContractController` (new):**
+  - A "Contracts" prompt (key **G**; C is the A-Chassis clutch) on each garage terminal opens the board: Normal Short / Medium / Long plus one Hot.
+  - Routes are up to 3 car-spawn points in order, always moving forward. The length band is set by the driven length, and the destination is never the same as last time.
+  - Server checks:
+    - checkpoint order;
+    - a minimum leg time plus the distance really travelled on each leg (either check failing fails the contract);
+    - rolling hourly caps per type, saved in `data.ContractLog`;
+    - rate limit;
+    - you're at your garage;
+    - one contract at a time;
+    - the bay is free.
+  - The Hot job car is `State = "Hot"`, so it's stealable through the normal unlock bar.
+    - A "HOT CONTRACT $X" marker above it, and a yellow dot on every mini map.
+    - Whoever holds it at the last checkpoint is paid.
+  - HUD line, a checkpoint column, and a green square on the mini map.
+  - The job car is removed when it's abandoned (60 s), its holder leaves, or the contract ends.
+- **Config:**
+  - `CarEarnings` and `Contracts`, every value `[TUNE]`.
+  - Header note: every money amount is a placeholder until Phase 12.
+  - **Proposed `HotHourlyCap` = $1,800** (one long or two short Hot contracts), for the owner to confirm.
+- **Garage rows** show "$X stored · drive N studs". The sell confirm warns that stored cash is lost.
+- **Phone fix:** `SpawnAlertController` hides the alert banners while the garage menu or contract board is open.
+- **Small changes:**
+  - `DealershipService.GetGarageSpawn` / `BayBlocked` (the bay check moved out of `onSpawnOwnedCar`, unchanged).
+  - `CarStats.TopSpeedStuds`.
+  - Stealing a contract car doesn't need garage room.
+  - The steal HUD ignores contract cars.
+
+**Fixes found in playtest (included):**
+1. **Teleport gap in contracts.** The minimum leg time ran from the start of the leg, so waiting it out and then teleporting to the checkpoint passed.
+   - Now the server also adds up the distance the job car really travels at 5 Hz; steps faster than top speed × 1.3 count 0.
+   - A leg with less than 80% of its straight length really travelled fails the contract (`LegDistanceShare`).
+2. **Routes backtracked**, and a "Short" could be longer than a "Medium".
+   - Checkpoints now always move forward toward the destination.
+   - The band is chosen by **driven** length.
+   - Short now starts at 700 studs (plot 5 had no Short at all).
+   - Checked: all 20 plots get at least one Short / Medium / Long; plots 6 and 13 have only one Short destination.
+3. **The phone mini map drew over the garage menu.** The garage menu and contract board now have display order 7, above the mini map (5) and spawn alerts (6).
+
+**Tests** (2-player Studio playtests, Studio MCP; real key presses, clicks and driving where marked):
+
+| Test | Result |
+|---|---|
+| Earning tick | Beginner car +$3 every 30 s (3 → 6) |
+| Cap | Beginner set to $717, then stayed at **$720** over the next tick |
+| Only online | Player1 left with $54; after a few minutes offline and a rejoin: $57 (at most one tick, not 4–6) |
+| Stolen car earns nothing | While Hot the Aurex stayed at $1,300; Player1's Pacer ticked +3 |
+| Collection, beginner (**real driving**, W held on the expressway deck) | 3,000 studs at 107 studs/s ≈ 30 s; cash +$720 exactly, car emptied, toast "Collected $720 from your Pacer Hatch!" |
+| Collection speed, Hyper (**real driving**) | Reaches 206 studs/s (its top speed); every legal sample counted |
+| Collect times on open road (measured speeds) | Beginner ~30 s, Stock ~40 s, Street ~50 s, Sport ~65 s, Super ~80 s, Hyper ~100 s. City driving with turns is slower (likely 1.5–2×). |
+| Teleport 500 studs mid-run | +0 |
+| 2× top speed for 1,236 studs | +7 (one boundary sample) |
+| Flying 40 studs up for 300 studs | +0 |
+| Upside down for 200 studs | +0 |
+| Legal control move, 300 studs | +300 |
+| Get out | Run and bar removed; re-entering starts at 0 |
+| Bar seen by others | Player2's client sees the "$500" bar (BillboardGui, 400 studs) on Player1's car |
+| Stolen car's cash goes to thief | Real F steal (correctly timed presses through the real remote), then the chase-win handover (`GiveCar`): Player2's record has the **$1,300**, Player1's record is gone, Player2 gets a run with a "$1,300" bar |
+| Garage row | "Pacer Hatch (Stock) / $27 stored · drive 3,000 studs" |
+| Contract board (**real G press**) | 3 Normal + 1 Hot, caps shown; takes with a real click |
+| Normal contract payout | 3 checkpoints at a legal 120 studs/s (server-moved): +$600, logged, job car removed, HUD "Contract $600 · checkpoint 3/3 · 2,040 studs" |
+| Checkpoint order | Reaching checkpoint 2 first: still on 1; then 1 → 2 → 3 |
+| Teleport after waiting 10 s | Contract failed ("impossibly fast"), job car removed, HUD cleared |
+| Spam `TakeContract` ×20 | 1 contract, 1 job car |
+| No repeated destination | `LastContractRoute` saved; the next board offered other destinations |
+| Hot contract | Marker "HOT CONTRACT $1,350" and 1 yellow mini-map dot seen by Player2; job car State Hot, stealable |
+| Hot theft (**real F**, correctly timed presses) | Holder → Player2, HUD moved to them, no chase. Player2 drove the rest: **Player2 +$1,350**, Player1 +$0, toast "Player2 delivered your Hot contract and took the pay." |
+| Normal job car can't be stolen | Stealable = false; a forced-on Steal prompt + real F started nothing |
+| Cap reached | Board "Hourly cap left: $0", take refused ("You've hit the hourly contract cap") |
+| Caps saved | After a server restart: Player1 Normal cap still $0, Player2 Hot cap still $450 |
+| Abandoned job car | Removed about 60 s after the driver got out, "Contract failed: the job car was left behind." |
+| Phone (iPhone 13 landscape) | Spawn-alert banners hidden while the garage menu is open, shown again after closing; two-line garage row fits (46 px); contract board fits all 4 offers |
+
+**Screenshots:** `G:\roblox games\car-game-backups\phase6-step5-6-screens\`
+- `phone-garage-earnings-row.jpg`
+- `phone-contract-board.jpg`
+
+**Not tested / known limits:**
+- **Contract routes were driven by server moves at legal speed (120 studs/s), not by steering through the city.** The checks are the same server code, but how long a real city route takes isn't measured.
+- **Collection times for Stock–Hyper are worked out from measured top speeds on the open highway.** City driving is slower.
+- The display-order change was checked live by setting it on the client; the code is synced but hasn't run in a fresh playtest yet.
+- A holder leaving mid-contract wasn't run (the code path is the same `fail` as abandonment).
+- Hovering under 10 studs still counts toward a collection.
+- Selling a car loses its stored cash (the confirm warns).
+
+**Cleanup:**
+- Removed the test cars (Player2's Aurex).
+- Cash reset to $13,950 / $11,000.
+- Stored cash, contract logs and last routes cleared.
+- 0 owned or job cars in the world.
+- Playtest ended, so the data is saved.
+
+**Connection note:** the Studio MCP connection dropped at the start of this session. With the owner's permission I reconnected through a local bridge, and then the session's own Studio tools came back.
+
+**Next:** the owner approves the Hot cap ($1,800/h) and reviews. Then the final playtest → merge and publish (approval point 4). Not merged.
+
+## 2026-12-11 — Phase 6 steps 1–3: instant sell, net worth, garage Sell button (branch `phase6-draft`, not merged) — STOP at approval point 2
+
+**Built** (PHASE6_PLAN.md build steps 1–3, following the owner's decisions):
+- **`EconomyService` (new):**
+  - `SellPrice`: `floor(BaseValue × InstantSellPercent)`.
+  - `GetNetWorth`: cash + `BaseValue` of every owned car except beginner cars.
+  - `InstantSell` handler.
+  - 1 Hz NetWorth refresh, plus an immediate refresh after a sale.
+- **Server checks on a sale:**
+  - Rate limit (`SellCooldown` 1 s).
+  - The uuid is a string and is in this player's data.
+  - The player is within `Garage.RequestRange` of their own garage.
+  - The car isn't a beginner car and isn't stolen from you (Hot).
+  - Stored, or your active car parked on your own plot (`InDealership`) with nobody in it and not protected (`InChase` / Hot / BeingStolen).
+  - Not `ForSale`.
+  - Stolen hold (`StolenSellHold` 600 s).
+  - Removing the record and paying happen with no yield between them.
+- **Stolen hold:** new `record.StolenDeliveredAt`.
+  - Set by `DataService.AddRecord` (a delivered stolen player car, including `GiveCar` at a chase's end) and by the new `DataService.MarkStolen` (both HotSpawnCar delivery paths).
+  - Not set for bid wins or dev-panel cars.
+- **Leaderboard:** `leaderstats.NetWorth` is created before `Cash`, so the list shows NetWorth then Cash, ranked by NetWorth.
+- **`DealershipService`:**
+  - `OpenGarage(player)` and `StolenUuids` are public.
+  - The garage rows gain `sellPrice` / `canSell` / `why` / `holdLeft` through the `SellInfo` hook, set by EconomyService the same way as the `DeliverStolen` hook.
+- **`GarageController`:**
+  - Each row has the car button plus a Sell button: "Sell $X", the reason greyed out, or "Sell in m:ss" counting down during the hold.
+  - The confirm step is "Sell <car> for $X? — Yes, sell / No".
+  - Compact layout on short screens (under 500 px): before this, only 1.5 rows fit on a 360 px phone.
+- **Config:** `Economy.SellCooldown = 1`, `Economy.StolenSellHold = 600`.
+- **Remotes:** `InstantSell` (C→S uuid).
+- `rojo build` passes.
+
+**Tests** (2-player multiplayer playtest; garage opened by real E, sales by a real click or tap; setup by playtest evals):
+
+| Test | Result |
+|---|---|
+| Sell a stored Vanta (real E, click Sell, click Yes) | cash 13,950 → 16,950 (+3,000); record gone; NetWorth 47,950 → 44,950 |
+| Beginner car (forced call) | "Can't sell: Beginner car." |
+| Stolen hold (forced call) | "Can't sell: Just stolen, wait 9:08." |
+| Fake uuid, a number, Player2's uuid | ignored, no change |
+| From 184 studs away | "Go to your garage to sell a car." |
+| Spam: 20 calls in one burst, then 5 more, 1.1 s apart | 1 sale ("Sold Kestrel GT for $11,000") + 19 "Wait a moment…"; the 5 later calls paid nothing; cash +11,000 exactly |
+| Active car, seated in it on the plot | "Can't sell: Get out first." |
+| Active car empty, out in the city | "Can't sell: Out in the city." |
+| Active car empty, parked on own plot (real click) | sold; model removed; active slot cleared; cash +3,000 |
+| Player car stolen by real F (P2), during the chase | Kestrel: "Can't sell: Stolen."; a stored Bolt Mini still sold ($400) (decision 6) |
+| Net worth during the chase | still counted the Kestrel for P1 (59,750 = 58,950 + 800 for the new Bolt Mini) |
+| Chase timeout | Kestrel back in P1's data; NetWorth correct (59,350) |
+| Steal again + `GiveCar` to P2 (the chase-win path) | NetWorth moved by exactly 22,000: P1 59,350 → 37,350, P2 17,000 → 39,000; hold set |
+| P2 sells it parked on their own plot | refused "Just stolen, wait 9:47"; with the hold set to 5 s left, the button showed "Sell in 0:04", then "Sell $11,000"; real click + Yes sold it (cash 11,000 → 22,000, model removed, NetWorth 39,000 → 28,000) |
+| Rejoin (new playtest) | every sold car still gone; cash 31,350 as expected |
+| Phone (Galaxy A06, 800×360) | real tap on the Garage prompt opened the menu; 4 rows fit (compact layout); Sell → confirm fits; real tap on No sold nothing |
+| Tablet (iPad 10th gen) | rows and confirm fit; real taps on Sell and Yes sold a Vanta (+3,000) and the list refreshed |
+
+**Screenshots:** `G:\roblox games\car-game-backups\phase6-step1-3-screens\`: phone rows and confirm; tablet rows, confirm and after the sale.
+
+**Cleanup:** all test cars removed (P1: Vanta and Kestrel, P2: Vanta). Cash reset to 13,950 / 11,000. 0 owned models in the world. Saved by ending the playtest.
+
+**Not tested:** the HotSpawnCar delivery path with `MarkStolen` (one added line; the hold logic itself was tested through `AddRecord` and a direct `MarkStolen`). An offline `CarStolen` message updating NetWorth (the 1 Hz loop covers it).
+
+**Known limit (from before Phase 6):** on the phone, spawn-alert banners draw over the garage panel's title area.
+
+### Proposed numbers for the owner (approval point 2, not built)
+Car earnings: 120 ticks an hour (one every 30 s, only while the owner is in the game). Drive times assume about 50–60 studs/s of city driving; they must be checked in a playtest.
+
+| Rarity | $ per 30 s | $ per hour | Cap (2 h) | Collect distance | ≈ drive |
+|---|---|---|---|---|---|
+| Beginner | 3 | 360 | 720 | 3,000 studs | 1 min |
+| Stock | 5 | 600 | 1,200 | 4,000 | 1.2 min |
+| Street | 12 | 1,440 | 2,880 | 6,000 | 1.8 min |
+| Sport | 30 | 3,600 | 7,200 | 9,000 | 2.5 min |
+| Super | 70 | 8,400 | 16,800 | 13,000 | 3.5 min |
+| Hyper | 160 | 19,200 | 38,400 | 18,000 | 5 min |
+
+**Courier jobs:**
+- Pay $300 (short route), $450 (medium), $600 (long).
+- Cap **$2,400 per player per rolling hour**.
+- Minimum leg time = leg length ÷ (job car top speed × 1.3).
+
+**New player** (beginner car + courier, steal and chase income not counted): $360 + $2,400 = **$2,760/h**. The $5,000 still needed after the $1,000 start takes **about 1.8 h**.
+
+**Example garages** (car earnings per hour; courier adds up to $2,400):
+
+| Garage | Cars | + courier |
+|---|---|---|
+| Beginner only | $360 | $2,760 |
+| Beginner + 2 Stock | $1,560 | $3,960 |
+| Beginner + Street + 2 Stock | $3,000 | $5,400 |
+| Beginner + Street + Sport | $5,400 | $7,800 |
+| Full 5: Beginner, Street, Sport, Super, Hyper | $33,000 | $35,400 |
+
+- **Rarer cars earn more per car**, but less as a share of their value: Stock earns 50% of its value an hour, Hyper about 11%. Filling the garage with cheap stolen Stock cars doesn't beat owning one Street + one Sport.
+- The Hyper's $38,400 cap makes its collection drive the biggest target in the server.
+
+**Still open for the owner:** C1, can job cars be stolen?
+
+**Next:** the owner approves or changes the numbers and answers C1. Then build §B (car earnings) and §C (courier jobs). No merge until approved.
+
 ## 2026-12-11 — Phase 5 — APPROVED and merged
 
 - The owner playtested all of Phase 5 and approved it, with one change: shorter chases (120 s; phase 2 has its own 60 s timer). That change was built and tested; see the entry below.
