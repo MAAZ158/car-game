@@ -212,6 +212,11 @@ function DevPanelService.Init()
 		end
 	end
 
+	commands.HitLog = function(player)
+		require(script.Parent.ChaseService).PrintHitLog()
+		notify(player, "Hit log printed to the output.")
+	end
+
 	commands.Reset = function(player)
 		VehicleService.Despawn(VehicleService.GetActiveCar(player)) -- its record is about to vanish
 		if DataService.ResetData(player) then

@@ -1,5 +1,19 @@
 # Progress Log
 
+> **KNOWN ISSUE — high priority: ram hits on moving cars don't register reliably (chases + Hot contracts).**
+> Found in the owner's real 2-player test after 4e0c099 (that fix was tested against parked cars only). Not fixed yet.
+> Diagnostics to collect data: `ChaseService.HitLog` keeps the last 50 close approaches (hulls within 10 studs, closing
+> speed ≥ `HitMinRelSpeed`). Each line has both speeds, the closest server gap and reach, the peak closing speed, both
+> bounce checks and why it didn't count. It runs in Studio and live, server-side and read-only; the Studio dev panel's
+> **Hit log** button prints it to the output.
+> **First data point** (2-player Studio test, real W, target parked):
+> - The target's own client crashed its car on a predicted contact: closing 121, knocked to 89 studs/s.
+> - The rammer's client saw no contact and drove on.
+> - The server's closest gap was 8.68 studs, so nothing counted.
+> - Likely lead: each screen predicts the other car ahead by its lag (`CrashController.presentFrame`), and the two
+>   screens can disagree about whether the cars met at all. Moving cars make that guess bigger.
+> - Checked in the same test: the log prints from the dev panel button (real F4 + click), and a counted ram logs as "HIT".
+
 ## 2026-12-12 — Phase 6: Hot contract feedback, round 2 (branch `phase6-draft`, not merged) — built and playtested
 
 PHASE6_PLAN.md has a new "Hot contract feedback (second round)" section, and §6, §C, §7 and §8 are updated.

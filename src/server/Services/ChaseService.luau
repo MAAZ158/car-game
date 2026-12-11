@@ -489,15 +489,90 @@ end
 -- own speed fell by HitBounceDrop and half that much (a car passing close by loses closing speed as it comes level,
 -- not its own speed). Braking can't do that (A-Chassis brakes lose ~7 studs/s in 0.15 s); CrashController's crash
 -- response does it in a frame.
-local function bounced(a: Model, b: Model, now: number): boolean
+-- The two halves separately (closing speed dropped, own speed dropped), for the hit log.
+local function bounceChecks(a: Model, b: Model, now: number): (boolean, boolean)
 	local latest = closingAt(a, b, #frames)
 	if not latest then
-		return false
+		return false, false
 	end
 	local before = peakClosing(a, b, now, cfg.HitBounceTime)
 	local drop = before - latest
-	return drop >= math.max(cfg.HitBounceDrop, before * 0.5)
-		and speedDrop(a, now) >= math.max(cfg.HitBounceDrop, drop * 0.5)
+	return drop >= math.max(cfg.HitBounceDrop, before * 0.5),
+		speedDrop(a, now) >= math.max(cfg.HitBounceDrop, drop * 0.5)
+end
+
+local function bounced(a: Model, b: Model, now: number): boolean
+	local closingOk, speedOk = bounceChecks(a, b, now)
+	return closingOk and speedOk
+end
+
+-- ── Hit log (diagnostics for the known issue in PROGRESS.md: rams on moving cars often don't register) ──
+-- One line per close approach in a chase or Hot contract (hulls within DIAG_RANGE studs with a peak closing speed
+-- >= HitMinRelSpeed), written when they separate again: both speeds, the closest server gap, the reach, the peak
+-- closing speed, both bounce checks, and whether it counted (or the likely reason not). The last DIAG_KEEP stay in
+-- memory, live servers too; the Studio dev panel's "Hit log" prints them. Read-only: changes no hit decision.
+-- shortcut: an approach that ends because the pair goes away (chase over, driver out) is dropped unlogged; log those
+-- too if the data needs them.
+local DIAG_RANGE, DIAG_KEEP = 10, 50
+ChaseService.HitLog = {} :: { string }
+type Approach = { id: string, who: string, minGap: number, reach: number, peak: number, va: number, vb: number,
+	closingOk: boolean, speedOk: boolean, counted: boolean, why: string? }
+local approaches: { [Part]: Approach } = setmetatable({} :: any, { __mode = "k" })
+
+local function flatSpeed(model: Model): number
+	local s = frames[#frames].cars[model]
+	return s and (s.vel * FLAT).Magnitude or 0
+end
+
+local function diagFinish(a: Approach)
+	local why = if a.counted then "HIT"
+		elseif a.why then a.why
+		elseif a.minGap > math.max(a.reach, cfg.HitRange) then ("not counted: never in reach (gap %.2f > reach %.2f)")
+			:format(a.minGap, math.max(a.reach, cfg.HitRange))
+		elseif a.minGap > cfg.HitRange and not a.closingOk then "not counted: no bounce (closing speed didn't drop)"
+		elseif a.minGap > cfg.HitRange and not a.speedOk then "not counted: no bounce (hitter's own speed didn't drop)"
+		else "not counted: in reach and bounced, but not in the same frame or the peak was too low then"
+	table.insert(ChaseService.HitLog, ("%s %s by %s: hitter %.0f, target %.0f studs/s, min gap %.2f (reach %.2f), "
+		.. "peak closing %.1f, closing drop %s, own-speed drop %s -> %s"):format(os.date("!%H:%M:%S"), a.id, a.who, a.va,
+		a.vb, a.minGap, a.reach, a.peak, if a.closingOk then "yes" else "no", if a.speedOk then "yes" else "no", why))
+	if #ChaseService.HitLog > DIAG_KEEP then
+		table.remove(ChaseService.HitLog, 1)
+	end
+end
+
+local function diagUpdate(pr: any, part: Part, gap: number, reach: number, now: number)
+	local a = approaches[part]
+	if gap > DIAG_RANGE then
+		if a then
+			approaches[part] = nil
+			diagFinish(a)
+		end
+		return
+	end
+	local peak = peakClosing(pr.car, pr.model, now, cfg.HitWindow)
+	if not a then
+		if peak < cfg.HitMinRelSpeed then
+			return
+		end
+		a = { id = pr.id, who = pr.player.Name, minGap = math.huge, reach = 0, peak = 0, va = 0, vb = 0,
+			closingOk = false, speedOk = false, counted = false }
+		approaches[part] = a
+	end
+	local ap = a :: Approach
+	ap.minGap, ap.reach, ap.peak = math.min(ap.minGap, gap), math.max(ap.reach, reach), math.max(ap.peak, peak)
+	ap.va, ap.vb = math.max(ap.va, flatSpeed(pr.car)), math.max(ap.vb, flatSpeed(pr.model))
+	if gap <= cfg.HitReachMax then
+		local closingOk, speedOk = bounceChecks(pr.car, pr.model, now)
+		ap.closingOk, ap.speedOk = ap.closingOk or closingOk, ap.speedOk or speedOk
+	end
+end
+
+-- Prints the hit log to the output (Studio dev panel "Hit log").
+function ChaseService.PrintHitLog()
+	print(("[HitLog] %d approaches (newest last):"):format(#ChaseService.HitLog))
+	for _, line in ChaseService.HitLog do
+		print("[HitLog] " .. line)
+	end
 end
 
 local function pairLeft(earner: number, holder: number): (string, number)
@@ -688,6 +763,7 @@ local function heartbeat()
 			reach = math.clamp(peakClosing(pr.car, pr.model, now, cfg.HitWindow) * cfg.HitReachTime, cfg.HitReach,
 				cfg.HitReachMax)
 		end
+		diagUpdate(pr, part, gap, reach, now)
 		local near = gap <= cfg.HitRange or (gap <= reach and not part.scored and bounced(pr.car, pr.model, now))
 		if gap > reach + 1 then
 			if part.touching and not part.scored then
@@ -710,9 +786,16 @@ local function heartbeat()
 			continue -- a push; it may still become a hit while touching
 		end
 		part.scored = true
+		local approach = approaches[part]
 		if now - part.lastHit < cfg.HitCooldown then
 			log(("%s contact by %s, no hit: cooldown (peak %.1f)"):format(pr.id, pr.player.Name, peak))
+			if approach and not approach.counted then
+				approach.why = "not counted: HitCooldown"
+			end
 			continue
+		end
+		if approach then
+			approach.counted = true
 		end
 		if chase then
 			hit(chase, pr.player, part, peak, gap)
