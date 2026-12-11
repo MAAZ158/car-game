@@ -83,19 +83,20 @@ return {
 		CollectDistance = { Beginner = 3000, Stock = 4000, Street = 6000, Sport = 9000, Super = 13000, Hyper = 18000 },
 		SpeedFactor = 1.3, MinUpright = 0.5, GroundRay = 10, BarDistance = 400 },
 
-	-- [TUNE] Contracts (PHASE6_PLAN.md §C), from the contract board at your garage terminal. Drive the job car (JobCarId)
+	-- [TUNE] Contracts (PHASE6_PLAN.md §C), from the contract board at your garage terminal. Drive one of your own cars
 	-- through up to Checkpoints car-spawn points in order, each one further along toward the last. The route's driven
-	-- length (garage -> checkpoints) picks the length (Length bands, studs) and Pay. Hot contracts pay HotMultiplier x, can be stolen (whoever drives the job car
-	-- through the last checkpoint is paid) and have their own cap. Caps: HourlyCap / HotHourlyCap paid per player over
-	-- the last CapWindow s. A leg fails the contract if it's done faster than its straight length / (top speed x
-	-- SpeedFactor), or if the job car really travelled less than LegDistanceShare of that length on it (5 Hz samples;
-	-- steps faster than top speed x SpeedFactor count 0, so a teleport after waiting out the time still fails).
-	-- CheckpointRadius: studs. AbandonTime: s with its holder not driving before the job car is removed.
-	-- MarkerDistance: studs the Hot marker over the car shows from. MapRate: Hz of Hot contract mini-map positions.
-	Contracts = { Pay = { Short = 300, Medium = 450, Long = 600 }, HotMultiplier = 3,
-		HourlyCap = 2400, HotHourlyCap = 1800, CapWindow = 3600,
+	-- length (garage -> checkpoints) picks the length (Length bands, studs) and Pay. Hot contracts pay HotMultiplier x
+	-- and have their own cap; the car has HotHP and other players' cars ram it with the chase hit check (Config.Chase
+	-- DamagePerHit). At HP 0 the contract fails and the top rammer gets WreckShare of the pay (on their own Hot cap).
+	-- Caps: HourlyCap / HotHourlyCap paid per player over the last CapWindow s. A leg fails the contract if it's done
+	-- faster than its straight length / (the car's top speed x SpeedFactor), or if the car really travelled less than
+	-- LegDistanceShare of that length on it (5 Hz samples; steps faster than top speed x SpeedFactor count 0, so a
+	-- teleport after waiting out the time still fails). CheckpointRadius: studs. AbandonTime: s out of the car before
+	-- the contract fails (the car stays). MarkerDistance: studs the Hot marker shows from. MapRate: Hz of Hot positions.
+	Contracts = { Pay = { Short = 300, Medium = 450, Long = 600 }, HotMultiplier = 5, HotHP = 150, WreckShare = 0.5,
+		HourlyCap = 2400, HotHourlyCap = 4500, CapWindow = 3600,
 		Length = { Short = { 700, 1600 }, Medium = { 1600, 2800 }, Long = { 2800, 4500 } },
-		Checkpoints = 3, CheckpointRadius = 45, SpeedFactor = 1.3, LegDistanceShare = 0.8, JobCarId = "PacerHatch", AbandonTime = 60,
+		Checkpoints = 3, CheckpointRadius = 45, SpeedFactor = 1.3, LegDistanceShare = 0.8, AbandonTime = 60,
 		TakeCooldown = 2, MarkerDistance = 2000, MapRate = 2 },
 
 	Freeze = { Duration = 5, UsesPerDay = 1, DurationDays = 7 },

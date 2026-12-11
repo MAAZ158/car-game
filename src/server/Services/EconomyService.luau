@@ -75,6 +75,8 @@ local function sellInfo(player: Player, uuid: string, record: { [string]: any },
 			return false, "In a chase"
 		elseif VehicleService.IsProtected(active) then
 			return false, "Not safe now"
+		elseif active:GetAttribute("ContractId") then
+			return false, "On a contract"
 		elseif not active:GetAttribute("InDealership") then
 			return false, "Out in the city"
 		elseif seat and seat.Occupant then

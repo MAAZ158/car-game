@@ -52,6 +52,12 @@ local nextId = 0
 local frames: { { t: number, cars: { [Model]: Sample } } } = {} -- Heartbeat samples of cars in chases
 local pairPaid: { [string]: { { t: number, amount: number } } } = {} -- "earnerId:holderId" -> payments
 
+-- Cars outside chases that other players can damage with the same hit check (Hot contracts, ContractService):
+-- model -> target. Every player but `driver` who drives a car is checked against it; onHit(hitter, part) runs on each
+-- hit, after part.hits and part.lastHit are updated.
+type Target = { driver: Player?, parts: { [Player]: Part }, onHit: (Player, Part) -> () }
+ChaseService.Targets = {} :: { [Model]: Target }
+
 local function log(text: string)
 	table.insert(ChaseService.Log, ("%.2f %s"):format(os.clock(), text))
 	if #ChaseService.Log > 50 then
@@ -612,8 +618,32 @@ local function heartbeat()
 			local other = car and car:FindFirstChild("CarHull") :: BasePart?
 			if car and other and car ~= model and car.PrimaryPart then
 				frame.cars[car] = { pos = other.Position, vel = car.PrimaryPart.AssemblyLinearVelocity }
-				table.insert(pairs_, { chase = chase, player = p, part = part, car = car, hull = other, target = hull })
+				table.insert(pairs_, { chase = chase, model = model, id = "#" .. chase.id, player = p, part = part, car = car,
+					hull = other, target = hull })
 			elseif part.touching then
+				part.touching, part.scored = false, false
+			end
+		end
+	end
+	for model, t in ChaseService.Targets do
+		local hull = model:FindFirstChild("CarHull") :: BasePart?
+		if not hull or not model.PrimaryPart then
+			continue
+		end
+		frame.cars[model] = { pos = hull.Position, vel = model.PrimaryPart.AssemblyLinearVelocity }
+		for _, p in Players:GetPlayers() do
+			local car = p ~= t.driver and drivenCar(p)
+			local other = car and car:FindFirstChild("CarHull") :: BasePart?
+			local part = t.parts[p]
+			if car and other and car ~= model and car.PrimaryPart then
+				if not part then
+					part = newPart("chaser")
+					t.parts[p] = part
+				end
+				frame.cars[car] = { pos = other.Position, vel = car.PrimaryPart.AssemblyLinearVelocity }
+				table.insert(pairs_, { hot = t, model = model, id = "contract", player = p, part = part, car = car,
+					hull = other, target = hull })
+			elseif part and part.touching then
 				part.touching, part.scored = false, false
 			end
 		end
@@ -625,17 +655,17 @@ local function heartbeat()
 
 	for _, pr in pairs_ do
 		local chase, part = pr.chase, pr.part
-		if chase.ended then
+		if chase and chase.ended then
 			continue
 		end
 		local gap = CarImpact.Gap(pr.hull, pr.target)
 		-- Contact: the hulls touch on the server, or nearly touch and the hitter just bounced off. Each driver's car
 		-- reaches the server in steps (and CrashController bounces a fast car from up to speed x frame time away), so
 		-- the frame where they really touched is often never seen here.
-		local near = gap <= cfg.HitRange or (gap <= cfg.HitReach and not part.scored and bounced(pr.car, chase.model, now))
+		local near = gap <= cfg.HitRange or (gap <= cfg.HitReach and not part.scored and bounced(pr.car, pr.model, now))
 		if gap > cfg.HitReach + 1 then
 			if part.touching and not part.scored then
-				log(("#%d contact by %s, no hit: min gap %.2f, peak %.1f"):format(chase.id, pr.player.Name,
+				log(("%s contact by %s, no hit: min gap %.2f, peak %.1f"):format(pr.id, pr.player.Name,
 					part.minGap, part.peak))
 			end
 			part.touching, part.scored, part.minGap, part.peak = false, false, math.huge, 0
@@ -648,17 +678,24 @@ local function heartbeat()
 		if part.scored then
 			continue
 		end
-		local peak = peakClosing(pr.car, chase.model, now, cfg.HitWindow)
+		local peak = peakClosing(pr.car, pr.model, now, cfg.HitWindow)
 		part.peak = math.max(part.peak, peak)
 		if peak < cfg.HitMinRelSpeed then
 			continue -- a push; it may still become a hit while touching
 		end
 		part.scored = true
 		if now - part.lastHit < cfg.HitCooldown then
-			log(("#%d contact by %s, no hit: cooldown (peak %.1f)"):format(chase.id, pr.player.Name, peak))
+			log(("%s contact by %s, no hit: cooldown (peak %.1f)"):format(pr.id, pr.player.Name, peak))
 			continue
 		end
-		hit(chase, pr.player, part, peak, gap)
+		if chase then
+			hit(chase, pr.player, part, peak, gap)
+		else
+			part.hits += 1
+			part.lastHit = now
+			log(("contract HIT by %s: peak %.1f gap %.2f"):format(pr.player.Name, peak, gap))
+			pr.hot.onHit(pr.player, part)
+		end
 	end
 end
 

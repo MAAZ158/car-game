@@ -207,8 +207,7 @@ end
 local function myHotCar(): Model?
 	local cars = workspace:FindFirstChild("Cars")
 	for _, m in cars and cars:GetChildren() or {} do
-		if m:GetAttribute("State") == "Hot" and m:GetAttribute("OwnerUserId") == player.UserId
-			and not m:GetAttribute("ContractId") then -- a Hot contract job car has its own HUD (ContractController)
+		if m:GetAttribute("State") == "Hot" and m:GetAttribute("OwnerUserId") == player.UserId then
 			return m
 		end
 	end

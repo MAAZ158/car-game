@@ -121,7 +121,7 @@ end
 -- a chase cutscene (ChaseHold). A Hot car is otherwise always stealable, wherever it is.
 function StealService.IsStealable(model: Model): boolean
 	if not model.Parent or model:GetAttribute("CutsceneCar") or model:GetAttribute("Storing")
-		or model:GetAttribute("ChaseHold") then
+		or model:GetAttribute("ChaseHold") or model:GetAttribute("ContractId") then -- a car on a contract, Normal or Hot
 		return false
 	end
 	local kind = kindOf(model)
@@ -237,7 +237,7 @@ local function startUnlock(player: Player, model: Model)
 		notify(player, "Wait for the car to slow down.")
 		return
 	end
-	if not recover and not model:GetAttribute("ContractId") and not DealershipService.GarageHasRoom(player) then
+	if not recover and not DealershipService.GarageHasRoom(player) then
 		notify(player, "Your garage is full.")
 		return
 	end

@@ -49,6 +49,27 @@ The owner answered the open questions on 2026-12-11; see **Decisions**. Build st
    - This answers C1.
 4. **Fix:** on phones, the "car spotted" spawn alerts drew over the garage menu. They are now hidden while the garage menu (or the contract board) is open.
 
+## Playtest feedback decisions (owner, 2026-12-12) — these replace the contract rules above
+1. **Contracts use your own car; there is no job car.**
+   - After picking an offer, you pick which of your cars does it from car cards (name, rarity, a picture slot), like the chase car cards.
+   - Only cars that can be spawned are listed: not out stolen, not in a chase. Beginner cars count.
+   - The car spawns at your garage (normal garage rules, plus point 4) and the contract starts once you're in it.
+   - The HUD shows the car (name and rarity) for the whole contract.
+   - The car is never removed when a contract ends, succeeds or fails. It stays your active car.
+   - The car can't be stolen on foot during any contract, Normal or Hot.
+2. **Hot contracts:**
+   - Pay **5×** the Normal pay.
+   - The car has **150 HP**. Other players' cars damage it by ramming, with the same server hit check as chases, the same damage per hit and the same HP bar.
+   - At HP 0 the contract fails. The player with the most hits (ties: last hit) gets **50% of the pay**, counted on their own Hot hourly cap, so friends can't farm it.
+   - Everyone sees the "HOT CONTRACT $X" marker, the HP bar and the yellow mini-map dot. Only the driver sees the checkpoints.
+   - Hot contracts can no longer be stolen, so the "thief gets the pay" rule is gone.
+3. **Bug fix:** getting out during a contract shows "Get back in: 0:59". Getting back in stops it. At 60 s the contract fails, and the car stays.
+4. **You can always spawn your own car at your garage:**
+   - Another player's empty car in your bay is moved aside to the nearest free spot.
+   - If a car with a driver, or a player, is in the bay, your car spawns at the nearest free spot beside it.
+   - Another player never blocks the spawn.
+5. **Cash counter** in a screen corner on PC, phone and tablet, clear of the mini map, chase HUD and menus. The owner's message was cut off after "with a short…"; built as a short "+$X" / "−$X" pop when cash changes (assumption, to confirm).
+
 ## What the docs list for Phase 6
 - **Instant sell** for `Economy.InstantSellPercent` (50%) of value, in the dealership (decision 1).
 - **Net worth** = cash + owned car values (§14), on the leaderboard (decision 4 excludes the beginner car).
@@ -141,9 +162,9 @@ The owner answered the open questions on 2026-12-11; see **Decisions**. Build st
 |---|---|---|---|
 | `InstantSell` | C→S | `uuid` | type, ownership, §2 checks, `SellCooldown` 1 s |
 | `OpenGarage` (changed) | S→C | rows gain `sellPrice`, `canSell`, `why`, `holdLeft` (+ §B: `storedCash`, `collectDistance`) | — |
-| `ContractBoard` | S→C | `{ offers = { { hot, length, pay, distance } }, capLeft, hotCapLeft, busy }` | — (opened by the terminal prompt, 1 s per player) |
-| `TakeContract` | C→S | offer index | rate limit 2 s, offer from this visit, at your garage, no running contract, cap left, bay free |
-| `ContractState` | S→C | `{ pay, hot, from, points, next }` or nil | — (to the job car's current holder) |
+| `ContractBoard` | S→C | `{ offers = { { hot, length, pay, distance } }, cars = { { uuid, carId } }, capLeft, hotCapLeft, busy }` | — (opened by the terminal prompt, 1 s per player) |
+| `TakeContract` | C→S | offer index, car uuid | rate limit 2 s, offer from this visit, the car is yours and not out stolen, not in a chase, at your garage, no running contract, cap left |
+| `ContractState` | S→C | `{ pay, hot, carId, from, points, next, started, outUntil?, hp?, maxHp? }` or nil | — (to the driver only) |
 | `HotContracts` (unreliable) | S→C all | `{ { x, z } }` | — (2 Hz, Hot contract cars for the mini map) |
 | Car earnings | — | no remotes: bar is a server BillboardGui, garage rows carry `storedCash` / `collectDistance` | — |
 
@@ -156,10 +177,10 @@ CarEarnings = { Tick = 30, CapTicks = 240, -- 240 ticks = 2 h
 	PerTick = { Beginner = 3, Stock = 5, Street = 12, Sport = 30, Super = 70, Hyper = 160 },
 	CollectDistance = { Beginner = 3000, Stock = 4000, Street = 6000, Sport = 9000, Super = 13000, Hyper = 18000 },
 	SpeedFactor = 1.3, MinUpright = 0.5, GroundRay = 10, BarDistance = 400 },
-Contracts = { Pay = { Short = 300, Medium = 450, Long = 600 }, HotMultiplier = 3,
-	HourlyCap = 2400, HotHourlyCap = 1800, CapWindow = 3600,
+Contracts = { Pay = { Short = 300, Medium = 450, Long = 600 }, HotMultiplier = 5, HotHP = 150, WreckShare = 0.5,
+	HourlyCap = 2400, HotHourlyCap = 4500, CapWindow = 3600,
 	Length = { Short = { 700, 1600 }, Medium = { 1600, 2800 }, Long = { 2800, 4500 } }, -- driven studs through the checkpoints
-	Checkpoints = 3, CheckpointRadius = 45, SpeedFactor = 1.3, LegDistanceShare = 0.8, JobCarId = "PacerHatch", AbandonTime = 60,
+	Checkpoints = 3, CheckpointRadius = 45, SpeedFactor = 1.3, LegDistanceShare = 0.8, AbandonTime = 60,
 	TakeCooldown = 2, MarkerDistance = 2000, MapRate = 2 },
 ```
 
@@ -208,44 +229,49 @@ All amounts are placeholders until Phase 12 (`Config.CarEarnings`).
   - The in-between checkpoints are the spawn points nearest to evenly spaced spots on the straight line, each further along than the last and not far off the line (no backtracking).
   - The city has only 31 spawn points, so some Short routes have just the destination. Every plot gets at least one route of each length (checked for all 20 plots; plots 6 and 13 have only one Short destination).
   - The destination is never the same as your last contract's (`data.LastContractRoute`).
-- **Taking one:** the server checks:
+- **Taking one:** tap an offer, then pick one of your cars from the car cards (best first; name, rarity, a picture slot for later thumbnails). The server checks:
   - rate limit (2 s);
   - the offer came from this board visit;
+  - the car is in your data and not out stolen (a car in a chase is out stolen);
+  - you're not in a chase;
   - you're within `Garage.RequestRange` of your garage;
   - you have no contract running;
-  - you have cap left;
-  - the garage bay is free.
+  - you have cap left.
 
-  The job car (`JobCarId`, a Pacer Hatch) appears in your bay and seats you. It's your active car, so taking out another car ends a Normal contract.
+  The car spawns at your garage with the garage-menu rules (`DealershipService.SpawnOwnedCar`, which never refuses because of another player, see the spawn rules below) and seats you. The contract starts when you're in it.
+- **During a contract** (attribute `ContractId` on the car):
+  - It can't be stolen (`StealService.IsStealable`), stored in the garage, or sold.
+  - The garage won't take out another car ("Finish your contract first"), so the contract car can't be swapped away.
+  - It keeps earning car earnings (§B) as usual.
 - **Driving:**
-  - A checkpoint counts when the holder drives the job car within 45 studs of it.
+  - A checkpoint counts when you drive the car within 45 studs of it.
+  - The minimum leg time uses the chosen car's own top speed.
   - A leg **fails the contract** if either is true:
     - it was done faster than its straight length ÷ (top speed × 1.3);
     - the job car really travelled less than 80% of that length on it (`LegDistanceShare`), counted from 5 Hz server samples where any step faster than top speed × 1.3 counts 0.
 
     So a teleport fails even after waiting out the minimum time; the playtest found that gap and it's now closed.
   - Checkpoints must be in order.
-  - HUD (bottom centre): "Contract $X · checkpoint n/3 · N studs".
-  - A tall see-through column marks the next checkpoint, and a green square shows it on the mini map.
-- **Normal contract:** can't be stolen (no `CarUuid`, so it isn't a stealable kind).
+  - HUD (bottom centre): "HOT Contract $X · Kestrel GT (Sport) · HP 150/150 · checkpoint n/3 · N studs" (HP on Hot only).
+  - A tall see-through column marks the next checkpoint, and a green square shows it on the mini map. Both are sent only to the driver.
+  - **Out of the car:** "Get back in: 0:59" (or "Get in your car" before the start) counts down above the HUD. Getting back in stops it; at `AbandonTime` (60 s) the contract fails.
 - **Hot contract:**
-  - The job car has `State = "Hot"`, so anyone can steal it with the usual unlock bar (StealService kind "hot"). That includes the courier taking it back. There's no chase, and a thief doesn't need garage room.
-  - Every player sees a "HOT CONTRACT $X" marker above it, and a pulsing yellow dot on every mini map (positions sent at 2 Hz).
-  - Progress stays with the car: a thief continues from the next checkpoint.
-  - **Whoever holds the car at the last checkpoint is paid**, and the courier gets nothing.
+  - Pay = `Pay[length]` × `HotMultiplier` (5).
+  - The car has `HotHP` (150). Every other player driving a car is checked against it with the chase hit check (`ChaseService.Targets`, same Heartbeat code as chases: hull contact, peak closing speed, `HitCooldown`, plausibility caps), `Chase.DamagePerHit` (10) a hit.
+  - Every player sees one server billboard above the car: "HOT CONTRACT $X" with the chase-style HP bar under it (lifted by its own height, so it sits above the §B collect bar), plus a pulsing yellow dot on every mini map (2 Hz).
+  - **At HP 0** the contract fails for the driver. The player with the most hits (ties: last hit) gets `WreckShare` (50%) of the pay, limited by and logged on **their own** Hot cap.
 - **Pay and caps:**
-  - Pay = `Pay[length]` × 3 for Hot.
-  - Each player has a separate rolling cap for Normal ($2,400/h) and Hot ($1,800/h), stored in `data.ContractLog` (saved, so rejoining doesn't reset it).
+  - Each player has a separate rolling cap for Normal ($2,400/h) and Hot, stored in `data.ContractLog` (saved, so rejoining doesn't reset it).
   - A payout is limited to the cap left.
-- **Ending:** the job car is removed and the contract fails when any of these happen:
-  - it's destroyed;
-  - its holder leaves;
-  - nobody holding it drives it for 60 s (a thief's stolen-car abandon timer, 30 s, comes first);
-  - a leg is too fast.
-- **Hot cap proposal: $1,800 per player per hour** (one long Hot or two short ones).
-  - With the Normal cap, contracts top out at $4,200/h.
-  - A new player who also wins Hot contracts would reach a Street car in about 1.3 h (target 1.5–2 h). Hot contracts carry the risk of losing the pay to a thief, so real income is lower.
+- **Ending:** the contract fails when the car is gone (destroyed), you leave, you're out of it for 60 s, a leg is too fast, or a Hot car reaches HP 0. **The car is never removed by a contract ending**; it stays your active car where it is.
+- **Hot cap proposal: $4,500 per player per hour** (placeholder): one Hot Long ($3,000) plus a bit, or two Hot Shorts ($1,500 each) and a Medium.
+  - With the Normal cap, contracts top out at $6,900/h for a player nobody rams.
+  - Hot pays 5× but can be wrecked by anyone, and a wreck pays the rammer, not you. Wreck payouts use the rammer's own Hot cap.
   - Raise or lower it in `Config.Contracts.HotHourlyCap`.
+- **Spawning your car at your garage** (garage menu and contracts):
+  - Other players' empty cars in your bay are moved to the nearest free spot (a car-sized box with nothing solid in it, on a grid around the bay).
+  - A driven car, or a car being broken into / in a cutscene, or another player standing in the bay: your car spawns at the nearest free spot instead.
+  - It never refuses because of another player.
 - **Exploit notes:**
   - Teleport and speed hacks fail the minimum leg time.
   - Checkpoints count only in order.
@@ -290,11 +316,15 @@ All amounts are placeholders until Phase 12 (`Config.CarEarnings`).
    - A too-fast leg fails (teleport).
    - Hourly caps, including after a rejoin.
    - No repeated destination.
-   - A Normal job car can't be stolen.
-   - Hot: the marker and mini-map dot are seen by others; a thief steals it and finishes, the thief is paid and the courier isn't.
+   - The car picker lists only spawnable cars; the picked car spawns at your garage and the contract starts once you're in.
+   - A contract car can't be stolen, stored or sold, and the garage won't swap it.
+   - Hot: marker, HP bar and mini-map dot seen by others, checkpoints not; a real ram takes 10 HP; at HP 0 the top rammer gets 50% (on their Hot cap) and the contract fails.
+   - Get out → countdown; get back in → it stops; 60 s out → fail, the car stays.
+   - The car stays after success and after failure.
    - Spam `TakeContract`.
-   - Job car cleanup (abandoned, holder left).
 11. **Phones:** spawn-alert banners hidden while the garage menu or contract board is open.
+12. **Garage spawn never blocked:** another player's empty car in your bay is moved aside; a driven car or a player in the bay → your car at the nearest free spot.
+13. **Cash counter:** PC, phone and tablet, no overlap with the mini map, drift HUD, chase HUD or menus; a +/− pop on change.
 
 ## 8. What a new player can earn (racing doesn't exist until Phase 10)
 **Before Phase 6** (current `Config`):
@@ -314,7 +344,7 @@ All amounts are placeholders until Phase 12 (`Config.CarEarnings`).
   - Owning more, and rarer, cars clearly earns more.
 - **Approved numbers (approval point 2):**
   - Beginner car $360/h plus Normal contracts $2,400/h = $2,760/h, so a Street car in about **1.8 h**.
-  - Hot contracts (cap $1,800/h proposed) can shorten that to about 1.3 h for a player who doesn't lose them to thieves.
+  - Hot contracts (5× pay, cap $4,500/h proposed) can shorten that a lot for a player nobody wrecks; in a busy server, rammers take half the pay of each wreck.
 
 ## Build order (on branch `phase6-draft`)
 1. `EconomyService`: `SellPrice`, `GetNetWorth`, the NetWorth leaderstat (before Cash) and its 1 Hz refresh.

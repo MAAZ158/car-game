@@ -59,7 +59,7 @@ function DealershipService.GetGarageZone(player: Player): BasePart?
 	return plot and part(plot, "GarageZone")
 end
 
--- Where a car taken out of the owner's garage appears (contract job cars too).
+-- Where a car taken out of the owner's garage appears.
 function DealershipService.GetGarageSpawn(player: Player): BasePart?
 	local plot = playerPlot[player]
 	return plot and part(plot, "GarageSpawn")
@@ -140,6 +140,7 @@ function DealershipService.CanStore(player: Player, model: Model): boolean
 	end
 	local uuid = model:GetAttribute("CarUuid")
 	return uuid ~= nil and data.Cars[uuid] ~= nil and model:GetAttribute("State") ~= "Hot"
+		and not model:GetAttribute("ContractId") -- stays out until the contract ends
 end
 
 -- ── Plots and spawning ─────────────────────────────────────────────────────
@@ -229,25 +230,96 @@ function DealershipService.OpenGarage(player: Player)
 	end
 end
 
--- Anything car-shaped in the owner's garage bay blocks a new car, except their own active car (SpawnCar returns
--- it to the garage).
-function DealershipService.BayBlocked(player: Player): boolean
-	local plot = playerPlot[player]
-	local zone = plot and part(plot, "GarageZone")
-	if not zone then
-		return true
+local CAR_BOX = Vector3.new(9, 6, 20) -- room one car needs (studs)
+local SPOT_STEP = 12 -- studs between the spots tried around the bay
+
+-- Nothing solid in a car-sized box at cf (lifted off the ground, so the road doesn't count). ignore: a car being moved.
+local function isFree(cf: CFrame, ignore: Instance?): boolean
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = if ignore then { ignore } else {}
+	params.RespectCanCollide = true
+	return #workspace:GetPartBoundsInBox(cf * CFrame.new(0, CAR_BOX.Y / 2 + 1.5, 0), CAR_BOX, params) == 0
+end
+
+-- The nearest free spot around the bay (outside it), same heading. Falls back to the bay itself.
+-- shortcut: a fixed 7 x 7 grid around the bay; widen it if a crowded plot ever runs out of spots.
+local function spotBeside(spawn: BasePart, zone: BasePart, ignore: Instance?): CFrame
+	local tries = {}
+	for x = -3, 3 do
+		for z = -3, 3 do
+			table.insert(tries, Vector3.new(x * SPOT_STEP, 0, z * SPOT_STEP * 2))
+		end
+	end
+	table.sort(tries, function(a, b)
+		return a.Magnitude < b.Magnitude
+	end)
+	for _, offset in tries do
+		local cf = spawn.CFrame * CFrame.new(offset)
+		if not inBox(zone, cf.Position) and isFree(cf, ignore) then
+			return cf
+		end
+	end
+	return spawn.CFrame
+end
+
+-- Where the player's car appears: their bay, after other players' empty cars are moved out of it to the nearest free
+-- spot. If someone is driving a car in the bay, or a player stands in it, the nearest free spot beside it. Never
+-- refused because of another player.
+local function spawnSpot(player: Player, plot: Plot): CFrame?
+	local zone, spawn = part(plot, "GarageZone"), part(plot, "GarageSpawn")
+	if not zone or not spawn then
+		return nil
 	end
 	local active = VehicleService.GetActiveCar(player)
 	local params = OverlapParams.new()
 	params.FilterType = Enum.RaycastFilterType.Include
 	params.FilterDescendantsInstances = { workspace:FindFirstChild("Cars") }
+	local blocked, seen = false, {}
 	for _, p in workspace:GetPartBoundsInBox(zone.CFrame, zone.Size, params) do
 		local car = carOf(p)
-		if car and not (car == active and not VehicleService.IsProtected(active)) then
-			return true
+		if not car or seen[car] or (car == active and not VehicleService.IsProtected(car)) then
+			continue -- SpawnCar returns the player's own active car to the garage
+		end
+		seen[car] = true
+		local seat = car:FindFirstChildWhichIsA("VehicleSeat", true) :: VehicleSeat?
+		if (seat and seat.Occupant) or car:GetAttribute("BeingStolen") or car:GetAttribute("ChaseHold")
+			or car:GetAttribute("CutsceneCar") or car:GetAttribute("Storing") then
+			blocked = true -- not ours to move
+		else
+			VehicleService.MoveCar(car, spotBeside(spawn, zone, car))
 		end
 	end
-	return false
+	for _, other in Players:GetPlayers() do
+		local root = other ~= player and other.Character and other.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root and inBox(zone, root.Position) then
+			blocked = true
+		end
+	end
+	return if blocked then spotBeside(spawn, zone) else spawn.CFrame
+end
+
+-- Spawns one of the player's cars at their garage (bay rules above) and seats them. Range and rate checks are the
+-- caller's. Used by the garage menu and contracts.
+function DealershipService.SpawnOwnedCar(player: Player, uuid: string): Model?
+	local data = DataService.GetData(player)
+	local record = data and data.Cars[uuid]
+	local plot = playerPlot[player]
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if not record or not plot or not humanoid or not CarCatalog[record.ModelId] then
+		return nil
+	end
+	if stolenUuids(player)[uuid] then
+		notify(player, "That car has been stolen.")
+		return nil
+	end
+	local spot = spawnSpot(player, plot)
+	local model = spot and VehicleService.SpawnCar(player, record.ModelId, spot, uuid)
+	if model then
+		model:SetAttribute("LeftGarage", false)
+		task.spawn(VehicleService.SeatDriver, model, humanoid)
+	end
+	return model
 end
 
 local function onSpawnOwnedCar(player: Player, uuid: unknown)
@@ -256,31 +328,21 @@ local function onSpawnOwnedCar(player: Player, uuid: unknown)
 		return
 	end
 	local data = DataService.GetData(player)
-	local record = data and typeof(uuid) == "string" and data.Cars[uuid]
-	local plot = playerPlot[player]
-	local zone, carSpawn = plot and part(plot, "GarageZone"), plot and part(plot, "GarageSpawn")
+	local zone = DealershipService.GetGarageZone(player)
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-	if not record or not zone or not carSpawn or not root or not humanoid or not CarCatalog[record.ModelId] then
-		return
-	end
-	if stolenUuids(player)[uuid :: string] then
-		notify(player, "That car has been stolen.")
+	if typeof(uuid) ~= "string" or not data or not data.Cars[uuid] or not zone or not root then
 		return
 	end
 	if (root.Position - zone.Position).Magnitude > Config.Garage.RequestRange then
 		notify(player, "Go to your garage to take out a car.")
 		return
 	end
-	if DealershipService.BayBlocked(player) then
-		notify(player, "Your garage is blocked by another car.")
+	local active = VehicleService.GetActiveCar(player)
+	if active and active:GetAttribute("ContractId") then
+		notify(player, "Finish your contract first.")
 		return
 	end
-	local model = VehicleService.SpawnCar(player, record.ModelId, carSpawn.CFrame, uuid :: string)
-	if model then
-		model:SetAttribute("LeftGarage", false)
-		task.spawn(VehicleService.SeatDriver, model, humanoid)
-	end
+	DealershipService.SpawnOwnedCar(player, uuid)
 end
 
 local function onPickBeginnerCar(player: Player, carId: unknown)

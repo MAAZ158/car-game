@@ -1,5 +1,53 @@
 # Progress Log
 
+## 2026-12-12 — Phase 6: owner's playtest feedback (branch `phase6-draft`, not merged) — built and playtested
+
+The owner's five feedback points are done; PHASE6_PLAN.md has a new "Playtest feedback decisions" section, and §5, §6, §C, §7 and §8 are updated. All money stays a placeholder.
+
+**Built:**
+- **Contracts use your own car (no job car):**
+  - After tapping an offer, the board shows car cards (best first: name, rarity colour, an empty picture slot for later thumbnails). Only cars that can be spawned are listed (not out stolen / in a chase); beginner cars count.
+  - `TakeContract(index, uuid)`: the car spawns at your garage through the new `DealershipService.SpawnOwnedCar` (the same path as the garage menu) and seats you. The contract starts once you're in the car; the minimum leg time uses that car's top speed.
+  - The car carries `ContractId`: `StealService.IsStealable` refuses it (Normal and Hot), `CanStore` refuses it, Sell shows "On a contract", and the garage menu answers "Finish your contract first" instead of swapping it away.
+  - The car is never removed when a contract ends; it stays your active car (and is not auto-stored if it ended parked in the garage).
+  - HUD: "HOT Contract $X · Kestrel GT (Sport) · HP n/150 · checkpoint n/N · d studs".
+- **Hot contracts:** 5× pay; 150 HP. `ChaseService.Targets` (new): other cars to run the chase Heartbeat hit check against, sharing the same samples, closing-speed, bounce, cooldown and plausibility code; each hit is 10 HP. At HP 0 the contract fails and the top rammer (ties: last hit) gets 50% of the pay, capped by and logged on their own Hot cap. One server billboard shows "HOT CONTRACT $X" with a chase-style HP bar under it, lifted by its own height so it stays above the car-earnings bar. The mini-map dot is unchanged; checkpoints still go only to the driver. Hot cap proposal: **$4,500/h** (placeholder).
+- **Get-out countdown:** out of the car, "Get back in: 0:59" (or "Get in your car" before the start) shows above the HUD; getting back in hides it; at 60 s the contract fails and the car stays. The step loop is now wrapped in `pcall`, so one bad contract can't stop every contract's checks. I couldn't reproduce why the old version didn't fail for the owner; the old code removed a job car, and the new code path is tested with a real exit below.
+- **Garage spawn never blocked by another player:** other players' empty cars in your bay are moved (`VehicleService.MoveCar`, new) to the nearest free spot; a driven car, a car being broken into, or a player in the bay → your car spawns at the nearest free spot beside the bay. `BayBlocked` is gone.
+- **Cash counter (`CashController`, new):** PC top left (the mini map is bottom left); phone and tablet under the mini map (the drift hint uses the spot to its right, so the touch Drift button moved down 32 px). A green "+$X" / red "−$X" pop floats out beside it on every change. Menus draw over it.
+
+**Tests (2-player playtests, Studio):**
+| Test | Result |
+|---|---|
+| Player2's empty car in Player1's bay, Player1 takes a car out | PASS: Player2's car moved 24 studs out, Player1's car in the bay, seated |
+| Player2 driving in Player1's bay | PASS: Player1's car at the nearest free spot (24 studs), seated |
+| Player2 standing in the bay / bay clear | PASS: beside the bay / in the bay |
+| Board with real G | PASS: Hot pays 5× ($1,500 Short, $2,250 Medium, $3,000 Long) |
+| Real click on an offer → car cards; real click on a card | PASS: Pacer (beginner), Kestrel GT, Vanta Coupe listed; Kestrel spawned, seated, contract started |
+| Contract car stealable? | PASS: `IsStealable` false; `CanStore` false; Sell "On a contract"; garage spawn refused |
+| Real exit (Space) | PASS: "Get back in: 0:56" shown, HUD names the car |
+| Real E back in | PASS: countdown hidden |
+| Real exit again, wait | PASS: failed at 60.25 s; the Kestrel stayed, still the active car, `ContractId` cleared |
+| Normal contract driven through at 120 studs/s (car moved on the owning client) | PASS: +$300, the car stayed |
+| Hot: Player2 sees marker, HP bar (150) and map dot; no checkpoint beacon | PASS |
+| Hot: Player2 rams with real W | PASS: hit at peak 31.5 → HP 140; a soft push (peak 14.7) didn't count |
+| Hot: wreck (HP set to 10 in an eval, then a real ram) | PASS: Player1's contract failed, Player2 +$1,125 (50% of $2,250) logged on Player2's Hot cap, car stayed, marker removed |
+| Phone (iPhone 7) and tablet (iPad 6th gen) layout, driving | PASS: no overlap between the cash counter, mini map, drift hint and Drift button |
+| Car cards order | PASS after a fix: best car first |
+
+**Fixed during testing:** the cash counter didn't move when the device switched to touch (now follows the same signals as the mini map); on touch it collided with the drift hint (moved under the map); car cards were in name order (`SortOrder = LayoutOrder`); the Hot marker and HP bar overlapped the car-earnings bar (merged into one lifted billboard).
+
+**Screenshots:** `G:\roblox games\car-game-backups\phase6-feedback-screens\` (PC cash counter, PC car picker, PC countdown, phone car picker, Player2's view of the Hot marker before the billboard merge).
+
+**Not tested / limits:**
+- A full real-driven contract route; completion was tested by moving the car on its owning client at a legal speed.
+- 15 real rams to wreck from 150 HP (HP was lowered in an eval; damage per hit is checked).
+- A phone screenshot of the moved cash counter: window focus failed, so it was checked by on-screen positions instead.
+- The free-spot search is a fixed 7 × 7 grid around the bay (code comment); if all spots are full it spawns in the bay anyway.
+- The owner's point 5 message was cut off after "with a short…"; the "+$X / −$X" pop is an assumption.
+
+**Cleanup:** test cars removed, Player1 back to Pacer Hatch and $13,950, Player2 to $11,000, contract logs and last routes cleared.
+
 ## 2026-12-11 — Phase 6 steps 5–6: car earnings + Contracts (branch `phase6-draft`, not merged) — built and playtested
 
 Approval point 2 passed. The owner approved the car earnings numbers, renamed courier jobs to **Contracts** (Normal + Hot), marked every money amount as a placeholder until Phase 12, and asked for the phone spawn-alert fix. PHASE6_PLAN.md has been updated with all of this (top note, approval point 2 decisions, §B, §C, §5, §6, §7 tests 9–11, §8, build order).

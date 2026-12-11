@@ -1,10 +1,12 @@
--- Contracts on the client: the contract board (opened by the server from your garage terminal's C prompt), the HUD
--- line and checkpoint beacon of the contract you're driving, and the Hot contract positions every mini map shows.
+-- Contracts on the client: the contract board (opened by the server from your garage terminal's G prompt), the car
+-- cards to pick which of your cars does the job, the HUD line (car, HP on Hot), the "Get back in" countdown and
+-- checkpoint beacon of your contract, and the Hot contract positions every mini map shows.
 -- MapController reads ContractController.Next (your next checkpoint) and ContractController.Hot ({ { x, z } }).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local CarCatalog = require(ReplicatedStorage.Shared.CarCatalog)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 
@@ -15,14 +17,23 @@ ContractController.Hot = {} :: { { number } }
 
 local HOT_COLOR = Color3.fromRGB(230, 100, 20)
 local NORMAL_COLOR = Color3.fromRGB(40, 25, 65)
+local RARITY_COLOR = { -- as on the chase car cards
+	Stock = Color3.fromRGB(200, 200, 200), Street = Color3.fromRGB(80, 200, 255), Sport = Color3.fromRGB(120, 255, 120),
+	Super = Color3.fromRGB(200, 120, 255), Hyper = Color3.fromRGB(255, 190, 40),
+}
 
 local gui: ScreenGui
 local board: Frame
 local list: ScrollingFrame
+local picker: ScrollingFrame
+local title: TextLabel
+local close: TextButton
 local capLabel: TextLabel
 local hud: TextLabel
+local outLabel: TextLabel
 local beacon: Part
-local state: { pay: number, hot: boolean, from: Vector3, points: { Vector3 }, next: number }? = nil
+local state: { pay: number, hot: boolean, carId: string, from: Vector3, points: { Vector3 }, next: number,
+	started: boolean, outUntil: number?, hp: number?, maxHp: number? }? = nil
 
 local function commas(n: number): string
 	local s = tostring(math.floor(n))
@@ -64,12 +75,77 @@ local function label(parent: Instance, text: string): TextLabel
 	return l
 end
 
-local function openBoard(info)
-	for _, child in list:GetChildren() do
+local function clear(frame: Instance)
+	for _, child in frame:GetChildren() do
 		if child:IsA("GuiObject") then
 			child:Destroy()
 		end
 	end
+end
+
+local function showOffers()
+	picker.Visible, list.Visible = false, true
+	title.Text = "Contract board"
+	close.Text = "Close"
+end
+
+-- Step 2 after picking an offer: which of your cars does it (big touch-friendly cards, best car first).
+local function showCars(index: number, cars)
+	clear(picker)
+	picker.Visible, list.Visible = true, false
+	title.Text = "Pick your car"
+	close.Text = "Back"
+	local sorted = table.clone(cars or {})
+	table.sort(sorted, function(a, b)
+		local ca, cb = CarCatalog[a.carId], CarCatalog[b.carId]
+		return (ca and ca.BaseValue or 0) > (cb and cb.BaseValue or 0)
+	end)
+	for i, c in sorted do
+		local car = CarCatalog[c.carId]
+		local color = RARITY_COLOR[car and car.Rarity or ""] or Color3.new(1, 1, 1)
+		local card = Instance.new("TextButton")
+		card.Name = "Car_" .. c.uuid
+		card.LayoutOrder = i
+		card.Size = UDim2.new(0, 150, 1, -10)
+		card.BackgroundColor3 = Color3.fromRGB(35, 30, 50)
+		card.Text = ""
+		card.Parent = picker
+		Instance.new("UICorner", card).CornerRadius = UDim.new(0, 10)
+		local stroke = Instance.new("UIStroke")
+		stroke.Color = color
+		stroke.Thickness = 1.5
+		stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		stroke.Parent = card
+		local picture = Instance.new("ImageLabel") -- picture slot: car thumbnails come later
+		picture.Name = "Picture"
+		picture.BackgroundColor3 = Color3.fromRGB(55, 50, 72)
+		picture.Size = UDim2.new(1, -12, 0.5, -6)
+		picture.Position = UDim2.fromOffset(6, 6)
+		picture.Image = ""
+		picture.Parent = card
+		Instance.new("UICorner", picture).CornerRadius = UDim.new(0, 8)
+		local name = label(card, car and car.Name or c.carId)
+		name.Size = UDim2.new(1, -12, 0.26, 0)
+		name.Position = UDim2.new(0, 6, 0.5, 2)
+		local rarity = label(card, car and car.Rarity or "?")
+		rarity.Font = Enum.Font.Gotham
+		rarity.TextColor3 = color
+		rarity.Size = UDim2.new(1, -12, 0.18, 0)
+		rarity.Position = UDim2.new(0, 6, 0.77, 2)
+		card.Activated:Connect(function()
+			Remotes.TakeContract:FireServer(index, c.uuid)
+			board.Visible = false
+		end)
+	end
+	if #sorted == 0 then
+		local l = label(picker, "No car you can use right now.")
+		l.Size = UDim2.new(0, 300, 1, -10)
+	end
+end
+
+local function openBoard(info)
+	clear(list)
+	showOffers()
 	capLabel.Text = ("Hourly cap left: %s   Hot: %s"):format(money(info.capLeft or 0), money(info.hotCapLeft or 0))
 	local rowHeight = if gui.AbsoluteSize.Y < 500 then 44 else 54
 	if info.busy then
@@ -79,14 +155,13 @@ local function openBoard(info)
 	for i, o in info.offers or {} do
 		local text = ("%s%s · %s studs · %s"):format(if o.hot then "HOT " else "", o.length, commas(o.distance), money(o.pay))
 		if o.hot then
-			text ..= "\nCan be stolen! Everyone sees it."
+			text ..= "\nEveryone sees it, and can ram you!"
 		end
 		local b = textButton(list, text, if o.hot then HOT_COLOR else NORMAL_COLOR)
 		b.Name = "Offer" .. i
 		b.Size = UDim2.new(1, -8, 0, rowHeight)
 		b.Activated:Connect(function()
-			Remotes.TakeContract:FireServer(i)
-			board.Visible = false
+			showCars(i, info.cars)
 		end)
 	end
 	if #(info.offers or {}) == 0 then
@@ -114,7 +189,7 @@ local function build()
 	max.MaxSize = Vector2.new(440, 420)
 	max.Parent = board
 
-	local title = label(board, "Contract board")
+	title = label(board, "Contract board")
 	title.Position = UDim2.fromOffset(10, 6)
 	capLabel = label(board, "")
 	capLabel.Name = "Cap"
@@ -130,10 +205,29 @@ local function build()
 	layout.Padding = UDim.new(0, 6)
 	layout.Parent = list
 
-	local close = textButton(board, "Close", Color3.fromRGB(90, 40, 60))
+	picker = Instance.new("ScrollingFrame")
+	picker.Name = "Cars"
+	picker.BackgroundTransparency = 1
+	picker.AutomaticCanvasSize = Enum.AutomaticSize.X
+	picker.CanvasSize = UDim2.new()
+	picker.ScrollingDirection = Enum.ScrollingDirection.X
+	picker.ScrollBarThickness = 6
+	picker.Visible = false
+	picker.Parent = board
+	local row = Instance.new("UIListLayout")
+	row.FillDirection = Enum.FillDirection.Horizontal
+	row.SortOrder = Enum.SortOrder.LayoutOrder -- best car first
+	row.Padding = UDim.new(0, 8)
+	row.Parent = picker
+
+	close = textButton(board, "Close", Color3.fromRGB(90, 40, 60))
 	close.Name = "Close"
 	close.Activated:Connect(function()
-		board.Visible = false
+		if picker.Visible then
+			showOffers()
+		else
+			board.Visible = false
+		end
 	end)
 
 	hud = label(gui, "")
@@ -146,8 +240,18 @@ local function build()
 	hud.Visible = false
 	Instance.new("UICorner", hud).CornerRadius = UDim.new(0, 8)
 	local hmax = Instance.new("UISizeConstraint")
-	hmax.MaxSize = Vector2.new(520, 34)
+	hmax.MaxSize = Vector2.new(620, 34)
 	hmax.Parent = hud
+
+	outLabel = label(gui, "") -- the get-back-in countdown, just above the HUD line
+	outLabel.Name = "OutTimer"
+	outLabel.AnchorPoint = Vector2.new(0.5, 1)
+	outLabel.Position = UDim2.new(0.5, 0, 1, -56)
+	outLabel.Size = UDim2.fromOffset(300, 40)
+	outLabel.Font = Enum.Font.GothamBlack
+	outLabel.TextColor3 = Color3.fromRGB(255, 210, 60)
+	outLabel.TextStrokeTransparency = 0.3
+	outLabel.Visible = false
 
 	gui.Parent = player:WaitForChild("PlayerGui")
 
@@ -162,6 +266,7 @@ local function build()
 		local top = 10 + titleH + capH
 		list.Position = UDim2.fromOffset(10, top)
 		list.Size = UDim2.new(1, -20, 1, -(top + closeH + 18))
+		picker.Position, picker.Size = list.Position, list.Size
 		close.Size = UDim2.new(1, -20, 0, closeH)
 		close.Position = UDim2.new(0, 10, 1, -(closeH + 10))
 	end
@@ -182,6 +287,7 @@ local function onState(s)
 	if not s then
 		ContractController.Next = nil
 		hud.Visible = false
+		outLabel.Visible = false
 		beacon.Parent = nil
 		return
 	end
@@ -214,8 +320,17 @@ function ContractController.Start()
 		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		local target = state.points[state.next]
 		local d = root and Vector3.new(target.X - root.Position.X, 0, target.Z - root.Position.Z).Magnitude
-		hud.Text = ("%sContract %s · checkpoint %d/%d%s"):format(if state.hot then "HOT " else "", money(state.pay),
-			state.next, #state.points, if d then (" · %s studs"):format(commas(d)) else "")
+		local car = CarCatalog[state.carId]
+		hud.Text = ("%sContract %s · %s (%s)%s · checkpoint %d/%d%s"):format(if state.hot then "HOT " else "",
+			money(state.pay), car and car.Name or "?", car and car.Rarity or "?",
+			if state.hp then (" · HP %d/%d"):format(state.hp, state.maxHp or 0) else "", state.next, #state.points,
+			if d then (" · %s studs"):format(commas(d)) else "")
+		local left = state.outUntil and math.max(0, math.ceil(state.outUntil - workspace:GetServerTimeNow()))
+		outLabel.Visible = left ~= nil
+		if left then
+			outLabel.Text = ("%s: %d:%02d"):format(if state.started then "Get back in" else "Get in your car", left // 60,
+				left % 60)
+		end
 	end)
 end
 

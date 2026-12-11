@@ -298,6 +298,16 @@ local function onGround(model: Model, cframe: CFrame): CFrame
 	return cframe.Rotation + Vector3.new(cframe.X, hit.Position.Y + rideHeight, cframe.Z)
 end
 
+-- Moves a car (one nobody drives) to cframe, tyres on the ground, stopped. DealershipService clears a garage bay with it.
+function VehicleService.MoveCar(model: Model, cframe: CFrame)
+	model:PivotTo(onGround(model, cframe))
+	for _, p in model:GetDescendants() do
+		if p:IsA("BasePart") then
+			p.AssemblyLinearVelocity, p.AssemblyAngularVelocity = Vector3.zero, Vector3.zero
+		end
+	end
+end
+
 -- Seats the humanoid in the car's driver seat. A-Chassis keeps the seat disabled for its first moments, so this
 -- waits (up to 5 s) until it is ready. Does nothing if the seat is taken or the humanoid already sits in it.
 function VehicleService.SeatDriver(model: Model, humanoid: Humanoid)

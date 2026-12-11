@@ -1,9 +1,13 @@
--- Contracts (PHASE6_PLAN.md §C). The contract board at your garage terminal offers job-car deliveries: drive the
--- job car through Config.Contracts.Checkpoints car-spawn points in order. Normal contracts can't be stolen. Hot
--- contracts pay more, show to everyone (a marker over the car and on every mini map) and can be stolen like a stolen
--- car (State "Hot", StealService kind "hot"): whoever holds the job car when it reaches the last checkpoint is paid,
--- and the courier gets nothing. Server checks: checkpoints in order, a minimum time per leg, an hourly cap per player
--- for each type (saved, so rejoining doesn't reset it), and never the same destination twice in a row.
+-- Contracts (PHASE6_PLAN.md §C). The contract board at your garage terminal offers deliveries in one of your own
+-- cars: pick it from car cards and it spawns at your garage (DealershipService.SpawnOwnedCar), then drive it through
+-- Config.Contracts.Checkpoints car-spawn points in order. The contract starts once you're in the car. During any
+-- contract the car can't be stolen (StealService.IsStealable checks ContractId) or stored, and it is never removed
+-- when the contract ends. Out of the car for AbandonTime s fails the contract (the client shows a countdown).
+-- Hot contracts pay more and everyone sees them (marker, HP bar, mini map); other players' cars damage them with the
+-- chase hit check (ChaseService.Targets). At HP 0 the contract fails and the player with the most hits (ties: the
+-- last hit) gets WreckShare of the pay, counted on their own Hot cap. Server checks: checkpoints in order, a minimum
+-- time and a trusted distance per leg, an hourly cap per player per type (saved), never the same destination twice
+-- in a row.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,20 +18,23 @@ local CarCatalog = require(ReplicatedStorage.Shared.CarCatalog)
 local CarStats = require(ReplicatedStorage.Shared.CarStats)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local RateLimit = require(ServerScriptService.Util.RateLimit)
+local ChaseService = require(script.Parent.ChaseService)
 local DataService = require(script.Parent.DataService)
 local DealershipService = require(script.Parent.DealershipService)
 local VehicleService = require(script.Parent.VehicleService)
 
 local cfg = Config.Contracts
 local LENGTHS = { "Short", "Medium", "Long" }
+local RED = Color3.fromRGB(230, 40, 50) -- the chase HP bar's colours (ChaseController)
 local ContractService = {}
 
 type Offer = { hot: boolean, length: string, pay: number, from: Vector3, points: { Vector3 }, key: string, distance: number }
-type Contract = { model: Model, courier: Player, holder: Player?, offer: Offer, next: number, legStart: number,
-	lastDriven: number, legDist: number, lastPos: Vector3, lastT: number }
+type Contract = { player: Player, model: Model, carId: string, offer: Offer, next: number, started: boolean,
+	out: boolean, legStart: number, lastDriven: number, legDist: number, lastPos: Vector3, lastT: number, top: number,
+	hp: number, target: any? }
 
 local offers: { [Player]: { Offer } } = {}
-local contracts: { [Model]: Contract } = {}
+local contracts: { [Player]: Contract } = {}
 ContractService.Contracts = contracts -- read by playtest checks
 local nextId = 0
 
@@ -73,14 +80,15 @@ function ContractService.CapLeft(player: Player, hot: boolean): number
 	return math.max(0, (if hot then cfg.HotHourlyCap else cfg.HourlyCap) - used)
 end
 
--- The contract this player drives or is responsible for (as its courier, or holding a stolen Hot one).
-local function activeFor(player: Player): Contract?
-	for _, c in contracts do
-		if c.courier == player or c.holder == player then
-			return c
-		end
+-- Pays up to `want` within the player's cap for that type and logs it. Returns what was paid.
+local function payCapped(player: Player, want: number, hot: boolean): number
+	local data = DataService.GetData(player)
+	local pay = math.min(want, ContractService.CapLeft(player, hot))
+	if not data or pay <= 0 or not DataService.AddCash(player, pay) then
+		return 0
 	end
-	return nil
+	table.insert(data.ContractLog, { t = os.time(), a = pay, h = hot })
+	return pay
 end
 
 -- Checkpoints from `from` to `dest`: the in-between ones are the spawn points nearest to evenly spaced spots on
@@ -143,12 +151,31 @@ local function makeOffer(from: Vector3, length: string, hot: boolean, avoid: { [
 	return nil
 end
 
-local function sendState(player: Player?, c: Contract?)
-	if not player or player.Parent ~= Players then
+local function sendState(player: Player, c: Contract?)
+	if player.Parent ~= Players then
 		return
 	end
-	Remotes.ContractState:FireClient(player, c and { pay = c.offer.pay, hot = c.offer.hot, from = c.offer.from,
-		points = c.offer.points, next = c.next } or nil)
+	if not c then
+		Remotes.ContractState:FireClient(player, nil)
+		return
+	end
+	Remotes.ContractState:FireClient(player, { pay = c.offer.pay, hot = c.offer.hot, carId = c.carId, from = c.offer.from,
+		points = c.offer.points, next = c.next, started = c.started, hp = if c.offer.hot then c.hp else nil,
+		maxHp = if c.offer.hot then cfg.HotHP else nil,
+		outUntil = if c.out then workspace:GetServerTimeNow() + cfg.AbandonTime - (os.clock() - c.lastDriven) else nil })
+end
+
+-- Your cars that can go on a contract: every car in your data that isn't out stolen (a car in a chase is).
+local function carsFor(player: Player): { { uuid: string, carId: string } }
+	local data = DataService.GetData(player)
+	local stolen = DealershipService.StolenUuids(player)
+	local list = {}
+	for uuid, record in data and data.Cars or {} do
+		if not stolen[uuid] and CarCatalog[record.ModelId] then
+			table.insert(list, { uuid = uuid, carId = record.ModelId })
+		end
+	end
+	return list
 end
 
 local function openBoard(player: Player)
@@ -174,81 +201,114 @@ local function openBoard(player: Player)
 	for i, o in list do
 		rows[i] = { hot = o.hot, length = o.length, pay = o.pay, distance = o.distance }
 	end
-	Remotes.ContractBoard:FireClient(player, { offers = rows, capLeft = ContractService.CapLeft(player, false),
-		hotCapLeft = ContractService.CapLeft(player, true), busy = activeFor(player) ~= nil })
+	Remotes.ContractBoard:FireClient(player, { offers = rows, cars = carsFor(player),
+		capLeft = ContractService.CapLeft(player, false), hotCapLeft = ContractService.CapLeft(player, true),
+		busy = contracts[player] ~= nil })
 end
 
--- Hot marker over the job car (every player sees it; the mini map gets HotContracts).
-local function addMarker(model: Model, pay: number)
+-- Hot marker with the HP bar under it, built on the server so every player sees them; the HP bar looks like the
+-- chase one (ChaseController). Lifted by its own height (SizeOffset, in pixels at any distance) so it sits above
+-- the car-earnings bar (EarningsService, same 7 studs).
+local function addHotGuis(model: Model, pay: number)
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "HotMarker"
-	gui.Size = UDim2.fromOffset(200, 36)
-	gui.StudsOffset = Vector3.new(0, 10, 0)
+	gui.Size = UDim2.fromOffset(200, 64)
+	gui.StudsOffset = Vector3.new(0, 7, 0)
+	gui.SizeOffset = Vector2.new(0, 1)
 	gui.AlwaysOnTop = true
 	gui.MaxDistance = cfg.MarkerDistance
 	gui.Adornee = model.PrimaryPart
 	local label = Instance.new("TextLabel")
 	label.BackgroundColor3 = Color3.fromRGB(255, 120, 20)
 	label.BackgroundTransparency = 0.15
-	label.Size = UDim2.fromScale(1, 1)
+	label.Size = UDim2.new(1, 0, 0, 36)
 	label.Font = Enum.Font.GothamBlack
 	label.TextScaled = true
 	label.TextColor3 = Color3.new(1, 1, 1)
 	label.Text = "HOT CONTRACT " .. money(pay)
 	label.Parent = gui
 	Instance.new("UICorner", label).CornerRadius = UDim.new(0, 8)
+	local back = Instance.new("Frame")
+	back.Name = "Back"
+	back.Size = UDim2.fromOffset(140, 22)
+	back.Position = UDim2.fromOffset(30, 42)
+	back.BackgroundColor3 = Color3.fromRGB(40, 10, 14)
+	back.BorderSizePixel = 0
+	back.Parent = gui
+	Instance.new("UICorner", back).CornerRadius = UDim.new(0, 6)
+	local fill = Instance.new("Frame")
+	fill.Name = "Fill"
+	fill.Size = UDim2.fromScale(1, 1)
+	fill.BackgroundColor3 = RED
+	fill.BorderSizePixel = 0
+	fill.Parent = back
+	Instance.new("UICorner", fill).CornerRadius = UDim.new(0, 6)
 	gui.Parent = model
 end
 
--- Gets the driver out (A-Chassis removes its gauges when the SeatWeld goes), then removes the job car.
-local function removeCar(model: Model)
-	local seat = model:FindFirstChildWhichIsA("VehicleSeat", true)
-	local weld = seat and seat:FindFirstChild("SeatWeld")
-	if weld then
-		weld:Destroy()
+-- Ends the contract's hold on the car. The car stays where it is, still the player's active car.
+local function finish(c: Contract)
+	if contracts[c.player] == c then
+		contracts[c.player] = nil
 	end
-	model:SetAttribute("Storing", true) -- nothing else picks it up meanwhile
-	task.delay(0.5, function()
-		if model.Parent then
-			model:Destroy()
+	ChaseService.Targets[c.model] = nil
+	local model = c.model
+	if model.Parent then
+		model:SetAttribute("ContractId", nil)
+		model:SetAttribute("ContractHP", nil)
+		model:SetAttribute("LeftGarage", false) -- parked in the garage when it ended: stays out, not stored
+		local gui = model:FindFirstChild("HotMarker")
+		if gui then
+			gui:Destroy()
 		end
-	end)
+	end
+	sendState(c.player, nil)
 end
 
 local function fail(c: Contract, text: string)
-	contracts[c.model] = nil
-	notify(c.holder, text)
-	if c.courier ~= c.holder then
-		notify(c.courier, text)
-	end
-	sendState(c.holder, nil)
-	sendState(c.courier, nil)
-	if c.model.Parent then
-		removeCar(c.model)
-	end
+	finish(c)
+	notify(c.player, text)
 end
 
-local function complete(c: Contract, holder: Player)
-	contracts[c.model] = nil
-	local hot = c.offer.hot
-	local data = DataService.GetData(holder)
-	local pay = math.min(c.offer.pay, ContractService.CapLeft(holder, hot))
-	if data and pay > 0 and DataService.AddCash(holder, pay) then
-		table.insert(data.ContractLog, { t = os.time(), a = pay, h = hot })
-		notify(holder, if pay < c.offer.pay then ("Contract done! +%s (hourly cap reached)"):format(money(pay))
-			else ("Contract done! +%s"):format(money(pay)))
-	else
-		notify(holder, "Contract done, but you've hit the hourly cap: no pay.")
-	end
-	if c.courier ~= holder then
-		notify(c.courier, ("%s delivered your Hot contract and took the pay."):format(holder.DisplayName))
-	end
-	sendState(holder, nil)
-	sendState(c.courier, nil)
-	removeCar(c.model)
+local function complete(c: Contract)
+	finish(c)
+	local pay = payCapped(c.player, c.offer.pay, c.offer.hot)
+	notify(c.player, if pay <= 0 then "Contract done, but you've hit the hourly cap: no pay."
+		elseif pay < c.offer.pay then ("Contract done! +%s (hourly cap reached)"):format(money(pay))
+		else ("Contract done! +%s"):format(money(pay)))
 end
 
-local function onTake(player: Player, index: unknown)
+-- A ram on a Hot contract car (ChaseService hit check). At HP 0 the player with the most hits wins WreckShare.
+local function onHit(c: Contract, hitter: Player)
+	if contracts[c.player] ~= c then
+		return
+	end
+	c.hp = math.max(0, c.hp - Config.Chase.DamagePerHit)
+	c.model:SetAttribute("ContractHP", c.hp)
+	local marker = c.model:FindFirstChild("HotMarker")
+	local fill = marker and marker:FindFirstChild("Fill", true) :: Frame?
+	if fill then
+		fill.Size = UDim2.fromScale(c.hp / cfg.HotHP, 1)
+	end
+	sendState(c.player, c)
+	if c.hp > 0 then
+		return
+	end
+	local top, best = nil, nil
+	for p, part in c.target.parts do
+		if p.Parent == Players and part.hits > 0 and (not best or part.hits > best.hits
+			or (part.hits == best.hits and part.lastHit > best.lastHit)) then
+			top, best = p, part
+		end
+	end
+	top = top or hitter
+	local pay = payCapped(top, math.floor(c.offer.pay * cfg.WreckShare), true)
+	notify(top, if pay > 0 then ("You wrecked %s's Hot contract! +%s"):format(c.player.DisplayName, money(pay))
+		else ("You wrecked %s's Hot contract, but you've hit your Hot hourly cap: no pay."):format(c.player.DisplayName))
+	fail(c, ("Your car was wrecked by %s. Contract failed."):format(top.DisplayName))
+end
+
+local function onTake(player: Player, index: unknown, uuid: unknown)
 	if not RateLimit.Allow(player, "TakeContract", cfg.TakeCooldown) then
 		notify(player, "Wait a moment before taking a contract.")
 		return
@@ -256,11 +316,19 @@ local function onTake(player: Player, index: unknown)
 	local list = offers[player]
 	local offer = list and typeof(index) == "number" and list[index]
 	local data = DataService.GetData(player)
-	if not offer or not data then
+	if not offer or not data or typeof(uuid) ~= "string" then
 		return
 	end
-	if activeFor(player) then
+	local record = data.Cars[uuid]
+	if not record or not CarCatalog[record.ModelId] then
+		return
+	end
+	if contracts[player] then
 		notify(player, "Finish your current contract first.")
+		return
+	end
+	if player:GetAttribute("InChase") then
+		notify(player, "You can't take a contract during a chase.")
 		return
 	end
 	if ContractService.CapLeft(player, offer.hot) <= 0 then
@@ -270,87 +338,84 @@ local function onTake(player: Player, index: unknown)
 	if offer.key == data.LastContractRoute then
 		return
 	end
-	local zone, spawn = DealershipService.GetGarageZone(player), DealershipService.GetGarageSpawn(player)
+	local zone = DealershipService.GetGarageZone(player)
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-	if not zone or not spawn or not root or not humanoid then
+	if not zone or not root then
 		return
 	end
 	if (root.Position - zone.Position).Magnitude > Config.Garage.RequestRange then
 		notify(player, "Go to your garage to take a contract.")
 		return
 	end
-	if DealershipService.BayBlocked(player) then
-		notify(player, "Your garage is blocked by another car.")
-		return
-	end
-	offers[player] = nil -- one contract per board visit
-	local model = VehicleService.SpawnCar(player, cfg.JobCarId, spawn.CFrame, nil)
+	local model = DealershipService.SpawnOwnedCar(player, uuid) -- refuses a stolen car
 	if not model then
 		return
 	end
+	offers[player] = nil -- one contract per board visit
 	nextId += 1
 	model:SetAttribute("ContractId", nextId)
-	if offer.hot then
-		model:SetAttribute("HotContract", true)
-		model:SetAttribute("State", "Hot") -- anyone can steal it (StealService kind "hot"); never stored in a garage
-		addMarker(model, offer.pay)
-	end
 	data.LastContractRoute = offer.key
 	local now = os.clock()
-	local c: Contract = { model = model, courier = player, holder = player, offer = offer, next = 1, legStart = now,
-		lastDriven = now, legDist = 0, lastPos = spawn.Position, lastT = now }
-	contracts[model] = c
-	task.spawn(VehicleService.SeatDriver, model, humanoid)
+	local c: Contract = { player = player, model = model, carId = record.ModelId, offer = offer, next = 1, started = false,
+		out = true, legStart = now, lastDriven = now, legDist = 0, lastPos = model:GetPivot().Position, lastT = now,
+		top = CarStats.TopSpeedStuds(CarCatalog[record.ModelId]) * cfg.SpeedFactor, hp = cfg.HotHP, target = nil }
+	contracts[player] = c
+	if offer.hot then
+		model:SetAttribute("ContractHP", c.hp)
+		addHotGuis(model, offer.pay)
+		c.target = { driver = player, parts = {}, onHit = function(hitter)
+			onHit(c, hitter)
+		end }
+		ChaseService.Targets[model] = c.target
+	end
 	sendState(player, c)
-	notify(player, if offer.hot then ("Hot contract: %s. Everyone can see you, and steal it!"):format(money(offer.pay))
+	notify(player, if offer.hot then ("Hot contract: %s. Everyone can see you, and ram you!"):format(money(offer.pay))
 		else ("Contract: %s. Drive through the checkpoints."):format(money(offer.pay)))
 end
 
--- 5 Hz: holders, abandonment, checkpoints.
+-- 5 Hz: in or out of the car, abandonment, distance, checkpoints.
 local function step()
 	local now = os.clock()
-	local top = CarStats.TopSpeedStuds(CarCatalog[cfg.JobCarId]) * cfg.SpeedFactor
-	for model, c in contracts do
+	for player, c in contracts do
+		local model = c.model
 		if not model.Parent then
-			fail(c, "Contract failed: the job car is gone.")
+			fail(c, "Contract failed: your car is gone.")
 			continue
-		end
-		local holder = Players:GetPlayerByUserId(model:GetAttribute("OwnerUserId") or 0)
-		if holder ~= c.holder then -- a Hot contract was stolen (or taken back)
-			sendState(c.holder, nil)
-			if c.courier ~= holder then
-				notify(c.courier, "Your Hot contract car was stolen! Take it back.")
-			end
-			c.holder = holder
-			c.lastDriven = now
-			sendState(holder, c)
-			if holder and holder ~= c.courier then
-				notify(holder, ("Finish this Hot contract and the %s is yours!"):format(money(c.offer.pay)))
-			end
 		end
 		local seat = model:FindFirstChildWhichIsA("VehicleSeat", true) :: VehicleSeat?
 		local occupant = seat and seat.Occupant
-		local driver = occupant and Players:GetPlayerFromCharacter(occupant.Parent)
-		if driver and driver == holder then
+		local driving = occupant ~= nil and Players:GetPlayerFromCharacter(occupant.Parent) == player
+		local primary = model.PrimaryPart
+		if driving then
 			c.lastDriven = now
+			if not c.started and primary then -- the contract starts once you're in the car
+				c.started, c.legStart, c.legDist, c.lastPos, c.lastT = true, now, 0, primary.Position, now
+			end
+			if c.out then
+				c.out = false
+				sendState(player, c)
+			end
 		elseif now - c.lastDriven > cfg.AbandonTime then
-			fail(c, "Contract failed: the job car was left behind.")
+			fail(c, "Contract failed: you were out of your car too long.")
+			continue
+		elseif not c.out then
+			c.out = true
+			sendState(player, c)
+		end
+		if not c.started or not primary then
 			continue
 		end
-		local primary = model.PrimaryPart
-		if primary then -- distance really travelled this leg; a step faster than the car can go counts 0
-			local moved = flat(primary.Position - c.lastPos)
-			if moved <= top * (now - c.lastT) then
-				c.legDist += moved
-			end
-			c.lastPos, c.lastT = primary.Position, now
+		-- Distance really travelled this leg; a step faster than the car can go counts 0.
+		local moved = flat(primary.Position - c.lastPos)
+		if moved <= c.top * (now - c.lastT) then
+			c.legDist += moved
 		end
+		c.lastPos, c.lastT = primary.Position, now
 		local target = c.offer.points[c.next]
-		if holder and driver == holder and primary and flat(primary.Position - target) <= cfg.CheckpointRadius then
+		if driving and flat(primary.Position - target) <= cfg.CheckpointRadius then
 			local from = if c.next == 1 then c.offer.from else c.offer.points[c.next - 1]
 			local legLength = flat(target - from)
-			if now - c.legStart < legLength / top or c.legDist < legLength * cfg.LegDistanceShare then
+			if now - c.legStart < legLength / c.top or c.legDist < legLength * cfg.LegDistanceShare then
 				fail(c, "Contract failed: that leg was impossibly fast.")
 				continue
 			end
@@ -358,9 +423,9 @@ local function step()
 			c.legStart = now
 			c.legDist = 0
 			if c.next > #c.offer.points then
-				complete(c, holder)
+				complete(c)
 			else
-				sendState(holder, c)
+				sendState(player, c)
 			end
 		end
 	end
@@ -368,8 +433,8 @@ end
 
 local function sendMap()
 	local list = {}
-	for model, c in contracts do
-		local primary = model.PrimaryPart
+	for _, c in contracts do
+		local primary = c.model.PrimaryPart
 		if c.offer.hot and primary then
 			table.insert(list, { math.floor(primary.Position.X), math.floor(primary.Position.Z) })
 		end
@@ -382,12 +447,9 @@ function ContractService.Init()
 	Remotes.TakeContract.OnServerEvent:Connect(onTake)
 	Players.PlayerRemoving:Connect(function(player)
 		offers[player] = nil
-		for _, c in contracts do
-			if c.holder == player then
-				fail(c, "Contract failed: the driver left.")
-			elseif c.courier == player then
-				c.courier = c.holder :: Player -- a thief still holds it; nobody to tell about it any more
-			end
+		local c = contracts[player]
+		if c then
+			finish(c)
 		end
 	end)
 end
@@ -396,7 +458,10 @@ function ContractService.Start()
 	local acc = 0
 	while true do
 		acc += task.wait(0.2)
-		step()
+		local ok, err = pcall(step) -- one bad contract must not stop every other one's checks
+		if not ok then
+			warn("[ContractService]", err)
+		end
 		if acc >= 1 / cfg.MapRate then
 			acc = 0
 			sendMap()
