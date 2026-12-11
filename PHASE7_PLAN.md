@@ -4,7 +4,7 @@
 2. Other players walk up to a listed car and buy it there, at the listed price.
 3. The money and the car move together. The seller pays the sales tax.
 
-This is a plan only: nothing is built until the owner approves it (approval point 1) and answers the open questions at the end.
+The owner approved this plan and answered the open questions on 2026-12-12 (see **Approval point 1 decisions** at the end). Build steps 1–6 are next, on `phase7-draft`.
 
 > **Every money number is a placeholder.** Every price, payout and money amount in the game (car values, sales tax, minimum price) is a placeholder until the final polish (**Phase 12**). They live only in `Config` / `CarCatalog`, marked `[TUNE]`. Services and UI text read them from there and never hard-code an amount.
 
@@ -53,7 +53,7 @@ This is a plan only: nothing is built until the owner approves it (approval poin
 | Price | Any | **≥ 50% of value**, no maximum |
 | Beginner cars | — | **Can't be listed** |
 | Listing life | — | **Only while the seller is in the server** |
-| Purchase protection | Kept | **Open question 1** |
+| Purchase protection | ≥ 50% price, seller owned ≥ 1 day | **≥ 100% price**, seller owned ≥ 24 h, **once per car per 7 days** (approval point 1) |
 
 `SetForSale` becomes two remotes, `ListCar` and `UnlistCar`, because listing needs a place and a price.
 
@@ -119,8 +119,8 @@ This is a plan only: nothing is built until the owner approves it (approval poin
 - **New `DataService.TransferRecord(player, record) → uuid?`:** a sold car arriving in the buyer's data.
   - It copies the record under a new uuid like `AddRecord`, but **without** `StolenDeliveredAt` (no stolen sell hold for a bought car).
   - `AcquiredAt = now`, `ForSale = false`, `SalePrice = 0`, `LockedUntil = 0`.
-  - `ProtectedUntil` is set by the caller (§4, open question 1).
-  - `StoredCash` follows open question 2 (default: it goes with the car).
+  - `ProtectedUntil` and `LastProtectedAt` are set by the caller (§4, approval point 1). `LastProtectedAt` is copied, never reset.
+  - `StoredCash` goes with the car (approval point 1).
 - **After a sale,** both profiles are saved right away.
   - `shortcut:` two profiles can't be saved in one atomic step. A server crash between the two saves could leave the car in both garages or in neither. This is the same window as a stolen-car delivery today, and rare. Each sale also writes one line to a capped `data.TradeLog` on both sides (time, car, price, other player), so a report can be checked.
 
@@ -131,7 +131,7 @@ This is a plan only: nothing is built until the owner approves it (approval poin
 - **Display model:** a new `VehicleService.BuildDisplay(carId, cframe, record)`.
   - The car model with its customisation, in a separate `workspace.Listings` folder. StealService prompts, CrashController, parked-car upkeep and car earnings only look at `workspace.Cars`, so they never see it.
   - Every part anchored; the seat `Disabled` (nobody can sit or drive); attribute `Listed = listing id`; server-owned.
-  - A BillboardGui: car name, rarity colour, price, "Seller: Name", and the protection badge if open question 1 keeps it.
+  - A BillboardGui: car name, rarity colour, price, "Seller: Name", the protection badge, and "+$X stored" when the car carries uncollected earnings.
   - A ProximityPrompt "Buy $X" (`Market.PromptRange` 12). The seller's own trigger opens "Unlist?" instead.
 - **List** (§3 checks):
   - If the car is your active car parked in your dealership, `VehicleService.Despawn` it first; a refused despawn means no listing.
@@ -180,7 +180,7 @@ This is a plan only: nothing is built until the owner approves it (approval poin
 4. **The trade, in one block with no yield.** Luau runs one event handler at a time, so nothing else in the server can run in between:
    1. **Remove the listing from the table first.** This is the lock: a second buyer's request, even in the same frame, finds no listing and gets "Already sold".
    2. `AddCash(buyer, −price)`. If it fails, put the listing back and refuse.
-   3. `TransferRecord(buyer, record)`, with `ProtectedUntil = now + ProtectionDays` if the protection rule applies.
+   3. `TransferRecord(buyer, record)`. If the protection rule holds (price ≥ value, the seller owned it ≥ 24 h, no protection in the last 7 days), set `ProtectedUntil = now + ProtectionDays` and `LastProtectedAt = now`.
    4. `sellerData.Cars[uuid] = nil`.
    5. `AddCash(seller, price − floor(price × SalesTax))`.
 
@@ -221,7 +221,8 @@ This is a plan only: nothing is built until the owner approves it (approval poin
 - **Purchase protection and friends:**
   - With a 50% minimum, the doc's "price ≥ 50% of value" condition is **always** true, so protection depends only on the seller having owned the car ≥ 24 h.
   - Two friends can pass a car back and forth every 1–3 days. Each hop costs 2.5% tax on half the value, and gives the car near-permanent theft immunity.
-  - That undercuts stealing (the core loop) and the Phase 11 paid car lock. See open question 1.
+  - That undercuts stealing (the core loop) and the Phase 11 paid car lock.
+  - **Closed by approval point 1:** protection needs ≥ 100% of value, so a friend pays full price. A car gets it at most once per 7 days: `LastProtectedAt` travels with the record, so trading back and forth can't renew it.
 - **Crash between two profile saves:** §1 shortcut; rare; TradeLog.
 
 ## 7. Client
@@ -230,7 +231,7 @@ This is a plan only: nothing is built until the owner approves it (approval poin
     - where: "My showroom (n/2 free)" / "Marketplace (n/24 free)", greyed with the reason when not possible;
     - a price box with the minimum shown and checked as you type;
     - "Buyer pays $X, you get $Y (2.5% tax)";
-    - the protection badge the listing will show (if kept);
+    - the protection badge the listing will show;
     - Confirm.
   - A refused car shows the reason greyed out, like the Sell button.
 - **New `ListingController`:** the Buy confirm panel (car, rarity colour, price, seller, badge, warnings, Buy / Cancel) and toasts.
@@ -251,12 +252,11 @@ Display models and their billboards replicate like any part, so there's no listi
 ```lua
 Economy = { InstantSellPercent = 0.5, SellCooldown = 1, StolenSellHold = 600,
 	SalesTax = 0.025, -- was 0.10 (decision 10)
-	ProtectionDays = 3, ProtectionMinPricePercent = 0.5, ProtectionMinOwnedHours = 24, -- open question 1
+	ProtectionDays = 3, ProtectionMinPricePercent = 1.0, ProtectionMinOwnedHours = 24, ProtectionCooldownDays = 7, -- approval point 1
 	CashLockPercent = 0.30, LockDays = 7 },
 Market = { Spots = 24, MaxListings = 3, ListingMinPercent = 0.5, BuyRange = 15, PromptRange = 12,
 	ListCooldown = 2, UnlistCooldown = 1, BuyCooldown = 1, OfferCooldown = 0.5, TradeLogSize = 20 },
 ```
-If open question 1 picks B: `ProtectionMinPricePercent = 1.0` and a new `ProtectionCooldownDays = 7`.
 
 ## 10. Tests (2–3 player playtests; setup in playtest evals; real E / clicks where it matters; test cars removed at the end)
 1. **List** from the garage menu (real clicks), at the Marketplace and in the showroom: the car appears on its spot, anchored, with the billboard and prompt.
@@ -297,7 +297,10 @@ If open question 1 picks B: `ProtectionMinPricePercent = 1.0` and a new `Protect
    - the seller just left;
    - the record removed in an eval just before.
 9. **Spam:** each remote 20 times in a second → limits hold, at most one sale.
-10. **Protection** (if kept): the badge matches the rule, `ProtectedUntil` is set after a qualifying buy, and the bought car isn't stealable.
+10. **Protection:**
+    - ≥ 100% price from a seller who has owned it ≥ 24 h → protected (the badge said so, `ProtectedUntil` set, not stealable).
+    - Under 100% → not protected.
+    - A second qualifying sale within 7 days → not protected.
 11. **Phone and tablet:** the List dialog, Buy prompt and confirm with a real tap. Screenshots for the owner.
 12. **Regression:** garage spawn, instant sell, spawn steal, player-car steal and chase, Normal and Hot contract, car earnings.
 
@@ -311,17 +314,22 @@ If open question 1 picks B: `ProtectionMinPricePercent = 1.0` and a new `Protect
 7. Tests §10, PROGRESS.md, push. No merge until the owner approves.
 
 ## Approval points
-1. **This plan**, plus answers to the open questions.
-2. **After the marketplace building and display spots are placed:** screenshots (PC, phone) of the site, the hall and a listed car.
-3. **After list, unlist and buy work:** the security tests (§10 2, 3, 7, 8, 9) and the self-check results.
+1. **This plan**, plus answers to the open questions. **Passed 2026-12-12.**
+2–3. **One combined stop (owner) once list, unlist and buy all work:**
+   - screenshots (PC and phone) of the marketplace site and hall, a listed car with its billboard (price, seller, badge, "+$X stored"), the garage List dialog and the Buy confirm;
+   - the security tests (§10 2, 3, 7, 8, 9) and the §4 self-check;
+   - the protection-rule test (§10 10).
 4. **Final playtest → merge and publish** when the owner approves.
 
-## Open questions (gameplay only)
-1. **Keep the design doc's purchase-protection rule?** Today: buying at ≥ 50% of value from a seller who has owned the car ≥ 24 h makes it unstealable for 3 days, with a badge on the listing. With the new 50% minimum price, the price condition is always met, so two friends could keep a car protected forever by trading it back and forth (§6).
-   - **A.** Keep it as in the doc.
-   - **B.** Keep it, but tighter: price ≥ 100% of value, and a car can get purchase protection at most once every 7 days (the date travels with the car).
-   - **C.** Drop it. The Phase 11 car lock is the only theft protection.
+## Approval point 1 decisions (owner, 2026-12-12)
+1. **Purchase protection: option B.**
+   - A bought car is protected from theft for `ProtectionDays` (3) only if:
+     - the price is **≥ 100% of the car's value** (`ProtectionMinPricePercent = 1.0`), and
+     - the seller has owned it **≥ 24 h** (`ProtectionMinOwnedHours`, from `AcquiredAt`), and
+     - the car hasn't had purchase protection in the last **7 days** (`ProtectionCooldownDays = 7`).
+   - `record.LastProtectedAt` is a new field that **travels with the car's record** through sales (and steals), so trading it back and forth can't renew it.
+   - The listing badge follows this rule live: "🛡️ Protected on purchase" or "❌ Not protected".
+2. **Uncollected car-earnings cash goes to the buyer with the car.** The listing shows it as **"+$X stored"**.
+3. **No showroom-listings board in the marketplace.** That's the Phase 8 iPad Market app.
 
-   Recommendation: **B** (keeps the doc's idea, closes the friend loop) or **C** (simplest).
-2. **Uncollected car-earnings cash on a sold car:** does it go to the buyer with the car (default, shown on the listing as "+$X stored"), or is it paid to the seller when the car sells?
-3. **Should the marketplace also show a board of cars listed in players' showrooms** ("Kestrel GT · $40,000 · at Name's dealership")? Default: no; the Phase 8 iPad Market app does this.
+Approval points 2 and 3 are combined into one stop (owner): once list, unlist and buy all work, report screenshots, the security tests and the protection test.
