@@ -14,7 +14,22 @@
 >   screens can disagree about whether the cars met at all. Moving cars make that guess bigger.
 > - Checked in the same test: the log prints from the dev panel button (real F4 + click), and a counted ram logs as "HIT".
 
-## 2026-12-12 — Phase 7: owner's playtest feedback (branch `phase7-draft`, not merged)
+## 2026-12-13 — Phase 7 — APPROVED, merged and published
+
+- The owner approved Phase 7 after a full playtest.
+- `phase7-draft` was merged into `main` as a merge commit (no squash) and `main` was pushed. `rojo build` passes.
+- Checked in the open Studio place before saving:
+  - the code is synced (`Steal.DeliverTimeRare` in Config and ChaseService);
+  - all 7 car templates have the simple controls (no `ToggleTCS` in Tune, no Ignition plugin);
+  - 24 `MarketSpot`s in `workspace.Marketplace`;
+  - `DisplaySpot`s in all 20 showrooms.
+- Quick solo playtest: the player loaded with leaderstats; no errors in the log (only the old A-Chassis sound
+  asset warning, id 203785492). The place-built parts (car templates, marketplace, showroom spots) exist only in
+  the place file, not in git.
+- Saving (File → Save to File, local backup) and publishing (File → Publish to Roblox) are done by the owner in
+  Studio after this log entry; MCP has no tool for either.
+
+## 2026-12-12 — Phase 7: owner's playtest feedback (branch `phase7-draft`, merged 2026-12-13)
 
 **1. Stolen-car deadlines** (Config `Steal.DeliverTime` 120 / `DeliverTimeRare` 300; `ChaseService`; PHASE5_PLAN.md "Deadlines"):
 - Player car, Stock/Street/Sport: deliver within 120 s of the chase start or it goes back to the owner (unchanged rule, new texts).
