@@ -23,6 +23,8 @@ local TEMPLATE = {
 	ContractLog = {}, -- { { t = os.time(), a = amount paid, h = hot } } within Contracts.CapWindow (hourly caps)
 	LastContractRoute = "", -- destination key of the last contract taken (the next one must differ)
 	TradeLog = {}, -- { { t, car, price, other = UserId, side = "buy" | "sell" } }, the last Market.TradeLogSize sales
+	Settings = {}, -- SORA settings (keys of Config.Settings; PadService clamps them, missing keys use the defaults)
+	LastSeenUpdate = 0, -- newest PatchNotes id the player has opened (SORA Updates "New" badge)
 }
 
 -- Studio playtests use their own store so tests never touch live player data.

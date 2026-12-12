@@ -14,6 +14,138 @@
 >   screens can disagree about whether the cars met at all. Moving cars make that guess bigger.
 > - Checked in the same test: the log prints from the dev panel button (real F4 + click), and a counted ram logs as "HIT".
 
+## 2026-12-13 — Phase 8 step B: Settings, Alerts, Updates, Leaderboard, Texts (branch `phase8-draft`, not merged)
+
+Step A approved (approval point 2). Waiting for **approval point 3**.
+
+**Built:**
+- **Settings** (`Config.Settings` [TUNE] holds the defaults and ranges; saved in the profile as `Settings`).
+  - `SaveSettings`: rate 2 s. `PadService.CleanSettings` keeps known keys only, type-checks booleans, clamps numbers
+    (NaN → default) and checks choices.
+  - Client: `src/client/Settings.luau` (Get/Set/OnChanged; saves while there are unsaved changes) and
+    `SettingsController`.
+  - SettingsController handles:
+    - the SoundGroups Engine (car sounds), Effects (SoundService sounds) and Music (no music yet);
+    - field of view;
+    - Low effects (Bloom/SunRays/DepthOfField off, no crash sparks);
+    - left-handed A-Chassis drive buttons.
+  - The existing controllers read the rest:
+    - crash shake (CrashController);
+    - mini map on/off and size (MapController; cash, drift hint and drift button follow the size);
+    - key hints ("[R]", "(Shift / B)", "[I]");
+    - km/h or mph (DriftController);
+    - spawn alerts (banners and rings; still logged in Alerts);
+    - chase invites (banner only; J still joins; still logged);
+    - button size (SORA, DRIFT, Flip);
+    - left-handed (SORA and DRIFT).
+- **Alerts:** session-only, last 50 (`Config.Alerts.Keep`), with an unread badge.
+  - `Notify(text, kind)`: contract fail/complete and sales (instant sell, a listing bought or sold) pass a kind; plain
+    toasts don't.
+  - Also logged: car spotted, steal alert, chase invite, chase result, "Text from …".
+- **Updates:** `src/shared/PatchNotes.luau` (note 1: "Welcome to the city!", Phases 1–8). "New" badge until opened;
+  `SeenUpdates` (rate 2 s, clamped) saves `LastSeenUpdate`.
+- **Leaderboard:** "This server" (leaderstats NetWorth) and "All servers · top 10".
+  - Store: OrderedDataStore `NetWorth_v1`; `NetWorth_Studio` in Studio.
+  - Writes: at most every 5 min per player, only when the value changed, plus on leave.
+  - Reads: every 5 min per server, cached, with names from UserService.
+  - Every call is pcall-ed. The app shows "updated n min ago", or "unavailable right now" if nothing was ever read.
+  - The Studio log prints the sorted-store request budget on every read and write.
+- **Texts** (`TextsService` + `Pad/Texts.luau`): friends in this server only. Nothing is saved.
+  - **Changed from the plan:** `TextFilterResult:GetChatForUserAsync` is deprecated and returns "" (live too; found in
+    the first test). Texts now go through **TextChatService**, which filters each message for its receiver and applies
+    chat privacy and blocking.
+  - For each pair of friends here who may chat (`IsFriendsWith`, cached; `TextService:CanUsersDirectChatAsync`), the
+    server makes a private TextChannel `SORA_<low>_<high>` with only those two in it.
+  - The channel's server `ShouldDeliverCallback` refuses a text unless:
+    - SORA is allowed;
+    - it is ≤ 150 characters;
+    - the sender keeps to one text every 2 s;
+    - the two are still friends.
+  - A refusal reaches the sender as `TextResult` ("Not sent: …"). The receiver also drops texts from blocked players.
+    The channels are removed when either player leaves.
+
+**Tested** (2-player multiplayer playtests + solo with the device simulator; real keys and clicks unless noted):
+- **Settings take effect** (P2; set through the Settings module; FOV and mini map also by real clicks on the app's
+  buttons):
+  - Volumes: Music 0.2, Effects 0.3, Engine 0.4 on the groups. All 74 sounds of a spawned car were in Engine; the
+    SoundService sounds were in Effects.
+  - FOV 85 (and 70 → 75 with a real click on +).
+  - Mini map hidden (also by a real click); Large = 286 px.
+  - Speed label "0 mph". Key hints off: "hold DRIFT", "Flip car", "SORA".
+  - Low effects: Bloom, SunRays and DepthOfField off.
+  - Button size 1.2: DRIFT 91 px. Left-handed: SORA and DRIFT moved sides.
+  - **Crash, a real ram into a parked car:**
+    - with shake off and Low effects on: crash sound, no sparks, camera roll 0;
+    - with both switched back: sparks, and camera roll 0.0205.
+  - Spawn alerts off: a real spawn (SpawnNow) showed no banner and an invisible ring. Switching them on showed both.
+  - Chase invites off: the invite banner stayed hidden.
+  - Both were still logged in Alerts.
+- **Forced bad SaveSettings:**
+  - MusicVolume NaN → 0.5;
+  - EffectsVolume 5 → 1;
+  - EngineVolume "loud" → 1;
+  - FieldOfView -20 → 60;
+  - MapSize "Huge" → Normal;
+  - CrashShake "yes" → default;
+  - ButtonSize 99 → 1.4;
+  - the unknown key "Hack" dropped.
+- **Rejoin:**
+  - P2: FOV 85, music 0.2, mph, mini map off, left-handed and Updates seen were all back after a new playtest.
+  - Studio account: the left-handed phone layout came back after a restart.
+- **Alerts:** a contract Notify with a kind was logged with badge 1 (SORA button and tile); a plain "Bid at least" toast
+  was not. Spawn, chase invite and "Text from" entries were also logged (badge 4).
+- **Updates:** "New" on the SORA button and the tile. Opening it with a real click cleared both and saved
+  `LastSeenUpdate = 1`.
+- **Leaderboard:**
+  - Both lists showed (P1 $13,950, P2 $11,000).
+  - Writes and reads were logged with the budget ("sorted writes 366, sorted reads 132").
+  - A failing stub store: `ReadNow` didn't throw, logged "read top 10 (failed)", and the app kept the cached list
+    ("updated 3 min ago").
+  - With no list ever read, it shows "All servers · unavailable right now".
+- **Texts:**
+  - P1 typed "hi, meet me at the marketplace" in the app (real clicks, real typing, Enter). Typing "i" didn't toggle
+    SORA. The server's callback passed it and the sender saw it.
+  - Spam: the second text within 2 s → "Not sent: Slow down: one text every 2 s."
+  - 151 characters → "Not sent: Too long (max 150 characters)."
+  - The pair marked not-friends → "Not sent: You can only text friends."
+  - Receiver side (P2): message-shaped input to `Texts.OnMessage` gave:
+    - badge 1 on the Texts tile and SORA button;
+    - an Alerts "Text from Player1" entry;
+    - the bubble shown on opening the chat (real clicks);
+    - unread cleared.
+  - This test found a bug, now fixed: the friend id was lost for the player whose id comes first in the channel name.
+- **Screenshots:** 18 shots in `screenshots/phase8-stepB/`, kept local (git-ignored: they show the account's display
+  name):
+  - PC, iPhone 13 and iPad of Leaderboard, Texts (chat; empty list on PC), Alerts, Updates and Settings;
+  - phone driving, normal and left-handed.
+  The Texts chat screenshot used a stand-in contact (solo has no friend in the server).
+- **Logs:** no errors from the new code.
+- **Test data removed:** Settings `{}` and `LastSeenUpdate` 0 for Player1, Player2 and the Studio account. The
+  NetWorth_Studio entries were removed (store empty), with writes stubbed before leaving. Player1 $13,950 + Pacer
+  Hatch, Player2 $11,000 + Rook Wagon, Studio account $1,000 + Pacer Hatch + Aurex Zenith, as before.
+
+**Not tested (Studio can't):**
+- **Real delivery between two players.** Studio test players get nothing back from Roblox's filter: even a plain
+  message in the default general chat never reached the other test client, although the server's delivery callback
+  approved it for both. Every server-side check was tested; the receiver's UI was tested by feeding its handler.
+- **A filtered word being replaced:** same reason (no filtered text comes back for test players). TextChatService
+  filters every message itself.
+- **Real friendship, CanUsersDirectChatAsync and blocking:** test players can't be friends (a Studio-only rule counts
+  them as friends).
+- All of the above need the owner's live test with a friend (approval point 5).
+- **Not checked:** whether SORA texts also show in the Roblox chat window as a separate channel.
+- Gamepad buttons, and real devices (simulator only).
+
+**Fixed during the tests:**
+- Texts moved to TextChatService (above).
+- The receiver bug (above).
+- **Left-handed on phones:**
+  - Mirroring swapped the steer arrows' order (now swapped back).
+  - It moved A-Chassis's Jump (get out) behind the mini map; only the drive buttons are mirrored now.
+  - SORA covered the cash label; on touch it now sits just right of the map column.
+- **DRIFT overlapped the A-Chassis steer buttons on phones** (from Phase 5, worse with a bigger button size). It now stays
+  above the drive row; on short phones it sits just right of the map and cash column.
+
 ## 2026-12-13 — Phase 8 step A: SORA shell, Market, Garage, My Dealership (branch `phase8-draft`, not merged)
 
 Plan approved with the owner's 10 answers (PHASE8_PLAN.md, approval point 1; the pad is called **SORA** in the game).

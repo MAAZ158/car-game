@@ -16,8 +16,8 @@ local EarningsService = require(script.Parent.EarningsService)
 local cfg = Config.Economy
 local EconomyService = {}
 
-local function notify(player: Player, text: string)
-	Remotes.Notify:FireClient(player, text)
+local function notify(player: Player, text: string, kind: string?)
+	Remotes.Notify:FireClient(player, text, kind)
 end
 
 local function money(n: number): string
@@ -147,7 +147,7 @@ local function onInstantSell(player: Player, uuid: unknown)
 	refresh(player)
 	DealershipService.OpenGarage(player)
 	local car = CarCatalog[record.ModelId]
-	notify(player, ("Sold %s for %s"):format(car and car.Name or "car", money(price)))
+	notify(player, ("Sold %s for %s"):format(car and car.Name or "car", money(price)), "sale")
 end
 
 EconomyService.SellCheck = sellInfo -- ListingService: listing follows the same rules

@@ -30,8 +30,8 @@ local listings: { [string]: Listing } = {}
 ListingService.Listings = listings -- read by playtest checks
 local folder: Folder
 
-local function notify(player: Player, text: string)
-	Remotes.Notify:FireClient(player, text)
+local function notify(player: Player, text: string, kind: string?)
+	Remotes.Notify:FireClient(player, text, kind)
 end
 
 local function money(n: number): string
@@ -450,11 +450,11 @@ local function onBuyListedCar(player: Player, id: unknown, price: unknown)
 	DataService.LogTrade(seller, { t = now, car = record.ModelId, price = cost, other = player.UserId, side = "sell" })
 	l.model:Destroy()
 	local name = carName(record)
-	notify(player, ("You bought %s for %s."):format(name, money(cost)))
+	notify(player, ("You bought %s for %s."):format(name, money(cost)), "sale")
 	if protect then
 		notify(player, ("Your %s is protected for %d days"):format(name, econ.ProtectionDays))
 	end
-	notify(seller, ("%s bought your %s: +%s (%s tax)."):format(player.DisplayName, name, money(cost - tax), money(tax)))
+	notify(seller, ("%s bought your %s: +%s (%s tax)."):format(player.DisplayName, name, money(cost - tax), money(tax)), "sale")
 	-- shortcut: two separate profile saves, so a server crash between them could lose or double one trade (the same
 	-- window as stolen-car delivery); move trades to a MessagingService/DataStore transaction if that ever shows up.
 	task.spawn(DataService.Save, player)

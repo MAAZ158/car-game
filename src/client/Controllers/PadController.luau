@@ -14,6 +14,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Menus = require(script.Parent.Parent.Menus)
 local MapController = require(script.Parent.MapController)
 local Ui = require(script.Parent.Parent.Pad.Ui)
+local Settings = require(script.Parent.Parent.Settings)
 
 local player = Players.LocalPlayer
 local PadController = {}
@@ -22,7 +23,14 @@ local APPS = {
 	require(script.Parent.Parent.Pad.Market),
 	require(script.Parent.Parent.Pad.Garage),
 	require(script.Parent.Parent.Pad.Dealership),
+	require(script.Parent.Parent.Pad.Leaderboard),
+	require(script.Parent.Parent.Pad.Texts),
+	require(script.Parent.Parent.Pad.Alerts),
+	require(script.Parent.Parent.Pad.Updates),
+	require(script.Parent.Parent.Pad.SettingsApp),
 }
+local Alerts = APPS[6]
+local badges: { [any]: TextLabel } = {} -- per app tile; [true] = the SORA button
 
 local gui: ScreenGui
 local openButton: TextButton
@@ -81,10 +89,16 @@ local function fit()
 		h = w * 3 / 4
 	end
 	device.Size = UDim2.fromOffset(math.floor(w), math.floor(h))
-	local s = if touch then 60 else 64
+	local s = math.floor(if touch then 60 * Settings.Get("ButtonSize") else 64)
 	openButton.Size = UDim2.fromOffset(s, s)
+	local left = Settings.Get("LeftHanded")
+	openButton.AnchorPoint = Vector2.new(if left then 0 else 1, 0.5)
+	-- Left-handed on touch: just right of the mini map and cash column, which stay on the left.
+	openButton.Position = if left and touch then UDim2.new(0, Settings.MapSize() + 16, 0.5, 0)
+		elseif left then UDim2.new(0, 8, 0.5, 0)
+		else UDim2.new(1, -8, 0.5, 0)
 	local label = openButton:FindFirstChild("Label") :: TextLabel
-	label.Text = if touch then "SORA" else "SORA [I]"
+	label.Text = if touch or not Settings.Get("KeyHints") then "SORA" else "SORA [I]"
 end
 
 function PadController.RowHeight(): number
@@ -171,6 +185,42 @@ end
 
 PadController.IsOpen = function()
 	return isOpen
+end
+
+-- A red count / "New" bubble on a tile's top-right corner (hidden while empty).
+function PadController.Badge(parent: GuiObject): TextLabel
+	local b = Ui.label(parent, "", 16)
+	b.Name = "Badge"
+	b.AnchorPoint = Vector2.new(0.5, 0.5)
+	b.Position = UDim2.new(1, -4, 0, 4)
+	b.Size = UDim2.fromOffset(30, 20)
+	b.AutomaticSize = Enum.AutomaticSize.X
+	b.BackgroundTransparency = 0
+	b.BackgroundColor3 = Color3.fromRGB(220, 40, 60)
+	b.ZIndex = 5
+	b.Visible = false
+	Instance.new("UICorner", b).CornerRadius = UDim.new(1, 0)
+	return b
+end
+
+-- Tiles show their own badge; the SORA button shows the unread total (or "New" for a patch note).
+local function updateBadges()
+	local count, new = 0, false
+	for app, badge in badges do
+		if app ~= true then
+			local text = app.Badge and app.Badge()
+			badge.Text = text or ""
+			badge.Visible = text ~= nil
+			if text == "New" then
+				new = true
+			elseif text then
+				count += tonumber(text) or 0
+			end
+		end
+	end
+	local button = badges[true]
+	button.Text = if count > 0 then tostring(count) elseif new then "New" else ""
+	button.Visible = button.Text ~= ""
 end
 
 local function build()
@@ -264,6 +314,7 @@ local function build()
 		tile.Activated:Connect(function()
 			openApp(app)
 		end)
+		badges[app] = PadController.Badge(tile)
 	end
 
 	page = Instance.new("ScrollingFrame")
@@ -280,6 +331,8 @@ local function build()
 	layout.Padding = UDim.new(0, 8)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = page
+
+	badges[true] = PadController.Badge(openButton)
 
 	toast = Ui.label(gui, "", 20)
 	toast.Name = "Toast"
@@ -306,6 +359,14 @@ function PadController.Start()
 		garage = function()
 			return garageData
 		end,
+		badgeChanged = function()
+			if badges[true] then
+				updateBadges()
+			end
+		end,
+		alert = function(icon: string, text: string)
+			Alerts.Add(icon, text)
+		end,
 		waypoint = function(pos: Vector3, label: string)
 			MapController.SetWaypoint(pos, label)
 			showToast("📍 Waypoint set: " .. label, PURPLE)
@@ -314,6 +375,10 @@ function PadController.Start()
 	for _, app in APPS do
 		app.Init(ctx)
 	end
+	updateBadges()
+	Settings.OnChanged(function()
+		fit()
+	end)
 	Remotes.PadGarage.OnClientEvent:Connect(function(data)
 		garageData = data
 		if isOpen and current and current.Render then

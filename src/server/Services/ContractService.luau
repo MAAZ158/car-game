@@ -39,9 +39,9 @@ local contracts: { [Player]: Contract } = {}
 ContractService.Contracts = contracts -- read by playtest checks
 local nextId = 0
 
-local function notify(player: Player?, text: string)
+local function notify(player: Player?, text: string, kind: string?)
 	if player and player.Parent == Players then
-		Remotes.Notify:FireClient(player, text)
+		Remotes.Notify:FireClient(player, text, kind)
 	end
 end
 
@@ -271,7 +271,7 @@ end
 
 local function fail(c: Contract, text: string)
 	finish(c)
-	notify(c.player, text)
+	notify(c.player, text, "contract")
 end
 
 local function complete(c: Contract)
@@ -279,7 +279,7 @@ local function complete(c: Contract)
 	local pay = payCapped(c.player, c.offer.pay, c.offer.hot)
 	notify(c.player, if pay <= 0 then "Contract done, but you've hit the hourly cap: no pay."
 		elseif pay < c.offer.pay then ("Contract done! +%s (hourly cap reached)"):format(money(pay))
-		else ("Contract done! +%s"):format(money(pay)))
+		else ("Contract done! +%s"):format(money(pay)), "contract")
 end
 
 -- A ram on a Hot contract car (ChaseService hit check). At HP 0 the player with the most hits takes the car.

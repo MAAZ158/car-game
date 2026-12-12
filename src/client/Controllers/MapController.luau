@@ -13,6 +13,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Settings = require(script.Parent.Parent.Settings)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local ChaseController = require(script.Parent.ChaseController)
 local ContractController = require(script.Parent.ContractController)
@@ -157,7 +158,10 @@ local function buildGui()
 	end
 	hideText()
 	hideButton.Activated:Connect(function()
-		miniHidden = not miniHidden
+		Settings.Set("MiniMap", miniHidden) -- the SORA setting; OnChanged below updates the button
+	end)
+	Settings.OnChanged(function(s)
+		miniHidden = not s.MiniMap
 		hideText()
 	end)
 
@@ -220,7 +224,7 @@ end
 -- Phone / tablet (touch, no keyboard): small, top-left. PC: bottom-left. Re-run when the input type changes.
 local function layout()
 	local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
-	SIZE = if touch then Config.Map.SizeMobile else Config.Map.SizePC
+	SIZE = Settings.MapSize()
 	mini.Size = UDim2.fromOffset(SIZE, SIZE)
 	mini.AnchorPoint = if touch then Vector2.zero else Vector2.new(0, 1)
 	mini.Position = if touch then UDim2.fromOffset(8, 8) else UDim2.new(0, 12, 1, -12)
@@ -488,6 +492,7 @@ function MapController.Start()
 	layout()
 	UserInputService:GetPropertyChangedSignal("TouchEnabled"):Connect(layout)
 	UserInputService:GetPropertyChangedSignal("KeyboardEnabled"):Connect(layout)
+	Settings.OnChanged(layout)
 	local value = ReplicatedStorage:WaitForChild("MapData") :: StringValue
 	data = HttpService:JSONDecode(value.Value)
 	buildCanvas()

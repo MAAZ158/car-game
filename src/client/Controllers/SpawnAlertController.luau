@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 
 local CarReach = require(ReplicatedStorage.Shared.CarReach)
 local Config = require(ReplicatedStorage.Shared.Config)
+local Settings = require(script.Parent.Parent.Settings)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Menus = require(script.Parent.Parent.Menus)
 
@@ -204,7 +205,10 @@ local function onCountdown(u)
 end
 
 local function refresh()
-	list.Visible = Menus.Current() == nil -- a menu is open: the alert banners would cover it (phones)
+	list.Visible = Menus.Current() == nil and Settings.Get("SpawnAlerts") -- a menu covers them on phones; or switched off
+	for _, e in entries do
+		e.ring.Transparency = if Settings.Get("SpawnAlerts") then 0.3 else 1
+	end
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local bidId: number? = nil
 	for id, e in entries do

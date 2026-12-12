@@ -8,6 +8,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Settings = require(script.Parent.Parent.Settings)
 
 local player = Players.LocalPlayer
 local ChaseController = {}
@@ -305,7 +306,7 @@ local function onInvite(info)
 	end
 	invited = { chaseId = info.chaseId, carName = tostring(info.carName), joinUntil = info.joinUntil }
 	(invite :: any).Join.Text = if UserInputService.KeyboardEnabled then "JOIN (J)" else "JOIN"
-	invite.Visible = true
+	invite.Visible = Settings.Get("ChaseInvites") -- off: no banner, J still joins (SORA Alerts logs it)
 end
 
 local function onHit(info)

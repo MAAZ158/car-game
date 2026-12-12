@@ -94,6 +94,24 @@ return {
 	-- within this many studs of it. RequestCooldown: s between pad data requests per player.
 	Pad = { Key = "I", GamepadKey = "ButtonY", MarketRefresh = 5, DriveWidth = 0.5, CityListRange = 100,
 		RequestCooldown = 1 },
+	-- [TUNE] SORA step B (PHASE8_PLAN.md §4-§7, §10). Leaderboard: all-servers top Top by net worth (OrderedDataStore);
+	-- a player's value is written at most every WriteEvery s (only if it changed) and on leave, the top list is read
+	-- every ReadEvery s per server. Texts: MaxLength characters, Cooldown s between texts. Alerts: entries kept.
+	Leaderboard = { Top = 10, WriteEvery = 300, ReadEvery = 300, Cooldown = 2 },
+	Texts = { MaxLength = 150, Cooldown = 2 },
+	Alerts = { Keep = 50 },
+	-- Player settings (SORA Settings app): number = { default, min, max }; boolean = default; text = { default, choices... }.
+	-- The server keeps only these keys and clamps every value (PadService). SettingsCooldown: s between saves.
+	Settings = {
+		MusicVolume = { 0.5, 0, 1 }, EffectsVolume = { 1, 0, 1 }, EngineVolume = { 1, 0, 1 },
+		CrashShake = true, FieldOfView = { 70, 60, 90 },
+		MiniMap = true, MapSize = { "Normal", "Small", "Normal", "Large" },
+		KeyHints = true, SpeedUnit = { "km/h", "km/h", "mph" },
+		SpawnAlerts = true, ChaseInvites = true,
+		ButtonSize = { 1, 0.8, 1.4 }, LeftHanded = false, LowEffects = false,
+	},
+	SettingsCooldown = 2,
+	MapSizeScale = { Small = 0.75, Normal = 1, Large = 1.3 },
 
 	-- [TUNE] Car earnings (PHASE6_PLAN.md §B). Every owned car adds PerTick[key] to its stored cash every Tick s while its
 	-- owner is in the game (key "Beginner" for the beginner car, else its rarity), up to CapTicks ticks' worth (240 = 2 h).

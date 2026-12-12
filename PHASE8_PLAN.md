@@ -22,7 +22,7 @@ Status: **approved by the owner (approval point 1, 2026-12-13)** with the answer
 6. **Leaderboard app:** this server's ranking, plus an all-servers top 10 by net worth (OrderedDataStore, within DataStore limits).
 7. **Texts app:** private messages to **friends only** in the same server.
    - Server-side friend check.
-   - Every message filtered with `TextService:FilterStringAsync` for the receiver.
+   - Every message filtered for the receiver (TextChatService; see §5).
    - Rate limited; players with chat disabled are respected.
 8. **Alerts app:** a history of your recent alerts (car spotted, your car being stolen, chase invites, chase/contract results, sales).
 9. **Updates app:** the owner's patch notes in one easy-to-edit module, with a "New" badge after an update.
@@ -190,6 +190,11 @@ Status: **approved by the owner (approval point 1, 2026-12-13)** with the answer
 
 ## §5 Texts app (decision 7)
 - Contacts: your friends in this server only. The server's check is `player:IsFriendsWith(id)`, cached per pair for the session, with pcall.
+- **Built differently (step B):** `GetChatForUserAsync` is deprecated and returns "". Texts go through TextChatService
+  instead: a private TextChannel per pair of friends who may chat (`CanUsersDirectChatAsync`). Roblox filters each
+  message for its receiver. The channel's server `ShouldDeliverCallback` checks Allowed, ≤ 150 characters, the 2 s
+  rate and friendship, and sends refusals as `TextResult`. `SendText` and `TextReceived` were dropped. The original
+  design follows for reference.
 - `SendText(toUserId, text)` (rate 2 s; ≤ 150 chars; trimmed; no empty text):
   - the target is in the server, a friend, and `PadService.Allowed`;
   - `TextService:CanUsersDirectChatAsync(from, {to})` must include the target. It respects chat-disabled and privacy settings; if it's not included, refuse "<Name> can't receive texts";

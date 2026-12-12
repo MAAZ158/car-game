@@ -16,6 +16,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Settings = require(script.Parent.Parent.Settings)
 local DriftLogic = require(ReplicatedStorage.Shared.DriftLogic)
 
 local ACTION = "CarDrift"
@@ -100,7 +101,7 @@ local function startSession(seat: VehicleSeat)
 	local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled -- same rule as MapController
 	-- Touch: right of the mini map (top left, MapController); the top centre is crowded on phones (chase HUD, alerts).
 	label.AnchorPoint = if touch then Vector2.zero else Vector2.new(0.5, 0)
-	label.Position = if touch then UDim2.fromOffset(Config.Map.SizeMobile + 16, 8) else UDim2.new(0.5, 0, 0, 60)
+	label.Position = if touch then UDim2.fromOffset(Settings.MapSize() + 16, 8) else UDim2.new(0.5, 0, 0, 60)
 	label.Size = UDim2.fromOffset(if touch then 150 else 260, 30)
 	label.Visible = true
 	speedLabel.Visible = touch
@@ -152,7 +153,8 @@ local function step(dt: number)
 		session.wheelTune.RMaxFriction = held and session.baseRearGrip * session.driftGrip or session.baseRearGrip
 	end
 	local velocity = session.seat.AssemblyLinearVelocity
-	speedLabel.Text = ("%d km/h"):format(velocity.Magnitude * 1.008)
+	local kmh = velocity.Magnitude * 1.008
+	speedLabel.Text = if Settings.Get("SpeedUnit") == "mph" then ("%d mph"):format(kmh * 0.6214) else ("%d km/h"):format(kmh)
 	local slip = DriftLogic.SlipAngle(session.seat.CFrame.LookVector, velocity)
 	local logic = session.logic
 	local boosting = logic:Update(dt, held, velocity.Magnitude, slip)
@@ -207,7 +209,7 @@ local function step(dt: number)
 		label.Text = ("DRIFT %.1f / %.1fs"):format(logic.driftTime, cfg.MinDriftTime)
 		label.TextColor3 = Color3.fromRGB(0, 230, 255)
 	else
-		label.Text = held and "drift: turn harder" or (UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled and "hold DRIFT" or "hold DRIFT (Shift / B)")
+		label.Text = held and "drift: turn harder" or (if Settings.Touch() or not Settings.Get("KeyHints") then "hold DRIFT" else "hold DRIFT (Shift / B)")
 		label.TextColor3 = Color3.fromRGB(200, 200, 210)
 	end
 end
@@ -260,6 +262,24 @@ function DriftController.Start()
 	end)
 	driftButton.Parent = gui
 	gui.Parent = player:WaitForChild("PlayerGui")
+	-- Phone button size and left-handed side (Settings). Under the mini map if it fits above A-Chassis's drive row
+	-- (Position {1, -90}); on short phones it sits just right of the map and cash column instead.
+	local function place()
+		local size = math.floor(76 * Settings.Get("ButtonSize"))
+		local map = Settings.MapSize()
+		local height = gui.AbsoluteSize.Y
+		local y = if height > 0 then math.min(map + 48, height - 98 - size) else map + 48
+		driftButton.Size = UDim2.fromOffset(size, size)
+		if Settings.Get("LeftHanded") then
+			driftButton.AnchorPoint = Vector2.new(1, 0)
+			driftButton.Position = UDim2.new(1, -24, 0, y)
+		else
+			driftButton.AnchorPoint = Vector2.zero
+			driftButton.Position = UDim2.fromOffset(if y < map + 40 then map + 16 else 24, y) -- cash ends at map + 40
+		end
+	end
+	Settings.OnChanged(place)
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
 
 	RunService.Heartbeat:Connect(step)
 end

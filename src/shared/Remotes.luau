@@ -14,13 +14,22 @@ local NAMES = {
 	"MarketListings", -- S->C { { id, carId, name, rarity, price, seller, where, pos, protection, protected, storedCash, yours } }
 	"GetPadGarage", -- C->S: SORA Garage / My Dealership apps
 	"PadGarage", -- S->C { cars = garage rows (as OpenGarage, plus listPos), home = Vector3?, maxListings }
+	"GetPadState", -- C->S: ask for PadState (sent on load too)
+	"PadState", -- S->C { settings (clamped, defaults filled), lastSeenUpdate }
+	"SaveSettings", -- C->S settings table (unknown keys dropped, values clamped: Config.Settings)
+	"SeenUpdates", -- C->S patch note id: the Updates app was opened (clamped to the newest note)
+	"GetLeaderboard", -- C->S
+	"Leaderboard", -- S->C { server = { { name, worth, you } }, global = { { rank, name, worth, you } }?, updatedAt? }
+	"GetContacts", -- C->S: friends in this server you can text
+	"Contacts", -- S->C { { userId, name } }
+	"TextResult", -- S->C { ok = false, why, to } (a SORA text the server refused; texts go through TextChatService)
 	"ListingOffer", -- S->C { id, carId, rarity, price, seller, protected, storedCash, yours, warn }: a listed car's prompt
 	"BuyListedCar", -- C->S listingId, price: buy it (in person; the price must match)
 	"ContractBoard", -- S->C { offers = { { hot, length, pay, distance } }, cars = { { uuid, carId } }, capLeft, hotCapLeft, busy }
 	"TakeContract", -- C->S offer index, carUuid (the server keeps the offers; the car is one of yours, spawned at your garage)
 	"ContractState", -- S->C { pay, hot, carId, from, points = { Vector3 }, next, started, outUntil?, hp?, maxHp? } or nil
 	"InstantSell", -- C->S carUuid: sell a car in your dealership for Economy.InstantSellPercent of its value
-	"Notify", -- S->C text: short message toast
+	"Notify", -- S->C text, kind?: short message toast; with a kind ("contract" | "sale") it is also logged in SORA Alerts
 	"CarSpawned", -- S->C { id, carId, rarity, minBid, zone: Vector3, radius }: world car alert
 	"SpawnEnded", -- S->C id, reason ("sold" | "stolen" | "gone")
 	"CountdownUpdate", -- S->C { id, timeLeft, topBid, topBidder }
