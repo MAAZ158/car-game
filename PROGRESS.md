@@ -14,6 +14,17 @@
 >   screens can disagree about whether the cars met at all. Moving cars make that guess bigger.
 > - Checked in the same test: the log prints from the dev panel button (real F4 + click), and a counted ram logs as "HIT".
 
+## 2026-12-12 — Phase 7: build tools run in edit mode (owner approved both)
+
+- `tools/BuildMarketplace.luau` run in edit mode (owner's OK): `workspace.Marketplace` built on the empty ParkingLot at
+  (−500, −1500): hall x −600..−400, z −1562..−1438, 24 spots, driveway to the z −1000 arterial, "CAR MARKET" signs.
+- `tools/BuildDealerships.luau` run in edit mode (owner's OK): `workspace.Dealerships` rebuilt, 20 plots × 23 parts
+  (was 15; +4 DisplayPad, +4 DisplaySpot). Checked first that the folder held only tool-made parts. No lamps removed. The
+  "DealerSign in the driveway box" notes are the old road signs beside each bay (sign pole outside the 22-wide bay).
+- Solo playtest: the server finds 24 market spots and 80 showroom spots; the "Marketplace missing" warning is gone.
+  Screenshots: hall from the road, and a showroom's 4 display pads.
+- The place edits are in the open Studio session; they go live with the final publish (approval point 4).
+
 ## 2026-12-12 — Phase 7 build steps 1–6: showroom trading (branch `phase7-draft`, not merged) — STOP at approval points 2+3
 
 Built per PHASE7_PLAN.md (owner's answers: protection option B, stored cash goes with the car, no showroom board).
