@@ -14,6 +14,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local RateLimit = require(ServerScriptService.Util.RateLimit)
 local DataService = require(script.Parent.DataService)
 local VehicleService = require(script.Parent.VehicleService)
+local ProgressService = require(script.Parent.ProgressService)
 
 type Plot = { id: number, marker: BasePart, model: Model?, owner: Player? }
 
@@ -385,6 +386,8 @@ end
 local finishStore
 
 local function store(player: Player, plot: Plot, model: Model)
+	-- Delivered while its chase is still on, or after escaping one (EscapedBy): the "escape and deliver" challenge.
+	local escaped = model:GetAttribute("ChaseId") ~= nil or model:GetAttribute("EscapedBy") == player.UserId
 	if model:GetAttribute("HotPlayerCar") then
 		-- Delivered: the record moves from the original owner's data to the thief's (may wait on a DataStore call).
 		model:SetAttribute("Storing", true) -- update() skips it meanwhile, so it can't be delivered twice
@@ -399,6 +402,7 @@ local function store(player: Player, plot: Plot, model: Model)
 			model:SetAttribute("OriginalOwnerUserId", nil)
 			model:SetAttribute("State", "Parked")
 			notify(player, "Delivered! The car is yours.")
+			ProgressService.Event(player, "deliver", { escaped = escaped })
 			finishStore(player, plot, model)
 		end)
 		return
@@ -414,6 +418,7 @@ local function store(player: Player, plot: Plot, model: Model)
 		model:SetAttribute("HotSpawnCar", nil)
 		model:SetAttribute("State", "Parked")
 		notify(player, "Delivered! The car is yours.")
+		ProgressService.Event(player, "deliver", { escaped = escaped })
 	end
 	if VehicleService.IsProtected(model) then
 		return

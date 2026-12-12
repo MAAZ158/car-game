@@ -8,11 +8,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local CarCatalog = require(ReplicatedStorage.Shared.CarCatalog)
-local CarStats = require(ReplicatedStorage.Shared.CarStats)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local TrustedStep = require(game:GetService("ServerScriptService").Util.TrustedStep)
 local DataService = require(script.Parent.DataService)
 local DealershipService = require(script.Parent.DealershipService)
 local VehicleService = require(script.Parent.VehicleService)
+local ProgressService = require(script.Parent.ProgressService)
 
 local cfg = Config.CarEarnings
 local EarningsService = {}
@@ -21,8 +22,6 @@ type Run = { model: Model, uuid: string, dist: number, pos: Vector3, t: number, 
 local runs: { [Player]: Run } = {}
 EarningsService.Runs = runs -- read by playtest checks
 local nextTick: { [Player]: number } = {}
-local rayParams = RaycastParams.new()
-rayParams.FilterType = Enum.RaycastFilterType.Exclude
 
 local function money(n: number): string
 	local s = tostring(math.floor(n))
@@ -109,13 +108,7 @@ end
 -- 5 Hz: earning ticks (each player's own 30 s clock from when their data loaded) and collection drives.
 local function step()
 	local now = os.clock()
-	local exclude: { Instance } = { workspace:FindFirstChild("Cars") :: Instance }
-	for _, p in Players:GetPlayers() do
-		if p.Character then
-			table.insert(exclude, p.Character)
-		end
-	end
-	rayParams.FilterDescendantsInstances = exclude
+	local rayParams = TrustedStep.Params()
 
 	for _, player in Players:GetPlayers() do
 		local data = DataService.GetData(player)
@@ -151,12 +144,7 @@ local function step()
 			runs[player] = run
 		else
 			local moved = (primary.Position - run.pos).Magnitude
-			local car = CarCatalog[record.ModelId]
-			local counts = car ~= nil and now > run.t
-				and moved / (now - run.t) <= CarStats.TopSpeedStuds(car) * cfg.SpeedFactor -- teleport / speed hack: 0
-				and primary.CFrame.UpVector.Y >= cfg.MinUpright
-				and workspace:Raycast(primary.Position, Vector3.new(0, -cfg.GroundRay, 0), rayParams) ~= nil
-			if counts then
+			if TrustedStep.Counts(record.ModelId, primary, moved, now - run.t, rayParams) then -- teleport / speed hack: 0
 				run.dist += moved
 			end
 			run.pos, run.t = primary.Position, now
@@ -169,6 +157,8 @@ local function step()
 				record.StoredCash = 0
 				local car = CarCatalog[record.ModelId]
 				Remotes.Notify:FireClient(player, ("Collected %s from your %s!"):format(money(cash), car and car.Name or "car"))
+				ProgressService.Event(player, "collect", { amount = cash })
+				ProgressService.Event(player, "income", { amount = cash })
 			end
 			endRun(player)
 		else

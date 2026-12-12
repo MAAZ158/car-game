@@ -23,13 +23,17 @@ local APPS = {
 	require(script.Parent.Parent.Pad.Market),
 	require(script.Parent.Parent.Pad.Garage),
 	require(script.Parent.Parent.Pad.Dealership),
+	require(script.Parent.Parent.Pad.Daily),
 	require(script.Parent.Parent.Pad.Leaderboard),
-	require(script.Parent.Parent.Pad.Texts),
+	require(script.Parent.Parent.Pad.Profile),
+	require(script.Parent.Parent.Pad.Collection),
+	require(script.Parent.Parent.Pad.Camera),
 	require(script.Parent.Parent.Pad.Alerts),
 	require(script.Parent.Parent.Pad.Updates),
 	require(script.Parent.Parent.Pad.SettingsApp),
+	{ Name = "Raceboard", Icon = "🏁", ComingSoon = true }, -- Phase 10
+	{ Name = "Travel", Icon = "🧭", ComingSoon = true }, -- Phase 11
 }
-local Alerts = APPS[6]
 local badges: { [any]: TextLabel } = {} -- per app tile; [true] = the SORA button
 
 local gui: ScreenGui
@@ -311,6 +315,18 @@ local function build()
 		name.Size = UDim2.fromScale(1, 0.32)
 		name.Position = UDim2.fromScale(0, 0.66)
 		tile.LayoutOrder = i
+		if app.ComingSoon then
+			tile.BackgroundColor3 = Ui.GREY
+			tile.BackgroundTransparency = 0.5
+			tile.AutoButtonColor = false
+			icon.TextTransparency = 0.5
+			name.Text = app.Name .. "\nComing soon"
+			name.TextTransparency = 0.3
+			tile.Activated:Connect(function()
+				showToast(app.Name .. ": coming soon", PURPLE)
+			end)
+			continue
+		end
 		tile.Activated:Connect(function()
 			openApp(app)
 		end)
@@ -364,8 +380,9 @@ function PadController.Start()
 				updateBadges()
 			end
 		end,
-		alert = function(icon: string, text: string)
-			Alerts.Add(icon, text)
+		close = close,
+		toast = function(text: string)
+			showToast(text, PURPLE)
 		end,
 		waypoint = function(pos: Vector3, label: string)
 			MapController.SetWaypoint(pos, label)
@@ -373,7 +390,9 @@ function PadController.Start()
 		end,
 	}
 	for _, app in APPS do
-		app.Init(ctx)
+		if app.Init then
+			app.Init(ctx)
+		end
 	end
 	updateBadges()
 	Settings.OnChanged(function()

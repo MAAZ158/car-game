@@ -406,6 +406,15 @@ function DevPanelController.Start()
 	button(r, "Night", 90, function() send("Time", "Night") end)
 	button(r, "Hit log", 90, function() send("HitLog") end) -- ram diagnostics (ChaseService.HitLog) to the output
 
+	-- ── 7b. Daily challenges and stats (SORA) ───────────────────────────────
+	r = row("Daily")
+	button(r, "New set", 70, function() send("DailyNew") end)
+	for slot = 1, 3 do
+		button(r, "Done " .. slot, 56, function() send("DailyDone", slot) end)
+	end
+	button(r, "Age 24 h", 70, function() send("DailyAge") end)
+	button(r, "Reset stats", 90, function() send("ResetStats") end)
+
 	-- ── 8. Reset data (with a confirm dialog) ───────────────────────────────
 	local confirm = Instance.new("Frame")
 	confirm.Name = "ConfirmReset"

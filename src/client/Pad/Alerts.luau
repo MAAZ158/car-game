@@ -1,5 +1,5 @@
 -- SORA Alerts app (PHASE8_PLAN.md §6): this session's alerts, newest first (Alerts.Keep): car spotted, your car being
--- stolen, chase invites and results, contract results, sales (Notify kinds), texts. Nothing is saved. Logged even when
+-- stolen, chase invites and results, contract results, sales (Notify kinds). Nothing is saved. Logged even when
 -- the spawn-alert or chase-invite banner is switched off in Settings. Unread count: badge on the tile and SORA button.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -12,7 +12,7 @@ local Alerts = { Name = "Alerts", Icon = "🔔" }
 local ctx
 local entries: { { time: string, icon: string, text: string } } = {}
 local unread = 0
-local ICONS = { contract = "📋", sale = "💰" }
+local ICONS = { contract = "📋", sale = "💰", challenge = "🏅" }
 
 local function render()
 	local page = ctx.page
@@ -29,7 +29,6 @@ local function render()
 	end
 end
 
--- Adds an alert (also used by other apps, e.g. Texts).
 function Alerts.Add(icon: string, text: string)
 	table.insert(entries, 1, { time = os.date("%H:%M") :: string, icon = icon, text = text })
 	if #entries > Config.Alerts.Keep then

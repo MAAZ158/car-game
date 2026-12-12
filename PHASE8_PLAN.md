@@ -20,10 +20,7 @@ Status: **approved by the owner (approval point 1, 2026-12-13)** with the answer
    - All other Phase 7 checks stay: a car being driven, in a chase, on a contract, stolen from you, in the stolen hold or Hot can't be listed.
    - Listing your parked active car moves it onto its display spot.
 6. **Leaderboard app:** this server's ranking, plus an all-servers top 10 by net worth (OrderedDataStore, within DataStore limits).
-7. **Texts app:** private messages to **friends only** in the same server.
-   - Server-side friend check.
-   - Every message filtered for the receiver (TextChatService; see §5).
-   - Rate limited; players with chat disabled are respected.
+7. **Texts app: removed by the owner at approval point 3** (no texting in the game).
 8. **Alerts app:** a history of your recent alerts (car spotted, your car being stolen, chase invites, chase/contract results, sales).
 9. **Updates app:** the owner's patch notes in one easy-to-edit module, with a "New" badge after an update.
 10. **Daily Challenges app:**
@@ -114,7 +111,6 @@ Status: **approved by the owner (approval point 1, 2026-12-13)** with the answer
 - **Keys:**
   - **I** on PC. Roblox's default camera uses I/O to zoom. Bind with `ContextActionService:BindActionAtPriority` above the camera and Sink, so I opens the pad and doesn't zoom (wheel and O still zoom).
   - **Gamepad ButtonY**, which is free: Y was tapped while driving in the Phase 7 test and did nothing. Taken already: B drift, X prompts, A jump, R2/L2/stick driving.
-  - CAS doesn't fire while a TextBox is focused, so typing "i" in Texts is safe (tested).
   - No clash with our keys: R, F, J, G, M, E, F4, Shift, Space.
 - **On-screen button "📱":** PC (clickable) and touch. It sits on the right edge, mid-height, clear of A-Chassis's Jump (top right), the drive buttons (bottom corners), the mini map, cash and drift button (top/left). The left-handed setting mirrors it. Size × the ButtonSize setting.
 - **Look:** dark theme, neon accents.
@@ -188,23 +184,8 @@ Status: **approved by the owner (approval point 1, 2026-12-13)** with the answer
   - Every call is pcall-ed. On failure the app keeps the last list and shows "Updated n min ago" / "Unavailable right now".
 - `GetLeaderboard` → `Leaderboard` (rate 2 s).
 
-## §5 Texts app (decision 7)
-- Contacts: your friends in this server only. The server's check is `player:IsFriendsWith(id)`, cached per pair for the session, with pcall.
-- **Built differently (step B):** `GetChatForUserAsync` is deprecated and returns "". Texts go through TextChatService
-  instead: a private TextChannel per pair of friends who may chat (`CanUsersDirectChatAsync`). Roblox filters each
-  message for its receiver. The channel's server `ShouldDeliverCallback` checks Allowed, ≤ 150 characters, the 2 s
-  rate and friendship, and sends refusals as `TextResult`. `SendText` and `TextReceived` were dropped. The original
-  design follows for reference.
-- `SendText(toUserId, text)` (rate 2 s; ≤ 150 chars; trimmed; no empty text):
-  - the target is in the server, a friend, and `PadService.Allowed`;
-  - `TextService:CanUsersDirectChatAsync(from, {to})` must include the target. It respects chat-disabled and privacy settings; if it's not included, refuse "<Name> can't receive texts";
-  - `TextService:FilterStringAsync(text, from, Enum.TextFilterContext.PrivateChat)`, then `GetChatForUserAsync(to)` for the receiver;
-  - if the filter errors, nothing is sent ("Couldn't send");
-  - the sender's echo is the filtered result;
-  - `TextReceived` S→C {from, name, text}.
-- The receiver's client drops texts from players they blocked (`StarterGui:GetCore("GetBlockedUserIds")`).
-- History lives in client memory for the session only. Nothing is saved, so no chat logs are kept.
-- An unread badge, and an Alerts entry "Text from Name".
+## §5 Texts app (decision 7): removed
+The owner removed the Texts app at approval point 3 (no texting in the game). It was built in step B with TextChatService (`GetChatForUserAsync` is deprecated and returns "") and then deleted: no tile, service, channels, friend checks, remotes or `Config.Texts` remain.
 
 ## §6 Alerts app (decision 8)
 - A client history of the last `Alerts.Keep` (50) entries this session, with time and icon:
@@ -214,8 +195,7 @@ Status: **approved by the owner (approval point 1, 2026-12-13)** with the answer
   - chase results (`ChaseEnded`);
   - contract results;
   - sales;
-  - challenge done;
-  - texts.
+  - challenge done.
 - The server marks such `Notify` calls with a kind (`Notify(text, kind)`). Plain toasts like "Bid at least $X" stay out.
 - Spawn alerts / chase invites switched off in Settings are still logged here.
 
@@ -311,7 +291,7 @@ Raceboard (Phase 10) and Travel (Phase 11) show as greyed tiles.
   - Writes ≤ 1 per player per 5 min + on leave. At 20 players that's ≤ 4/min + leaves, against the server's write budget of 60 + 10 × players per min (260); the per-key limit is 1 per 6 s.
   - Reads: 1 `GetSortedAsync` per 5 min per server, against 5 + 2 × players per min.
   - All of it logged in Studio as a budget check (`DataStoreService:GetRequestBudgetForRequestType`).
-- **Texts and alerts:** nothing saved.
+- **Alerts:** nothing saved.
 
 ## §15 Remotes (RemoteEvents)
 
@@ -324,9 +304,6 @@ Raceboard (Phase 10) and Travel (Phase 11) show as greyed tiles.
 | `ListCar` / `UnlistCar` | C→S | existing | Phase 7 checks minus the terminal range; plus Allowed |
 | `GetLeaderboard` | C→S | — | Allowed; 2 s |
 | `Leaderboard` | S→C | {server, global, updatedAt} | — |
-| `SendText` | C→S | toUserId, text | Allowed; 2 s; ≤150 chars; in server; friend; CanUsersDirectChat; filter |
-| `TextReceived` | S→C | {from, name, text} | — |
-| `TextResult` | S→C | {ok, why, to, text} | — |
 | `SaveSettings` | C→S | table | Allowed not needed (harmless); 2 s; schema clamp |
 | `SeenUpdates` | C→S | id | 2 s; clamp |
 | `PadState` | S→C | {daily, stats, everOwned, settings, lastSeenUpdate} | pushed on load and on change, at most 2 Hz |
@@ -338,7 +315,6 @@ Raceboard (Phase 10) and Travel (Phase 11) show as greyed tiles.
 ```lua
 Pad = { Key = "I", GamepadKey = "ButtonY", MarketRefresh = 5, DriveWidth = 0.62 },
 Leaderboard = { Top = 10, WriteEvery = 300, ReadEvery = 300 },
-Texts = { MaxLength = 150, Cooldown = 2 },
 Alerts = { Keep = 50 },
 Daily = { Length = 86400, Count = 3, Reward = { Easy = 300, Medium = 1000, Hard = 3000 }, ListMinTime = 300 },
 Photo = { MaxDistance = 40, MaxSpeed = 5 },
@@ -346,8 +322,8 @@ Settings = { defaults + ranges },
 ```
 
 ## §17 Files
-- **New server:** `PadService.luau` (Allowed, Market/Garage requests), `LeaderboardService.luau`, `TextService` (named `TextsService.luau`), `ProgressService.luau` (stats, daily, collection, drive/drift sampler, visit market, settings, PadState).
-- **New client:** `PadController.luau`, `src/client/Pad/{Home,Market,Garage,Dealership,Leaderboard,Texts,Alerts,Updates,Daily,Collection,Settings,Profile,Camera}.luau`, `src/client/Menus.luau`.
+- **New server:** `PadService.luau` (Allowed, Market/Garage requests), `LeaderboardService.luau`, `ProgressService.luau` (stats, daily, collection, drive/drift sampler, visit market, settings, PadState).
+- **New client:** `PadController.luau`, `src/client/Pad/{Home,Market,Garage,Dealership,Leaderboard,Alerts,Updates,Daily,Collection,Settings,Profile,Camera}.luau`, `src/client/Menus.luau`.
 - **New shared:** `Challenges.luau`, `PatchNotes.luau`.
 - **Changed:** Config, Remotes, DataService (fields, EverOwned), ListingService (Snapshot, no terminal check, list event), EconomyService (forListing), DealershipService (row builder), EarningsService (TrustedStep, collect event), StealService/ChaseService/ContractService (events, `HotContract` attribute), MapController (waypoint, size), Garage/Contract/Listing/SpawnAlert/Chase/Crash/Drift/Flip controllers (Menus + settings), DevPanel (Studio: give daily set, complete slot, age set 24 h, reset stats).
 
@@ -355,10 +331,6 @@ Settings = { defaults + ranges },
 - Pad remotes in a chase (Allowed).
 - Forced buy from afar (distance check).
 - **Listing as a recall:** a car out in the city lists only with no other player within 100 studs and no break-in, steal alert or chase on it (answer 2).
-- **Text abuse:**
-  - friends only, filter, privacy, rate, length, blocked;
-  - messages from the filter only;
-  - no storage.
 - **Challenge farming:** server events only, victim dedupe, trusted steps, list time, one reward per slot.
 - **Settings spoof:** clamped, cosmetic.
 - **ODS:** the server writes its own value; pcall; budget.
@@ -369,7 +341,6 @@ Settings = { defaults + ranges },
 1. **Open/close:**
    - I / button / gamepad Y / ✕ / B;
    - I doesn't zoom the camera;
-   - I in the Texts box types "i";
    - on foot and driving.
 2. **Chase / Hot:** the pad closes on a chase start and on taking a Hot contract; forced pad remotes are refused.
 3. **Layout and overlap:**
@@ -386,10 +357,7 @@ Settings = { defaults + ranges },
    - each refusal: driven, chase, contract, stolen from you, stolen hold, Hot, beginner, 4th listing, under 50%, spots full;
    - unlist.
 7. **Leaderboard:** this-server order; ODS write and read in the Studio store; failure path (pcall) shows the cache; budget logged.
-8. **Texts:**
-   - Studio-only bypass of the friend check for test players (userId ≤ 0, `RunService:IsStudio()`);
-   - filter applied, rate limit, 151 chars refused, non-friend refused (live);
-   - the real friend and privacy check runs in the owner's live test with a friend (approval point 5).
+8. **Texts:** removed by the owner.
 9. **Alerts:** each kind logged; plain toasts not.
 10. **Updates:** the New badge clears and comes back after adding a note.
 11. **Daily:**
@@ -409,9 +377,9 @@ Settings = { defaults + ranges },
 ## Build steps and approval points
 1. **Approval point 1:** this plan + answers.
 2. **Step A:** Menus, pad shell (keys, button, scaling, Allowed/close), Market + waypoint, Garage, My Dealership (list from anywhere) → **approval point 2** (screenshots PC/phone/tablet, security tests 1–6).
-3. **Step B:** Settings, Alerts (Notify kinds), Updates, Leaderboard (ODS), Texts → **approval point 3**.
+3. **Step B:** Settings, Alerts (Notify kinds), Updates, Leaderboard (ODS), Texts (built, then removed by the owner) → **approval point 3**.
 4. **Step C:** ProgressService (stats, Profile, Collection, Daily Challenges), Camera, Coming-soon tiles → **approval point 4**.
-5. **Final playtest** (incl. live texts with a friend) → merge and publish → **approval point 5**.
+5. **Final playtest** → merge and publish → **approval point 5**.
 
 ## Owner answers (approval point 1, 2026-12-13)
 1. **Name:** the pad is called **"SORA"** in the game (title, button label, home screen, all texts). Never "iPad" anywhere a player can see.
@@ -419,7 +387,7 @@ Settings = { defaults + ranges },
 3. **Challenge rewards** are paid automatically on completion, with a "Challenge complete! +$X" notification.
 4. **"Earn $10,000 in one session"** counts car earnings, contract pay and chase rewards only (not car sales or listings).
 5. **"Sell or list a car"** counts only once the listing has stayed 5 minutes or sold.
-6. **Alerts and texts history:** this session only (nothing saved).
+6. **Alerts history** (texts removed later): this session only (nothing saved).
 7. **"Buy a car at the Car Market"** counts for the marketplace building or a showroom.
 8. **Chases won/lost:** the plan's definitions are OK.
 9. **Unfinished challenges** disappear when the new set arrives.

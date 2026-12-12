@@ -14,6 +14,60 @@
 >   screens can disagree about whether the cars met at all. Moving cars make that guess bigger.
 > - Checked in the same test: the log prints from the dev panel button (real F4 + click), and a counted ram logs as "HIT".
 
+## 2026-12-13 — Phase 8 step C: Texts removed; Profile, Collection, Daily Challenges, Camera (branch `phase8-draft`, not merged) — STOP at approval point 4
+
+**Texts removed (owner, approval point 3).** Deleted `Pad/Texts.luau` and `TextsService.luau` (with the `SORA_` TextChannels and friend checks), the remotes `SendText`/`TextReceived`/`GetContacts`/`Contacts`/`TextResult`, `Config.Texts`, the "Text from …" Alerts kind and the Texts badge. PHASE8_PLAN.md and the patch note were updated. Checked in a playtest: no tile, no remote, 0 `SORA_` channels; the home grid, Alerts and Menus still work.
+
+**Built**
+- `ProgressService` (server only): stats, the daily set, the Progress remote (`GetProgress` → `Progress`).
+  - Hooks call `ProgressService.Event` at the real moment from Steal/Chase/Contract/Dealership/Earnings/Economy/Listing.
+  - A 5 Hz sampler tracks drive studs and drift seconds through `Util/TrustedStep` (the earnings check, now shared: speed ≤ top speed × factor, upright, on the ground).
+  - A 1 Hz tick handles time played, the Car Market visit (Marketplace box) and the 24 h set.
+- Data: `Stats`, `Daily = { GivenAt, Set, Seen }`, `EverOwned` (set in AddCar/AddRecord/TransferRecord, and back-filled on load from the cars owned now).
+- `shared/Challenges.luau`: the pool of 22 (7 Easy, 8 Medium, 7 Hard, the owner's list; the count is asserted). Rewards `Config.Daily.Reward` (Easy $300, Medium $1,000, Hard $3,000) [TUNE].
+  - Paid automatically: "Challenge complete! +$X" toast and an Alerts entry (🏅).
+  - Rules as approved: steals count at the steal, the same victim once per challenge, $10k counts only earnings/contract/chase pay, a listing counts after 5 min or when sold, Market buy = building or showroom, unfinished challenges vanish with the new set.
+- Chase won/lost per the plan. Owner recovers = owner won, holders lost. Thief keeps / chaser takes = holder won, others lost. Timeout or leaving = holders lost.
+- Apps:
+  - **Profile** (👤): net worth, stats, biggest steal.
+  - **Collection** (🚘): every CarCatalog car, owned-ever ones in full; the rest as black ViewportFrame silhouettes with "???"; "x / N collected".
+  - **Daily Challenges** (🎯): 3 cards, a progress bar, the countdown.
+  - **Camera** (📷), photo mode:
+    - orbit around your car or character, at most 40 studs;
+    - hides every ScreenGui, the CoreGui and the touch controls;
+    - filters None/Warm/Cool/B&W/Vivid; Hide controls; a tap shows them again;
+    - exit by button, gamepad B or another menu;
+    - blocked in a chase, in a Hot contract, or above 5 studs/s, and ends if one starts.
+- Raceboard 🏁 and Travel 🧭: greyed "Coming soon" tiles (toast on tap).
+- Dev panel "Daily" row (Studio only): New set, Done 1–3, Age 24 h, Reset stats.
+
+**Tests** (2-player playtest, real keys/clicks where possible; test positioning, giving a known set, and the unlock presses (computed from the zones and sent via `SubmitUnlock` like the client does) were scripted)
+
+| Test | Result |
+|---|---|
+| Easy: Visit the Car Market (P1 walks in) | Done, +$300 once, toast + Alerts entry |
+| Easy: Steal 2 cars | P2 steals P1's car (1/2), P1 steals it back, P2 steals it from P1 again → still 1/2 (Stolen stat 2); a spawn car → 2/2, +$300 |
+| Medium: Sell or list | List + unlist right away → still 0 after the 5-min mark. A listing left up → counted at 5 min, +$1,000 |
+| Medium: Buy at the Car Market | P2 real E at P1's listing + real click "Buy $1,500" → done, +$1,000 (cash 11,300 − 1,500 + 1,000) |
+| Hard: Steal a Super or Hyper | Real F at a Nyx Spectre spawn → done, +$3,000; Biggest steal "Nyx Spectre $60,000"; the chase ran out → thief ChasesWon 1, EscapedBy set |
+| Drive anti-farm | Real W counted 558 studs; teleport 3,000 studs and back, then 900 studs/s for 2 s → +0 |
+| 24 h reset | Dev "Age 24 h" → new set within 1 s, countdown 24 h, the unfinished Drive 10k gone |
+| Rejoin | Stats, set, done flags, GivenAt, EverOwned all the same after the playtest restart; no double pay |
+| Collection | Back-fill: P1 PacerHatch, P2 RookWagon, owner PacerHatch + AurexZenith. Counter 2/7 after a test car was added; silhouettes for the rest |
+| Photo mode | Wheel out capped at 40.0 studs; real drag orbits; filters; Hide + tap. A chase start or Hot contract exits it with 16/16 HUDs back; blocked at 70 studs/s; Exit button restores camera, CoreGui, touch controls |
+
+**Fixes during testing:**
+- The Profile icon 🪪 showed as an empty box, so it's now 👤.
+- The photo drag now uses position changes (Studio's input simulator sends no Delta).
+- The phone touch controls are hidden in photo mode (`GuiService.TouchControlsEnabled`, restored on exit), and so is any ScreenGui added while it's on.
+- The hint was shortened for phones.
+
+**Screenshots** (local, `screenshots/phase8-stepC/`, git-ignored): home, Daily, Profile, Collection and Camera on PC, iPhone 13 and iPad (landscape).
+
+**Not tested:** gamepad (Thumbstick2 orbit, B exit) and real pinch zoom; the other 17 challenges by real play (each one's event hook is in place); drift (same trusted-step gate as drive).
+
+**Test data removed:** P1 $13,950 + PacerHatch, P2 $11,000 + RookWagon. The test RookWagon and both trade-log entries are gone. Stats, Daily and EverOwned were reset (EverOwned back to the back-filled cars) for P1, P2 and the owner account; NetWorth_Studio is empty (writes stubbed before leaving).
+
 ## 2026-12-13 — Phase 8 step B: Settings, Alerts, Updates, Leaderboard, Texts (branch `phase8-draft`, not merged)
 
 Step A approved (approval point 2). Waiting for **approval point 3**.

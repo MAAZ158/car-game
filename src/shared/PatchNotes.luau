@@ -14,7 +14,7 @@ return {
 			"Sell instantly at your garage, or list cars in the Marketplace or your showroom for other players to buy.",
 			"Bought cars can come with theft protection for a few days.",
 			"Drift to get a speed boost. Use the mini map, or press M for the big map.",
-			"New: SORA, your in-game pad (I, gamepad Y, or the SORA button). Use it for the Market, your garage and dealership, the leaderboard, texts to friends, alerts and settings.",
+			"New: SORA, your in-game pad (I, gamepad Y, or the SORA button). Use it for the Market, your garage and dealership, the leaderboard, alerts and settings.",
 		},
 	},
 }

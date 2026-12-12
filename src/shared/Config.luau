@@ -96,10 +96,16 @@ return {
 		RequestCooldown = 1 },
 	-- [TUNE] SORA step B (PHASE8_PLAN.md §4-§7, §10). Leaderboard: all-servers top Top by net worth (OrderedDataStore);
 	-- a player's value is written at most every WriteEvery s (only if it changed) and on leave, the top list is read
-	-- every ReadEvery s per server. Texts: MaxLength characters, Cooldown s between texts. Alerts: entries kept.
+	-- every ReadEvery s per server. Alerts: entries kept.
 	Leaderboard = { Top = 10, WriteEvery = 300, ReadEvery = 300, Cooldown = 2 },
-	Texts = { MaxLength = 150, Cooldown = 2 },
 	Alerts = { Keep = 50 },
+	-- [TUNE] SORA step C (PHASE8_PLAN.md §8, §12). Daily challenges: Count different challenges from the pool
+	-- (shared/Challenges) every Length s per player, counted from when the set was given; Reward by difficulty, paid
+	-- on completion. A listing counts for "sell or list" once it has stayed listed ListMinTime s (or sold).
+	-- Photo mode: the camera orbits within MaxDistance studs of your car or character; it starts only below MaxSpeed
+	-- studs/s.
+	Daily = { Length = 86400, Count = 3, Reward = { Easy = 300, Medium = 1000, Hard = 3000 }, ListMinTime = 300 },
+	Photo = { MaxDistance = 40, MinDistance = 6, MaxSpeed = 5 },
 	-- Player settings (SORA Settings app): number = { default, min, max }; boolean = default; text = { default, choices... }.
 	-- The server keeps only these keys and clamps every value (PadService). SettingsCooldown: s between saves.
 	Settings = {

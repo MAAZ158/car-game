@@ -19,10 +19,9 @@ local NAMES = {
 	"SaveSettings", -- C->S settings table (unknown keys dropped, values clamped: Config.Settings)
 	"SeenUpdates", -- C->S patch note id: the Updates app was opened (clamped to the newest note)
 	"GetLeaderboard", -- C->S
+	"GetProgress", -- C->S: the Profile, Collection and Daily Challenges apps ask on open
+	"Progress", -- S->C { stats, daily = { endsAt, set = { { id, progress, done } } }, everOwned = { [carId] = t } }
 	"Leaderboard", -- S->C { server = { { name, worth, you } }, global = { { rank, name, worth, you } }?, updatedAt? }
-	"GetContacts", -- C->S: friends in this server you can text
-	"Contacts", -- S->C { { userId, name } }
-	"TextResult", -- S->C { ok = false, why, to } (a SORA text the server refused; texts go through TextChatService)
 	"ListingOffer", -- S->C { id, carId, rarity, price, seller, protected, storedCash, yours, warn }: a listed car's prompt
 	"BuyListedCar", -- C->S listingId, price: buy it (in person; the price must match)
 	"ContractBoard", -- S->C { offers = { { hot, length, pay, distance } }, cars = { { uuid, carId } }, capLeft, hotCapLeft, busy }

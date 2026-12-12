@@ -226,6 +226,39 @@ function DevPanelService.Init()
 		notify(player, ("%d cars aged 25 h."):format(n))
 	end
 
+	-- Daily challenges and Profile stats (SORA step C).
+	local ProgressService = require(script.Parent.ProgressService)
+	commands.DailyNew = function(player)
+		if ProgressService.EnsureSet(player, true) then
+			ProgressService.Send(player)
+			notify(player, "New daily set.")
+		end
+	end
+	commands.DailyDone = function(player, slot)
+		if typeof(slot) == "number" and ProgressService.CompleteSlot(player, slot) then
+			ProgressService.Send(player)
+		else
+			notify(player, "That slot is done already.")
+		end
+	end
+	commands.DailyAge = function(player)
+		local data = DataService.GetData(player)
+		if data then
+			data.Daily.GivenAt -= Config.Daily.Length
+			notify(player, "Daily set aged 24 h: a new one comes within a second.")
+		end
+	end
+	commands.ResetStats = function(player)
+		local data = DataService.GetData(player)
+		if data then
+			for key, v in data.Stats do
+				data.Stats[key] = if typeof(v) == "number" then 0 else ""
+			end
+			ProgressService.Send(player)
+			notify(player, "Stats reset.")
+		end
+	end
+
 	commands.HitLog = function(player)
 		require(script.Parent.ChaseService).PrintHitLog()
 		notify(player, "Hit log printed to the output.")

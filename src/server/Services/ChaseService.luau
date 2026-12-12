@@ -29,6 +29,7 @@ local RateLimit = require(ServerScriptService.Util.RateLimit)
 local DataService = require(script.Parent.DataService)
 local StealService = require(script.Parent.StealService)
 local VehicleService = require(script.Parent.VehicleService)
+local ProgressService = require(script.Parent.ProgressService)
 
 type Part = {
 	role: "chaser" | "owner", hits: number, hits2: number, lastHit: number, earned: number,
@@ -39,7 +40,7 @@ type Chase = {
 	joinUntil: number, parts: { [Player]: Part }, invited: { [Player]: boolean }, marked: { [Player]: boolean },
 	travelled: number, lastPos: Vector3?, holdUntil: number, holdFrom: CFrame?, holdMax: number, picked: boolean,
 	ownerCar: Model?, ended: boolean, ownerName: string?, ownerGone: boolean, endsAt: number,
-	chasersUntil: number, chasersOut: boolean,
+	chasersUntil: number, chasersOut: boolean, holders: { [Player]: boolean },
 }
 type Sample = { pos: Vector3, vel: Vector3 }
 
@@ -194,11 +195,49 @@ end
 
 -- ── Ending ──────────────────────────────────────────────────────────────────
 
+-- Profile stats (PHASE8_PLAN.md §11): a thief who escapes wins, one caught or timed out loses; the owner wins by
+-- recovering the car and loses when a thief or chaser keeps it; a chaser who takes the car wins. A car that went
+-- back by timeout or abandon counts for nobody on the owner's side.
+local function results(chase: Chase, outcome: string)
+	local holder, owner = holderOf(chase), ownerOf(chase)
+	local won, lost = {}, {}
+	if outcome == "owner recovers" then
+		if owner then
+			table.insert(won, owner)
+			ProgressService.Event(owner, "recover")
+		end
+		for p in chase.holders do
+			table.insert(lost, p)
+		end
+	elseif outcome == "thief keeps" or outcome == "chaser takes" then
+		if holder then
+			table.insert(won, holder)
+		end
+		for p in chase.holders do
+			if p ~= holder then
+				table.insert(lost, p)
+			end
+		end
+		if owner then
+			table.insert(lost, owner)
+		end
+		if outcome == "thief keeps" and holder and chase.model:GetAttribute("State") == "Hot" then
+			chase.model:SetAttribute("EscapedBy", holder.UserId) -- a spawn car kept after its chase: delivering it counts
+		end
+	else -- timeout, holder left, abandoned
+		for p in chase.holders do
+			table.insert(lost, p)
+		end
+	end
+	ProgressService.ChaseResult(won, lost)
+end
+
 local function finish(chase: Chase, outcome: string, text: string)
 	if chase.ended then
 		return
 	end
 	chase.ended = true
+	results(chase, outcome)
 	local who = everyone(chase)
 	chases[chase.model], byId[chase.id] = nil, nil
 	if chase.phase == 0 then
@@ -324,7 +363,7 @@ function ChaseService.OnSteal(model: Model, thief: Player, kind: string)
 		id = nextId, model = model, kind = kind, ownerId = nil, phase = 0, hp = cfg.StolenCarHP, startedAt = nil,
 		joinUntil = 0, parts = {}, invited = {}, marked = {}, travelled = 0, lastPos = nil, holdUntil = 0,
 		holdFrom = nil, holdMax = 0, picked = false, ownerCar = nil, ended = false, ownerName = nil, ownerGone = false, endsAt = math.huge,
-		chasersUntil = math.huge, chasersOut = false,
+		chasersUntil = math.huge, chasersOut = false, holders = { [thief] = true },
 	}
 	chases[model], byId[chase.id] = chase, chase
 	model:SetAttribute("ChaseId", chase.id)
@@ -419,6 +458,7 @@ local function onJoinChase(player: Player, id: unknown)
 	chase.parts[player] = newPart("chaser")
 	markPlayers(chase, false)
 	notify(player, "You joined the chase!")
+	ProgressService.Event(player, "chaseJoin")
 	log(("#%d %s joined"):format(chase.id, player.Name))
 end
 
@@ -654,6 +694,13 @@ local function hit(chase: Chase, hitter: Player, part: Part, peak: number, gap: 
 	end
 	setHP(chase, chase.phase, math.max(0, chase.hp - cfg.DamagePerHit))
 	local paid, share, why = pay(chase, hitter, part)
+	ProgressService.Event(hitter, "chaseHit")
+	if paid > 0 then
+		ProgressService.Event(hitter, "income", { amount = paid })
+	end
+	if share > 0 then
+		ProgressService.Event(ownerOf(chase), "income", { amount = share })
+	end
 	log(("#%d HIT by %s (%s): peak %.1f gap %.2f -> HP %d, paid $%d + owner $%d %s"):format(chase.id, hitter.Name,
 		part.role, peak, gap, chase.hp, paid, share, why))
 	for _, p in everyone(chase) do
@@ -671,10 +718,13 @@ local function hit(chase: Chase, hitter: Player, part: Part, peak: number, gap: 
 	local top, topPart = topHitter(chase, if chase.phase == 1 then "hits" else "hits2")
 	if not top or not topPart then
 		return
-	elseif topPart.role == "owner" then
+	end
+	ProgressService.Event(top, "topRammer")
+	if topPart.role == "owner" then
 		recover(chase, "owner had the most hits at HP 0")
 	elseif chase.phase == 2 then
 		chase.parts[top] = nil
+		chase.holders[top] = true
 		StealService.Handover(chase.model, top)
 		award(chase, top, "chaser takes")
 	else
@@ -683,6 +733,7 @@ local function hit(chase: Chase, hitter: Player, part: Part, peak: number, gap: 
 		tell(chase, text) -- before the handover, so the thief who loses it hears it too
 		local thief = holderOf(chase)
 		chase.parts[top] = nil -- the new holder; never earns
+		chase.holders[top] = true
 		StealService.Handover(chase.model, top)
 		setHP(chase, 2, cfg.Phase2HP)
 		chase.endsAt = os.clock() + cfg.Phase2Duration -- the holder's store lock started in Handover just now

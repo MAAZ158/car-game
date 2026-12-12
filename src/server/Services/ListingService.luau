@@ -19,6 +19,7 @@ local VehicleService = require(script.Parent.VehicleService)
 local DealershipService = require(script.Parent.DealershipService)
 local EconomyService = require(script.Parent.EconomyService)
 local PadService = require(script.Parent.PadService)
+local ProgressService = require(script.Parent.ProgressService)
 
 local cfg = Config.Market
 local econ = Config.Economy
@@ -318,6 +319,11 @@ local function onListCar(player: Player, uuid: unknown, where: unknown, price: u
 	model.Parent = folder -- last, so clients get the model with its attributes, board and prompt at once
 	listings[l.id] = l
 	record.ForSale, record.SalePrice = true, amount
+	task.delay(Config.Daily.ListMinTime, function() -- "sell or list": only a listing that stayed (no list/unlist farm)
+		if listings[l.id] == l then
+			ProgressService.Event(player, "list")
+		end
+	end)
 	notify(player, ("Listed %s for %s %s."):format(carName(record), money(amount),
 		if place == "Market" then ("at the Marketplace (spot %d)"):format(spot) else "in your showroom"))
 	refreshMenus(player, fromPad)
@@ -455,6 +461,8 @@ local function onBuyListedCar(player: Player, id: unknown, price: unknown)
 		notify(player, ("Your %s is protected for %d days"):format(name, econ.ProtectionDays))
 	end
 	notify(seller, ("%s bought your %s: +%s (%s tax)."):format(player.DisplayName, name, money(cost - tax), money(tax)), "sale")
+	ProgressService.Event(seller, "sell")
+	ProgressService.Event(player, "buy")
 	-- shortcut: two separate profile saves, so a server crash between them could lose or double one trade (the same
 	-- window as stolen-car delivery); move trades to a MessagingService/DataStore transaction if that ever shows up.
 	task.spawn(DataService.Save, player)

@@ -12,6 +12,7 @@ local DataService = require(script.Parent.DataService)
 local VehicleService = require(script.Parent.VehicleService)
 local DealershipService = require(script.Parent.DealershipService)
 local EarningsService = require(script.Parent.EarningsService)
+local ProgressService = require(script.Parent.ProgressService)
 
 local cfg = Config.Economy
 local EconomyService = {}
@@ -148,6 +149,7 @@ local function onInstantSell(player: Player, uuid: unknown)
 	DealershipService.OpenGarage(player)
 	local car = CarCatalog[record.ModelId]
 	notify(player, ("Sold %s for %s"):format(car and car.Name or "car", money(price)), "sale")
+	ProgressService.Event(player, "sell")
 end
 
 EconomyService.SellCheck = sellInfo -- ListingService: listing follows the same rules
