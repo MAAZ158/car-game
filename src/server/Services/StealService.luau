@@ -548,7 +548,33 @@ local function watchCar(model: Instance)
 	end)
 end
 
--- 5 Hz: trusted speeds, the Stealable attribute, jack windows, and cancelling attempts.
+-- Purchase protection (Phase 7): a shield above a protected player car, seen by everyone (IsStealable already keeps
+-- its Steal prompt off and refuses a forced steal).
+local function updateShield(model: Model)
+	local record = kindOf(model) == "player" and recordOf(model)
+	local on = record and (record.ProtectedUntil or 0) > os.time()
+	local board = model:FindFirstChild("ShieldBoard")
+	if on and not board and model.PrimaryPart then
+		local gui = Instance.new("BillboardGui")
+		gui.Name = "ShieldBoard"
+		gui.Size = UDim2.fromScale(2.5, 2.5) -- studs
+		gui.StudsOffsetWorldSpace = Vector3.new(0, 6, 0)
+		gui.MaxDistance = 150
+		gui.LightInfluence = 0
+		local icon = Instance.new("TextLabel")
+		icon.Size = UDim2.fromScale(1, 1)
+		icon.BackgroundTransparency = 1
+		icon.TextScaled = true
+		icon.Text = "🛡️"
+		icon.Parent = gui
+		gui.Adornee = model.PrimaryPart
+		gui.Parent = model
+	elseif not on and board then
+		board:Destroy()
+	end
+end
+
+-- 5 Hz: trusted speeds, the Stealable attribute, the protection shield, jack windows, and cancelling attempts.
 local function fastUpdate()
 	local cars = workspace:FindFirstChild("Cars")
 	if not cars then
@@ -573,6 +599,7 @@ local function fastUpdate()
 		if model:GetAttribute("Stealable") ~= stealable then
 			model:SetAttribute("Stealable", stealable)
 		end
+		updateShield(model)
 		local seat = seatOf(model)
 		local driver = seat and seat.Occupant
 		if stealable and driver and kindOf(model) ~= "spawn" then
@@ -681,7 +708,8 @@ function StealService.ReturnCar(model: Model)
 end
 
 -- Hands a Hot car to another player on the spot (a chase's top hitter): the driver is ejected, the new holder is
--- taken out of whatever they drive (that car stays where it is) and seated in it; their DealershipLockTime starts.
+-- taken out of whatever they drive (their own car goes back to their garage) and seated in it; their
+-- DealershipLockTime starts.
 function StealService.Handover(model: Model, player: Player)
 	eject(model)
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
@@ -693,6 +721,7 @@ function StealService.Handover(model: Model, player: Player)
 		end
 		(humanoid :: Humanoid).Sit = false
 	end
+	VehicleService.ReturnActive(player)
 	model:SetAttribute("StolenAt", workspace:GetServerTimeNow())
 	model:SetAttribute("AbandonAt", nil)
 	model:SetAttribute("OwnerUserId", player.UserId)

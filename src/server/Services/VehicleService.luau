@@ -456,6 +456,17 @@ local function replaceActive(player: Player)
 	end
 end
 
+-- Sends the player's active car back to the garage (one car out at a time; a car in a chase or being broken into
+-- stays in the world) and tells them. Used when they steal or are handed another car.
+function VehicleService.ReturnActive(player: Player)
+	local old = activeCars[player]
+	local car = old and CarCatalog[old:GetAttribute("CarId")]
+	replaceActive(player)
+	if old and not old.Parent and car then
+		Remotes.Notify:FireClient(player, ("Your %s went back to your garage."):format(car.Name))
+	end
+end
+
 -- carUuid: the player's saved car record this model represents (Cars[carUuid] in DataService).
 function VehicleService.SpawnCar(player: Player, carId: string, cframe: CFrame, carUuid: string?): Model?
 	if not CarCatalog[carId] then
@@ -475,9 +486,12 @@ end
 
 -- Hands a world spawn to a player. Won by bid (carUuid set): it becomes their active car (replace rule applies).
 -- Stolen (hot = true): State "Hot", not their active car and not in their data until they deliver it.
+-- Either way their previous active car goes back to the garage.
 function VehicleService.ClaimWorldCar(model: Model, player: Player, carUuid: string?, hot: boolean?)
+	if activeCars[player] ~= model then
+		VehicleService.ReturnActive(player) -- a steal too: the car you left parked goes home
+	end
 	if not hot then
-		replaceActive(player)
 		activeCars[player] = model
 	end
 	model:SetAttribute("CarUuid", carUuid)

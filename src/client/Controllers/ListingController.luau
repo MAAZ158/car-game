@@ -1,4 +1,4 @@
--- Listed cars (Phase 7): the confirm panel a car's Buy prompt opens (details, the protection badge, stored cash, a
+-- Listed cars (Phase 7): the confirm panel a car's Buy prompt opens (details, protected or why not, stored cash, a
 -- warning if you can't afford it or your garage is full), and "Unlist" on your own listed cars' prompts.
 -- The server checks everything again when you press Buy.
 local Players = game:GetService("Players")
@@ -94,8 +94,8 @@ local function show(o)
 	panel.Title.Text = ("%s · %s"):format(o.name, o.rarity or "")
 	panel.Price.Text = money(o.price)
 	local lines = { ("Seller: %s · value %s"):format(o.seller, money(o.value)) }
-	if o.protected then
-		table.insert(lines, ("PROTECTED: can't be stolen for %d days after you buy it."):format(o.protectDays))
+	if not o.yours then
+		table.insert(lines, o.protection or "")
 	end
 	if o.storedCash > 0 then
 		table.insert(lines, ("+%s stored cash comes with it."):format(money(o.storedCash)))

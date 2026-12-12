@@ -51,12 +51,31 @@ function ListingService.MinPrice(record): number
 	return math.ceil(record.BaseValue * cfg.ListingMinPercent)
 end
 
--- Whether a sale of this record at this price gives the buyer purchase protection (rule above).
-function ListingService.Protects(record, price: number, now: number?): boolean
+-- Why a sale of this record at this price gives the buyer no purchase protection (rule above); nil: it does.
+function ListingService.NoProtectionReason(record, price: number, now: number?): string?
 	now = now or os.time()
-	return price >= math.ceil(record.BaseValue * econ.ProtectionMinPricePercent)
-		and now - (record.AcquiredAt or now) >= econ.ProtectionMinOwnedHours * 3600
-		and now - (record.LastProtectedAt or 0) >= econ.ProtectionCooldownDays * 86400
+	local pct = econ.ProtectionMinPricePercent
+	if price < math.ceil(record.BaseValue * pct) then
+		return if pct >= 1 then "price under full value" else ("price under %d%% of value"):format(math.round(pct * 100))
+	elseif now - (record.AcquiredAt or now) < econ.ProtectionMinOwnedHours * 3600 then
+		return ("seller owned it less than %d h"):format(econ.ProtectionMinOwnedHours)
+	elseif now - (record.LastProtectedAt or 0) < econ.ProtectionCooldownDays * 86400 then
+		return ("protected in the last %d days"):format(econ.ProtectionCooldownDays)
+	end
+	return nil
+end
+
+function ListingService.Protects(record, price: number, now: number?): boolean
+	return ListingService.NoProtectionReason(record, price, now) == nil
+end
+
+-- The protection line on the board and the Buy panel.
+local function protectionText(record, price: number): (string, boolean)
+	local why = ListingService.NoProtectionReason(record, price)
+	if why then
+		return "❌ Not protected — " .. why, false
+	end
+	return ("🛡️ Protected for %d days after purchase"):format(econ.ProtectionDays), true
 end
 
 local function mine(player: Player, where: string?): { Listing }
@@ -131,12 +150,12 @@ end
 -- the car long enough).
 local function refreshGui(l: Listing, record)
 	local frame = l.gui:FindFirstChild("Frame")
-	local protected = ListingService.Protects(record, l.price)
+	local text, protected = protectionText(record, l.price)
 	frame.Title.Text = ("%s · %s"):format(carName(record), record.Rarity or "")
 	frame.Price.Text = money(l.price)
 	frame.Seller.Text = "Seller: " .. l.seller.DisplayName
-	frame.Badge.Visible = protected
-	frame.Badge.Text = ("PROTECTED %d DAYS"):format(econ.ProtectionDays)
+	frame.Badge.Text = text
+	frame.Badge.TextColor3 = if protected then Color3.fromRGB(90, 200, 255) else Color3.fromRGB(255, 140, 140)
 	local stored = record.StoredCash or 0
 	frame.Stored.Visible = stored > 0
 	frame.Stored.Text = "+" .. money(stored) .. " stored"
@@ -146,7 +165,7 @@ end
 local function makeGui(l: Listing)
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "ListingBoard"
-	gui.Size = UDim2.fromScale(10, 5.5) -- studs
+	gui.Size = UDim2.fromScale(12, 6) -- studs
 	gui.StudsOffsetWorldSpace = Vector3.new(0, 7, 0)
 	gui.MaxDistance = 90
 	gui.LightInfluence = 0
@@ -161,7 +180,7 @@ local function makeGui(l: Listing)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = frame
 	for i, row in { { "Title", 0.2, Color3.new(1, 1, 1) }, { "Price", 0.26, Color3.fromRGB(120, 255, 140) },
-		{ "Seller", 0.16, Color3.fromRGB(200, 200, 210) }, { "Badge", 0.18, Color3.fromRGB(90, 200, 255) },
+		{ "Seller", 0.14, Color3.fromRGB(200, 200, 210) }, { "Badge", 0.2, Color3.fromRGB(90, 200, 255) },
 		{ "Stored", 0.16, Color3.fromRGB(255, 215, 90) } } do
 		local t = Instance.new("TextLabel")
 		t.Name = row[1]
@@ -211,9 +230,11 @@ local function listInfo(player: Player, uuid: string, record, stolen)
 		canList, why = false, "No free display spot"
 	end
 	local protectFrom = math.max(ListingService.MinPrice(record), math.ceil(record.BaseValue * econ.ProtectionMinPricePercent))
-	return { value = record.BaseValue, listed = l ~= nil, where = l and l.where, listPrice = l and l.price,
+	local noProtect = ListingService.NoProtectionReason(record, protectFrom)
+	return {
+		protectedLeft = math.max(0, (record.ProtectedUntil or 0) - os.time()), noProtect = noProtect, value = record.BaseValue, listed = l ~= nil, where = l and l.where, listPrice = l and l.price,
 		canList = canList, listWhy = why, minPrice = ListingService.MinPrice(record),
-		protectFrom = if ListingService.Protects(record, protectFrom) then protectFrom else nil,
+		protectFrom = if noProtect then nil else protectFrom,
 		showroomFree = showroomFree, showroomSlots = slots, marketFree = marketFree, marketSpots = marketSpots(),
 		tax = econ.SalesTax, protectDays = econ.ProtectionDays }
 end
@@ -324,8 +345,9 @@ function ListingService.Offer(player: Player, id: string)
 		elseif not DealershipService.GarageHasRoom(player) then "Your garage is full."
 		elseif buyer.Cash < l.price then "Not enough cash."
 		else nil
+	local protection, protected = protectionText(record, l.price)
 	Remotes.ListingOffer:FireClient(player, { id = l.id, carId = record.ModelId, name = carName(record),
-		rarity = record.Rarity, price = l.price, seller = l.seller.DisplayName, protected = ListingService.Protects(record, l.price),
+		rarity = record.Rarity, price = l.price, seller = l.seller.DisplayName, protected = protected, protection = protection,
 		protectDays = econ.ProtectionDays, storedCash = record.StoredCash or 0, value = record.BaseValue, yours = yours,
 		uuid = if yours then l.uuid else nil, warn = warn })
 end
@@ -401,8 +423,10 @@ local function onBuyListedCar(player: Player, id: unknown, price: unknown)
 	DataService.LogTrade(seller, { t = now, car = record.ModelId, price = cost, other = player.UserId, side = "sell" })
 	l.model:Destroy()
 	local name = carName(record)
-	notify(player, ("You bought %s for %s.%s"):format(name, money(cost),
-		if protect then (" Protected from theft for %d days."):format(econ.ProtectionDays) else ""))
+	notify(player, ("You bought %s for %s."):format(name, money(cost)))
+	if protect then
+		notify(player, ("Your %s is protected for %d days"):format(name, econ.ProtectionDays))
+	end
 	notify(seller, ("%s bought your %s: +%s (%s tax)."):format(player.DisplayName, name, money(cost - tax), money(tax)))
 	-- shortcut: two separate profile saves, so a server crash between them could lose or double one trade (the same
 	-- window as stolen-car delivery); move trades to a MessagingService/DataStore transaction if that ever shows up.

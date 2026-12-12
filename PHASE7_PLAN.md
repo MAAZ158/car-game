@@ -328,8 +328,20 @@ Market = { Spots = 24, MaxListings = 3, ListingMinPercent = 0.5, BuyRange = 15, 
      - the seller has owned it **≥ 24 h** (`ProtectionMinOwnedHours`, from `AcquiredAt`), and
      - the car hasn't had purchase protection in the last **7 days** (`ProtectionCooldownDays = 7`).
    - `record.LastProtectedAt` is a new field that **travels with the car's record** through sales (and steals), so trading it back and forth can't renew it.
-   - The listing badge follows this rule live: "🛡️ Protected on purchase" or "❌ Not protected".
+   - The listing badge follows this rule live: "🛡️ Protected for 3 days after purchase" or "❌ Not protected — <reason>" (feedback below).
 2. **Uncollected car-earnings cash goes to the buyer with the car.** The listing shows it as **"+$X stored"**.
 3. **No showroom-listings board in the marketplace.** That's the Phase 8 iPad Market app.
 
 Approval points 2 and 3 are combined into one stop (owner): once list, unlist and buy all work, report screenshots, the security tests and the protection test.
+
+## Owner's playtest feedback (2026-12-12)
+1. **Stolen-car deadlines and chase length:** see PHASE5_PLAN.md "Deadlines" (player cars 120 s, Super/Hyper 300 s with an owner-only part after 2:00; spawn cars never time out).
+2. **Stealing a car sends your previous active car back to your garage** (also when a chase hands you the car), so you never have two cars out.
+3. **Purchase protection, always visible.** The owner's test car (a $22,000 Kestrel GT bought for $11,000) wasn't protected because the price was under full value; nothing said so. Now:
+   - the listing board and the Buy panel show "🛡️ Protected for 3 days after purchase" or "❌ Not protected — price under full value / seller owned it less than 24 h / protected in the last 7 days";
+   - the List dialog says why a car can't give protection;
+   - after buying: "Your <car> is protected for 3 days";
+   - the garage row shows "🛡️ 2d 23h left";
+   - a protected car out in the city has a 🛡️ above it and no Steal prompt (a forced steal is refused);
+   - Studio dev panel: "Age my cars 25 h" (for testing the 24 h rule).
+4. **Simple driving controls** (tools/BuildCars.luau): W/Up accelerate, S/Down brake and reverse, A/D steer, Shift drift (gamepad: triggers, left stick, B drift; phone: tap buttons). Automatic gearbox only. Every other A-Chassis control is removed: gears (E/Q), clutch, handbrake, TCS/ABS/CS toggles, gearbox mode (M), mouse steering, the Ignition plugin (F / gamepad B), the key-rebinding panel (V), the gauges' clickable buttons and V hide toggles, and the phone's Tap/Tilt switch.

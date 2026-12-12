@@ -14,6 +14,52 @@
 >   screens can disagree about whether the cars met at all. Moving cars make that guess bigger.
 > - Checked in the same test: the log prints from the dev panel button (real F4 + click), and a counted ram logs as "HIT".
 
+## 2026-12-12 — Phase 7: owner's playtest feedback (branch `phase7-draft`, not merged)
+
+**1. Stolen-car deadlines** (Config `Steal.DeliverTime` 120 / `DeliverTimeRare` 300; `ChaseService`; PHASE5_PLAN.md "Deadlines"):
+- Player car, Stock/Street/Sport: deliver within 120 s of the chase start or it goes back to the owner (unchanged rule, new texts).
+- Player car, Super/Hyper: deadline 300 s. Chasers are dropped at 2:00 ("Time's up for chasers — only the owner chases
+  now"); the chase goes on owner-only ("CHASE · OWNER ONLY") until 5:00 or delivery.
+- Spawn car, any rarity: never removed by a timer. A Super/Hyper spawn chase ends at 2:00: "Chase over — <Name> keeps
+  the car (deliver it any time)". The 60 s store lock and 30 s abandon rule stay.
+- HUD: the thief of a player car sees "deliver in m:ss"; the owner the time left; chasers their own time.
+- Timers count from the start of phase 1 (after the 7 s cutscene, when the car is held), as before.
+
+**2. Stealing a car sends your previous car back to your garage** (`VehicleService.ReturnActive`, from `ClaimWorldCar`
+and `StealService.Handover`), with "Your <car> went back to your garage." A car in a chase or being broken into stays;
+a contract car is returned too (the contract then fails: "your car is gone").
+
+**3. Purchase protection.** Why the owner's live test car wasn't protected (read-only check of the live DataStore): the
+Kestrel GT is worth $22,000 and was bought for $11,000 (50%), so rule B gave no protection, correctly; nothing said why.
+No code bug found in the rule, the record or `IsStealable`. Now always visible:
+- listing board + Buy panel: "🛡️ Protected for 3 days after purchase" or "❌ Not protected — price under full value /
+  seller owned it less than 24 h / protected in the last 7 days"; the List dialog says why too;
+- after buying: "Your <car> is protected for 3 days"; garage row "🛡️ 2d 23h left";
+- a protected car in the world has a 🛡️ above it (server BillboardGui, `StealService.updateShield`) and no Steal prompt;
+- Studio dev panel → Skip → "Age my cars 25 h".
+
+**4. Simple driving controls** (`tools/BuildCars.luau`): W/Up, S/Down, A/D, Shift drift only; automatic gearbox; every
+other A-Chassis binding deleted from `Tune.Controls`; Ignition (F / gamepad B), Controls Module (V), MSteer Camera
+plugins removed; the gauges' click buttons and V toggles cut; the phone Tap/Tilt switch hidden. Dry run on an unparented
+chassis copy passed (only W/S/A/D, arrows, gamepad triggers + stick left). **Templates not rebuilt yet** (waiting for
+the owner's OK). Backup before the rebuild: `g:\roblox games\backups\car-game-before-simple-controls-2026-12-12.rbxm`.
+
+**Tests** (3-player multiplayer playtest; steals by real F with the unlock solver, join by real J, ram by real W, buy
+prompt by real E; the Buy press, List and dev panel button sent their remotes from the client):
+| Test | Result |
+|---|---|
+| Street player car (Vanta) not delivered | Thief HUD "deliver in 1:53", owner "1:52 left"; at **120.1 s** "Time's up — the car went back to its owner", owner "Your Vanta Coupe was returned to your garage", record kept |
+| Previous car returned on steal | P2's parked Pacer despawned at the steal, still in P2's data, "Your Pacer Hatch went back to your garage." |
+| Super player car (Nyx) | Thief "deliver in 4:48", owner "4:47 left", chaser P3 (joined by J) "1:46 left". At 2:00 P3 dropped ("Time's up for chasers…", InChase cleared); owner + thief "CHASE · OWNER ONLY", 2:50 left. Owner's real ram counted (HP 100 → 90). At **300.0 s** back to the owner |
+| Take back in the owner-only part | (chaser time shortened to 15 s, this playtest only) owner on foot, real F → "Owner recovered the car" |
+| Spawn cars: Super (Nyx) + Stock (Bolt) | Super chase ended at 120.0 s "Chase over — Player2 keeps the car…"; both still Hot with their thieves at 2:26; delivered at 2:47 into each thief's garage |
+| Protection reasons | Boards: "seller owned it less than 24 h" (before aging), "price under full value" (Vanta at $3,000), "protected in the last 7 days" (resale of the bought Kestrel) |
+| Protected purchase end to end | After "Age my cars 25 h" the board turned "🛡️ Protected…" live; P2 real E → panel "🛡️ Protected for 3 days after purchase"; bought → "Your Kestrel GT is protected for 3 days", ProtectedUntil +3.00 d; garage row "🛡️ 2d 23h left"; driven in the city: 🛡️ shown, P3 at 6 studs has no Steal prompt; forced-on prompt + real F → "This car can't be stolen right now." |
+
+Cleanup: 9 test cars removed; Player1/2/3 back to $13,950 / $11,000 / $1,000, their own cars, empty trade logs, the
+25 h aging undone.
+Not tested yet: the driving controls (after the rebuild); tablet; phone layout of the new texts.
+
 ## 2026-12-12 — Phase 7: build tools run in edit mode (owner approved both)
 
 - `tools/BuildMarketplace.luau` run in edit mode (owner's OK): `workspace.Marketplace` built on the empty ParkingLot at

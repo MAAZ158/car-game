@@ -398,6 +398,7 @@ function DevPanelController.Start()
 	button(r, "Store wait", 90, function() send("SkipStore") end)
 	button(r, "Countdown", 90, function() send("SkipCountdown") end)
 	button(r, "Abandon", 90, function() send("SkipAbandon") end)
+	button(r, "Age my cars 25 h", 130, function() send("AgeCars") end) -- for the purchase protection rule
 
 	-- ── 7. Time of day ──────────────────────────────────────────────────────
 	r = row("Time")

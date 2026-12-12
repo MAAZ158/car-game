@@ -95,6 +95,11 @@ local function open(cars)
 			row.Parent = list
 			local tag = if entry.stolen then "  - STOLEN" elseif entry.listed then "  - LISTED " .. money(entry.listPrice or 0)
 				elseif entry.out then "  - OUT" else ""
+			local left = entry.protectedLeft or 0 -- purchase protection (Phase 7)
+			if left > 0 then
+				tag ..= if left >= 86400 then ("  🛡️ %dd %dh left"):format(left // 86400, left % 86400 // 3600)
+					else ("  🛡️ %dh %dm left"):format(left // 3600, left % 3600 // 60)
+			end
 			-- Second line: car earnings stored in it and the drive that collects them.
 			local b = textButton(row, ("%s  (%s)%s\n%s stored · drive %s studs"):format(car.Name, car.Rarity, tag,
 				money(entry.storedCash or 0), commas(entry.collectDistance or 0)), rowHeight,
@@ -334,7 +339,7 @@ local function build()
 			table.insert(lines, ("You get %s after %g%% tax."):format(money(p - math.floor(p * e.tax)), e.tax * 100))
 		end
 		if not e.protectFrom then
-			table.insert(lines, "No purchase protection for this car right now.")
+			table.insert(lines, ("No purchase protection: %s."):format(e.noProtect or "not now"))
 		elseif p and p >= e.protectFrom then
 			table.insert(lines, ("Buyer gets %d-day theft protection."):format(e.protectDays))
 		else
