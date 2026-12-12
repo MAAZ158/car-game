@@ -1,6 +1,6 @@
-# Phase 8: the in-game pad ("iPad") (design doc §13, §17 Phase 8)
+# Phase 8: SORA, the in-game pad (design doc §13, §17 Phase 8)
 
-Status: plan only, waiting for approval point 1 (the owner's OK and answers to the open questions). No code yet.
+Status: **approved by the owner (approval point 1, 2026-12-13)** with the answers under "Owner answers" at the end. Building step A on `phase8-draft`.
 
 **Done when:**
 1. The pad opens and closes with **I** (PC), an on-screen button (phone/tablet, also clickable on PC) and **gamepad Y**, on foot and while driving.
@@ -110,7 +110,7 @@ Status: plan only, waiting for approval point 1 (the owner's OK and answers to t
 - The card style of ContractController / BeginnerPick.
 
 ## §A Opening, look and scaling
-- **Name in the game:** "iPad" is Apple's trademark (open question 1). The plan calls it "the pad"; code uses `PadController`, `src/client/Pad/<App>.luau`.
+- **Name in the game:** **SORA** (answer 1): title, button label, home screen and every player-visible text. Never "iPad" anywhere a player can see. Code uses `PadController`, `src/client/Pad/<App>.luau`.
 - **Keys:**
   - **I** on PC. Roblox's default camera uses I/O to zoom. Bind with `ContextActionService:BindActionAtPriority` above the camera and Sink, so I opens the pad and doesn't zoom (wheel and O still zoom).
   - **Gamepad ButtonY**, which is free: Y was tapped while driving in the Phase 7 test and did nothing. Taken already: B drift, X prompts, A jump, R2/L2/stick driving.
@@ -176,7 +176,7 @@ Status: plan only, waiting for approval point 1 (the owner's OK and answers to t
 - **The active car:**
   - Refused if driven ("Get out first"), in a chase, `IsProtected` (Hot / being stolen), or on a contract.
   - If parked with no driver, `Despawn` → display spot.
-  - `EconomyService.sellInfo`'s "Out in the city" refusal applies to instant sell only. A new `forListing` flag drops it, subject to open question 2 (recall exploit).
+  - `EconomyService.sellInfo`'s "Out in the city" refusal applies to instant sell only. A new `forListing` flag drops it, with the 100-stud rule (answer 2).
 - Unlisting still puts the car in your garage (stored).
 
 ## §4 Leaderboard app (decision 6)
@@ -228,7 +228,7 @@ Status: plan only, waiting for approval point 1 (the owner's OK and answers to t
   - when `os.time() ≥ GivenAt + 86400`, pick 3 different challenges uniformly from 22 (any mix), set `GivenAt = now`, and drop the old set.
   - Offline time counts: a player back after 3 days gets a new set at once, counted from then.
   - Countdown = GivenAt + 86400 − now.
-- **Done:** auto-paid via `AddCash` with a toast and an Alerts entry (open question 3). Done can't repeat; the reward is paid exactly once.
+- **Done:** auto-paid via `AddCash` with a toast and an Alerts entry (answer 3: "Challenge complete! +$X"). Done can't repeat; the reward is paid exactly once.
 - **Tracking, on the server only:** a new `ProgressService.Event(player, name, info)`, called from existing services at the real moment:
 
 | Event | Called from | Challenges |
@@ -242,14 +242,14 @@ Status: plan only, waiting for approval point 1 (the owner's OK and answers to t
 | `topRammer` | ChaseService award at HP 0 | top rammer at HP 0 |
 | `recover` | ChaseService owner recovers / Take back | win back your car |
 | `sell` / `list` / `buy` | EconomyService instant sell, ListingService list and sale | sell or list; buy at the Car Market |
-| `income` {amount} | earnings, contract pay, chase rewards (open question 4) | $10,000 in a session (in-memory session total) |
+| `income` {amount} | earnings, contract pay, chase rewards (answer 4) | $10,000 in a session (in-memory session total) |
 | `drive` {studs} / `drift` {s} | ProgressService 5 Hz sampler | 10,000 studs; drift 30 s |
 | `visitMarket` | ProgressService 1 Hz: character inside `workspace.Marketplace`'s box | visit the Car Market |
 
 - **Anti-farming:**
   - Steal challenges count each victim once per challenge (`Seen[slot][userId]`). A spawn car's key is its spawn id.
   - Drive and drift use `EarningsService.TrustedStep` on any car you drive (own or Hot). Drift = slip angle within `Drift.MinSlipAngle..MaxSlipAngle` at ≥ `Drift.MinSpeed`, from the server's view of the car.
-  - "Sell or list" counts a listing only once it has stayed listed 5 min or sold (open question 5).
+  - "Sell or list" counts a listing only once it has stayed listed 5 min or sold (answer 5).
   - Rewards only from these server events. No client remote touches progress.
 - **App:** 3 cards (text, difficulty colour + label, progress bar n/goal, reward), the countdown, done ✓.
 
@@ -285,7 +285,7 @@ Status: plan only, waiting for approval point 1 (the owner's OK and answers to t
   - owner: recovered = won; the thief kept it = lost;
   - chaser who takes the car = won.
 
-  (open question 8)
+  (answer 8: OK)
 
 ## §12 Camera app (decision 14)
 - Client only. Allowed on foot or in a car below 5 studs/s.
@@ -349,7 +349,7 @@ Settings = { defaults + ranges },
 ## §18 Exploits and risks
 - Pad remotes in a chase (Allowed).
 - Forced buy from afar (distance check).
-- **Listing as a recall** (open question 2).
+- **Listing as a recall:** a car out in the city lists only with no other player within 100 studs and no break-in, steal alert or chase on it (answer 2).
 - **Text abuse:**
   - friends only, filter, privacy, rate, length, blocked;
   - messages from the filter only;
@@ -408,15 +408,14 @@ Settings = { defaults + ranges },
 4. **Step C:** ProgressService (stats, Profile, Collection, Daily Challenges), Camera, Coming-soon tiles → **approval point 4**.
 5. **Final playtest** (incl. live texts with a friend) → merge and publish → **approval point 5**.
 
-## Open questions
-1. **Name:** "iPad" is Apple's trademark, and Roblox's rules ban using others' trademarks. Recommend an original name, e.g. "CarPad" / "Pad" (the owner picks). The code says Pad either way.
-2. **Listing a parked car out in the city from the pad:** listing then unlisting recalls the car to your garage from anywhere. That lets an owner make their car vanish when a thief walks up, and acts as free fast travel for the car. Recommend: a car parked out in the city can be listed only if no other player is within 100 studs and no break-in or steal alert is running; otherwise "Drive it to your dealership first". (Alternative: only stored cars and the car parked in your dealership, as Phase 7.)
-3. **Challenge rewards:** paid automatically on completion (recommended) or with a Claim button.
-4. **"Earn $10,000 in one session":** count car earnings, contract pay and chase rewards (recommended); not car sales or listings (that's selling assets, easy to farm with a friend).
-5. **"Sell or list a car":** a listing counts only after it stayed listed 5 minutes or sold (recommended), so list/unlist isn't $1,000 for two clicks.
-6. **Alerts and texts history:** this session only (recommended; nothing stored), or saved.
-7. **"Buy a car at the Car Market":** any listed car, the marketplace building or a showroom (recommended), or only the building.
-8. **Chases won/lost:** the definitions above OK?
-9. **Unfinished challenges** vanish when the new set comes (recommended), or carry over.
-10. **Steal challenges** count at the moment the steal succeeds (recommended), not on delivery ("deliver" has its own challenges).
-
+## Owner answers (approval point 1, 2026-12-13)
+1. **Name:** the pad is called **"SORA"** in the game (title, button label, home screen, all texts). Never "iPad" anywhere a player can see.
+2. **Listing a car parked out in the city from SORA:** allowed only if no other player is within 100 studs and no break-in, steal alert or chase involves the car; otherwise "Drive it to your dealership first".
+3. **Challenge rewards** are paid automatically on completion, with a "Challenge complete! +$X" notification.
+4. **"Earn $10,000 in one session"** counts car earnings, contract pay and chase rewards only (not car sales or listings).
+5. **"Sell or list a car"** counts only once the listing has stayed 5 minutes or sold.
+6. **Alerts and texts history:** this session only (nothing saved).
+7. **"Buy a car at the Car Market"** counts for the marketplace building or a showroom.
+8. **Chases won/lost:** the plan's definitions are OK.
+9. **Unfinished challenges** disappear when the new set arrives.
+10. **Steal challenges** count the moment the steal succeeds.
