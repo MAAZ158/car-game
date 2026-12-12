@@ -27,6 +27,7 @@ local CarSpawnService = require(script.Parent.CarSpawnService)
 local DataService = require(script.Parent.DataService)
 local DealershipService = require(script.Parent.DealershipService)
 local VehicleService = require(script.Parent.VehicleService)
+local ProgressService = require(script.Parent.ProgressService)
 
 type Kind = "spawn" | "player" | "hot"
 type Attempt = {
@@ -343,6 +344,11 @@ end
 local function steal(attempt: Attempt)
 	local player, model = attempt.player, attempt.model
 	local name = carName(model)
+	-- Daily challenges / Profile: counted now; the victim (a world spawn, or the player who held it) counts once.
+	local carId = model:GetAttribute("CarId")
+	local stealInfo = { carId = carId, rarity = model:GetAttribute("Rarity") or (CarCatalog[carId] or {}).Rarity,
+		value = (CarCatalog[carId] or {}).BaseValue or 0,
+		key = if attempt.spawn then "spawn:" .. attempt.spawn.id else "user:" .. tostring(model:GetAttribute("OwnerUserId")) }
 	if attempt.spawn then
 		CarSpawnService.EndSpawn(attempt.spawn, "stolen", false) -- cancels the countdown and all bids; nobody pays
 		model:SetAttribute("HotSpawnCar", true)
@@ -351,6 +357,7 @@ local function steal(attempt: Attempt)
 		hotCars[model] = { thief = player, lastDriven = os.clock() }
 		seatThief(model, player)
 		Remotes.Notify:FireAllClients(("%s stole the %s!"):format(player.DisplayName, name))
+		ProgressService.Event(player, "steal", stealInfo)
 		if StealService.OnSteal then
 			StealService.OnSteal(model, player, "spawn")
 		end
@@ -390,6 +397,7 @@ local function steal(attempt: Attempt)
 	seatThief(model, player)
 	Remotes.Notify:FireAllClients(("%s stole %s's %s!"):format(player.DisplayName,
 		victim and victim.DisplayName or "someone", name))
+	ProgressService.Event(player, "steal", stealInfo)
 	if attempt.kind == "player" and StealService.OnSteal then
 		StealService.OnSteal(model, player, "player")
 	end

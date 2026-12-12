@@ -14,6 +14,277 @@
 >   screens can disagree about whether the cars met at all. Moving cars make that guess bigger.
 > - Checked in the same test: the log prints from the dev panel button (real F4 + click), and a counted ram logs as "HIT".
 
+## 2026-12-13 — Phase 8 — APPROVED, merged
+
+- The owner approved Phase 8 (SORA) after the final playtest.
+- Local backup before merging: `G:\roblox games\car-game-backups\place-before-phase8-merge-2026-12-13.rbxm` (Workspace City/Dealerships/Marketplace, ReplicatedStorage, ServerStorage, ServerScriptService, StarterPlayer, StarterGui, Lighting; MCP cannot run File → Save to File).
+- `phase8-draft` was merged into `main` as a merge commit (no squash) and `main` was pushed. `rojo build` passes.
+- Publishing (File → Publish to Roblox) is done by the owner in Studio, so the live game gets SORA.
+
+## 2026-12-13 — Phase 8 step C: Texts removed; Profile, Collection, Daily Challenges, Camera (branch `phase8-draft`, merged 2026-12-13)
+
+**Texts removed (owner, approval point 3).** Deleted `Pad/Texts.luau` and `TextsService.luau` (with the `SORA_` TextChannels and friend checks), the remotes `SendText`/`TextReceived`/`GetContacts`/`Contacts`/`TextResult`, `Config.Texts`, the "Text from …" Alerts kind and the Texts badge. PHASE8_PLAN.md and the patch note were updated. Checked in a playtest: no tile, no remote, 0 `SORA_` channels; the home grid, Alerts and Menus still work.
+
+**Built**
+- `ProgressService` (server only): stats, the daily set, the Progress remote (`GetProgress` → `Progress`).
+  - Hooks call `ProgressService.Event` at the real moment from Steal/Chase/Contract/Dealership/Earnings/Economy/Listing.
+  - A 5 Hz sampler tracks drive studs and drift seconds through `Util/TrustedStep` (the earnings check, now shared: speed ≤ top speed × factor, upright, on the ground).
+  - A 1 Hz tick handles time played, the Car Market visit (Marketplace box) and the 24 h set.
+- Data: `Stats`, `Daily = { GivenAt, Set, Seen }`, `EverOwned` (set in AddCar/AddRecord/TransferRecord, and back-filled on load from the cars owned now).
+- `shared/Challenges.luau`: the pool of 22 (7 Easy, 8 Medium, 7 Hard, the owner's list; the count is asserted). Rewards `Config.Daily.Reward` (Easy $300, Medium $1,000, Hard $3,000) [TUNE].
+  - Paid automatically: "Challenge complete! +$X" toast and an Alerts entry (🏅).
+  - Rules as approved: steals count at the steal, the same victim once per challenge, $10k counts only earnings/contract/chase pay, a listing counts after 5 min or when sold, Market buy = building or showroom, unfinished challenges vanish with the new set.
+- Chase won/lost per the plan. Owner recovers = owner won, holders lost. Thief keeps / chaser takes = holder won, others lost. Timeout or leaving = holders lost.
+- Apps:
+  - **Profile** (👤): net worth, stats, biggest steal.
+  - **Collection** (🚘): every CarCatalog car, owned-ever ones in full; the rest as black ViewportFrame silhouettes with "???"; "x / N collected".
+  - **Daily Challenges** (🎯): 3 cards, a progress bar, the countdown.
+  - **Camera** (📷), photo mode:
+    - orbit around your car or character, at most 40 studs;
+    - hides every ScreenGui, the CoreGui and the touch controls;
+    - filters None/Warm/Cool/B&W/Vivid; Hide controls; a tap shows them again;
+    - exit by button, gamepad B or another menu;
+    - blocked in a chase, in a Hot contract, or above 5 studs/s, and ends if one starts.
+- Raceboard 🏁 and Travel 🧭: greyed "Coming soon" tiles (toast on tap).
+- Dev panel "Daily" row (Studio only): New set, Done 1–3, Age 24 h, Reset stats.
+
+**Tests** (2-player playtest, real keys/clicks where possible; test positioning, giving a known set, and the unlock presses (computed from the zones and sent via `SubmitUnlock` like the client does) were scripted)
+
+| Test | Result |
+|---|---|
+| Easy: Visit the Car Market (P1 walks in) | Done, +$300 once, toast + Alerts entry |
+| Easy: Steal 2 cars | P2 steals P1's car (1/2), P1 steals it back, P2 steals it from P1 again → still 1/2 (Stolen stat 2); a spawn car → 2/2, +$300 |
+| Medium: Sell or list | List + unlist right away → still 0 after the 5-min mark. A listing left up → counted at 5 min, +$1,000 |
+| Medium: Buy at the Car Market | P2 real E at P1's listing + real click "Buy $1,500" → done, +$1,000 (cash 11,300 − 1,500 + 1,000) |
+| Hard: Steal a Super or Hyper | Real F at a Nyx Spectre spawn → done, +$3,000; Biggest steal "Nyx Spectre $60,000"; the chase ran out → thief ChasesWon 1, EscapedBy set |
+| Drive anti-farm | Real W counted 558 studs; teleport 3,000 studs and back, then 900 studs/s for 2 s → +0 |
+| 24 h reset | Dev "Age 24 h" → new set within 1 s, countdown 24 h, the unfinished Drive 10k gone |
+| Rejoin | Stats, set, done flags, GivenAt, EverOwned all the same after the playtest restart; no double pay |
+| Collection | Back-fill: P1 PacerHatch, P2 RookWagon, owner PacerHatch + AurexZenith. Counter 2/7 after a test car was added; silhouettes for the rest |
+| Photo mode | Wheel out capped at 40.0 studs; real drag orbits; filters; Hide + tap. A chase start or Hot contract exits it with 16/16 HUDs back; blocked at 70 studs/s; Exit button restores camera, CoreGui, touch controls |
+
+**Fixes during testing:**
+- The Profile icon 🪪 showed as an empty box, so it's now 👤.
+- The photo drag now uses position changes (Studio's input simulator sends no Delta).
+- The phone touch controls are hidden in photo mode (`GuiService.TouchControlsEnabled`, restored on exit), and so is any ScreenGui added while it's on.
+- The hint was shortened for phones.
+
+**Screenshots** (local, `screenshots/phase8-stepC/`, git-ignored): home, Daily, Profile, Collection and Camera on PC, iPhone 13 and iPad (landscape).
+
+**Not tested:** gamepad (Thumbstick2 orbit, B exit) and real pinch zoom; the other 17 challenges by real play (each one's event hook is in place); drift (same trusted-step gate as drive).
+
+**Test data removed:** P1 $13,950 + PacerHatch, P2 $11,000 + RookWagon. The test RookWagon and both trade-log entries are gone. Stats, Daily and EverOwned were reset (EverOwned back to the back-filled cars) for P1, P2 and the owner account; NetWorth_Studio is empty (writes stubbed before leaving).
+
+## 2026-12-13 — Phase 8 step B: Settings, Alerts, Updates, Leaderboard, Texts (branch `phase8-draft`, merged 2026-12-13)
+
+Step A approved (approval point 2). Waiting for **approval point 3**.
+
+**Built:**
+- **Settings** (`Config.Settings` [TUNE] holds the defaults and ranges; saved in the profile as `Settings`).
+  - `SaveSettings`: rate 2 s. `PadService.CleanSettings` keeps known keys only, type-checks booleans, clamps numbers
+    (NaN → default) and checks choices.
+  - Client: `src/client/Settings.luau` (Get/Set/OnChanged; saves while there are unsaved changes) and
+    `SettingsController`.
+  - SettingsController handles:
+    - the SoundGroups Engine (car sounds), Effects (SoundService sounds) and Music (no music yet);
+    - field of view;
+    - Low effects (Bloom/SunRays/DepthOfField off, no crash sparks);
+    - left-handed A-Chassis drive buttons.
+  - The existing controllers read the rest:
+    - crash shake (CrashController);
+    - mini map on/off and size (MapController; cash, drift hint and drift button follow the size);
+    - key hints ("[R]", "(Shift / B)", "[I]");
+    - km/h or mph (DriftController);
+    - spawn alerts (banners and rings; still logged in Alerts);
+    - chase invites (banner only; J still joins; still logged);
+    - button size (SORA, DRIFT, Flip);
+    - left-handed (SORA and DRIFT).
+- **Alerts:** session-only, last 50 (`Config.Alerts.Keep`), with an unread badge.
+  - `Notify(text, kind)`: contract fail/complete and sales (instant sell, a listing bought or sold) pass a kind; plain
+    toasts don't.
+  - Also logged: car spotted, steal alert, chase invite, chase result, "Text from …".
+- **Updates:** `src/shared/PatchNotes.luau` (note 1: "Welcome to the city!", Phases 1–8). "New" badge until opened;
+  `SeenUpdates` (rate 2 s, clamped) saves `LastSeenUpdate`.
+- **Leaderboard:** "This server" (leaderstats NetWorth) and "All servers · top 10".
+  - Store: OrderedDataStore `NetWorth_v1`; `NetWorth_Studio` in Studio.
+  - Writes: at most every 5 min per player, only when the value changed, plus on leave.
+  - Reads: every 5 min per server, cached, with names from UserService.
+  - Every call is pcall-ed. The app shows "updated n min ago", or "unavailable right now" if nothing was ever read.
+  - The Studio log prints the sorted-store request budget on every read and write.
+- **Texts** (`TextsService` + `Pad/Texts.luau`): friends in this server only. Nothing is saved.
+  - **Changed from the plan:** `TextFilterResult:GetChatForUserAsync` is deprecated and returns "" (live too; found in
+    the first test). Texts now go through **TextChatService**, which filters each message for its receiver and applies
+    chat privacy and blocking.
+  - For each pair of friends here who may chat (`IsFriendsWith`, cached; `TextService:CanUsersDirectChatAsync`), the
+    server makes a private TextChannel `SORA_<low>_<high>` with only those two in it.
+  - The channel's server `ShouldDeliverCallback` refuses a text unless:
+    - SORA is allowed;
+    - it is ≤ 150 characters;
+    - the sender keeps to one text every 2 s;
+    - the two are still friends.
+  - A refusal reaches the sender as `TextResult` ("Not sent: …"). The receiver also drops texts from blocked players.
+    The channels are removed when either player leaves.
+
+**Tested** (2-player multiplayer playtests + solo with the device simulator; real keys and clicks unless noted):
+- **Settings take effect** (P2; set through the Settings module; FOV and mini map also by real clicks on the app's
+  buttons):
+  - Volumes: Music 0.2, Effects 0.3, Engine 0.4 on the groups. All 74 sounds of a spawned car were in Engine; the
+    SoundService sounds were in Effects.
+  - FOV 85 (and 70 → 75 with a real click on +).
+  - Mini map hidden (also by a real click); Large = 286 px.
+  - Speed label "0 mph". Key hints off: "hold DRIFT", "Flip car", "SORA".
+  - Low effects: Bloom, SunRays and DepthOfField off.
+  - Button size 1.2: DRIFT 91 px. Left-handed: SORA and DRIFT moved sides.
+  - **Crash, a real ram into a parked car:**
+    - with shake off and Low effects on: crash sound, no sparks, camera roll 0;
+    - with both switched back: sparks, and camera roll 0.0205.
+  - Spawn alerts off: a real spawn (SpawnNow) showed no banner and an invisible ring. Switching them on showed both.
+  - Chase invites off: the invite banner stayed hidden.
+  - Both were still logged in Alerts.
+- **Forced bad SaveSettings:**
+  - MusicVolume NaN → 0.5;
+  - EffectsVolume 5 → 1;
+  - EngineVolume "loud" → 1;
+  - FieldOfView -20 → 60;
+  - MapSize "Huge" → Normal;
+  - CrashShake "yes" → default;
+  - ButtonSize 99 → 1.4;
+  - the unknown key "Hack" dropped.
+- **Rejoin:**
+  - P2: FOV 85, music 0.2, mph, mini map off, left-handed and Updates seen were all back after a new playtest.
+  - Studio account: the left-handed phone layout came back after a restart.
+- **Alerts:** a contract Notify with a kind was logged with badge 1 (SORA button and tile); a plain "Bid at least" toast
+  was not. Spawn, chase invite and "Text from" entries were also logged (badge 4).
+- **Updates:** "New" on the SORA button and the tile. Opening it with a real click cleared both and saved
+  `LastSeenUpdate = 1`.
+- **Leaderboard:**
+  - Both lists showed (P1 $13,950, P2 $11,000).
+  - Writes and reads were logged with the budget ("sorted writes 366, sorted reads 132").
+  - A failing stub store: `ReadNow` didn't throw, logged "read top 10 (failed)", and the app kept the cached list
+    ("updated 3 min ago").
+  - With no list ever read, it shows "All servers · unavailable right now".
+- **Texts:**
+  - P1 typed "hi, meet me at the marketplace" in the app (real clicks, real typing, Enter). Typing "i" didn't toggle
+    SORA. The server's callback passed it and the sender saw it.
+  - Spam: the second text within 2 s → "Not sent: Slow down: one text every 2 s."
+  - 151 characters → "Not sent: Too long (max 150 characters)."
+  - The pair marked not-friends → "Not sent: You can only text friends."
+  - Receiver side (P2): message-shaped input to `Texts.OnMessage` gave:
+    - badge 1 on the Texts tile and SORA button;
+    - an Alerts "Text from Player1" entry;
+    - the bubble shown on opening the chat (real clicks);
+    - unread cleared.
+  - This test found a bug, now fixed: the friend id was lost for the player whose id comes first in the channel name.
+- **Screenshots:** 18 shots in `screenshots/phase8-stepB/`, kept local (git-ignored: they show the account's display
+  name):
+  - PC, iPhone 13 and iPad of Leaderboard, Texts (chat; empty list on PC), Alerts, Updates and Settings;
+  - phone driving, normal and left-handed.
+  The Texts chat screenshot used a stand-in contact (solo has no friend in the server).
+- **Logs:** no errors from the new code.
+- **Test data removed:** Settings `{}` and `LastSeenUpdate` 0 for Player1, Player2 and the Studio account. The
+  NetWorth_Studio entries were removed (store empty), with writes stubbed before leaving. Player1 $13,950 + Pacer
+  Hatch, Player2 $11,000 + Rook Wagon, Studio account $1,000 + Pacer Hatch + Aurex Zenith, as before.
+
+**Not tested (Studio can't):**
+- **Real delivery between two players.** Studio test players get nothing back from Roblox's filter: even a plain
+  message in the default general chat never reached the other test client, although the server's delivery callback
+  approved it for both. Every server-side check was tested; the receiver's UI was tested by feeding its handler.
+- **A filtered word being replaced:** same reason (no filtered text comes back for test players). TextChatService
+  filters every message itself.
+- **Real friendship, CanUsersDirectChatAsync and blocking:** test players can't be friends (a Studio-only rule counts
+  them as friends).
+- All of the above need the owner's live test with a friend (approval point 5).
+- **Not checked:** whether SORA texts also show in the Roblox chat window as a separate channel.
+- Gamepad buttons, and real devices (simulator only).
+
+**Fixed during the tests:**
+- Texts moved to TextChatService (above).
+- The receiver bug (above).
+- **Left-handed on phones:**
+  - Mirroring swapped the steer arrows' order (now swapped back).
+  - It moved A-Chassis's Jump (get out) behind the mini map; only the drive buttons are mirrored now.
+  - SORA covered the cash label; on touch it now sits just right of the map column.
+- **DRIFT overlapped the A-Chassis steer buttons on phones** (from Phase 5, worse with a bigger button size). It now stays
+  above the drive row; on short phones it sits just right of the map and cash column.
+
+## 2026-12-13 — Phase 8 step A: SORA shell, Market, Garage, My Dealership (branch `phase8-draft`, merged 2026-12-13)
+
+Plan approved with the owner's 10 answers (PHASE8_PLAN.md, approval point 1; the pad is called **SORA** in the game).
+Waiting for **approval point 2**.
+
+**Built:**
+- `src/client/Menus.luau`: one menu at a time. Garage, Contracts, the Buy panel, the big map and SORA register; opening one
+  closes the other. Spawn-alert banners hide while any menu is open (replaces `menuOpen()`); a bid panel popping up
+  closes SORA.
+- `PadController` + `src/client/Pad/{Ui,Market,Garage,Dealership}.luau`:
+  - Opens and closes with I (bound above the camera and sunk, so I no longer zooms), gamepad Y, and the SORA button on
+    the right edge. Gamepad B goes back, then closes.
+  - Size: a 4:3 device at 70% height on PC, 75% on tablets and 92% on phones. On a phone while driving it is 50%
+    width (`Config.Pad.DriveWidth`; 62% from the plan still covered the ▶/▼ buttons).
+  - Closes, and won't open, during a chase (`InChase`) or a Hot contract (new player attribute `HotContract`, set by
+    ContractService).
+- **Market:** every listing (marketplace and showrooms); sort by price, filter by rarity; "📍 Show on map". No Buy.
+- **Waypoint:** `MapController.SetWaypoint`, shown on both maps, as a world marker and as a chip by the mini map
+  (click to clear). It clears within 25 studs.
+- **Garage:** read-only rows (same builder as the terminal: `DealershipService.GarageRows`), "🏠 Set waypoint home", and
+  "Spawn here 💎 Coming soon" greyed.
+- **My Dealership:** your listings (Map, Unlist) and List… for any car. The list dialog moved to
+  `src/client/ListDialog.luau`, shared with the garage menu.
+- **Server:**
+  - `PadService` (`Allowed`, `GetMarketListings`/`MarketListings`, `GetPadGarage`/`PadGarage`, rate limit 1 s).
+  - `ListCar`: the terminal range check is removed. Away from the garage it needs `PadService.Allowed`.
+  - `EconomyService.SellCheck(..., forListing)`: a car parked out in the city can be listed only with no other player
+    within `Pad.CityListRange` (100) studs. A break-in (`BeingStolen`), Hot car or chase on it refuses ("Not safe
+    now" / "In a chase"), and otherwise the message is "Drive it to your dealership first".
+  - List/Unlist from SORA (`fromPad`) refresh SORA instead of popping the garage menu open.
+
+**Tested** (2-player multiplayer playtest + solo with the device simulator; real keys and clicks unless noted):
+- **I key:** I opened SORA and the camera distance stayed 10.43. Control: with SORA's binding removed, the same I press
+  zoomed 10.43 → 6.34.
+- **Listing from far away:** P2 listed the Nyx from 1,473 studs away with real clicks (My Dealership → List… → List).
+  SORA showed 1/3, and the garage menu stayed closed.
+- **Market and waypoint:** P1 saw the listing and clicked Show on map (chip and world marker at 4,857 studs). The
+  waypoint cleared on arrival.
+- **Forced Buy from 4,857 studs:** "Walk up to the car to buy it."
+- **No overlapping menus:**
+  - SORA → M: big map opens, SORA closes. Map → I: the reverse.
+  - SORA → E on a listed car: the Buy panel opens and SORA closes.
+  - Garage terminal menu → SORA closes.
+- **Chase:** `InChase` was set on the server (a chase sets only that attribute; no full chase was run).
+  - SORA closed ("SORA closed — you're in a chase"), and I refused to open it.
+  - Forced GetMarketListings and GetPadGarage got no reply; a forced ListCar got "Can't list a car right now."
+- **Hot contract (real flow):** taking a Hot contract with SORA open closed it ("No SORA during a Hot contract").
+  `HotContract` cleared when the contract ended.
+- **100-stud rule** (Vanta parked out in the city):
+  - P2 at 40 studs: "Drive it to your dealership first" (on the SORA row too).
+  - P2 600 away, P1 still seated: "Get out first".
+  - P1 out (real Space), break-in flag set: "Not safe now".
+  - Flag cleared: listed at Marketplace spot 2; the parked car was removed and stood on the spot.
+- **Other refusals:** beginner car ("Beginner car"); a price under 50% ("Price must be a whole number from $11,000.");
+  the driven car on the tablet ("Get out first").
+- **Unlist and Back:** Unlist from SORA (real click); the Back button works.
+- **Regression:** the garage terminal menu and its List… dialog (now the shared module) listed the Kestrel with real
+  clicks.
+- **Screenshots:** 14 shots (PC 1733×823, iPhone 13 landscape, iPad 10th gen landscape; home, each app, list dialog,
+  phone and tablet while driving) in `screenshots/phase8-stepA/`. They are kept local only (git-ignored: they show the
+  account's display name).
+- **Logs:** no errors from the new code. The old `rbxassetid://203785492` warning and A-Chassis "Sounds" remote drops
+  appeared when a car was spawned and seated by script.
+- **Test data removed:** the test cars and listings are gone. Player1 $13,950 + Pacer Hatch, Player2 $11,000 + Rook
+  Wagon, and the Studio account $1,000 + Aurex Zenith + Pacer Hatch, as before.
+
+**Not tested:**
+- Gamepad Y/B (the MCP input tool can't send gamepad buttons).
+- A real chase start (only the attribute).
+- A real phone or tablet (simulator only).
+
+**Polish found by the screenshots and fixed:**
+- The ✕ glyph rendered as a box; it is now X.
+- The tile and button icons were tiny.
+- The list dialog's text was oversized on PC, and the page showed through the dialog.
+- Rows were too small to read on a phone.
+- The waypoint chip wrapped onto two lines.
+
 ## 2026-12-13 — Phase 7 — APPROVED, merged and published
 
 - The owner approved Phase 7 after a full playtest.

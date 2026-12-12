@@ -14,6 +14,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local RateLimit = require(ServerScriptService.Util.RateLimit)
 local DataService = require(script.Parent.DataService)
 local VehicleService = require(script.Parent.VehicleService)
+local ProgressService = require(script.Parent.ProgressService)
 
 type Plot = { id: number, marker: BasePart, model: Model?, owner: Player? }
 
@@ -209,13 +210,11 @@ end
 
 -- ── Garage menu and spawning ───────────────────────────────────────────────
 
-local function openGarage(player: Player, plot: Plot)
-	if plot.owner ~= player then
-		return
-	end
+-- One row per owned car: the garage menu and SORA's Garage / My Dealership apps.
+function DealershipService.GarageRows(player: Player): { { [string]: any } }?
 	local data = DataService.GetData(player)
 	if not data then
-		return
+		return nil
 	end
 	local active = VehicleService.GetActiveCar(player)
 	local outUuid = active and active:GetAttribute("CarUuid")
@@ -230,7 +229,14 @@ local function openGarage(player: Player, plot: Plot)
 		end
 		table.insert(list, row)
 	end
-	Remotes.OpenGarage:FireClient(player, list)
+	return list
+end
+
+local function openGarage(player: Player, plot: Plot)
+	local list = plot.owner == player and DealershipService.GarageRows(player)
+	if list then
+		Remotes.OpenGarage:FireClient(player, list)
+	end
 end
 
 -- Re-sends the garage menu (after a sale).
@@ -380,6 +386,8 @@ end
 local finishStore
 
 local function store(player: Player, plot: Plot, model: Model)
+	-- Delivered while its chase is still on, or after escaping one (EscapedBy): the "escape and deliver" challenge.
+	local escaped = model:GetAttribute("ChaseId") ~= nil or model:GetAttribute("EscapedBy") == player.UserId
 	if model:GetAttribute("HotPlayerCar") then
 		-- Delivered: the record moves from the original owner's data to the thief's (may wait on a DataStore call).
 		model:SetAttribute("Storing", true) -- update() skips it meanwhile, so it can't be delivered twice
@@ -394,6 +402,7 @@ local function store(player: Player, plot: Plot, model: Model)
 			model:SetAttribute("OriginalOwnerUserId", nil)
 			model:SetAttribute("State", "Parked")
 			notify(player, "Delivered! The car is yours.")
+			ProgressService.Event(player, "deliver", { escaped = escaped })
 			finishStore(player, plot, model)
 		end)
 		return
@@ -409,6 +418,7 @@ local function store(player: Player, plot: Plot, model: Model)
 		model:SetAttribute("HotSpawnCar", nil)
 		model:SetAttribute("State", "Parked")
 		notify(player, "Delivered! The car is yours.")
+		ProgressService.Event(player, "deliver", { escaped = escaped })
 	end
 	if VehicleService.IsProtected(model) then
 		return

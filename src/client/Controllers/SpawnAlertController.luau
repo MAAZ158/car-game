@@ -7,7 +7,9 @@ local RunService = game:GetService("RunService")
 
 local CarReach = require(ReplicatedStorage.Shared.CarReach)
 local Config = require(ReplicatedStorage.Shared.Config)
+local Settings = require(script.Parent.Parent.Settings)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Menus = require(script.Parent.Parent.Menus)
 
 local player = Players.LocalPlayer
 local SpawnAlertController = {}
@@ -202,18 +204,11 @@ local function onCountdown(u)
 	end
 end
 
--- The garage menu or contract board is open: the alert banners would cover it (phones).
-local function menuOpen(): boolean
-	local playerGui = player:FindFirstChild("PlayerGui")
-	local garage = playerGui and playerGui:FindFirstChild("Garage")
-	local contracts = playerGui and playerGui:FindFirstChild("Contracts")
-	local panel = garage and garage:FindFirstChild("Panel") :: Frame?
-	local board = contracts and contracts:FindFirstChild("Board") :: Frame?
-	return (panel ~= nil and panel.Visible) or (board ~= nil and board.Visible)
-end
-
 local function refresh()
-	list.Visible = not menuOpen()
+	list.Visible = Menus.Current() == nil and Settings.Get("SpawnAlerts") -- a menu covers them on phones; or switched off
+	for _, e in entries do
+		e.ring.Transparency = if Settings.Get("SpawnAlerts") then 0.3 else 1
+	end
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local bidId: number? = nil
 	for id, e in entries do
@@ -238,6 +233,7 @@ local function refresh()
 		shownId = bidId
 		if bidId then
 			amountBox.Text = tostring(entries[bidId].minNext)
+			Menus.Dismiss("Pad") -- SORA would cover the bid panel
 		end
 	end
 	panel.Visible = bidId ~= nil

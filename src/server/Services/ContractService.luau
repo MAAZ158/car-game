@@ -23,6 +23,7 @@ local ChaseService = require(script.Parent.ChaseService)
 local DataService = require(script.Parent.DataService)
 local DealershipService = require(script.Parent.DealershipService)
 local VehicleService = require(script.Parent.VehicleService)
+local ProgressService = require(script.Parent.ProgressService)
 
 local cfg = Config.Contracts
 local LENGTHS = { "Short", "Medium", "Long" }
@@ -39,9 +40,9 @@ local contracts: { [Player]: Contract } = {}
 ContractService.Contracts = contracts -- read by playtest checks
 local nextId = 0
 
-local function notify(player: Player?, text: string)
+local function notify(player: Player?, text: string, kind: string?)
 	if player and player.Parent == Players then
-		Remotes.Notify:FireClient(player, text)
+		Remotes.Notify:FireClient(player, text, kind)
 	end
 end
 
@@ -264,11 +265,14 @@ local function finish(c: Contract)
 		end
 	end
 	sendState(c.player, nil)
+	if c.offer.hot and c.player.Parent then
+		c.player:SetAttribute("HotContract", nil)
+	end
 end
 
 local function fail(c: Contract, text: string)
 	finish(c)
-	notify(c.player, text)
+	notify(c.player, text, "contract")
 end
 
 local function complete(c: Contract)
@@ -276,7 +280,9 @@ local function complete(c: Contract)
 	local pay = payCapped(c.player, c.offer.pay, c.offer.hot)
 	notify(c.player, if pay <= 0 then "Contract done, but you've hit the hourly cap: no pay."
 		elseif pay < c.offer.pay then ("Contract done! +%s (hourly cap reached)"):format(money(pay))
-		else ("Contract done! +%s"):format(money(pay)))
+		else ("Contract done! +%s"):format(money(pay)), "contract")
+	ProgressService.Event(c.player, "contract", { hot = c.offer.hot }) -- completing means it was never wrecked
+	ProgressService.Event(c.player, "income", { amount = pay })
 end
 
 -- A ram on a Hot contract car (ChaseService hit check). At HP 0 the player with the most hits takes the car.
@@ -303,6 +309,11 @@ local function onHit(c: Contract, hitter: Player)
 		end
 	end
 	top = top or hitter
+	for p, part in c.target.parts do
+		if part.hits > 0 then
+			ProgressService.Event(p, "contractWreck") -- everyone who hit it
+		end
+	end
 	local name = (CarCatalog[c.carId] or {}).Name or c.carId
 	local uuid = c.model:GetAttribute("CarUuid")
 	local data = DataService.GetData(c.player)
@@ -384,6 +395,7 @@ local function onTake(player: Player, index: unknown, uuid: unknown)
 		top = CarStats.TopSpeedStuds(CarCatalog[record.ModelId]) * cfg.SpeedFactor, hp = cfg.HotHP, target = nil }
 	contracts[player] = c
 	if offer.hot then
+		player:SetAttribute("HotContract", true) -- SORA closes and refuses while it's set (PadService.Allowed)
 		model:SetAttribute("ContractHP", c.hp)
 		addHotGuis(model, offer.pay)
 		c.target = { driver = player, parts = {}, onHit = function(hitter)

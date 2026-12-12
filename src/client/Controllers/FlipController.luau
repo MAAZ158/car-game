@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Settings = require(script.Parent.Parent.Settings)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 
 local player = Players.LocalPlayer
@@ -92,6 +93,11 @@ function FlipController.Start()
 	Instance.new("UICorner", button).CornerRadius = UDim.new(0, 12)
 	button.Activated:Connect(flip)
 	gui.Parent = player:WaitForChild("PlayerGui")
+	Settings.OnChanged(function(s)
+		local scale = if touch then s.ButtonSize else 1
+		button.Size = if touch then UDim2.fromOffset(240 * scale, 96 * scale) else UDim2.fromOffset(180, 56)
+		button.Text = if touch or not s.KeyHints then "Flip car" else "Flip car [R]"
+	end)
 
 	local acc = 0
 	RunService.Heartbeat:Connect(function(dt)

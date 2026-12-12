@@ -7,15 +7,28 @@ local NAMES = {
 	"SpawnOwnedCar", -- C->S carUuid: take an owned car out of your garage
 	"OpenGarage", -- S->C list of { uuid, carId, out, stolen, sellPrice, canSell, why, holdLeft, storedCash, collectDistance,
 	-- value, listed, where, listPrice, canList, listWhy, minPrice, protectEligible, showroomFree, marketFree }
-	"ListCar", -- C->S carUuid, where ("Market" | "Showroom"), price: put a car on a display spot (Phase 7)
-	"UnlistCar", -- C->S carUuid: take your listed car back to your garage
+	"ListCar", -- C->S carUuid, where ("Market" | "Showroom"), price, fromPad?: put a car on a display spot (Phase 7; from
+	-- anywhere since Phase 8). fromPad: refresh SORA instead of opening the garage menu
+	"UnlistCar", -- C->S carUuid, fromPad?: take your listed car back to your garage
+	"GetMarketListings", -- C->S: SORA Market app (PadService)
+	"MarketListings", -- S->C { { id, carId, name, rarity, price, seller, where, pos, protection, protected, storedCash, yours } }
+	"GetPadGarage", -- C->S: SORA Garage / My Dealership apps
+	"PadGarage", -- S->C { cars = garage rows (as OpenGarage, plus listPos), home = Vector3?, maxListings }
+	"GetPadState", -- C->S: ask for PadState (sent on load too)
+	"PadState", -- S->C { settings (clamped, defaults filled), lastSeenUpdate }
+	"SaveSettings", -- C->S settings table (unknown keys dropped, values clamped: Config.Settings)
+	"SeenUpdates", -- C->S patch note id: the Updates app was opened (clamped to the newest note)
+	"GetLeaderboard", -- C->S
+	"GetProgress", -- C->S: the Profile, Collection and Daily Challenges apps ask on open
+	"Progress", -- S->C { stats, daily = { endsAt, set = { { id, progress, done } } }, everOwned = { [carId] = t } }
+	"Leaderboard", -- S->C { server = { { name, worth, you } }, global = { { rank, name, worth, you } }?, updatedAt? }
 	"ListingOffer", -- S->C { id, carId, rarity, price, seller, protected, storedCash, yours, warn }: a listed car's prompt
 	"BuyListedCar", -- C->S listingId, price: buy it (in person; the price must match)
 	"ContractBoard", -- S->C { offers = { { hot, length, pay, distance } }, cars = { { uuid, carId } }, capLeft, hotCapLeft, busy }
 	"TakeContract", -- C->S offer index, carUuid (the server keeps the offers; the car is one of yours, spawned at your garage)
 	"ContractState", -- S->C { pay, hot, carId, from, points = { Vector3 }, next, started, outUntil?, hp?, maxHp? } or nil
 	"InstantSell", -- C->S carUuid: sell a car in your dealership for Economy.InstantSellPercent of its value
-	"Notify", -- S->C text: short message toast
+	"Notify", -- S->C text, kind?: short message toast; with a kind ("contract" | "sale") it is also logged in SORA Alerts
 	"CarSpawned", -- S->C { id, carId, rarity, minBid, zone: Vector3, radius }: world car alert
 	"SpawnEnded", -- S->C id, reason ("sold" | "stolen" | "gone")
 	"CountdownUpdate", -- S->C { id, timeLeft, topBid, topBidder }

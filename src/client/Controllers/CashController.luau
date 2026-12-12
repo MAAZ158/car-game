@@ -8,6 +8,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Settings = require(script.Parent.Parent.Settings)
 
 local player = Players.LocalPlayer
 local CashController = {}
@@ -44,10 +45,11 @@ function CashController.Start()
 
 	local function place()
 		local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
-		box.Size = UDim2.fromOffset(if touch then Config.Map.SizeMobile else 160, if touch then 26 else 36)
-		box.Position = UDim2.fromOffset(if touch then 8 else 12, if touch then Config.Map.SizeMobile + 14 else 8)
+		local map = Settings.MapSize()
+		box.Size = UDim2.fromOffset(if touch then math.max(map, 120) else 160, if touch then 26 else 36)
+		box.Position = UDim2.fromOffset(if touch then 8 else 12, if touch then map + 14 else 8)
 	end
-	place()
+	Settings.OnChanged(place)
 	UserInputService:GetPropertyChangedSignal("TouchEnabled"):Connect(place) -- same triggers as the mini map
 	UserInputService:GetPropertyChangedSignal("KeyboardEnabled"):Connect(place)
 

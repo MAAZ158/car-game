@@ -21,6 +21,7 @@ local RunService = game:GetService("RunService")
 
 local CarImpact = require(ReplicatedStorage.Shared.CarImpact)
 local Config = require(ReplicatedStorage.Shared.Config)
+local Settings = require(script.Parent.Parent.Settings)
 
 local player = Players.LocalPlayer
 local CrashController = {}
@@ -115,6 +116,9 @@ local function closestOnBox(box: BasePart, point: Vector3): Vector3
 end
 
 local function shake(amount: number)
+	if not Settings.Get("CrashShake") then
+		return
+	end
 	local camera = workspace.CurrentCamera
 	local start = os.clock()
 	local name = "CrashShake" .. start
@@ -134,9 +138,11 @@ local function sparks(at: Vector3, closing: number)
 	local attachment = Instance.new("Attachment")
 	attachment.WorldPosition = at
 	attachment.Parent = workspace.Terrain
-	local emitter = (sparkEmitter :: ParticleEmitter):Clone()
-	emitter.Parent = attachment
-	emitter:Emit(math.clamp(math.floor(closing / 2), 10, 50))
+	if not Settings.Get("LowEffects") then
+		local emitter = (sparkEmitter :: ParticleEmitter):Clone()
+		emitter.Parent = attachment
+		emitter:Emit(math.clamp(math.floor(closing / 2), 10, 50))
+	end
 	if crashSound then
 		local sound = crashSound:Clone()
 		sound.Volume = math.clamp(closing / 60, 0.3, 1)

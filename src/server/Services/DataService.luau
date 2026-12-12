@@ -23,6 +23,13 @@ local TEMPLATE = {
 	ContractLog = {}, -- { { t = os.time(), a = amount paid, h = hot } } within Contracts.CapWindow (hourly caps)
 	LastContractRoute = "", -- destination key of the last contract taken (the next one must differ)
 	TradeLog = {}, -- { { t, car, price, other = UserId, side = "buy" | "sell" } }, the last Market.TradeLogSize sales
+	Settings = {}, -- SORA settings (keys of Config.Settings; PadService clamps them, missing keys use the defaults)
+	LastSeenUpdate = 0, -- newest PatchNotes id the player has opened (SORA Updates "New" badge)
+	-- SORA step C (ProgressService): Profile stats, the daily challenge set, and every car model ever owned.
+	Stats = { Stolen = 0, ChasesWon = 0, ChasesLost = 0, ChaseHits = 0, Contracts = 0, Sold = 0, Bought = 0,
+		BiggestSteal = 0, BiggestStealCar = "", TimePlayed = 0 },
+	Daily = { GivenAt = 0, Set = {}, Seen = {} }, -- Set = { { Id, Progress, Done } }; Seen[slot][key] = true (dedupe)
+	EverOwned = {}, -- [ModelId] = os.time() first owned (Car Collection)
 }
 
 -- Studio playtests use their own store so tests never touch live player data.
@@ -31,6 +38,11 @@ local store = ProfileStore.New(STORE_NAME, TEMPLATE)
 local profiles: { [Player]: any } = {}
 
 local DataService = {}
+
+-- Car Collection: the first time this player owns a model.
+local function markOwned(data, carId: string)
+	data.EverOwned[carId] = data.EverOwned[carId] or os.time()
+end
 
 local function onPlayerAdded(player: Player)
 	local profile = store:StartSessionAsync(tostring(player.UserId), {
@@ -47,6 +59,7 @@ local function onPlayerAdded(player: Player)
 	profile:Reconcile()
 	for _, record in profile.Data.Cars do -- a listing never outlives the session (a crash could have saved one)
 		record.ForSale, record.SalePrice = false, 0
+		profile.Data.EverOwned[record.ModelId] = profile.Data.EverOwned[record.ModelId] or os.time() -- back-fill
 	end
 	-- Cars delivered by a thief while this player was away (or playing in another server). The handler runs right
 	-- here for messages already waiting (before the profile is usable, so the car can't be spawned), and again
@@ -132,6 +145,7 @@ function DataService.AddCar(player: Player, carId: string, isBeginner: boolean):
 		Customization = {}, Tuning = {}, LockedUntil = 0, ProtectedUntil = 0, AcquiredAt = os.time(),
 		ForSale = false, SalePrice = 0,
 	}
+	markOwned(data, carId)
 	return uuid
 end
 
@@ -153,6 +167,7 @@ function DataService.AddRecord(player: Player, record: { [string]: any }): strin
 	copy.StolenDeliveredAt = os.time() -- only stolen cars arrive this way; starts Economy.StolenSellHold
 	local uuid = HttpService:GenerateGUID(false)
 	data.Cars[uuid] = copy
+	markOwned(data, copy.ModelId)
 	return uuid
 end
 
@@ -175,6 +190,7 @@ function DataService.TransferRecord(player: Player, record: { [string]: any }, p
 	end
 	local uuid = HttpService:GenerateGUID(false)
 	data.Cars[uuid] = copy
+	markOwned(data, copy.ModelId)
 	return uuid
 end
 

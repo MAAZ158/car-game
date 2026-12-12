@@ -12,12 +12,13 @@ local DataService = require(script.Parent.DataService)
 local VehicleService = require(script.Parent.VehicleService)
 local DealershipService = require(script.Parent.DealershipService)
 local EarningsService = require(script.Parent.EarningsService)
+local ProgressService = require(script.Parent.ProgressService)
 
 local cfg = Config.Economy
 local EconomyService = {}
 
-local function notify(player: Player, text: string)
-	Remotes.Notify:FireClient(player, text)
+local function notify(player: Player, text: string, kind: string?)
+	Remotes.Notify:FireClient(player, text, kind)
 end
 
 local function money(n: number): string
@@ -60,8 +61,10 @@ end
 
 -- Whether a car can be instant-sold right now. The garage list and the sale both use this, so they always agree.
 -- Returns canSell, why (short refusal text), holdLeft (seconds left of the stolen-car hold).
-local function sellInfo(player: Player, uuid: string, record: { [string]: any }, stolen: { [string]: boolean })
-	: (boolean, string?, number?)
+-- forListing (Phase 8, listing from SORA): the active car parked out in the city can be listed too, if no other
+-- player is within Pad.CityListRange of it (else listing then unlisting would whisk it away from a thief).
+local function sellInfo(player: Player, uuid: string, record: { [string]: any }, stolen: { [string]: boolean },
+	forListing: boolean?): (boolean, string?, number?)
 	if record.IsBeginner then
 		return false, "Beginner car"
 	end
@@ -78,7 +81,19 @@ local function sellInfo(player: Player, uuid: string, record: { [string]: any },
 		elseif active:GetAttribute("ContractId") then
 			return false, "On a contract"
 		elseif not active:GetAttribute("InDealership") then
-			return false, "Out in the city"
+			if not forListing then
+				return false, "Out in the city"
+			end
+			local pos = active:GetPivot().Position
+			for _, other in Players:GetPlayers() do
+				local root = other ~= player and other.Character and other.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+				if root and (root.Position - pos).Magnitude <= Config.Pad.CityListRange then
+					return false, "Drive it to your dealership first"
+				end
+			end
+			if seat and seat.Occupant then
+				return false, "Get out first"
+			end
 		elseif seat and seat.Occupant then
 			return false, "Get out first"
 		end
@@ -133,7 +148,8 @@ local function onInstantSell(player: Player, uuid: unknown)
 	refresh(player)
 	DealershipService.OpenGarage(player)
 	local car = CarCatalog[record.ModelId]
-	notify(player, ("Sold %s for %s"):format(car and car.Name or "car", money(price)))
+	notify(player, ("Sold %s for %s"):format(car and car.Name or "car", money(price)), "sale")
+	ProgressService.Event(player, "sell")
 end
 
 EconomyService.SellCheck = sellInfo -- ListingService: listing follows the same rules

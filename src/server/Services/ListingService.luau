@@ -18,6 +18,8 @@ local DataService = require(script.Parent.DataService)
 local VehicleService = require(script.Parent.VehicleService)
 local DealershipService = require(script.Parent.DealershipService)
 local EconomyService = require(script.Parent.EconomyService)
+local PadService = require(script.Parent.PadService)
+local ProgressService = require(script.Parent.ProgressService)
 
 local cfg = Config.Market
 local econ = Config.Economy
@@ -29,8 +31,8 @@ local listings: { [string]: Listing } = {}
 ListingService.Listings = listings -- read by playtest checks
 local folder: Folder
 
-local function notify(player: Player, text: string)
-	Remotes.Notify:FireClient(player, text)
+local function notify(player: Player, text: string, kind: string?)
+	Remotes.Notify:FireClient(player, text, kind)
 end
 
 local function money(n: number): string
@@ -223,7 +225,7 @@ end
 local function listInfo(player: Player, uuid: string, record, stolen)
 	local l = byCar(player, uuid)
 	local showroomFree, marketFree, slots = freeCount(player)
-	local canList, why = EconomyService.SellCheck(player, uuid, record, stolen)
+	local canList, why = EconomyService.SellCheck(player, uuid, record, stolen, true)
 	if canList and #mine(player) >= cfg.MaxListings then
 		canList, why = false, ("%d cars listed (max)"):format(cfg.MaxListings)
 	elseif canList and showroomFree <= 0 and marketFree <= 0 then
@@ -233,13 +235,23 @@ local function listInfo(player: Player, uuid: string, record, stolen)
 	local noProtect = ListingService.NoProtectionReason(record, protectFrom)
 	return {
 		protectedLeft = math.max(0, (record.ProtectedUntil or 0) - os.time()), noProtect = noProtect, value = record.BaseValue, listed = l ~= nil, where = l and l.where, listPrice = l and l.price,
+		listPos = l and l.model:GetPivot().Position,
 		canList = canList, listWhy = why, minPrice = ListingService.MinPrice(record),
 		protectFrom = if noProtect then nil else protectFrom,
 		showroomFree = showroomFree, showroomSlots = slots, marketFree = marketFree, marketSpots = marketSpots(),
 		tax = econ.SalesTax, protectDays = econ.ProtectionDays }
 end
 
-local function onListCar(player: Player, uuid: unknown, where: unknown, price: unknown)
+-- After a list / unlist: SORA asked (fromPad), so refresh it; the garage terminal reopens the garage menu.
+local function refreshMenus(player: Player, fromPad: unknown)
+	if fromPad == true then
+		PadService.SendGarage(player)
+	elseif atGarage(player) then
+		DealershipService.OpenGarage(player)
+	end
+end
+
+local function onListCar(player: Player, uuid: unknown, where: unknown, price: unknown, fromPad: unknown)
 	if not RateLimit.Allow(player, "ListCar", cfg.ListCooldown) then
 		notify(player, "Wait a moment before listing another car.")
 		return
@@ -251,8 +263,9 @@ local function onListCar(player: Player, uuid: unknown, where: unknown, price: u
 	end
 	local id, place = uuid :: string, where :: string
 	local amount = price :: number
-	if not atGarage(player) then
-		notify(player, "Go to your garage to list a car.")
+	-- Phase 8: listing works from anywhere (SORA), but away from your garage only while SORA is allowed.
+	if not atGarage(player) and not PadService.Allowed(player) then
+		notify(player, "Can't list a car right now.")
 		return
 	end
 	if amount ~= amount or math.floor(amount) ~= amount or amount < ListingService.MinPrice(record) or amount >= 1e9 then
@@ -260,7 +273,7 @@ local function onListCar(player: Player, uuid: unknown, where: unknown, price: u
 		return
 	end
 	-- Same rules as instant sell (beginner, stolen, just-stolen hold, already listed, active car out or in use).
-	local ok, why = EconomyService.SellCheck(player, id, record, DealershipService.StolenUuids(player))
+	local ok, why = EconomyService.SellCheck(player, id, record, DealershipService.StolenUuids(player), true)
 	if not ok then
 		notify(player, ("Can't list: %s."):format(why or "not now"))
 		return
@@ -306,12 +319,17 @@ local function onListCar(player: Player, uuid: unknown, where: unknown, price: u
 	model.Parent = folder -- last, so clients get the model with its attributes, board and prompt at once
 	listings[l.id] = l
 	record.ForSale, record.SalePrice = true, amount
+	task.delay(Config.Daily.ListMinTime, function() -- "sell or list": only a listing that stayed (no list/unlist farm)
+		if listings[l.id] == l then
+			ProgressService.Event(player, "list")
+		end
+	end)
 	notify(player, ("Listed %s for %s %s."):format(carName(record), money(amount),
 		if place == "Market" then ("at the Marketplace (spot %d)"):format(spot) else "in your showroom"))
-	DealershipService.OpenGarage(player)
+	refreshMenus(player, fromPad)
 end
 
-local function onUnlistCar(player: Player, uuid: unknown)
+local function onUnlistCar(player: Player, uuid: unknown, fromPad: unknown)
 	if not RateLimit.Allow(player, "UnlistCar", cfg.UnlistCooldown) or typeof(uuid) ~= "string" then
 		return
 	end
@@ -323,9 +341,24 @@ local function onUnlistCar(player: Player, uuid: unknown)
 	local record = data and data.Cars[l.uuid]
 	remove(l)
 	notify(player, ("%s is back in your garage."):format(record and carName(record) or "Your car"))
-	if atGarage(player) then
-		DealershipService.OpenGarage(player)
+	refreshMenus(player, fromPad)
+end
+
+-- SORA's Market app: every listing, for any player (buying stays in person: BuyListedCar checks BuyRange).
+local function snapshot(player: Player)
+	local rows = {}
+	for _, l in listings do
+		local data = DataService.GetData(l.seller)
+		local record = data and data.Cars[l.uuid]
+		if record and l.model.Parent then
+			local protection, protected = protectionText(record, l.price)
+			table.insert(rows, { id = l.id, carId = record.ModelId, name = carName(record), rarity = record.Rarity,
+				price = l.price, seller = l.seller.DisplayName, protection = protection, protected = protected,
+				where = if l.where == "Market" then ("Marketplace spot %d"):format(l.spot) else l.seller.DisplayName .. "'s showroom",
+				pos = l.model:GetPivot().Position, storedCash = record.StoredCash or 0, yours = l.seller == player })
+		end
 	end
+	return rows
 end
 
 -- The buy prompt (or the seller's own: unlist). Sends the details the confirm panel shows.
@@ -423,11 +456,13 @@ local function onBuyListedCar(player: Player, id: unknown, price: unknown)
 	DataService.LogTrade(seller, { t = now, car = record.ModelId, price = cost, other = player.UserId, side = "sell" })
 	l.model:Destroy()
 	local name = carName(record)
-	notify(player, ("You bought %s for %s."):format(name, money(cost)))
+	notify(player, ("You bought %s for %s."):format(name, money(cost)), "sale")
 	if protect then
 		notify(player, ("Your %s is protected for %d days"):format(name, econ.ProtectionDays))
 	end
-	notify(seller, ("%s bought your %s: +%s (%s tax)."):format(player.DisplayName, name, money(cost - tax), money(tax)))
+	notify(seller, ("%s bought your %s: +%s (%s tax)."):format(player.DisplayName, name, money(cost - tax), money(tax)), "sale")
+	ProgressService.Event(seller, "sell")
+	ProgressService.Event(player, "buy")
 	-- shortcut: two separate profile saves, so a server crash between them could lose or double one trade (the same
 	-- window as stolen-car delivery); move trades to a MessagingService/DataStore transaction if that ever shows up.
 	task.spawn(DataService.Save, player)
@@ -442,6 +477,7 @@ function ListingService.Init()
 		warn("[ListingService] workspace.Marketplace missing: run tools/BuildMarketplace.luau in edit mode")
 	end
 	DealershipService.ListInfo = listInfo
+	PadService.MarketRows = snapshot
 	Remotes.ListCar.OnServerEvent:Connect(onListCar)
 	Remotes.UnlistCar.OnServerEvent:Connect(onUnlistCar)
 	Remotes.BuyListedCar.OnServerEvent:Connect(onBuyListedCar)
