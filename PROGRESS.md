@@ -14,6 +14,84 @@
 >   screens can disagree about whether the cars met at all. Moving cars make that guess bigger.
 > - Checked in the same test: the log prints from the dev panel button (real F4 + click), and a counted ram logs as "HIT".
 
+## 2026-12-13 — Phase 8 step A: SORA shell, Market, Garage, My Dealership (branch `phase8-draft`, not merged)
+
+Plan approved with the owner's 10 answers (PHASE8_PLAN.md, approval point 1; the pad is called **SORA** in the game).
+Waiting for **approval point 2**.
+
+**Built:**
+- `src/client/Menus.luau`: one menu at a time. Garage, Contracts, the Buy panel, the big map and SORA register; opening one
+  closes the other. Spawn-alert banners hide while any menu is open (replaces `menuOpen()`); a bid panel popping up
+  closes SORA.
+- `PadController` + `src/client/Pad/{Ui,Market,Garage,Dealership}.luau`:
+  - Opens and closes with I (bound above the camera and sunk, so I no longer zooms), gamepad Y, and the SORA button on
+    the right edge. Gamepad B goes back, then closes.
+  - Size: a 4:3 device at 70% height on PC, 75% on tablets and 92% on phones. On a phone while driving it is 50%
+    width (`Config.Pad.DriveWidth`; 62% from the plan still covered the ▶/▼ buttons).
+  - Closes, and won't open, during a chase (`InChase`) or a Hot contract (new player attribute `HotContract`, set by
+    ContractService).
+- **Market:** every listing (marketplace and showrooms); sort by price, filter by rarity; "📍 Show on map". No Buy.
+- **Waypoint:** `MapController.SetWaypoint`, shown on both maps, as a world marker and as a chip by the mini map
+  (click to clear). It clears within 25 studs.
+- **Garage:** read-only rows (same builder as the terminal: `DealershipService.GarageRows`), "🏠 Set waypoint home", and
+  "Spawn here 💎 Coming soon" greyed.
+- **My Dealership:** your listings (Map, Unlist) and List… for any car. The list dialog moved to
+  `src/client/ListDialog.luau`, shared with the garage menu.
+- **Server:**
+  - `PadService` (`Allowed`, `GetMarketListings`/`MarketListings`, `GetPadGarage`/`PadGarage`, rate limit 1 s).
+  - `ListCar`: the terminal range check is removed. Away from the garage it needs `PadService.Allowed`.
+  - `EconomyService.SellCheck(..., forListing)`: a car parked out in the city can be listed only with no other player
+    within `Pad.CityListRange` (100) studs. A break-in (`BeingStolen`), Hot car or chase on it refuses ("Not safe
+    now" / "In a chase"), and otherwise the message is "Drive it to your dealership first".
+  - List/Unlist from SORA (`fromPad`) refresh SORA instead of popping the garage menu open.
+
+**Tested** (2-player multiplayer playtest + solo with the device simulator; real keys and clicks unless noted):
+- **I key:** I opened SORA and the camera distance stayed 10.43. Control: with SORA's binding removed, the same I press
+  zoomed 10.43 → 6.34.
+- **Listing from far away:** P2 listed the Nyx from 1,473 studs away with real clicks (My Dealership → List… → List).
+  SORA showed 1/3, and the garage menu stayed closed.
+- **Market and waypoint:** P1 saw the listing and clicked Show on map (chip and world marker at 4,857 studs). The
+  waypoint cleared on arrival.
+- **Forced Buy from 4,857 studs:** "Walk up to the car to buy it."
+- **No overlapping menus:**
+  - SORA → M: big map opens, SORA closes. Map → I: the reverse.
+  - SORA → E on a listed car: the Buy panel opens and SORA closes.
+  - Garage terminal menu → SORA closes.
+- **Chase:** `InChase` was set on the server (a chase sets only that attribute; no full chase was run).
+  - SORA closed ("SORA closed — you're in a chase"), and I refused to open it.
+  - Forced GetMarketListings and GetPadGarage got no reply; a forced ListCar got "Can't list a car right now."
+- **Hot contract (real flow):** taking a Hot contract with SORA open closed it ("No SORA during a Hot contract").
+  `HotContract` cleared when the contract ended.
+- **100-stud rule** (Vanta parked out in the city):
+  - P2 at 40 studs: "Drive it to your dealership first" (on the SORA row too).
+  - P2 600 away, P1 still seated: "Get out first".
+  - P1 out (real Space), break-in flag set: "Not safe now".
+  - Flag cleared: listed at Marketplace spot 2; the parked car was removed and stood on the spot.
+- **Other refusals:** beginner car ("Beginner car"); a price under 50% ("Price must be a whole number from $11,000.");
+  the driven car on the tablet ("Get out first").
+- **Unlist and Back:** Unlist from SORA (real click); the Back button works.
+- **Regression:** the garage terminal menu and its List… dialog (now the shared module) listed the Kestrel with real
+  clicks.
+- **Screenshots:** 14 shots (PC 1733×823, iPhone 13 landscape, iPad 10th gen landscape; home, each app, list dialog,
+  phone and tablet while driving) in `screenshots/phase8-stepA/`. They are kept local only (git-ignored: they show the
+  account's display name).
+- **Logs:** no errors from the new code. The old `rbxassetid://203785492` warning and A-Chassis "Sounds" remote drops
+  appeared when a car was spawned and seated by script.
+- **Test data removed:** the test cars and listings are gone. Player1 $13,950 + Pacer Hatch, Player2 $11,000 + Rook
+  Wagon, and the Studio account $1,000 + Aurex Zenith + Pacer Hatch, as before.
+
+**Not tested:**
+- Gamepad Y/B (the MCP input tool can't send gamepad buttons).
+- A real chase start (only the attribute).
+- A real phone or tablet (simulator only).
+
+**Polish found by the screenshots and fixed:**
+- The ✕ glyph rendered as a box; it is now X.
+- The tile and button icons were tiny.
+- The list dialog's text was oversized on PC, and the page showed through the dialog.
+- Rows were too small to read on a phone.
+- The waypoint chip wrapped onto two lines.
+
 ## 2026-12-12 — Phase 7: owner's playtest feedback (branch `phase7-draft`, not merged)
 
 **1. Stolen-car deadlines** (Config `Steal.DeliverTime` 120 / `DeliverTimeRare` 300; `ChaseService`; PHASE5_PLAN.md "Deadlines"):

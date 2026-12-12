@@ -4,6 +4,8 @@
 -- you: participants and players in the zone), Hot contract job cars and your next contract checkpoint. A rounded square (a CanvasGroup's circular clip fell back to no clipping
 -- on Studio test clients; a Frame's ClipsDescendants always clips). PC: 220 px bottom-left, M opens the big map (drag to pan, wheel to
 -- zoom). Phone / tablet: 140 px top-left, tap opens the big map, X closes it. The big map can hide the mini map.
+-- One waypoint at a time (SetWaypoint, from SORA): a marker on both maps, a world marker with the distance, and a chip
+-- by the mini map (tap / click to clear). It clears itself within WAYPOINT_DONE studs.
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,6 +16,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local ChaseController = require(script.Parent.ChaseController)
 local ContractController = require(script.Parent.ContractController)
+local Menus = require(script.Parent.Parent.Menus)
 
 local player = Players.LocalPlayer
 local MapController = {}
@@ -44,6 +47,9 @@ local miniHidden = false
 local zoom, pan = 1, Vector2.zero
 local dots: { [number]: { frame: Frame, pos: Vector2?, target: Vector2? } } = {} -- by MapIndex
 local markers: { Frame } = {}
+local WAYPOINT_DONE = 25 -- studs (flat) from the waypoint that count as arrived
+local waypoint: { pos: Vector3, label: string, part: BasePart, text: TextLabel }? = nil
+local chip: TextButton
 
 local function toCanvas(x: number, z: number): Vector2
 	return Vector2.new((x - minX) / SPP, (z - minZ) / SPP)
@@ -194,6 +200,14 @@ local function buildGui()
 		end
 	end)
 
+	chip = button(gui, "", UDim2.fromOffset(220, 30), UDim2.new())
+	chip.Name = "Waypoint"
+	chip.BackgroundColor3 = Color3.fromRGB(120, 40, 150)
+	chip.Visible = false
+	chip.Activated:Connect(function()
+		MapController.SetWaypoint(nil)
+	end)
+
 	canvas = Instance.new("Frame")
 	canvas.Name = "Canvas"
 	canvas.BackgroundTransparency = 1
@@ -210,6 +224,42 @@ local function layout()
 	mini.Size = UDim2.fromOffset(SIZE, SIZE)
 	mini.AnchorPoint = if touch then Vector2.zero else Vector2.new(0, 1)
 	mini.Position = if touch then UDim2.fromOffset(8, 8) else UDim2.new(0, 12, 1, -12)
+	chip.Size = UDim2.fromOffset(if touch then 260 else 340, if touch then 26 else 30)
+	chip.AnchorPoint = mini.AnchorPoint
+	chip.Position = if touch then UDim2.fromOffset(8, 8 + SIZE + 6) else UDim2.new(0, 12, 1, -(12 + SIZE + 6))
+end
+
+-- pos nil clears it. label: what it points at ("Home", "Bolt Mini · $1,200").
+function MapController.SetWaypoint(pos: Vector3?, label: string?)
+	if waypoint then
+		waypoint.part:Destroy()
+		waypoint = nil
+	end
+	chip.Visible = pos ~= nil
+	if not pos then
+		return
+	end
+	local part = Instance.new("Part") -- client-only anchor for the world marker
+	part.Name = "SoraWaypoint"
+	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch = true, false, false, false
+	part.Transparency = 1
+	part.Size = Vector3.one
+	part.Position = pos + Vector3.new(0, 6, 0)
+	local board = Instance.new("BillboardGui")
+	board.AlwaysOnTop = true
+	board.Size = UDim2.fromOffset(180, 44)
+	board.LightInfluence = 0
+	board.Parent = part
+	local text = Instance.new("TextLabel")
+	text.Size = UDim2.fromScale(1, 1)
+	text.BackgroundTransparency = 1
+	text.TextColor3 = Color3.fromRGB(240, 150, 255)
+	text.TextStrokeTransparency = 0.2
+	text.Font = Enum.Font.GothamBold
+	text.TextScaled = true
+	text.Parent = board
+	part.Parent = workspace
+	waypoint = { pos = pos, label = label or "Waypoint", part = part, text = text }
 end
 
 -- Roads and plots, BUILD_PER_FRAME frames per frame so joining doesn't hitch.
@@ -295,6 +345,13 @@ local function onDots(buf)
 end
 
 function MapController.SetBig(on: boolean)
+	if on then
+		Menus.Open("Map", function()
+			MapController.SetBig(false)
+		end)
+	else
+		Menus.Close("Map")
+	end
 	bigOpen = on
 	big.Visible = on
 	gui.DisplayOrder = if on then 15 else 5 -- the big map covers the HUD and alerts while it's open
@@ -319,6 +376,7 @@ local function marker(i: number, color: Color3, pos: Vector2, size: number, roun
 	f.BackgroundTransparency = if round then 0 else 1
 	f.Position = UDim2.fromOffset(pos.X, pos.Y)
 	f.Size = UDim2.fromOffset(size, size)
+	f.Rotation = 0
 	f.Visible = true
 	local stroke = f:FindFirstChildOfClass("UIStroke")
 	if not round and not stroke then
@@ -405,6 +463,19 @@ local function step(dt: number)
 	if nextPoint then
 		n += 1
 		marker(n, Color3.fromRGB(80, 255, 140), toCanvas(nextPoint.X, nextPoint.Z), 14 * px, false)
+	end
+	-- The waypoint (SORA): magenta diamond, distance on the world marker and the chip; cleared on arrival.
+	if waypoint then
+		n += 1
+		marker(n, Color3.fromRGB(240, 90, 255), toCanvas(waypoint.pos.X, waypoint.pos.Z), 13 * px, true).Rotation = 45
+		local d = root and ((root.Position - waypoint.pos) * Vector3.new(1, 0, 1)).Magnitude
+		if d and d <= WAYPOINT_DONE then
+			MapController.SetWaypoint(nil)
+		else
+			local dist = if d then ("%d studs"):format(d) else ""
+			waypoint.text.Text = ("📍 %s\n%s"):format(waypoint.label, dist)
+			chip.Text = ("📍 %s · %s   X"):format(waypoint.label, dist)
+		end
 	end
 	for i = n + 1, #markers do
 		markers[i].Visible = false

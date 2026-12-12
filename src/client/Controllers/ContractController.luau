@@ -9,6 +9,7 @@ local RunService = game:GetService("RunService")
 local CarCatalog = require(ReplicatedStorage.Shared.CarCatalog)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Menus = require(script.Parent.Parent.Menus)
 
 local player = Players.LocalPlayer
 local ContractController = {}
@@ -83,6 +84,11 @@ local function clear(frame: Instance)
 	end
 end
 
+local function hideBoard()
+	Menus.Close("Contracts")
+	board.Visible = false
+end
+
 local function showOffers()
 	picker.Visible, list.Visible = false, true
 	title.Text = "Contract board"
@@ -139,7 +145,7 @@ local function showCars(index: number, cars, hot: boolean)
 		rarity.Position = UDim2.new(0, 6, 0.77, 2)
 		card.Activated:Connect(function()
 			Remotes.TakeContract:FireServer(index, c.uuid)
-			board.Visible = false
+			hideBoard()
 		end)
 	end
 	if #sorted == 0 then
@@ -174,6 +180,7 @@ local function openBoard(info)
 		local l = label(list, "No contracts right now.")
 		l.Size = UDim2.new(1, -8, 0, rowHeight)
 	end
+	Menus.Open("Contracts", hideBoard)
 	board.Visible = true
 end
 
@@ -232,7 +239,7 @@ local function build()
 		if picker.Visible then
 			showOffers()
 		else
-			board.Visible = false
+			hideBoard()
 		end
 	end)
 

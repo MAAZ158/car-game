@@ -7,8 +7,13 @@ local NAMES = {
 	"SpawnOwnedCar", -- C->S carUuid: take an owned car out of your garage
 	"OpenGarage", -- S->C list of { uuid, carId, out, stolen, sellPrice, canSell, why, holdLeft, storedCash, collectDistance,
 	-- value, listed, where, listPrice, canList, listWhy, minPrice, protectEligible, showroomFree, marketFree }
-	"ListCar", -- C->S carUuid, where ("Market" | "Showroom"), price: put a car on a display spot (Phase 7)
-	"UnlistCar", -- C->S carUuid: take your listed car back to your garage
+	"ListCar", -- C->S carUuid, where ("Market" | "Showroom"), price, fromPad?: put a car on a display spot (Phase 7; from
+	-- anywhere since Phase 8). fromPad: refresh SORA instead of opening the garage menu
+	"UnlistCar", -- C->S carUuid, fromPad?: take your listed car back to your garage
+	"GetMarketListings", -- C->S: SORA Market app (PadService)
+	"MarketListings", -- S->C { { id, carId, name, rarity, price, seller, where, pos, protection, protected, storedCash, yours } }
+	"GetPadGarage", -- C->S: SORA Garage / My Dealership apps
+	"PadGarage", -- S->C { cars = garage rows (as OpenGarage, plus listPos), home = Vector3?, maxListings }
 	"ListingOffer", -- S->C { id, carId, rarity, price, seller, protected, storedCash, yours, warn }: a listed car's prompt
 	"BuyListedCar", -- C->S listingId, price: buy it (in person; the price must match)
 	"ContractBoard", -- S->C { offers = { { hot, length, pay, distance } }, cars = { { uuid, carId } }, capLeft, hotCapLeft, busy }

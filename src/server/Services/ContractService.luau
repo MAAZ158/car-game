@@ -264,6 +264,9 @@ local function finish(c: Contract)
 		end
 	end
 	sendState(c.player, nil)
+	if c.offer.hot and c.player.Parent then
+		c.player:SetAttribute("HotContract", nil)
+	end
 end
 
 local function fail(c: Contract, text: string)
@@ -384,6 +387,7 @@ local function onTake(player: Player, index: unknown, uuid: unknown)
 		top = CarStats.TopSpeedStuds(CarCatalog[record.ModelId]) * cfg.SpeedFactor, hp = cfg.HotHP, target = nil }
 	contracts[player] = c
 	if offer.hot then
+		player:SetAttribute("HotContract", true) -- SORA closes and refuses while it's set (PadService.Allowed)
 		model:SetAttribute("ContractHP", c.hp)
 		addHotGuis(model, offer.pay)
 		c.target = { driver = player, parts = {}, onHit = function(hitter)

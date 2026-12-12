@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Menus = require(script.Parent.Parent.Menus)
 
 local player = Players.LocalPlayer
 local ListingController = {}
@@ -37,6 +38,11 @@ local function button(parent, name, text, color, x)
 	pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 6), UDim.new(0, 6)
 	pad.Parent = b
 	return b
+end
+
+local function hide()
+	Menus.Close("Buy")
+	panel.Visible, offer = false, nil
 end
 
 local function build()
@@ -81,11 +87,9 @@ local function build()
 		elseif offer and not offer.warn then
 			Remotes.BuyListedCar:FireServer(offer.id, offer.price)
 		end
-		panel.Visible, offer = false, nil
+		hide()
 	end)
-	no.Activated:Connect(function()
-		panel.Visible, offer = false, nil
-	end)
+	no.Activated:Connect(hide)
 	gui.Parent = player:WaitForChild("PlayerGui")
 end
 
@@ -106,6 +110,7 @@ local function show(o)
 	panel.Yes.Text = if o.yours then "Unlist" elseif o.warn then "Can't buy" else "Buy " .. money(o.price)
 	panel.Yes.BackgroundColor3 = if o.yours then Color3.fromRGB(170, 100, 30)
 		elseif o.warn then Color3.fromRGB(70, 70, 80) else Color3.fromRGB(30, 120, 70)
+	Menus.Open("Buy", hide)
 	panel.Visible = true
 end
 

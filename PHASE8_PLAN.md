@@ -124,7 +124,7 @@ Status: **approved by the owner (approval point 1, 2026-12-13)** with the answer
   - One frame with `UIAspectRatioConstraint` 4:3 and `UISizeConstraint`; `TextScaled` + max text size, like the other menus.
   - PC: 70% height (max 900×675 px), centred.
   - Tablet: 75%.
-  - Phone: 92% height on foot. While driving on touch, 62% width centred, so the drive buttons at both edges stay usable.
+  - Phone: 92% height on foot. While driving on touch, 50% width centred (`Pad.DriveWidth`; 62% still covered the steer and brake buttons on an iPhone 13), so the drive buttons at both edges stay usable.
   - Gamepad: `GuiService.SelectedObject` set on open; Y / B close.
 - **Menus never overlap:**
   - New client module `src/client/Menus.luau`: `Menus.Open(name, closeFn)` closes the menu already open; `Menus.Close(name)`; `Menus.Current()`.

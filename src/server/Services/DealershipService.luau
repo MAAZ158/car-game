@@ -209,13 +209,11 @@ end
 
 -- ── Garage menu and spawning ───────────────────────────────────────────────
 
-local function openGarage(player: Player, plot: Plot)
-	if plot.owner ~= player then
-		return
-	end
+-- One row per owned car: the garage menu and SORA's Garage / My Dealership apps.
+function DealershipService.GarageRows(player: Player): { { [string]: any } }?
 	local data = DataService.GetData(player)
 	if not data then
-		return
+		return nil
 	end
 	local active = VehicleService.GetActiveCar(player)
 	local outUuid = active and active:GetAttribute("CarUuid")
@@ -230,7 +228,14 @@ local function openGarage(player: Player, plot: Plot)
 		end
 		table.insert(list, row)
 	end
-	Remotes.OpenGarage:FireClient(player, list)
+	return list
+end
+
+local function openGarage(player: Player, plot: Plot)
+	local list = plot.owner == player and DealershipService.GarageRows(player)
+	if list then
+		Remotes.OpenGarage:FireClient(player, list)
+	end
 end
 
 -- Re-sends the garage menu (after a sale).
