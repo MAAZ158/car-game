@@ -39,7 +39,7 @@ The mini map shows the player, every other player, roads, dealerships and, durin
      - Phase-2 HP 0 → the car goes to whoever has the most phase-2 hits (owner → recovers), and the chase ends.
      - New holder delivers → they keep it.
    - Spawn cars have no owner, so phase 2 is the remaining chasers only.
-5. **Every chase end** tells all participants: "<Name> got the car — chase over", "Owner recovered the car", "Thief escaped" or "Timed out".
+5. **Every chase end** tells all participants: "<Name> got the car — chase over", "Owner recovered the car", "Thief escaped", "Time's up — the car went back to its owner" (player car) or "Chase over — <Name> keeps the car (deliver it any time)" (spawn car).
 6. **Joining:** you must be driving a car. Registered chasers can NOT steal the chased car on foot (refused). Players who aren't in the chase still can (Phase 4 rules).
 7. **Hit cash is paid instantly per hit** (`DataService.AddCash`):
    - $50 per hit, at most $300 per chaser per chase.
@@ -164,7 +164,13 @@ The mini map shows the player, every other player, roads, dealerships and, durin
   - **The holder leaves** → player car: back to the owner; spawn car: removed. **Outcome: holder left.**
   - **A chaser leaves** → dropped from the list.
 - **Abandon:** the holder leaves the car for `Steal.AbandonTime` (30 s) → the same as holder leaves. Cash already paid is kept.
-- **Timeout (changed at Phase 5 approval):** phase 1 ends at `MaxDuration` (120 s from the owner's pick; from the start for spawn-car chases). When the car changes hands at HP 0, phase 2 gets its own timer, `Phase2Duration` (60 s), which starts with the new holder's 60 s store lock, so a holder who survives can deliver right at the end (the phase-2 timeout waits 0.5 s for the dealership check, and never fires during a delivery in progress). Either timeout → player car back to the owner; spawn car removed. **"Timed out".** The HUD shows the current phase's time left.
+- **Deadlines (owner's rules, 2026-12-12, Phase 7 feedback; replaces the Phase 5 timeout below):** all timers start with phase 1 (the owner's pick; at once for a spawn car).
+  - **Stolen player car, Stock / Street / Sport:** deliver within `Steal.DeliverTime` (120 s) or it goes back to the owner's garage (offline-safe). The chase lasts the same 2 minutes for everyone.
+  - **Stolen player car, Super / Hyper:** deliver within `Steal.DeliverTimeRare` (300 s), else back to the owner. Chasers may chase only for `MaxDuration` (120 s): then they're dropped (told "Time's up for chasers — only the owner chases now") and the chase goes on **owner-only** (hits, HP bar, phase 2, Take back all work) until 5:00 or delivery. HUD title "CHASE · OWNER ONLY".
+  - **Stolen spawn car, any rarity:** never removed by a timer. A Super/Hyper spawn chase lasts 120 s; then it ends and the thief keeps the car and can deliver it whenever they like (the 60 s store lock and the 30 s abandon rule stay).
+  - **Phase 2** keeps its own 60 s timer (below); at its end a player car goes back to the owner, a spawn car stays with its holder.
+  - **HUD:** the thief of a player car sees "deliver in m:ss" (the deadline); the owner sees the time left (2:00 or 5:00); chasers see their own time.
+- **Timeout (changed at Phase 5 approval, superseded above):** phase 1 ends at `MaxDuration` (120 s from the owner's pick; from the start for spawn-car chases). When the car changes hands at HP 0, phase 2 gets its own timer, `Phase2Duration` (60 s), which starts with the new holder's 60 s store lock, so a holder who survives can deliver right at the end (the phase-2 timeout waits 0.5 s for the dealership check, and never fires during a delivery in progress). Either timeout → player car back to the owner; spawn car removed. **"Timed out".** The HUD shows the current phase's time left.
 - **Every end** sends `ChaseEnded` and a toast to all participants.
 
 ## 5. Hits: server-verified, with farm protection

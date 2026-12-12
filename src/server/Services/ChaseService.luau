@@ -10,7 +10,10 @@
 --   Phase 2: HP Phase2HP, the new holder's store lock starts. Owner at OwnerHitsToRecover phase-2 hits -> recovered.
 --           HP 0: the top phase-2 hitter gets the car (owner -> recovered).
 -- Ends: delivery (DealershipService stores it), Take back (StealService), holder leaves / abandon (StealService
--- returns it), timeout. If the owner leaves, the chase goes on without them (chasers only, no owner share); a rejoined
+-- returns it), timeout. Timers (from the start of phase 1): chasers may chase for MaxDuration. A player car must be
+-- delivered by Steal.DeliverTime (Super/Hyper: DeliverTimeRare), else it goes back to its owner; for Super/Hyper the
+-- chasers are dropped at MaxDuration and the chase goes on owner-only until the deadline. A spawn-car chase ends at
+-- MaxDuration and the thief keeps the car (it never times out; deliver it any time). Phase 2 has its own Phase2Duration. If the owner leaves, the chase goes on without them (chasers only, no owner share); a rejoined
 -- owner isn't put back in. Every ending works with the owner offline (Phase 4 paths: ProfileStore message on delivery). Data changes only at the end, by the Phase 4 paths.
 -- The holder is always the car's OwnerUserId, so an on-foot re-steal by someone outside the chase just changes it.
 local Players = game:GetService("Players")
@@ -36,6 +39,7 @@ type Chase = {
 	joinUntil: number, parts: { [Player]: Part }, invited: { [Player]: boolean }, marked: { [Player]: boolean },
 	travelled: number, lastPos: Vector3?, holdUntil: number, holdFrom: CFrame?, holdMax: number, picked: boolean,
 	ownerCar: Model?, ended: boolean, ownerName: string?, ownerGone: boolean, endsAt: number,
+	chasersUntil: number, chasersOut: boolean,
 }
 type Sample = { pos: Vector3, vel: Vector3 }
 
@@ -263,7 +267,10 @@ local function begin(chase: Chase)
 	end
 	setHP(chase, 1, cfg.StolenCarHP)
 	chase.startedAt = os.clock()
-	chase.endsAt = os.clock() + cfg.MaxDuration
+	chase.chasersUntil = os.clock() + cfg.MaxDuration
+	local rare = cfg.Rarities[chase.model:GetAttribute("Rarity")]
+	chase.endsAt = os.clock() + (if chase.kind ~= "player" then cfg.MaxDuration
+		elseif rare then Config.Steal.DeliverTimeRare else Config.Steal.DeliverTime)
 	chase.joinUntil = os.clock() + cfg.JoinWindow
 	chase.lastPos = chase.model.PrimaryPart and chase.model.PrimaryPart.Position
 	tell(chase, "The chase is on!")
@@ -317,6 +324,7 @@ function ChaseService.OnSteal(model: Model, thief: Player, kind: string)
 		id = nextId, model = model, kind = kind, ownerId = nil, phase = 0, hp = cfg.StolenCarHP, startedAt = nil,
 		joinUntil = 0, parts = {}, invited = {}, marked = {}, travelled = 0, lastPos = nil, holdUntil = 0,
 		holdFrom = nil, holdMax = 0, picked = false, ownerCar = nil, ended = false, ownerName = nil, ownerGone = false, endsAt = math.huge,
+		chasersUntil = math.huge, chasersOut = false,
 	}
 	chases[model], byId[chase.id] = chase, chase
 	model:SetAttribute("ChaseId", chase.id)
@@ -831,7 +839,7 @@ local function sendUpdate(chase: Chase, now: number)
 	end
 	local info = { chaseId = chase.id, x = math.floor(primary.Position.X + 0.5), z = math.floor(primary.Position.Z + 0.5),
 		hp = chase.hp, maxHp = if chase.phase == 2 then cfg.Phase2HP else cfg.StolenCarHP, phase = chase.phase,
-		timeLeft = math.max(0, math.ceil(chase.endsAt - now)),
+		timeLeft = 0, deliver = false, ownerOnly = chase.chasersOut,
 		holder = holder and holder.DisplayName or "?", carName = carName(chase.model), radius = cfg.ZoneRadius,
 		chasers = chasers, owner = flatPos(owner), role = nil :: string? }
 	for _, p in Players:GetPlayers() do
@@ -840,9 +848,31 @@ local function sendUpdate(chase: Chase, now: number)
 		local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if role or (root and ((root.Position - primary.Position) * FLAT).Magnitude <= cfg.ZoneRadius) then
 			info.role = role
+			-- Chasers see their own time; the thief of a player car sees the delivery deadline.
+			local ends = if role == "chaser" and chase.phase == 1 then math.min(chase.chasersUntil, chase.endsAt) else chase.endsAt
+			info.timeLeft = math.max(0, math.ceil(ends - now))
+			info.deliver = role == "holder" and chase.kind == "player"
 			Remotes.ChaseUpdate:FireClient(p, info)
 		end
 	end
+end
+
+-- Super/Hyper player cars after MaxDuration: the chasers are out; the owner chases on until the delivery deadline.
+local function dropChasers(chase: Chase)
+	chase.chasersOut = true
+	for p, part in chase.parts do
+		if part.role == "chaser" then
+			chase.parts[p] = nil
+			if p.Parent == Players then
+				Remotes.ChaseEnded:FireClient(p, { chaseId = chase.id, outcome = "chasers out",
+					text = "Time's up for chasers — only the owner chases now" })
+			end
+		end
+	end
+	markPlayers(chase, false)
+	local owner = ownerOf(chase)
+	tell(chase, if owner then ("Chasers are out — only %s chases now"):format(owner.DisplayName) else "Chasers are out")
+	log(("#%d chasers out after %ds, owner-only until the deadline"):format(chase.id, cfg.MaxDuration))
 end
 
 -- ── 10 Hz: ends, owner leaving, timeout, distance, invites ─────────────────
@@ -884,9 +914,16 @@ local function update()
 		-- Phase 2's timer ends with the holder's store lock: 0.5 s more lets DealershipService (5 Hz) take a delivery
 		-- made right at the end, and a delivery in progress (Storing, yields on DataStores) is never timed out.
 		elseif now >= chase.endsAt + (if chase.phase == 2 then 0.5 else 0) and not model:GetAttribute("Storing") then
-			finish(chase, "timeout", "Timed out")
-			StealService.ReturnCar(model)
+			if chase.kind == "player" then
+				finish(chase, "timeout", "Time's up — the car went back to its owner")
+				StealService.ReturnCar(model)
+			else -- a spawn car never times out: the chase is over and the thief keeps it until they deliver it
+				finish(chase, "thief keeps", ("Chase over — %s keeps the car (deliver it any time)"):format(
+					holder and holder.DisplayName or "the thief"))
+			end
 			continue
+		elseif chase.phase == 1 and not chase.chasersOut and now >= chase.chasersUntil then
+			dropChasers(chase)
 		end
 
 		local primary = model.PrimaryPart

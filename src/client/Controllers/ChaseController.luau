@@ -278,11 +278,13 @@ local function step()
 	if mine then
 		local info = mine.info
 		hudTitle.Text = if info.phase == 2 and info.owner then "PHASE 2 · OWNER'S LAST CHANCE" elseif info.phase == 2 then "PHASE 2 · LAST CHANCE"
-			else "CHASE"
+			elseif info.ownerOnly then "CHASE · OWNER ONLY" else "CHASE"
 		hudTitle.TextColor3 = if info.phase == 2 then Color3.fromRGB(255, 200, 40) else Color3.new(1, 1, 1)
 		local who = if info.role == "holder" then "You have the " .. info.carName
 			else ("%s has the %s"):format(info.holder, info.carName)
-		hudInfo.Text = ("%s  ·  %s left"):format(who, clock(info.timeLeft))
+		-- The thief of a player car sees their delivery deadline; everyone else their chase time.
+		hudInfo.Text = if info.deliver then ("%s  ·  deliver in %s"):format(who, clock(info.timeLeft))
+			else ("%s  ·  %s left"):format(who, clock(info.timeLeft))
 		hpFill.Size = UDim2.fromScale(math.clamp(info.hp / info.maxHp, 0, 1), 1)
 		hpText.Text = ("HP %d / %d"):format(info.hp, info.maxHp)
 	end

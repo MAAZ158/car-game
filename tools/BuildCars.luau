@@ -45,16 +45,39 @@ end
 
 return Tune]==]
 
+-- Plain-text replace of exactly one occurrence (asserts it's there once).
+local function swap(src: string, old: string, new: string): string
+	local i, j = src:find(old, 1, true)
+	assert(i and not src:find(old, j + 1, true), "patch not found once: " .. old)
+	return src:sub(1, i - 1) .. new .. src:sub(j + 1)
+end
+
+-- Removes the text from the line starting with `from` up to (not including) `to`.
+local function cut(src: string, from: string, to: string): string
+	local i = src:find(from, 1, true)
+	local j = i and src:find(to, i, true)
+	assert(i and j, "cut not found: " .. from)
+	return src:sub(1, i - 1) .. src:sub(j)
+end
+
+-- Simple controls (owner, Phase 7, for younger players): W/Up throttle, S/Down brake and reverse, A/D steer, Shift
+-- drift (DriftController); gamepad: triggers, left stick, B drift; phone: the chassis's tap buttons. Everything else
+-- A-Chassis binds is removed: its key is deleted from Tune.Controls (a missing key never matches an input). Several
+-- clashed with our keys: E prompts (shift up), M map (gearbox mode), gamepad X prompts (shift down).
+local UNBIND = { "ToggleTCS", "ToggleABS", "ToggleCS", "ToggleTransMode", "ToggleMouseDrive", "ShiftUp", "ShiftDown",
+	"Clutch", "PBrake", "MouseThrottle", "MouseBrake", "MouseClutch", "MouseShiftUp", "MouseShiftDown", "MousePBrake",
+	"ContlrShiftUp", "ContlrShiftDown", "ContlrClutch", "ContlrPBrake", "ContlrToggleTMode", "ContlrToggleTCS",
+	"ContlrToggleABS", "ContlrToggleCS" }
+
 local function patchTune(tune: ModuleScript)
 	local src = tune.Source
-	local n1, n2, n3
-	src, n1 = src:gsub("(\tClutch%s*=%s*)Enum%.KeyCode%.LeftShift", "%1Enum.KeyCode.C") -- LeftShift is the drift key
-	src, n2 = src:gsub("(MousePBrake%s*=%s*)Enum%.KeyCode%.LeftShift", "%1Enum.KeyCode.X")
-	-- R is the "Flip car" key (FlipController); mouse steering gets a key nobody has (F15). Not Unknown: every
-	-- mouse click has KeyCode Unknown, so a click while driving turned mouse steering on and W/S stopped working.
-	local nR
-	src, nR = src:gsub("(ToggleMouseDrive%s*=%s*)Enum%.KeyCode%.R", "%1Enum.KeyCode.F15")
-	assert(nR == 1, "ToggleMouseDrive patch failed")
+	local n3
+	for _, name in UNBIND do
+		local n
+		src, n = src:gsub("\n%s*" .. name .. "%s*=%s*Enum%.[%w%.]+%s*,", "")
+		assert(n == 1, "control not found: " .. name)
+	end
+	src = swap(src, '{"Auto", "Semi", "Manual"}', '{"Auto"}') -- automatic gearbox only
 	-- No client-side auto flip: the server-checked Flip button is the only way (it's refused while a car is stolen).
 	local nF
 	src, nF = src:gsub("(Tune%.AutoFlip%s*=%s*)true", "%1false")
@@ -85,8 +108,29 @@ local function patchTune(tune: ModuleScript)
 		assert(n == 1, "patch failed: " .. pair[1])
 	end
 	src, n3 = src:gsub("\nreturn Tune%s*$", "\n" .. TUNE_PATCH .. "\n")
-	assert(n1 == 1 and n2 == 1 and n3 == 1 and n4 == 1, ("Tune patch failed (%d, %d, %d, %d)"):format(n1, n2, n3, n4))
+	assert(n3 == 1 and n4 == 1, ("Tune patch failed (%d, %d)"):format(n3, n4))
 	tune.Source = src
+
+	-- Plugins with controls of their own: Ignition (F / gamepad B turned the engine off; AutoStart keeps it on),
+	-- Controls Module (V: a key rebinding panel), MSteer Camera (mouse steering).
+	for _, name in { "Ignition", "Controls Module", "MSteer Camera" } do
+		tune.Plugins[name]:Destroy()
+	end
+	-- Gauges: its clickable TCS/ABS/ESC/CS/handbrake/gearbox buttons and the gear (auto clutch) button do nothing now.
+	local gauges = tune.Plugins.Gauges.Gauges
+	local gsrc = cut(gauges.Source, "--Auto Clutch Toggle", "-- Enable gauge light visibility")
+	gsrc = cut(gsrc, "-- VirtalInput button toggles", "-- Warnings")
+	-- V / gamepad L3 hid the gauges, G-force meter and tyre display.
+	local V = "input.KeyCode == Enum.KeyCode.V or input.KeyCode == Enum.KeyCode.ButtonL3"
+	gauges.Source = swap(gsrc, V, "false")
+	for _, s in { tune.Plugins.GForces.GForces, tune.Plugins.Tires.Simulated } do
+		s.Source = swap(s.Source, V, "false")
+	end
+	-- Phone: tap buttons only (no Tap/Tilt switch); the Jump button (get out) still shows when slow.
+	local drive = tune["A-Chassis Interface"].Drive
+	local dsrc = swap(drive.Source, "MobileUI.ModeSwitch.Visible = _Velocity.Magnitude < 5",
+		"MobileUI.ModeSwitch.Visible = false")
+	drive.Source = swap(dsrc, "MobileUI.Jump.Visible = MobileUI.ModeSwitch.Visible", "MobileUI.Jump.Visible = _Velocity.Magnitude < 5")
 
 	-- Seat is enabled 1 s after setup finishes; enable it as soon as setup is done.
 	local init = tune.Initialize

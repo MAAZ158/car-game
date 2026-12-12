@@ -13,13 +13,16 @@ local HttpService = game:GetService("HttpService")
 local TEMPLATE = {
 	Cash = Config.StartingCash,
 	-- StoredCash?: car earnings not yet collected (EarningsService); it goes with the car when it's stolen.
-	Cars = {}, -- [carUuid] = { ModelId, Rarity, BaseValue, IsBeginner, Customization, Tuning, LockedUntil, ProtectedUntil, AcquiredAt, ForSale, SalePrice, StolenDeliveredAt?, StoredCash? }
+	-- ForSale / SalePrice: listed right now (Phase 7); cleared on every load, since listings only live while you're online.
+	-- LastProtectedAt?: last purchase protection; it travels with the car, so a car gets it at most once per cooldown.
+	Cars = {}, -- [carUuid] = { ModelId, Rarity, BaseValue, IsBeginner, Customization, Tuning, LockedUntil, ProtectedUntil, AcquiredAt, ForSale, SalePrice, StolenDeliveredAt?, StoredCash?, LastProtectedAt? }
 	Dealership = { Level = 1, DisplaySlots = 2, GarageSize = 5, Upgrades = {} },
 	Freeze = { ExpiresAt = 0, LastUsed = 0 },
 	RaceStats = { DailyPrizeEarned = 0, LastReset = 0, Wins = 0 },
 	HasPickedBeginner = false,
 	ContractLog = {}, -- { { t = os.time(), a = amount paid, h = hot } } within Contracts.CapWindow (hourly caps)
 	LastContractRoute = "", -- destination key of the last contract taken (the next one must differ)
+	TradeLog = {}, -- { { t, car, price, other = UserId, side = "buy" | "sell" } }, the last Market.TradeLogSize sales
 }
 
 -- Studio playtests use their own store so tests never touch live player data.
@@ -42,6 +45,9 @@ local function onPlayerAdded(player: Player)
 
 	profile:AddUserId(player.UserId)
 	profile:Reconcile()
+	for _, record in profile.Data.Cars do -- a listing never outlives the session (a crash could have saved one)
+		record.ForSale, record.SalePrice = false, 0
+	end
 	-- Cars delivered by a thief while this player was away (or playing in another server). The handler runs right
 	-- here for messages already waiting (before the profile is usable, so the car can't be spawned), and again
 	-- whenever a new message arrives during the session.
@@ -148,6 +154,47 @@ function DataService.AddRecord(player: Player, record: { [string]: any }): strin
 	local uuid = HttpService:GenerateGUID(false)
 	data.Cars[uuid] = copy
 	return uuid
+end
+
+-- Gives the player a sold car (Phase 7 showroom trade) under a new uuid: value, customisation, tuning, stored cash and
+-- LastProtectedAt go with it; no stolen sell hold. protect: purchase protection for Economy.ProtectionDays.
+function DataService.TransferRecord(player: Player, record: { [string]: any }, protect: boolean): string?
+	local data = DataService.GetData(player)
+	if not data or not CarCatalog[record.ModelId] then
+		return nil
+	end
+	local now = os.time()
+	local copy = table.clone(record)
+	copy.Customization = table.clone(record.Customization or {})
+	copy.Tuning = table.clone(record.Tuning or {})
+	copy.IsBeginner, copy.ForSale, copy.SalePrice, copy.LockedUntil = false, false, 0, 0
+	copy.AcquiredAt, copy.StolenDeliveredAt = now, nil
+	copy.ProtectedUntil = if protect then now + Config.Economy.ProtectionDays * 86400 else 0
+	if protect then
+		copy.LastProtectedAt = now
+	end
+	local uuid = HttpService:GenerateGUID(false)
+	data.Cars[uuid] = copy
+	return uuid
+end
+
+-- Adds one line to the player's TradeLog (newest last, Market.TradeLogSize kept).
+function DataService.LogTrade(player: Player, entry: { [string]: any })
+	local data = DataService.GetData(player)
+	if data then
+		table.insert(data.TradeLog, entry)
+		while #data.TradeLog > Config.Market.TradeLogSize do
+			table.remove(data.TradeLog, 1)
+		end
+	end
+end
+
+-- Saves the profile now (after a trade, so both sides reach the DataStore close together).
+function DataService.Save(player: Player)
+	local profile = profiles[player]
+	if profile and profile:IsActive() then
+		pcall(profile.Save, profile)
+	end
 end
 
 -- Marks a car as just stolen (a delivered world spawn): it can't be sold until Economy.StolenSellHold has passed.

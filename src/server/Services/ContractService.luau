@@ -172,7 +172,7 @@ local function carsFor(player: Player): { { uuid: string, carId: string } }
 	local stolen = DealershipService.StolenUuids(player)
 	local list = {}
 	for uuid, record in data and data.Cars or {} do
-		if not stolen[uuid] and CarCatalog[record.ModelId] then
+		if not stolen[uuid] and not record.ForSale and CarCatalog[record.ModelId] then
 			table.insert(list, { uuid = uuid, carId = record.ModelId, beginner = record.IsBeginner })
 		end
 	end
@@ -340,6 +340,10 @@ local function onTake(player: Player, index: unknown, uuid: unknown)
 	end
 	if offer.hot and record.IsBeginner then
 		notify(player, "Hot contracts need a car that isn't your beginner car.")
+		return
+	end
+	if record.ForSale then
+		notify(player, "That car is listed for sale. Unlist it first.")
 		return
 	end
 	if contracts[player] then

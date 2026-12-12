@@ -20,7 +20,9 @@ return {
 	-- (a stolen player car goes back to its owner's garage). Jack*: a driven player car can be broken into after it stays
 	-- below JackSpeedThreshold (studs/s) for JackHoldTime with the thief on foot within JackRange; the steal cancels if it
 	-- speeds up again or the thief gets farther than JackRange.
-	Steal = { JackSpeedThreshold = 10, JackHoldTime = 2, JackRange = 15, UnlockHitsNeeded = 3,
+	-- DeliverTime / DeliverTimeRare: s from the start of the chase a thief has to deliver a stolen PLAYER car
+	-- (DeliverTimeRare for Chase.Rarities), else it goes back to its owner's garage. Stolen spawn cars have no deadline.
+	Steal = { DeliverTime = 120, DeliverTimeRare = 300, JackSpeedThreshold = 10, JackHoldTime = 2, JackRange = 15, UnlockHitsNeeded = 3,
 		DealershipLockTime = 60,
 		UnlockZone = { Stock = 0.25, Street = 0.21, Sport = 0.17, Super = 0.14, Hyper = 0.07 },
 		MarkerSpeed = 1.0, MinPressGap = 0.15, UnlockTimeout = 30, MaxUnlockPresses = 5, RetryCooldown = 10,
@@ -57,6 +59,9 @@ return {
 	-- and PairRewardCap per PairRewardWindow s off one holder; the owner gets OwnerHitShare of it (OwnerShareCap).
 	Chase = { ZoneRadius = 800, JoinWindow = 30, MaxChasers = 5, StolenCarHP = 100,
 		DamagePerHit = 10, HitMinRelSpeed = 20, HitCooldown = 1,
+		-- MaxDuration: s chasers may chase (from the start of phase 1); a spawn-car chase ends then and the thief keeps
+		-- the car. A player car's chase lasts until its Steal.DeliverTime(Rare) deadline: for Super/Hyper the last
+		-- part is owner-only.
 		Phase2HP = 50, OwnerHitsToRecover = 5, MaxDuration = 120, CutsceneTime = 7,
 		Phase2Duration = 60, -- s: phase 2's own timer, from the handover (same length as the new holder's store lock)
 		Rarities = { Super = true, Hyper = true }, HitRange = 1.5, HitWindow = 0.3, MaxPlausibleSpeedFactor = 1.3,
@@ -68,10 +73,20 @@ return {
 	-- Mini map: SizePC / SizeMobile px circle, StudsPerPixel at the small map's scale, DotRate Hz of PlayerDots.
 	Map = { SizePC = 220, SizeMobile = 140, StudsPerPixel = 6, BigMapKey = "M", DotRate = 1 },
 
-	-- SellCooldown: seconds between instant sells. StolenSellHold: seconds after a stolen car is delivered before it can be sold.
-	Economy = { InstantSellPercent = 0.5, SellCooldown = 1, StolenSellHold = 600, SalesTax = 0.10,
-		ProtectionDays = 3, ProtectionMinPricePercent = 0.5, ProtectionMinOwnedHours = 24,
+	-- SellCooldown: seconds between instant sells. StolenSellHold: seconds after a stolen car is delivered before it can be
+	-- sold or listed. SalesTax: share of a showroom/marketplace sale the seller pays (Phase 7). Purchase protection: a
+	-- bought car can't be stolen for ProtectionDays if the price was >= ProtectionMinPricePercent x value, the seller had
+	-- owned it >= ProtectionMinOwnedHours, and it hadn't been protected in the last ProtectionCooldownDays.
+	Economy = { InstantSellPercent = 0.5, SellCooldown = 1, StolenSellHold = 600, SalesTax = 0.025,
+		ProtectionDays = 3, ProtectionMinPricePercent = 1.0, ProtectionMinOwnedHours = 24, ProtectionCooldownDays = 7,
 		CashLockPercent = 0.30, LockDays = 7 },
+
+	-- [TUNE] Showroom trading (PHASE7_PLAN.md): listed cars stand on display spots (Spots in the marketplace building,
+	-- Dealership.DisplaySlots in your showroom), at most MaxListings per player, priced >= ListingMinPercent x value.
+	-- Buyers use the car's prompt (PromptRange) and must be within BuyRange studs of it (server check). Cooldowns: s per
+	-- player. TradeLogSize: sales kept in each player's data.
+	Market = { Spots = 24, MaxListings = 3, ListingMinPercent = 0.5, BuyRange = 15, PromptRange = 12, ListCooldown = 2,
+		UnlistCooldown = 1, BuyCooldown = 1, OfferCooldown = 0.5, TradeLogSize = 20 },
 
 	-- [TUNE] Car earnings (PHASE6_PLAN.md §B). Every owned car adds PerTick[key] to its stored cash every Tick s while its
 	-- owner is in the game (key "Beginner" for the beginner car, else its rarity), up to CapTicks ticks' worth (240 = 2 h).

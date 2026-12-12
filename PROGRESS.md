@@ -14,6 +14,134 @@
 >   screens can disagree about whether the cars met at all. Moving cars make that guess bigger.
 > - Checked in the same test: the log prints from the dev panel button (real F4 + click), and a counted ram logs as "HIT".
 
+## 2026-12-12 — Phase 7: owner's playtest feedback (branch `phase7-draft`, not merged)
+
+**1. Stolen-car deadlines** (Config `Steal.DeliverTime` 120 / `DeliverTimeRare` 300; `ChaseService`; PHASE5_PLAN.md "Deadlines"):
+- Player car, Stock/Street/Sport: deliver within 120 s of the chase start or it goes back to the owner (unchanged rule, new texts).
+- Player car, Super/Hyper: deadline 300 s. Chasers are dropped at 2:00 ("Time's up for chasers — only the owner chases
+  now"); the chase goes on owner-only ("CHASE · OWNER ONLY") until 5:00 or delivery.
+- Spawn car, any rarity: never removed by a timer. A Super/Hyper spawn chase ends at 2:00: "Chase over — <Name> keeps
+  the car (deliver it any time)". The 60 s store lock and 30 s abandon rule stay.
+- HUD: the thief of a player car sees "deliver in m:ss"; the owner the time left; chasers their own time.
+- Timers count from the start of phase 1 (after the 7 s cutscene, when the car is held), as before.
+
+**2. Stealing a car sends your previous car back to your garage** (`VehicleService.ReturnActive`, from `ClaimWorldCar`
+and `StealService.Handover`), with "Your <car> went back to your garage." A car in a chase or being broken into stays;
+a contract car is returned too (the contract then fails: "your car is gone").
+
+**3. Purchase protection.** Why the owner's live test car wasn't protected (read-only check of the live DataStore): the
+Kestrel GT is worth $22,000 and was bought for $11,000 (50%), so rule B gave no protection, correctly; nothing said why.
+No code bug found in the rule, the record or `IsStealable`. Now always visible:
+- listing board + Buy panel: "🛡️ Protected for 3 days after purchase" or "❌ Not protected — price under full value /
+  seller owned it less than 24 h / protected in the last 7 days"; the List dialog says why too;
+- after buying: "Your <car> is protected for 3 days"; garage row "🛡️ 2d 23h left";
+- a protected car in the world has a 🛡️ above it (server BillboardGui, `StealService.updateShield`) and no Steal prompt;
+- Studio dev panel → Skip → "Age my cars 25 h".
+
+**4. Simple driving controls** (`tools/BuildCars.luau`): W/Up, S/Down, A/D, Shift drift only; automatic gearbox; every
+other A-Chassis binding deleted from `Tune.Controls`; Ignition (F / gamepad B), Controls Module (V), MSteer Camera
+plugins removed; the gauges' click buttons and V toggles cut; the phone Tap/Tilt switch hidden. Dry run on an unparented
+chassis copy passed (only W/S/A/D, arrows, gamepad triggers + stick left). Backup before the rebuild (contents of
+Workspace, ReplicatedStorage, ServerStorage, ServerScriptService, StarterPlayerScripts, Lighting effects; not a full
+.rbxl): `g:\roblox games\backups\car-game-before-simple-controls-2026-12-12.rbxm`. **Templates rebuilt in edit mode
+with the owner's OK** (`BuildCars`: 7 cars × 21 parts). Not saved/published by me.
+
+Driving test (2-player playtest, real keys only: W ~2 s, Shift + A 1.5 s, D, release, S 6 s):
+| Car | Top speed | Auto gears | Steer / drift | Reverse (S) |
+|---|---|---|---|---|
+| Bolt Mini (Stock) | 99 | 1→3 | yaw 114°, DRIFT shown, 32 sideways | −39, gear −1 |
+| Vanta Coupe (Street) | 104–108 | 1→3 | DRIFT shown, 50 sideways | −30 |
+| Kestrel GT (Sport) | 113 (first run hit a wall at 111) | 1→3 | DRIFT shown, 46 sideways | −42, gear −1 |
+| Nyx Spectre (Super) | 125 | 1→3 | DRIFT shown, 76 sideways | −39, gear −1 |
+| Aurex Zenith (Hyper) | 134 | 1→4 | DRIFT shown, 61 sideways | −39, gear −1 |
+
+- Old keys, real taps while seated: E, Q, P, T, Y, U, C, X, V, F, gamepad Y, X, L1, DPadDown, L3 → nothing changed
+  (gear, Auto mode, parking brake off, TCS/ABS/ESC on, engine on, gauges shown). DPadUp can't be simulated.
+- Our keys while seated: M opens/closes the big map; R flips an upside-down car upright (up 0.99). F/J/E were used in
+  the tests above.
+- Interface: only Throttle/Brake/Steer (+ gamepad) left in Controls; no Ignition, Controls Module or MSteer.
+
+**Tests** (3-player multiplayer playtest; steals by real F with the unlock solver, join by real J, ram by real W, buy
+prompt by real E; the Buy press, List and dev panel button sent their remotes from the client):
+| Test | Result |
+|---|---|
+| Street player car (Vanta) not delivered | Thief HUD "deliver in 1:53", owner "1:52 left"; at **120.1 s** "Time's up — the car went back to its owner", owner "Your Vanta Coupe was returned to your garage", record kept |
+| Previous car returned on steal | P2's parked Pacer despawned at the steal, still in P2's data, "Your Pacer Hatch went back to your garage." |
+| Super player car (Nyx) | Thief "deliver in 4:48", owner "4:47 left", chaser P3 (joined by J) "1:46 left". At 2:00 P3 dropped ("Time's up for chasers…", InChase cleared); owner + thief "CHASE · OWNER ONLY", 2:50 left. Owner's real ram counted (HP 100 → 90). At **300.0 s** back to the owner |
+| Take back in the owner-only part | (chaser time shortened to 15 s, this playtest only) owner on foot, real F → "Owner recovered the car" |
+| Spawn cars: Super (Nyx) + Stock (Bolt) | Super chase ended at 120.0 s "Chase over — Player2 keeps the car…"; both still Hot with their thieves at 2:26; delivered at 2:47 into each thief's garage |
+| Protection reasons | Boards: "seller owned it less than 24 h" (before aging), "price under full value" (Vanta at $3,000), "protected in the last 7 days" (resale of the bought Kestrel) |
+| Protected purchase end to end | After "Age my cars 25 h" the board turned "🛡️ Protected…" live; P2 real E → panel "🛡️ Protected for 3 days after purchase"; bought → "Your Kestrel GT is protected for 3 days", ProtectedUntil +3.00 d; garage row "🛡️ 2d 23h left"; driven in the city: 🛡️ shown, P3 at 6 studs has no Steal prompt; forced-on prompt + real F → "This car can't be stolen right now." |
+
+Cleanup: 9 test cars removed; Player1/2/3 back to $13,950 / $11,000 / $1,000, their own cars, empty trade logs, the
+25 h aging undone.
+Driving test: its test cars removed, Player1/2 back to $13,950 / $11,000 with their own cars.
+Not tested yet: tablet; phone layout of the new texts and of the driving buttons (Tap/Tilt switch hidden, Jump shown).
+
+## 2026-12-12 — Phase 7: build tools run in edit mode (owner approved both)
+
+- `tools/BuildMarketplace.luau` run in edit mode (owner's OK): `workspace.Marketplace` built on the empty ParkingLot at
+  (−500, −1500): hall x −600..−400, z −1562..−1438, 24 spots, driveway to the z −1000 arterial, "CAR MARKET" signs.
+- `tools/BuildDealerships.luau` run in edit mode (owner's OK): `workspace.Dealerships` rebuilt, 20 plots × 23 parts
+  (was 15; +4 DisplayPad, +4 DisplaySpot). Checked first that the folder held only tool-made parts. No lamps removed. The
+  "DealerSign in the driveway box" notes are the old road signs beside each bay (sign pole outside the 22-wide bay).
+- Solo playtest: the server finds 24 market spots and 80 showroom spots; the "Marketplace missing" warning is gone.
+  Screenshots: hall from the road, and a showroom's 4 display pads.
+- The place edits are in the open Studio session; they go live with the final publish (approval point 4).
+
+## 2026-12-12 — Phase 7 build steps 1–6: showroom trading (branch `phase7-draft`, not merged) — STOP at approval points 2+3
+
+Built per PHASE7_PLAN.md (owner's answers: protection option B, stored cash goes with the car, no showroom board).
+
+**What changed**
+- Config: `Economy.SalesTax` 0.025, `ProtectionMinPricePercent` 1.0, new `ProtectionCooldownDays` 7, new `Market` table (all `[TUNE]`). Remotes `ListCar`, `UnlistCar`, `ListingOffer`, `BuyListedCar`.
+- DataService:
+  - `ForSale`/`SalePrice` are cleared on every load.
+  - New `TransferRecord`: new uuid; no stolen hold; stored cash and `LastProtectedAt` go with the car; protection sets `ProtectedUntil` + `LastProtectedAt`.
+  - Also new: a `TradeLog` (last 20 sales), `LogTrade` and `Save`.
+- New `ListingService`:
+  - Listing reuses instant sell's checks (`EconomyService.SellCheck`), plus at the garage, price ≥ 50% and a whole number, max 3 listings, and a free spot.
+  - The display model is anchored with no scripts and all seats disabled, in `workspace.Listings`. It has a board (car · rarity, price, seller, "PROTECTED 3 DAYS", "+$X stored") and a Buy prompt.
+  - The seller's own prompt says Unlist and opens the unlist panel.
+  - Listings are removed when the seller leaves, plus a 1 Hz check.
+  - A buy runs every check first, then one block with no yield: remove the listing (the lock) → take the buyer's cash (rolled back on fail) → `TransferRecord` → delete the seller's record → pay 97.5% → log both → save both.
+- `VehicleService.BuildDisplay`; `DealershipService.GetPlotPart` + `ListInfo` hook (garage rows); guards: garage spawn and contracts refuse listed cars, `IsStealable` false for `Listed`.
+- Client: garage rows have **List…** / **Unlist**; the List dialog has Showroom n/2 / Marketplace n/24, a price box, "you get $X after 2.5% tax", the protection line and the stored-cash line. New `ListingController`: the Buy confirm panel.
+- Tools:
+  - New `tools/BuildMarketplace.luau`, on the empty 600×560 ParkingLot at (−500, −1500): open hall with a roof on pillars, 24 numbered spots in 2 rows facing an aisle, a "CAR MARKET" sign, and a driveway plus road sign from the arterial at z −1000.
+  - `tools/BuildDealerships.luau`: `DisplaySpot1..4` + pads in each showroom.
+  - **Neither has been run in edit mode yet** (waiting for the owner's OK, CLAUDE.md). The tests ran the same code inside the playtest runtime.
+
+**Tests** (3-player multiplayer playtest + solo; test cars and data restored afterwards)
+- Listing refusals (§10 test 2), all with a toast and no data change: beginner car; just stolen (hold 9:57); out in the city; seated; in a chase; on a contract; stolen from you; already listed; under 50% ($2,999 on a $6,000 car); a decimal price; a 4th listing; a 3rd showroom listing ("Your showroom is full (2/2)"); Marketplace full (`Spots` set to 1: "Marketplace full (1/1)"); from far away; a bad `where`, a fake uuid and another player's uuid (silently ignored).
+- A listed car (§10 test 3): no seat enabled, no scripts, everything anchored; the only prompt is BuyPrompt (no Drive, no Steal); a forced `SubmitUnlock` is ignored; garage spawn, `TakeContract` and instant sell all refuse it.
+- Buy refusals (§10 test 8): own listing; wrong price; stale id; from far away (forced); not enough cash; garage full (the offer also warned); seller left; record removed 0.1 s before the buy ("That car isn't for sale any more").
+- **Two buyers at once** (§10 test 7): Player2 and Player3 fired at the same scheduled server time; the requests arrived 18 ms apart. Exactly one got the car; the other got "Already sold" and paid nothing.
+- **§4 self-check** (asserts, passed):
+  - buyer −$22,000;
+  - seller +$21,450 ($550 tax);
+  - seller −1 car, buyer +1 car, total cars unchanged;
+  - old uuid gone and the listing + model gone;
+  - the new record has `ForSale` false, no `StolenDeliveredAt` and stored cash $810 carried over;
+  - both TradeLogs written, NetWorth updated.
+- Spam (§10 test 9): `BuyListedCar` ×20 → one sale and 19 × "Wait a moment"; `ListCar`/`UnlistCar` ×20 → rate-limited.
+- **Protection rule** (option B):
+  - 100% price from an owner of 2 days → protected (badge shown, `ProtectedUntil` = now + 3 d, `LastProtectedAt` set, `IsStealable` false in the city).
+  - $3,000 for a $6,000 car (50%) → not protected, no badge.
+  - The same Kestrel sold again at 100% within 7 days (ownership backdated past 24 h) → not protected: no badge, `ProtectedUntil` 0, and `LastProtectedAt` travelled with the car.
+  - Control: with `LastProtectedAt` 8 days old → protected again.
+- The seller leaves (§10 test 5): their listings vanish at once, and their record loaded back with `ForSale` false.
+- Real input (solo): real clicks on List… and List, a real E on the listed car (own car → the Unlist panel), a real click on Unlist. Then the same on a phone simulator (iPhone 14 landscape).
+
+**Bugs found and fixed while testing**
+- A `"\n"` in the List dialog was written as a real line break, so `GarageController` failed to load and the whole client controller loader stopped. Fixed, and checked in a fresh playtest: no errors. The multiplayer remote tests ran before the fix; they used remotes, not the menus.
+- The seller's own prompt still said "Buy $X" because the attributes could arrive after the prompt. `BuildDisplay` now returns an unparented model and is parented last.
+
+**Not done / notes**
+- The Buy confirm screenshot is the real panel fed with the real offer data, with `yours` set to false (a solo test has no second player). The real buy path was tested with 3 players through remotes.
+- Not tested yet: tablet; §10 test 12 regression; a real-E buy by a second player.
+- On a phone the board above a car is small from ~25 studs, and the Buy panel's detail lines are small but readable.
+
 ## 2026-12-12 — Phase 6 — APPROVED and merged (with known issue)
 
 - The owner approved Phase 6. `phase6-draft` was merged into `main` as a merge commit (ce3e77c, no squash) and `main` was pushed. The branch stays on GitHub.

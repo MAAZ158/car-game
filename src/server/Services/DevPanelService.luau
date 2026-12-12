@@ -212,6 +212,20 @@ function DevPanelService.Init()
 		end
 	end
 
+	-- Purchase protection needs the seller to have owned the car ProtectionMinOwnedHours: this makes it so.
+	commands.AgeCars = function(player)
+		local data = DataService.GetData(player)
+		if not data then
+			return
+		end
+		local n = 0
+		for _, record in data.Cars do
+			record.AcquiredAt = (record.AcquiredAt or os.time()) - 25 * 3600
+			n += 1
+		end
+		notify(player, ("%d cars aged 25 h."):format(n))
+	end
+
 	commands.HitLog = function(player)
 		require(script.Parent.ChaseService).PrintHitLog()
 		notify(player, "Hit log printed to the output.")
