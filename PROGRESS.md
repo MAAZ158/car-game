@@ -19,6 +19,8 @@
 - The owner approved Phase 8 (SORA) after the final playtest.
 - Local backup before merging: `G:\roblox games\car-game-backups\place-before-phase8-merge-2026-12-13.rbxm` (Workspace City/Dealerships/Marketplace, ReplicatedStorage, ServerStorage, ServerScriptService, StarterPlayer, StarterGui, Lighting; MCP cannot run File → Save to File).
 - `phase8-draft` was merged into `main` as a merge commit (no squash) and `main` was pushed. `rojo build` passes.
+- Studio sync: the branch checkout during the merge left Studio half-synced (Rojo crashed; `Menus` missing). The owner reconnected Rojo; all 64 scripts then matched `src/` (no missing or extra; size differences are only CRLF on disk).
+- Quick solo playtest on `main`: loads with leaderstats and all 13 SORA tiles; no errors (only the old A-Chassis sound warning, id 203785492).
 - Publishing (File → Publish to Roblox) is done by the owner in Studio, so the live game gets SORA.
 
 ## 2026-12-13 — Phase 8 step C: Texts removed; Profile, Collection, Daily Challenges, Camera (branch `phase8-draft`, merged 2026-12-13)
