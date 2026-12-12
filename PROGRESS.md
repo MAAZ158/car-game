@@ -41,8 +41,25 @@ No code bug found in the rule, the record or `IsStealable`. Now always visible:
 **4. Simple driving controls** (`tools/BuildCars.luau`): W/Up, S/Down, A/D, Shift drift only; automatic gearbox; every
 other A-Chassis binding deleted from `Tune.Controls`; Ignition (F / gamepad B), Controls Module (V), MSteer Camera
 plugins removed; the gauges' click buttons and V toggles cut; the phone Tap/Tilt switch hidden. Dry run on an unparented
-chassis copy passed (only W/S/A/D, arrows, gamepad triggers + stick left). **Templates not rebuilt yet** (waiting for
-the owner's OK). Backup before the rebuild: `g:\roblox games\backups\car-game-before-simple-controls-2026-12-12.rbxm`.
+chassis copy passed (only W/S/A/D, arrows, gamepad triggers + stick left). Backup before the rebuild (contents of
+Workspace, ReplicatedStorage, ServerStorage, ServerScriptService, StarterPlayerScripts, Lighting effects; not a full
+.rbxl): `g:\roblox games\backups\car-game-before-simple-controls-2026-12-12.rbxm`. **Templates rebuilt in edit mode
+with the owner's OK** (`BuildCars`: 7 cars × 21 parts). Not saved/published by me.
+
+Driving test (2-player playtest, real keys only: W ~2 s, Shift + A 1.5 s, D, release, S 6 s):
+| Car | Top speed | Auto gears | Steer / drift | Reverse (S) |
+|---|---|---|---|---|
+| Bolt Mini (Stock) | 99 | 1→3 | yaw 114°, DRIFT shown, 32 sideways | −39, gear −1 |
+| Vanta Coupe (Street) | 104–108 | 1→3 | DRIFT shown, 50 sideways | −30 |
+| Kestrel GT (Sport) | 113 (first run hit a wall at 111) | 1→3 | DRIFT shown, 46 sideways | −42, gear −1 |
+| Nyx Spectre (Super) | 125 | 1→3 | DRIFT shown, 76 sideways | −39, gear −1 |
+| Aurex Zenith (Hyper) | 134 | 1→4 | DRIFT shown, 61 sideways | −39, gear −1 |
+
+- Old keys, real taps while seated: E, Q, P, T, Y, U, C, X, V, F, gamepad Y, X, L1, DPadDown, L3 → nothing changed
+  (gear, Auto mode, parking brake off, TCS/ABS/ESC on, engine on, gauges shown). DPadUp can't be simulated.
+- Our keys while seated: M opens/closes the big map; R flips an upside-down car upright (up 0.99). F/J/E were used in
+  the tests above.
+- Interface: only Throttle/Brake/Steer (+ gamepad) left in Controls; no Ignition, Controls Module or MSteer.
 
 **Tests** (3-player multiplayer playtest; steals by real F with the unlock solver, join by real J, ram by real W, buy
 prompt by real E; the Buy press, List and dev panel button sent their remotes from the client):
@@ -58,7 +75,8 @@ prompt by real E; the Buy press, List and dev panel button sent their remotes fr
 
 Cleanup: 9 test cars removed; Player1/2/3 back to $13,950 / $11,000 / $1,000, their own cars, empty trade logs, the
 25 h aging undone.
-Not tested yet: the driving controls (after the rebuild); tablet; phone layout of the new texts.
+Driving test: its test cars removed, Player1/2 back to $13,950 / $11,000 with their own cars.
+Not tested yet: tablet; phone layout of the new texts and of the driving buttons (Tap/Tilt switch hidden, Jump shown).
 
 ## 2026-12-12 — Phase 7: build tools run in edit mode (owner approved both)
 
