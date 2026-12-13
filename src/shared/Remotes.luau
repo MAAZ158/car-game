@@ -20,6 +20,8 @@ local NAMES = {
 	"SeenUpdates", -- C->S patch note id: the Updates app was opened (clamped to the newest note)
 	"BuyUpgrade", -- C->S key ("Garage" | "Display" | "Floor" | "Staff" | "Shop"): the next step of a dealership upgrade
 	"SetShowroom", -- C->S display number, carUuid?: put a stored car on one of your displays (nil: take it off)
+	"StaffMenu", -- S->C { owner = userId, name, cars = { { slot, name, rarity, floor, price? } } }: a reception desk's menu
+	"PickCar", -- C->S ownerUserId, display slot: a staff member walks you to that car (StaffService checks it all)
 	"SeenGuide", -- C->S Guides topic id (saved at its current version) or "hint" (the new-player hint was shown)
 	"GetLeaderboard", -- C->S
 	"GetProgress", -- C->S: the Profile, Collection and Daily Challenges apps ask on open

@@ -56,6 +56,9 @@ local function newPart(parent: Instance, name: string, size: Vector3, cf: CFrame
 	for k, v in props or {} do
 		(p :: any)[k] = v
 	end
+	if p.Material == Enum.Material.Glass then
+		p:SetAttribute("SeeThrough", true) -- showroom labels show through it (LabelSightController)
+	end
 	p.Parent = parent
 	return p
 end
@@ -214,6 +217,12 @@ end
 
 function FloorService.Init()
 	Players.PlayerRemoving:Connect(FloorService.Clear)
+	-- Floor 1's glass front is in the place: mark it at runtime, like the glass built here.
+	for _, d in (workspace:FindFirstChild("Dealerships") or Instance.new("Folder")):GetDescendants() do
+		if d.Name == "ShowroomGlass" then
+			d:SetAttribute("SeeThrough", true)
+		end
+	end
 end
 
 return FloorService

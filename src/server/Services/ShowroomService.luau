@@ -19,8 +19,8 @@ local PadService = require(script.Parent.PadService)
 
 local ShowroomService = {}
 
--- Set by ListingService: whether this display currently holds a for-sale listing (its own model replaces ours).
-ShowroomService.IsListed = nil :: ((player: Player, slot: number) -> boolean)?
+-- Set by ListingService: the car uuid and price of this display's for-sale listing, or nil (its own model replaces ours).
+ShowroomService.IsListed = nil :: ((player: Player, slot: number) -> (string?, number?))?
 
 local models: { [Player]: { [number]: Model } } = {}
 local folder: Folder
@@ -92,6 +92,26 @@ function ShowroomService.Render(player: Player)
 			end
 		end
 	end
+end
+
+-- The cars on the owner's built displays: { slot, name, rarity, floor, price (nil unless for sale) } (StaffService).
+function ShowroomService.Displayed(player: Player): { { [string]: any } }
+	local data = DataService.GetData(player)
+	local rows = {}
+	for slot = 1, data and data.Dealership.DisplaySlots or 0 do
+		local uuid, price
+		if ShowroomService.IsListed then
+			uuid, price = ShowroomService.IsListed(player, slot)
+		end
+		uuid = uuid or data.Dealership.Showroom[tostring(slot)]
+		local record = uuid and data.Cars[uuid]
+		if record and ShowroomService.Marker(player, slot) then
+			local car = CarCatalog[record.ModelId]
+			table.insert(rows, { slot = slot, name = car and car.Name or "Car", rarity = record.Rarity, price = price,
+				floor = math.ceil(slot / Config.Upgrades.DisplaysPerFloor) })
+		end
+	end
+	return rows
 end
 
 -- Removes a display's copy at once (a listing takes the spot).

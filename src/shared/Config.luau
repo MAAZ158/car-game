@@ -101,6 +101,16 @@ return {
 	},
 	-- Dealership escalators (FloorService): Speed in studs/s along the slope; step lines are drawn within AnimateRange.
 	Escalator = { Speed = 6, AnimateRange = 150 },
+	-- [TUNE] Dealership staff (StaffService, PHASE9_PLAN.md §4). Count staff per plot; they exist only while a visitor
+	-- is within ActiveRange (studs) of the desk. Customers use the desk within PromptRange and pick within PickRange.
+	-- An escort waits at each landing until the customer is within FollowRange (up to WaitForCustomer s), gives up if
+	-- they're over LostRange away for LostTime s, then waits by the car until they're within ArriveRange (up to
+	-- WaitAtCar s) and stays StayAtCar s. Cooldown: s between picks.
+	Staff = { Count = 6, ActiveRange = 150, PromptRange = 8, PickRange = 15, WalkSpeed = 14, FollowRange = 16,
+		WaitForCustomer = 30, LostRange = 60, LostTime = 3, ArriveRange = 14, WaitAtCar = 45, StayAtCar = 8, Cooldown = 2 },
+	-- Showroom labels (LabelSightController): line-of-sight checks per second, fade time (s), see-through parts a ray
+	-- may pass before it counts as blocked.
+	LabelSight = { Rate = 8, FadeTime = 0.15, MaxPassThrough = 6 },
 
 	-- [TUNE] Showroom trading (PHASE7_PLAN.md): listed cars stand on display spots (Spots in the marketplace building,
 	-- your showroom's displays), priced >= ListingMinPercent x value. MaxListings: cars per player at the MARKETPLACE

@@ -503,13 +503,13 @@ function ListingService.Init()
 	folder = workspace:FindFirstChild("Listings") or Instance.new("Folder")
 	folder.Name = "Listings"
 	folder.Parent = workspace
-	ShowroomService.IsListed = function(player: Player, slot: number): boolean
+	ShowroomService.IsListed = function(player: Player, slot: number): (string?, number?)
 		for _, l in listings do
 			if l.seller == player and l.where == "Showroom" and l.spot == slot then
-				return true
+				return l.uuid, l.price
 			end
 		end
-		return false
+		return nil, nil
 	end
 	if marketSpots() == 0 then
 		warn("[ListingService] workspace.Marketplace missing: run tools/BuildMarketplace.luau in edit mode")
