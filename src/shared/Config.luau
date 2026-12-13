@@ -50,11 +50,9 @@ return {
 	-- rarity in Rarities. Player-car chases first hold the car for CutsceneTime s while the owner picks a car; then the
 	-- chase starts: players in ZoneRadius can join for JoinWindow s (MaxChasers). A hit: the hulls within HitRange studs
 	-- on the server and a peak closing speed >= HitMinRelSpeed over the last HitWindow s (samples faster than the car's
-	-- top speed x MaxPlausibleSpeedFactor ignored), one per contact and per HitCooldown s; -DamagePerHit HP. Within
-	-- HitReach studs (or peak closing speed x HitReachTime s, at most HitReachMax: a fast ram stops further short on the
-	-- server) also counts as contact when the hitter's closing speed and its own speed fell by HitBounceDrop in
-	-- HitBounceTime s (it bounced off: the server often never sees the frame where the bumpers touched). HP 0 in
-	-- phase 1: the top hitter takes the car (phase 2, Phase2HP; the owner wins at OwnerHitsToRecover phase-2 hits).
+	-- top speed x MaxPlausibleSpeedFactor ignored), or a "would they have hit" (below); one per contact and per
+	-- HitCooldown s; -DamagePerHit HP. HP 0 in phase 1: the top hitter takes the car (phase 2, Phase2HP; the owner wins
+	-- at OwnerHitsToRecover phase-2 hits).
 	-- Cash: HitReward per chaser hit once the car has travelled MinRewardDistance, at most MaxRewardPerChase per chase
 	-- and PairRewardCap per PairRewardWindow s off one holder; the owner gets OwnerHitShare of it (OwnerShareCap).
 	Chase = { ZoneRadius = 800, JoinWindow = 30, MaxChasers = 5, StolenCarHP = 100,
@@ -65,7 +63,15 @@ return {
 		Phase2HP = 50, OwnerHitsToRecover = 5, MaxDuration = 120, CutsceneTime = 7,
 		Phase2Duration = 60, -- s: phase 2's own timer, from the handover (same length as the new holder's store lock)
 		Rarities = { Super = true, Hyper = true }, HitRange = 1.5, HitWindow = 0.3, MaxPlausibleSpeedFactor = 1.3,
-		HitReach = 3, HitReachTime = 0.04, HitReachMax = 8, HitBounceDrop = 10, HitBounceTime = 0.15,
+		-- "Would they have hit": a car whose speed changes by HitJumpSpeed within HitJumpTime s was just knocked on its
+		-- driver's screen (brakes lose ~5 studs/s in that time). The server takes both cars from just before that and
+		-- moves them on with their speed and turn rate (at most HitMaxTurn rad/s) for HitProjectTime s + both pings x
+		-- HitProjectPerPing (at most HitProjectMax): a hit if the hulls would overlap, closing at >= HitMinRelSpeed.
+		-- Each screen reacts to the other car early by its lag, so on the server the cars often stop short without ever
+		-- touching. A jump of the rammer's own car only looks HitProjectSelf s ahead, whatever the pings (a modded
+		-- client could fake its own jump and its own lag; measured: 0.05-0.47 s at 90-200 ms ping).
+		HitJumpSpeed = 10, HitJumpTime = 0.1, HitMaxTurn = 3, HitProjectTime = 0.25, HitProjectPerPing = 1,
+		HitProjectMax = 0.7, HitProjectSelf = 0.35,
 		HitReward = 50, MaxRewardPerChase = 300, OwnerHitShare = 0.1, OwnerShareCap = 150,
 		MinRewardDistance = 300, PairRewardCap = 600, PairRewardWindow = 3600,
 		UpdateRate = 2 }, -- Hz of ChaseUpdate (map markers, zone ring, HUD) to participants and players in the zone
