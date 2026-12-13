@@ -1,251 +1,378 @@
-# Phase 9: Dealership upgrades (design doc §9 "Upgrades", §17 Phase 9)
+# Phase 9: Dealership growth, staff, customization shop and the SORA Guide
 
-Status: **plan only, waiting for the owner's answers (approval point 1).** Branch `phase9-plan`; nothing is built.
+Status: **plan rewritten with the owner's decisions (2026-12-13).** It replaces the earlier upgrade design (tuning and
+detailing bays, repair, the "★ Level" sign). **Step A (the Guide app) is built on `phase9-draft`; everything else is
+plan only.**
 
 **Done when:**
-1. Players can spend cash on dealership upgrades (garage size, display slots, staff, detailing and tuning bays) from SORA and see each one change the building.
-2. Detailing and tuning change a car's look, stats and value, and stay within its heat class.
-3. Every money action is server-checked and rate-limited, and the money and the change happen together.
-4. It works on PC, phone and tablet.
+1. From SORA, players can buy garage space, displays, floors, staff and a customization shop, and each purchase changes
+   their dealership for everyone.
+2. Displays show off garage cars. Any displayed car can be put up for sale.
+3. Visitors can pick a car at reception, and a staff member walks them to it, riding the glass escalators.
+4. In the shop, players paint their cars (body, rims, underglow, headlights) with colours they bought once.
+5. SORA has a Guide app that explains every mechanic simply, with numbers read live from Config.
+6. All of it is server-checked, works on PC, phone and tablet, and runs fine with 20 full dealerships.
 
-> **Every money number is a placeholder** until Phase 12. Amounts live only in `Config`, marked `[TUNE]`.
+> **Every money number is a placeholder** until Phase 12. Amounts live only in `Config` (marked `[TUNE]`). The Guide
+> reads them from there, so the retune updates the guides too.
 
-> **Before any Phase 9 code:** the known issue at the top of PROGRESS.md (ram hits on moving cars don't register reliably) is fixed first, on its own branch, with its own playtest. Phase 9 step A starts only after that fix is merged.
+## Owner's decisions (2026-12-13)
 
-## What the docs say, and what changes
+| | Decision |
+|---|---|
+| A | Garage size 5 → 7 → 9 → 11 → 13 → 16, each step bought with cash |
+| B | **Floors and displays.** Displays show off garage cars: "For sale" (Phase 7 rules: 50% minimum, 2.5% tax, protection badge) or just shown. 4 displays per floor, at most 4 floors (16 displays = the 16-car garage). You start with floor 1 and 2 free displays. Displays are bought one at a time; a full floor unlocks buying the next floor, then its displays one by one. Floors are built on your dealership only once bought, and glass escalators link them, like a mall. Any displayed car can be for sale; the marketplace building keeps its own limit of 3 listings per player |
+| C | **Staff**, one purchase: a reception desk on the ground floor + 6 staff. A visitor picks a displayed car at reception; a free staff member walks them to it (escalators included). One staff member per customer, 6 at once; otherwise "Please wait" |
+| D | **Customization shop**, bought once: a small building next to your dealership. Body paint, rim colour, underglow, headlight colour. Every car starts with one default look. 16 colours per category, all available from the start, each bought once and then usable on all your cars. Wraps "Coming soon". Customizing is done in person at the shop, with the car |
+| E | Everything is bought from SORA (an **Upgrades** page in My Dealership), with no buttons on the ground |
+| F | No gameplay advantage: cars don't earn more and aren't faster, and customization doesn't raise a car's value |
+| G | A stolen car reaches the thief as the base version (default look). The original owner keeps their bought colours |
+| H | Dropped: tuning (later, "Coming soon"), the repair bay, the "★ Level" sign |
+| I | All prices are placeholders (§8) |
+| J | New SORA app: **Guide** (§1), built first |
 
-| | Docs | Phase 9 plan |
-|---|---|---|
-| Upgrades (design doc §9) | Display slots, garage size, staff, detailing bay, tuning bay, repair bay, decor | All but **repair** (open question 5) and **decor** (Robux cosmetic, Phase 11) |
-| Data (phase plan) | `Dealership.Upgrades`; `Customization` / `Tuning` / value on each car | Same, plus `ValueBonus` on a car (the base value stays the catalog's) |
-| Limits | "Display slots and garage size are limits already checked" | True: `DealershipService` checks `GarageSize`, `ListingService` checks `DisplaySlots`. Phase 9 only raises them |
-| Staff | NPCs that walk to listed cars | A receptionist and a guide that walks a visitor to the car they pick |
-| Tuning | Within the car's heat class | A total cap (+10% per stat) keeps every car under the next rarity's stock car |
-| Remotes | `BuyUpgrade`, `ApplyDetailing`, `ApplyTuning`, `RepairCar` | The first three; `RepairCar` only if open question 5 says keep repair |
+## What changes against what's built
+
+| Built (Phases 2–8) | Phase 9 |
+|---|---|
+| `Dealership = { Level, DisplaySlots = 2, GarageSize = 5, Upgrades = {} }` | `Upgrades = { Garage, Displays, Floors, Staff, Shop }`; `GarageSize` and `DisplaySlots` become values worked out from them (§7) |
+| 4 display spots on one floor (`DisplaySpot1..4`, BuildDealerships); `ListingService` uses the first `DisplaySlots` | Floor 1 keeps those 4 spots. Floors 2–4 and their spots are built **at runtime** when bought (§3) |
+| Only *listed* cars stand on a spot (anchored display model, session only) | Any garage car can stand on a display. The For-sale toggle is the Phase 7 listing on that spot |
+| `Market.MaxListings = 3` counts marketplace + showroom | It counts **only the marketplace building**. Showroom for-sale cars have no separate limit (only the displays) |
+| Underglow = rarity colour; headlights white; no rim parts | Look per car (§5); rim parts added to the 7 car models (BuildCars, edit-mode run) |
+| SORA home: 11 apps + 2 "Coming soon" | + **Guide** (14 tiles of the 4 × 4 grid) |
 
 ## Reused
-- `DataService` (profile, `AddCash`). `AddRecord` and `TransferRecord` already copy `Customization` and `Tuning` (stolen and sold cars).
-- `DealershipService`: `GetPlotPart`, `GetGarageZone`, the garage-room check (`GarageSize`) and the plot ownership.
-- `ListingService`: display spots (`DisplaySpot1..4` exist already; it uses the first `DisplaySlots` of them).
-- `EconomyService.GetNetWorth` / the instant-sell price, `LeaderboardService` (it reads net worth).
-- `CarStats.TuneValues` / `TopSpeedStuds`: they gain an optional `tuning` argument.
-- `RateLimit.Allow`, `Remotes.Notify(text, kind)`, `Menus`, the SORA app style (`Pad/Ui.luau`), `ListDialog`.
-- `VehicleService` spawn: it already sets the Tune attributes from `CarStats` on each spawn.
+- `DataService` (profile, `AddCash`, `AddRecord` / `TransferRecord`), `RateLimit.Allow`, `Remotes.Notify(text, kind)`,
+  `PadService.Allowed` (no buying during a chase or Hot contract).
+- `DealershipService`: plot claim, `GetPlotPart`, `GetGarageZone`, the garage-room check.
+- `ListingService`: list / unlist / buy, min price, tax, protection, the Buy panel and the board; `freeSpot` learns
+  about the new floors.
+- `VehicleService` spawn and display models; the `Headlight` tag + `NeonColor` attribute that `LightingService` already
+  uses for night lights.
+- SORA: `PadController` (tiles, badges, `ctx`), `Pad/Ui.luau`, the My Dealership app, `ListDialog`, the Updates app's
+  "New" badge pattern (`LastSeenUpdate` → `GuideSeen`).
 
-## §1 Upgrade list and levels (open question 1)
+---
 
-Levels live in `Dealership.Upgrades = { Garage = 0, Display = 0, Staff = 0, Detailing = 0, Tuning = 0 }`. The limits are read from Config by level, so the old `GarageSize` / `DisplaySlots` fields become derived values.
+## §1 Guide app (step A, built first)
 
-| Upgrade | Levels | Effect | Price placeholders [TUNE] |
-|---|---|---|---|
-| Garage size | 0 → 3 | 5 → 7 → 10 → 15 stored cars | $5,000 / $15,000 / $40,000 |
-| Display slots | 0 → 2 | 2 → 3 → 4 showroom spots (4 are built) | $8,000 / $25,000 |
-| Staff | 0 → 2 | 1: receptionist (greets, lists your cars for sale). 2: guide (walks a visitor to the car they pick) | $3,000 / $10,000 |
-| Detailing bay | 0 → 1 | Opens the bay: paint and rim colour (§3) | $6,000 |
-| Tuning bay | 0 → 3 | Unlocks tuning stage 1 / 2 / 3 (§4) | $10,000 / $30,000 / $75,000 |
+**For players:** a new SORA tile, **📖 Guide**. Category tabs across the top, then a list of topic cards; tapping one
+opens its page. One topic per page:
+- a big icon or a small picture made from UI shapes (no uploaded images);
+- 3–5 short numbered steps in very simple English (short sentences, no technical words);
+- a simple diagram where it helps.
 
-- **Order:** upgrades can be bought in any order; each one needs the level before it in the same row.
-- **Total:** about $227,000 for everything, a bit above one Hyper ($180,000), so it remains a goal for a long time (open question 9).
-- **No refunds and no downgrades.** Upgrades stay when cars are sold or stolen.
+**Look:** the game's neon night city, like the rest of SORA: dark cards, cyan accent, rarity colours, big readable text.
+It uses the same scaling as the other apps (PC 1080p, phone landscape, tablet).
 
-## §2 Car value (applies to everything that uses value)
-- **Value of a car** = `BaseValue + ValueBonus`. `ValueBonus` is new on the car record (default 0) and is raised by detailing and tuning (§3, §4).
-- One helper, `EconomyService.CarValue(record)`, replaces every direct `record.BaseValue` read used as "value":
-  - instant sell (`EconomyService` l.34);
-  - net worth (l.47), so the leaderboards too;
-  - the listing min price and the protection threshold (`ListingService` l.53, 60, 234);
-  - garage, listing and market rows (`ListingService` l.237, 384);
-  - the chase "best car" pick (`ChaseService` l.756).
-- **Not changed:**
-  - spawn bids and `StealService` l.350 use catalog cars (no record);
-  - Car Collection shows catalog values and stats.
-- **Rule that keeps it a money sink:** every detailing or tuning purchase costs at least **2 ×** the value it adds.
-  - Net worth goes down after each purchase.
-  - Instant sell (50% of value) can never return more than was spent.
-  - Selling to another player can: that's trading, not a loop with the game.
+**Tabs and topics** (21 pages):
 
-## §3 Detailing bay (open question 2)
-- **For players:** drive your car onto the bay pad next to the garage, then use the prompt "Detailing" to open the panel.
-  - **Paint:** the body colour, from a palette of 16 colours (`Config.Detailing.Paints`).
-  - **Rims:** the rim colour, from the same palette.
-- No wraps, decals or custom textures. Those need uploaded images (asset approval), so maybe Phase 12.
-- **Cost:** `Detailing.Cost` = 8% of BaseValue per change (min $100). The value bonus is +3% of BaseValue per **first** paint and first rim change only, so +6% at most. Repainting again costs, but adds no value.
-- **Saved as** `Customization = { Paint = index, Rims = index }`, which keeps it small and is validated against the palette.
-- **Applied:**
-  - VehicleService colours the body and rim parts on every spawn: owner's car, display spot, marketplace spot, delivered stolen car;
-  - the car in the bay is recoloured at once.
-- The rarity neon strip (`NeonColor`) stays the rarity colour, so rarity can still be read at a glance.
-
-## §4 Tuning bay (open question 3)
-- **For players:** same bay flow, using the prompt "Tuning". There are four stats; each one has stages 1–3, limited by the bay level.
-
-| Stat | Per stage | At stage 3 | A-Chassis value it changes |
-|---|---|---|---|
-| Engine | 0–100 time −3.3% | −10% | `TuneTorqueScale` |
-| Top speed | +3.3% | +10% | `TuneSpeedLimit` |
-| Handling | +0.33 | +1 | steer + grip |
-| Brakes | +0.33 | +1 | `TuneBrakeForce` |
-
-- **Heat class:** +10% top speed keeps every car under the next rarity's stock car (Stock 110 → 121 < Street 135; Street 148 < Sport 160; Sport 176 < Super 185; Super 203 < Hyper 210). Acceleration works the same way.
-- `Config.Tuning.MaxBoost` = 0.10 is the cap. A test asserts the rule for every catalog car, so a new car can't break it.
-- **Cost per stage:** 10% / 15% / 25% of BaseValue. **Value bonus:** +2% of BaseValue per stage bought, so +24% at most against 200% of BaseValue spent.
-- **Saved as** `Tuning = { Engine = 0..3, Speed = 0..3, Handling = 0..3, Brakes = 0..3 }`.
-- **Applied:** `CarStats.TuneValues(car, tuning)`. The patched A-Chassis reads its tune attributes when it starts, so a tuned car in the bay is respawned in place (step B checks this).
-- **Every server speed check must use the tuned top speed**, or a tuned car's honest driving gets refused:
-  - `CarStats.TopSpeedStuds(car, tuning)` in the EarningsService `TrustedStep` (car earnings, daily drive/drift);
-  - ContractService leg time (l.395);
-  - ChaseService `MaxPlausibleSpeedFactor` (l.479).
-- **SORA Collection** keeps showing stock stats; the Garage app row shows "Tuned 2/3/1/0".
-
-## §5 Staff NPCs (open question 4)
-- **Level 1, receptionist:**
-  - stands at the office door of your plot, only while you're in the server;
-  - when a visitor gets near, she says "Welcome to <Name>'s dealership!" (a BillboardGui bubble);
-  - her prompt "Cars for sale" opens a list of your showroom listings.
-- **Level 2, guide:** picking a car in that list makes the guide walk the visitor there (PathfindingService on the server, the plot is flat), with a short floor beam from guide to car. Then the guide walks back.
-  - **Purpose:** it makes the showroom feel alive and brings visitors to the buy prompt. It does **not** change prices or sell anything by itself.
-- **Made from code:** `Players:CreateHumanoidModelFromDescription` with a plain `HumanoidDescription`. No marketplace or toolbox assets (no `insert_asset`).
-- **Performance:** at most 2 NPCs per plot (40 in a full server). They're created only while a player is within `Staff.ActiveRange` (150 studs) of the plot, otherwise parked (removed). Each guide has one path at a time with a cooldown.
-- Owners don't get guided (they know where their cars are). NPCs can't be pushed into the road (anchored HumanoidRootPart while idle).
-
-## §6 What visibly changes on the plot
-All geometry is built once in `tools/BuildDealerships.luau` (like Phase 7's 4 display spots). `DealershipService` shows or hides parts per the owner's levels whenever a plot is claimed, freed or upgraded.
-
-| Upgrade | Visible change |
+| Tab | Topics |
 |---|---|
-| Garage size | A number above the bay: "Garage 7"; the garage gets a second lit header stripe per level. No new walls: the garage is storage, and cars inside aren't shown |
-| Display slots | Spots 3 and 4: dark pads with "🔒 Display slot" until bought, then lit like spots 1–2 |
-| Staff | The receptionist (and guide) appear |
-| Detailing / Tuning bay | Two bay pads beside the garage (step A checks the free space in the plot). Before purchase: a greyed pad and a sign "🔒 Detailing bay — open in SORA". After purchase: lit pad, sign, the prompt |
-| Level | A small "★ Level n" sign on the showroom = number of upgrade levels bought (`Dealership.Level` already exists in data) |
+| ⭐ Start | Controls · SORA apps · Daily challenges · Car Collection |
+| 🚗 Cars | Spawned cars & bidding · Stealing · Your car being stolen · Delivering · Purchase protection |
+| 🚨 Chases | Chases · Contracts |
+| 💰 Money | Car earnings & collection drives · Selling & net worth · Car Market, showroom & For sale |
+| 🏢 Dealership | Garage, floors, displays & staff · Customization shop |
+| 🔜 Soon | Racing · Travel · Tuning · Wraps · Robux features |
 
-## §7 SORA and other connections
+- **Diagrams** (from UI frames):
+  - **Unlock bar:** one bar per rarity, with the green zone drawn at `Steal.UnlockZone[rarity]` of the bar's width, so
+    Hyper's zone is visibly tiny;
+  - **Chase timeline:** 0:00 → `Chase.MaxDuration` (chasers stop) → `Steal.DeliverTime` / `DeliverTimeRare`;
+  - **Phase 1 → phase 2:** an HP bar `Chase.StolenCarHP` → 0 → the top rammer gets the car with `Phase2HP`;
+  - **List → buy → tax:** price → buyer pays → `Economy.SalesTax` → you get.
+- **Numbers are never typed into the text.** Steps contain tokens such as `{Steal.DeliverTime:time}` or
+  `{Economy.SalesTax:pct}`, filled in from `Config` / `CarCatalog` when the page opens. Formats: `money`, `time`
+  (s → "2 min"), `pct`, `n`.
+  - A self-check (Studio, at start) resolves every token on every page. A missing or non-number path is an error in
+    the output, so a Config rename can't leave a broken guide.
+- **Topics not yet in the game** (the two Phase 9 dealership pages while those features are being built, and the 🔜
+  pages): a "Coming soon" page with a one-line teaser. Each Phase 9 step fills its page and bumps its version.
+- **"New" badge:** each topic has a `Version`. New data `GuideSeen = { [topicId] = version }` (~25 entries).
+  - A topic shows "New" while its version > the seen one; the tile shows the count.
+  - Opening a page fires `SeenGuide(id)`. The server keeps it only for known ids and clamps it to that topic's
+    version (like `SeenUpdates`).
+- **One-time hint for new players:** "New here? Open SORA → Guide 📖", a small card near the SORA button for 12 s
+  or until tapped.
+  - It shows only while `GuideSeen` is empty and the beginner car has been picked.
+  - It shows once per player ever: `GuideHint = true` is saved with the same remote (`SeenGuide("hint")`).
+- **Files:** `src/shared/Guides.luau` (topics, tokens and the token resolver + self-check), `src/client/Pad/Guide.luau`
+  (tabs, cards, page, diagrams), `src/client/Controllers/GuideHintController.luau`. Changed: PadController (tile),
+  DataService (`GuideSeen`, `GuideHint`), PadService (`SeenGuide`, PadState), Remotes, client Settings (state).
 
-| Already built | Phase 9 connection |
-|---|---|
-| **Car earnings** | **No change** (recommended, open question 6): earnings stay by rarity. Otherwise upgrades pay for themselves and stop being a money sink |
-| **Instant sell / Marketplace / showroom** | Use `CarValue`: tuned or detailed cars sell for more, and their listing minimum and protection threshold rise with them |
-| **Net worth / leaderboards** | Use `CarValue`; buying upgrades lowers net worth (cash spent > value gained). Dealership levels are **not** in net worth |
-| **Stolen cars** | Keep paint, tuning and value bonus (already copied by `AddRecord`; open question 7) |
-| **Car Collection** | Unchanged (catalog cars, stock stats) |
-| **SORA My Dealership** | New **Upgrades** tab: each upgrade's level, effect, next price and a **Buy** button (works from anywhere, open question 8); "Bays: drive a car in at your dealership" |
-| **SORA Garage app** | Rows show the paint swatch, "Tuned n/n/n/n" and the value with the bonus |
-| **SORA Profile** | New stat "Spent on upgrades" |
-| **SORA Alerts** | "Upgrade bought: Garage 7" (kind `upgrade`) |
-| **Daily challenges** | No new challenges in Phase 9 (could be added later: "tune a car", "detail a car") |
-| **Contracts / chases** | Tuned cars are a bit quicker; the heat-class cap keeps them within their class |
+## §2 Garage size (A)
+- Levels 0–5 → 5, 7, 9, 11, 13, 16 cars (`Config.Upgrades.Garage.Sizes`).
+- Bought one step at a time. `GarageSize` is worked out from the level, and the existing garage-room checks use it
+  unchanged.
+- **Visible:** a lit number above the garage bay ("Garage 9 / 16").
 
-## §8 Data and DataStore budget
-- `Dealership.Upgrades` is about 80 B; `Customization` + `Tuning` + `ValueBonus` about 80 B per car. All in the existing profile, with no extra DataStore calls.
+## §3 Floors, displays and escalators (B)
+
+**Rules:**
+- `Displays` = displays bought (2–16) and `Floors` = floors built (1–4).
+- **Buy display:** allowed while `Displays < 4 × Floors`.
+- **Buy floor:** allowed when `Displays == 4 × Floors` and `Floors < 4`.
+- SORA shows only the one next step for each ("Buy display 3", or "Build floor 2").
+
+**Displays:**
+- In SORA My Dealership → **Showroom**, each bought display has a slot. Pick a garage car to show on it, or "Empty".
+- Each shown car has a **For sale** toggle: it opens the Phase 7 List dialog (price ≥ 50%, 2.5% tax, protection
+  badge) and lists it on that display. Unlisting returns it to "shown only".
+- The layout (which car is on which display) is saved. "For sale" ends when you leave, as in Phase 7: a buyer can't
+  reach your showroom while you're offline.
+- **Shown cars** are anchored static copies:
+  - body, wheels and lights only, without the A-Chassis scripts and constraints;
+  - nobody can drive or steal them;
+  - each has a small billboard with the name and rarity, plus the price when for sale.
+- **Spawning a shown car** to drive is allowed (open question 1): its display shows an "Out driving" sign until the car
+  is back in the garage. A for-sale car must be unlisted first, as now.
+- If a shown car is sold, stolen while out, or lost, its display goes empty.
+
+**Floors (built at runtime, only when bought):**
+- Floor 1 is the existing showroom (x −50..0, z −50..−10, 18 tall).
+- Floors 2–4 stack on the same footprint, 14 studs each, so the roof is at most 60 studs up:
+  - a floor slab with an opening for the escalators;
+  - a glass front and side walls;
+  - 4 display pads at the same x as floor 1;
+  - neon edge trim in the dealership's colours.
+- Built by `DealershipService` from code (`src/server/Dealership/Floors.luau`) on the plot's CFrame. This happens when
+  the plot is claimed (for every bought floor) and when a floor is bought (rising in over 1 s). A freed plot drops
+  them again.
+- **No edit-mode run is needed for floors.**
+
+**Space check** (plot-local; the showroom interior is 48 × 39):
+- The display row uses z −41..−23, so the back strip z −22..−11 (11 deep) is free on every floor.
+- An escalator pair (up + down, 2 × 5 wide = 10) at a 30° slope needs 18 / tan 30° ≈ 31 studs of run for 18 studs of
+  rise. It fits at x −47..−16 in that strip.
+- On the ground floor, x −15..−1 of the strip (14 × 11) stays free for the entrance and the reception desk (§4). On
+  upper floors the same area is the landing.
+- Step C confirms this on a real plot with screenshots. **Fallback:** a 35° slope (26 run), or the reception moves to
+  the office's showroom wall.
+
+**Glass escalators** (smooth and safe):
+- **No moving parts.** Each escalator is an anchored sloped part. Its `AssemblyLinearVelocity` is set along the slope
+  (`Config.Escalator.Speed`, 6 studs/s), so the physics engine carries anyone standing on it, like a conveyor.
+  - Nothing is simulated or welded, so nothing can fling.
+  - Walking on it simply adds speed, and jumping is fine.
+- Glass side walls 4 studs high (players can't fall off) and a glass handrail with a neon strip.
+- Flat landing plates at both ends with zero velocity, so you step off onto still ground.
+- **Steps look:** a step `Texture` whose offset the client scrolls. Only escalators within 150 studs are animated, so
+  it costs almost nothing.
+- Cars can't reach upper floors. The ground-floor entrance has bollards the width of a person (step C checks a car
+  can't drive into the showroom).
+- **Test:** 50 rides up and down by a walking character, plus jumping, standing still and walking against it. Every
+  ride must arrive without a fling (HRP speed < 40) or getting stuck.
+
+## §4 Staff (C)
+- **One purchase, "Hire staff":**
+  - a reception desk on the ground floor (§3 space);
+  - 6 staff members, made from code with `Players:CreateHumanoidModelFromDescription` and a plain
+    `HumanoidDescription` (no toolbox assets).
+- **For visitors:** walk to the desk and use the prompt **"Pick a car"**. A list of the cars on show opens (name,
+  rarity, price if for sale). Pick one:
+  - a free staff member says "Follow me!" and walks to the car, riding the escalator;
+  - a floor beam points from them to the car;
+  - they wait there up to 45 s or until you're close, then walk back to the desk;
+  - one staff member per customer, at most 6 at once. If all are busy: "Please wait — all our staff are busy".
+- The owner doesn't use the desk (they know their cars), and no one gets more than one escort at a time.
+- **Server:** `StaffService.luau`. Staff walk a fixed list of waypoints per floor (desk → escalator foot → top →
+  display), with `Humanoid:MoveTo` and no pathfinding, because the layout is fixed.
+  - Idle staff stand anchored at the desk.
+  - Staff are in a collision group that doesn't collide with players or cars, so they can't be pushed or used to push.
+- **Performance:**
+  - Staff exist only while some non-owner player is within `Staff.ActiveRange` (150) of the plot; otherwise they're
+    removed. That's at most 6 humanoids per plot.
+  - At most 6 move at once per plot, and walking ones aren't animated beyond the default walk.
+
+## §5 Customization shop (D)
+- **One purchase, "Build customization shop":** a small glass-front garage next to the showroom, at the back right of
+  the plot (about x 5..50, z 0..40).
+  - It's reached by the lane between the showroom and the garage (x 1..18). Step E confirms a car fits through it,
+    with screenshots.
+  - It's built at runtime like the floors, and only once bought.
+- **For players:**
+  - Drive your car in and park on the lit pad. The prompt **"Customize"** opens the panel: 4 tabs (Body, Rims,
+    Underglow, Headlights) × 16 swatches + "Default".
+  - Tap a swatch to preview it on your car (client only). If you don't own the colour yet, a **Buy $X** button shows
+    (open question 7); once you own it, **Apply**.
+  - A greyed **Wraps — Coming soon** tab.
+- **Rules:**
+  - A colour is bought once per category and works on all your cars.
+  - Applying is free (only buying a colour costs).
+  - The look is saved on the car: `Look = { Paint?, Rims?, Underglow?, Headlight? }` (palette indexes; nil = default).
+  - Value, earnings and speed are unchanged (F).
+- **Shown everywhere the car appears:**
+  - VehicleService paints it on every spawn;
+  - on display copies;
+  - on marketplace spots.
+  - Headlight colour also sets the SpotLight colour (LightingService keeps switching it on at night). Taillights stay
+    red.
+  - Rims: BuildCars adds a rim part to each wheel of the 7 models. This is an edit-mode run, and I'll ask first.
+- **Stolen car (G):** when the car changes hands by theft (`TransferRecord` from a steal), its `Look` is cleared, so the
+  thief gets the default look. The owner keeps their bought colours (they're on the player, not the car).
+- `Config.Customize.Palette`: 16 named colours (the same palette for all 4 categories, all neon-friendly).
+- **Data:** `Colours = { Paint = { [i] = true }, Rims = ..., Underglow = ..., Headlight = ... }`.
+
+## §6 SORA Upgrades page (E)
+- In My Dealership: a new **Upgrades** tab. One card per upgrade, each with:
+  - what you have ("Garage 9 / 16", "Displays 6 / 8 · Floors 2 / 4", "Staff: hired", "Shop: not built");
+  - the next step and its price;
+  - a **Buy** button (greyed with the reason if not allowed: no cash, max, chase).
+- A **Showroom** tab: the display slots (§3).
+- **Tuning — Coming soon** card (H).
+- Buying shows a toast and an Alerts entry (kind `upgrade`).
+
+## §7 Data (all in the existing profile; no extra DataStore calls)
+
+```lua
+Dealership = { Level = 1, DisplaySlots = 2, GarageSize = 5,      -- last two: worked out from Upgrades on load
+	Upgrades = { Garage = 0, Displays = 2, Floors = 1, Staff = false, Shop = false },
+	Showroom = { [slot] = uuid },                                    -- shown cars; "For sale" stays session-only
+},
+Colours = { Paint = {}, Rims = {}, Underglow = {}, Headlight = {} }, -- [index] = true
+GuideSeen = {}, GuideHint = false,
+-- per car record: Look = { Paint?, Rims?, Underglow?, Headlight? }
+```
 - **Migration on load:**
-  - missing `Upgrades` keys get 0;
-  - `GarageSize` / `DisplaySlots` are recomputed from the levels;
-  - a player who already has more cars than the garage limit keeps them all, the same as today when a garage is full: it only blocks adding more.
+  - missing keys get their defaults;
+  - `GarageSize` / `DisplaySlots` are recomputed;
+  - `Showroom` entries for cars you no longer own are dropped;
+  - `Look` indexes outside the palette are dropped.
+- **Size:** ~1 KB worst case.
 
-## §9 Remotes (RemoteEvents, request → result like every remote so far)
+## §8 Prices (placeholders, [TUNE], open question 8)
+
+| Upgrade | Prices |
+|---|---|
+| Garage 7 / 9 / 11 / 13 / 16 | $5,000 / $12,000 / $25,000 / $45,000 / $80,000 (= $167k) |
+| Floor 1 displays 3–4 | $2,000 / $4,000 |
+| Floor 2 / its displays 5–8 | $20,000 / $6,000, $7,000, $8,000, $9,000 |
+| Floor 3 / displays 9–12 | $45,000 / $12,000, $14,000, $16,000, $18,000 |
+| Floor 4 / displays 13–16 | $90,000 / $22,000, $25,000, $28,000, $31,000 (floors + displays = $357k) |
+| Hire staff | $30,000 |
+| Customization shop | $15,000 |
+| Each colour | $500 (64 colours = $32,000) |
+
+- **Total:** about $600k for everything, about 3 Hypers. It's a long-term goal; the early steps cost about one Street car.
+
+```lua
+Upgrades = {
+	Garage = { Sizes = { 5, 7, 9, 11, 13, 16 }, Prices = { 5000, 12000, 25000, 45000, 80000 } },
+	DisplayPrices = { 0, 0, 2000, 4000, 6000, 7000, 8000, 9000, 12000, 14000, 16000, 18000, 22000, 25000, 28000, 31000 },
+	FloorPrices = { 0, 20000, 45000, 90000 }, MaxFloors = 4, DisplaysPerFloor = 4,
+	StaffPrice = 30000, ShopPrice = 15000, Cooldown = 1,
+},
+Customize = { ColourPrice = 500, Palette = { --[[16 { Name, Color3 }]] } },
+Staff = { Count = 6, ActiveRange = 150, WaitAtCar = 45 },
+Escalator = { Speed = 6, Slope = 30, AnimateRange = 150 },
+```
+
+## §9 Remotes (RemoteEvents, request → result, like every remote so far)
 
 | Remote | Dir | Payload | Server checks / rate |
 |---|---|---|---|
-| `BuyUpgrade` | C→S | key | string in the upgrade list; not max level; cash ≥ price; 1 s |
-| `ApplyDetailing` | C→S | uuid, {Paint?, Rims?} | your car; it's your active car, parked (no driver, speed < 1) inside your bay zone; bay owned; integers in the palette; cash ≥ cost; not Hot, being stolen, in a chase, on a contract, listed, or in the stolen hold; 1 s |
-| `ApplyTuning` | C→S | uuid, stat, stage | same car checks; the stat is in the list; stage = current + 1; stage ≤ bay level and ≤ 3; cash ≥ cost; 1 s |
-| `RepairCar` | C→S | uuid | only if repair is kept (open question 5) |
-| `UpgradeResult` | S→C | {ok, why, kind, level/car} | — |
-| `PadState` | S→C | adds `upgrades` | existing |
+| `SeenGuide` | C→S | id | string in Guides or "hint"; clamp to version; 1 s |
+| `BuyUpgrade` | C→S | key | key ∈ Garage/Display/Floor/Staff/Shop; the order rules (§3); cash ≥ price; `PadService.Allowed`; 1 s |
+| `SetShowroom` | C→S | slot, uuid? | slot ≤ Displays; your car, not on another display, not listed, not the stolen hold; 1 s |
+| `ListCar` / `UnlistCar` | C→S | existing (+ showroom slot) | Phase 7 checks; the slot must hold that car |
+| `BuyColour` | C→S | category, index | known category; 1–16; not owned; cash ≥ price; 1 s |
+| `ApplyLook` | C→S | uuid, category, index? | your active car, parked (no driver, speed < 1) in your shop zone; colour owned or nil; not Hot / being stolen / chase / contract / listed; 0.5 s |
+| `PickCar` | C→S | ownerUserId, slot | not the owner; within 15 studs of that desk; the slot has a car; staff free; one escort per visitor; 2 s |
+| `UpgradeResult` | S→C | {ok, why, kind} | — |
+| `PadState` | S→C | adds upgrades, showroom, colours, guideSeen | existing |
 
-- **Money and change together:** each handler checks everything, then calls `AddCash(-cost)` and writes the level or car field in the same run, with no yield between them. So a disconnect or error can't take the money without the change, or give the change without the money.
-- **Types:** every C→S argument is type-checked first (string length, integer, table size).
-- **SORA rule:** upgrade buying is refused during a chase or a Hot contract (`PadService.Allowed`).
+- **Money and change together:** each handler checks everything, then calls `AddCash(−price)` and writes the change
+  in the same run, with no yield between them.
+- **Types:** every C→S argument is type-checked first.
 
-## §10 Config (all [TUNE])
-```lua
-Upgrades = {
-	Garage    = { Sizes = { 5, 7, 10, 15 }, Prices = { 5000, 15000, 40000 } },
-	Display   = { Slots = { 2, 3, 4 },      Prices = { 8000, 25000 } },
-	Staff     = { Prices = { 3000, 10000 }, ActiveRange = 150, GuideCooldown = 5 },
-	Detailing = { Prices = { 6000 } },
-	Tuning    = { Prices = { 10000, 30000, 75000 } },
-	Cooldown = 1,
-},
-Detailing = { CostPercent = 0.08, MinCost = 100, ValuePercent = 0.03, Paints = { --[[16 Color3]] } },
-Tuning = { MaxBoost = 0.10, Stages = 3, CostPercent = { 0.10, 0.15, 0.25 }, ValuePercent = 0.02 },
-```
+## §10 Performance budget (20 plots, all maxed)
+- **Buildings:** about 40 parts per upper floor + 12 per escalator pair + 30 for the shop + 10 for the desk. 20 plots ×
+  (3 floors + shop + desk) ≈ 4,000 anchored parts.
+- **Display copies:** about 20 parts each (body, wheels, lights; no scripts or constraints). 20 × 16 = 320 cars ≈
+  6,400 anchored parts.
+- **Staff:** ≤ 6 humanoids per plot, only near visitors.
+- **Clients:** StreamingEnabled is on (target 2048, min 512), so a client loads only nearby plots. Escalator
+  textures animate only within 150 studs. Display copies use `ModelStreamingMode.Atomic`.
+- **Test (step C):** a Studio script maxes all 20 plots. Measure server heartbeat, memory (`get_memory_breakdown`),
+  and client FPS on the phone simulator at the busiest plot. Target: no drop below 55 FPS on PC, and memory within
+  +150 MB.
 
-## §11 Files
-- **New server:** `UpgradeService.luau`, with `BuyUpgrade`, the bays (detailing/tuning handlers, bay zone check) and the plot visuals per level.
-- **New server:** `StaffService.luau`, for the NPCs, the path and the active range.
-- **New client:** `Pad/Upgrades.luau` (the tab in My Dealership), `Controllers/BayController.luau` (bay panel: palette, stat stages, prices), and the staff "Cars for sale" list (reuses `Pad/Ui`).
-- **Changed:**
-  - Config, Remotes;
-  - DataService (fields, migration);
-  - EconomyService (`CarValue`), ListingService / ChaseService (value);
-  - CarStats (`tuning` arg), VehicleService (paint, tuning on spawn);
-  - EarningsService / ContractService / ChaseService (tuned top speed);
-  - DealershipService (derived limits);
-  - ProgressService (Profile "spent on upgrades");
-  - Pad Garage/Dealership apps;
-  - `tools/BuildDealerships.luau` (bay pads, locked spot pads, signs);
-  - DevPanel (Studio: set upgrade levels, give cash, reset a car's tuning).
-- **Tests:** `tools/TestUpgrades.luau` for the heat-class cap on every catalog car, cost ≥ 2 × value added, and level/price tables having matching lengths.
+## §11 Exploits and risks
+- **Double-buy by spam:** rate limit + no yield + order rules (only the next step).
+- **Buying during a chase or Hot contract:** `PadService.Allowed`.
+- **Applying a look from afar:** the server checks the car is parked in your own shop zone.
+- **Using a colour you didn't buy:** the server checks ownership on Apply.
+- **Showroom recall** (hide a car from a thief by displaying it): only garage cars can be shown. The active car out in
+  the city can't be shown while it's out, and must be stored first (existing rules).
+- **Escort griefing:** one escort per visitor, 2 s rate, staff don't collide, and the owner can't trigger escorts.
+- **Escalator flinging:** no moving or simulated parts (§3), plus a 50-ride test.
+- **Stolen look:** cleared on theft (G).
 
-## §12 Exploits and risks
-- **Double-buy by spamming:** rate limit + no yield + a level check (only `current + 1`).
-- **Forced remote from afar for the bays:** a server check that the car is in your bay zone, parked and yours.
-- **Value farming** (detail → sell): cost ≥ 2 × value added, so instant sell loses money. Repainting adds no value.
-- **Tuning past the class:** a server cap + stage check, and the test over the catalog.
-- **Speed checks refusing tuned cars:** all three use the tuned top speed (§4).
-- **Staff NPC griefing:** anchored while idle, guides only on request with a cooldown, and nothing is spawned when nobody is near.
-- **Stolen-car value:** a thief gets the upgraded value. This is deliberate (open question 7) and is why car locks (Phase 11) matter.
-
-## §13 Tests (2–3 player playtests, real keys/clicks/taps; device simulator for phone and tablet; test data removed)
-1. **Buy each upgrade** from SORA:
-   - cash goes down by exactly the price;
-   - the level goes up;
-   - the visual changes on the plot for all players;
-   - it persists after rejoin.
-2. **Refusals:** no cash, max level, skipped level, a forced bad key, spam (rate), during a chase / Hot contract.
-3. **Garage size:** an 8th car fits at level 2 and is refused once full. A player above the limit (migration) keeps their cars.
-4. **Display slots:** list on spot 3 and 4 after the upgrade; a 4th listing is still refused by `MaxListings` = 3 (open question 10).
-5. **Detailing:**
-   - paint and rims on the bay car;
-   - they show on respawn, on a display spot, at the marketplace, and on a stolen-and-delivered car;
-   - the value bonus is only on the first change;
-   - each refusal (not in bay, driven, Hot, listed, forced from afar, bad palette index).
-6. **Tuning:**
-   - each stat and stage, with the 0–100 time and top speed measured on the drag strip (like Phase 2);
-   - the class cap holds;
-   - after tuning, car earnings, contract legs and chases don't refuse honest driving.
-7. **Value everywhere:** instant sell, listing minimum, protection badge, net worth, leaderboard and Garage row all show the new value.
-8. **Staff:** greeting, list, guide walks to the chosen car and back; NPCs vanish when nobody is near; 20-plot performance (micro-profiler).
-9. **Regression:** steal, chase, contract, earnings, listing/buying, SORA apps, daily challenges.
-10. **Layout:** the bay panel and Upgrades tab on PC 1080p, phone and tablet.
+## §12 Tests (2–3 player playtests, real keys/clicks/taps; device simulator for phone and tablet; test data removed)
+1. **Guide:**
+   - every tab and page on PC, phone and tablet;
+   - every token shows a number, and changing a Config value changes the text;
+   - the "New" badge clears per topic and survives a rejoin;
+   - the hint shows once for a new player only.
+2. **Upgrades:** each buy from SORA. Check:
+   - exact cash;
+   - order rules (a floor before display 5, no skipping);
+   - refusals (no cash, max, spam, chase);
+   - it persists after rejoin and is rebuilt on a different plot.
+3. **Showroom:**
+   - show, hide and swap cars;
+   - For sale → a buyer buys in person (tax, protection);
+   - spawn a shown car ("Out driving");
+   - 4+ showroom listings allowed while the marketplace still refuses a 4th.
+4. **Floors and escalators:**
+   - a floor appears for all players;
+   - 50 rides with no fling or stuck;
+   - cars can't enter;
+   - phone camera on the escalator.
+5. **Staff:**
+   - pick → escort up 3 floors → back;
+   - 7 visitors (the 7th waits);
+   - staff removed when nobody is near.
+6. **Customization:**
+   - buy and apply each category;
+   - the look shows on respawn, display, marketplace and at night (headlights);
+   - forced Apply from afar is refused;
+   - a stolen car arrives default, and the victim's colours are kept.
+7. **Performance:** §10.
+8. **Regression:** steal, chase, contract, earnings, listing/buying, SORA apps, daily challenges.
 
 ## Build steps and approval points
-0. **Ram-hit fix** (the PROGRESS.md known issue), with its own branch and playtest, merged first.
 1. **Approval point 1:** this plan + answers.
-2. **Step A:** data + migration, `CarValue`, `BuyUpgrade`, garage size + display slots, plot visuals, SORA Upgrades tab → **approval point 2**.
-3. **Step B:** detailing and tuning bays (bay pads, panel, VehicleService paint/tuning, tuned speed checks, drag-strip measurements) → **approval point 3**.
-4. **Step C:** staff NPCs → **approval point 4**.
-5. **Final playtest** → merge and publish → **approval point 5**.
+2. **Step A — Guide app** (§1): built on `phase9-draft` → **approval point 2** (screenshots PC / phone / tablet).
+3. **Step B — Upgrades data, SORA Upgrades + Showroom tabs, garage sizes, floor-1 displays 3–4, show-off displays,
+   marketplace-only listing limit** → **approval point 3**.
+4. **Step C — Floors 2–4 and glass escalators** (runtime builder, 50-ride test, 20-plot performance test) →
+   **approval point 4**.
+5. **Step D — Staff** (desk, 6 staff, escort) → **approval point 5**.
+6. **Step E — Customization shop** (building, rim parts via BuildCars: an edit-mode run, I'll ask first; palette,
+   looks, stolen reset) → **approval point 6**.
+7. **Final playtest**, then the Guide's dealership pages are filled → merge and publish → **approval point 7**.
 
-## Open questions (each has a recommendation)
-1. **Upgrade list and levels:** the §1 table (garage 3 levels, display 2, staff 2, detailing 1, tuning 3). *Recommended as listed.*
-2. **What detailing is:**
-   - **Recommended:** paint + rim colour from a 16-colour palette, with a small value bonus on the first change only.
-   - Alternatives: a free colour picker; wraps/decals (need uploaded images, later).
-3. **What tuning is:**
-   - **Recommended:** 4 stats (engine, top speed, handling, brakes) × 3 stages, +10% at most, which stays under the next rarity.
-   - Alternative: one "performance package" per stage, simpler but less choice.
-4. **Staff:**
-   - **Recommended:** a receptionist (greets, list of cars for sale) + a guide (walks visitors to a picked car), cosmetic and helpful only.
-   - Alternative: drop staff, as they're the most work for the least gameplay.
-5. **Repair bay:** cars have no lasting damage; chase HP resets after every chase.
-   - **Recommended: drop repair in Phase 9** (no `RepairCar`), because adding damage only to sell repairs would punish players who were stolen from.
-   - Alternative: a lasting "Condition" (falls with chase hits, lowers value up to 20%; repair restores it for money).
-6. **Do tuned or detailed cars earn more?** *Recommended: no*, earnings stay by rarity, so upgrades stay a money sink. Alternative: +5% earnings at full tuning.
-7. **A stolen car keeps its paint, tuning and value bonus?** *Recommended: yes* (already how `AddRecord` works; the thief gets what they took). Alternative: tuning is reset on delivery.
-8. **Buying upgrades from anywhere in SORA?** *Recommended: yes* for the dealership upgrades; the bays are used in person with the car.
-9. **Prices:** the §1 and §10 placeholders. They're flat for building upgrades, which totals about $227k. Detailing and tuning are a % of the car's BaseValue: 8% per colour, 10/15/25% per tuning stage. *Recommended as placeholders until Phase 12.*
-10. **Display slot 4 vs `MaxListings` = 3:** with 4 showroom spots, the per-player listing cap (3, marketplace + showroom) makes spot 4 unusable. *Recommended:* `MaxListings` = 2 + showroom slots (so 4 → 6 at max), or keep 3 and stop display at 3 slots.
-11. **Bay location:** *recommended:* two pads beside the garage bay, if step A's space check fits; otherwise one shared "Service bay" pad with both prompts.
-12. **Level sign "★ Level n":** keep it (cheap, shows progress to visitors) or skip. *Recommended: keep.*
+## Open questions (gameplay only; each has a recommendation)
+1. **Driving a shown car:** *recommended:* allowed. Its display shows "Out driving" until it's back in the garage.
+   Alternative: shown cars are locked like listed cars.
+2. **"For sale" after you leave:** *recommended:* it ends (as in Phase 7, since buyers can't reach you while you're
+   offline); the display layout is kept. Alternative: the price is remembered and the car is relisted when you come back.
+3. **A car bought from a showroom or the marketplace:** *recommended:* the buyer gets the default look, the same as a
+   stolen car, so a car's look always comes from its owner's colours. Alternative: the buyer keeps the seller's look.
+4. **Custom underglow hides the rarity glow** (today the underglow *is* the rarity colour, which thieves read from
+   afar):
+   - *recommended:* allowed, as asked; spawn cars always keep their rarity glow, and the car's prompt/billboard still
+     shows rarity up close;
+   - alternative: underglow keeps a thin rarity-coloured edge.
+5. **Can shown (not for sale) cars be stolen?** *Recommended: no*, the same as listed and garage cars.
+6. **Escalators:** *recommended:* an up and a down escalator between each pair of floors. Alternative: up escalators
+   with stairs down (fewer parts).
+7. **Buying colours:**
+   - *recommended:* in the shop panel (see it on your car first, then Buy) **and** on the SORA Upgrades page (decision E);
+   - alternative: only from SORA.
+8. **Prices:** the §8 placeholders (about $600k for everything).
+9. **Guide pages for features not built yet** (the two dealership pages during Phase 9): *recommended:* "Coming soon"
+   until each step is built, then filled with a "New" badge.
