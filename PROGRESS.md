@@ -1,6 +1,6 @@
 # Progress Log
 
-> **KNOWN ISSUE — ram hits on moving cars: FIX BUILT on branch `hitfix`, waiting for the owner's live test with real players (not merged).**
+> **Ram hits on moving cars: FIXED (owner's live test with real players, 2026-12-13). Merged into main.**
 > **Fix (2026-12-13, see the entry below):** the server now asks "would they have hit?". When either car is suddenly
 > knocked on its own screen, it moves both cars on from just before that and counts a hit if they would have met.
 > Measured with the same rams as before:
@@ -27,7 +27,15 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
-## 2026-12-13 — Ram-hit fix built: server "would they have hit?" check (branch `hitfix`, not merged)
+## 2026-12-13 — Ram-hit fix — APPROVED (owner's live test), merged
+
+- The owner tested the fix live with real players and approved it.
+- `hitfix` merged into main (merge commit, no squash) and pushed.
+- `rojo build` passes. A quick solo playtest on main started clean: the services load, `CarImpact.Check()` passes and no script errors.
+- The "rammer's screen drives through the target" feel issue is still open (noted above).
+- **Owner: publish the place** so live servers get the fix.
+
+## 2026-12-13 — Ram-hit fix built: server "would they have hit?" check (branch `hitfix`, merged 2026-12-13)
 
 **What changed** (one check, shared by chases and Hot contracts, all server-side; no new remotes, no client changes):
 - **Every server frame:** the server already keeps 0.5 s of both cars' positions and speeds. It now also keeps their direction (`frames`).
