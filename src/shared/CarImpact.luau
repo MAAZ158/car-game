@@ -23,17 +23,22 @@ local FLAT = Vector3.new(1, 0, 1)
 -- Flat (X/Z) gap between two car hulls, separating-axis test: > 0 apart (along the best axis, so at most the true
 -- distance), < 0 overlapping, math.huge when one is above the other. CrashController's depth() is the same test.
 function CarImpact.Gap(a: BasePart, b: BasePart): number
-	if math.abs(a.Position.Y - b.Position.Y) > (a.Size.Y + b.Size.Y) / 2 then
+	return CarImpact.GapAt(a.CFrame, a.Size, b.CFrame, b.Size)
+end
+
+-- Gap() for hulls of size sizeA/sizeB placed at cfA/cfB (ChaseService tests where two cars were heading).
+function CarImpact.GapAt(cfA: CFrame, sizeA: Vector3, cfB: CFrame, sizeB: Vector3): number
+	if math.abs(cfA.Position.Y - cfB.Position.Y) > (sizeA.Y + sizeB.Y) / 2 then
 		return math.huge
 	end
-	local d = (b.Position - a.Position) * FLAT
+	local d = (cfB.Position - cfA.Position) * FLAT
 	local function radius(frame: CFrame, size: Vector3, axis: Vector3): number
 		return math.abs(frame.RightVector:Dot(axis)) * size.X / 2 + math.abs(frame.LookVector:Dot(axis)) * size.Z / 2
 	end
 	local gap = -math.huge
-	for _, axis in { a.CFrame.RightVector, a.CFrame.LookVector, b.CFrame.RightVector, b.CFrame.LookVector } do
+	for _, axis in { cfA.RightVector, cfA.LookVector, cfB.RightVector, cfB.LookVector } do
 		axis = (axis * FLAT).Unit
-		gap = math.max(gap, math.abs(d:Dot(axis)) - radius(a.CFrame, a.Size, axis) - radius(b.CFrame, b.Size, axis))
+		gap = math.max(gap, math.abs(d:Dot(axis)) - radius(cfA, sizeA, axis) - radius(cfB, sizeB, axis))
 	end
 	return gap
 end

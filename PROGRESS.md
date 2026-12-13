@@ -1,10 +1,19 @@
 # Progress Log
 
-> **KNOWN ISSUE — high priority: ram hits on moving cars don't register reliably (chases + Hot contracts).**
-> Found in the owner's real 2-player test after 4e0c099 (that fix was tested against parked cars only). Not fixed yet.
-> Diagnostics to collect data: `ChaseService.HitLog` keeps the last 50 close approaches (hulls within 10 studs, closing
-> speed ≥ `HitMinRelSpeed`). Each line has both speeds, the closest server gap and reach, the peak closing speed, both
-> bounce checks and why it didn't count. It runs in Studio and live, server-side and read-only; the Studio dev panel's
+> **KNOWN ISSUE — ram hits on moving cars: FIX BUILT on branch `hitfix`, waiting for the owner's live test with real players (not merged).**
+> **Fix (2026-12-13, see the entry below):** the server now asks "would they have hit?". When either car is suddenly
+> knocked on its own screen, it moves both cars on from just before that and counts a hit if they would have met.
+> Measured with the same rams as before:
+> - **~90 ms ping: 18 of 20** (was 9), plus 2 of 2 new curving swipes.
+> - **~200 ms ping: 15 of 20**. The other 5 never crashed on either screen, or only as a nudge below the hit speed.
+> - Near misses and gentle bumps: **0 of 3** at both pings.
+>
+> Separate *feel* issue, not fixed: on high ping the rammer's screen sometimes shows its car driving through the target while the target's screen shows the crash (6 of 20 rams in the first measurement). Hits now count either way.
+>
+> Found in the owner's real 2-player test after 4e0c099 (that fix was tested against parked cars only).
+> Diagnostics: `ChaseService.HitLog` keeps the last 50 close approaches (hulls within 20 studs, closing speed ≥
+> `HitMinRelSpeed`). Each line has both speeds, the closest server gap, the peak closing speed, every "would they have
+> hit" check, and how it counted or why not. It runs in Studio and live, server-side and read-only; the Studio dev panel's
 > **Hit log** button prints it to the output.
 > **First data point** (2-player Studio test, real W, target parked):
 > - The target's own client crashed its car on a predicted contact: closing 121, knocked to 89 studs/s.
@@ -16,7 +25,66 @@
 > **Measured 2026-12-13 (branch `hitfix`, see the entry below):**
 > - At ~90 ms ping, only **9 of 20** real rams on moving cars counted, and **0 of 3** near misses / gentle bumps.
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
-> - Fix options and a recommendation are in that entry. Waiting for the owner's choice.
+> - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
+
+## 2026-12-13 — Ram-hit fix built: server "would they have hit?" check (branch `hitfix`, not merged)
+
+**What changed** (one check, shared by chases and Hot contracts, all server-side; no new remotes, no client changes):
+- **Every server frame:** the server already keeps 0.5 s of both cars' positions and speeds. It now also keeps their direction (`frames`).
+- **"Knocked" = the car's speed changes by ≥ `HitJumpSpeed` 10 studs/s within `HitJumpTime` 0.1 s.** That is `CrashController`'s crash response on that driver's screen; brakes and throttle are far slower. Each knock is checked once.
+- **"Would they have hit":** the server takes both cars from just before the knock and moves them on with their speed and turn rate. A hit counts if the hulls would overlap while closing at ≥ `HitMinRelSpeed` 20.
+  - **The hit car's own knock:** the server looks `HitProjectTime` 0.25 s + both players' pings ahead (at most 0.7 s).
+  - **The rammer's own knock:** the server looks only `HitProjectSelf` 0.35 s ahead, whatever the pings.
+- **Kept:**
+  - the real-touch check (hulls within 1.5 studs on the server);
+  - the speed caps (implausible speeds are ignored);
+  - `HitCooldown` and one hit per contact.
+- **Removed: the old "bounce" check** (within 3–8 studs + the rammer slowed down). In the re-test it counted near miss #21 as a hit, and the new check covers what it was for.
+- **`HitLog`:** each line now shows every check, and whether a hit counted through the projection or a real touch.
+- **Files:**
+  - `ChaseService.luau` (`jumpFrom`, `turnRate`, `wouldHit`, `projectedHit`, `measuredVel`);
+  - `CarImpact.GapAt` (`Gap` for given positions; `CarImpact.Check()` still passes);
+  - `Config.Chase` (new `HitJump*`/`HitProject*`/`HitMaxTurn` values, old `HitReach*`/`HitBounce*` removed).
+
+**Cheating:**
+- A client can't send anything new.
+- The hit car's knock happens on the hit player's own screen, so a rammer can't cause it.
+- The rammer can fake a knock on its own car, but only within 0.35 s of a collision the server already sees coming at ≥ 20 studs/s. Its own lag doesn't widen that window.
+- Projected speeds are capped at the movement the server measured (+10%), so a client can't report a lunge it didn't make.
+
+**Re-test** (same method as the measurement entry below):
+- 2-player Studio playtest, scripted drivers on each car's own client, same 23 rams, a Hot-contract-style target.
+- Plus 2 **curving swipes** (24–25): the rammer keeps steering into the target all the way, instead of locking straight 25 studs out.
+- Final code, run once at each ping:
+
+| | ~90 ms ping (both 0.09 s) | ~200 ms ping (both 0.20 s) |
+|---|---|---|
+| Rams 1–20 counted | **18 / 20** (was 9 / 20) | **15 / 20** |
+| Curving swipes 24–25 | 2 / 2 | 2 / 2 |
+| Near misses 21–22, gentle bump 23 | 0 / 3 | 0 / 3 |
+| Counted through | projection 18, real touch 2 (incl. 24–25) | projection 16, real touch 1 |
+
+- **Misses at ~90 ms:** the straight 45° swipes 18 and 19.
+  - Only the target's screen showed a crash (its early guess of the rammer).
+  - The rammer's screen didn't.
+  - The server projects the two cars passing 1.5–1.7 studs apart.
+  - That is the same picture as near miss #21 (a 1.2-stud pass, phantom crash on both screens). Counting those would also count near misses, so they stay uncounted.
+  - The curving swipes count.
+- **Misses at ~200 ms:**
+  - 02, 18, 19: no crash on either screen; the scripted driver aims at a 200 ms-old copy of the target and drives past it.
+  - 03 and 17: only gentle nudges at closing speeds of 10 and 17 studs/s, measured on the target's own screen, below the hit speed of 20.
+  - So every ram that crashed on a screen at ≥ 20 counted.
+- **Earlier runs while tuning** (~90 ms):
+  - 17 / 20: the "before" frame was taken mid-knock, because the server smooths a knock over ~3 frames. Fixed: the server now takes the oldest frame in the 0.1 s window.
+  - 19 / 20 + near miss #21 counted: the old bounce check, now removed.
+
+**Separate feel issue (not fixed, for later):**
+- On high ping, each screen guesses the other car about `2 × ping + 0.22` s ahead.
+- So the hit car's screen often shows the crash early, while the rammer's screen sometimes shows its car driving through the target with no crash (6 of 20 rams in the first measurement).
+- Hits now count either way, but it can look wrong to the rammer.
+- Fixing it would change how crashes feel, e.g. option 3 of the measurement entry: a smaller look-ahead, and letting the rammer's screen crash on the target as shown.
+
+**Not tested:** real players with real keys, live servers, more than 2 cars in one chase, and packet loss. The owner's live test with real players is next. Test tools (drivers, recorders) stayed in the session scratchpad; the place has none (checked).
 
 ## 2026-12-13 — Ram-hit fix, steps 1–2: measurements and fix options (branch `hitfix`, no gameplay changes)
 
