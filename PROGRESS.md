@@ -27,6 +27,61 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-14 — Phase 9 step D: staff + showroom label line-of-sight fix (branch `phase9-draft`, not merged) — STOP at approval point 5
+
+**Label fix (approval point 4's one fix):** `LabelSightController` (client). Showroom labels (ShowBoard, showroom
+ListingBoard) stay AlwaysOnTop, but 8×/s each label within its MaxDistance gets a camera→label ray. Only parts with the
+`SeeThrough` attribute (all escalator/floor glass, railings, every plot's `ShowroomGlass`; set at runtime, no place
+edit) or invisible parts let it through; display cars and characters are ignored. 0.15 s fade. Config `LabelSight` [TUNE].
+
+**Staff:** `StaffService` + `StaffController`, Config `Staff` [TUNE], remotes `StaffMenu` / `PickCar`.
+- "Hire staff" (SORA Upgrades, $30,000 placeholder) adds a reception desk on the ground floor (counter on the right
+  wall, x −5..−3.5; the entrance walkway x −15..−5 stays free) and 6 staff (plain HumanoidDescription, navy uniform,
+  "STAFF" tag; Roblox's default R15 idle/walk animations).
+- Visitor: "Pick a car" prompt → menu (car · rarity, floor, "For sale $X" / "On show") → a free staff member says
+  "Follow me!", walks to the escalator foot, waits for the customer at each landing, rides up, "Here it is!" by the
+  car, stays 8 s, comes back down the stairs. One per customer, 6 at once, else "All staff are busy, please wait".
+- Owner can't be escorted (my call): "This is your dealership: your staff help visitors find your cars."
+- Safety: collision group `Staff` touches only the world (not players, cars, staff), so staff can't be pushed, push or
+  block an escalator/door; server-owned physics; a waypoint not reached in time is jumped to; anyone outside the
+  showroom is put back at the desk. NPCs exist only while a visitor is within 150 studs; idle ones are anchored.
+- Guide Dealership page v4 (NEW badge) with two staff lines.
+
+**Tests (Studio; 3-player then 2-player playtests; test data restored):**
+1. **Labels** (11 cars on floors 1–3, camera placed at each spot): floor 1 inside → floor-1 labels only (floor 2
+   hidden through the slab); street through the front glass → floor 1 visible; from floor-2 / floor-3 height outside →
+   that floor's labels visible through its glass; floor 2 / floor 3 inside → own floor only; behind the right wall,
+   behind the office, inside the garage building → all hidden; open back entrance → only the 2 labels in plain view.
+   There is no city building within 1,000+ studs of any plot (labels draw ≤ 90 studs), so "inside another building" was
+   tested with the plot's garage building.
+2. **Hire staff:** owner bought it via the remote ($30,000 exact; second buy "Already at the max"); desk appears; 0 staff
+   until a visitor comes; 6 appear in 0.3 s; all 6 removed 0.2 s after visitors leave; desk + floors rebuilt on rejoin
+   (new plot).
+3. **Escorts** (customer walking the staff member's trail with real MoveTo): floor 3 (2 escalators) ~17 s to the car,
+   home by ~40 s; floor 4 (3 escalators) at the car in 24 s while a second customer had a second staff member at the same
+   time. Max staff speed 18–20 studs/s (walk + escalator), never stuck, no teleports needed.
+4. **Busy:** with the count cut to 1 at runtime (only 2 customer clients exist), the 2nd customer got "All staff are
+   busy, please wait" at the desk (no menu) and on a forced pick. A real 6-staff saturation needs 7 clients: not run.
+5. **Customer doesn't follow** → staff waits 30 s at the escalator foot, then goes home. **Walks away** (out the back) →
+   staff turns back 3 s after the customer is 60+ studs away. **Customer leaves the game** while on floor 2 → staff
+   turns back the next second, walks down to the desk.
+6. **Owner leaves mid-escort** (customer on the floor 3→4 escalator): staff, desk and floors removed at once;
+   customer put down at the back entrance; message "The dealership closed."
+7. **Server checks:** bad types / NaN / 1.5 ignored; empty display and slot 99 → "That car isn't on show anymore.";
+   unknown owner ignored; from the street → "Walk up to the reception desk first."; second escort → "already helping
+   you"; rapid repeats rate-limited; owner's forced pick ignored.
+8. **Performance:** 20 plots × 4 floors × 16 labelled cars (315 labels): one line-of-sight pass 0.47 ms, profiler
+   0.16 % of client time (less than LightingController). Client fps couldn't be measured: Studio caps an unfocused play
+   window at exactly 15 fps (same 15.0 with and without the copies). Server with 6 staff + an escort: 16.7 ms tick
+   (worst 19.9), StaffService not in the profiler's top functions.
+
+**Screenshots:** `screenshots/phase9-D/01_reception_desk.png` (local, git-ignored). Multiplayer client and server
+windows capture at 24×24 on this PC (CaptureService fails; same as step C), so no escort screenshots; AlwaysOnTop
+labels never appear in captures anyway.
+
+**Also:** the robloxstudio MCP timed out at session start because it runs `npx …@latest` (an npm registry check each
+launch). Pinned to `@3.6.0` in the user MCP config (backup in the scratchpad).
+
 ## 2026-12-13 — Phase 9 step C: dealership floors 2–4 + glass escalators (branch `phase9-draft`, not merged) — STOP at approval point 4
 
 Approval point 3 (step B) passed: the owner approved it.
