@@ -1,8 +1,8 @@
 # Phase 9: Dealership growth, staff, customization shop and the SORA Guide
 
-Status: **plan rewritten with the owner's decisions (2026-12-13).** It replaces the earlier upgrade design (tuning and
-detailing bays, repair, the "★ Level" sign). **Step A (the Guide app) is built on `phase9-draft`; everything else is
-plan only.**
+Status: **plan with the owner's decisions and answers (2026-12-13), approved (approval point 1).** It replaces the
+earlier upgrade design (tuning and detailing bays, repair, the "★ Level" sign). Built on `phase9-draft`: step A (the
+Guide app); step B in progress.
 
 **Done when:**
 1. From SORA, players can buy garage space, displays, floors, staff and a customization shop, and each purchase changes
@@ -126,8 +126,10 @@ It uses the same scaling as the other apps (PC 1080p, phone landscape, tablet).
   - body, wheels and lights only, without the A-Chassis scripts and constraints;
   - nobody can drive or steal them;
   - each has a small billboard with the name and rarity, plus the price when for sale.
-- **Spawning a shown car** to drive is allowed (open question 1): its display shows an "Out driving" sign until the car
-  is back in the garage. A for-sale car must be unlisted first, as now.
+- **A shown car is locked** (owner, answer 1), like a listed car: it can't be spawned, driven, sold instantly or taken on
+  a contract. To drive it, take it off its display first (it goes back to the garage list). Only cars stored in the
+  garage can be put on a display.
+- **Shown cars can't be stolen** (answer 3): they are anchored copies with no Steal prompt.
 - If a shown car is sold, stolen while out, or lost, its display goes empty.
 
 **Floors (built at runtime, only when bought):**
@@ -140,12 +142,14 @@ It uses the same scaling as the other apps (PC 1080p, phone landscape, tablet).
 - Built by `DealershipService` from code (`src/server/Dealership/Floors.luau`) on the plot's CFrame. This happens when
   the plot is claimed (for every bought floor) and when a floor is bought (rising in over 1 s). A freed plot drops
   them again.
-- **No edit-mode run is needed for floors.**
+- **No edit-mode run is needed for floors.** (Edit-mode runs follow CLAUDE.md: a backup `.rbxm` in
+  `G:\roblox games\car-game-backups\` before each batch, scope-only changes, one line to the owner after.)
 
 **Space check** (plot-local; the showroom interior is 48 × 39):
 - The display row uses z −41..−23, so the back strip z −22..−11 (11 deep) is free on every floor.
-- An escalator pair (up + down, 2 × 5 wide = 10) at a 30° slope needs 18 / tan 30° ≈ 31 studs of run for 18 studs of
-  rise. It fits at x −47..−16 in that strip.
+- **Up escalators only, with stairs in the middle for going down** (answer 7): an up escalator (5 wide) and a staircase
+  (5 wide) side by side = 10 wide. At a 30° slope the escalator needs 18 / tan 30° ≈ 31 studs of run for 18 studs of
+  rise; the stairs use the same run. It fits at x −47..−16 in that strip.
 - On the ground floor, x −15..−1 of the strip (14 × 11) stays free for the entrance and the reception desk (§4). On
   upper floors the same area is the landing.
 - Step C confirms this on a real plot with screenshots. **Fallback:** a 35° slope (26 run), or the reception moves to
@@ -195,8 +199,8 @@ It uses the same scaling as the other apps (PC 1080p, phone landscape, tablet).
 - **For players:**
   - Drive your car in and park on the lit pad. The prompt **"Customize"** opens the panel: 4 tabs (Body, Rims,
     Underglow, Headlights) × 16 swatches + "Default".
-  - Tap a swatch to preview it on your car (client only). If you don't own the colour yet, a **Buy $X** button shows
-    (open question 7); once you own it, **Apply**.
+  - Tap a swatch to preview it on your car (client only). If you don't own the colour yet, a **Buy $X** button shows;
+    once you own it, **Apply**. Colours are bought and applied **only here**, never from SORA (answer 6).
   - A greyed **Wraps — Coming soon** tab.
 - **Rules:**
   - A colour is bought once per category and works on all your cars.
@@ -209,9 +213,11 @@ It uses the same scaling as the other apps (PC 1080p, phone landscape, tablet).
   - on marketplace spots.
   - Headlight colour also sets the SpotLight colour (LightingService keeps switching it on at night). Taillights stay
     red.
-  - Rims: BuildCars adds a rim part to each wheel of the 7 models. This is an edit-mode run, and I'll ask first.
-- **Stolen car (G):** when the car changes hands by theft (`TransferRecord` from a steal), its `Look` is cleared, so the
-  thief gets the default look. The owner keeps their bought colours (they're on the player, not the car).
+  - Rims: BuildCars adds a rim part to each wheel of the 7 models (an edit-mode run, with a backup first).
+- **A car changing hands arrives with the default look:** stolen (G) **and** bought from a showroom or the marketplace
+  (answer 4). `TransferRecord` clears `Look` on every change of owner. Colours stay with the player who bought them.
+- **Custom underglow may replace the rarity glow** (answer 5). Spawned cars keep their rarity glow, and each car will
+  later get its own body model, so rarity stays recognisable.
 - `Config.Customize.Palette`: 16 named colours (the same palette for all 4 categories, all neon-friendly).
 - **Data:** `Colours = { Paint = { [i] = true }, Rims = ..., Underglow = ..., Headlight = ... }`.
 
@@ -222,6 +228,7 @@ It uses the same scaling as the other apps (PC 1080p, phone landscape, tablet).
   - a **Buy** button (greyed with the reason if not allowed: no cash, max, chase).
 - A **Showroom** tab: the display slots (§3).
 - **Tuning — Coming soon** card (H).
+- No colour buying in SORA (answer 6): the shop card only buys the building and says "Colours: in your shop".
 - Buying shows a toast and an Alerts entry (kind `upgrade`).
 
 ## §7 Data (all in the existing profile; no extra DataStore calls)
@@ -277,7 +284,7 @@ Escalator = { Speed = 6, Slope = 30, AnimateRange = 150 },
 | `BuyUpgrade` | C→S | key | key ∈ Garage/Display/Floor/Staff/Shop; the order rules (§3); cash ≥ price; `PadService.Allowed`; 1 s |
 | `SetShowroom` | C→S | slot, uuid? | slot ≤ Displays; your car, not on another display, not listed, not the stolen hold; 1 s |
 | `ListCar` / `UnlistCar` | C→S | existing (+ showroom slot) | Phase 7 checks; the slot must hold that car |
-| `BuyColour` | C→S | category, index | known category; 1–16; not owned; cash ≥ price; 1 s |
+| `BuyColour` | C→S | uuid, category, index | as `ApplyLook` (in your shop with the car), plus 1–16; not owned; cash ≥ price; 1 s |
 | `ApplyLook` | C→S | uuid, category, index? | your active car, parked (no driver, speed < 1) in your shop zone; colour owned or nil; not Hot / being stolen / chase / contract / listed; 0.5 s |
 | `PickCar` | C→S | ownerUserId, slot | not the owner; within 15 studs of that desk; the slot has a car; staff free; one escort per visitor; 2 s |
 | `UpgradeResult` | S→C | {ok, why, kind} | — |
@@ -304,11 +311,12 @@ Escalator = { Speed = 6, Slope = 30, AnimateRange = 150 },
 - **Buying during a chase or Hot contract:** `PadService.Allowed`.
 - **Applying a look from afar:** the server checks the car is parked in your own shop zone.
 - **Using a colour you didn't buy:** the server checks ownership on Apply.
-- **Showroom recall** (hide a car from a thief by displaying it): only garage cars can be shown. The active car out in
-  the city can't be shown while it's out, and must be stored first (existing rules).
+- **Showroom recall** (hide a car from a thief by displaying it): only cars stored in the garage can be shown; the active
+  car out in the city must be driven home and stored first. A shown car is locked (answer 1), so showing it can't be a
+  free teleport either.
 - **Escort griefing:** one escort per visitor, 2 s rate, staff don't collide, and the owner can't trigger escorts.
 - **Escalator flinging:** no moving or simulated parts (§3), plus a 50-ride test.
-- **Stolen look:** cleared on theft (G).
+- **Look on a change of owner:** cleared on theft and on purchase (G, answer 4).
 
 ## §12 Tests (2–3 player playtests, real keys/clicks/taps; device simulator for phone and tablet; test data removed)
 1. **Guide:**
@@ -324,7 +332,7 @@ Escalator = { Speed = 6, Slope = 30, AnimateRange = 150 },
 3. **Showroom:**
    - show, hide and swap cars;
    - For sale → a buyer buys in person (tax, protection);
-   - spawn a shown car ("Out driving");
+   - a shown car is refused for spawn, instant sell and contracts until taken off its display;
    - 4+ showroom listings allowed while the marketplace still refuses a 4th.
 4. **Floors and escalators:**
    - a floor appears for all players;
@@ -355,24 +363,21 @@ Escalator = { Speed = 6, Slope = 30, AnimateRange = 150 },
    looks, stolen reset) → **approval point 6**.
 7. **Final playtest**, then the Guide's dealership pages are filled → merge and publish → **approval point 7**.
 
-## Open questions (gameplay only; each has a recommendation)
-1. **Driving a shown car:** *recommended:* allowed. Its display shows "Out driving" until it's back in the garage.
-   Alternative: shown cars are locked like listed cars.
-2. **"For sale" after you leave:** *recommended:* it ends (as in Phase 7, since buyers can't reach you while you're
-   offline); the display layout is kept. Alternative: the price is remembered and the car is relisted when you come back.
-3. **A car bought from a showroom or the marketplace:** *recommended:* the buyer gets the default look, the same as a
-   stolen car, so a car's look always comes from its owner's colours. Alternative: the buyer keeps the seller's look.
-4. **Custom underglow hides the rarity glow** (today the underglow *is* the rarity colour, which thieves read from
-   afar):
-   - *recommended:* allowed, as asked; spawn cars always keep their rarity glow, and the car's prompt/billboard still
-     shows rarity up close;
-   - alternative: underglow keeps a thin rarity-coloured edge.
-5. **Can shown (not for sale) cars be stolen?** *Recommended: no*, the same as listed and garage cars.
-6. **Escalators:** *recommended:* an up and a down escalator between each pair of floors. Alternative: up escalators
-   with stairs down (fewer parts).
-7. **Buying colours:**
-   - *recommended:* in the shop panel (see it on your car first, then Buy) **and** on the SORA Upgrades page (decision E);
-   - alternative: only from SORA.
-8. **Prices:** the §8 placeholders (about $600k for everything).
-9. **Guide pages for features not built yet** (the two dealership pages during Phase 9): *recommended:* "Coming soon"
-   until each step is built, then filled with a "New" badge.
+## Owner's answers to the open questions (2026-12-13)
+
+| # | Question | Decision |
+|---|---|---|
+| 1 | Driving a shown car | **No.** A car on a display is locked like a listed car; take it off the display (back to the garage) to drive it |
+| 2 | "For sale" after you leave | Ends when the owner leaves; the display layout is kept |
+| 3 | Stealing shown cars | **No**, shown cars can't be stolen |
+| 4 | A car bought from a showroom or the marketplace | Arrives with the **default look**, like a stolen car; colours stay with the player who bought them |
+| 5 | Custom underglow vs rarity glow | **Allowed** (it may replace the rarity glow). Later each car gets its own body model, so rarity is recognisable from the car. Spawned cars keep their rarity glow |
+| 6 | Buying colours | **Only in the customization shop** (try it on your car, then buy). SORA handles the dealership upgrades only (garage, displays, floors, staff, buying the shop) |
+| 7 | Escalators | **Up escalators only** between floors, with **stairs** in the middle for going down |
+| 8 | Guide pages for Phase 9 features | "Coming soon" until each part is built, then filled with a "New" badge |
+| 9 | Prices | All stay placeholders; the owner decides every money value later |
+
+**Edit-mode rule (CLAUDE.md, 2026-12-13):** edit-mode `execute_luau` no longer needs asking each time.
+- Back up the place before each batch (`.rbxm` in `G:\roblox games\car-game-backups\`).
+- Change only the step's scope, and report each batch in one line.
+- Still ask before anything destructive.
