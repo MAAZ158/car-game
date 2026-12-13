@@ -221,7 +221,8 @@ function DealershipService.GarageRows(player: Player): { { [string]: any } }?
 	local stolen = stolenUuids(player)
 	local list = {}
 	for uuid, record in data.Cars do
-		local row = { uuid = uuid, carId = record.ModelId, out = uuid == outUuid, stolen = stolen[uuid] }
+		local row = { uuid = uuid, carId = record.ModelId, out = uuid == outUuid, stolen = stolen[uuid],
+			shown = DataService.ShownSlot(data, uuid) }
 		for _, hook in { DealershipService.SellInfo, DealershipService.ListInfo } do
 			for k, v in hook(player, uuid, record, stolen) do
 				row[k] = v
@@ -332,6 +333,10 @@ function DealershipService.SpawnOwnedCar(player: Player, uuid: string): Model?
 	end
 	if record.ForSale then
 		notify(player, "That car is listed for sale. Unlist it first.")
+		return nil
+	end
+	if DataService.ShownSlot(data, uuid) then -- shown cars are locked (PHASE9_PLAN.md answer 1)
+		notify(player, "That car is on display. Take it off first: SORA → My Dealership → Showroom.")
 		return nil
 	end
 	local spot = spawnSpot(player, plot)

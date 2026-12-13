@@ -123,17 +123,24 @@ Guides.Topics = {
 		"Net worth = your cash + the value of your cars (not your first free car).",
 		"SORA's Leaderboard ranks players by net worth.",
 	} },
-	{ Id = "Market", Version = 1, Tab = "Money", Icon = "🏪", Title = "Car Market & For sale", Color = PURPLE, Diagram = "sale", Steps = {
+	{ Id = "Market", Version = 2, Tab = "Money", Icon = "🏪", Title = "Car Market & For sale", Color = PURPLE, Diagram = "sale", Steps = {
 		"List a car at your garage or in SORA → My Dealership.",
 		"It stands in the Car Market or in your showroom. Players walk up and buy it.",
 		"Your price must be at least {Market.ListingMinPercent:pct} of the car's value.",
-		"When it sells, you pay {Economy.SalesTax:pct} tax. Up to {Market.MaxListings:n} cars at once.",
+		"When it sells, you pay {Economy.SalesTax:pct} tax. Up to {Market.MaxListings:n} cars at the Car Market; your showroom has no limit.",
 		"Your cars come off sale when you leave the game.",
 	} },
 
 	-- 🏢 Dealership (Phase 9: filled in as each part is built)
-	{ Id = "Dealership", Version = 1, Tab = "Dealership", Icon = "🏢", Title = "Garage, floors, displays & staff",
-		Color = CYAN, Soon = "Grow your dealership: a bigger garage, new floors with glass escalators, and staff who show visitors around." },
+	-- Version 2: garage sizes and floor-1 displays (step B). Floors, escalators and staff: steps C-D bump it again.
+	{ Id = "Dealership", Version = 2, Tab = "Dealership", Icon = "🏢", Title = "Garage, floors, displays & staff",
+		Color = CYAN, Diagram = "displays", Steps = {
+		"Open SORA → My Dealership → Upgrades to grow your dealership.",
+		"Make your garage bigger, one step at a time: up to {Upgrades.Garage.Sizes.6:n} cars!",
+		"Show off your cars on displays. You get {Upgrades.StartDisplays:n} free, then buy more one by one.",
+		"Cars on display are safe from thieves, but locked. Take one off to drive it.",
+		"Tap For sale on a displayed car to sell it right in your showroom.",
+	} },
 	{ Id = "Shop", Version = 1, Tab = "Dealership", Icon = "🎨", Title = "Customization shop", Color = PINK,
 		Soon = "Paint your cars in your own shop: body, rims, underglow and headlights." },
 
@@ -197,7 +204,11 @@ function Guides.Value(path: string): any
 		if typeof(node) ~= "table" then
 			return nil
 		end
-		node = node[key]
+		local child = node[key]
+		if child == nil and tonumber(key) then -- list entries: {Upgrades.Garage.Sizes.6}
+			child = node[tonumber(key)]
+		end
+		node = child
 	end
 	return node
 end

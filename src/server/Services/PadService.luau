@@ -14,6 +14,9 @@ local Guides = require(ReplicatedStorage.Shared.Guides)
 
 local PadService = {}
 
+-- Set by UpgradeService: My Dealership's Upgrades / Showroom tab data.
+PadService.DealerInfo = nil :: ((player: Player) -> { [string]: any }?)?
+
 -- Set by ListingService: the Market app's rows for this player.
 PadService.MarketRows = nil :: ((player: Player) -> { any })?
 
@@ -51,7 +54,7 @@ function PadService.SendGarage(player: Player)
 	local zone = DealershipService.GetGarageZone(player)
 	if rows then
 		Remotes.PadGarage:FireClient(player, { cars = rows, home = zone and zone.Position,
-			maxListings = Config.Market.MaxListings })
+			maxListings = Config.Market.MaxListings, dealer = PadService.DealerInfo and PadService.DealerInfo(player) })
 	end
 end
 

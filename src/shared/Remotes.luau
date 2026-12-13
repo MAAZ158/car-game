@@ -13,11 +13,13 @@ local NAMES = {
 	"GetMarketListings", -- C->S: SORA Market app (PadService)
 	"MarketListings", -- S->C { { id, carId, name, rarity, price, seller, where, pos, protection, protected, storedCash, yours } }
 	"GetPadGarage", -- C->S: SORA Garage / My Dealership apps
-	"PadGarage", -- S->C { cars = garage rows (as OpenGarage, plus listPos), home = Vector3?, maxListings }
+	"PadGarage", -- S->C { cars = garage rows (as OpenGarage, plus listPos, shown), home = Vector3?, maxListings, dealer }
 	"GetPadState", -- C->S: ask for PadState (sent on load too)
 	"PadState", -- S->C { settings (clamped, defaults filled), lastSeenUpdate, guideSeen, guideHint }
 	"SaveSettings", -- C->S settings table (unknown keys dropped, values clamped: Config.Settings)
 	"SeenUpdates", -- C->S patch note id: the Updates app was opened (clamped to the newest note)
+	"BuyUpgrade", -- C->S key ("Garage" | "Display" | "Floor" | "Staff" | "Shop"): the next step of a dealership upgrade
+	"SetShowroom", -- C->S display number, carUuid?: put a stored car on one of your displays (nil: take it off)
 	"SeenGuide", -- C->S Guides topic id (saved at its current version) or "hint" (the new-player hint was shown)
 	"GetLeaderboard", -- C->S
 	"GetProgress", -- C->S: the Profile, Collection and Daily Challenges apps ask on open

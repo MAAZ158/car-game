@@ -27,6 +27,74 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-13 — Phase 9 step B: dealership upgrades + showroom (branch `phase9-draft`, not merged) — STOP at approval point 3
+
+**Plan answers:** the owner's 9 answers are written into `PHASE9_PLAN.md` as decisions (pushed on `phase9-plan`).
+CLAUDE.md has the new edit-mode rule (on main).
+
+**Built (code only; no edit-mode changes to the place, so no backup was needed):**
+- **Upgrades** (`Config.Upgrades`, every price a placeholder [TUNE]):
+  - garage 5 → 16 cars in 5 steps;
+  - 2 free displays, then buy displays one by one (4 per floor, up to 16);
+  - floors, staff and the customization shop show **"Coming soon"** (steps C, D, E).
+  - Order rules: "Build floor N first" and "Fill floor N's displays first".
+- **SORA → My Dealership** now has three tabs:
+  - **Showroom:** put a car on a display, take it off, For sale… / Stop sale;
+  - **Sales:** the old listings page;
+  - **Upgrades:** the buy buttons with the reason when you can't buy.
+- **Cars on show** (`ShowroomService`):
+  - anchored copies on the plot's displays, with a "Name · Rarity / On show" label;
+  - can't be stolen, driven, instant-sold, listed at the Car Market or used for contracts (decisions 1 and 3);
+  - **For sale** sells the car right on its display. It ends when the owner leaves; the layout is kept (decision 2);
+  - the showroom has no listing limit; the Car Market keeps its limit of 3.
+- **Signs on the plot:** "GARAGE · n CARS" on the garage header, and a 🔒 on each display not bought yet.
+- **Data:**
+  - `Dealership.Upgrades` and `Dealership.Showroom`;
+  - old saves get the defaults;
+  - `DataService.Derive` fixes sizes and drops showroom entries for cars that are gone.
+- **Guide:**
+  - the Dealership page is filled in, with a NEW badge and a floors × displays price chart;
+  - the Market page says the showroom has no limit.
+
+**Tests** (solo playtest; real clicks unless noted):
+- **Old data:** an old save got the defaults (garage 5, 2 displays).
+- **Showroom tab (real clicks):**
+  - put a car on display 1;
+  - For sale → "Listed Aurex Zenith for $180,000 in your showroom";
+  - Stop sale → "on show again";
+  - Take off → back in the garage, display empty.
+- **Upgrades (real clicks):**
+  - the garage buy took exactly $5,000;
+  - displays 3 and 4 took $2,000 and $4,000;
+  - display 5 shows "Build floor 2 first";
+  - floor, staff and shop show "Coming soon".
+- **Forced remotes:**
+  - BuyUpgrade for Display 5, Floor, Staff, Shop, "Hack", 5 and {}: all refused;
+  - 10 quick Garage buys: only 1 went through;
+  - bad SetShowroom arguments are ignored.
+- **A shown car is refused** for spawn, instant sell, a Car Market listing and the contract board, each with the right message.
+- **Limits:** 4 cars for sale in the showroom at once (more than 3 allowed). The Car Market took 3, and the 4th was refused: "You can list at most 3 cars at the Car Market."
+- **After a restart:**
+  - the 4 cars were still on display;
+  - every "For sale" had ended (no listings);
+  - upgrades kept (garage 9, 4 displays);
+  - cash kept.
+- **Plot:** the garage sign reads "GARAGE · 9 CARS"; display models are anchored, marked Listed and not in `workspace.Cars`.
+- **Phone and tablet:** Galaxy A06, iPhone 13 and iPad screenshots of the Showroom and Upgrades tabs fit.
+- **Logs:** no errors (only old Rojo reconnect warnings).
+
+**Found and fixed while testing:**
+- From outside, the showroom glass hid the "On show" and price labels. Those two labels are now drawn on top (`AlwaysOnTop`).
+- Studio's screenshot tool doesn't capture labels drawn on top, so the fix is **not proven by a screenshot**.
+- To check in your live test: walk up to the glass from outside.
+- Earlier: Dealership.luau failed to load because of a string-escape mistake; fixed before testing.
+
+**Not tested:** a second player buying from your showroom in person (needs a 2-player test). The sale code is the
+existing Phase 7 one, plus "the display empties after a sale".
+
+**Test data removed:** 7 test cars, cash back to $1,000, upgrades and showroom back to defaults, Guide seen/hint reset.
+**Screenshots:** `screenshots/phase9-B/` (local, not in git).
+
 ## 2026-12-13 — Phase 9 plan rewritten + step A: SORA Guide app (branch `phase9-draft`, not merged) — STOP at approval point 2
 
 **Plan:** `PHASE9_PLAN.md` on `phase9-plan` (main merged in) is rewritten with the owner's decisions:

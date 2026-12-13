@@ -173,7 +173,7 @@ local function carsFor(player: Player): { { uuid: string, carId: string } }
 	local stolen = DealershipService.StolenUuids(player)
 	local list = {}
 	for uuid, record in data and data.Cars or {} do
-		if not stolen[uuid] and not record.ForSale and CarCatalog[record.ModelId] then
+		if not stolen[uuid] and not record.ForSale and CarCatalog[record.ModelId] and not DataService.ShownSlot(data, uuid) then
 			table.insert(list, { uuid = uuid, carId = record.ModelId, beginner = record.IsBeginner })
 		end
 	end

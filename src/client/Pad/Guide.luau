@@ -307,6 +307,29 @@ function DIAGRAMS.sale(order)
 	end
 end
 
+-- Floors and displays: what's free, what each display and floor costs (Config.Upgrades).
+function DIAGRAMS.displays(order)
+	local u = Config.Upgrades
+	local row = math.floor(h() * 0.55)
+	local body = diagramCard(order, (row + 6) * u.MaxFloors + math.floor(h() * 0.32) + 18,
+		"Your showroom: floors and displays (more floors coming soon)")
+	for f = 1, u.MaxFloors do
+		local y = (u.MaxFloors - f) * (row + 6) -- floor 1 at the bottom
+		local floorPrice = u.FloorPrices[f] or 0
+		scaledText(body, if floorPrice == 0 then ("Floor %d"):format(f) else ("Floor %d\n%s"):format(f, money(floorPrice)),
+			UDim2.new(0.2, -6, 0, row), UDim2.fromOffset(0, y), 16, if f == 1 then GREEN else GOLD)
+		for d = 1, u.DisplaysPerFloor do
+			local n = (f - 1) * u.DisplaysPerFloor + d
+			local free = n <= u.StartDisplays
+			local cell = box(body, Color3.fromRGB(22, 18, 40), UDim2.new(0.2, -6, 0, row), UDim2.new(0.2 * d, 0, 0, y))
+			corner(cell)
+			stroke(cell, if free then GREEN else Ui.ACCENT, if free then 2 else 1)
+			scaledText(cell, if free then "🚗 Free" else money(u.DisplayPrices[n] or 0), UDim2.new(1, -6, 1, -4),
+				UDim2.fromOffset(3, 2), 16, if free then GREEN else WHITE)
+		end
+	end
+end
+
 -- The three daily rewards.
 function DIAGRAMS.daily(order)
 	local hh = math.floor(h() * 1.1)

@@ -16,7 +16,11 @@ local TEMPLATE = {
 	-- ForSale / SalePrice: listed right now (Phase 7); cleared on every load, since listings only live while you're online.
 	-- LastProtectedAt?: last purchase protection; it travels with the car, so a car gets it at most once per cooldown.
 	Cars = {}, -- [carUuid] = { ModelId, Rarity, BaseValue, IsBeginner, Customization, Tuning, LockedUntil, ProtectedUntil, AcquiredAt, ForSale, SalePrice, StolenDeliveredAt?, StoredCash?, LastProtectedAt? }
-	Dealership = { Level = 1, DisplaySlots = 2, GarageSize = 5, Upgrades = {} },
+	-- GarageSize / DisplaySlots are worked out from Upgrades on every load and purchase (DataService.Derive).
+	-- Showroom: [tostring(display)] = car uuid on show (a shown car is locked: no spawn, sale or contract).
+	Dealership = { Level = 1, DisplaySlots = 2, GarageSize = 5,
+		Upgrades = { Garage = 0, Displays = Config.Upgrades.StartDisplays, Floors = 1, Staff = false, Shop = false },
+		Showroom = {} },
 	Freeze = { ExpiresAt = 0, LastUsed = 0 },
 	RaceStats = { DailyPrizeEarned = 0, LastReset = 0, Wins = 0 },
 	HasPickedBeginner = false,
@@ -59,6 +63,7 @@ local function onPlayerAdded(player: Player)
 
 	profile:AddUserId(player.UserId)
 	profile:Reconcile()
+	DataService.Derive(profile.Data)
 	for _, record in profile.Data.Cars do -- a listing never outlives the session (a crash could have saved one)
 		record.ForSale, record.SalePrice = false, 0
 		profile.Data.EverOwned[record.ModelId] = profile.Data.EverOwned[record.ModelId] or os.time() -- back-fill
@@ -105,6 +110,37 @@ local function onPlayerRemoving(player: Player)
 	if profile then
 		profile:EndSession()
 	end
+end
+
+-- Clamps the dealership upgrades and works out GarageSize / DisplaySlots from them; drops showroom entries for cars
+-- no longer owned (and displays not bought). Run on load and after every purchase.
+function DataService.Derive(data)
+	local u, up = Config.Upgrades, data.Dealership.Upgrades
+	up.Garage = math.clamp(math.floor(tonumber(up.Garage) or 0), 0, #u.Garage.Sizes - 1)
+	up.Floors = math.clamp(math.floor(tonumber(up.Floors) or 1), 1, u.MaxFloors)
+	up.Displays = math.clamp(math.floor(tonumber(up.Displays) or u.StartDisplays), u.StartDisplays, up.Floors * u.DisplaysPerFloor)
+	up.Staff, up.Shop = up.Staff == true, up.Shop == true
+	data.Dealership.GarageSize = u.Garage.Sizes[up.Garage + 1]
+	data.Dealership.DisplaySlots = up.Displays
+	local seen = {}
+	for key, uuid in data.Dealership.Showroom do
+		local slot = tonumber(key)
+		if not slot or slot < 1 or slot > up.Displays or not data.Cars[uuid] or seen[uuid] then
+			data.Dealership.Showroom[key] = nil
+		else
+			seen[uuid] = true
+		end
+	end
+end
+
+-- The display a car is on (Phase 9 showroom), or nil.
+function DataService.ShownSlot(data, uuid: string): number?
+	for key, shown in data.Dealership.Showroom do
+		if shown == uuid then
+			return tonumber(key)
+		end
+	end
+	return nil
 end
 
 -- Returns the live data table, or nil if the profile isn't loaded.

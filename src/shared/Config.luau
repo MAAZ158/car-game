@@ -87,8 +87,22 @@ return {
 		ProtectionDays = 3, ProtectionMinPricePercent = 1.0, ProtectionMinOwnedHours = 24, ProtectionCooldownDays = 7,
 		CashLockPercent = 0.30, LockDays = 7 },
 
+	-- [TUNE] Dealership upgrades (PHASE9_PLAN.md §2, §3, §8), bought from SORA. ALL PRICES ARE PLACEHOLDERS (the owner sets
+	-- every money value later). Garage: Sizes[level + 1] cars (level 0 = Sizes[1]); Prices[n] buys level n. Displays:
+	-- StartDisplays free, then DisplayPrices[n] buys display n, one at a time, DisplaysPerFloor per floor; a full floor
+	-- unlocks buying the next floor (FloorPrices[n], floor 1 is free), up to MaxFloors. Cooldown: s between buys.
+	-- ShowroomCooldown: s between "put a car on a display" changes.
+	Upgrades = {
+		Garage = { Sizes = { 5, 7, 9, 11, 13, 16 }, Prices = { 5000, 12000, 25000, 45000, 80000 } },
+		StartDisplays = 2, DisplaysPerFloor = 4, MaxFloors = 4,
+		DisplayPrices = { 0, 0, 2000, 4000, 6000, 7000, 8000, 9000, 12000, 14000, 16000, 18000, 22000, 25000, 28000, 31000 },
+		FloorPrices = { 0, 20000, 45000, 90000 },
+		StaffPrice = 30000, ShopPrice = 15000, Cooldown = 1, ShowroomCooldown = 0.5,
+	},
+
 	-- [TUNE] Showroom trading (PHASE7_PLAN.md): listed cars stand on display spots (Spots in the marketplace building,
-	-- Dealership.DisplaySlots in your showroom), at most MaxListings per player, priced >= ListingMinPercent x value.
+	-- your showroom's displays), priced >= ListingMinPercent x value. MaxListings: cars per player at the MARKETPLACE
+	-- (Phase 9: showroom for-sale cars have no limit but the displays).
 	-- Buyers use the car's prompt (PromptRange) and must be within BuyRange studs of it (server check). Cooldowns: s per
 	-- player. TradeLogSize: sales kept in each player's data.
 	Market = { Spots = 24, MaxListings = 3, ListingMinPercent = 0.5, BuyRange = 15, PromptRange = 12, ListCooldown = 2,

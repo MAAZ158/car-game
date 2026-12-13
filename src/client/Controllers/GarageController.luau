@@ -97,7 +97,7 @@ local function open(cars)
 			row.BackgroundTransparency = 1
 			row.Parent = list
 			local tag = if entry.stolen then "  - STOLEN" elseif entry.listed then "  - LISTED " .. money(entry.listPrice or 0)
-				elseif entry.out then "  - OUT" else ""
+				elseif entry.shown then ("  - ON DISPLAY %d"):format(entry.shown) elseif entry.out then "  - OUT" else ""
 			local left = entry.protectedLeft or 0 -- purchase protection (Phase 7)
 			if left > 0 then
 				tag ..= if left >= 86400 then ("  🛡️ %dd %dh left"):format(left // 86400, left % 86400 // 3600)
