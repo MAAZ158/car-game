@@ -132,14 +132,16 @@ Guides.Topics = {
 	} },
 
 	-- 🏢 Dealership (Phase 9: filled in as each part is built)
-	-- Version 2: garage sizes and floor-1 displays (step B). Floors, escalators and staff: steps C-D bump it again.
-	{ Id = "Dealership", Version = 2, Tab = "Dealership", Icon = "🏢", Title = "Garage, floors, displays & staff",
+	-- Version 2: garage sizes and floor-1 displays (step B). Version 3: floors and escalators (step C). Staff: step D.
+	{ Id = "Dealership", Version = 3, Tab = "Dealership", Icon = "🏢", Title = "Garage, floors, displays & staff",
 		Color = CYAN, Diagram = "displays", Steps = {
 		"Open SORA → My Dealership → Upgrades to grow your dealership.",
 		"Make your garage bigger, one step at a time: up to {Upgrades.Garage.Sizes.6:n} cars!",
 		"Show off your cars on displays. You get {Upgrades.StartDisplays:n} free, then buy more one by one.",
 		"Cars on display are safe from thieves, but locked. Take one off to drive it.",
 		"Tap For sale on a displayed car to sell it right in your showroom.",
+		"Filled a floor's {Upgrades.DisplaysPerFloor:n} displays? Build the next floor, up to {Upgrades.MaxFloors:n} floors!",
+		"Ride the glass escalators up. Take the stairs next to them to go down.",
 	} },
 	{ Id = "Shop", Version = 1, Tab = "Dealership", Icon = "🎨", Title = "Customization shop", Color = PINK,
 		Soon = "Paint your cars in your own shop: body, rims, underglow and headlights." },

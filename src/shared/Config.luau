@@ -99,6 +99,8 @@ return {
 		FloorPrices = { 0, 20000, 45000, 90000 },
 		StaffPrice = 30000, ShopPrice = 15000, Cooldown = 1, ShowroomCooldown = 0.5,
 	},
+	-- Dealership escalators (FloorService): Speed in studs/s along the slope; step lines are drawn within AnimateRange.
+	Escalator = { Speed = 6, AnimateRange = 150 },
 
 	-- [TUNE] Showroom trading (PHASE7_PLAN.md): listed cars stand on display spots (Spots in the marketplace building,
 	-- your showroom's displays), priced >= ListingMinPercent x value. MaxListings: cars per player at the MARKETPLACE

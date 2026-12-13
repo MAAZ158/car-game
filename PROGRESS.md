@@ -27,6 +27,74 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-13 — Phase 9 step C: dealership floors 2–4 + glass escalators (branch `phase9-draft`, not merged) — STOP at approval point 4
+
+Approval point 3 (step B) passed: the owner approved it.
+
+**Built (code only; floors are built at runtime, so there were no edit-mode changes and no backup was needed):**
+- **Floors 2–4** (`FloorService.luau`):
+  - built on the owner's plot only for floors they bought, when they buy one, or when they join (on whichever plot they get);
+  - removed when they leave, and floor 1's roof comes back.
+  - Each floor has: a slab with an opening over the escalator, side and back walls, a glass front, a neon edge, and 4 display pads and spots. The spots are named `DisplaySpot5..16`, so showroom displays, For sale and the lock signs work unchanged.
+- **Escalators and stairs:** in the showroom's back strip, every floor gap has an up escalator and stairs beside it (answer 7).
+  - The escalator is an anchored tread with a set velocity (like a conveyor): no moving or welded parts, so nothing can fling.
+  - At the top, a short moving plate carries riders onto the landing, so nobody stops at the edge and blocks the next rider.
+  - Glass sides with neon handrails, plus a glass railing around each floor opening.
+  - On the ground floor, a solid body fills the space under the first escalator, so nobody can get stuck underneath.
+  - Bollards at the back entrance: people pass between them, cars don't fit.
+- **Step lines** (`EscalatorController.luau`, client):
+  - cyan lines move up the escalator, grey still lines mark the stairs;
+  - drawn only within `Escalator.AnimateRange` (150 studs).
+- **When the owner leaves:** visitors still upstairs are put down at the back entrance first. Without that they fell onto floor 1's roof; found in testing.
+- **Upgrades:** Floors can now be bought ("Fill floor N's displays first" until the floor below is full). New Config `Escalator = { Speed = 6, AnimateRange = 150 }`.
+- **Guide:** the Dealership page is now Version 3 (NEW badge again), with 2 new steps (building floors; escalators up, stairs down). The chart title no longer says "more floors coming soon".
+
+**Tests:**
+- **Buying in order** (the floor-2 buy by real clicks, the rest through the same remote the buttons use):
+  - floor 2, then displays 5–8, floor 3, displays 9–12, floor 4, displays 13–16, all bought in order;
+  - every early floor buy was refused: "Fill floor N's displays first";
+  - after the max: "Already at the max";
+  - cash was exactly right: −$351,000.
+- **Displays on every floor:** cars put on displays 5, 9, 13 and 16 stand on their spots (same offset as floor 1). Lock signs cover all 16 pads.
+- **Rides (solo):**
+  - 54 of 54 rides OK across all 3 escalators: standing, walking, walking against the belt (ends back at the bottom), stairs up, and stairs down from floor 4 to the ground;
+  - top sideways speed 22 (walking 16 + belt 6); nobody stuck;
+  - a rider who stands still is carried about 6 s and set down 3 studs onto the landing.
+- **Real keys:**
+  - W onto the escalator, then Space jumps while riding: a normal jump (up 32 studs/s), lands on the belt, arrives on floor 3;
+  - W down the stairs from floor 2 to the ground.
+- **2 players at once:**
+  - both walked in through the bollard gaps and rode all 3 escalators side by side to floor 4, top sideways speed 22.
+  - **Buying on floor 4:** Player2 pressed E (real key) on Player1's car for sale on display 13 and the confirm panel opened. The panel's Buy request was then sent through its remote, because Studio's client windows were minimized and couldn't be clicked.
+  - Result: "You bought Vanta Coupe for $5,000". The buyer paid $5,000, the seller got $4,875 (after 2.5% tax), and the display emptied.
+- **Leaving:** Player1 left with Player2 on their floor 4:
+  - no parts left behind; floor 1's roof is back;
+  - first run: Player2 dropped onto floor 1's roof, unhurt. Fixed;
+  - second run: Player2 was put at the back entrance on the ground.
+- **Rejoin:** after a restart, all 4 floors and 8 display cars were rebuilt on a different plot (twice: the owner on plot 20, Player1 on plot 6).
+- **Phone** (iPhone 13 simulator): rode escalator 1→2 and arrived on floor 2; the camera follows the rider. The Guide page and chart fit.
+- **Performance** (Studio, one PC; server and client share one process):
+  - baseline (my 4-floor plot only): client 60 fps (1%-low 51); server tick 16.7 ms; 8,060 parts;
+  - all 20 plots maxed (19 copies of a 4-floor build + 16 display cars each = 320 cars): 23,454 server parts, client sees 12,227 (streaming); client still 60 fps (1%-low 52); server tick 16.7 ms (worst 19 ms).
+  - The floors themselves are small: about 78 parts per plot, about 1,400 for 19 plots. Display cars are the big cost: 46 parts each, not the plan's 20, about 14,000 for 304 cars.
+  - Studio's memory figure rose about 420 MB with everything maxed, but it counts server and client together and doesn't free memory right away, so no reliable per-side number.
+- **Logs:** no script errors.
+
+**Not tested:**
+- touch-thumbstick walking (rides on the phone simulator used the same walk-to-point helper as PC);
+- a real low-end phone's frame rate.
+
+**Known limits** (`shortcut:` candidates):
+- The stairs are a smooth ramp with step lines, not real steps: safer (no snagging) and fewer parts.
+- No 1-second "rise" animation when a floor is bought; it appears at once.
+- The labels drawn on top (step B) show through the floor slabs, so from floor 1 you may see floor-2 labels through the ceiling.
+
+**Test data restored:**
+- the owner's save back to the exact snapshot taken first (cash $999,952,000, garage 3, 4 displays, floor 1, the same 11 cars and displays 1–4; Guide seen/hint reset);
+- the test players Player1 and Player2 back to their starting data.
+
+**Screenshots:** `screenshots/phase9-C/` (local, not in git).
+
 ## 2026-12-13 — Phase 9 step B: dealership upgrades + showroom (branch `phase9-draft`, not merged) — STOP at approval point 3
 
 **Plan answers:** the owner's 9 answers are written into `PHASE9_PLAN.md` as decisions (pushed on `phase9-plan`).

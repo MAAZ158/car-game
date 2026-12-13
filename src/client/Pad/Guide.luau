@@ -312,7 +312,7 @@ function DIAGRAMS.displays(order)
 	local u = Config.Upgrades
 	local row = math.floor(h() * 0.55)
 	local body = diagramCard(order, (row + 6) * u.MaxFloors + math.floor(h() * 0.32) + 18,
-		"Your showroom: floors and displays (more floors coming soon)")
+		"Your showroom: floors and displays")
 	for f = 1, u.MaxFloors do
 		local y = (u.MaxFloors - f) * (row + 6) -- floor 1 at the bottom
 		local floorPrice = u.FloorPrices[f] or 0

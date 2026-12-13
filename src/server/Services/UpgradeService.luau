@@ -1,5 +1,5 @@
--- Dealership upgrades bought from SORA (PHASE9_PLAN.md §2, §3, §6): garage size and displays (step B); floors, staff
--- and the customization shop come in steps C-E. Prices are Config.Upgrades placeholders. Only the next step of each
+-- Dealership upgrades bought from SORA (PHASE9_PLAN.md §2, §3, §6): garage size, displays (step B) and floors (step C,
+-- built by FloorService); staff and the customization shop come in steps D-E. Prices are Config.Upgrades placeholders. Only the next step of each
 -- upgrade can be bought; the price is taken and the level written in one run with no yield, so it's all-or-nothing.
 -- Signs on the plot (seen by everyone while the owner is in): "GARAGE · n CARS" on the bay header, and a lock on
 -- floor-1 display pads not bought yet.
@@ -14,13 +14,14 @@ local DataService = require(script.Parent.DataService)
 local DealershipService = require(script.Parent.DealershipService)
 local PadService = require(script.Parent.PadService)
 local ShowroomService = require(script.Parent.ShowroomService)
+local FloorService = require(script.Parent.FloorService)
 
 local u = Config.Upgrades
 local UpgradeService = {}
 local signs: { [Player]: { Instance } } = {} -- the SurfaceGuis on each owner's plot (removed when they leave)
 
--- shortcut: floors 2-4, staff and the shop aren't built yet (steps C-E); each step adds its key here.
-local BUILT = { Garage = true, Display = true }
+-- shortcut: staff and the shop aren't built yet (steps D-E); each step adds its key here.
+local BUILT = { Garage = true, Display = true, Floor = true }
 
 local function money(n: number): string
 	local s = tostring(math.floor(n))
@@ -81,7 +82,7 @@ function UpgradeService.Info(player: Player): { [string]: any }?
 		floorsMax = u.MaxFloors, staff = up.Staff, shop = up.Shop, showroom = data.Dealership.Showroom }
 end
 
--- The garage header sign and the locked display pads on floor 1 (rebuilt on every change).
+-- The garage header sign and the locked display pads on every built floor (rebuilt on every change).
 function UpgradeService.Signs(player: Player)
 	for _, gui in signs[player] or {} do
 		gui:Destroy()
@@ -109,7 +110,7 @@ function UpgradeService.Signs(player: Player)
 		gui.Parent = header
 		table.insert(made, gui)
 	end
-	for i = 1, u.DisplaysPerFloor do
+	for i = 1, (if data then data.Dealership.Upgrades.Floors else 1) * u.DisplaysPerFloor do
 		local pad = DealershipService.GetPlotPart(player, "DisplayPad" .. i)
 		if pad then
 			local gui = Instance.new("SurfaceGui")
@@ -171,8 +172,11 @@ local function onBuyUpgrade(player: Player, key: unknown)
 		up.Garage += 1
 	elseif key == "Display" then
 		up.Displays += 1
+	elseif key == "Floor" then
+		up.Floors += 1
 	end
 	DataService.Derive(data)
+	FloorService.Build(player)
 	UpgradeService.Signs(player)
 	ShowroomService.Render(player)
 	result(true, ("Bought %s for %s!"):format(step.label, money(step.price)))
@@ -195,7 +199,9 @@ function UpgradeService.Start()
 		for _, p in Players:GetPlayers() do
 			if not done[p] and DataService.GetData(p) and DealershipService.GetPlotPart(p, "GarageHeader") then
 				done[p] = true
+				FloorService.Build(p) -- bought floors, before the signs and display cars that use their pads
 				UpgradeService.Signs(p)
+				ShowroomService.Render(p)
 			end
 		end
 		task.wait(1)
