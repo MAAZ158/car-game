@@ -27,6 +27,59 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-13 — Phase 9 plan rewritten + step A: SORA Guide app (branch `phase9-draft`, not merged) — STOP at approval point 2
+
+**Plan:** `PHASE9_PLAN.md` on `phase9-plan` (main merged in) is rewritten with the owner's decisions:
+- garage 5 → 16;
+- floors and displays with glass escalators;
+- staff that walk visitors to cars;
+- the customization shop;
+- everything bought from SORA, with no gameplay advantage;
+- stolen cars arrive with the default look;
+- tuning, repair and the level sign dropped;
+- the Guide app.
+
+The plan includes the plot space check, a performance budget for 20 maxed plots, no-fling escalators (anchored
+conveyor parts, nothing simulated), placeholder prices (about $600k for everything), build steps B–E with approval
+points, and 9 gameplay open questions.
+
+**Built (step A, the Guide):**
+- **SORA tile 📖 Guide** (first tile):
+  - 6 tabs (Start, Cars, Chases, Money, Dealer, Soon) and 21 topics: 14 with 4–5 steps, 2 dealership pages and 5 🔜
+    pages as "Coming soon" teasers;
+  - 9 diagrams drawn from frames (no images): keys, rarities, spawn chances, unlock bars (the real green zone per
+    rarity), chase timeline + phase 1 → 2, Normal vs Hot, earnings table, sale → tax, daily rewards.
+- **Numbers:** every number is a `{Config.Path:format}` token, filled when the page opens. `Guides.Check()` runs at
+  server start in Studio and asserts the formats; it prints "[Guides] all 21 topics OK".
+- **NEW pills:** per topic, with a red dot per tab and "New" on the tile, from data `GuideSeen` (topic → version). The
+  server keeps only known ids, so junk ids are dropped.
+- **One-time hint:** "New here? Open SORA → 📖 Guide" beside the SORA button after the beginner pick, for 12 s.
+  Tapping it opens the Guide. It's saved as `GuideHint`, so it never shows again.
+- **Files:**
+  - new: `shared/Guides.luau`, `client/Pad/Guide.luau`, `client/Controllers/GuideHintController.luau`;
+  - changed: Remotes (`SeenGuide`), DataService (`GuideSeen`, `GuideHint`), PadService (handler, PadState, self-check),
+    client Settings, PadController (tile, `OpenApp(name, ...)`).
+
+**Tested** (solo playtests; real I key, mouse clicks and phone taps in the simulator):
+- the hint click opens the Guide;
+- tabs, cards and pages work, and every topic renders its steps or teaser plus its diagram with no unfilled token
+  (all 21 checked in a loop);
+- seen state is saved per topic and survives a restart, and the hint shows only once;
+- the server dropped `SeenGuide("NotATopic")`, `{}` and `12`;
+- no script errors.
+- **Fixed during the test:**
+  - tabs were in alphabetical order;
+  - `OpenApp` cleared the topic when the Guide was already open;
+  - the NEW pill covered long titles on phones;
+  - opening a page directly didn't clear its NEW.
+
+**Screenshots** (local, `screenshots/phase9-guide/`, git-ignored): PC 1733×823 (hint, home, tabs, keys, unlock bars,
+chase), iPhone 13 (list, steps, earnings), Galaxy A06 and iPad 9th gen.
+
+- The test profile's guide data was reset, so the owner sees the hint and NEW pills.
+- Not tested: gamepad navigation inside the Guide, and a brand-new real account (the hint was tested on the Studio
+  profile after a data reset).
+
 ## 2026-12-13 — Ram-hit fix — APPROVED (owner's live test), merged
 
 - The owner tested the fix live with real players and approved it.

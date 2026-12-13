@@ -9,6 +9,8 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 
 local Settings = {}
 Settings.LastSeenUpdate = 0
+Settings.GuideSeen = {} :: { [string]: number } -- SORA Guide: topic id -> version opened
+Settings.GuideHint = false -- the new-player hint was shown
 Settings.Loaded = false
 
 local values: { [string]: any } = {}
@@ -61,6 +63,12 @@ Remotes.PadState.OnClientEvent:Connect(function(state)
 		end
 	end
 	Settings.LastSeenUpdate = tonumber(state.lastSeenUpdate) or Settings.LastSeenUpdate
+	if typeof(state.guideSeen) == "table" then
+		for id, v in state.guideSeen do -- merged: a page opened before this arrived stays seen
+			Settings.GuideSeen[id] = math.max(Settings.GuideSeen[id] or 0, tonumber(v) or 0)
+		end
+	end
+	Settings.GuideHint = Settings.GuideHint or state.guideHint == true
 	Settings.Loaded = true
 	fire()
 end)

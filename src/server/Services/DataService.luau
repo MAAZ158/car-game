@@ -25,6 +25,8 @@ local TEMPLATE = {
 	TradeLog = {}, -- { { t, car, price, other = UserId, side = "buy" | "sell" } }, the last Market.TradeLogSize sales
 	Settings = {}, -- SORA settings (keys of Config.Settings; PadService clamps them, missing keys use the defaults)
 	LastSeenUpdate = 0, -- newest PatchNotes id the player has opened (SORA Updates "New" badge)
+	GuideSeen = {}, -- [Guides topic id] = version last opened (SORA Guide "New" pills)
+	GuideHint = false, -- the one-time "New here? Open SORA → Guide" hint was shown
 	-- SORA step C (ProgressService): Profile stats, the daily challenge set, and every car model ever owned.
 	Stats = { Stolen = 0, ChasesWon = 0, ChasesLost = 0, ChaseHits = 0, Contracts = 0, Sold = 0, Bought = 0,
 		BiggestSteal = 0, BiggestStealCar = "", TimePlayed = 0 },

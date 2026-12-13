@@ -15,9 +15,10 @@ local NAMES = {
 	"GetPadGarage", -- C->S: SORA Garage / My Dealership apps
 	"PadGarage", -- S->C { cars = garage rows (as OpenGarage, plus listPos), home = Vector3?, maxListings }
 	"GetPadState", -- C->S: ask for PadState (sent on load too)
-	"PadState", -- S->C { settings (clamped, defaults filled), lastSeenUpdate }
+	"PadState", -- S->C { settings (clamped, defaults filled), lastSeenUpdate, guideSeen, guideHint }
 	"SaveSettings", -- C->S settings table (unknown keys dropped, values clamped: Config.Settings)
 	"SeenUpdates", -- C->S patch note id: the Updates app was opened (clamped to the newest note)
+	"SeenGuide", -- C->S Guides topic id (saved at its current version) or "hint" (the new-player hint was shown)
 	"GetLeaderboard", -- C->S
 	"GetProgress", -- C->S: the Profile, Collection and Daily Challenges apps ask on open
 	"Progress", -- S->C { stats, daily = { endsAt, set = { { id, progress, done } } }, everOwned = { [carId] = t } }
