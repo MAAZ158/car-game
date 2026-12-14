@@ -111,6 +111,31 @@ return {
 	-- Showroom labels (LabelSightController): line-of-sight checks per second, fade time (s), see-through parts a ray
 	-- may pass before it counts as blocked.
 	LabelSight = { Rate = 8, FadeTime = 0.15, MaxPassThrough = 6 },
+	-- [TUNE] Customization shop (ShopService, PHASE9_PLAN.md §5). ColourPrice: each colour, bought once per category
+	-- (PLACEHOLDER). Palette: the 16 colours of every category. DefaultRim: the rims' colour until one is applied.
+	-- PromptRange: studs for the kiosk's Customize prompt. The car must be inside the shop, slower than MaxSpeed
+	-- studs/s, with its owner within UseRange studs. Cooldowns: s between buys / applies per player.
+	Customize = { ColourPrice = 500, PromptRange = 12, UseRange = 30, MaxSpeed = 2, BuyCooldown = 1, ApplyCooldown = 0.5,
+		DefaultRim = Color3.fromRGB(70, 72, 80),
+		Palette = {
+			{ Name = "Crimson", Color = Color3.fromRGB(220, 30, 45) },
+			{ Name = "Sunset", Color = Color3.fromRGB(255, 110, 30) },
+			{ Name = "Amber", Color = Color3.fromRGB(255, 180, 0) },
+			{ Name = "Lemon", Color = Color3.fromRGB(240, 230, 40) },
+			{ Name = "Lime", Color = Color3.fromRGB(140, 230, 40) },
+			{ Name = "Emerald", Color = Color3.fromRGB(20, 190, 90) },
+			{ Name = "Teal", Color = Color3.fromRGB(0, 200, 180) },
+			{ Name = "Cyan", Color = Color3.fromRGB(40, 200, 255) },
+			{ Name = "Electric Blue", Color = Color3.fromRGB(30, 100, 255) },
+			{ Name = "Indigo", Color = Color3.fromRGB(80, 50, 200) },
+			{ Name = "Violet", Color = Color3.fromRGB(150, 60, 230) },
+			{ Name = "Magenta", Color = Color3.fromRGB(230, 40, 200) },
+			{ Name = "Hot Pink", Color = Color3.fromRGB(255, 80, 150) },
+			{ Name = "Pearl", Color = Color3.fromRGB(240, 240, 245) },
+			{ Name = "Graphite", Color = Color3.fromRGB(70, 72, 80) },
+			{ Name = "Midnight", Color = Color3.fromRGB(18, 18, 24) },
+		},
+	},
 
 	-- [TUNE] Showroom trading (PHASE7_PLAN.md): listed cars stand on display spots (Spots in the marketplace building,
 	-- your showroom's displays), priced >= ListingMinPercent x value. MaxListings: cars per player at the MARKETPLACE

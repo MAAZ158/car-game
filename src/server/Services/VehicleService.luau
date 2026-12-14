@@ -8,6 +8,8 @@ local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local CarCatalog = require(ReplicatedStorage.Shared.CarCatalog)
 local CarStats = require(ReplicatedStorage.Shared.CarStats)
+local CarLook = require(ReplicatedStorage.Shared.CarLook)
+local DataService = require(script.Parent.DataService)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 
 local VehicleService = {}
@@ -341,6 +343,7 @@ local function build(carId: string, cframe: CFrame, ownerUserId: number?, state:
 	end
 
 	local model = template:Clone()
+	CarLook.AddRims(model) -- before A-Chassis starts: it welds them to the wheels
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic -- always streams in whole
 	model:SetAttribute("CarId", carId)
 	model:SetAttribute("OwnerUserId", ownerUserId)
@@ -415,10 +418,20 @@ local function build(carId: string, cframe: CFrame, ownerUserId: number?, state:
 	return model
 end
 
+-- Paints a car (customization shop colours, CarLook) and saves the look on the model as Look<Category> attributes,
+-- so its owner's shop preview can put it back. look nil = the default look.
+function VehicleService.ApplyLook(model: Model, look: { [string]: number? }?)
+	for _, category in CarLook.Categories do
+		model:SetAttribute("Look" .. category, look and look[category])
+	end
+	CarLook.Apply(model, look)
+end
+
 -- A listed car on a display spot (Phase 7). Not a car anyone can use: no A-Chassis scripts, every part anchored, every
 -- seat disabled, attribute Listed. Returned unparented: the caller adds its board and prompt, then parents it to
 -- workspace.Listings (never workspace.Cars, so stealing, crashes and the parked-car upkeep never see it).
-function VehicleService.BuildDisplay(carId: string, cframe: CFrame): Model?
+-- look: the car record's Customization (shown on the display too).
+function VehicleService.BuildDisplay(carId: string, cframe: CFrame, look: { [string]: number? }?): Model?
 	local car = CarCatalog[carId]
 	local models = ReplicatedStorage:FindFirstChild("CarModels")
 	local template = car and models and models:FindFirstChild(car.ModelName)
@@ -426,6 +439,7 @@ function VehicleService.BuildDisplay(carId: string, cframe: CFrame): Model?
 		return nil
 	end
 	local model = template:Clone()
+	CarLook.AddRims(model)
 	for _, d in model:GetDescendants() do
 		if d:IsA("BaseScript") then
 			d:Destroy()
@@ -441,6 +455,7 @@ function VehicleService.BuildDisplay(carId: string, cframe: CFrame): Model?
 	model:SetAttribute("Rarity", car.Rarity)
 	model:SetAttribute("Listed", true)
 	model:PivotTo(onGround(model, cframe))
+	VehicleService.ApplyLook(model, look)
 	return model
 end
 
@@ -475,6 +490,11 @@ function VehicleService.SpawnCar(player: Player, carId: string, cframe: CFrame, 
 	replaceActive(player)
 	local model = build(carId, cframe, player.UserId, "Parked", carUuid)
 	activeCars[player] = model
+	local data = carUuid and DataService.GetData(player)
+	local record = data and data.Cars[carUuid]
+	if model and record then
+		VehicleService.ApplyLook(model, record.Customization)
+	end
 	return model
 end
 

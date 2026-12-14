@@ -27,6 +27,79 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-14 — Phase 9 step E: customization shop (branch `phase9-draft`, not merged) — STOP at the final approval point
+
+**What's built** (runtime only: no place edits, so no backup was needed):
+- **Shop building:** `ShopService` (server), bought once in SORA Upgrades ($15,000 placeholder).
+  - A neon garage at the back right of the plot (x 5..50, z 0..40), with a "CUSTOMS" sign, a lit pad and a kiosk.
+  - The door (x 6..30) faces the lane between the showroom and the garage.
+  - It's built only once bought, removed when the owner leaves and rebuilt on rejoin, on whatever plot they get.
+- **Panel:** `ShopController` (client). The kiosk's **Customize** prompt (key C, gamepad D-pad right, only shown to the owner) opens it.
+  - Tabs: Body / Rims / Underglow / Headlights, plus a greyed "Wraps · Soon".
+  - Each tab has Default + 16 colours. Tapping one previews it on your car, on your screen only.
+  - Then "Buy $500" or "Apply". Closing, driving off or walking away puts the real look back.
+- **Looks:** `shared/CarLook` paints body, rims, underglow (NeonColor) and headlights (NeonColor + SpotLight).
+  - Every car now gets a rim part per wheel at spawn, inside the wheel's Parts model (A-Chassis welds it). No CarModels edit.
+  - The look is saved on the car record's existing `Customization = { [category] = palette index }`.
+  - Colours are saved in new data `Colours = { Paint/Rims/Underglow/Headlight = { ["i"] = true } }`. String keys, because a DataStore can't hold arrays with holes.
+  - On load, colour ids outside the palette are dropped.
+- **Where the look shows:** spawned cars (`VehicleService.SpawnCar`), showroom displays and Car Market / showroom listings (`BuildDisplay`), and other players' screens.
+  - `LightingController` now re-colours a light when its NeonColor changes (bright at night, dimmed by day).
+- **Change of owner = default look:** `AddRecord` (stolen car delivered, contract wreck) and `TransferRecord` (bought) clear `Customization`.
+  - A delivered stolen car that stays in the world is repainted to default (`deliverStolen`).
+  - Colours stay with the player who bought them.
+- **Server checks** (`BuyColour` / `ApplyLook`, rate limits 1 s / 0.5 s):
+  - the category is real and the index is an integer 1–16;
+  - it's your own active car (OwnerUserId + uuid), not Hot / in a chase / being stolen / on a contract / listed;
+  - the car is inside your own shop zone and slower than 2 studs/s, and you're within 30 studs of it;
+  - not during a chase or Hot contract;
+  - you own the colour (Apply) or pay for it (Buy: money and unlock in one run, no yield).
+- **No advantage:** nothing that reads stats, earnings or value reads the look.
+- **Config:** `Customize` (ColourPrice 500, 16-colour Palette, DefaultRim, ranges, cooldowns) [TUNE].
+- **Guide:** the "Customization shop" page is filled in (v2, NEW badge, 5 steps).
+
+**Tests (Studio; solo as the owner, then a 2-player playtest; all test data restored):**
+1. **Buying the shop:** exactly $15,000 taken; a second buy says "Already at the max". The building appears and is rebuilt on rejoin, on a different plot.
+2. **Driving in:** a real W press from the street end of the lane (z −54) drives through the door to the back wall, upright.
+   - The first door (x 12..30) overlapped the lane by only 6 studs and the 7.5-wide car clipped the glass. It was widened to x 6..30 (12-stud overlap) and retested.
+3. **Preview → buy → apply, each category** (real mouse clicks on the panel):
+   - A preview changes only the owner's screen (the server still had the default colour, no charge).
+   - Buy: exactly $500 per colour (4 colours = $2,000), and the colour goes on the car.
+   - Apply: re-applying an owned colour or the default is free.
+   - Closing the panel restores the real look.
+4. **Second car:** the bought colours show as "owned · Apply" on another car and apply with no charge (owner's Pacer Hatch, Player1's Vanta Coupe).
+5. **Forced requests, all refused, nothing changed:**
+   - unowned colour: "Buy this colour first.";
+   - category "Wraps", index 17 / 0 / 1.5 / "2" / NaN, a table as the uuid: ignored;
+   - a stored car or a made-up uuid: "That car isn't in your shop.";
+   - car out in the lane: "Drive your car into your shop first.";
+   - owner 30+ studs away: "Stay with your car.";
+   - car still moving: "Stop the car first.";
+   - 10 applies at once: 1 handled.
+   - Player2 against Player1's car: with no shop, "Buy a customization shop…"; with a shop but no car out, "Drive one of your cars…"; with their own car in their own shop, "That car isn't in your shop."
+   - Player1's Customize prompt is hidden on Player2's screen. Forced back on and triggered, it answers "This is Player1's customization shop."
+6. **Look everywhere:** Player2's screen shows Player1's colours on the car.
+   - The look also shows on a showroom display copy and on the Car Market listing (on Player2's screen too).
+   - At night the underglow and headlights glow in the new colour (Neon, SpotLight on), on both screens; by day they dim like the default lights.
+7. **Bought car arrives default:** Player2 bought the customized Kestrel GT at the Car Market. The new record's look is empty, and it spawns in the default colours on both screens. Player1 keeps all 4 colours; Player2 got none.
+8. **Stolen car arrives default:** Player2 stole Player1's customized Vanta Coupe through the real steal path (unlock auto-solver; the server checks the presses) and, after the 60 s lock, delivered it to their garage.
+   - It was delivered and stored; the record's look is empty and it spawns default on both screens.
+   - Player1 keeps their colours; Player2 got none.
+9. **Rejoin:** colours, both cars' looks and cash are unchanged; the shop is rebuilt.
+10. **Spawn cars:** a world-spawn Vanta keeps its Street rarity glow (same as its model's default) and default rims. Spawn cars have no record, so no look can reach them.
+11. **Phone:** the panel fits on iPhone 13 and Galaxy A06 (landscape), clear of the joystick, jump and SORA buttons.
+12. **Performance:** at most 24 anchored parts per bought shop and 4 rims per car. The client checks the panel twice a second, only while it's open, plus one attribute listener per headlight/underglow part. No FPS measurement (Studio caps an unfocused window at 15 FPS).
+13. **Restored:**
+    - the owner's full save from the snapshot, checked after a rejoin: identical except TimePlayed +10 s;
+    - Player1 (14,550, Pacer Hatch) and Player2 (11,000, Rook Wagon) from full snapshots.
+
+**Not tested / notes:**
+- The "stolen car kept in the world" path (`GiveCar`: chase won outright, or the owner leaves) uses the same reset but wasn't run.
+- No in-play test of a gamepad or touch press on the kiosk (the prompt's tap and its keys are standard Roblox).
+- Pre-existing warning: `[Guides] Dealership: needs 3-5 steps` (that page has 9 lines since steps C/D).
+
+Screenshots (local, git-ignored): `screenshots/phase9-E/01–10`.
+
 ## 2026-12-14 — Phase 9 step D: staff + showroom label line-of-sight fix (branch `phase9-draft`, not merged) — STOP at approval point 5
 
 **Label fix (approval point 4's one fix):** `LabelSightController` (client). Showroom labels (ShowBoard, showroom

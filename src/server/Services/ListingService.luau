@@ -315,7 +315,7 @@ local function onListCar(player: Player, uuid: unknown, where: unknown, price: u
 		notify(player, "Can't list: not safe now.")
 		return
 	end
-	local model = VehicleService.BuildDisplay(record.ModelId, marker.CFrame)
+	local model = VehicleService.BuildDisplay(record.ModelId, marker.CFrame, record.Customization)
 	if not model then
 		return
 	end

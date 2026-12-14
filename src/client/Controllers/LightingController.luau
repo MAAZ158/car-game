@@ -98,10 +98,21 @@ local function stepEffects(dt: number)
 end
 
 function LightingController.Start()
+	local watched: { [Instance]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+	local function track(inst: Instance)
+		apply(inst, isNight())
+		if not watched[inst] then -- a car's underglow / headlight colour changes in the customization shop
+			watched[inst] = true
+			inst:GetAttributeChangedSignal("NeonColor"):Connect(function()
+				apply(inst, isNight())
+			end)
+		end
+	end
 	for _, tag in TAGS do
-		CollectionService:GetInstanceAddedSignal(tag):Connect(function(inst)
-			apply(inst, isNight())
-		end)
+		CollectionService:GetInstanceAddedSignal(tag):Connect(track)
+		for _, inst in CollectionService:GetTagged(tag) do
+			track(inst)
+		end
 		CollectionService:GetInstanceRemovedSignal(tag):Connect(function(inst)
 			effects[inst] = nil
 		end)

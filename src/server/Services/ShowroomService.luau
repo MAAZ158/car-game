@@ -80,7 +80,7 @@ function ShowroomService.Render(player: Player)
 		local marker = want and ShowroomService.Marker(player, slot)
 		if want and marker and not mine[slot] then
 			local record = data.Cars[want]
-			local model = VehicleService.BuildDisplay(record.ModelId, marker.CFrame)
+			local model = VehicleService.BuildDisplay(record.ModelId, marker.CFrame, record.Customization)
 			if model then
 				model.Name = ("%d_%d"):format(player.UserId, slot)
 				model:SetAttribute("CarUuid", want)

@@ -145,8 +145,14 @@ Guides.Topics = {
 		"Hire staff in Upgrades: a reception desk and {Staff.Count:n} staff members.",
 		"Visitors press Pick a car at your desk. A staff member walks them to the car, even upstairs!",
 	} },
-	{ Id = "Shop", Version = 1, Tab = "Dealership", Icon = "🎨", Title = "Customization shop", Color = PINK,
-		Soon = "Paint your cars in your own shop: body, rims, underglow and headlights." },
+	-- Version 2: the shop is built (step E).
+	{ Id = "Shop", Version = 2, Tab = "Dealership", Icon = "🎨", Title = "Customization shop", Color = PINK, Steps = {
+		"Buy your customization shop in SORA → My Dealership → Upgrades. It's built next to your showroom.",
+		"Drive one of your cars inside and press Customize at the kiosk.",
+		"Pick a colour for the body, rims, underglow or headlights. You see it on your car first!",
+		"Each colour costs {Customize.ColourPrice:money}, just once. Then use it on all your cars for free.",
+		"Looks only: no extra speed or value. A sold or stolen car goes back to its normal look.",
+	} },
 
 	-- 🔜 Soon
 	{ Id = "Racing", Version = 1, Tab = "Soon", Icon = "🏎️", Title = "Racing", Color = GOLD, Soon = "Race other players across the city." },

@@ -22,6 +22,9 @@ local NAMES = {
 	"SetShowroom", -- C->S display number, carUuid?: put a stored car on one of your displays (nil: take it off)
 	"StaffMenu", -- S->C { owner = userId, name, cars = { { slot, name, rarity, floor, price? } } }: a reception desk's menu
 	"PickCar", -- C->S ownerUserId, display slot: a staff member walks you to that car (StaffService checks it all)
+	"ShopState", -- S->C { open, uuid, name, look = { [category] = index }, owned = data.Colours, price }: the shop panel
+	"BuyColour", -- C->S carUuid, category, palette index: buy the colour (once per category) and put it on the car
+	"ApplyLook", -- C->S carUuid, category, index?: put an owned colour (nil: the default) on the car
 	"SeenGuide", -- C->S Guides topic id (saved at its current version) or "hint" (the new-player hint was shown)
 	"GetLeaderboard", -- C->S
 	"GetProgress", -- C->S: the Profile, Collection and Daily Challenges apps ask on open

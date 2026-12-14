@@ -1,5 +1,6 @@
 -- Dealership upgrades bought from SORA (PHASE9_PLAN.md §2, §3, §6): garage size, displays (step B) and floors (step C,
--- built by FloorService), staff (step D, StaffService); the customization shop comes in step E. Prices are Config.Upgrades placeholders. Only the next step of each
+-- built by FloorService), staff (step D, StaffService) and the customization shop (step E, ShopService). Prices are
+-- Config.Upgrades placeholders. Only the next step of each
 -- upgrade can be bought; the price is taken and the level written in one run with no yield, so it's all-or-nothing.
 -- Signs on the plot (seen by everyone while the owner is in): "GARAGE · n CARS" on the bay header, and a lock on
 -- floor-1 display pads not bought yet.
@@ -16,13 +17,14 @@ local PadService = require(script.Parent.PadService)
 local ShowroomService = require(script.Parent.ShowroomService)
 local FloorService = require(script.Parent.FloorService)
 local StaffService = require(script.Parent.StaffService)
+local ShopService = require(script.Parent.ShopService)
 
 local u = Config.Upgrades
 local UpgradeService = {}
 local signs: { [Player]: { Instance } } = {} -- the SurfaceGuis on each owner's plot (removed when they leave)
 
--- shortcut: the shop isn't built yet (step E); it adds its key here.
-local BUILT = { Garage = true, Display = true, Floor = true, Staff = true }
+-- Upgrades that can be bought (any other key shows "Coming soon").
+local BUILT = { Garage = true, Display = true, Floor = true, Staff = true, Shop = true }
 
 local function money(n: number): string
 	local s = tostring(math.floor(n))
@@ -177,10 +179,13 @@ local function onBuyUpgrade(player: Player, key: unknown)
 		up.Floors += 1
 	elseif key == "Staff" then
 		up.Staff = true
+	elseif key == "Shop" then
+		up.Shop = true
 	end
 	DataService.Derive(data)
 	FloorService.Build(player)
 	StaffService.Build(player)
+	ShopService.Build(player)
 	UpgradeService.Signs(player)
 	ShowroomService.Render(player)
 	result(true, ("Bought %s for %s!"):format(step.label, money(step.price)))
@@ -205,6 +210,7 @@ function UpgradeService.Start()
 				done[p] = true
 				FloorService.Build(p) -- bought floors, before the signs and display cars that use their pads
 				StaffService.Build(p)
+				ShopService.Build(p)
 				UpgradeService.Signs(p)
 				ShowroomService.Render(p)
 			end

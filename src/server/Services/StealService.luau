@@ -508,6 +508,7 @@ local function deliverStolen(thief: Player, model: Model): string?
 	local uuid = thief.Parent == Players and DataService.AddRecord(thief, record) or nil
 	if uuid then
 		hotCars[model], ownerInfo[model] = nil, nil
+		VehicleService.ApplyLook(model, nil) -- the thief's car now: default look (answer 4)
 	end
 	return uuid
 end
