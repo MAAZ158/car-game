@@ -1,8 +1,9 @@
 # Civic_Type_R (working name; the in-game name will be fictional)
 
 - Reference car (private, never shown in game): Honda Civic Type R, FL5 (2022–), 5-door hatchback.
-- Status: **step 3, fixes + details + wheels + preview materials + simple interior** done, waiting for the owner's
-  review (step 1 scale and step 2 shape approved 2026-12-14). No export yet.
+- Status: **step 4, export + Studio pipeline test** done, waiting for the owner's review. Step 3 detail accepted as
+  "good enough for now" (final polish is Phase 12). Test car only in `ServerStorage.AssetTests`; nothing in the game
+  uses it yet.
 - `Assets/Cars/NOTES.md` (A-Chassis body spec + customization shop rules) wins over any skill.
 
 ## References (`References/`, git-ignored; originals untouched in `G:\roblox games\CAR GAME DEV\car blender\civic type r\`)
@@ -72,8 +73,8 @@ fits: **width 6.9 → 7.2 studs** (our tyres are 1.2 studs wide vs ≈ 0.97 real
 | Wheel Ø | 0.642 m | 0.657 m = 2.35 studs | **2.4 studs** (A-Chassis) |
 
 ## Blender scene (`Blender/Civic_Type_R_detail.blend`, git-ignored; step 1/2 `_blockout` and `_shape` .blends kept)
-- Metres, game scale (1 stud = 0.28 m). Origin = DriveSeat. **Front = +Y, car's right = +X, up = +Z** (FBX export
-  Forward −Z / Up Y turns this into Roblox's front −Z; to be checked at export). Ground at z = −0.336.
+- Metres, game scale (1 stud = 0.28 m). Origin = DriveSeat. **Front = +Y, car's right = +X, up = +Z** (the FBX upload turns
+  this into front +Z; Studio turns it 180°, see "Export" below). Ground at z = −0.336.
 - Wheels at x ±0.812, y ±1.4, z 0 (= A-Chassis ±2.9 / ±5 studs), radius 0.336, width 0.336.
 - Collections: `COL_Civic_TypeR` → `COL_Reference` (REF_Side/Front/Rear image planes, behind the car),
   `COL_Body` (Body_Paint, Glass, Trim_Black, Wing, Mirrors, Lights_Front, Lights_Rear), `COL_Wheels_Placeholder`
@@ -103,9 +104,96 @@ fits: **width 6.9 → 7.2 studs** (our tyres are 1.2 studs wide vs ≈ 0.97 real
   the side overlay is still a flat Workbench tint). Older steps: `shape.py` (step 2), `build.py` + `bevel.py`
   (step 1).
 
-## Checklist (template)
+## Export (step 4)
+- `Blender/scripts/export_prep.py` (run on `Civic_Type_R_detail.blend` in background Blender) writes
+  `Blender/Civic_Type_R_export.blend`; `Blender/scripts/export.py` writes `Export/Civic_Type_R.fbx` (+ `.glb`, not
+  used yet). Both git-ignored. Settings: see `Assets/PIPELINE.md`.
+- **51 MeshParts, one material each, 23,265 triangles** (largest Trim_Grille 3,309; Body_Paint 3,740):
+  - Paint (recolour targets, tagged `CarPaint` in Studio): `Body_Paint`, `Door_FL/FR/RL/RR`, `Tailgate`.
+  - Doors: each door = `Door_XX` (paint) + `Door_XX_Glass` (its window) + `Door_XX_Trim` (handle, black frame/seam
+    bits). All three have their **origin on the hinge line** (front edge, vertical, at the body side): front doors
+    y 0.449 m, rear doors y −0.259 m. Cut along the door seams (bisected, so the edges are straight). The small rear
+    quarter window stays on the body.
+  - Tailgate = `Tailgate` (paint between the taillights + panel under the glass), `Tailgate_Glass`, `Tailgate_Trim`
+    (rear wiper + the whole wing), `Tailgate_LightBar`, `Tailgate_Plate`; origin on the **top edge** (roof rear
+    edge, y −1.19 m, z 1.022 m).
+  - Trim split: `Trim_Black` (satin black) + `Trim_Grille` (honeycomb cells).
+  - Front lights: `HeadlightL/R` (lens halves), `Light_DRL`, `Light_Inner`.
+  - Rear lights: `TaillightL/R` (brake section, red), `ReverseL/R` (inner section, white), `Tailgate_LightBar`,
+    `Light_Reflectors` (bumper reflectors).
+  - Unchanged: Glass (windscreen + quarter windows), Mirrors, Exhaust, Plates (front), Interior, Interior_Seats,
+    and per wheel Tyre, Rim, BrakeDisc, Caliper (origin = wheel centre).
+- Upload: Open Cloud Model upload (asset 83304735035942, private, moderation approved), loaded with
+  `game:GetObjects` (not insert_asset). A first upload (asset 100367268779160) was the same file before the
+  axis/scale test; both are unused test assets.
+
+## Studio test (step 4, 2026-12-14)
+- Import: `ServerStorage.AssetTests.Civic_Type_R_Import` (raw, normalised: `ScaleTo(1/0.28)`, turned 180° about Y,
+  colours/materials set, all MeshParts Anchored/Massless/CanCollide, CanTouch and CanQuery off, CollisionFidelity
+  Box). Hierarchy: one Model with 51 MeshParts, names kept; pivots = Blender origins (doors on hinges).
+- Test car: `ServerStorage.AssetTests.Civic_Type_R_Test` = copy of `CarModels.PacerHatch` (its Tune, Misc,
+  Wheels, DriveSeat). SideL/SideR/Cabin/Roof hidden (Transparency 1, no collision); Floor (3.2 × 1.2 × 15.5) and
+  Shell (7.2 × 0.9 × 16.5) invisible collision boxes; Underglow resized to 14.5 long. The Civic parts sit in Body;
+  Tyre/Rim/BrakeDisc/Caliper in `Wheels/<FL|FR|RL|RR>/Parts`; the A-Chassis wheel parts hidden (kept).
+  `HeadlightL/R` and `TaillightL/R` are now the lamp meshes themselves, with the box parts' `NeonColor`,
+  `Headlight` tag and SpotLight moved over (SpotLight Face = Back, because the turned mesh's front is its Back face).
+- Results (solo playtest):
+  - Scale/orientation: Body_Paint 7.20 × 16.50 studs, front −Z; all 4 tyres and rims on the A-Chassis wheel
+    centres (±2.9, 0, ±5), 2.40 studs Ø. Normals and shading look right (no inside-out faces seen).
+  - A-Chassis Initialize welded and unanchored everything; drives, accelerates (84 studs/s in 5 s), steers and
+    drifts (slip up to ~126° in a spin, then recovers; tyre smoke). Rims turn and steer with the wheels. No body/wheel
+    clipping seen. Two rollovers came from steering into buildings at speed (no CarHull in a test car, see below).
+  - Night: headlight lenses and taillights go Neon, SpotLights on, beams light the road; reverse lights stay unlit.
+  - Paint split: recolouring the 6 `CarPaint` parts and the 4 `Rim`s changed only those (glass, trim, lights,
+    tyres, calipers untouched).
+  - Door test: Door_FL + glass + trim turned 60° about the hinge pivot at runtime: swings out cleanly from the front
+    edge (screenshot). The door is a single surface, so its inner side is open.
+  - Driver camera: the DriveSeat is on the car's centre line, but the modelled LHD driver seat is at x −1.32 studs.
+    With the seat as is, the first-person head is between the two seats and about 1.3 studs back (inside the
+    headrest). A runtime SeatWeld offset `C0 = CFrame.new(-1.32, 0, -1.0) * C0` puts the head behind the steering
+    wheel (screenshot); the footwell shows the A-Chassis springs through a gap under the dash (no firewall modelled).
+  - FPS: 60 standing; **14 while driving — the stock PacerHatch gives the same 14** in this Studio playtest, so it is
+    not the Civic mesh (Studio playtest + city; worth checking on a real device later).
+- Screenshots: `Assets/Previews/2026-12-14_civic-studio/`.
+
+## Integration into the real game (NOT done; for later)
+1. **Model:** build `ReplicatedStorage.CarModels.<FictionalId>` like the test car (better: a `tools/BuildCars.luau`
+   STYLE option such as `mesh = "Civic_Type_R"` that clones the normalised import from a stored model instead of
+   making SideL/SideR/Cabin/Roof, and skips the box lights when the mesh has HeadlightL/R, TaillightL/R).
+   Keep Floor/Shell invisible collision; the hull (`VehicleService.setupPhysics`) then measures length from the
+   visible mesh parts.
+2. **CarCatalog:** a new entry with a fictional name/id, rarity, price/value [TUNE] and stats (the Tune comes from
+   `patchTune`); `ModelName` = the new CarModels model.
+3. **CarLook:** paint the parts tagged `CarPaint` (or named `Paint*`/`Body_Paint`/`Door_*`/`Tailgate`) and keep
+   the `BODY` list only as the fallback for greybox cars; stop painting the invisible Floor/Shell for mesh cars. The
+   default paint colour comes from the template's `Body_Paint`. Rims: `AddRims` already skips a wheel that has
+   a `Rim`; `Apply` only sets `Rim.Color` (read in `CarLook.luau`), so the mesh rim keeps Material Metal; with no rim
+   choice it uses `Config.Customize.DefaultRim`, not the mesh's dark grey (set that default per car if wanted).
+   Recolouring tested only by setting the colours directly in the playtest, not through `CarLook.Apply`.
+4. **Driver seat:** the DriveSeat must stay at the origin (VehicleService and BuildCars place everything from it).
+   Shift the driver instead: set the occupant's `SeatWeld.C0 = CFrame.new(-1.32, 0, -1.0) * C0` when someone sits
+   (small client- or server-side change), or move the modelled seats/wheel to x 0 (not LHD-correct).
+5. **Calipers:** they are in the wheel `Parts` model, so they spin with the wheel. Better: weld them to the wheel's
+   steering/hub part (`Hub` inside `SuspensionGeometry`) so they steer but don't spin.
+6. **Small model fixes (Phase 12 polish):** inner door skins, a firewall/footwell panel, maybe a second paint mesh
+   for door inner edges.
+
+## What Maaz needs for doors, brake lights and reverse lights (not written; no src changes)
+- **Doors:** parts `Door_XX`, `Door_XX_Glass`, `Door_XX_Trim`, pivots on the hinge (vertical axis through the
+  pivot). Code: on open, replace the parts' welds to the DriveSeat with one `HingeConstraint` (or a `Motor6D` /
+  Weld whose C0 is tweened) per door at the pivot, axis = car up, limits 0–65° (left doors swing to −X, right to
+  +X); weld the glass and trim to the door panel. Tailgate: hinge axis = car right (X) through its pivot, opens
+  upward ~70°. Server-owned state + a RemoteEvent if players open doors; keep them closed while driving.
+- **Brake lights:** `TaillightL/R` already have `NeonColor` + the `Headlight` tag (night glow). Brake: when the
+  driver brakes (A-Chassis throttle/brake value or speed dropping with S held), set them brighter (e.g. Neon + a
+  brighter red or a small SurfaceLight/PointLight) and back. Do it on the client of each viewer from a replicated
+  attribute on the car (e.g. `Braking = true`), so LightingController's day/night colour isn't fought.
+- **Reverse lights:** `ReverseL/R` (white, no tag, no attribute). When the gear is R (A-Chassis `Values.Gear` < 0),
+  set Material Neon + white and enable a dim backward SpotLight; off otherwise. Same replicated-attribute approach.
+
+## Checklist
 - De-badged: yes (see the list above).
-- Size check (studs): wheelbase 10, track 5.8, width 7.20, length 16.50, height 5.12.
-- Triangles per mesh: see above (step 3).
-- Export file and settings used: not yet.
-- Imported into Studio on / result: not yet.
+- Size check (studs): wheelbase 10, track 5.8, width 7.20, length 16.50, height 5.12 (checked again in Studio).
+- Triangles per mesh: all ≤ 3,740; 23,265 in total (51 MeshParts).
+- Export file and settings used: `Export/Civic_Type_R.fbx`, see `Assets/PIPELINE.md`.
+- Imported into Studio on / result: 2026-12-14, test only in `ServerStorage.AssetTests`, drives (see above).

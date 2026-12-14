@@ -48,14 +48,24 @@ Back them up outside the repo (e.g. next to `G:\roblox games\car-game-backups\`)
 - Map: 12,000 studs ≈ 3.36 km per side. Car: wheelbase 10 studs = 2.8 m, wheel 2.4 studs = 0.67 m, width 7.2 studs ≈ 2.0 m.
 - Generator and preview work in studs.
 
-## Export settings to test (none verified in Studio yet)
-| Format | Blender settings | Studio 3D Importer | Check |
-|---|---|---|---|
-| FBX | Selected only; Apply Scalings "FBX All"; Forward −Z, Up Y; Apply Unit on; Apply Transform on; mesh only | File dimensions: Meters | a 2.8 m wheelbase imports as 10 studs; front faces −Z |
-| glTF (.glb) | Selected only; +Y up on; Apply modifiers; materials export | File dimensions: Meters | same checks; compare texture/PBR results with FBX |
+## Export settings (tested in Studio 2026-12-14, Car 1 step 4)
+Recorded in `Cars/Civic_Type_R/Blender/scripts/export.py` (+ `export_prep.py` for the splits).
+| Step | Settings |
+|---|---|
+| Before export | One material per object (Roblox: one colour/material per MeshPart); rotation/scale already identity; origins where the pivots should be (DriveSeat for body parts, wheel centre, door/tailgate hinge). Under 20,000 triangles per object. |
+| FBX (`export_scene.fbx`) | Selected meshes only (no REF_/PREVIEW_/CUT_), `apply_unit_scale` on, `apply_scale_options = FBX_SCALE_ALL`, Forward −Z, Up Y, `bake_space_transform` (Apply Transform) on, modifiers applied, smoothing "Normals only", no leaf bones, no animation. |
+| glTF (`.glb`) | +Y up, apply modifiers, materials exported. Written but **not** tested in Studio yet. |
+| Upload | MCP `upload_asset` (Open Cloud), type **Model**, neutral name (no real car names). Private to the owner; moderation approved in seconds. Then `game:GetObjects("rbxassetid://<id>")` in Studio (edit mode) — not `insert_asset`. |
+| In Studio | `model.WorldPivot = CFrame.new()`, `model:ScaleTo(1 / 0.28)`, `model:PivotTo(CFrame.Angles(0, math.pi, 0))`, then set colours/materials (FBX colours don't come through: every part arrives grey Plastic). |
 
-Also to test: triangle count per MeshPart (split bodies if the importer refuses), pivot = DriveSeat origin, and
-collision fidelity (visual meshes are non-collide; Floor/Shell boxes do collision).
+Findings:
+- The Open Cloud upload **ignores** the exporter's axis and scale settings (Forward −Z and Forward +Z with a
+  1/0.28 global scale gave exactly the same result): **1 Blender metre arrives as 1 stud**, and a car whose front is
+  +Y in Blender arrives facing **+Z**. Hence the `ScaleTo` + 180° turn above (exact, keeps every pivot). The Studio
+  3D Importer (File dimensions option) was not tried: it is GUI-only.
+- **Object origins arrive as the MeshParts' pivots** (`PivotOffset`), so hinge pivots made in Blender work in Studio.
+- Names are kept (object name → MeshPart name); the hierarchy is flat (one Model).
+- A MeshPart turned 180° has its Front face pointing backwards: a SpotLight on a headlight mesh needs Face = Back.
 
 ## Blender skills
 - 21 skills in `.claude/skills/` (vehicle-artist, hard-surface, ..., export-pipeline, qa-review, meshy-3d) plus their

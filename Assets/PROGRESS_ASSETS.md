@@ -3,6 +3,44 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-14 — Car 1 step 4: Civic Type R export + Studio pipeline test
+**Done** (owner: step 3 "good enough for now", final polish in Phase 12)
+- **Export prep** (`Blender/scripts/export_prep.py` → `Civic_Type_R_export.blend`): 51 parts, one material each,
+  23,265 triangles. Doors `Door_FL/FR/RL/RR` (+ `_Glass`, `_Trim` with the handle) cut along the seams with their
+  origin on the hinge line; `Tailgate` (+ glass, trim incl. wing, light bar, plate) with its origin on the top edge;
+  `Trim_Black`/`Trim_Grille`; `HeadlightL/R`, `Light_DRL`, `Light_Inner`; `TaillightL/R` (brake) and `ReverseL/R`
+  (white). Body_Paint + doors + tailgate are the paint parts; one `Rim` per wheel.
+- **Export** (`Blender/scripts/export.py`): `Export/Civic_Type_R.fbx` (+ .glb). Settings and findings in `PIPELINE.md`.
+- **Studio** (place backed up first: `car-game-backups/2026-12-14_civic-step4_before.rbxm`; only
+  `ServerStorage.AssetTests` added): FBX uploaded as a private Model asset, loaded with `GetObjects` into
+  `AssetTests.Civic_Type_R_Import`, normalised (ScaleTo 1/0.28, 180° turn), coloured. Test car
+  `AssetTests.Civic_Type_R_Test` = PacerHatch copy with hidden boxes, invisible Floor/Shell collision, the Civic
+  MeshParts in Body, tyre/rim/disc/caliper in each wheel's Parts, the lamp meshes as HeadlightL/R and TaillightL/R
+  (NeonColor + Headlight tag + SpotLight). No src/, CarModels, CarCatalog or CarLook changes.
+
+**Tested** (solo playtest, runtime only)
+- Size/orientation: 7.20 × 16.50 studs, front −Z, tyres and rims exactly on the A-Chassis wheels (2.40 Ø).
+- Drives, steers, drifts (tyre smoke); rims spin and steer with the wheels; no wheel clipping; lights glow at night
+  with working beams; door FL swings 60° about its hinge correctly; recolouring the 6 paint parts and 4 rims changes
+  nothing else; driver view correct with a SeatWeld offset (−1.32, 0, −1.0) — the DriveSeat is centred, the
+  modelled LHD seat is not.
+- FPS: 60 standing, 14 driving — the stock PacerHatch also gives 14 in the same playtest, so not the mesh.
+- Screenshots: `Previews/2026-12-14_civic-studio/` (front/rear 3/4, side, driving/drift, night headlights and
+  taillights, recolour, door open, driver view).
+
+**Problems**
+- The Open Cloud FBX upload ignores the exporter's axis/scale settings (fixed in Studio, recorded in PIPELINE.md).
+- FBX colours don't import (set in Studio). glTF not tried in Studio.
+- Doors are single surfaces (open inside), no firewall under the dash, calipers spin with the wheels (better welded
+  to the hub). Two rollovers came from hitting buildings at speed; a test car has no CarHull (only game-spawned cars
+  get one).
+- Re-parenting a driven A-Chassis car (to ServerStorage and back) broke its physics: a test-harness mistake, fixed
+  with a fresh clone.
+
+**Next**
+- Owner review. Integration list (CarCatalog, CarLook, BuildCars, seat offset) and the door / brake / reverse
+  light notes for Maaz are in `Cars/Civic_Type_R/NOTES.md`. Owner: save the place (AssetTests is in edit mode).
+
 ## 2026-12-14 — Car 1 step 3: Civic Type R fixes + details + wheels + preview materials
 **Done** (owner approved the step-2 shape as a base; "reads as a generic sedan, not a Type R")
 - Script `Blender/scripts/detail.py` (step-2 shell + everything below); same body objects, names and dimensions.
