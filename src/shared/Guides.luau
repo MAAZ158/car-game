@@ -131,15 +131,18 @@ Guides.Topics = {
 		"Your cars come off sale when you leave the game.",
 	} },
 
-	-- 🏢 Dealership (Phase 9: filled in as each part is built)
-	-- Version 2: garage sizes and floor-1 displays (step B). Version 3: floors and escalators (step C). Staff: step D.
-	{ Id = "Dealership", Version = 4, Tab = "Dealership", Icon = "🏢", Title = "Garage, floors, displays & staff",
+	-- 🏢 Dealership (Phase 9)
+	-- Version 2: garage sizes and floor-1 displays (step B). Version 3: floors and escalators (step C). Version 4: staff
+	-- (step D). Version 5: split in two (floors and staff moved to "Floors").
+	{ Id = "Dealership", Version = 5, Tab = "Dealership", Icon = "🏢", Title = "Garage & displays",
 		Color = CYAN, Diagram = "displays", Steps = {
 		"Open SORA → My Dealership → Upgrades to grow your dealership.",
 		"Make your garage bigger, one step at a time: up to {Upgrades.Garage.Sizes.6:n} cars!",
 		"Show off your cars on displays. You get {Upgrades.StartDisplays:n} free, then buy more one by one.",
 		"Cars on display are safe from thieves, but locked. Take one off to drive it.",
 		"Tap For sale on a displayed car to sell it right in your showroom.",
+	} },
+	{ Id = "Floors", Version = 1, Tab = "Dealership", Icon = "🏬", Title = "Floors & staff", Color = PURPLE, Steps = {
 		"Filled a floor's {Upgrades.DisplaysPerFloor:n} displays? Build the next floor, up to {Upgrades.MaxFloors:n} floors!",
 		"Ride the glass escalators up. Take the stairs next to them to go down.",
 		"Hire staff in Upgrades: a reception desk and {Staff.Count:n} staff members.",
