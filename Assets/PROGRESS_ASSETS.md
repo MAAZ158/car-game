@@ -3,6 +3,47 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-14 — Car 1 step 1: Civic Type R (FL5) references + body blockout
+**Done**
+- `Assets/Cars/Civic_Type_R/` from `_Template`. Owner's photos copied (originals untouched) and renamed:
+  front, side, rear, front_three_quarter, top, wheel, interior, details_grille, details_lights, details_spoiler,
+  plus `rear_three_quarter` (it's really the same wing close-up as details_spoiler). `stats.jpeg` (another game's
+  car-select screen, 2015 model) not copied. Photos are git-ignored.
+- `Civic_Type_R/NOTES.md`: reference analysis, signature features, branding-to-remove list, published dimensions,
+  scale approach, scene layout.
+- **Scale:** wheelbase-locked ×1.024 (real 2.735 m wheelbase = our 10 studs), width widened 6.9 → 7.2 studs to
+  cover our 1.2-stud tyres, overhangs −5 % → length 16.5 studs. Height 5.12 studs (true).
+- **Blockout** built live in Blender 5.3 through the BlenderMCP add-on (socket 9876; the MCP tools weren't loaded in
+  this Claude session, so commands went to the same add-on with a small client, `Blender/scripts/bl.js`). Skills
+  followed: vehicle-artist (proportions first, separate systems), blender-modeler (collections, live modifiers,
+  cutter collection), reference-image-match (reference planes, overlay compare).
+  - Objects: Body_Paint (painted panels only: body, fender flares, roof skin), Glass, Trim_Black (splitter, grilles,
+    hood-scoop slot, skirts, diffuser, triple exhaust), Wing, Mirrors, Lights_Front, Lights_Rear, Wheel_FL/FR/RL/RR
+    placeholders at the exact A-Chassis positions. Collections named `COL_*`.
+  - Reference planes behind the model: REF_Side (scaled so the photo's wheel centres sit on ours), REF_Front, REF_Rear.
+  - Plain grey; the only materials are the reference planes' image materials.
+- `.blend` saved to `Assets/Cars/Civic_Type_R/Blender/Civic_Type_R_blockout.blend` (git-ignored); the build
+  scripts are committed in `Blender/scripts/` so the blockout can be rebuilt without the .blend.
+
+**Tested**
+- Body_Paint measures **7.20 W × 16.50 L × 5.12 H studs**; wheels at ±2.9 / ±5 studs, radius 1.2 studs.
+- Side overlay with the photo at 50 %: wheels, arches, roofline, beltline, glasshouse and wing line up; the bumpers
+  stick out a little past the photo's (deliberate: the photo's perspective shortens the ends, real overhangs used).
+- ≈ 3,600 triangles in total (evaluated).
+- Previews (all PNG/JPG ≤ 1400 px, < 700 KB) in `Assets/Previews/2026-12-14_civic-blockout/`: front, side, rear,
+  front_three_quarter, rear_three_quarter, top, side_reference_overlay.jpg.
+
+**Problems**
+- The first fender-flare try made the exact boolean drop the whole body (overlapping solids in one mesh); fixed with
+  the boolean's self-intersection option.
+- Still blockout-level: body sides are flat (no shoulder line), nose and tail are boxy in front/rear view, wing
+  stands are straight (not swan-neck yet), no B-pillar trim, no antenna. Left for the detail step.
+- No rear three-quarter photo (the file named so is a close-up).
+
+**Next**
+- Owner reviews the blockout and the scale approach. Then (only after approval): shape pass (shoulders, nose, tail),
+  details, then separate paint meshes / Rim meshes per the shop rules, materials, export test.
+
 ## 2026-12-14 — BlenderGIS Get OSM fixed (User-Agent + Overpass server)
 **Done** (owner approval, 2026-12-14)
 - `BlenderGIS/core/settings.json`: User-Agent changed from a fake 2016 Firefox string to
