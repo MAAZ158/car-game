@@ -1,8 +1,8 @@
 # Civic_Type_R (working name; the in-game name will be fictional)
 
 - Reference car (private, never shown in game): Honda Civic Type R, FL5 (2022–), 5-door hatchback.
-- Status: **step 2, shape pass** done, waiting for the owner's review (step 1 proportions + scale approved
-  2026-12-14). No details, materials, rims, interior or export yet.
+- Status: **step 3, fixes + details + wheels + preview materials + simple interior** done, waiting for the owner's
+  review (step 1 scale and step 2 shape approved 2026-12-14). No export yet.
 - `Assets/Cars/NOTES.md` (A-Chassis body spec + customization shop rules) wins over any skill.
 
 ## References (`References/`, git-ignored; originals untouched in `G:\roblox games\CAR GAME DEV\car blender\civic type r\`)
@@ -47,14 +47,16 @@ The source folder also has `stats.jpeg`: a phone photo of another game's car-sel
 - **Colour (for later):** classic white body, black trim/wing/skirts, red accents. The game uses the shop palette.
 
 ## Branding to remove (leave plain surfaces)
-- [ ] "H" badges: front grille, hatch, wheel centre caps (plain cap).
-- [ ] "CIVIC" and "TYPE R" lettering: hatch, grille, front plate holder, any red "R" badges.
-- [ ] Number plates front and rear: blank plates (no text, no dealer frame).
-- [ ] Brake calipers: no brand text (plain red calipers).
-- [ ] Tyres: no brand or size lettering (plain sidewalls).
-- [ ] Lights, glass and the plate frame: no lettering or logos.
+Step 3: nothing branded is modelled. Plates are blank white panels, the hub is a plain cap, the tyres and calipers
+have no lettering, and the lights have no text. Previews are untextured.
+- [x] "H" badges: front grille, hatch, wheel centre caps (plain cap).
+- [x] "CIVIC" and "TYPE R" lettering: hatch, grille, front plate holder, any red "R" badges.
+- [x] Number plates front and rear: blank plates (no text, no dealer frame).
+- [x] Brake calipers: no brand text (plain red calipers).
+- [x] Tyres: no brand or size lettering (plain sidewalls).
+- [x] Lights, glass and the plate frame: no lettering or logos.
 
-## Scale approach (owner to approve)
+## Scale approach (approved 2026-12-14)
 Wheelbase-locked: the whole car is scaled by **1.024** so the real 2.735 m wheelbase lands on our 10 studs (2.8 m at
 1 stud = 0.28 m); arches sit exactly on the A-Chassis wheels and height/track stay true (5.1 / 5.9 studs). Two small
 fits: **width 6.9 → 7.2 studs** (our tyres are 1.2 studs wide vs ≈ 0.97 real, so the fenders must cover them) and
@@ -69,7 +71,7 @@ fits: **width 6.9 → 7.2 studs** (our tyres are 1.2 studs wide vs ≈ 0.97 real
 | Track | 1.625 m | 1.66 m = 5.9 studs | **5.8 studs** (A-Chassis) |
 | Wheel Ø | 0.642 m | 0.657 m = 2.35 studs | **2.4 studs** (A-Chassis) |
 
-## Blender scene (`Blender/Civic_Type_R_shape.blend`, git-ignored; step-1 `Civic_Type_R_blockout.blend` kept)
+## Blender scene (`Blender/Civic_Type_R_detail.blend`, git-ignored; step 1/2 `_blockout` and `_shape` .blends kept)
 - Metres, game scale (1 stud = 0.28 m). Origin = DriveSeat. **Front = +Y, car's right = +X, up = +Z** (FBX export
   Forward −Z / Up Y turns this into Roblox's front −Z; to be checked at export). Ground at z = −0.336.
 - Wheels at x ±0.812, y ±1.4, z 0 (= A-Chassis ±2.9 / ±5 studs), radius 0.336, width 0.336.
@@ -80,15 +82,30 @@ fits: **width 6.9 → 7.2 studs** (our tyres are 1.2 studs wide vs ≈ 0.97 real
   crease, belt, side glass, roof edge, roof crown), each face tagged paint / glass / black, arches cut (cutters in
   `COL_Cutters`, applied), then split into Body_Paint (painted panels only), Glass and Trim_Black (all black parts).
   Lights, grilles, intake, lip, diffuser, slots and the hood-scoop slot are projected onto the shell surface.
-- Triangles (evaluated): **8,266** in total (Body_Paint 3,356, Trim_Black 2,830, Wing 560, Mirrors 416, Glass 312,
-  Lights 128 + 168, wheels 124 each).
-- Rebuild from scratch: `Blender/scripts/shape.py`, then `refs.py`, then `render.py` for the previews, sent to the
-  running Blender with `node bl.js <file>.py` through the BlenderMCP add-on. (`build.py` + `bevel.py` = the step-1
-  blockout.)
+- Step 3 (`Blender/scripts/detail.py`, built on the step-2 shell): wider flared fenders (doors pulled in to 6.71 studs,
+  fenders out to the full 7.20), crease faded at nose/tail, taller headlights (lens + DRL strip/bar + inner module),
+  wider honeycomb band, full-width intake, triangular corner vents, slim swan-necks with angled end plates; seams,
+  handles, fuel cap, antenna, hood scoop, wipers, blank plates; real wheels; preview materials; simple interior.
+- Extra objects in step 3 (not paintable): `Exhaust` (chrome tips), `Plates` (blank, white),
+  `COL_Interior` → `Interior` (dash, console, wheel, floor, door cards, headliner) + `Interior_Seats` (red).
+  Wheels: `COL_Wheels_Placeholder` → `COL_Wheel_FL/FR/RL/RR`, each `Tyre_*`, `Rim_*` (mesh data named **Rim**),
+  `BrakeDisc_*`, `Caliper_*`, at the exact A-Chassis wheel position (2.40 studs Ø × 1.19 wide). At import each goes
+  into `Wheels/<FL|FR|RL|RR>/Parts`, the rim renamed `Rim` (shop rule).
+- Triangles (evaluated): **21,294** in total, largest object **Trim_Black 6,138**; every object is far under the
+  20,000-triangle MeshPart limit. Body_Paint 3,508, Wing 1,072, Interior 916, Tyre 864 ×4, Rim 800 ×4,
+  Mirrors 416, Lights_Rear 368, Glass 312, BrakeDisc 256 ×4, Lights_Front 256, Exhaust 240, Interior_Seats 168,
+  Caliper 52 ×4, Plates 12.
+- Preview materials only (Paint_White, Trim_SatinBlack, Grille_Black, Glass_Tint, Lens_Clear, DRL_White,
+  Lamp_Inner, Tail_Red, Chrome, Gloss_Black, Plate_Blank, Tyre, Rim_DarkGrey, Brake_Disc, Caliper_Red,
+  Interior_Black, Seat_Red). In Roblox each MeshPart gets one colour/material, so the multi-slot objects (Trim_Black:
+  trim + grille cells; Lights_Front: lens + DRL + inner) will be split or simplified at export.
+- Rebuild: `detail.py`, then `refs.py`, then `render_materials.py` (Eevee, Blender's bundled studio HDRI;
+  the side overlay is still a flat Workbench tint). Older steps: `shape.py` (step 2), `build.py` + `bevel.py`
+  (step 1).
 
 ## Checklist (template)
-- De-badged: see the list above (nothing modelled yet).
+- De-badged: yes (see the list above).
 - Size check (studs): wheelbase 10, track 5.8, width 7.20, length 16.50, height 5.12.
-- Triangles per mesh: see above (shape pass).
+- Triangles per mesh: see above (step 3).
 - Export file and settings used: not yet.
 - Imported into Studio on / result: not yet.

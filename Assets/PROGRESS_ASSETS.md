@@ -3,6 +3,56 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-14 — Car 1 step 3: Civic Type R fixes + details + wheels + preview materials
+**Done** (owner approved the step-2 shape as a base; "reads as a generic sedan, not a Type R")
+- Script `Blender/scripts/detail.py` (step-2 shell + everything below); same body objects, names and dimensions.
+- **A. Fixes:**
+  - Wing: slim swan-necks (about a third of the old thickness) hooking just over the plane, wing top at about the
+    roofline; angled end plates.
+  - Fenders: wide flares are back. The doors are pulled in to 6.71 studs, and the front and rear fenders flare out to
+    the full 7.20 and blend into the body.
+  - Front: less bulbous, with flatter corners. Taller, sharper headlights (pointed inner end, tall outer end, wrapping
+    round) with a smoked lens, a DRL strip plus a vertical bar, an inner module and a black housing. Wider honeycomb
+    band, full-width lower intake and large triangular corner vents.
+  - Rear: the corner shading is cleaned up. The crease fades out at nose and tail, the end caps are flat-shaded with
+    sharp rims, and the rear flare ends before the bumper. Patches now sit along the surface normal, so the taillights,
+    vents and diffuser no longer show ragged or sunken edges.
+- **B. Details:** door seams, hatch and hood seams, door handles (body colour on black pockets), fuel cap, shark-fin
+  antenna, raised hood scoop with a black forward opening, two front wipers and a rear wiper, blank front and rear
+  plates. The honeycomb is real 3D hex cells in a lighter gloss "Grille_Black" slot, so it reads against the satin
+  backing.
+- **C. Wheels** (per `Assets/Cars/NOTES.md` shop rules), one collection per wheel:
+  - Tyre: plain sidewalls.
+  - Rim: separate mesh named `Rim`; 5 split Y-spokes, plain hub with 5 lugs, no badge.
+  - Brake disc and a plain red caliper.
+  - Exact A-Chassis position and size: 2.40 studs Ø, centred at ±0.812 / ±1.4 m.
+- **D. Preview materials** (game recolours the paint): white paint with clear coat, satin black trim, dark tinted glass,
+  smoked lenses with white DRLs, red tails, chrome exhaust tips, gloss black mirrors, dark grey rims, red calipers.
+  Simple interior: two red bucket seats, dashboard, console, steering wheel (left-hand drive), floor, door cards and a
+  black headliner. New non-paint objects: Exhaust, Plates, Interior, Interior_Seats (+ wheel parts).
+- `.blend`: `Blender/Civic_Type_R_detail.blend` (git-ignored; the step 1 and 2 .blends are kept).
+
+**Tested**
+- Body_Paint **7.20 × 16.50 × 5.12 studs**. Tyres 2.40 studs Ø × 1.19 wide at the A-Chassis positions.
+- Triangles **21,294** total (under 30,000). Largest object Trim_Black **6,138**, so every object is far under Roblox's
+  20,000-triangle MeshPart limit. Per object: see `Civic_Type_R/NOTES.md`.
+- No branding modelled anywhere (checklist in NOTES ticked).
+- Side overlay at 50 %: still lines up (roof, glass, pillars, arches, wheels, lights, wing).
+- Previews in `Assets/Previews/2026-12-14_civic-detail/`: front, side, rear, both three-quarters, top, side overlay,
+  wheel close-up. Material renders use Eevee with Blender's bundled studio HDRI; all ≤ 1400 px and < 800 KB.
+
+**Problems / known gaps**
+- Preview-only: the windscreen shows a soft reflection of the body near the A-pillar (glass reflection in Eevee),
+  and there is slight shadow grain on the ground.
+- Rims are simple straight bars (no sculpted spoke sweep); the steering wheel and seats are low-poly boxes.
+- Faint faceting remains low on the rear bumper corners.
+- Roblox gives one colour/material per MeshPart, so the multi-slot objects (Trim_Black + grille cells; Lights_Front
+  lens + DRL + inner) need splitting or simplifying at export. Decide that at the export step.
+- The DriveSeat/driver position vs. the modelled seat (left-hand drive at x −0.37 m) needs checking in Studio.
+
+**Next**
+- Owner review. Export (FBX) and the Studio import test only after approval.
+
 ## 2026-12-14 — Car 1 step 2: Civic Type R shape pass
 **Done** (owner approved the step-1 proportions and scale; this pass fixes "reads as a box")
 - Body rebuilt as **one smooth shell lofted through 86 cross-sections** (`Blender/scripts/shape.py`): hood, windscreen,
