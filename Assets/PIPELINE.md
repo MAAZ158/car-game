@@ -51,6 +51,17 @@ Back them up outside the repo (e.g. next to `G:\roblox games\car-game-backups\`)
 Also to test: triangle count per MeshPart (split bodies if the importer refuses), pivot = DriveSeat origin, and
 collision fidelity (visual meshes are non-collide; Floor/Shell boxes do collision).
 
+## Blender skills
+- 21 skills in `.claude/skills/` (vehicle-artist, hard-surface, ..., export-pipeline, qa-review, meshy-3d) plus their
+  shared `.claude/skills/references/` come from https://github.com/arjun988/blender-skills (MIT licence, © 2026
+  blender-skills contributors; commit 7b6c2b1, copied 2026-12-14, unchanged). **When a skill conflicts with
+  `Assets/Cars/NOTES.md` or `Assets/City/Shibuya/NOTES.md`, our notes win** (Roblox has its own limits: triangle
+  caps per MeshPart, studs scale, named parts the game code looks up).
+- They drive Blender through the BlenderMCP add-on (`blender_mcp.py` 2.1, port 9876) and the `blender` MCP server
+  already configured for Claude Code (`uvx mcp-for-blender` 2.5.3, safe mode on), same author (ahujasid). Their
+  viewport "screenshot" step maps to that server's `viewport_capture`. `meshy-3d` needs a paid Meshy API key
+  (`MESHY_API_KEY`), not set up.
+
 ## Credits and rules
 - **"© OpenStreetMap contributors" must show in the game** (ODbL licence for any map data from OSM), e.g. in the
   Guide/credits and the big map.

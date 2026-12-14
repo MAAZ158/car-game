@@ -3,6 +3,37 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-14 — Blender skills added (arjun988/blender-skills, MIT)
+**Done**
+- Cloned https://github.com/arjun988/blender-skills (commit 7b6c2b1, MIT) to a temp folder outside the repo, copied
+  21 skills into `.claude/skills/` (vehicle-artist, hard-surface, blender-modeler, environment-artist,
+  procedural-modeling, geometry-nodes, archviz, set-dressing, scene-assembly, vegetation-artist, neon-retrofuturism,
+  materials, texture-workflow, uv-workflow, realistic-style, asset-optimization, lod-pipeline, collision-proxy,
+  export-pipeline, qa-review, meshy-3d) plus the shared `references/` folder, unchanged. Temp clone deleted.
+- Not copied: its `.mcp.json`, `CLAUDE.md`, `site/`. Our `roblox-*` skills untouched.
+- `Assets/PIPELINE.md`: source, licence, "our NOTES.md rules win", and the MCP setup they use.
+
+**Tested**
+- All 22 folders present; Markdown files only (68 .md, nothing executable).
+- Every `references/...` link in the copied files resolves.
+- MCP check: the skills expect BlenderMCP by ahujasid (`execute_blender_code`, `get_scene_info`, a viewport
+  screenshot). Already covered here: the `blender_mcp.py` 2.1 add-on (listening on 127.0.0.1:9876 in the open
+  Blender) and the `blender` MCP server in Claude Code's user config (`uvx mcp-for-blender` 2.5.3, safe mode on;
+  `claude mcp list` → Connected). That server has `execute_blender_code` and `get_scene_info`; the screenshot is
+  `viewport_capture`. Nothing installed.
+
+**Problems**
+- Their `.mcp.json` would start a second server (`uvx blender-mcp`, the older package name) on the same port; not
+  needed and not copied.
+- `meshy-3d` needs a paid Meshy API key; not set up (would go in an environment variable, never the repo).
+- Some skills mention related skills we didn't copy (blender-director, lighting, rendering, lookdev, prop-artist,
+  unity/unreal-export, ...). Harmless: they're just "see also" names.
+- The Blender MCP tools aren't loaded in this Claude session yet (a new session picks them up).
+
+**Next**
+- Owner decisions still open: BlenderGIS User-Agent/server fix (see the entry below).
+- First car test with vehicle-artist + export-pipeline against `Assets/Cars/NOTES.md`.
+
 ## 2026-12-14 — Parts A + B: pipeline set up; HTTPS patch; branch and routine
 **Done**
 - **Part A (read-only):** inspected the repo, the place and the reference folder for a ~12,000 × 12,000-stud
