@@ -1,0 +1,13 @@
+{
+  "name": "neo-shibuya-generator",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Neo-Shibuya city layout generator and browser preview (Three.js).",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  }
+}

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<title>Neo-Shibuya generator preview</title>
+	<style>
+		html, body { margin: 0; height: 100%; overflow: hidden; background: #05060a; }
+		#hud { position: fixed; top: 8px; left: 8px; color: #9fe8ff; font: 13px monospace; }
+	</style>
+	<script type="importmap">
+		{ "imports": {
+			"three": "/node_modules/three/build/three.module.js",
+			"three/addons/": "/node_modules/three/examples/jsm/"
+		} }
+	</script>
+</head>
+<body>
+	<div id="hud">loading…</div>
+	<script type="module" src="/src/main.js"></script>
+</body>
+</html>

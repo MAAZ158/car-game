@@ -6,3 +6,33 @@ sourcemap.json
 
 # local screenshots (may show account names)
 screenshots/
+
+# Asset pipeline: big binaries stay out of git (back them up outside the repo)
+node_modules/
+Assets/**/*.blend
+Assets/**/*.blend[0-9]
+Assets/**/*.fbx
+Assets/**/*.glb
+Assets/**/*.gltf
+Assets/**/*.bin
+Assets/**/*.obj
+Assets/**/*.mtl
+Assets/**/*.png
+Assets/**/*.jpg
+Assets/**/*.jpeg
+Assets/**/*.webp
+Assets/**/*.tga
+Assets/**/*.exr
+Assets/**/*.hdr
+Assets/**/*.psd
+Assets/**/*.tif
+Assets/**/*.tiff
+Assets/**/*.hgt
+Assets/**/*.osm
+Assets/**/*.pbf
+Assets/**/*.zip
+
+# ...except small preview images (PNG/JPG, max 1600 px wide, under 1 MB each), committed for the progress log
+!Assets/Previews/**/*.png
+!Assets/Previews/**/*.jpg
+!Assets/Previews/**/*.jpeg
