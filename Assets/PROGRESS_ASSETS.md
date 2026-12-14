@@ -3,6 +3,28 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-14 — BlenderGIS Get OSM fixed (User-Agent + Overpass server)
+**Done** (owner approval, 2026-12-14)
+- `BlenderGIS/core/settings.json`: User-Agent changed from a fake 2016 Firefox string to
+  `car-game-map-pipeline/0.1 (BlenderGIS 2.2.14; Blender 5.3)`.
+- BlenderGIS preferences: `https://overpass-api.de/api/interpreter` added to the Overpass server list and selected
+  (the old default lz4.overpass-api.de doesn't answer). Saved with `save_userpref`; a fresh Blender reads it back.
+- Originals of both files kept outside the repo. `Assets/PIPELINE.md` updated (re-apply after any reinstall).
+
+**Tested**
+- Get OSM (`importgis.osm_query`) exactly as installed, no test-time overrides: the log shows the new User-Agent
+  and server, certificate checks on. Same ~245 m square on the Shibuya crossing, buildings + highways → operator
+  FINISHED, 1,398-vertex / 791-face building mesh, 1,181-vertex road ways (same as the earlier test).
+  Preview (data © OpenStreetMap contributors): `Assets/Previews/2026-12-14_getosm-fixed/shibuya-crossing-top.png`.
+
+**Problems**
+- overpass-api.de was at capacity: the first run and four retries (90 s apart) got HTTP 502; the fifth worked.
+  That's the public server's load, not our setup (a bad User-Agent gets 406). Large city pulls should be split into
+  small tiles, or use a downloaded extract (.osm.pbf) instead of live queries.
+
+**Next**
+- Plan the real Shibuya data pull (tile it, or use an extract), then the first car test.
+
 ## 2026-12-14 — Blender skills added (arjun988/blender-skills, MIT)
 **Done**
 - Cloned https://github.com/arjun988/blender-skills (commit 7b6c2b1, MIT) to a temp folder outside the repo, copied

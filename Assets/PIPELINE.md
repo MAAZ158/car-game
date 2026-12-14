@@ -19,8 +19,14 @@ BlenderGIS notes:
 - **Patched (owner-approved, 2026-12-14):** the add-on used to turn off HTTPS certificate checks for all of Blender's
   Python (`__init__.py`, old lines 131-134). That block is replaced by a comment; checks stay on. Re-apply after any
   BlenderGIS reinstall or update (original kept outside the repo).
-- overpass-api.de refuses the add-on's built-in User-Agent (a fake 2016 Firefox string in `core/settings.json`) with
-  HTTP 406. A descriptive User-Agent is accepted.
+- **Get OSM fix (owner-approved, 2026-12-14):** overpass-api.de refused the add-on's built-in User-Agent (a fake
+  2016 Firefox string) with HTTP 406, and its default server lz4.overpass-api.de stopped answering.
+  - `core/settings.json` → `"user_agent": "car-game-map-pipeline/0.1 (BlenderGIS 2.2.14; Blender 5.3)"` (also used
+    for basemap tiles and elevation requests). No personal details in it.
+  - BlenderGIS preferences → Overpass servers: `https://overpass-api.de/api/interpreter` added at the top and
+    selected (saved in Blender's user preferences).
+  - Both are lost on a BlenderGIS reinstall/update: re-apply them with the HTTPS patch.
+  - overpass-api.de is often at capacity (HTTP 502): wait a minute or two and try again. Keep queries small.
 - OpenTopography API key: not set up yet (needed for real elevation). Put it in Blender → Preferences → Add-ons →
   BlenderGIS only, never in the repo.
 
