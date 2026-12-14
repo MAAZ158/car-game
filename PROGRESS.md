@@ -27,6 +27,20 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-14 — Phase 9 — APPROVED and merged
+The owner approved Phase 9 after the final playtest. `phase9-draft` merged into main with a merge commit (`d04ff58`).
+- **Guide fix before the merge:** the Dealership page had 9 steps ("[Guides] Dealership: needs 3-5 steps"). Split
+  into "Garage & displays" (5 steps, Version 5, so it shows NEW again) and a new "Floors & staff" page (4 steps, NEW).
+  `Guides.Check()` reports 0 problems.
+- **Patch note:** Updates note Id 2 "Grow your dealership!" (upgrades, floors and escalators, staff, customization
+  shop, Guide app), so SORA Updates shows "New".
+- **Backup:** `G:\roblox games\car-game-backups\place-before-phase9-merge-2026-12-14.rbxm` (1.35 MB, 23 top-level
+  objects: City, Dealerships, Marketplace, ReplicatedStorage, ServerStorage, ServerScriptService, Lighting,
+  StarterPlayerScripts). Terrain and the camera can't go in an .rbxm.
+- **Checks:** `rojo build` passes on main. Solo playtest: 21 server services and 24 client controllers load, no errors
+  on server or client. The only warning is the old asset `203785492` one (also seen in edit mode).
+- **Note for Phase 12:** display cars are ~46 parts each; make a lighter showroom version for low-end phones.
+
 ## 2026-12-14 — Phase 9 step E: customization shop (branch `phase9-draft`, not merged) — STOP at the final approval point
 
 **What's built** (runtime only: no place edits, so no backup was needed):
