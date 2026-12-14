@@ -267,18 +267,26 @@ def bar(bm, p1, p2, w, t, up=Vector((0, 0, 1))):
     for q in ((0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)):
         bm.faces.new([v[i] for i in q])
 
-def side_line(bm, pts, sx, w=0.005, off=0.0015, n_smooth=2):
+def dense(P, step=0.01):
+    """Resample a polyline every ~step m, so a seam strip follows the curved body instead of dipping under it."""
+    out = [P[0]]
+    for a, b in zip(P, P[1:]):
+        n = max(1, math.ceil((b - a).length / step)); out += [a.lerp(b, k / n) for k in range(1, n + 1)]
+    return out
+
+def side_line(bm, pts, sx, w=0.007, off=0.004, n_smooth=2):
     """Thin seam on the body side (rays along -sx·X) through (y, z) points."""
     P = chaikin([Vector((0, y, z)) for y, z in pts], n_smooth) if len(pts) > 2 else [Vector((0, y, z)) for y, z in pts]
+    P = dense(P)
     cols = []
     for i, p in enumerate(P):
         t = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized(); n = Vector((0, -t.z, t.y))
         cols.append([(Vector((sx * 3, (p + n * k).y, (p + n * k).z)), (-sx, 0, 0)) for k in (-w / 2, w / 2)])
     grid(bm, cols, off)
 
-def top_line(bm, pts, w=0.005, off=0.0015):
+def top_line(bm, pts, w=0.007, off=0.004):
     """Thin seam on top surfaces (rays down) through (x, y) points."""
-    P = [Vector((x, y, 0)) for x, y in pts]
+    P = dense([Vector((x, y, 0)) for x, y in pts])
     cols = []
     for i, p in enumerate(P):
         t = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized(); n = Vector((-t.y, t.x, 0))
@@ -402,10 +410,10 @@ for sx in (-1, 1):
 grid(lr, [[REAR(x, z) for z in lin(0.596, 0.611, 2)] for x in lin(-0.44, 0.44, 15)], 0.006)          # light bar
 
 # Hatch / door / hood seams, door handles, fuel cap, antenna (B)
-grid(tb, [[REAR(x, z) for z in (0.545, 0.55)] for x in lin(-0.40, 0.40, 2)], 0.0015)
-for sx in (-1, 1):
-    grid(tb, [[REAR(sx * x, z) for z in lin(0.32, 0.55, 4)] for x in (0.395, 0.40)], 0.0015)
-grid(tb, [[REAR(x, z) for z in (0.318, 0.323)] for x in lin(-0.40, 0.40, 9)], 0.0015)
+grid(tb, [[REAR(x, z) for z in (0.544, 0.551)] for x in lin(-0.40, 0.40, 41)], 0.004)   # hatch seams: dense + proud,
+for sx in (-1, 1):                                                                      # so they read as clean lines
+    grid(tb, [[REAR(sx * x, z) for z in lin(0.32, 0.55, 24)] for x in (0.3945, 0.4015)], 0.004)
+grid(tb, [[REAR(x, z) for z in (0.317, 0.324)] for x in lin(-0.40, 0.40, 41)], 0.004)
 for sx in (-1, 1):
     side_line(tb, [(0.43, -0.02), (0.44, 0.30), (0.455, 0.55), (0.47, 0.64)], sx)                    # front door, front
     side_line(tb, [(-0.25, -0.02), (-0.26, 0.40), (-0.27, 0.66)], sx)                                 # between the doors
@@ -564,7 +572,7 @@ def mat(name, col, rough=0.5, metal=0.0, alpha=1.0, emit=0.0, coat=0.0):
 M = {"paint": mat("Paint_White", (0.86, 0.86, 0.84), 0.25, coat=1.0),
      "trim": mat("Trim_SatinBlack", (0.018, 0.018, 0.02), 0.45),
      "grille": mat("Grille_Black", (0.13, 0.13, 0.14), 0.3, 0.5),
-     "glass": mat("Glass_Tint", (0.01, 0.012, 0.015), 0.04, alpha=0.68),
+     "glass": mat("Glass_Tint", (0.035, 0.037, 0.04), 0.04, alpha=0.72),   # smoked grey
      "lens": mat("Lens_Clear", (0.05, 0.06, 0.07), 0.05, 0.6),
      "drl": mat("DRL_White", (1.0, 1.0, 1.0), 0.2, emit=6.0),
      "inner": mat("Lamp_Inner", (0.12, 0.13, 0.15), 0.2, 0.8),

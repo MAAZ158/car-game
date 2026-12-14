@@ -3,6 +3,40 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-14 — Car 1 → "Kaze RS": model fixes, re-export, re-upload (replaces the Bolt Mini)
+**Owner's decision:** the Civic test car goes into the game as the **Kaze RS** (Stock, beginner, $800), replacing
+the Bolt Mini. The game-side work (CarModels, CarLook, data remap, tests) is on the game branch `car-kaze-rs`
+(see its PROGRESS.md). This entry covers the model side.
+
+**Done**
+- **Seams:** continuous thin lines instead of dashed. `detail.py` gets a `dense(P, step=0.01)` resampler; side and
+  top seams now default to 7 mm wide, 4 mm proud; hatch seam grids are sampled densely (41/24 points).
+- **Glass:** dark smoked grey (`Glass_Tint` (0.035, 0.037, 0.04), alpha 0.72). In Studio: SmoothPlastic (40, 43, 47),
+  Transparency 0.25, Reflectance 0.08.
+- **Driver seat offset** (−1.32, 0, −1.0): applied in game, not in the mesh. The built car carries a `SeatOffset`
+  attribute and VehicleService shifts the SeatWeld when a driver sits.
+- Rebuilt in Blender (detail.py → refs.py), then export_prep.py + export.py: **51 parts, 25,625 triangles**
+  (Trim_Black 3,839). FBX re-uploaded once: asset **123101102300674** ("KazeRS body v3", moderation approved).
+
+**Tested**
+- Renders: the seams read as clean continuous lines, and the glass is grey, not blue.
+- In Studio (game branch tests): BODY_PAINT 7.20 × 16.50 studs; drives, gets painted in the shop, and shows on
+  displays. In-game screenshots are below.
+
+**Previews**
+- `Previews/2026-12-14_kaze-fixes/`: side, front 3/4, rear 3/4, side over the reference.
+- `Previews/2026-12-14_kaze-rs/` (in game):
+  - beginner pick;
+  - in the garage;
+  - a remapped old Bolt Mini on a showroom display;
+  - after painting in the shop;
+  - a stolen Kaze RS being driven.
+
+**Problems:** none on the model side.
+
+**Next:** the owner's playtest of `car-kaze-rs`. Brake/reverse lights and the door-open button come in a separate
+step (rules in NOTES.md).
+
 ## 2026-12-14 — Car 1 step 4: Civic Type R export + Studio pipeline test
 **Done** (owner: step 3 "good enough for now", final polish in Phase 12)
 - **Export prep** (`Blender/scripts/export_prep.py` → `Civic_Type_R_export.blend`): 51 parts, one material each,

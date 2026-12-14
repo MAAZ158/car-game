@@ -126,6 +126,13 @@ fits: **width 6.9 → 7.2 studs** (our tyres are 1.2 studs wide vs ≈ 0.97 real
 - Upload: Open Cloud Model upload (asset 83304735035942, private, moderation approved), loaded with
   `game:GetObjects` (not insert_asset). A first upload (asset 100367268779160) was the same file before the
   axis/scale test; both are unused test assets.
+- **v3 (2026-12-14, in the game as the "Kaze RS"):** asset **123101102300674** ("KazeRS body v3"), 51 parts,
+  25,625 triangles. Changes from step 4: seam lines are continuous (`detail.py` `dense()` resamples every seam to
+  1 cm steps; width 7 mm, 4 mm proud of the body) instead of dashed; glass is dark smoked grey (Blender
+  (0.035, 0.037, 0.04), alpha 0.72; Studio SmoothPlastic (40, 43, 47), Transparency 0.25, Reflectance 0.08).
+  In Studio it lives in `ServerStorage.CarMeshes.KazeRS` (normalised as above), and `tools/BuildCars.luau` builds
+  `ReplicatedStorage.CarModels.KazeRS` from it. The driver seat offset (−1.32, 0, −1.0) is applied in game through
+  the car's `SeatOffset` attribute (VehicleService shifts the SeatWeld), not in the mesh.
 
 ## Studio test (step 4, 2026-12-14)
 - Import: `ServerStorage.AssetTests.Civic_Type_R_Import` (raw, normalised: `ScaleTo(1/0.28)`, turned 180° about Y,
