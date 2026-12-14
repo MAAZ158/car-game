@@ -27,6 +27,95 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-14 — Kaze RS replaces the Bolt Mini (branch `car-kaze-rs`) — waiting for the owner's playtest
+Owner's decision: the Civic test car (asset-pipeline Car 1, all branding removed) goes into the game as the
+**Kaze RS** and replaces the Bolt Mini. It is Stock, a beginner car, worth $800, with the Stock handling from CarStats.
+Model fixes, the re-upload and previews are logged on `asset-pipeline` (PROGRESS_ASSETS.md, previews
+`Assets/Previews/2026-12-14_kaze-rs/`).
+
+**Changes**
+- **CarCatalog:** the BoltMini entry is replaced by
+  `KazeRS` ("Kaze RS", Stock, BaseValue 800, IsBeginner, TopSpeed 110, Accel 7.5, Handling 5, Braking 5,
+  Weight 1150, Drift 5).
+- **tools/BuildCars.luau:**
+  - Mesh cars: a style with `mesh = "<name>"` clones `ServerStorage.CarMeshes.<name>` into Body, positioned from the
+    DriveSeat. The parts are anchored, massless, and don't collide or get hit by queries.
+  - Per wheel, Tyre/Rim/BrakeDisc/Caliper go into `Wheels/<XX>/Parts`, and the A-Chassis wheel parts are hidden.
+  - `HeadlightL/R` and `TaillightL/R` are the lamp meshes, with NeonColor + the Headlight tag and the SpotLight
+    facing forward.
+  - Floor and Shell stay as invisible collision; no box body parts.
+  - `SeatOffset` attribute (−1.32, 0, −1).
+  - `ONLY` lets it rebuild single cars without touching the others.
+- **Studio** (backup `car-game-backups/2026-12-14_kaze-rs_before.rbxm`):
+  - added `ServerStorage.CarMeshes.KazeRS` (asset 123101102300674, normalised) and `ReplicatedStorage.CarModels.KazeRS`
+    (48 parts);
+  - moved `CarModels.BoltMini` to `ServerStorage.RetiredCars.BoltMini` (kept, not deleted).
+  - The 6 box cars weren't rebuilt.
+- **VehicleService:** applies the model's `SeatOffset` to the SeatWeld when a driver sits (the mesh's driver seat is
+  left of centre).
+- **CarLook:**
+  - Paint goes to `Body_Paint`, `Door_FL/FR/RL/RR` and `Tailgate` on mesh cars; box cars use the old part list.
+  - The default rim colour is the mesh Rim's own colour; `AddRims` already skips wheels that have a Rim.
+- **DataService:**
+  - `RETIRED = { BoltMini = "KazeRS" }`. `RemapRetired(data)` runs on every profile load after Reconcile and remaps
+    `Cars[].ModelId`, `EverOwned` (keeps the earliest time), `Stats.BiggestStealCar` and `TradeLog[].car`.
+  - UUID, customization, value fields, AcquiredAt and the beginner flag are kept.
+  - It is idempotent (a second run returns 0) and logs `"[DataService] n retired car(s) remapped for <userId>"`.
+  - Offline steal messages carrying "BoltMini" are remapped too.
+- **PatchNotes:** Id 3 "Meet the Kaze RS" ("The Bolt Mini has been replaced by the Kaze RS; if you owned one, it's
+  now a Kaze RS."), so SORA Updates shows New.
+- **References:** no "BoltMini"/"Bolt Mini" left in src or tools except the RETIRED map, a CarCatalog comment and the
+  patch note. Guides, Challenges and Config had none.
+
+**Tested** (Studio; the test data store only; real remotes unless noted)
+- **Remap (Studio store):** 3 BoltMini records injected on a test profile (stored beginner car, on display slot 1
+  with paint/rims, listed for sale) plus EverOwned, TradeLog and BiggestStealCar. After the rejoin:
+  - the log said 3 remapped;
+  - all three are KazeRS with the same uuid, value 800, look and dates;
+  - the display still shows the car painted;
+  - the old listing was cleared (sale state isn't kept across a rejoin, as before);
+  - EverOwned/TradeLog/BiggestStealCar remapped;
+  - a second run returns 0.
+- **Beginner pick:** the screen shows Kaze RS / Pacer Hatch / Rook Wagon; Pick on Kaze RS gave the beginner record.
+- **Garage:** SpawnOwnedCar through the remote. CarHull 7.2 × 3.1 × 16.7; seat weld C0 (−1.32, −0.5, −1); the driver
+  view is correct.
+- **Shop** (all 4 categories via BuyColour):
+  - paint goes to body + 4 doors + tailgate only;
+  - rims recolour the mesh rims (the tyre is untouched);
+  - underglow and headlight NeonColor change.
+- **Box-car regression:** PacerHatch display default and painted is the same as before (Shell/SideL/Roof/Floor
+  painted, one generated rim).
+- **Collection:** GetProgress lists KazeRS in EverOwned, catalog size 7. The Collection app wasn't opened visually.
+- **2-player playtest:**
+  - **World spawn + bidding:** `SpawnNow("KazeRS")`; both players bid 800/850 via PlaceBid; the 850 bidder won and
+    paid $850; the car was claimed (Stock tune, Stealable, CarHull 7.2 × 3.1 × 16.7).
+  - **Steal:** the Steal prompt showed for the other player; the unlock bar opened; real SubmitUnlock presses (times
+    computed from the server's zones) → "Player2 stole Player1's Kaze RS!".
+  - **Chase:** started on the steal; the owner auto-picked the PacerHatch; a 70 studs/s side ram on the Kaze RS
+    counted (`HIT … peak 70.0 gap 9.14 -> HP 90`), so the Shell hull works. It ended on timeout and the car went
+    back to its owner.
+  - **Car Market:** ListCar Market $900 from SORA → listing model is a KazeRS; the other player bought it in person
+    ($900 paid, seller got $878 after tax). No protection, correctly: the seller had owned it < 24 h.
+  - **Flip:** a Kaze RS upside down; FlipCar put it upright with the driver still seated.
+  - `H.Cleanup()` was run.
+- **Solo:** stole a world-spawned Kaze RS and drove it.
+- **FPS (not fixed, as asked):** 15 FPS on foot, 15 driving the Kaze RS and 15 driving the PacerHatch in the same
+  solo playtest; Studio ran at ~15 FPS all session. **The Kaze RS doesn't change it.**
+- No errors in the runtime logs. Only known noise: the PacerHatch A-Chassis "Sounds" remote warning, which isn't from
+  this change.
+
+**Not checked / limits**
+- **No chase screenshot:** Studio can't capture windows in a multiplayer playtest, and a solo steal of a world car
+  has no chase. The previews have a stolen Kaze RS being driven instead.
+- **Crash effects** (CrashController sparks/shake) on the Kaze RS: not watched. The ram itself counted.
+- **Guide:** no car names in the Guides (grep); not opened visually. The Collection app wasn't opened visually.
+- **Night:** headlights at night weren't re-checked in this step (checked in the asset-pipeline step 4 test car;
+  same light setup).
+- **Old saves:** the live data remap runs only when a real player loads. Tested on the Studio store only.
+- **Not in this step:** the door-open button, brake lights, reverse lights.
+
+**Next:** the owner's playtest and approval, then merge and save/publish.
+
 ## 2026-12-14 — Phase 9 — APPROVED and merged
 The owner approved Phase 9 after the final playtest. `phase9-draft` merged into main with a merge commit (`d04ff58`).
 - **Guide fix before the merge:** the Dealership page had 9 steps ("[Guides] Dealership: needs 3-5 steps"). Split

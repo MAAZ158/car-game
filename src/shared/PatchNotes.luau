@@ -2,6 +2,15 @@
 -- Players see a "New" badge until they open the app once after a note with a higher Id than they've seen is added.
 return {
 	{
+		Id = 3,
+		Date = "2026-12-14",
+		Title = "Meet the Kaze RS",
+		Lines = {
+			"The Bolt Mini has been replaced by the Kaze RS; if you owned one, it's now a Kaze RS.",
+			"Your Kaze RS keeps its colours, value and history. It is one of the three starter cars.",
+		},
+	},
+	{
 		Id = 2,
 		Date = "2026-12-14",
 		Title = "Grow your dealership!",

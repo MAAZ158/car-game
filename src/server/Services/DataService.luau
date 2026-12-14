@@ -49,6 +49,38 @@ local profiles: { [Player]: any } = {}
 
 local DataService = {}
 
+-- Cars taken out of the game -> the car that replaced them (owner, 2026-12-14: the Kaze RS replaced the Bolt Mini).
+local RETIRED = { BoltMini = "KazeRS" }
+
+-- Rewrites retired car ids in a profile: car records (uuid, look, value fields and history kept), Collection,
+-- Profile stats and the trade log. Idempotent (safe on every load). Returns how many car records changed.
+function DataService.RemapRetired(data): number
+	local n = 0
+	for _, record in data.Cars do
+		local new = RETIRED[record.ModelId]
+		if new then
+			record.ModelId = new
+			n += 1
+		end
+	end
+	for old, new in RETIRED do
+		local t = data.EverOwned[old]
+		if t then
+			data.EverOwned[new] = math.min(data.EverOwned[new] or t, t)
+			data.EverOwned[old] = nil
+		end
+		if data.Stats.BiggestStealCar == old then
+			data.Stats.BiggestStealCar = new
+		end
+		for _, entry in data.TradeLog do
+			if entry.car == old then
+				entry.car = new
+			end
+		end
+	end
+	return n
+end
+
 -- Car Collection: the first time this player owns a model.
 local function markOwned(data, carId: string)
 	data.EverOwned[carId] = data.EverOwned[carId] or os.time()
@@ -67,6 +99,10 @@ local function onPlayerAdded(player: Player)
 
 	profile:AddUserId(player.UserId)
 	profile:Reconcile()
+	local remapped = DataService.RemapRetired(profile.Data)
+	if remapped > 0 then
+		print(("[DataService] %d retired car(s) remapped for %d"):format(remapped, player.UserId))
+	end
 	DataService.Derive(profile.Data)
 	for _, category in CarLook.Categories do
 		local owned = profile.Data.Colours[category]
@@ -92,6 +128,7 @@ local function onPlayerAdded(player: Player)
 	-- whenever a new message arrives during the session.
 	profile:MessageHandler(function(message, processed)
 		if type(message) == "table" and message.Type == "CarStolen" and type(message.CarUuid) == "string" then
+			message.CarId = RETIRED[message.CarId] or message.CarId -- sent before a car was retired
 			profile.Data.Cars[message.CarUuid] = nil
 			if DataService.OnCarTaken then
 				task.spawn(DataService.OnCarTaken, player, message)

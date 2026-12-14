@@ -7,7 +7,9 @@
 --   Weight        kg
 --   DriftAbility  1-10: how easily the rear slides while DRIFT is held
 local cars = {
-	{ Id = "BoltMini", Name = "Bolt Mini", Rarity = "Stock", BaseValue = 800, IsBeginner = true,
+	-- Kaze RS replaced the Bolt Mini (owner, 2026-12-14): same Stock slot, value and stats. Old Bolt Mini records are
+	-- remapped on load (DataService.RemapRetired). Mesh body (Assets/Cars/Civic_Type_R on asset-pipeline).
+	{ Id = "KazeRS", Name = "Kaze RS", Rarity = "Stock", BaseValue = 800, IsBeginner = true,
 		TopSpeed = 110, Acceleration = 7.5, Handling = 5, Braking = 5, Weight = 1150, DriftAbility = 5 },
 	{ Id = "PacerHatch", Name = "Pacer Hatch", Rarity = "Stock", BaseValue = 1200, IsBeginner = true,
 		TopSpeed = 110, Acceleration = 7.0, Handling = 4, Braking = 5, Weight = 1200, DriftAbility = 4 },
