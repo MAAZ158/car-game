@@ -101,6 +101,10 @@ local function sellInfo(player: Player, uuid: string, record: { [string]: any },
 	if record.ForSale then
 		return false, "Listed for sale"
 	end
+	local data = DataService.GetData(player)
+	if not forListing and data and DataService.ShownSlot(data, uuid) then -- locked; it can still go up for sale there
+		return false, "On display"
+	end
 	local holdLeft = (record.StolenDeliveredAt or 0) + cfg.StolenSellHold - os.time()
 	if holdLeft > 0 then
 		return false, ("Just stolen, wait %d:%02d"):format(holdLeft // 60, holdLeft % 60), holdLeft

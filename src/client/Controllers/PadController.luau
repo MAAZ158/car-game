@@ -20,6 +20,7 @@ local player = Players.LocalPlayer
 local PadController = {}
 
 local APPS = {
+	require(script.Parent.Parent.Pad.Guide), -- first tile: new players look here (PHASE9_PLAN.md §1)
 	require(script.Parent.Parent.Pad.Market),
 	require(script.Parent.Parent.Pad.Garage),
 	require(script.Parent.Parent.Pad.Dealership),
@@ -184,6 +185,23 @@ function PadController.Toggle()
 		close()
 	else
 		open()
+	end
+end
+
+-- Opens SORA straight on an app by name (the Guide hint). An app's Open(...) runs first, if it has one.
+function PadController.OpenApp(name: string, ...)
+	for _, app in APPS do
+		if app.Name == name and not app.ComingSoon then
+			open()
+			if isOpen then
+				showHome() -- hides the app that's open first (it may be this one: Hide would undo Open)
+				if app.Open then
+					app.Open(...)
+				end
+				openApp(app)
+			end
+			return
+		end
 	end
 end
 

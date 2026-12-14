@@ -87,8 +87,59 @@ return {
 		ProtectionDays = 3, ProtectionMinPricePercent = 1.0, ProtectionMinOwnedHours = 24, ProtectionCooldownDays = 7,
 		CashLockPercent = 0.30, LockDays = 7 },
 
+	-- [TUNE] Dealership upgrades (PHASE9_PLAN.md §2, §3, §8), bought from SORA. ALL PRICES ARE PLACEHOLDERS (the owner sets
+	-- every money value later). Garage: Sizes[level + 1] cars (level 0 = Sizes[1]); Prices[n] buys level n. Displays:
+	-- StartDisplays free, then DisplayPrices[n] buys display n, one at a time, DisplaysPerFloor per floor; a full floor
+	-- unlocks buying the next floor (FloorPrices[n], floor 1 is free), up to MaxFloors. Cooldown: s between buys.
+	-- ShowroomCooldown: s between "put a car on a display" changes.
+	Upgrades = {
+		Garage = { Sizes = { 5, 7, 9, 11, 13, 16 }, Prices = { 5000, 12000, 25000, 45000, 80000 } },
+		StartDisplays = 2, DisplaysPerFloor = 4, MaxFloors = 4,
+		DisplayPrices = { 0, 0, 2000, 4000, 6000, 7000, 8000, 9000, 12000, 14000, 16000, 18000, 22000, 25000, 28000, 31000 },
+		FloorPrices = { 0, 20000, 45000, 90000 },
+		StaffPrice = 30000, ShopPrice = 15000, Cooldown = 1, ShowroomCooldown = 0.5,
+	},
+	-- Dealership escalators (FloorService): Speed in studs/s along the slope; step lines are drawn within AnimateRange.
+	Escalator = { Speed = 6, AnimateRange = 150 },
+	-- [TUNE] Dealership staff (StaffService, PHASE9_PLAN.md §4). Count staff per plot; they exist only while a visitor
+	-- is within ActiveRange (studs) of the desk. Customers use the desk within PromptRange and pick within PickRange.
+	-- An escort waits at each landing until the customer is within FollowRange (up to WaitForCustomer s), gives up if
+	-- they're over LostRange away for LostTime s, then waits by the car until they're within ArriveRange (up to
+	-- WaitAtCar s) and stays StayAtCar s. Cooldown: s between picks.
+	Staff = { Count = 6, ActiveRange = 150, PromptRange = 8, PickRange = 15, WalkSpeed = 14, FollowRange = 16,
+		WaitForCustomer = 30, LostRange = 60, LostTime = 3, ArriveRange = 14, WaitAtCar = 45, StayAtCar = 8, Cooldown = 2 },
+	-- Showroom labels (LabelSightController): line-of-sight checks per second, fade time (s), see-through parts a ray
+	-- may pass before it counts as blocked.
+	LabelSight = { Rate = 8, FadeTime = 0.15, MaxPassThrough = 6 },
+	-- [TUNE] Customization shop (ShopService, PHASE9_PLAN.md §5). ColourPrice: each colour, bought once per category
+	-- (PLACEHOLDER). Palette: the 16 colours of every category. DefaultRim: the rims' colour until one is applied.
+	-- PromptRange: studs for the kiosk's Customize prompt. The car must be inside the shop, slower than MaxSpeed
+	-- studs/s, with its owner within UseRange studs. Cooldowns: s between buys / applies per player.
+	Customize = { ColourPrice = 500, PromptRange = 12, UseRange = 30, MaxSpeed = 2, BuyCooldown = 1, ApplyCooldown = 0.5,
+		DefaultRim = Color3.fromRGB(70, 72, 80),
+		Palette = {
+			{ Name = "Crimson", Color = Color3.fromRGB(220, 30, 45) },
+			{ Name = "Sunset", Color = Color3.fromRGB(255, 110, 30) },
+			{ Name = "Amber", Color = Color3.fromRGB(255, 180, 0) },
+			{ Name = "Lemon", Color = Color3.fromRGB(240, 230, 40) },
+			{ Name = "Lime", Color = Color3.fromRGB(140, 230, 40) },
+			{ Name = "Emerald", Color = Color3.fromRGB(20, 190, 90) },
+			{ Name = "Teal", Color = Color3.fromRGB(0, 200, 180) },
+			{ Name = "Cyan", Color = Color3.fromRGB(40, 200, 255) },
+			{ Name = "Electric Blue", Color = Color3.fromRGB(30, 100, 255) },
+			{ Name = "Indigo", Color = Color3.fromRGB(80, 50, 200) },
+			{ Name = "Violet", Color = Color3.fromRGB(150, 60, 230) },
+			{ Name = "Magenta", Color = Color3.fromRGB(230, 40, 200) },
+			{ Name = "Hot Pink", Color = Color3.fromRGB(255, 80, 150) },
+			{ Name = "Pearl", Color = Color3.fromRGB(240, 240, 245) },
+			{ Name = "Graphite", Color = Color3.fromRGB(70, 72, 80) },
+			{ Name = "Midnight", Color = Color3.fromRGB(18, 18, 24) },
+		},
+	},
+
 	-- [TUNE] Showroom trading (PHASE7_PLAN.md): listed cars stand on display spots (Spots in the marketplace building,
-	-- Dealership.DisplaySlots in your showroom), at most MaxListings per player, priced >= ListingMinPercent x value.
+	-- your showroom's displays), priced >= ListingMinPercent x value. MaxListings: cars per player at the MARKETPLACE
+	-- (Phase 9: showroom for-sale cars have no limit but the displays).
 	-- Buyers use the car's prompt (PromptRange) and must be within BuyRange studs of it (server check). Cooldowns: s per
 	-- player. TradeLogSize: sales kept in each player's data.
 	Market = { Spots = 24, MaxListings = 3, ListingMinPercent = 0.5, BuyRange = 15, PromptRange = 12, ListCooldown = 2,

@@ -27,6 +27,323 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-14 — Phase 9 step E: customization shop (branch `phase9-draft`, not merged) — STOP at the final approval point
+
+**What's built** (runtime only: no place edits, so no backup was needed):
+- **Shop building:** `ShopService` (server), bought once in SORA Upgrades ($15,000 placeholder).
+  - A neon garage at the back right of the plot (x 5..50, z 0..40), with a "CUSTOMS" sign, a lit pad and a kiosk.
+  - The door (x 6..30) faces the lane between the showroom and the garage.
+  - It's built only once bought, removed when the owner leaves and rebuilt on rejoin, on whatever plot they get.
+- **Panel:** `ShopController` (client). The kiosk's **Customize** prompt (key C, gamepad D-pad right, only shown to the owner) opens it.
+  - Tabs: Body / Rims / Underglow / Headlights, plus a greyed "Wraps · Soon".
+  - Each tab has Default + 16 colours. Tapping one previews it on your car, on your screen only.
+  - Then "Buy $500" or "Apply". Closing, driving off or walking away puts the real look back.
+- **Looks:** `shared/CarLook` paints body, rims, underglow (NeonColor) and headlights (NeonColor + SpotLight).
+  - Every car now gets a rim part per wheel at spawn, inside the wheel's Parts model (A-Chassis welds it). No CarModels edit.
+  - The look is saved on the car record's existing `Customization = { [category] = palette index }`.
+  - Colours are saved in new data `Colours = { Paint/Rims/Underglow/Headlight = { ["i"] = true } }`. String keys, because a DataStore can't hold arrays with holes.
+  - On load, colour ids outside the palette are dropped.
+- **Where the look shows:** spawned cars (`VehicleService.SpawnCar`), showroom displays and Car Market / showroom listings (`BuildDisplay`), and other players' screens.
+  - `LightingController` now re-colours a light when its NeonColor changes (bright at night, dimmed by day).
+- **Change of owner = default look:** `AddRecord` (stolen car delivered, contract wreck) and `TransferRecord` (bought) clear `Customization`.
+  - A delivered stolen car that stays in the world is repainted to default (`deliverStolen`).
+  - Colours stay with the player who bought them.
+- **Server checks** (`BuyColour` / `ApplyLook`, rate limits 1 s / 0.5 s):
+  - the category is real and the index is an integer 1–16;
+  - it's your own active car (OwnerUserId + uuid), not Hot / in a chase / being stolen / on a contract / listed;
+  - the car is inside your own shop zone and slower than 2 studs/s, and you're within 30 studs of it;
+  - not during a chase or Hot contract;
+  - you own the colour (Apply) or pay for it (Buy: money and unlock in one run, no yield).
+- **No advantage:** nothing that reads stats, earnings or value reads the look.
+- **Config:** `Customize` (ColourPrice 500, 16-colour Palette, DefaultRim, ranges, cooldowns) [TUNE].
+- **Guide:** the "Customization shop" page is filled in (v2, NEW badge, 5 steps).
+
+**Tests (Studio; solo as the owner, then a 2-player playtest; all test data restored):**
+1. **Buying the shop:** exactly $15,000 taken; a second buy says "Already at the max". The building appears and is rebuilt on rejoin, on a different plot.
+2. **Driving in:** a real W press from the street end of the lane (z −54) drives through the door to the back wall, upright.
+   - The first door (x 12..30) overlapped the lane by only 6 studs and the 7.5-wide car clipped the glass. It was widened to x 6..30 (12-stud overlap) and retested.
+3. **Preview → buy → apply, each category** (real mouse clicks on the panel):
+   - A preview changes only the owner's screen (the server still had the default colour, no charge).
+   - Buy: exactly $500 per colour (4 colours = $2,000), and the colour goes on the car.
+   - Apply: re-applying an owned colour or the default is free.
+   - Closing the panel restores the real look.
+4. **Second car:** the bought colours show as "owned · Apply" on another car and apply with no charge (owner's Pacer Hatch, Player1's Vanta Coupe).
+5. **Forced requests, all refused, nothing changed:**
+   - unowned colour: "Buy this colour first.";
+   - category "Wraps", index 17 / 0 / 1.5 / "2" / NaN, a table as the uuid: ignored;
+   - a stored car or a made-up uuid: "That car isn't in your shop.";
+   - car out in the lane: "Drive your car into your shop first.";
+   - owner 30+ studs away: "Stay with your car.";
+   - car still moving: "Stop the car first.";
+   - 10 applies at once: 1 handled.
+   - Player2 against Player1's car: with no shop, "Buy a customization shop…"; with a shop but no car out, "Drive one of your cars…"; with their own car in their own shop, "That car isn't in your shop."
+   - Player1's Customize prompt is hidden on Player2's screen. Forced back on and triggered, it answers "This is Player1's customization shop."
+6. **Look everywhere:** Player2's screen shows Player1's colours on the car.
+   - The look also shows on a showroom display copy and on the Car Market listing (on Player2's screen too).
+   - At night the underglow and headlights glow in the new colour (Neon, SpotLight on), on both screens; by day they dim like the default lights.
+7. **Bought car arrives default:** Player2 bought the customized Kestrel GT at the Car Market. The new record's look is empty, and it spawns in the default colours on both screens. Player1 keeps all 4 colours; Player2 got none.
+8. **Stolen car arrives default:** Player2 stole Player1's customized Vanta Coupe through the real steal path (unlock auto-solver; the server checks the presses) and, after the 60 s lock, delivered it to their garage.
+   - It was delivered and stored; the record's look is empty and it spawns default on both screens.
+   - Player1 keeps their colours; Player2 got none.
+9. **Rejoin:** colours, both cars' looks and cash are unchanged; the shop is rebuilt.
+10. **Spawn cars:** a world-spawn Vanta keeps its Street rarity glow (same as its model's default) and default rims. Spawn cars have no record, so no look can reach them.
+11. **Phone:** the panel fits on iPhone 13 and Galaxy A06 (landscape), clear of the joystick, jump and SORA buttons.
+12. **Performance:** at most 24 anchored parts per bought shop and 4 rims per car. The client checks the panel twice a second, only while it's open, plus one attribute listener per headlight/underglow part. No FPS measurement (Studio caps an unfocused window at 15 FPS).
+13. **Restored:**
+    - the owner's full save from the snapshot, checked after a rejoin: identical except TimePlayed +10 s;
+    - Player1 (14,550, Pacer Hatch) and Player2 (11,000, Rook Wagon) from full snapshots.
+
+**Not tested / notes:**
+- The "stolen car kept in the world" path (`GiveCar`: chase won outright, or the owner leaves) uses the same reset but wasn't run.
+- No in-play test of a gamepad or touch press on the kiosk (the prompt's tap and its keys are standard Roblox).
+- Pre-existing warning: `[Guides] Dealership: needs 3-5 steps` (that page has 9 lines since steps C/D).
+
+Screenshots (local, git-ignored): `screenshots/phase9-E/01–10`.
+
+## 2026-12-14 — Phase 9 step D: staff + showroom label line-of-sight fix (branch `phase9-draft`, not merged) — STOP at approval point 5
+
+**Label fix (approval point 4's one fix):** `LabelSightController` (client). Showroom labels (ShowBoard, showroom
+ListingBoard) stay AlwaysOnTop, but 8×/s each label within its MaxDistance gets a camera→label ray. Only parts with the
+`SeeThrough` attribute (all escalator/floor glass, railings, every plot's `ShowroomGlass`; set at runtime, no place
+edit) or invisible parts let it through; display cars and characters are ignored. 0.15 s fade. Config `LabelSight` [TUNE].
+
+**Staff:** `StaffService` + `StaffController`, Config `Staff` [TUNE], remotes `StaffMenu` / `PickCar`.
+- "Hire staff" (SORA Upgrades, $30,000 placeholder) adds a reception desk on the ground floor (counter on the right
+  wall, x −5..−3.5; the entrance walkway x −15..−5 stays free) and 6 staff (plain HumanoidDescription, navy uniform,
+  "STAFF" tag; Roblox's default R15 idle/walk animations).
+- Visitor: "Pick a car" prompt → menu (car · rarity, floor, "For sale $X" / "On show") → a free staff member says
+  "Follow me!", walks to the escalator foot, waits for the customer at each landing, rides up, "Here it is!" by the
+  car, stays 8 s, comes back down the stairs. One per customer, 6 at once, else "All staff are busy, please wait".
+- Owner can't be escorted (my call): "This is your dealership: your staff help visitors find your cars."
+- Safety: collision group `Staff` touches only the world (not players, cars, staff), so staff can't be pushed, push or
+  block an escalator/door; server-owned physics; a waypoint not reached in time is jumped to; anyone outside the
+  showroom is put back at the desk. NPCs exist only while a visitor is within 150 studs; idle ones are anchored.
+- Guide Dealership page v4 (NEW badge) with two staff lines.
+
+**Tests (Studio; 3-player then 2-player playtests; test data restored):**
+1. **Labels** (11 cars on floors 1–3, camera placed at each spot): floor 1 inside → floor-1 labels only (floor 2
+   hidden through the slab); street through the front glass → floor 1 visible; from floor-2 / floor-3 height outside →
+   that floor's labels visible through its glass; floor 2 / floor 3 inside → own floor only; behind the right wall,
+   behind the office, inside the garage building → all hidden; open back entrance → only the 2 labels in plain view.
+   There is no city building within 1,000+ studs of any plot (labels draw ≤ 90 studs), so "inside another building" was
+   tested with the plot's garage building.
+2. **Hire staff:** owner bought it via the remote ($30,000 exact; second buy "Already at the max"); desk appears; 0 staff
+   until a visitor comes; 6 appear in 0.3 s; all 6 removed 0.2 s after visitors leave; desk + floors rebuilt on rejoin
+   (new plot).
+3. **Escorts** (customer walking the staff member's trail with real MoveTo): floor 3 (2 escalators) ~17 s to the car,
+   home by ~40 s; floor 4 (3 escalators) at the car in 24 s while a second customer had a second staff member at the same
+   time. Max staff speed 18–20 studs/s (walk + escalator), never stuck, no teleports needed.
+4. **Busy:** with the count cut to 1 at runtime (only 2 customer clients exist), the 2nd customer got "All staff are
+   busy, please wait" at the desk (no menu) and on a forced pick. A real 6-staff saturation needs 7 clients: not run.
+5. **Customer doesn't follow** → staff waits 30 s at the escalator foot, then goes home. **Walks away** (out the back) →
+   staff turns back 3 s after the customer is 60+ studs away. **Customer leaves the game** while on floor 2 → staff
+   turns back the next second, walks down to the desk.
+6. **Owner leaves mid-escort** (customer on the floor 3→4 escalator): staff, desk and floors removed at once;
+   customer put down at the back entrance; message "The dealership closed."
+7. **Server checks:** bad types / NaN / 1.5 ignored; empty display and slot 99 → "That car isn't on show anymore.";
+   unknown owner ignored; from the street → "Walk up to the reception desk first."; second escort → "already helping
+   you"; rapid repeats rate-limited; owner's forced pick ignored.
+8. **Performance:** 20 plots × 4 floors × 16 labelled cars (315 labels): one line-of-sight pass 0.47 ms, profiler
+   0.16 % of client time (less than LightingController). Client fps couldn't be measured: Studio caps an unfocused play
+   window at exactly 15 fps (same 15.0 with and without the copies). Server with 6 staff + an escort: 16.7 ms tick
+   (worst 19.9), StaffService not in the profiler's top functions.
+
+**Screenshots:** `screenshots/phase9-D/01_reception_desk.png` (local, git-ignored). Multiplayer client and server
+windows capture at 24×24 on this PC (CaptureService fails; same as step C), so no escort screenshots; AlwaysOnTop
+labels never appear in captures anyway.
+
+**Also:** the robloxstudio MCP timed out at session start because it runs `npx …@latest` (an npm registry check each
+launch). Pinned to `@3.6.0` in the user MCP config (backup in the scratchpad).
+
+## 2026-12-13 — Phase 9 step C: dealership floors 2–4 + glass escalators (branch `phase9-draft`, not merged) — STOP at approval point 4
+
+Approval point 3 (step B) passed: the owner approved it.
+
+**Built (code only; floors are built at runtime, so there were no edit-mode changes and no backup was needed):**
+- **Floors 2–4** (`FloorService.luau`):
+  - built on the owner's plot only for floors they bought, when they buy one, or when they join (on whichever plot they get);
+  - removed when they leave, and floor 1's roof comes back.
+  - Each floor has: a slab with an opening over the escalator, side and back walls, a glass front, a neon edge, and 4 display pads and spots. The spots are named `DisplaySpot5..16`, so showroom displays, For sale and the lock signs work unchanged.
+- **Escalators and stairs:** in the showroom's back strip, every floor gap has an up escalator and stairs beside it (answer 7).
+  - The escalator is an anchored tread with a set velocity (like a conveyor): no moving or welded parts, so nothing can fling.
+  - At the top, a short moving plate carries riders onto the landing, so nobody stops at the edge and blocks the next rider.
+  - Glass sides with neon handrails, plus a glass railing around each floor opening.
+  - On the ground floor, a solid body fills the space under the first escalator, so nobody can get stuck underneath.
+  - Bollards at the back entrance: people pass between them, cars don't fit.
+- **Step lines** (`EscalatorController.luau`, client):
+  - cyan lines move up the escalator, grey still lines mark the stairs;
+  - drawn only within `Escalator.AnimateRange` (150 studs).
+- **When the owner leaves:** visitors still upstairs are put down at the back entrance first. Without that they fell onto floor 1's roof; found in testing.
+- **Upgrades:** Floors can now be bought ("Fill floor N's displays first" until the floor below is full). New Config `Escalator = { Speed = 6, AnimateRange = 150 }`.
+- **Guide:** the Dealership page is now Version 3 (NEW badge again), with 2 new steps (building floors; escalators up, stairs down). The chart title no longer says "more floors coming soon".
+
+**Tests:**
+- **Buying in order** (the floor-2 buy by real clicks, the rest through the same remote the buttons use):
+  - floor 2, then displays 5–8, floor 3, displays 9–12, floor 4, displays 13–16, all bought in order;
+  - every early floor buy was refused: "Fill floor N's displays first";
+  - after the max: "Already at the max";
+  - cash was exactly right: −$351,000.
+- **Displays on every floor:** cars put on displays 5, 9, 13 and 16 stand on their spots (same offset as floor 1). Lock signs cover all 16 pads.
+- **Rides (solo):**
+  - 54 of 54 rides OK across all 3 escalators: standing, walking, walking against the belt (ends back at the bottom), stairs up, and stairs down from floor 4 to the ground;
+  - top sideways speed 22 (walking 16 + belt 6); nobody stuck;
+  - a rider who stands still is carried about 6 s and set down 3 studs onto the landing.
+- **Real keys:**
+  - W onto the escalator, then Space jumps while riding: a normal jump (up 32 studs/s), lands on the belt, arrives on floor 3;
+  - W down the stairs from floor 2 to the ground.
+- **2 players at once:**
+  - both walked in through the bollard gaps and rode all 3 escalators side by side to floor 4, top sideways speed 22.
+  - **Buying on floor 4:** Player2 pressed E (real key) on Player1's car for sale on display 13 and the confirm panel opened. The panel's Buy request was then sent through its remote, because Studio's client windows were minimized and couldn't be clicked.
+  - Result: "You bought Vanta Coupe for $5,000". The buyer paid $5,000, the seller got $4,875 (after 2.5% tax), and the display emptied.
+- **Leaving:** Player1 left with Player2 on their floor 4:
+  - no parts left behind; floor 1's roof is back;
+  - first run: Player2 dropped onto floor 1's roof, unhurt. Fixed;
+  - second run: Player2 was put at the back entrance on the ground.
+- **Rejoin:** after a restart, all 4 floors and 8 display cars were rebuilt on a different plot (twice: the owner on plot 20, Player1 on plot 6).
+- **Phone** (iPhone 13 simulator): rode escalator 1→2 and arrived on floor 2; the camera follows the rider. The Guide page and chart fit.
+- **Performance** (Studio, one PC; server and client share one process):
+  - baseline (my 4-floor plot only): client 60 fps (1%-low 51); server tick 16.7 ms; 8,060 parts;
+  - all 20 plots maxed (19 copies of a 4-floor build + 16 display cars each = 320 cars): 23,454 server parts, client sees 12,227 (streaming); client still 60 fps (1%-low 52); server tick 16.7 ms (worst 19 ms).
+  - The floors themselves are small: about 78 parts per plot, about 1,400 for 19 plots. Display cars are the big cost: 46 parts each, not the plan's 20, about 14,000 for 304 cars.
+  - Studio's memory figure rose about 420 MB with everything maxed, but it counts server and client together and doesn't free memory right away, so no reliable per-side number.
+- **Logs:** no script errors.
+
+**Not tested:**
+- touch-thumbstick walking (rides on the phone simulator used the same walk-to-point helper as PC);
+- a real low-end phone's frame rate.
+
+**Known limits** (`shortcut:` candidates):
+- The stairs are a smooth ramp with step lines, not real steps: safer (no snagging) and fewer parts.
+- No 1-second "rise" animation when a floor is bought; it appears at once.
+- The labels drawn on top (step B) show through the floor slabs, so from floor 1 you may see floor-2 labels through the ceiling.
+
+**Test data restored:**
+- the owner's save back to the exact snapshot taken first (cash $999,952,000, garage 3, 4 displays, floor 1, the same 11 cars and displays 1–4; Guide seen/hint reset);
+- the test players Player1 and Player2 back to their starting data.
+
+**Screenshots:** `screenshots/phase9-C/` (local, not in git).
+
+## 2026-12-13 — Phase 9 step B: dealership upgrades + showroom (branch `phase9-draft`, not merged) — STOP at approval point 3
+
+**Plan answers:** the owner's 9 answers are written into `PHASE9_PLAN.md` as decisions (pushed on `phase9-plan`).
+CLAUDE.md has the new edit-mode rule (on main).
+
+**Built (code only; no edit-mode changes to the place, so no backup was needed):**
+- **Upgrades** (`Config.Upgrades`, every price a placeholder [TUNE]):
+  - garage 5 → 16 cars in 5 steps;
+  - 2 free displays, then buy displays one by one (4 per floor, up to 16);
+  - floors, staff and the customization shop show **"Coming soon"** (steps C, D, E).
+  - Order rules: "Build floor N first" and "Fill floor N's displays first".
+- **SORA → My Dealership** now has three tabs:
+  - **Showroom:** put a car on a display, take it off, For sale… / Stop sale;
+  - **Sales:** the old listings page;
+  - **Upgrades:** the buy buttons with the reason when you can't buy.
+- **Cars on show** (`ShowroomService`):
+  - anchored copies on the plot's displays, with a "Name · Rarity / On show" label;
+  - can't be stolen, driven, instant-sold, listed at the Car Market or used for contracts (decisions 1 and 3);
+  - **For sale** sells the car right on its display. It ends when the owner leaves; the layout is kept (decision 2);
+  - the showroom has no listing limit; the Car Market keeps its limit of 3.
+- **Signs on the plot:** "GARAGE · n CARS" on the garage header, and a 🔒 on each display not bought yet.
+- **Data:**
+  - `Dealership.Upgrades` and `Dealership.Showroom`;
+  - old saves get the defaults;
+  - `DataService.Derive` fixes sizes and drops showroom entries for cars that are gone.
+- **Guide:**
+  - the Dealership page is filled in, with a NEW badge and a floors × displays price chart;
+  - the Market page says the showroom has no limit.
+
+**Tests** (solo playtest; real clicks unless noted):
+- **Old data:** an old save got the defaults (garage 5, 2 displays).
+- **Showroom tab (real clicks):**
+  - put a car on display 1;
+  - For sale → "Listed Aurex Zenith for $180,000 in your showroom";
+  - Stop sale → "on show again";
+  - Take off → back in the garage, display empty.
+- **Upgrades (real clicks):**
+  - the garage buy took exactly $5,000;
+  - displays 3 and 4 took $2,000 and $4,000;
+  - display 5 shows "Build floor 2 first";
+  - floor, staff and shop show "Coming soon".
+- **Forced remotes:**
+  - BuyUpgrade for Display 5, Floor, Staff, Shop, "Hack", 5 and {}: all refused;
+  - 10 quick Garage buys: only 1 went through;
+  - bad SetShowroom arguments are ignored.
+- **A shown car is refused** for spawn, instant sell, a Car Market listing and the contract board, each with the right message.
+- **Limits:** 4 cars for sale in the showroom at once (more than 3 allowed). The Car Market took 3, and the 4th was refused: "You can list at most 3 cars at the Car Market."
+- **After a restart:**
+  - the 4 cars were still on display;
+  - every "For sale" had ended (no listings);
+  - upgrades kept (garage 9, 4 displays);
+  - cash kept.
+- **Plot:** the garage sign reads "GARAGE · 9 CARS"; display models are anchored, marked Listed and not in `workspace.Cars`.
+- **Phone and tablet:** Galaxy A06, iPhone 13 and iPad screenshots of the Showroom and Upgrades tabs fit.
+- **Logs:** no errors (only old Rojo reconnect warnings).
+
+**Found and fixed while testing:**
+- From outside, the showroom glass hid the "On show" and price labels. Those two labels are now drawn on top (`AlwaysOnTop`).
+- Studio's screenshot tool doesn't capture labels drawn on top, so the fix is **not proven by a screenshot**.
+- To check in your live test: walk up to the glass from outside.
+- Earlier: Dealership.luau failed to load because of a string-escape mistake; fixed before testing.
+
+**Not tested:** a second player buying from your showroom in person (needs a 2-player test). The sale code is the
+existing Phase 7 one, plus "the display empties after a sale".
+
+**Test data removed:** 7 test cars, cash back to $1,000, upgrades and showroom back to defaults, Guide seen/hint reset.
+**Screenshots:** `screenshots/phase9-B/` (local, not in git).
+
+## 2026-12-13 — Phase 9 plan rewritten + step A: SORA Guide app (branch `phase9-draft`, not merged) — STOP at approval point 2
+
+**Plan:** `PHASE9_PLAN.md` on `phase9-plan` (main merged in) is rewritten with the owner's decisions:
+- garage 5 → 16;
+- floors and displays with glass escalators;
+- staff that walk visitors to cars;
+- the customization shop;
+- everything bought from SORA, with no gameplay advantage;
+- stolen cars arrive with the default look;
+- tuning, repair and the level sign dropped;
+- the Guide app.
+
+The plan includes the plot space check, a performance budget for 20 maxed plots, no-fling escalators (anchored
+conveyor parts, nothing simulated), placeholder prices (about $600k for everything), build steps B–E with approval
+points, and 9 gameplay open questions.
+
+**Built (step A, the Guide):**
+- **SORA tile 📖 Guide** (first tile):
+  - 6 tabs (Start, Cars, Chases, Money, Dealer, Soon) and 21 topics: 14 with 4–5 steps, 2 dealership pages and 5 🔜
+    pages as "Coming soon" teasers;
+  - 9 diagrams drawn from frames (no images): keys, rarities, spawn chances, unlock bars (the real green zone per
+    rarity), chase timeline + phase 1 → 2, Normal vs Hot, earnings table, sale → tax, daily rewards.
+- **Numbers:** every number is a `{Config.Path:format}` token, filled when the page opens. `Guides.Check()` runs at
+  server start in Studio and asserts the formats; it prints "[Guides] all 21 topics OK".
+- **NEW pills:** per topic, with a red dot per tab and "New" on the tile, from data `GuideSeen` (topic → version). The
+  server keeps only known ids, so junk ids are dropped.
+- **One-time hint:** "New here? Open SORA → 📖 Guide" beside the SORA button after the beginner pick, for 12 s.
+  Tapping it opens the Guide. It's saved as `GuideHint`, so it never shows again.
+- **Files:**
+  - new: `shared/Guides.luau`, `client/Pad/Guide.luau`, `client/Controllers/GuideHintController.luau`;
+  - changed: Remotes (`SeenGuide`), DataService (`GuideSeen`, `GuideHint`), PadService (handler, PadState, self-check),
+    client Settings, PadController (tile, `OpenApp(name, ...)`).
+
+**Tested** (solo playtests; real I key, mouse clicks and phone taps in the simulator):
+- the hint click opens the Guide;
+- tabs, cards and pages work, and every topic renders its steps or teaser plus its diagram with no unfilled token
+  (all 21 checked in a loop);
+- seen state is saved per topic and survives a restart, and the hint shows only once;
+- the server dropped `SeenGuide("NotATopic")`, `{}` and `12`;
+- no script errors.
+- **Fixed during the test:**
+  - tabs were in alphabetical order;
+  - `OpenApp` cleared the topic when the Guide was already open;
+  - the NEW pill covered long titles on phones;
+  - opening a page directly didn't clear its NEW.
+
+**Screenshots** (local, `screenshots/phase9-guide/`, git-ignored): PC 1733×823 (hint, home, tabs, keys, unlock bars,
+chase), iPhone 13 (list, steps, earnings), Galaxy A06 and iPad 9th gen.
+
+- The test profile's guide data was reset, so the owner sees the hint and NEW pills.
+- Not tested: gamepad navigation inside the Guide, and a brand-new real account (the hint was tested on the Studio
+  profile after a data reset).
+
 ## 2026-12-13 — Ram-hit fix — APPROVED (owner's live test), merged
 
 - The owner tested the fix live with real players and approved it.

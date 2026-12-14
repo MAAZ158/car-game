@@ -7,6 +7,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local ProfileStore = require(ServerScriptService.Packages.ProfileStore)
 local Config = require(ReplicatedStorage.Shared.Config)
 local CarCatalog = require(ReplicatedStorage.Shared.CarCatalog)
+local CarLook = require(ReplicatedStorage.Shared.CarLook)
 local HttpService = game:GetService("HttpService")
 
 -- Design doc section 16 schema
@@ -16,7 +17,11 @@ local TEMPLATE = {
 	-- ForSale / SalePrice: listed right now (Phase 7); cleared on every load, since listings only live while you're online.
 	-- LastProtectedAt?: last purchase protection; it travels with the car, so a car gets it at most once per cooldown.
 	Cars = {}, -- [carUuid] = { ModelId, Rarity, BaseValue, IsBeginner, Customization, Tuning, LockedUntil, ProtectedUntil, AcquiredAt, ForSale, SalePrice, StolenDeliveredAt?, StoredCash?, LastProtectedAt? }
-	Dealership = { Level = 1, DisplaySlots = 2, GarageSize = 5, Upgrades = {} },
+	-- GarageSize / DisplaySlots are worked out from Upgrades on every load and purchase (DataService.Derive).
+	-- Showroom: [tostring(display)] = car uuid on show (a shown car is locked: no spawn, sale or contract).
+	Dealership = { Level = 1, DisplaySlots = 2, GarageSize = 5,
+		Upgrades = { Garage = 0, Displays = Config.Upgrades.StartDisplays, Floors = 1, Staff = false, Shop = false },
+		Showroom = {} },
 	Freeze = { ExpiresAt = 0, LastUsed = 0 },
 	RaceStats = { DailyPrizeEarned = 0, LastReset = 0, Wins = 0 },
 	HasPickedBeginner = false,
@@ -25,11 +30,16 @@ local TEMPLATE = {
 	TradeLog = {}, -- { { t, car, price, other = UserId, side = "buy" | "sell" } }, the last Market.TradeLogSize sales
 	Settings = {}, -- SORA settings (keys of Config.Settings; PadService clamps them, missing keys use the defaults)
 	LastSeenUpdate = 0, -- newest PatchNotes id the player has opened (SORA Updates "New" badge)
+	GuideSeen = {}, -- [Guides topic id] = version last opened (SORA Guide "New" pills)
+	GuideHint = false, -- the one-time "New here? Open SORA → Guide" hint was shown
 	-- SORA step C (ProgressService): Profile stats, the daily challenge set, and every car model ever owned.
 	Stats = { Stolen = 0, ChasesWon = 0, ChasesLost = 0, ChaseHits = 0, Contracts = 0, Sold = 0, Bought = 0,
 		BiggestSteal = 0, BiggestStealCar = "", TimePlayed = 0 },
 	Daily = { GivenAt = 0, Set = {}, Seen = {} }, -- Set = { { Id, Progress, Done } }; Seen[slot][key] = true (dedupe)
 	EverOwned = {}, -- [ModelId] = os.time() first owned (Car Collection)
+	-- Customization shop colours bought, per category: [tostring(palette index)] = true (string keys: a DataStore
+	-- can't save an array with holes). A car's look is its record's Customization = { [category] = index }.
+	Colours = { Paint = {}, Rims = {}, Underglow = {}, Headlight = {} },
 }
 
 -- Studio playtests use their own store so tests never touch live player data.
@@ -57,8 +67,24 @@ local function onPlayerAdded(player: Player)
 
 	profile:AddUserId(player.UserId)
 	profile:Reconcile()
+	DataService.Derive(profile.Data)
+	for _, category in CarLook.Categories do
+		local owned = profile.Data.Colours[category]
+		for key in owned do
+			if not CarLook.Valid(category, tonumber(key)) then
+				owned[key] = nil
+			end
+		end
+	end
 	for _, record in profile.Data.Cars do -- a listing never outlives the session (a crash could have saved one)
 		record.ForSale, record.SalePrice = false, 0
+		local look = if type(record.Customization) == "table" then record.Customization else {}
+		for category, index in look do -- colours outside the palette are dropped
+			if not CarLook.Valid(category, index) then
+				look[category] = nil
+			end
+		end
+		record.Customization = look
 		profile.Data.EverOwned[record.ModelId] = profile.Data.EverOwned[record.ModelId] or os.time() -- back-fill
 	end
 	-- Cars delivered by a thief while this player was away (or playing in another server). The handler runs right
@@ -103,6 +129,37 @@ local function onPlayerRemoving(player: Player)
 	if profile then
 		profile:EndSession()
 	end
+end
+
+-- Clamps the dealership upgrades and works out GarageSize / DisplaySlots from them; drops showroom entries for cars
+-- no longer owned (and displays not bought). Run on load and after every purchase.
+function DataService.Derive(data)
+	local u, up = Config.Upgrades, data.Dealership.Upgrades
+	up.Garage = math.clamp(math.floor(tonumber(up.Garage) or 0), 0, #u.Garage.Sizes - 1)
+	up.Floors = math.clamp(math.floor(tonumber(up.Floors) or 1), 1, u.MaxFloors)
+	up.Displays = math.clamp(math.floor(tonumber(up.Displays) or u.StartDisplays), u.StartDisplays, up.Floors * u.DisplaysPerFloor)
+	up.Staff, up.Shop = up.Staff == true, up.Shop == true
+	data.Dealership.GarageSize = u.Garage.Sizes[up.Garage + 1]
+	data.Dealership.DisplaySlots = up.Displays
+	local seen = {}
+	for key, uuid in data.Dealership.Showroom do
+		local slot = tonumber(key)
+		if not slot or slot < 1 or slot > up.Displays or not data.Cars[uuid] or seen[uuid] then
+			data.Dealership.Showroom[key] = nil
+		else
+			seen[uuid] = true
+		end
+	end
+end
+
+-- The display a car is on (Phase 9 showroom), or nil.
+function DataService.ShownSlot(data, uuid: string): number?
+	for key, shown in data.Dealership.Showroom do
+		if shown == uuid then
+			return tonumber(key)
+		end
+	end
+	return nil
 end
 
 -- Returns the live data table, or nil if the profile isn't loaded.
@@ -152,15 +209,16 @@ end
 -- Set by StealService: called after a CarStolen message removed a car from this player's data.
 DataService.OnCarTaken = nil :: ((player: Player, message: { [string]: any }) -> ())?
 
--- Gives the player a copy of another player's car record (a delivered stolen car) under a new uuid. Value,
--- customisation and tuning are kept; sale, lock and protection state are reset. Returns the new uuid, or nil.
+-- Gives the player a copy of another player's car record (a delivered stolen car) under a new uuid. Value and tuning
+-- are kept; the look goes back to default (owner, answer 4: colours stay with the player who bought them); sale, lock
+-- and protection state are reset. Returns the new uuid, or nil.
 function DataService.AddRecord(player: Player, record: { [string]: any }): string?
 	local data = DataService.GetData(player)
 	if not data or not CarCatalog[record.ModelId] then
 		return nil
 	end
 	local copy = table.clone(record)
-	copy.Customization = table.clone(record.Customization or {})
+	copy.Customization = {}
 	copy.Tuning = table.clone(record.Tuning or {})
 	copy.IsBeginner, copy.ForSale, copy.SalePrice = false, false, 0
 	copy.LockedUntil, copy.ProtectedUntil, copy.AcquiredAt = 0, 0, os.time()
@@ -171,8 +229,9 @@ function DataService.AddRecord(player: Player, record: { [string]: any }): strin
 	return uuid
 end
 
--- Gives the player a sold car (Phase 7 showroom trade) under a new uuid: value, customisation, tuning, stored cash and
--- LastProtectedAt go with it; no stolen sell hold. protect: purchase protection for Economy.ProtectionDays.
+-- Gives the player a sold car (Phase 7 showroom trade) under a new uuid: value, tuning, stored cash and LastProtectedAt
+-- go with it; the look goes back to default (answer 4); no stolen sell hold. protect: purchase protection for
+-- Economy.ProtectionDays.
 function DataService.TransferRecord(player: Player, record: { [string]: any }, protect: boolean): string?
 	local data = DataService.GetData(player)
 	if not data or not CarCatalog[record.ModelId] then
@@ -180,7 +239,7 @@ function DataService.TransferRecord(player: Player, record: { [string]: any }, p
 	end
 	local now = os.time()
 	local copy = table.clone(record)
-	copy.Customization = table.clone(record.Customization or {})
+	copy.Customization = {}
 	copy.Tuning = table.clone(record.Tuning or {})
 	copy.IsBeginner, copy.ForSale, copy.SalePrice, copy.LockedUntil = false, false, 0, 0
 	copy.AcquiredAt, copy.StolenDeliveredAt = now, nil

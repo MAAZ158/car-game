@@ -20,6 +20,7 @@ local DealershipService = require(script.Parent.DealershipService)
 local EconomyService = require(script.Parent.EconomyService)
 local PadService = require(script.Parent.PadService)
 local ProgressService = require(script.Parent.ProgressService)
+local ShowroomService = require(script.Parent.ShowroomService)
 
 local cfg = Config.Market
 local econ = Config.Economy
@@ -109,43 +110,38 @@ local function marketSpots(): number
 	return n
 end
 
--- First free spot (number, marker) at the marketplace or in the player's own showroom.
-local function freeSpot(player: Player, where: string): (number?, BasePart?)
+-- First free marketplace spot (number, marker). Showroom listings use their display (ShowroomService.PlaceForSale).
+local function freeSpot(): (number?, BasePart?)
 	local taken = {}
 	for _, l in listings do
-		if l.where == where and (where == "Market" or l.seller == player) then
+		if l.where == "Market" then
 			taken[l.spot] = true
 		end
 	end
-	if where == "Market" then
-		local spots = workspace.Marketplace.Spots
-		for i = 1, marketSpots() do
-			if not taken[i] then
-				return i, spots:FindFirstChild("MarketSpot" .. i) :: BasePart
-			end
-		end
-	else
-		local data = DataService.GetData(player)
-		for i = 1, data and data.Dealership.DisplaySlots or 0 do
-			local marker = DealershipService.GetPlotPart(player, "DisplaySpot" .. i)
-			if marker and not taken[i] then
-				return i, marker
-			end
+	local spots = workspace.Marketplace.Spots
+	for i = 1, marketSpots() do
+		if not taken[i] then
+			return i, spots:FindFirstChild("MarketSpot" .. i) :: BasePart
 		end
 	end
 	return nil
 end
 
+-- Free showroom displays (no car on show), free marketplace spots, displays bought.
 local function freeCount(player: Player): (number, number, number)
 	local data = DataService.GetData(player)
 	local slots = data and data.Dealership.DisplaySlots or 0
+	local shown = 0
+	for _ in data and data.Dealership.Showroom or {} do
+		shown += 1
+	end
 	local market = 0
 	for _, l in listings do
 		if l.where == "Market" then
 			market += 1
 		end
 	end
-	return slots - #mine(player, "Showroom"), marketSpots() - market, slots
+	return slots - shown, marketSpots() - market, slots
 end
 
 -- Billboard text from the live record (stored cash grows while listed; the badge appears once the seller has owned
@@ -170,6 +166,7 @@ local function makeGui(l: Listing)
 	gui.Size = UDim2.fromScale(12, 6) -- studs
 	gui.StudsOffsetWorldSpace = Vector3.new(0, 7, 0)
 	gui.MaxDistance = 90
+	gui.AlwaysOnTop = l.where == "Showroom" -- the showroom glass hides it otherwise
 	gui.LightInfluence = 0
 	local frame = Instance.new("Frame")
 	frame.Name = "Frame"
@@ -226,10 +223,18 @@ local function listInfo(player: Player, uuid: string, record, stolen)
 	local l = byCar(player, uuid)
 	local showroomFree, marketFree, slots = freeCount(player)
 	local canList, why = EconomyService.SellCheck(player, uuid, record, stolen, true)
-	if canList and #mine(player) >= cfg.MaxListings then
-		canList, why = false, ("%d cars listed (max)"):format(cfg.MaxListings)
-	elseif canList and showroomFree <= 0 and marketFree <= 0 then
-		canList, why = false, "No free display spot"
+	-- Phase 9: a shown car can only go up for sale on its own display; MaxListings counts the marketplace only.
+	local data = DataService.GetData(player)
+	local shown = data and DataService.ShownSlot(data, uuid)
+	local marketCap = #mine(player, "Market") >= cfg.MaxListings
+	if shown then
+		showroomFree, marketFree = 1, 0
+	elseif marketCap then
+		marketFree = 0
+	end
+	if canList and showroomFree <= 0 and marketFree <= 0 then
+		canList, why = false, if marketCap then ("%d at the Market (max), showroom full"):format(cfg.MaxListings)
+			else "No free display spot"
 	end
 	local protectFrom = math.max(ListingService.MinPrice(record), math.ceil(record.BaseValue * econ.ProtectionMinPricePercent))
 	local noProtect = ListingService.NoProtectionReason(record, protectFrom)
@@ -278,11 +283,27 @@ local function onListCar(player: Player, uuid: unknown, where: unknown, price: u
 		notify(player, ("Can't list: %s."):format(why or "not now"))
 		return
 	end
-	if #mine(player) >= cfg.MaxListings then
-		notify(player, ("You can list at most %d cars."):format(cfg.MaxListings))
+	local shown = DataService.ShownSlot(data, id)
+	if place == "Market" and shown then
+		notify(player, "That car is on a display. Sell it there, or take it off first.")
 		return
 	end
-	local spot, marker = freeSpot(player, place)
+	if place == "Market" and #mine(player, "Market") >= cfg.MaxListings then
+		notify(player, ("You can list at most %d cars at the Car Market."):format(cfg.MaxListings))
+		return
+	end
+	local spot, marker
+	if place == "Showroom" then -- on its display (a stored car takes the first free one)
+		local why
+		spot, why = ShowroomService.PlaceForSale(player, id)
+		marker = spot and ShowroomService.Marker(player, spot)
+		if not spot then
+			notify(player, why or "No free display.")
+			return
+		end
+	else
+		spot, marker = freeSpot()
+	end
 	if not spot or not marker then
 		local showroomFree, marketFree, slots = freeCount(player)
 		notify(player, if place == "Market" then ("Marketplace full (%d/%d)."):format(marketSpots() - marketFree, marketSpots())
@@ -294,9 +315,12 @@ local function onListCar(player: Player, uuid: unknown, where: unknown, price: u
 		notify(player, "Can't list: not safe now.")
 		return
 	end
-	local model = VehicleService.BuildDisplay(record.ModelId, marker.CFrame)
+	local model = VehicleService.BuildDisplay(record.ModelId, marker.CFrame, record.Customization)
 	if not model then
 		return
+	end
+	if place == "Showroom" then
+		ShowroomService.Hide(player, spot) -- the listing's model takes the display
 	end
 	local l: Listing = { id = HttpService:GenerateGUID(false), seller = player, uuid = id, where = place, spot = spot,
 		price = amount, model = model, gui = nil :: any }
@@ -340,7 +364,12 @@ local function onUnlistCar(player: Player, uuid: unknown, fromPad: unknown)
 	local data = DataService.GetData(player)
 	local record = data and data.Cars[l.uuid]
 	remove(l)
-	notify(player, ("%s is back in your garage."):format(record and carName(record) or "Your car"))
+	if l.where == "Showroom" then
+		ShowroomService.Render(player) -- back on show, not for sale (it stays on its display)
+		notify(player, ("%s is on show again, not for sale."):format(record and carName(record) or "Your car"))
+	else
+		notify(player, ("%s is back in your garage."):format(record and carName(record) or "Your car"))
+	end
 	refreshMenus(player, fromPad)
 end
 
@@ -449,6 +478,7 @@ local function onBuyListedCar(player: Player, id: unknown, price: unknown)
 		return
 	end
 	sellerData.Cars[l.uuid] = nil
+	ShowroomService.Render(seller) -- its display empties (Derive drops the sold car)
 	local tax = math.floor(cost * econ.SalesTax)
 	DataService.AddCash(seller, cost - tax)
 	local now = os.time()
@@ -473,6 +503,14 @@ function ListingService.Init()
 	folder = workspace:FindFirstChild("Listings") or Instance.new("Folder")
 	folder.Name = "Listings"
 	folder.Parent = workspace
+	ShowroomService.IsListed = function(player: Player, slot: number): (string?, number?)
+		for _, l in listings do
+			if l.seller == player and l.where == "Showroom" and l.spot == slot then
+				return l.uuid, l.price
+			end
+		end
+		return nil, nil
+	end
 	if marketSpots() == 0 then
 		warn("[ListingService] workspace.Marketplace missing: run tools/BuildMarketplace.luau in edit mode")
 	end

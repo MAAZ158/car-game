@@ -10,8 +10,12 @@ local RateLimit = require(ServerScriptService.Util.RateLimit)
 local DataService = require(script.Parent.DataService)
 local DealershipService = require(script.Parent.DealershipService)
 local PatchNotes = require(ReplicatedStorage.Shared.PatchNotes)
+local Guides = require(ReplicatedStorage.Shared.Guides)
 
 local PadService = {}
+
+-- Set by UpgradeService: My Dealership's Upgrades / Showroom tab data.
+PadService.DealerInfo = nil :: ((player: Player) -> { [string]: any }?)?
 
 -- Set by ListingService: the Market app's rows for this player.
 PadService.MarketRows = nil :: ((player: Player) -> { any })?
@@ -41,7 +45,7 @@ function PadService.SendState(player: Player)
 	local data = DataService.GetData(player)
 	if data then
 		Remotes.PadState:FireClient(player, { settings = PadService.CleanSettings(data.Settings),
-			lastSeenUpdate = data.LastSeenUpdate })
+			lastSeenUpdate = data.LastSeenUpdate, guideSeen = data.GuideSeen, guideHint = data.GuideHint })
 	end
 end
 
@@ -50,7 +54,7 @@ function PadService.SendGarage(player: Player)
 	local zone = DealershipService.GetGarageZone(player)
 	if rows then
 		Remotes.PadGarage:FireClient(player, { cars = rows, home = zone and zone.Position,
-			maxListings = Config.Market.MaxListings })
+			maxListings = Config.Market.MaxListings, dealer = PadService.DealerInfo and PadService.DealerInfo(player) })
 	end
 end
 
@@ -87,6 +91,27 @@ function PadService.Init()
 			PadService.SendState(player)
 		end
 	end)
+	-- A known topic is saved at its current version (nothing else is stored); "hint": the new-player hint was shown.
+	Remotes.SeenGuide.OnServerEvent:Connect(function(player, id)
+		local data = DataService.GetData(player)
+		local topic = typeof(id) == "string" and Guides.ById[id]
+		if not data or not (topic or id == "hint") or not RateLimit.Allow(player, "SeenGuide:" .. id, 1) then
+			return
+		end
+		if topic then
+			data.GuideSeen[id] = topic.Version
+		else
+			data.GuideHint = true
+		end
+	end)
+	if game:GetService("RunService"):IsStudio() then -- every guide token must resolve (a Config rename breaks it)
+		local problems = Guides.Check()
+		if #problems > 0 then
+			warn("[Guides] " .. table.concat(problems, "\n[Guides] "))
+		else
+			print(("[Guides] all %d topics OK"):format(#Guides.Topics))
+		end
+	end
 	-- On load: the client may have asked before its profile was ready.
 	task.spawn(function()
 		local sent: { [Player]: boolean } = setmetatable({}, { __mode = "k" }) :: any
