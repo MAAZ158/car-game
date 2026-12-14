@@ -3,6 +3,44 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-14 — Car 1 step 2: Civic Type R shape pass
+**Done** (owner approved the step-1 proportions and scale; this pass fixes "reads as a box")
+- Body rebuilt as **one smooth shell lofted through 86 cross-sections** (`Blender/scripts/shape.py`): hood, windscreen,
+  roof, rear glass and hatch are one fastback flow. Each face is tagged paint / glass / black, the arches are cut,
+  then the shell is split into Body_Paint, Glass and Trim_Black. Same objects, names, collections and dimensions.
+- Front: nose and hood slope down to the bumper, rounded corners in plan; slim headlights wrapping round the corners
+  onto the fenders; black grille strip between them; big lower intake with honeycomb; vertical corner vents; black
+  lower lip; splitter now sits under the bumper and never sticks out past it.
+- Glasshouse: tumblehome, A-pillars and window surrounds black, thin black B-pillar, belt moulding, black cowl.
+- Mirrors: rounded housings on short stalks into the doors at the base of the A-pillars.
+- Rear: sloped, rounded tail; taillights wrapping onto the rear quarters (L-shape), joined by the thin light bar; big
+  black diffuser with four fins and the triple centre exhaust; vertical corner reflector slots (black + red insert).
+- Wing: swan-neck stands from the tailgate, rising behind the trailing edge and hooking over to hold the plane from
+  above (as `details_spoiler`); smaller end plates.
+- Arches: one cutter per wheel (outer half only, no see-through tunnel), radius 0.38 m → ~5 cm above the tyre;
+  black arch liners. Wide flared fenders kept (7.20 studs).
+- Sides: shoulder crease from headlight to taillight, scalloped lower doors rising to the rear, black side skirts.
+- Black parts (grilles, intake, lip, splitter, diffuser, skirts, pillars, surrounds, cowl, arch liners, underbody) are
+  all in Trim_Black; Body_Paint is painted panels only. No materials, rims, interior or export.
+- `.blend`: `Blender/Civic_Type_R_shape.blend` (git-ignored; the step-1 blockout .blend is kept).
+
+**Tested**
+- Body_Paint **7.20 W × 16.50 L × 5.12 H studs**; wheels unchanged at the A-Chassis positions.
+- Triangles (evaluated): **8,266** in total (Body_Paint 3,356, Trim_Black 2,830, Wing 560, Mirrors 416, Glass 312,
+  Lights_Rear 168, Lights_Front 128, wheels 124 each), well under 20,000.
+- Side overlay at 50 %: roofline, glasshouse, B-pillar, belt, arches, wheels, lights and wing line up with the photo.
+- Previews in `Assets/Previews/2026-12-14_civic-shape/` (front, side, rear, both three-quarters, top, side overlay),
+  all ≤ 1400 px and < 700 KB.
+
+**Problems / known gaps**
+- Some rear-corner shading is slightly wavy where the tail sections tighten; light/diffuser edges are a little ragged
+  where they wrap round sharp corners. Fine at this detail level; cleaned up in the detail pass.
+- Honeycomb is black on black, so it only shows as faint relief in the grey previews.
+- Not modelled yet (not asked): shark-fin antenna, door handles, fuel flap, plates, rims, interior.
+
+**Next**
+- Owner review of the shape. Then details/materials/rims/export only once approved.
+
 ## 2026-12-14 — Car 1 step 1: Civic Type R (FL5) references + body blockout
 **Done**
 - `Assets/Cars/Civic_Type_R/` from `_Template`. Owner's photos copied (originals untouched) and renamed:
