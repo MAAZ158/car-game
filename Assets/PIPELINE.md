@@ -67,6 +67,13 @@ Findings:
 - Names are kept (object name → MeshPart name); the hierarchy is flat (one Model).
 - A MeshPart turned 180° has its Front face pointing backwards: a SpotLight on a headlight mesh needs Face = Back.
 
+Textures (tested 2026-12-15, Meshy car):
+- Textures embedded in the FBX (`path_mode='COPY', embed_textures=True`) arrive as each MeshPart's `TextureID`, but
+  **lose their transparency**. Upload a texture that needs alpha as a Decal and use its image id.
+- Recolourable paint with detail on top: `SurfaceAppearance`, `AlphaMode = Overlay`, transparent PNG; the part's Color
+  shows through. A normal `TextureID` hides the Color. `ColorMap` can't be set at runtime, only in edit mode.
+- A textured part does not glow as Neon: keep lamps untextured.
+
 ## Blender skills
 - 21 skills in `.claude/skills/` (vehicle-artist, hard-surface, ..., export-pipeline, qa-review, meshy-3d) plus their
   shared `.claude/skills/references/` come from https://github.com/arjun988/blender-skills (MIT licence, © 2026
@@ -81,6 +88,13 @@ Findings:
 ## Credits and rules
 - **"© OpenStreetMap contributors" must show in the game** (ODbL licence for any map data from OSM), e.g. in the
   Guide/credits and the big map.
+- **"3D models generated with Meshy" must show in the game, next to the OpenStreetMap credit, if any Meshy model ships.**
+  Free-plan output is licensed to us under CC BY 4.0: credit Meshy, link the licence
+  (https://creativecommons.org/licenses/by/4.0/) and say the models were edited. (Licence terms as given by the owner,
+  2026-12-15; re-check them if the plan changes.)
+- **Never strip Meshy's AI identifiers.** Its PNGs carry an XMP block (`meshy:AIGenerated`, `ContentID`, `Provider`,
+  `System`). Blender drops it when it saves an image, so run `Cars/Kaze_RS_Meshy/Blender/scripts/keep_xmp.js` on every
+  texture derived from a Meshy one, before export and upload.
 - Cars: real shapes with every badge, logo and real name removed; fictional names only in the game (owner, 2026-12-14).
 - Command-line Blender example:
   `& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b file.blend --python script.py`

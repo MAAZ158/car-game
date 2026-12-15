@@ -3,6 +3,59 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-15 — Meshy test: a Meshy-generated car against the scripted Kaze RS
+**Goal:** decide which pipeline to use for future cars. Nothing in the game changed: the Kaze RS, `car-kaze-rs` and main are
+untouched. Details, rebuild steps and source report: `Cars/Kaze_RS_Meshy/NOTES.md`.
+
+**Comparison**
+
+| | Meshy version | Current Kaze RS (scripted) |
+|---|---|---|
+| Looks vs the real car | **Much closer**: right nose, lamps, fastback, rear; surfaces flow like a real car | Recognisable type of car, but boxy; nose and rear look invented |
+| Sharpness | Slightly soft: wavy edges at lamps and glass, handles are bumps | Crisp lines, real grille mesh, wipers, fuel cap |
+| Triangles | 29,467 (body 20,495) in 30 parts | 25,625 in 51 parts |
+| Texture memory | Two 1024 px images, about 2–3 MB (estimate, not measured) | None |
+| Draw cost, 20 cars in view | 0.55 ms GPU, 89 draw calls | 0.77 ms GPU, 141 draw calls |
+| FPS | No difference found (see below) | Same |
+| Paint shop | Works with the game's own `CarLook`, no code change; paint + rims only | Works |
+| Doors and tailgate | Not separate yet | Already cut, with hinges |
+| Cleanup work | About 20 minutes in one session, testing included; most of it reusable for the next car | Three modelling steps plus fixes, and still less like the real car |
+| Licence | Credit line needed in the game (CC BY 4.0) | Ours, no credit |
+
+**Recommendation:** Meshy for the body shape plus our cleanup scripts, wheels and interior. Looks are the biggest gap and
+the costs are small.
+
+**Doors estimate:** medium work, roughly as much again as this cleanup. The door lines only exist in the texture, so each
+door must be cut along them, get its own window, hinge origin and inner side. Not hard, but it is per car.
+
+**Done**
+- Fitted to the chassis (7.15 × 16.50 studs, wheelbase 10, track 5.8), Meshy's wheels swapped for ours, 225,196 → 29,467 triangles.
+- Hidden inner walls removed (55 % of the body's faces), badges flattened and repainted, lettering removed.
+- Split into Body_Paint, Glass, Trim_Black, Wing, HeadlightL/R, TaillightL/R, ReverseL/R, Light_HousingL/R. See-through smoked
+  glass with our interior behind it.
+- **Paint:** plain part colour with a transparent overlay for the door lines. The shop already sets that colour, so all 16
+  colours are exact with no code change. A greyscale texture was tried and ignores the part colour.
+- Credits rule and Meshy metadata rule added to `PIPELINE.md`.
+- Studio (edit mode, `ServerStorage.AssetTests` only): added `Kaze_RS_Meshy_Import` and `Kaze_RS_Meshy`. Backup:
+  `car-game-backups/2026-12-15_meshy-test_before.rbxm`.
+
+**Tested** (solo playtests; the test car took the Kaze RS's place at runtime only, so the real spawn code ran on it)
+- Spawns, hull 7.2 × 3.1 × 16.5, driver in the left seat, drives straight and level, front wheels steer 20°, rims spin.
+- Same straight run for both cars: top 75 studs/s, 182 against 181 studs covered.
+- Night: head- and taillights glow, beams light the road. Recolour: only Body_Paint and the 4 rims changed.
+- **FPS:** Studio's frame rate jumped between about 15 and 60 whatever was on screen (Meshy car driving: 58, 19 and 15; scripted: 33 and
+  60; an empty road: 22). So driving FPS can't separate the cars here; the draw cost in the table can.
+
+**Not checked:** drifting, crashes, chases, the shop's screens, phones, and whether Roblox keeps Meshy's metadata after upload.
+
+**Problems:** FBX upload loses texture transparency (uploaded separately); textured lamps don't glow (kept plain).
+Small flaws left are listed in the car's NOTES.md.
+
+**Previews:** `Previews/2026-12-15_meshy-vs-scripted/` (front 3/4, rear 3/4, side, front, night front and rear, recoloured,
+driving, paint options).
+
+**Next:** the owner compares and picks the pipeline.
+
 ## 2026-12-14 — Car 1 → "Kaze RS": model fixes, re-export, re-upload (replaces the Bolt Mini)
 **Owner's decision:** the Civic test car goes into the game as the **Kaze RS** (Stock, beginner, $800), replacing
 the Bolt Mini. The game-side work (CarModels, CarLook, data remap, tests) is on the game branch `car-kaze-rs`
