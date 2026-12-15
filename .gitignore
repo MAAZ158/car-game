@@ -36,3 +36,4 @@ Assets/**/*.zip
 !Assets/Previews/**/*.png
 !Assets/Previews/**/*.jpg
 !Assets/Previews/**/*.jpeg
+__pycache__/
