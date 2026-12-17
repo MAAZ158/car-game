@@ -3,6 +3,35 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-17 — Map M1c: data v4.2, ridge circuit follows ground, Marketplace clear of tunnel (branch `map-v2`)
+- **Data v4.2** (pushed to `map-v2` by the map Claude, terrain PNGs now in git):
+  - Checked: brief v4.2, 62 roads, 25 plots, 47 car spawns, 35 spawns, lot 600×400.
+  - `ServerStorage.MapV2Data` was replaced, and the PNG backups were overwritten.
+  - The zip in GAME MAP is still v4.1 and was not used.
+- **Terrain:** cleared and re-imported by the owner. Junction check: RB3 −0.1, RB5 −0.3, K1 +0.4, SUMMIT −0.3, X1 −0.3.
+- **Material audit** (64-stud grid, 22,201 surface samples):
+  - Pavement 5390, Grass 5891, LeafyGrass 4374, Asphalt 2286, Rock 1642, Water 1129, Ground 754, Sand 557, Snow 178.
+  - **No Slate**, so no replace pass was run.
+- **Rebuild:**
+  - BuildRoads: Roads 3527, Expressway 1146, Touge 1164, TunnelShell 747 (548 in M1b: more cover, more enclosed tunnel); conform fills 985.
+  - BuildMarkers: 25 plots, 47 + 35 spawns, 36 junctions, 7 RaceStarts.
+  - BuildDealerships: 25.
+  - BuildMarketplace: 24 spots.
+  - Nothing in `ServerStorage.OldMap` carries a builder tag.
+- **`tools/BuildMarketplace.luau`:**
+  - It reads the lot's centre, top and size from `MapV2Data` markers.
+  - It replaces any old `RoadId=marketplace` lot, wherever it was; before, the old 600×560 lot at z −870.8 would have stayed.
+  - It asserts that the hall fits the lot.
+- **Gates PASS:**
+  - Poke-through 2/8835 = 0.02%.
+  - Floating 7/7400 = 0.09%, plus 16 overpass points.
+  - Ridge circuit: Y 336.7–455.1, max grade 10.0%.
+  - Only market_access touches the lot. The Kurogane tunnel is now covered (ground ≈ +57 over it).
+  - 25 dealerships, 0 road overlaps.
+- **Docs:** `test-drive.md` has new coordinates for checkpoint 10 and the Marketplace (12 and the teleport table), and a new checkpoint 13 at the ridge circuit's low point.
+- **Previews:** `2026-12-17_map-m1c/`: ridge_circuit (same angle as M1b), marketplace, dealership_D02.
+- **Next:** the owner saves the place and does the test drive.
+
 ## 2026-12-17 — Map M1b: data v4.1, markers, dealerships, marketplace, boot test (branch `map-v2`)
 - **Part A, data v4.1:**
   - The pack was unpacked over the repo. Checked: 62 roads (new: ridge_link), 25 + 11 plots, 47 car spawns, 35 spawns.

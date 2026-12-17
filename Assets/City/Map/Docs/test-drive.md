@@ -1,4 +1,4 @@
-# M1 test drive: checklist (map v4.1)
+# M1 test drive: checklist (map v4.2)
 
 Drive each checkpoint with an existing car in a Studio Play session in CarGame_MapV2 (place 101347881120570).
 Write the result (OK / problem + note) in the last column. Coordinates are road-surface X, Y, Z (north = −Z).
@@ -14,16 +14,17 @@ Write the result (OK / problem + note) in the last column. Coordinates are road-
 | 7 | Kumo Bridge (mid) | −934, 430, −3927 | Deck clearance over the lake; 6 piers; walls; both ends flush | |
 | 8 | Kaiko Bridge (mid) | 4433, 41, 1441 | Two towers clear of the lanes; abutments; south end (expected bridge end, brief §8); 4% grade | |
 | 9 | Ring + Minato ramp (minato_link start) | 3483, 75, −348 | Ring deck width 70; ramp down to 4433, 33, −158 at 8.5%; walls; pillar clearance under it | |
-| 10 | Kurogane Tunnel (mid) | −384, 6, −1179 | 40 clear under the roof; width 64; open trench beside the Marketplace north edge (wall pokes 2–7 above the lot) | |
+| 10 | Kurogane Tunnel (mid) | −368, 6, −1178 | 40 clear under the roof; width 64; covered here (ground ≈ +57), no trench or wall near the Marketplace (lot north edge z −990, ~190 studs south) | |
 | 11 | Yotsukado X1 | 238, 19, 3167 | Junction tops flush (no flicker); turning room in every direction | |
-| 12 | Marketplace (market_access, west entry) | −580, 39, −880 | Road meets the lot flush; drive to the hall at −277, 40, −871; park on a spot | |
+| 12 | Marketplace (market_access, west entry) | −577, 39.5, −871 | Road meets the lot (600×400, centre −277, 39.5, −790) flush; drive to the hall at −277, 40, −790; park on a spot | |
+| 13 | Ridge circuit (lowest point) | 198, 337, −3357 | Loop follows the ground (+455 at ridge_link down to +337 here); grade up to 10%; width 48; no terrain on the road, no gaps under it | |
 
 Also check during the drive: the mini map draws the roads, your plot and the lot; Kaiko and Kumo clearance under the decks.
 
 ## Teleport to a checkpoint (Studio command bar, Play mode, Server view)
 
 ```lua
-local CP = { hill_climb = Vector3.new(3757, 466, -3258), K1 = Vector3.new(2652, 560, -3578), K2 = Vector3.new(1267, 526, -4038), K4 = Vector3.new(-1623, 444, -3927), skyline_summit = Vector3.new(2814, 646, -4402), skyline_shrine = Vector3.new(-4037, 253, -4272), kumo = Vector3.new(-934, 436, -3927), kaiko = Vector3.new(4433, 47, 1441), ring_ramp = Vector3.new(3483, 81, -348), kurogane = Vector3.new(-384, 12, -1179), X1 = Vector3.new(238, 25, 3167), marketplace = Vector3.new(-580, 45, -880) }
+local CP = { hill_climb = Vector3.new(3757, 466, -3258), K1 = Vector3.new(2652, 560, -3578), K2 = Vector3.new(1267, 526, -4038), K4 = Vector3.new(-1623, 444, -3927), skyline_summit = Vector3.new(2814, 646, -4402), skyline_shrine = Vector3.new(-4037, 253, -4272), kumo = Vector3.new(-934, 436, -3927), kaiko = Vector3.new(4433, 47, 1441), ring_ramp = Vector3.new(3483, 81, -348), kurogane = Vector3.new(-368, 12, -1178), X1 = Vector3.new(238, 25, 3167), marketplace = Vector3.new(-577, 45.5, -871), ridge_low = Vector3.new(198, 343, -3357) }
 local name = "K1" -- change to any key above
 game.Players:GetPlayers()[1].Character:PivotTo(CFrame.new(CP[name]))
 ```

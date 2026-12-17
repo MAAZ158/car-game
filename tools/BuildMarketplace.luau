@@ -3,8 +3,19 @@
 -- with a roof on pillars, 24 numbered display spots (MarketSpot1..24, read by ListingService), a "CAR MARKET" sign and
 -- its own ParkingLot; cars enter by market_access on the west edge. Run in edit mode: loadstring this file. Re-running rebuilds
 -- workspace.Marketplace only.
-local CENTER = Vector3.new(-277.1, 0, -870.8) -- markers.json marketplace.center (X, Z): the 600 x 560 ParkingLot
-local LOT_TOP = 39.5 -- markers.json marketplace.center Y
+-- Lot centre, top and size come from markers.json marketplace (ServerStorage.MapV2Data.Markers*).
+local markersJson = {}
+for i = 1, 9 do
+	local v = game.ServerStorage.MapV2Data:FindFirstChild("Markers" .. i)
+	if not v then
+		break
+	end
+	table.insert(markersJson, v.Value)
+end
+local mkt = game:GetService("HttpService"):JSONDecode(table.concat(markersJson)).marketplace
+local CENTER = Vector3.new(mkt.center[1], 0, mkt.center[3])
+local LOT_TOP = mkt.center[2]
+local LOT_W, LOT_D = mkt.size[1], mkt.size[2]
 local FLOOR = LOT_TOP + 0.2
 local ROOF = LOT_TOP + 23.78
 local ROWS, PER_ROW, SPOT_W, SPOT_D, AISLE = 2, 12, 14, 26, 30
@@ -17,16 +28,16 @@ local C = {
 	road = Color3.new(0.109804, 0.109804, 0.12549),
 }
 
--- ParkingLot first (MapService draws it from City.Roads); replaces one built here before.
+-- ParkingLot first (MapService draws it from City.Roads); replaces one built here before, wherever it was.
 for _, p in workspace.City.Roads:GetChildren() do
-	if p.Name == "ParkingLot" and (p.Position * Vector3.new(1, 0, 1) - CENTER).Magnitude < 1 then
+	if p.Name == "ParkingLot" and p:GetAttribute("RoadId") == "marketplace" then
 		p:Destroy()
 	end
 end
 local lot = Instance.new("Part")
 lot.Name = "ParkingLot"
 lot.Anchored = true
-lot.Size = Vector3.new(600, 1, 560)
+lot.Size = Vector3.new(LOT_W, 1, LOT_D)
 lot.CFrame = CFrame.new(CENTER.X, LOT_TOP - 0.5, CENTER.Z)
 lot.Color = C.road
 lot.Material = Enum.Material.Asphalt
@@ -83,6 +94,7 @@ local ghost = { Transparency = 1, CanCollide = false, CanQuery = false, CanTouch
 local halfW = PER_ROW * SPOT_W / 2 + 16 -- 100
 local halfD = SPOT_D + AISLE / 2 + 21 -- 62
 local x0, x1, z0, z1 = CENTER.X - halfW, CENTER.X + halfW, CENTER.Z - halfD, CENTER.Z + halfD
+assert(halfW + 2 <= LOT_W / 2 and halfD + 2 <= LOT_D / 2, "Marketplace hall (and roof) does not fit the ParkingLot")
 box("Floor", x0, LOT_TOP, z0, x1, FLOOR, z1, C.floor, Enum.Material.Concrete)
 box("Roof", x0 - 2, ROOF, z0 - 2, x1 + 2, ROOF + 1, z1 + 2, C.trim)
 box("BackWall", x0, FLOOR, z0, x1, ROOF, z0 + 1, C.wall)
