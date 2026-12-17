@@ -3,6 +3,20 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-17 — Map M1 test drive: results + BuildRoads fixes for M1g (branch `map-v2`)
+- **Test drive (M1f build, place unchanged):** all 21 checkpoints in `Docs/test-drive.md` checked with an automated drive (car footprint on 3 lanes of all 127 roads + every junction turn; headroom, steps, terrain/walls on the road, pillars in lanes, waterfall, kerbs). Result per checkpoint is in its Result column.
+- **Build problems found and fixed in `Tools/BuildRoads.luau` (go live with the M1g build):**
+  - Unpaved wedges where roads end at one node (summit, skyline_w, hakuren_rd, east_hwy_s, both nagamichi corners): new `JunctionPad` discs (10), in Expressway so the mini map string doesn't grow.
+  - Near-parallel roads cut where only half covered (ginmon_back, farm_link, alley_k1).
+  - Tunnel walls standing up through other roads (fm_1, hz_s1, sakura_coast ×2, midtown_n2_br1 at U4).
+  - Ryusei Bridge: river bank on the deck edge, grass through the deck.
+  - 7 elevated-road pillars standing in ground-road lanes.
+  - Ground rails now also beside a drop onto a road more than 6 below (hz_s1 over the Kurogane cut); not verified.
+- **Tested:** the fixed BuildRoads rebuilt in a Play session (discarded on stop): ride check, the 6 chain nodes driven both ways with no bare patch, pillars in lanes 0, terrain on the Ryusei deck 0, junction-step gate unchanged (68 pairs > 0.5, max 2.79). Edit place checked afterwards: no pads, nothing changed.
+- **Data items for the map Claude:** torii_lane/shrine_rd_2 step 4.3, kirigaoka_n/kagero_pass 2.3, fm_1 crossing the Ginmon UG ramp at grade, hz_s1 along the Kurogane cut edge, farm_lane_s overlapping farm_link, plus the known shrine junction (v4.7), spur and kn_1 cliff (list in `test-drive.md`).
+- **Previews:** `Assets/Previews/2026-12-17_map-m1-testdrive/` (9 before/after pairs).
+- **Next:** map Claude: data fixes into v4.7/M1g; then M1g build (owner re-imports terrain once).
+
 ## 2026-12-17 — Map M1f: data v4.6, final M1 fixes, test-drive prep (branch `map-v2`)
 - **Data v4.6:**
   - Brief v4.6, 127 roads. `MapV2Data` replaced; PNG backups overwritten.

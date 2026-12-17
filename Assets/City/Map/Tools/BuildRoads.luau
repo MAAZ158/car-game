@@ -198,9 +198,13 @@ local function near(pos: Vector3, radius: number, skip: any?): { [any]: Hit }
 					local a, b = rd.P[sg.i - 1], rd.P[sg.i]
 					local dx, dz = b.X - a.X, b.Z - a.Z
 					local L2 = dx * dx + dz * dz
-					local t = if L2 > 0 then math.clamp(((pos.X - a.X) * dx + (pos.Z - a.Z) * dz) / L2, 0, 1) else 0
+					local traw = if L2 > 0 then ((pos.X - a.X) * dx + (pos.Z - a.Z) * dz) / L2 else 0
+					local t = math.clamp(traw, 0, 1)
 					local d = math.sqrt((pos.X - a.X - dx * t) ^ 2 + (pos.Z - a.Z - dz * t) ^ 2)
-					local y = a.Y + (b.Y - a.Y) * t
+					-- M1g: beyond an open road's end the height follows its end grade (the JunctionPad plane), so a road cut
+					-- there ends flush with the pad.
+					local ty = if not rd.r.closed and ((sg.i == 2 and traw < 0) or (sg.i == #rd.P and traw > 1)) then traw else t
+					local y = a.Y + (b.Y - a.Y) * ty
 					if d <= radius and (not best[rd] or d + math.abs(pos.Y - y) < best[rd].d + math.abs(pos.Y - best[rd].y)) then
 						best[rd] = { d = d, y = y, s = rd.arc[sg.i - 1] + (rd.arc[sg.i] - rd.arc[sg.i - 1]) * t,
 							dir = if L2 > 0 then Vector3.new(dx, 0, dz).Unit else Vector3.zAxis, g = if L2 > 0 then (b.Y - a.Y) / math.sqrt(L2) else 0 }
@@ -308,6 +312,21 @@ local function yieldsTo(rd: any, i: number): (any?, Hit?)
 			local stem = (stemOf[rd][1] == other and fromStart < 2 * other.w) or (stemOf[rd][#rd.P] == other and fromEnd < 2 * other.w)
 			local through = not stem
 				and (rd.rank < other.rank or (rd.rank == other.rank and (rd.w < other.w or (rd.w == other.w and rd.idx > other.idx))))
+			-- M1g: a road running nearly alongside (< 30°) yields only where the other covers its whole width; cutting it
+			-- where only its centreline was inside left its far half unpaved (ginmon_back/midtown_3, farm_link/farm_lane_s).
+			if through and not shared then
+				local v = rd.P[math.min(i + 1, #rd.P)] - rd.P[math.max(i - 1, 1)]
+				local f = Vector3.new(v.X, 0, v.Z)
+				if f.Magnitude > 0 and math.abs(f.Unit:Dot(h.dir)) > 0.87 then
+					local right = Vector3.new(-f.Unit.Z, 0, f.Unit.X) * (rd.w / 2)
+					for _, q in { p + right, p - right } do
+						local hq = near(q, other.w, rd)[other]
+						if not hq or hq.d > other.w / 2 + 2 then
+							through = false
+						end
+					end
+				end
+			end
 			if (stem or through or shared) and (not pickHit or h.d < pickHit.d) then
 				pick, pickHit = other, h
 			end
@@ -538,6 +557,36 @@ for _, pc in pieces do
 	end
 end
 
+-- M1g: JunctionPad. Where roads END at one node and one yields (shared-node yield), the yielding road stops at the
+-- other's half width round the node, but the other's slab has a square end there, so a wedge behind it stayed unpaved
+-- (summit, skyline_w/skyline_shrine, hakuren_rd/kagero_pass, east_hwy_s and nagamichi corners). A disc of the other
+-- road's width in the plane of its end slab fills it; near() extrapolates that plane, so the cut road ends flush.
+-- In Expressway (not Roads): MapService's mini map string has no room left.
+local pads: { { cf: CFrame, r: number } } = {}
+do
+	local done = {}
+	for _, rd in RD do
+		for _, e in { 1, #rd.P } do
+			for other in sharedYield[rd][e] or {} do
+				for _, oe in { 1, #other.P } do
+					local key = other.idx * 2 + (if oe == 1 then 0 else 1)
+					if flat(other.P[oe] - rd.P[e]) < 3 and not done[key] then
+						done[key] = true
+						local n = other.P[oe]
+						local along = CFrame.lookAt(n, other.P[if oe == 1 then 2 else #other.P - 1])
+						local up = along.UpVector
+						local top = n + Vector3.new(0, other.rank * 0.02 - 0.03, 0)
+						local pad = part(F.Expressway, "JunctionPad", Vector3.new(THICK, other.w, other.w),
+							CFrame.fromMatrix(top - up * (THICK / 2), up, along.LookVector), C.road, Enum.Material.Asphalt, other.r.id)
+						pad.Shape = Enum.PartType.Cylinder
+						table.insert(pads, { cf = CFrame.fromMatrix(top, along.RightVector, up), r = other.w / 2 })
+					end
+				end
+			end
+		end
+	end
+end
+
 -- Does a box (centre pos, half sizes hx/hy/hz, in a frame rotated like rot) touch any road slab? Slab-local test
 -- of the box centre with the box's largest horizontal half size as margin (rails and walls are thin).
 local function onSlab(pos: Vector3, hy: number, margin: number): boolean
@@ -586,9 +635,9 @@ local function spans(len: number, ok: (number) -> boolean): { { number } }
 	end
 	return out
 end
-local function clearOf(pos: Vector3, rd: any, gap: number): boolean -- no other road's centreline within its half width + gap
+local function clearOf(pos: Vector3, rd: any, gap: number, dy: number?): boolean -- no other road's centreline within its half width + gap
 	for other, h in near(pos, 40 + gap, rd) do
-		if h.d < other.w / 2 + gap and math.abs(pos.Y - h.y) < NEAR_DY then
+		if h.d < other.w / 2 + gap and math.abs(pos.Y - h.y) < (dy or NEAR_DY) then
 			return false
 		end
 	end
@@ -649,7 +698,8 @@ for _, ri in runInfo do
 			if high then
 				for _, s in spans(len, function(z)
 					local p = (topCf * CFrame.new(sx * (w / 2 + 1), 1.5, z)).Position
-					return clearOf(p, rd, RAIL_GAP) and not onSlab(p, 2.2, 0.6) -- rail 3 tall: touching a surface counts
+					-- M1g: a road more than RAIL_DROP below is no mouth to keep open (hz_s1 beside the Kurogane cut)
+					return clearOf(p, rd, RAIL_GAP, RAIL_DROP) and not onSlab(p, 2.2, 0.6) -- rail 3 tall: touching a surface counts
 				end) do
 					local z0, z1 = s[1] + 1, s[2] - 1
 					if z1 - z0 >= 2 then
@@ -668,8 +718,50 @@ for _, ri in runInfo do
 		local roof = g ~= nil and g - (mid.Y + TUNNEL_CLEAR + 2) >= MIN_COVER
 		local wallH = roof and TUNNEL_CLEAR + 2 or math.clamp((g or mid.Y) - mid.Y + 1, 4, TUNNEL_CLEAR + 2)
 		for _, sx in { -(w / 2 + 1), w / 2 + 1 } do
-			part(shell, "TunnelWall", Vector3.new(2, wallH, len + OVERLAP), topCf * CFrame.new(sx, wallH / 2, 0), C.concrete,
-				Enum.Material.Concrete, r.id)
+			-- M1g: under another road's slab the wall stops below it (it stood up through fm_1, hz_s1, sakura_coast and
+			-- midtown_n2_br1). Stations every 2 studs; equal heights merge into one wall.
+			local function capAt(z: number): number
+				local p = (topCf * CFrame.new(sx, 0, z)).Position
+				local lim = wallH
+				local cx, cz = math.floor(p.X / CELL), math.floor(p.Z / CELL)
+				for dx = -1, 1 do
+					for dz = -1, 1 do
+						for _, s in slabGrid[(cx + dx) * 1000 + cz + dz] or {} do
+							if s:GetAttribute("RoadId") ~= r.id then
+								local l = s.CFrame:PointToObjectSpace(Vector3.new(p.X, s.Position.Y, p.Z))
+								if math.abs(l.X) < s.Size.X / 2 + 1.5 and math.abs(l.Z) < s.Size.Z / 2 + 1.5 then
+									local sTop = (s.CFrame * CFrame.new(math.clamp(l.X, -s.Size.X / 2, s.Size.X / 2), s.Size.Y / 2, math.clamp(l.Z, -s.Size.Z / 2, s.Size.Z / 2))).Position.Y
+									if sTop > p.Y - 1 and sTop - s.Size.Y - p.Y < lim then
+										lim = math.max(0, sTop - s.Size.Y - p.Y - 0.1)
+									end
+								end
+							end
+						end
+					end
+				end
+				return lim
+			end
+			local segs = {}
+			local n = math.max(1, math.ceil(len / 2))
+			for k = 0, n do
+				local z = -len / 2 + len * k / n
+				local h = capAt(z)
+				h = if h >= wallH then wallH else math.floor(h * 2) / 2
+				local last = segs[#segs]
+				if last and last.h == h then
+					last.z1 = z
+				else
+					table.insert(segs, { z0 = z, z1 = z, h = h })
+				end
+			end
+			for k, sg in segs do
+				local a = if k == 1 then -(len + OVERLAP) / 2 else sg.z0 - 1
+				local b = if k == #segs then (len + OVERLAP) / 2 else sg.z1 + 1
+				if sg.h >= 1 and b - a > 0.5 then
+					part(shell, "TunnelWall", Vector3.new(2, sg.h, b - a), topCf * CFrame.new(sx, sg.h / 2, (a + b) / 2), C.concrete,
+						Enum.Material.Concrete, r.id)
+				end
+			end
 		end
 		if roof then
 			part(shell, "TunnelRoof", Vector3.new(w + 4, 2, len + OVERLAP), topCf * CFrame.new(0, TUNNEL_CLEAR + 1, 0), C.concrete,
@@ -732,11 +824,21 @@ for _, rd in RD do
 			dist += (P[i] - P[i - 1]).Magnitude
 			if dist >= PILLAR_EVERY then
 				dist = 0
-				local top = P[i].Y - DECK_THICK
-				local g = groundY(P[i].X, P[i].Z, top) or -40
-				if top - g > 1 then
-					part(F.Expressway, "Pillar", Vector3.new(6, top - g + 2, 6), CFrame.new(P[i].X, (top + g - 2) / 2, P[i].Z), C.concrete,
-						Enum.Material.Concrete, r.id)
+				-- M1g: never in another road's lane (7 stood in kirigaoka_gate, central_ave, circuit_rd, th_1, kn_1,
+				-- bamboo_lane): try this point, then up to 4 points either way; none clear → no pillar here.
+				for _, k in { 0, 1, -1, 2, -2, 3, -3, 4, -4 } do
+					local q = P[i + k]
+					if q then
+						local top = q.Y - DECK_THICK
+						local g = groundY(q.X, q.Z, top) or -40
+						if not otherSlabIn(q, g - 2, top - 14, 6, r.id) then
+							if top - g > 1 then
+								part(F.Expressway, "Pillar", Vector3.new(6, top - g + 2, 6), CFrame.new(q.X, (top + g - 2) / 2, q.Z), C.concrete,
+									Enum.Material.Concrete, r.id)
+							end
+							break
+						end
+					end
 				end
 			end
 		end
@@ -803,11 +905,16 @@ local fills, clears, skirts = {}, {}, {}
 for _, c in conform do
 	local maxGap, above = -math.huge, false
 	for _, z in { 0, -c.len / 2, c.len / 2 } do
-		local p = (c.cf * CFrame.new(0, -c.thick / 2, z)).Position
-		local g = groundY(p.X, p.Z, p.Y + 60)
-		local gap = g and p.Y - g or 12
-		maxGap = math.max(maxGap, gap)
-		above = above or gap < 1 -- terrain within 1 below the slab bottom, or higher
+		-- M1g: bridge decks also sample both edges (a river bank rose 4-5 onto the Ryusei deck's north edge)
+		for _, x in if c.bridge then { 0, -c.w / 2, c.w / 2 } else { 0 } do
+			local p = (c.cf * CFrame.new(x, -c.thick / 2, z)).Position
+			local g = groundY(p.X, p.Z, p.Y + 60)
+			local gap = g and p.Y - g or 12
+			if x == 0 then
+				maxGap = math.max(maxGap, gap)
+			end
+			above = above or gap < 1 -- terrain within 1 below the slab bottom, or higher
+		end
 	end
 	if not c.bridge and maxGap > 1 then
 		table.insert(fills, { c = c, depth = math.max(12, maxGap + 2) })
@@ -856,11 +963,26 @@ for _, s in skirts do
 		end
 	end
 end
+for _, pd in pads do
+	workspace.Terrain:FillCylinder(pd.cf * CFrame.new(0, -THICK - 6, 0), 12, pd.r, Enum.Material.Ground)
+end
+for _, pd in pads do
+	workspace.Terrain:FillCylinder(pd.cf * CFrame.new(0, 3.5, 0), 13, pd.r, Enum.Material.Air)
+end
 for _, c in clears do
 	-- Under the road (its width only): from 3 below the surface to 10 above, so 4-stud voxels can't show through.
 	-- Beside it (3 studs each side): only above the surface, so the skirt beside the edge stays (no trench).
 	workspace.Terrain:FillBlock(c.cf * CFrame.new(0, (c.thick / 2 - 3 + 10) / 2, 0), Vector3.new(c.w, 13, c.len + 2), Enum.Material.Air)
 	workspace.Terrain:FillBlock(c.cf * CFrame.new(0, c.thick / 2 + 0.5 + 4.75, 0), Vector3.new(c.w + 6, 9.5, c.len + 2), Enum.Material.Air)
+	if c.bridge then
+		-- M1g: grass voxels just under a deck that meets a bank grow blades up through it (Ryusei); plain Ground there.
+		local top = (c.cf * CFrame.new(0, c.thick / 2, 0)).Position
+		local reach = math.max(c.w, c.len) / 2 + 4
+		local region = Region3.new(top - Vector3.new(reach, 10, reach), top + Vector3.new(reach, 2, reach)):ExpandToGrid(4)
+		for _, m in { Enum.Material.Grass, Enum.Material.LeafyGrass } do
+			workspace.Terrain:ReplaceMaterial(region, 4, m, Enum.Material.Ground)
+		end
+	end
 end
 -- Pass 3: carve the tunnels.
 for _, c in carve do
@@ -887,8 +1009,8 @@ for id, v in tunnelLen do
 	table.insert(tl, ("%s %d/%d"):format(id, v.covered, v.open))
 end
 table.sort(tl)
-local msg = string.format("BuildRoads: Roads %d, Expressway %d, Touge %d, TunnelShell %d; points merged away %d; mouth cuts %d (shared-node yields %d); rails %d, deck walls %d, kerbs %d, portal faces %d; tunnel boxes %d; conform %d (fills %d, skirt chunks %d); tunnels covered/open %s; roads without parts: %s",
-	count.Roads, count.Expressway, count.Touge, count.TunnelShell, count.merged, nCuts, sharedCount, railCount, wallCount, kerbs, portalCount, #carve, #conform, #fills, #skirts,
+local msg = string.format("BuildRoads: Roads %d, Expressway %d, Touge %d, TunnelShell %d; points merged away %d; mouth cuts %d (shared-node yields %d, junction pads %d); rails %d, deck walls %d, kerbs %d, portal faces %d; tunnel boxes %d; conform %d (fills %d, skirt chunks %d); tunnels covered/open %s; roads without parts: %s",
+	count.Roads, count.Expressway, count.Touge, count.TunnelShell, count.merged, nCuts, sharedCount, #pads, railCount, wallCount, kerbs, portalCount, #carve, #conform, #fills, #skirts,
 	table.concat(tl, ", "), #missing == 0 and "none" or table.concat(missing, ", "))
 print(msg)
 _G.MapV2Mouths = mouths -- for the junction step measurement
