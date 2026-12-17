@@ -1,0 +1,319 @@
+# Map v2: how the map is made (workflow, data, tools, status)
+
+A self-contained overview of the new map for the Roblox car game: what it is, how it is produced, how it is
+built in Roblox Studio, how it is checked, and where it stands. State as of **17 Dec 2026, data v4.5, stage M1e**
+(commit `c29e0f8`, branch `map-v2`).
+
+All sizes are Roblox **studs**. Y is height, **north is −Z**. Images are in `Assets/Previews/` and are linked below
+with paths relative to this file.
+
+---
+
+## 1. The map in one paragraph
+
+A 9,500 × 9,500-stud island, centred on the origin (X and Z from −4750 to +4750), for a car game about owning
+dealerships, stealing and chasing cars. The mountains are in the north: a touge pass, the Skyline ridge road, a hill
+climb, a summit car park at +721 and a mountain lake. The city is in the middle and south, at +15 to +40: a core
+district, Ginmon, Nishi, Midtown, Kirigaoka on a hillside, Hanamori, docks with 4 piers, Tekko Yard and the Marketplace.
+There is a raised ring road (+75 deck), a coast highway along a beach in the south, a bay crossed by the Kaiko Bridge,
+4 tunnels and a river that starts at Ryusei Falls. The data has 128 road pieces (about 222,900 studs of road), 25
+dealership plots, 48 car spawn points, 35 home spawns, 36 named junctions, 7 race starts and one Marketplace lot.
+
+![Data preview: top-down plan of the roads over the terrain](../../../Previews/2026-12-17_map-m1e/data_preview_topdown.jpg)
+*Top-down plan from the data (`Data/preview.png`, downscaled): roads drawn over the terrain colour map.*
+
+![Whole map in Studio after M1e](../../../Previews/2026-12-17_map-m1e/map_overview.jpg)
+*The built map in Studio, from high above the south coast looking north (M1e). Fog was off for this shot. The coloured
+arrows are Studio's editor gizmo, not part of the map.*
+
+---
+
+## 2. Who does what
+
+| Role | Works in | Produces |
+|---|---|---|
+| **Owner** (game developer) | Roblox Studio, GitHub | Decisions, approvals, terrain import (a manual Studio dialog), test drives, File > Save |
+| **Map Claude** (chat) | Python in chat (`Tools/gen.py`, `Tools/preview.py`) | The data: `roads.json`, `markers.json`, heightmap and colour PNGs, `MAP_BRIEF.md`, the next task in `Docs/NEXT.md` |
+| **Claude Code** (on the owner's PC) | Roblox Studio through the Studio MCP, git | Luau build tools, the built place, the gate measurements, screenshots, `PROGRESS_ASSETS.md` entries, commits |
+
+The map Claude never touches Studio, and Claude Code never edits the data or runs the Python. They talk through the
+repo: the map Claude pushes data plus a task (`NEXT.md`) to `map-v2`; Claude Code pulls, builds, measures and pushes
+a report (commit + progress entry + previews). The map Claude reviews it and writes the next task.
+
+---
+
+## 3. The loop, step by step
+
+```
+ map Claude (chat)                     Claude Code + Studio (owner's PC)                 owner
+ ─────────────────                     ─────────────────────────────────                 ─────
+ gen.py → roads.json, markers.json,
+ heightmap_16bit.png, colormap.png
+ + MAP_BRIEF.md + Docs/NEXT.md
+        │ push to map-v2
+        ▼
+                                       0. git pull; check the brief's version line;
+                                          back up the place (.rbxm); load the JSON
+                                          into ServerStorage.MapV2Data
+                                       1. Terrain:Clear() ─────────────────────────►  Terrain Editor > Import
+                                                                                      (PNG, Position 0,460,0,
+                                          raycast check of 5 junction heights ◄────    Size 9500,1000,9500)
+                                          (|Δ| ≤ 3 or STOP)                           "terrain done"
+                                       2. change the build tools (minimal diffs)
+                                       3. build ONCE: BuildRoads → BuildMarkers →
+                                          BuildDealerships → BuildMarketplace
+                                          (→ BuildWaterfall)
+                                       4. gates (measured by raycasts, see §7)
+                                       5. screenshots → Assets/Previews/<date>_map-<stage>/
+                                       6. PROGRESS_ASSETS.md entry, commit, push ──────►  File > Save in Studio
+        ◄────────────── review the report; fix data problems; next NEXT.md
+```
+
+Rules that shape the loop:
+- **One place only.** Map work happens in the copy place `CarGame_MapV2` (id 101347881120570), never in the live game.
+  The old map is kept in `ServerStorage.OldMap` and is never deleted.
+- **Backup before every batch** of edits: an `.rbxm` export in `G:\roblox games\car-game-backups\`.
+- **Fresh terrain, single build.** BuildRoads carves and fills terrain (tunnel cuts, skirts beside roads). Running it
+  twice on the same terrain erodes tunnel cover and hides the drops that decide where rails go. So every stage clears
+  the terrain, the owner re-imports it, and the builders run exactly once.
+- **Game code (`src/`) is never edited** by map work. `tools/` (the old game's builders) get only small, named patches.
+- Every step leaves a dated entry at the top of `Assets/PROGRESS_ASSETS.md`, preview images, and a pushed commit.
+
+---
+
+## 4. Files
+
+```
+Assets/City/Map/
+  MAP_BRIEF.md            the brief: fixed decisions, widths, grades, heights, stages M0–M6, data version notes
+  Data/
+    roads.json            every road: centreline points, class, mode, width          (committed)
+    markers.json          plots, spawns, junctions, race starts, Marketplace, waterfall (committed)
+    heightmap_16bit.png   terrain heights, 2,375 px (1 px = 4 studs)                   (committed)
+    heightmap_8bit.png    fallback                                                     (committed)
+    colormap.png          terrain materials/colours                                    (committed)
+    preview.png           top-down check image                                         (local only)
+  Tools/
+    gen.py, preview.py    data generator and preview (run only by the map Claude, in chat)
+    BuildRoads.luau       roads, decks, tunnels, rails, terrain conform
+    BuildMarkers.luau     plots, car spawns, home spawns, junction labels, race starts
+    BuildWaterfall.luau   Ryusei Falls (greybox)
+  Docs/
+    NEXT.md               the current task, written by the map Claude
+    test-drive.md         checkpoints for the owner's drive, with teleport snippets
+    m0-report.md, map-streets.md   survey of the old map (M0)
+    MAP_WORKFLOW.md       this file
+tools/BuildDealerships.luau, tools/BuildMarketplace.luau   old game builders, patched to read map v2 markers
+Assets/Previews/2026-12-17_map-m1a … m1e/                    screenshots per stage
+Assets/PROGRESS_ASSETS.md                                    the log, newest first
+```
+
+---
+
+## 5. The data
+
+### Coordinates and terrain
+- Map 9,500 × 9,500, centre (0, 0). Plan coordinates convert as `X = x·7.91667 − 4750`, `Z = y·7.91667 − 4750`.
+- Terrain import region: Position (0, 460, 0), Size (9500, 1000, 9500). Black = Y −40, white = Y +960. Sea level 0.
+- Roads, plots and the Marketplace lot are already carved into the heightmap, so the terrain fits the road heights.
+
+### `roads.json` → `roads[]`
+| Field | Meaning |
+|---|---|
+| `id`, `name` | e.g. `kagero_pass`, "Kagero Pass" (names are original placeholders) |
+| `cls` | `highway` 80, `elevated` 70, `pass` / `skyline` / `arterial` / `connector` / `circuit` 64, `local` 48, `exit` / `hillclimb` 36, `alley` 28 |
+| `mode` | `ground` (90+), `bridge`, `tunnel`, `elevated` |
+| `width`, `lanes` | studs; 4 lanes at width ≥ 64, otherwise 2 |
+| `max_grade`, `achieved_grade` | grade limit for the class and the real maximum (highway 6%, pass 8%, Skyline/local 10%, exits 12%, hill climb 14%) |
+| `closed` | the last point joins the first (loops) |
+| `points` | `[x, y, z]` road-surface centreline, a point every ~16 studs |
+
+A road is split into pieces where its mode changes, e.g. `shrine_rd` (ground) → `shrine_rd_br1` (bridge, the Ryusei
+Bridge) → `shrine_rd_2` (ground). Pieces that continue each other share an end point.
+
+### `markers.json`
+`spawns` (35 home spawns), `dealership_plots` (25; 11 more come in M3), `car_spawn_points` (48), `junctions`
+(36 named points such as RB1–RB7 roundabouts, IC1–IC3 interchanges, U4, X1, K1, HC, SUMMIT), `race_starts` (7),
+`race_routes`, `marketplace` (lot centre, top height, 600 × 400), `waterfall` (top, bottom, width).
+
+---
+
+## 6. The build in Studio
+
+The JSON is loaded into `ServerStorage.MapV2Data` as StringValues (`Part1..n` for roads, `Markers1..n` for markers).
+Each builder is a Luau ModuleScript run once in edit mode. It removes only what it built before, using tags.
+
+### Output layout (the mini map reads the first three folders)
+| Folder in `workspace.City` | Contents |
+|---|---|
+| `Roads/` | ground and tunnel road slabs (part name = road class), the Marketplace `ParkingLot`; attribute `RoadId` |
+| `Expressway/` | bridge and elevated decks (`Deck`, `Ramp`), piers, deck walls, towers |
+| `Touge/` | mountain roads (`TougeRoad`), `GuardRail` |
+| `Plots/`, `SpawnPoints/`, `Markers/` | dealership plots, car spawns, home spawns, junction labels, race starts, the waterfall |
+
+### BuildRoads: what it does
+1. **Slabs:** consecutive points become anchored Asphalt slabs, 2 thick, with the top at the point height. Points on a
+   straight run are merged (heading within 1°), so the 128 roads become about 9,500 parts.
+2. **Junction mouths:** where two roads at the same level overlap, one yields. A road that ends inside another (a T)
+   yields to it; at a crossing the lower class yields. Since M1e, where roads *end* at the same point, the lower
+   class yields and a straight-through pair wins over a branch. The yielding road is cut at the other road's edge,
+   takes its height there, and blends the height change over 40 studs with banking. The result is one flush surface.
+3. **Decks:** concrete decks with side walls, piers about every 200 studs (Kaiko Bridge has two towers instead),
+   kerbs at the outer ends of the pier decks. Where a deck meets the ground (a "foot") it is flush, and the walls
+   stop 8 studs before it.
+4. **Tunnels:** 24 clear. Where the ground above has at least 5 studs of cover it gets walls and a roof and only the
+   inside is carved. Where it doesn't, it's an open cut with retaining walls and a concrete portal face where the cover starts.
+5. **Rails:** metal guard rails just outside the edge where the road sits more than 6 above the ground beside it, or (since M1e)
+   where water or a drop is within 12 studs (quays). Rails never stand on a road and stay open across junction mouths.
+6. **Terrain conform:** fill under roads that float, clear terrain that pokes through, and a 12-stud skirt at road
+   height beside ground roads, then a 24-stud slope down to the natural ground.
+
+The other builders: **BuildMarkers** (plots 110×120, car spawns, home spawns, labels), **BuildDealerships** (25 dealership
+buildings on the plots), **BuildMarketplace** (hall plus 24 car spots on the lot), **BuildWaterfall** (two textured
+water sheets, mist and a looping sound).
+
+---
+
+## 7. How each stage is checked (the gates)
+
+Every number comes from raycasts and overlap queries in the built place, not from the data.
+
+| Gate | Method | Target |
+|---|---|---|
+| Terrain height | ray down at RB3, RB5, K1, SUMMIT, X1 vs `markers.json` | \|Δ\| ≤ 3 |
+| Junction step | 4-stud grid within 80 studs of every junction and road-end mouth; top faces of ground slabs only; height step between neighbours with the grade removed | ≤ 0.5 |
+| Rails on roads | every `GuardRail` tested for overlap with road slabs | 0 |
+| Feet | deck top vs ground-road top where they meet | \|Δ\| ≤ 0.2 |
+| Tunnel cover | covered vs open-cut length per tunnel | reported |
+| Edge dents | ground 4 and 12 studs outside each road edge, every 64 studs; dent = more than 4 below the edge | ≤ 2% |
+| Poke-through | terrain above a road point | ≤ 0.5% |
+| Floating | road point more than 2 above the terrain (tunnels and overpasses excluded) | ≤ 1% |
+| Dealerships | collidable dealership parts overlapping road parts | 25 built, 0 overlaps |
+| Marketplace lot | parts touching the lot | only `market_access` |
+| Mini map | size of `MapService`'s map JSON at server boot (playtest) | under ~200 KB |
+
+---
+
+## 8. Stage history
+
+| Stage | Data | What happened | Key results |
+|---|---|---|---|
+| M0 | — | Survey of the old map; the copy place set up | `Docs/m0-report.md`, `Docs/map-streets.md` |
+| M1a | v4.0 | Old map stored, terrain imported, first road build; then terrain conform, bridge piers | `f544a07`, `43c6a02` |
+| M1b | v4.0 | Markers, 25 dealerships, Marketplace, boot test with the mini map | `cf3f7ce` |
+| M1c | v4.2 | Ridge circuit follows the ground; Marketplace moved clear of the Kurogane tunnel | `2924ae7` |
+| M1d | v4.3 | City streets, water bridges, alleys; junction mouths, rails outside the edge, flush feet, tunnels 24 clear, edge skirts | junction step FAIL: 149 pairs > 0.5 at 26 places, max 4.23; all other gates pass. `cefa437` |
+| M1e | v4.5 | Street Plan v2 (+20 streets), Ryusei Falls, shared-node landings, water-side rails | junction step FAIL but better: 80 pairs (0.05%) at 23 places, max 4.23; all other gates pass. `c29e0f8` |
+
+### M1e gate results
+| Gate | Result |
+|---|---|
+| Terrain Δ | RB3 −0.1, RB5 −0.3, K1 −0.2, SUMMIT 0.0, X1 −0.3 |
+| Junction step | **FAIL**: 80 of 159,754 pairs > 0.5, 23 places. Worst: 4.23 lake_loop_2/sakura_lane (−1840, −2320); 2.79 shrine_rd_2/skyline_shrine (−3680, −3440); 2.43 and 2.02 lake_loop_2/sakura_lane; 1.74 hz_e2/lake_loop_2 |
+| Rails on roads | 0 (39 rails, 34 on quay_rd) |
+| Feet | 17, worst +0.15 |
+| Tunnels covered/open | ginmon_ug 2357/783, kurogane 2486/776, south_tun_a 725/708, south_tun_b 725/708 |
+| Edge dents / poke / float | 0.11% / 0.03% / 0.24% |
+| Dealerships / lot | 25, 0 overlaps / only market_access |
+| Mini map | 199,917 bytes |
+
+### Open issues (to be fixed in the data)
+- The **lake_loop_2/sakura_lane** acute split, where the two roads have opposite grades, gives the worst steps (up to 4.23). shrine_rd_2/skyline_shrine is next (2.79).
+- **`drift_spur`** is an exact copy of `drift_access` (same points), so it yields along its whole length and builds nothing.
+- **`midtown_n2_br1`** is 176 studs long at street level but only crosses a narrow tunnel cut, so its side walls stand
+  on the flat street at U4.
+- **quay_rd** has 30-stud drops at the quay edge (now railed).
+- **kn_1** has one road point 25.5 studs under the terrain.
+- Visual notes: city street edges show about 1.5 studs of slab side; the Ryusei Bridge deck sits low over the river.
+
+### What comes next (from the brief)
+M2 junction pass (interchanges, underpasses, roundabouts) → M3 real-street districts and a prototype street → M4
+buildings → M5 vegetation and street furniture → M6 lighting and optimisation.
+
+---
+
+## 9. Screenshots
+
+All greybox: flat colours, no buildings yet except the dealerships and the Marketplace. Some shots show Studio's
+editor gizmo (coloured arrows or balls); ignore them.
+
+### M1e (data v4.5)
+![Ryusei Falls from the Ryusei Bridge](../../../Previews/2026-12-17_map-m1e/ryusei_falls.jpg)
+*Ryusei Falls, the river source: two textured water sheets over a 75-stud cliff into a plunge pool, seen from the
+Ryusei Bridge deck.*
+
+![Hanamori streets](../../../Previews/2026-12-17_map-m1e/hanamori_streets.jpg)
+*Hanamori residential grid (Street Plan v2), with one dealership on its plot.*
+
+![U4 overpass](../../../Previews/2026-12-17_map-m1e/u4_overpass.jpg)
+*U4: Midtown Avenue East (`midtown_n2_br1`) crossing the Ginmon underground's open cut on a short deck. The walls
+standing on the street are an open issue.*
+
+![Ginmon west portal](../../../Previews/2026-12-17_map-m1e/ginmon_west_portal.jpg)
+*Ginmon UG west portal (x ≈ −2850): the approach road crosses a street and drops into the open cut.*
+
+![Quay rails](../../../Previews/2026-12-17_map-m1e/quay_rails.jpg)
+*Docks: quay_rd along the bay with the new water-side rails; pier decks on the left.*
+
+![HC entry](../../../Previews/2026-12-17_map-m1e/hc_entry.jpg)
+*HC: the hill climb leaving Hakuren Rd.*
+
+![Worst junction step](../../../Previews/2026-12-17_map-m1e/worst_step_lake_loop_2_sakura_lane.jpg)
+*The worst remaining junction step: lake_loop_2/sakura_lane by the mountain lake, where slab edges show.*
+
+### M1d (data v4.3)
+![Kurogane portal](../../../Previews/2026-12-17_map-m1d/kurogane_portal.jpg)
+*Kurogane tunnel portal: retaining walls, portal face, roof where the cover starts.*
+
+![Kurogane from above](../../../Previews/2026-12-17_map-m1d/kurogane_from_above.jpg)
+*Kurogane tunnel from above: covered part and open cut.*
+
+![Ryusei Bridge](../../../Previews/2026-12-17_map-m1d/ryusei_bridge.jpg)
+*Ryusei Bridge (Shrine Rd over the river).*
+
+![Docks and piers](../../../Previews/2026-12-17_map-m1d/docks_piers.jpg)
+*Docks with the 4 flat pier decks at Y 8.*
+
+![Ginmon streets](../../../Previews/2026-12-17_map-m1d/ginmon_streets.jpg)
+*Ginmon district streets (City Street Plan v1).*
+
+![IC3 foot](../../../Previews/2026-12-17_map-m1d/ic3_foot.jpg)
+*IC3: the Minato ramp from the ring deck landing flush on the east highway.*
+
+![U4](../../../Previews/2026-12-17_map-m1d/u4.jpg)
+*U4 before data v4.4 (the Ginmon UG east end).*
+
+![Road edge](../../../Previews/2026-12-17_map-m1d/road_edge.jpg)
+*A city street edge: the terrain skirt beside the slab (about 1.5 studs of slab side still shows).*
+
+![HC entry M1d](../../../Previews/2026-12-17_map-m1d/hc_entry.jpg)
+*HC entry in M1d, for comparison with M1e.*
+
+### M1b / M1c (markers, dealerships, Marketplace)
+![Dealership D02](../../../Previews/2026-12-17_map-m1c/dealership_D02.jpg)
+*A dealership built on plot D02.*
+
+![Marketplace](../../../Previews/2026-12-17_map-m1c/marketplace.jpg)
+*The Marketplace hall and its 600 × 400 lot, reached by market_access from the west.*
+
+![Ridge circuit](../../../Previews/2026-12-17_map-m1c/ridge_circuit.jpg)
+*The ridge circuit following the ground (data v4.2).*
+
+![Mini map in play](../../../Previews/2026-12-17_map-m1b/minimap_play.jpg)
+*The in-game mini map drawing the new roads (M1b playtest).*
+
+### M1a (first build, quadrants and bridges)
+![North-west](../../../Previews/2026-12-17_map-m1a/nw.jpg)
+![North-east](../../../Previews/2026-12-17_map-m1a/ne.jpg)
+![South-west](../../../Previews/2026-12-17_map-m1a/sw.jpg)
+![South-east](../../../Previews/2026-12-17_map-m1a/se.jpg)
+*The four quadrants from above after the first build (data v4.0, before the city streets were added).*
+
+![Kumo Bridge](../../../Previews/2026-12-17_map-m1a/kumo_bridge.jpg)
+*Kumo Bridge over the mountain lake (Skyline).*
+
+![Kaiko Bridge](../../../Previews/2026-12-17_map-m1a/kaiko_bridge.jpg)
+*Kaiko Bridge over the bay, with its two towers.*
+
+![Hill climb hairpin](../../../Previews/2026-12-17_map-m1a/hillclimb_hairpin.jpg)
+*A hill climb hairpin (36 wide, up to 14%).*
