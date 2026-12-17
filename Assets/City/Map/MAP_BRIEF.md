@@ -1,4 +1,4 @@
-# Car Game Map: Claude Code Brief (v4.1, 17 Dec 2026)
+# Car Game Map: Claude Code Brief (v4.2, 17 Dec 2026)
 
 You build the new map. Before acting, read this file, `Assets/PIPELINE.md`, `Assets/City/Shibuya/NOTES.md`, `Assets/City/Map/Docs/map-streets.md` and `CLAUDE.md`. Work one stage at a time, report back after each, and log it at the top of `Assets/PROGRESS_ASSETS.md`.
 
@@ -108,7 +108,7 @@ Columns A–D run west→east (X −4750, −2375, 0, 2375). Rows 1–4 run nort
    - `BuildDealerships.luau`: the constant `GROUND` becomes per-marker (plot ground = marker Y minus BuildCity's marker offset). Nothing else changes. Run it.
    - `BuildMarketplace.luau`:
      - Set `CENTER` and `LOT_TOP` from `markers.json` `marketplace`, and make every absolute Y an offset from `LOT_TOP`.
-     - The builder must create the `ParkingLot` part (600×1×560, top = `LOT_TOP`) in `City.Roads` first.
+     - The builder must create the `ParkingLot` part (600×1×400, top = `LOT_TOP`; size from markers.json) in `City.Roads` first.
      - Delete the Driveway/RoadSign lines: entry is by `market_access` on the west edge.
      - Keep `Spots`/`MarketSpot1..24` as they are. Run it.
 6. **Test drive** with an existing car. Check:
@@ -149,6 +149,7 @@ Columns A–D run west→east (X −4750, −2375, 0, 2375). Rows 1–4 run nort
 - Document scale, pivots, export settings and naming in `Assets/City/Map/Docs/`.
 
 ## 8. Data notes
+- **v4.2:** the ridge circuit now follows the ground (+455 at the `ridge_link` junction down to about +340 on the far side, max 10%) instead of sitting flat on a raised plinth. The Marketplace lot is 600×400, centre moved 80 studs south, so the Kurogane tunnel no longer runs along its edge. Terrain over every tunnel has at least 9 studs of cover, except under the city roads that cross them (M2).
 - **v4.1:** the ridge circuit moved about 135 studs south, off the Skyline. It's flat at +455 and joined to the Skyline by `ridge_link`. `torii_lane` now meets Shrine Rd at a right angle. There are 62 roads, and no ground roads run side by side at different heights.
 - **K3 dropped:** no safe room between the ridge circuit and the pass. The hill climb starts at HC on Hakuren Rd. RB5 has 3 arms.
 - **Kirigaoka** sits on a hillside, about +30 to +270.

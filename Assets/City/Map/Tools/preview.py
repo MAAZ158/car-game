@@ -1,5 +1,5 @@
 import json, numpy as np, cv2
-OUT="../Data"; TER=np.load(f"{OUT}/_ter.npy"); S=1500
+OUT="out"; TER=np.load(f"{OUT}/_ter.npy"); S=1500
 T=cv2.resize(TER,(S,S),interpolation=cv2.INTER_AREA)
 C=cv2.cvtColor(cv2.imread(f"{OUT}/colormap.png"),cv2.COLOR_BGR2RGB)
 C=cv2.resize(C,(S,S),interpolation=cv2.INTER_NEAREST).astype(np.float32)

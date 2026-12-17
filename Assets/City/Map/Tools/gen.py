@@ -11,7 +11,7 @@ from scipy.interpolate import RBFInterpolator
 from scipy.ndimage import gaussian_filter1d
 from svgpathtools import parse_path
 
-OUT = "../Data"
+OUT = "/home/claude/mapgen/out"
 os.makedirs(OUT, exist_ok=True)
 MAP = 9500.0; SCALE = MAP / 1200.0; HALF = MAP / 2   # studs per plan unit
 HS = MAP / 12000.0          # height scale vs the 12k design
@@ -159,7 +159,7 @@ road("shrine_rd", "Shrine Road", "arterial", "ground", "M40,165 Q180,180 330,215
 road("skyline_mid", "Kumogiri Skyline", "skyline", "ground", "M935,148 C905,160 880,140 850,112 S790,80 760,90 S690,112 660,96 S620,84 600,88 S572,98 565,104")
 road("skyline_w", "Kumogiri Skyline (west)", "skyline", "ground", "M395,104 C370,96 335,88 300,110 S240,128 200,102")
 road("ridge_link", "Ridge Circuit Link", "local", "ground", "M625,87 C624,94 626,100 625,108")
-road("ridge_circuit", "Ridge Circuit", "local", "ground", "M565,142 A60,34 0 1 1 685,142 A60,34 0 1 1 565,142 Z")
+road("ridge_circuit", "Ridge Circuit", "local", "ground", "M625,108 A60,34 0 1 1 625,176 A60,34 0 1 1 625,108 Z")
 road("hakuren_rd", "Hakuren Road", "pass", "ground", "M1000,250 C1030,285 1075,292 1100,268 S1128,232 1160,262")
 road("kumo_bridge", "Kumo Bridge", "skyline", "bridge", "M565,104 L395,104")
 # switchback roads (generated later): skyline summit descent, skyline shrine descent, hill climb, K exits
@@ -324,7 +324,9 @@ def profile(r):
             a = pv[0] if pinned[0] else raw[0]; b = pv[-1] if pinned[-1] else raw[-1]
             h = np.linspace(a, b, N); pinned[[0, -1]] = True; h[0], h[-1] = a, b
         if r["id"] == "ridge_circuit":
-            h = np.full(N, float(pv[pinned].mean()) if pinned.any() else float(raw.mean()))
+            # closed loop that follows the ground (v4.2): smoothed terrain, wrap-around, graded, seam tied
+            h = gaussian_filter1d(raw, 10, mode="wrap"); h[pinned] = pv[pinned]
+            h = grade_limit(h, pinned, r["max_grade"], ds)  # loop starts and ends at the ridge_link junction
         else:
             h = grade_limit(h, pinned, r["max_grade"], ds)
     elif mode == "bridge":
@@ -522,7 +524,7 @@ for p in plots:
     poly = np.round(plot_rect(p["c"], p["look"]) * PX).astype(np.int32)
     cv2.fillPoly(PM, [poly], 1); cv2.fillPoly(PH, [poly], p["h"] - 0.5)
 # Marketplace lot (600 x 560 studs) at Tunnel Hill, entered from Market St via market_access
-MKT_C = np.array([565.0, 490.0]); MKT_W, MKT_D = 600, 560
+MKT_C = np.array([565.0, 500.2]); MKT_W, MKT_D = 600, 400
 ma = [r for r in order if r["id"] == "market_access"][0]
 MKT_Y = float(ma["h"][-1]) + 0.05
 mw, md = MKT_W / 2 / SCALE, MKT_D / 2 / SCALE
@@ -537,6 +539,18 @@ blend = (Pn * (1 - s2) + TER * s2).astype(np.float32)
 keep = (M == 1) | water
 TER = np.where(keep, TER, blend).astype(np.float32)
 C_PLOT = PM.astype(bool)
+# v4.2: tunnel cover >= 12 studs over the inner tunnel (BuildRoads opens a trench where cover < 5)
+TM = np.zeros((RES, RES), np.uint8); TH = np.zeros((RES, RES), np.float32)
+for a in order:
+    if a["mode"] != "tunnel": continue
+    P, H = a["P"], a["h"]; w = int(round((a["width"] / 2 + 16) / 4))
+    for i in range(14, len(P) - 15):
+        p0 = tuple(np.round(P[i] * PX).astype(int)); p1 = tuple(np.round(P[i + 1] * PX).astype(int))
+        cv2.line(TM, p0, p1, 1, 2 * w + 1); cv2.line(TH, p0, p1, float(max(H[i], H[i + 1]) + 40 + 12), 2 * w + 1)
+td, tl = cv2.distanceTransformWithLabels((1 - TM).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+ys, xs = np.nonzero(TM == 1); lut3 = np.zeros(tl.max() + 1, np.float32); lut3[tl[ys, xs]] = TH[ys, xs]
+Tn = lut3[tl]; s3 = np.clip(td / 15.0, 0, 1); s3 = s3 * s3 * (3 - 2 * s3)
+TER = np.where(water | (M == 1) | ((TM == 0) & (td > 15)), TER, np.maximum(TER, Tn * (1 - s3) + TER * s3)).astype(np.float32)
 
 def district_of(x, y, cls):
     if cls == "highway": return "Highway"

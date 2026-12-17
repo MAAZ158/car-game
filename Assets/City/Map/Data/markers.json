@@ -231,7 +231,7 @@
    "home": 1,
    "pos": [
     3079.6,
-    19.2,
+    29.9,
     3301.2
    ]
   },
@@ -902,11 +902,11 @@
   "center": [
    -277.1,
    39.5,
-   -870.8
+   -790.1
   ],
   "size": [
    600,
-   560
+   400
   ],
   "entrance_from": "market_access (west edge, from Market St)",
   "note": "workspace.Marketplace is rebuilt here by tools/BuildMarketplace.luau with CENTER/LOT_TOP set to these values; ground already flattened to center.Y - 0.05"
@@ -1651,7 +1651,7 @@
   ],
   "U4": [
    380.0,
-   18.7,
+   57.3,
    1939.6
   ],
   "U5": [
@@ -1758,7 +1758,7 @@
  "race_starts": {
   "tunnel_sprint": [
    -316.7,
-   49.2,
+   58.3,
    -1187.5
   ],
   "core_nw": [
