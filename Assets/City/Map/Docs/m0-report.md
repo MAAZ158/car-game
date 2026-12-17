@@ -4,9 +4,9 @@ Prep and survey only: nothing was built or installed, and nothing in Studio, `sr
 The street survey is in [map-streets.md](map-streets.md).
 
 ## Preconditions
-- **P1 FAIL:** Studio is connected, but the open place is "Place1", not `CarGame_MapV2`. The survey only reads the
-  map, so it was done anyway. The owner needs to use File > Save As > CarGame_MapV2 before M1.
-- **P2 OK:** the pack came from `CAR GAME DEV\GAME MAP\Car-Game-Map-Pack.zip`, not Downloads. Counts checked: 60 roads,
+- **P1 OK (updated 2026-12-17):** the map copy is a new place in the car game experience, place id **101347881120570**
+  (Studio shows it as "Place2"; renaming it failed because the API key lacks `universe.place:write`). Before every
+  build step, Studio must report this place id. The real game (root place 118121598057756) is never edited by map work.
   25 dealership plots, 48 car spawn points, 35 spawns. The PNGs are backed up in `car-game-backups\map\` (git-ignored
   here).
 
