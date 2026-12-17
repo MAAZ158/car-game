@@ -3,6 +3,13 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-17 — Map M0: pack + street survey (branch `map-v2`)
+- Map pack unpacked to `City/Map/` (60 roads, 25 plots, 48 car spawn points, 35 spawns checked). Its PNGs are backed up
+  in `car-game-backups/map/`. Survey of the old city's streets (read-only) is in `City/Map/Docs/map-streets.md`.
+- Tools respond: Blender 5.3.0, BlenderGIS 2.2.14, the BlenderMCP socket, three 0.187.0; StreamingEnabled is on. The open
+  place is still "Place1", not `CarGame_MapV2`.
+- Next: M1 (greybox terrain, roads, markers) once the place copy exists and the owner approves.
+
 ## 2026-12-15 — Meshy test: a Meshy-generated car against the scripted Kaze RS
 **Goal:** decide which pipeline to use for future cars. Nothing in the game changed: the Kaze RS, `car-kaze-rs` and main are
 untouched. Details, rebuild steps and source report: `Cars/Kaze_RS_Meshy/NOTES.md`.
