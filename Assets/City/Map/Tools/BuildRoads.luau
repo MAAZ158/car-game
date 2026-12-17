@@ -246,16 +246,69 @@ for _, rd in RD do
 		end
 	end
 end
+-- Shared end nodes (M1e 2a): two or more ground roads END at one node. The lower rank yields (tie: the later road).
+-- Two roads that continue each other's line (≤ 30° bend) never yield to each other, and such a through pair wins
+-- over a road that only branches off there, so no pair is left with neither yielding.
+local sharedYield: { [any]: { [number]: { [any]: boolean } } } = {}
+local sharedCount = 0
+local function outDir(rd: any, e: number): Vector3
+	local v = rd.P[if e == 1 then 2 else #rd.P - 1] - rd.P[e]
+	return Vector3.new(v.X, 0, v.Z).Unit
+end
+for _, rd in RD do
+	sharedYield[rd] = { [1] = {}, [#rd.P] = {} }
+end
+for _, rd in RD do
+	if not rd.r.closed and isGround(rd) then
+		for _, e in { 1, #rd.P } do
+			local p = rd.P[e]
+			local node = { { rd = rd, e = e } }
+			for other, h in near(p, 6, rd) do
+				if not other.r.closed and isGround(other) and h.d < 3 then
+					for _, oe in { 1, #other.P } do
+						if flat(other.P[oe] - p) < 3 and math.abs(other.P[oe].Y - p.Y) < SAME_LEVEL then
+							table.insert(node, { rd = other, e = oe })
+						end
+					end
+				end
+			end
+			local function cont(a: any, b: any): boolean
+				return outDir(a.rd, a.e):Dot(outDir(b.rd, b.e)) < -0.87
+			end
+			local function thru(a: any): boolean
+				for _, b in node do
+					if b ~= a and cont(a, b) then
+						return true
+					end
+				end
+				return false
+			end
+			local me = node[1]
+			for k = 2, #node do
+				local o = node[k]
+				if not cont(me, o) then
+					local mt, ot = thru(me), thru(o)
+					local lower = rd.rank < o.rd.rank or (rd.rank == o.rd.rank and rd.idx > o.rd.idx)
+					if (ot and not mt) or (mt == ot and lower) then
+						sharedYield[rd][e][o.rd] = true
+						sharedCount += 1
+					end
+				end
+			end
+		end
+	end
+end
 local function yieldsTo(rd: any, i: number): (any?, Hit?)
 	local p = rd.P[i]
 	local pick, pickHit = nil, nil
 	for other, h in near(p, 45, rd) do
-		if h.d < other.w / 2 and math.abs(p.Y - h.y) < SAME_LEVEL and interior(other, h.s) then
-			local fromStart, fromEnd = rd.arc[i], rd.L - rd.arc[i]
+		local fromStart, fromEnd = rd.arc[i], rd.L - rd.arc[i]
+		local shared = (fromStart < 2 * other.w and sharedYield[rd][1][other]) or (fromEnd < 2 * other.w and sharedYield[rd][#rd.P][other])
+		if h.d < other.w / 2 and math.abs(p.Y - h.y) < SAME_LEVEL and (interior(other, h.s) or shared) then
 			local stem = (stemOf[rd][1] == other and fromStart < 2 * other.w) or (stemOf[rd][#rd.P] == other and fromEnd < 2 * other.w)
 			local through = not stem
 				and (rd.rank < other.rank or (rd.rank == other.rank and (rd.w < other.w or (rd.w == other.w and rd.idx > other.idx))))
-			if (stem or through) and (not pickHit or h.d < pickHit.d) then
+			if (stem or through or shared) and (not pickHit or h.d < pickHit.d) then
 				pick, pickHit = other, h
 			end
 		end
@@ -559,16 +612,20 @@ for _, ri in runInfo do
 				wallCount += 1
 			end
 		end
-	elseif touge then
+	elseif r.mode == "ground" then
 		-- Rails (2c) where the road sits more than RAIL_DROP above the terrain beside it (checked at ¼, ½, ¾), outside
-		-- the edge, never on a road surface, and open across junction mouths.
+		-- the edge, never on a road surface, and open across junction mouths. M1e 2b: on every ground road, also where
+		-- the terrain within 12 studs of the edge is water or drops more than RAIL_DROP (quays, river banks).
 		for _, sx in { -1, 1 } do
 			local high = false
 			for _, t in { 0.25, 0.5, 0.75 } do
-				local p = (topCf * CFrame.new(sx * (w / 2 + 3), 0, (t - 0.5) * len)).Position
-				local g = groundY(p.X, p.Z, p.Y + 50)
-				if not g or p.Y - g > RAIL_DROP then
-					high = true
+				for _, off in if touge then { 3, 12 } else { 12 } do
+					local p = (topCf * CFrame.new(sx * (w / 2 + off), 0, (t - 0.5) * len)).Position
+					local g = groundY(p.X, p.Z, p.Y + 50)
+					local wHit = workspace:Raycast(p + Vector3.new(0, 50, 0), Vector3.new(0, -150, 0), waterParams)
+					if not g or p.Y - g > RAIL_DROP or (wHit and wHit.Material == Enum.Material.Water) then
+						high = true
+					end
 				end
 			end
 			if high then
@@ -810,8 +867,8 @@ for id, v in tunnelLen do
 	table.insert(tl, ("%s %d/%d"):format(id, v.covered, v.open))
 end
 table.sort(tl)
-local msg = string.format("BuildRoads: Roads %d, Expressway %d, Touge %d, TunnelShell %d; points merged away %d; mouth cuts %d; rails %d, deck walls %d, kerbs %d, portal faces %d; tunnel boxes %d; conform %d (fills %d, skirt chunks %d); tunnels covered/open %s; roads without parts: %s",
-	count.Roads, count.Expressway, count.Touge, count.TunnelShell, count.merged, nCuts, railCount, wallCount, kerbs, portalCount, #carve, #conform, #fills, #skirts,
+local msg = string.format("BuildRoads: Roads %d, Expressway %d, Touge %d, TunnelShell %d; points merged away %d; mouth cuts %d (shared-node yields %d); rails %d, deck walls %d, kerbs %d, portal faces %d; tunnel boxes %d; conform %d (fills %d, skirt chunks %d); tunnels covered/open %s; roads without parts: %s",
+	count.Roads, count.Expressway, count.Touge, count.TunnelShell, count.merged, nCuts, sharedCount, railCount, wallCount, kerbs, portalCount, #carve, #conform, #fills, #skirts,
 	table.concat(tl, ", "), #missing == 0 and "none" or table.concat(missing, ", "))
 print(msg)
 _G.MapV2Mouths = mouths -- for the junction step measurement

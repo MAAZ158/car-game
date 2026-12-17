@@ -3,6 +3,38 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-17 — Map M1e: data v4.5, Street Plan v2, Ryusei Falls, junction landings (branch `map-v2`)
+- **Data v4.5:**
+  - Brief v4.5, 128 roads. `MapV2Data` replaced (Part1–4 + Markers1); PNG backups overwritten.
+  - Terrain re-imported by the owner: RB3 −0.1, RB5 −0.3, K1 −0.2, SUMMIT 0.0, X1 −0.3.
+- **`Tools/BuildRoads.luau`:**
+  - **(a) Shared end nodes:** where ground roads end at the same node, the lower rank yields (tie: the later road). Two roads that continue each other's line (≤ 30° bend) never yield, and such a through pair wins over a road branching off there. 12 shared-node yields.
+  - **(b) Water-side rails:** every ground road also gets rails where the ground 12 studs out is water or drops more than 6. Touge roads keep the +3 check. 39 rails, 34 of them on quay_rd.
+- **New `Tools/BuildWaterfall.luau`:**
+  - Ryusei Falls in `City.Markers.Waterfall` (tag `MapV2Water`): 2 Glass sheets (36 wide, drop 75) with a scrolling Creator Store water texture, a mist emitter, and a free looping waterfall sound (RollOff 300).
+  - It must run after BuildMarkers, which rebuilds Markers.
+  - Checked in a playtest: the texture offset moves and the sound loads and plays.
+- **Build:**
+  - BuildRoads ran once on the fresh terrain: Roads 6868, Expressway 1439, Touge 1186, TunnelShell 837; 255 mouth cuts; 838 deck walls.
+  - Then BuildMarkers, BuildDealerships (25), BuildMarketplace (24 spots), BuildWaterfall. OldMap tags 0.
+- **Gates:**
+  - **Junction step: FAIL**, but better than M1d. 80 of 159,754 pairs over 0.5 (0.05%), at 23 places; M1d had 149 at 26. The max is still 4.23 at lake_loop_2/sakura_lane (−1840, −2320), the acute split.
+  - **Rails on roads:** 0.
+  - **Feet:** 17, worst +0.15 (spur→kagero_pass). kumo_bridge→k4 reads "no top" because k4 now yields to skyline_w there; that foot is flush on skyline_w.
+  - **Tunnels, covered/open:** ginmon_ug 2357/783, kurogane 2486/776, south_tun_a 725/708, south_tun_b 725/708.
+  - **Edge dents:** 0.11%.
+  - **Poke-through:** 0.03%, including one kn_1 point 25.5 under terrain.
+  - **Floating:** 0.24%.
+  - **Dealerships and lot:** 25 dealerships, 0 overlaps; only market_access touches the lot.
+  - **Mini map:** 199,917 bytes. The boot log is clean apart from the known items.
+- **Data problems found:**
+  - `drift_spur` is an exact copy of `drift_access` (same points), so it yields everywhere and builds no parts.
+  - `midtown_n2_br1` is 176 long at street level (Y 18) but only crosses the narrow Ginmon cut, so its side walls stand on the flat street.
+  - quay_rd still has 30-stud drops at the quay edge; it now has rails along them.
+  - The lake_loop_2/sakura_lane split and the shrine_rd_2/skyline_shrine junction are still the worst steps.
+- **Previews:** `2026-12-17_map-m1e/` (8 shots).
+- **Next:** the map Claude fixes the data items above; then the owner's test drive.
+
 ## 2026-12-17 — Map M1d: data v4.3 + build fixes (junctions, rails, feet, tunnels, edges) (branch `map-v2`)
 - **Data v4.3:**
   - Checked: brief v4.3, 106 roads, 25 plots, 48 car spawns, 35 spawns. `MapV2Data` was replaced and the PNG backups overwritten.
