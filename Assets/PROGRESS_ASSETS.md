@@ -5,7 +5,7 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 
 ## 2026-12-17 — Map M0: pack + street survey (branch `map-v2`)
 - Map pack unpacked to `City/Map/` (60 roads, 25 plots, 48 car spawn points, 35 spawns checked). Its PNGs are backed up
-  in `car-game-backups/map/`. Survey of the old city's streets (read-only) is in `City/Map/Docs/map-streets.md`.
+  in `car-game-backups/map/`. Survey of the old city's streets (read-only) is in `City/Map/Docs/map-streets.md`. Checks and conflicts: `City/Map/Docs/m0-report.md`.
 - Tools respond: Blender 5.3.0, BlenderGIS 2.2.14, the BlenderMCP socket, three 0.187.0; StreamingEnabled is on. The open
   place is still "Place1", not `CarGame_MapV2`.
 - Next: M1 (greybox terrain, roads, markers) once the place copy exists and the owner approves.
