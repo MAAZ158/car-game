@@ -37,3 +37,7 @@ Assets/**/*.zip
 !Assets/Previews/**/*.jpg
 !Assets/Previews/**/*.jpeg
 __pycache__/
+# ...and the map terrain images (heightmap + colormap), so the map Claude can deliver them through git
+!Assets/City/Map/Data/heightmap_16bit.png
+!Assets/City/Map/Data/heightmap_8bit.png
+!Assets/City/Map/Data/colormap.png
