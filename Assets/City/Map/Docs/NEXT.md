@@ -8,6 +8,7 @@ Place 101347881120570 only (STOP if PlaceId == 118121598057756). src/ untouched.
 - `drift_spur` removed (it was a copy of `drift_access`).
 - `midtown_n2_br1` shortened to 112 studs, so it spans only the Ginmon cut.
 - `sakura_lane` leaves the lake loop at a right angle (the 4.23 acute split is gone in data).
+- The Ryusei Bridge deck arches 8 studs: 16–18 above the river (was 8–10).
 - 127 road pieces; 25 plots, 48 car spawns, 35 spawns. Junction heights unchanged.
 
 ## Steps

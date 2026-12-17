@@ -409,7 +409,7 @@ def profile(r):
         a = pv[0] if pinned[0] else raw[0]; b = pv[-1] if pinned[-1] else raw[-1]
         if pinned[0] and not pinned[-1]: b = a  # pier: flat deck out over the water
         if pinned[-1] and not pinned[0]: a = b
-        t = np.linspace(0, 1, N); h = a + (b - a) * t + (30 * np.sin(np.pi * t) if r["id"] == "kaiko_bridge" else 0)
+        t = np.linspace(0, 1, N); h = a + (b - a) * t + {"kaiko_bridge": 30, "shrine_rd_br1": 8}.get(r["id"], 0) * np.sin(np.pi * t)
     elif mode == "tunnel":
         a = pv[0] if pinned[0] else raw[0]; b = pv[-1] if pinned[-1] else raw[-1]
         pinned[[0, -1]] = True
