@@ -3,6 +3,44 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-17 — Map M1d: data v4.3 + build fixes (junctions, rails, feet, tunnels, edges) (branch `map-v2`)
+- **Data v4.3:**
+  - Checked: brief v4.3, 106 roads, 25 plots, 48 car spawns, 35 spawns. `MapV2Data` was replaced and the PNG backups overwritten.
+  - Terrain re-imported by the owner. RB3 −0.1, RB5 −0.3, K1 −0.4, SUMMIT 0.0, X1 −0.3.
+- **`Tools/BuildRoads.luau`:**
+  - **(a) alley:** rank 0, built in Roads/.
+  - **(b) Junction mouths:** a road that ends inside another (a T) yields; where two through roads cross, the lower rank yields. The yielding road is cut at the other road's edge and takes its height. The correction is spread over 40 studs, and the last 40 studs are banked to the other road's cross-slope. 182 cuts.
+  - **(c) Rails:** outside the edge (w/2 + 1), built in spans. They skip within another road's w/2 + 16, and any span that would touch a road slab.
+  - **(d) Deck walls:** they stop 8 studs before a foot and open across other decks' mouths.
+  - **(e) Tunnels:** clearance 24, slabs ≤ 64 long so cover is judged locally. Portal faces where the cover starts. Carve from 3 below the road. No grass near the tunnel floor (blades grew through the road).
+  - **(f) Bridges:** piers on every bridge except Kaiko (towers), and kerbs on the 4 outer pier ends.
+  - **(g) Skirt:** terrain beside ground roads at edge height for 12, then stepped down over 24. Not over water or other roads. Clears no longer dig beside the edge.
+  - **Re-run warning:** run it once on freshly imported terrain. During development 4 runs on one terrain cut tunnel cover each time (south_tun_a 725 → 661 covered) and hid the rail drop, so the owner re-imported and the final build ran once.
+- **Final build:**
+  - Roads 5511, Expressway 1457, Touge 1157, TunnelShell 753.
+  - 1 rail, 850 deck walls, 4 kerbs, 8 portal faces, 3501 skirt chunks.
+  - Then BuildMarkers (48 car spawns), BuildDealerships (25), BuildMarketplace (24 spots).
+- **Gates:**
+  - **Junction step: FAIL.** Sampled within 80 of 115 junctions and mouths, top faces only, grade removed: 149 of 134,219 pairs over 0.5 (0.11%), at 26 places, max 4.23. Causes:
+    - an acute split with opposite grades (lake_loop_2/sakura_lane);
+    - roads that end at the same node, so neither yields (hakuren_rd/kagero_pass, skyline_summit/hill_climb, skyline_shrine/skyline_w);
+    - steep mountain junctions (skyline_shrine/shrine_rd_2, shrine_rd/nagamichi).
+  - **Rails on roads:** 0 (1 rail in total; the v4.3 heightmap gives the touge roads a shoulder, so few spots drop more than 6 at edge+3).
+  - **Feet:** 15, worst +0.15 (spur→kagero_pass) and +0.13 (IC3); no walls within 8.
+  - **Tunnels, covered/open:** kurogane 2518/772, ginmon_ug 1827/799, south_tun_a 725/708, south_tun_b 725/708.
+  - **Edge dents:** 12/9139 = 0.13%.
+  - **Poke-through:** 3/11417 = 0.03%. **Floating:** 25/9864 = 0.25%.
+  - **Dealerships and lot:** 25 dealerships, 0 overlaps; only market_access touches the lot.
+  - **Mini map:** 167,765 bytes. The boot log is clean apart from the known early PlayerDots drops.
+- **Data problems found:**
+  - midtown_n2 and nishi_1 cross ginmon_ug's east portal ramp while it is still an open cut, so they span a 15–26-stud trench as a bare slab.
+  - quay_rd has 30-stud drops beside it at x ≈ 3957.
+- **Docs:** `test-drive.md` (v4.3) has checkpoints 14–19 in both teleport tables; checkpoint 10 is at 24 clear.
+- **Previews:** `2026-12-17_map-m1d/` (9 shots).
+- **Next:**
+  - The map Claude decides on the 26 step places (data: flat landings, yielding at shared end nodes, the acute split) and the ginmon_ug crossings.
+  - Then the owner's test drive.
+
 ## 2026-12-17 — Map M1: spawn diagnosis (branch `map-v2`, read only, no fix)
 - **Edit-mode check:**
   - 25 DealershipPlot tags, all in `workspace.City.Plots`, none in ServerStorage.
