@@ -179,9 +179,9 @@ road("docks_rd", "Docks Road", "arterial", "ground", "M1078,566 C1086,640 1070,7
 road("kirigaoka_e", "Kirigaoka East Link", "arterial", "ground", "M1070,300 C1100,292 1130,308 1160,300")
 road("kirigaoka_w", "Kirigaoka West Link", "arterial", "ground", "M760,450 C780,444 800,456 820,450")
 road("kirigaoka_gate", "Kirigaoka Gate (U1)", "arterial", "ground", "M850,515 C856,530 844,545 850,560")
-road("farm_ug_appr", "Ginmon UG approach", "arterial", "ground", "M200,845 C240,838 270,852 305,845")
+road("farm_ug_appr", "Ginmon UG approach", "arterial", "ground", "M200,845 C215,842 228,847 240,845")
 road("kurogane", "Kurogane Tunnel", "arterial", "tunnel", "M345,450 C460,440 620,462 760,450")
-road("ginmon_ug", "Ginmon Underground", "arterial", "tunnel", "M305,845 L641,845")
+road("ginmon_ug", "Ginmon Underground", "arterial", "tunnel", "M240,845 L641,845")
 road("south_tun_a", "South Tunnel A", "arterial", "tunnel", "M760,920 C768,990 752,1050 760,1105")
 road("south_tun_b", "South Tunnel B", "arterial", "tunnel", "M990,920 C982,990 998,1050 990,1105")
 road("bamboo_lane", "Bamboo Lane", "connector", "ground", "M480,330 C540,352 600,300 650,330 S720,352 770,320")
@@ -410,14 +410,16 @@ def profile(r):
 order = []
 WATER0 = (ocean | bay | lake1 | lake2 | river).astype(np.uint8)
 WDIST = cv2.distanceTransform((1 - WATER0).astype(np.uint8), cv2.DIST_L2, 5)  # px to nearest water
+OVERPASS = {"midtown_n2": [(600, 845)]}  # v4.4: short deck over a tunnel's open portal cut
 WATER_SPLIT = {"shrine_rd", "lake_loop", "pier_1", "pier_2", "pier_3", "pier_4"}  # Kaiko ends + quay keep v4.2 behaviour
 BRIDGE_NAMES = {"shrine_rd": "Ryusei Bridge", "lake_loop": "Lake Inlet Bridge"}
 def split_water(r):
     """v4.3: a ground road that crosses water becomes ground pieces + bridge pieces (bridges profiled last)."""
     P = r["P"]; N = len(P)
-    if r["mode"] != "ground" or N < 4 or r["id"] not in WATER_SPLIT: return [r], []
+    if r["mode"] != "ground" or N < 4 or (r["id"] not in WATER_SPLIT and r["id"] not in OVERPASS): return [r], []
     ii = np.clip((P[:, 1] * PX).astype(int), 0, RES - 1); jj = np.clip((P[:, 0] * PX).astype(int), 0, RES - 1)
-    wet = WDIST[ii, jj] < (r["width"] / 2 + 6) / 4.0
+    wet = (WDIST[ii, jj] < (r["width"] / 2 + 6) / 4.0) if r["id"] in WATER_SPLIT else np.zeros(N, bool)
+    for ox, oy in OVERPASS.get(r["id"], []): wet |= np.hypot(P[:, 0] - ox, P[:, 1] - oy) < 40.0 / SCALE
     if not wet.any(): return [r], []
     w = wet.copy()
     for k in np.nonzero(wet)[0]: w[max(0, k - 3):k + 4] = True
@@ -520,6 +522,37 @@ for r in order:
         h = grade_limit(h, pin, r["max_grade"] * 1.15, SAMPLE * SCALE)
         r["h"] = h
     gdone.append(r)
+# v4.4: level landings at every ground junction. Each node takes the height of the earliest road through it;
+# every ground road point within the landing radius is pinned to it, then each road is re-graded around it.
+RANKC = {"highway": 5, "pass": 4, "skyline": 4, "arterial": 3, "circuit": 3, "connector": 2, "local": 1, "exit": 1,
+         "hillclimb": 1, "alley": 0}
+gr = [r for r in order if r["mode"] == "ground"]
+nodes = []  # (x, y, h, radius)
+for r in gr:
+    for e in (0, len(r["P"]) - 1):
+        x, y = r["P"][e]; best = None
+        for q in gr:
+            if q is r: continue
+            dd = np.hypot(q["P"][:, 0] - x, q["P"][:, 1] - y); k = int(dd.argmin())
+            if dd[k] < (q["width"] / 2 + 6) / SCALE and (k <= 3 or k >= len(q["P"]) - 4):  # end meets end only
+                key = (RANKC.get(q["cls"], 1), -order.index(q))
+                if best is None or key > best[0]: best = (key, q, k)
+        if best is None: continue
+        q, k = best[1], best[2]
+        if (RANKC.get(r["cls"], 1), -order.index(r)) > best[0]: hn = float(r["h"][e])  # r is the bigger road: others yield
+        else: hn = float(q["h"][k])
+        rad = (max(q["width"], r["width"]) / 2 + 10) / SCALE
+        if any(np.hypot(n[0] - x, n[1] - y) < rad for n in nodes): continue
+        nodes.append((x, y, hn, rad))
+for r in gr:
+    pin = np.zeros(len(r["P"]), bool); val = np.zeros(len(r["P"]))
+    for x, y, hn, rad in nodes:
+        m = np.hypot(r["P"][:, 0] - x, r["P"][:, 1] - y) < rad
+        pin |= m; val[m] = hn
+    if pin.any():
+        h = r["h"].copy(); h[pin] = val[pin]
+        r["h"] = grade_limit(h, pin, r["max_grade"] * 1.2, SAMPLE * SCALE)
+print("LANDINGS", len(nodes))
 # ---------------------------------------------------------------- flatten terrain under ground roads
 R = np.zeros((RES, RES), np.float32); M = np.zeros((RES, RES), np.uint8)
 for r in order:

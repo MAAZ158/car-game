@@ -1,4 +1,4 @@
-# Car Game Map: Claude Code Brief (v4.3, 17 Dec 2026)
+# Car Game Map: Claude Code Brief (v4.4, 17 Dec 2026)
 
 You build the new map. Before acting, read this file, `Assets/PIPELINE.md`, `Assets/City/Shibuya/NOTES.md`, `Assets/City/Map/Docs/map-streets.md` and `CLAUDE.md`. Work one stage at a time, report back after each, and log it at the top of `Assets/PROGRESS_ASSETS.md`.
 
@@ -149,6 +149,7 @@ Columns A–D run west→east (X −4750, −2375, 0, 2375). Rows 1–4 run nort
 - Document scale, pivots, export settings and naming in `Assets/City/Map/Docs/`.
 
 ## 8. Data notes
+- **v4.4:** where two roads end at the same point, both now share one level landing (no step). Ginmon UG starts at x −2850 (was −2336), so Nishi St crosses over the covered part; Midtown Avenue East crosses the east portal cut on a short deck (`midtown_n2_br1`). 108 road pieces.
 - **v4.3:** City Street Plan v1 streets added (Kita, Midtown, Ginmon, Nishi, drift car parks, Docks quay + 4 piers, Tekko Yard): 106 roads, about 190,600 studs. New class `alley` (28 wide, 12%). Water crossings split into bridge pieces: `shrine_rd_br1` (Ryusei Bridge, B3), `lake_loop_br1` (Lake Inlet Bridge, B4), `pier_1_br1`–`pier_4_br1` (flat pier decks). Tunnels: 24 clear, road at ground −34 (8 cover), 8% portal ramps; the v4.2 terrain raise over tunnels is gone (no berms). `ginmon_ug` now ends at the ring frontage road (U4). Junction mouths are pinned flush: a road meeting another takes that road's height across its whole width.
 - **v4.2:** the ridge circuit now follows the ground (+455 at the `ridge_link` junction down to about +340 on the far side, max 10%) instead of sitting flat on a raised plinth. The Marketplace lot is 600×400, centre moved 80 studs south, so the Kurogane tunnel no longer runs along its edge. Terrain over every tunnel has at least 9 studs of cover, except under the city roads that cross them (M2).
 - **v4.1:** the ridge circuit moved about 135 studs south, off the Skyline. It's flat at +455 and joined to the Skyline by `ridge_link`. `torii_lane` now meets Shrine Rd at a right angle. There are 62 roads, and no ground roads run side by side at different heights.
