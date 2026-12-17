@@ -7,7 +7,7 @@ local CollectionService = game:GetService("CollectionService")
 -- false: only list street lamps that block a garage driveway. true: also remove them (approved by the owner).
 local REMOVE_LAMPS = true
 
-local GROUND = 0.25 -- PlotPad top (BuildCity: ROAD_TOP + 0.05)
+local MARKER_UP = 0.75 -- PlotPad top sits this far below the DealershipPlot marker centre (BuildCity: ground + 0.05 vs ground + 0.8)
 local WALL = 1
 local C = {
 	wall = Color3.fromRGB(200, 200, 205),
@@ -32,7 +32,7 @@ local seenLamps = {}
 
 local function build(marker)
 	local id = marker:GetAttribute("PlotId")
-	local base = CFrame.new(marker.Position.X, GROUND, marker.Position.Z) * marker.CFrame.Rotation
+	local base = CFrame.new(marker.Position.X, marker.Position.Y - MARKER_UP, marker.Position.Z) * marker.CFrame.Rotation
 	local model = Instance.new("Model")
 	model.Name = tostring(id)
 	model:SetAttribute("PlotId", id)

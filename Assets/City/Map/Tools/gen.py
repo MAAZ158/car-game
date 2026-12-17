@@ -158,7 +158,8 @@ road("kagero_pass", "Kagero Pass", "pass", "ground", "M330,215 C380,240 420,200 
 road("shrine_rd", "Shrine Road", "arterial", "ground", "M40,165 Q180,180 330,215")
 road("skyline_mid", "Kumogiri Skyline", "skyline", "ground", "M935,148 C905,160 880,140 850,112 S790,80 760,90 S690,112 660,96 S620,84 600,88 S572,98 565,104")
 road("skyline_w", "Kumogiri Skyline (west)", "skyline", "ground", "M395,104 C370,96 335,88 300,110 S240,128 200,102")
-road("ridge_circuit", "Ridge Circuit", "local", "ground", "M565,125 A60,38 0 1 1 685,125 A60,38 0 1 1 565,125 Z")
+road("ridge_link", "Ridge Circuit Link", "local", "ground", "M625,87 C624,94 626,100 625,108")
+road("ridge_circuit", "Ridge Circuit", "local", "ground", "M565,142 A60,34 0 1 1 685,142 A60,34 0 1 1 565,142 Z")
 road("hakuren_rd", "Hakuren Road", "pass", "ground", "M1000,250 C1030,285 1075,292 1100,268 S1128,232 1160,262")
 road("kumo_bridge", "Kumo Bridge", "skyline", "bridge", "M565,104 L395,104")
 # switchback roads (generated later): skyline summit descent, skyline shrine descent, hill climb, K exits
@@ -196,7 +197,7 @@ road("beach_rd", "Beach Road (U7)", "connector", "ground", "M630,1000 C634,1040 
 road("central_circuit", "Central Circuit", "circuit", "ground", "M498,575 A62,42 0 1 1 622,575 A62,42 0 1 1 498,575 Z")
 road("lake_loop", "Lake Loop", "local", "ground", "M157,315 A105,75 0 1 1 367,315 A105,75 0 1 1 157,315 Z")
 road("lake_link", "Lake Link", "local", "ground", "M262,390 C270,420 254,460 262,500")
-road("torii_lane", "Torii Lane", "local", "ground", "M262,240 C300,240 318,228 312,214 S280,200 262,200")
+road("torii_lane", "Torii Lane", "local", "ground", "M262,240 C262,224 282,210 304,208")
 road("farm_lane_n", "Farm Lane North", "local", "ground", "M40,665 C120,655 200,676 305,664")
 road("farm_lane_s", "Farm Lane South", "local", "ground", "M40,825 C110,834 210,815 305,826")
 road("farm_lane_x", "Farm Lane Cross", "local", "ground", "M130,625 C122,700 138,800 130,915")
@@ -595,7 +596,7 @@ urban = zone(rect=(670, 560, 1030, 920)) | zone(rect=(770, 275, 1070, 515)) | zo
     | zone(rect=(355, 600, 470, 710)) | zone(rect=(1055, 596, 1100, 946)) | zone(rect=(0, 928, 300, 1010))
 C[sak1 | sak2 | sak3] = MAT["LeafyGrass"]
 C[everg] = MAT["Grass"]
-C[bamboo] = MAT["Slate"]
+C[bamboo] = MAT["LeafyGrass"]
 C[farm] = MAT["Ground"]
 slope = np.hypot(*np.gradient(cv2.GaussianBlur(TER, (0, 0), 2))) / 4.0
 rocky = ((TER > hs(420)) & (slope > 0.35)) | (TER > hs(700))

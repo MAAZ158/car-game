@@ -1,12 +1,12 @@
 --!nocheck
 -- Builds the car marketplace (Phase 7, PHASE7_PLAN.md §A) on the empty parking lot south of downtown: an open hall
 -- with a roof on pillars, 24 numbered display spots (MarketSpot1..24, read by ListingService), a "CAR MARKET" sign and
--- a driveway from the arterial at z -1000. Run in edit mode: loadstring this file. Re-running rebuilds
+-- its own ParkingLot; cars enter by market_access on the west edge. Run in edit mode: loadstring this file. Re-running rebuilds
 -- workspace.Marketplace only.
-local CENTER = Vector3.new(-500, 0, -1500) -- the 600 x 560 ParkingLot (x -800..-200, z -1780..-1220)
-local LOT_TOP = 0.22
+local CENTER = Vector3.new(-277.1, 0, -870.8) -- markers.json marketplace.center (X, Z): the 600 x 560 ParkingLot
+local LOT_TOP = 39.5 -- markers.json marketplace.center Y
 local FLOOR = LOT_TOP + 0.2
-local ROOF = 24
+local ROOF = LOT_TOP + 23.78
 local ROWS, PER_ROW, SPOT_W, SPOT_D, AISLE = 2, 12, 14, 26, 30
 local C = {
 	floor = Color3.fromRGB(215, 215, 220),
@@ -17,13 +17,23 @@ local C = {
 	road = Color3.new(0.109804, 0.109804, 0.12549),
 }
 
-local lot
+-- ParkingLot first (MapService draws it from City.Roads); replaces one built here before.
 for _, p in workspace.City.Roads:GetChildren() do
 	if p.Name == "ParkingLot" and (p.Position * Vector3.new(1, 0, 1) - CENTER).Magnitude < 1 then
-		lot = p
+		p:Destroy()
 	end
 end
-assert(lot, "ParkingLot at (-500, -1500) not found")
+local lot = Instance.new("Part")
+lot.Name = "ParkingLot"
+lot.Anchored = true
+lot.Size = Vector3.new(600, 1, 560)
+lot.CFrame = CFrame.new(CENTER.X, LOT_TOP - 0.5, CENTER.Z)
+lot.Color = C.road
+lot.Material = Enum.Material.Asphalt
+lot.TopSurface = Enum.SurfaceType.Smooth
+lot.BottomSurface = Enum.SurfaceType.Smooth
+lot:SetAttribute("RoadId", "marketplace")
+lot.Parent = workspace.City.Roads
 
 local old = workspace:FindFirstChild("Marketplace")
 if old then
@@ -105,14 +115,6 @@ for row = 1, ROWS do
 		marker:SetAttribute("Spot", n)
 	end
 end
-
--- Driveway from the arterial (north edge z -1025) to the lot (z -1220), and a road sign at its mouth.
-box("Driveway", CENTER.X - 20, -0.8, lot.Position.Z + lot.Size.Z / 2, CENTER.X + 20, 0.2, -1025, C.road, Enum.Material.Asphalt)
-for _, x in { CENTER.X - 52, CENTER.X - 24 } do
-	box("SignPole", x - 0.5, 0, -1046, x + 0.5, 20, -1045, C.trim)
-end
-local roadSign = box("RoadSign", CENTER.X - 54, 12, -1045, CENTER.X - 22, 20, -1044, C.trim)
-label(roadSign, Enum.NormalId.Back, "CAR MARKET", C.sign)
 
 root.Parent = workspace
 return ("Marketplace built: %d spots, hall x %d..%d z %d..%d"):format(n, x0, x1, z0, z1)

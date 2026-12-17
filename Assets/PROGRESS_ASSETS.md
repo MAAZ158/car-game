@@ -3,6 +3,39 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-17 — Map M1b: data v4.1, markers, dealerships, marketplace, boot test (branch `map-v2`)
+- **Part A, data v4.1:**
+  - The pack was unpacked over the repo. Checked: 62 roads (new: ridge_link), 25 + 11 plots, 47 car spawns, 35 spawns.
+  - The PNG backups were overwritten.
+  - `ServerStorage.MapV2Data` was replaced: Part1–3 hold roads.json and Markers1 holds markers.json.
+  - The terrain was cleared and re-imported by the owner. Junction check: RB3 −0.1, RB5 −0.3, K1 +0.4, SUMMIT −0.3, X1 −0.3.
+  - BuildRoads: Roads 3526, Expressway 1146, Touge 1164, TunnelShell 548; conform fills 917.
+  - **Gate PASS:**
+    - Poke-through 2/8835 = 0.02% (spur #151–152 only).
+    - Floating 7/7400 = 0.09% (max 4.8, on hill_climb), plus 16 overpass points over tunnel trenches.
+- **Markers:** built by the new `Tools/BuildMarkers.luau`, which copies BuildCity's plot and spawn parts, sizes, offsets, attributes and tags.
+  - Plots: 25 plots (PlotPad, DealershipPlot, 2 SignPoles, DealerSign).
+  - Spawns: 47 CarSpawnPoints and 35 HomeSpawns.
+  - Labels and pads: 36 junction labels and 7 RaceStarts.
+  - Old tags: `ServerStorage.OldMap` still carried 20 DealershipPlot and 31 CarSpawnPoint tags, which the game and
+    BuildDealerships picked up (45 dealerships on the first run). Those tags were removed. Each part keeps the attribute
+    `M1bRemovedTag` so the tags can be restored. Nothing was deleted.
+- **Tools:**
+  - `BuildDealerships`: ground comes from each marker (Y − 0.75). Built 25; none overlaps a road.
+  - `BuildMarketplace`: CENTER and LOT_TOP come from markers.json; it creates its own ParkingLot; Driveway and RoadSign are gone. Built 24 spots.
+  - Lot touches: market_access, as expected. Also kurogane: the tunnel's open trench runs along the lot's north edge, and its
+    north wall sticks 2–7.5 above the lot. Not fixed; needs a data or M2 decision.
+- **Boot test** (server + 1 client, about 85 s):
+  - No errors or warnings from MapService, DealershipService, CarSpawnService or ListingService. The client dropped a few
+    early `PlayerDots` events (MapService's remote fired before MapController connected).
+  - The player got plot D18. The first world car spawned at 82 s, as designed (Config.Spawn 75–105 s).
+  - A forced spawn at all 47 points: all 47 cars landed upright.
+  - MapData is 119,697 bytes.
+  - The place's scripts write to Studio DataStores (Player1 test data, the Leaderboard test store).
+- **Not redone:** the re-import brought back Slate rock; M1a-fix's Slate → LeafyGrass pass was not re-run.
+- **Previews:** `2026-12-17_map-m1b/`: dealership_D02, marketplace, minimap_play, ridge_circuit.
+- **Next:** the owner's test drive (`Docs/test-drive.md`), a decision on the Kurogane/lot edge, and re-running the Slate pass.
+
 ## 2026-12-17 — Map M1a-fix: terrain conform, bridge piers, bamboo material (branch `map-v2`)
 - **BuildRoads terrain pass** for ground roads (Roads, Touge) and the ends of bridge decks. It runs after all slabs and
   before the tunnel carve. It differs from the spec in four ways, each because of a measured problem:
