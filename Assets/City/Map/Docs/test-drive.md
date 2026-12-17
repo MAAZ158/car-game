@@ -30,3 +30,24 @@ game.Players:GetPlayers()[1].Character:PivotTo(CFrame.new(CP[name]))
 ```
 
 If you are seated in a car, the car moves with you. Teleport points are 6 studs above the road.
+
+## Teleport with your car (Studio command bar, Play mode, Server view)
+
+Sit in the car first. This keeps the car's heading, loads the area around the destination, holds the car still for 1 s so the ground streams in, then lets go. Same method as the game's flip.
+
+```lua
+local CP = { hill_climb = Vector3.new(3757, 466, -3258), K1 = Vector3.new(2652, 560, -3578), K2 = Vector3.new(1267, 526, -4038), K4 = Vector3.new(-1623, 444, -3927), skyline_summit = Vector3.new(2814, 646, -4402), skyline_shrine = Vector3.new(-4037, 253, -4272), kumo = Vector3.new(-934, 436, -3927), kaiko = Vector3.new(4433, 47, 1441), ring_ramp = Vector3.new(3483, 81, -348), kurogane = Vector3.new(-368, 12, -1178), X1 = Vector3.new(238, 25, 3167), marketplace = Vector3.new(-577, 45.5, -871), ridge_low = Vector3.new(198, 343, -3357) }
+local name = "K1" -- change to any key above
+local plr = game.Players:GetPlayers()[1]
+local seat = plr.Character:FindFirstChildOfClass("Humanoid").SeatPart
+assert(seat, "sit in a car first")
+local car = seat
+while car.Parent ~= workspace and not car.Parent:IsA("Folder") do car = car.Parent end
+local pos = CP[name] + Vector3.new(0, 2, 0)
+pcall(plr.RequestStreamAroundAsync, plr, pos)
+seat.Anchored = true
+car:PivotTo(CFrame.new(pos) * seat.CFrame.Rotation)
+for _, p in car:GetDescendants() do if p:IsA("BasePart") then p.AssemblyLinearVelocity, p.AssemblyAngularVelocity = Vector3.zero, Vector3.zero end end
+task.wait(1)
+seat.Anchored = false
+```
