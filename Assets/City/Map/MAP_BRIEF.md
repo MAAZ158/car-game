@@ -1,4 +1,4 @@
-# Car Game Map: Claude Code Brief (v4.2, 17 Dec 2026)
+# Car Game Map: Claude Code Brief (v4.3, 17 Dec 2026)
 
 You build the new map. Before acting, read this file, `Assets/PIPELINE.md`, `Assets/City/Shibuya/NOTES.md`, `Assets/City/Map/Docs/map-streets.md` and `CLAUDE.md`. Work one stage at a time, report back after each, and log it at the top of `Assets/PROGRESS_ASSETS.md`.
 
@@ -21,7 +21,7 @@ If something isn't covered here, ask. Don't redesign, move or rename areas. Name
   | pass, Skyline, arterial, connector, circuit | 64 |
   | local | 48 |
   | K-exits, hill climb | 36 |
-  | alleys (M4) | 28 |
+  | alleys (class `alley`, built now) | 28 |
 
   Lanes: 4 when the road is 64 or wider, otherwise 2.
 - **Curves:** mountain hairpins have a centreline radius of at least about 68 studs (the old touge's tightest is 64).
@@ -95,7 +95,7 @@ Columns A–D run west→east (X −4750, −2375, 0, 2375). Rows 1–4 run nort
    - **Segments:** consecutive points become anchored Asphalt slabs. The slab top sits at point Y. Slabs are 2 thick and 4 longer than their step, so bends have no gaps. Merge runs where the heading changes by less than 1°. `closed=true` joins the last point to the first.
    - **elevated:** Concrete deck 4 thick, 6×6 pillars down to the terrain every ~150 studs, and 1×3 deck walls.
    - **bridge:** deck plus walls. Kaiko gets 2 towers, at ¼ and ¾ of its length.
-   - **tunnel:** road plus 2 walls plus a roof (40 clear). Carve the terrain to Air inside. Where the terrain cover is under 5 studs, build an open trench instead (no roof).
+   - **tunnel:** road plus 2 walls plus a roof (24 clear). Carve the terrain to Air inside only; never add terrain above the original ground. Where the terrain cover is under 5 studs, build an open cut with retaining walls (no roof) and a portal face where the cover starts.
    - **Touge:** 0.8×3 Metal `GuardRail` on both edges wherever the road sits more than 6 above the terrain beside it.
    - **Junction tops:** the road whose class is higher (highway > pass/Skyline > arterial > connector > local) sits 0.02 higher, so the surfaces don't flicker.
    - **Report:** part count per folder, plus the length of `MapService`'s JSON (target under 200 KB). If it's over, merge more.
@@ -149,6 +149,7 @@ Columns A–D run west→east (X −4750, −2375, 0, 2375). Rows 1–4 run nort
 - Document scale, pivots, export settings and naming in `Assets/City/Map/Docs/`.
 
 ## 8. Data notes
+- **v4.3:** City Street Plan v1 streets added (Kita, Midtown, Ginmon, Nishi, drift car parks, Docks quay + 4 piers, Tekko Yard): 106 roads, about 190,600 studs. New class `alley` (28 wide, 12%). Water crossings split into bridge pieces: `shrine_rd_br1` (Ryusei Bridge, B3), `lake_loop_br1` (Lake Inlet Bridge, B4), `pier_1_br1`–`pier_4_br1` (flat pier decks). Tunnels: 24 clear, road at ground −34 (8 cover), 8% portal ramps; the v4.2 terrain raise over tunnels is gone (no berms). `ginmon_ug` now ends at the ring frontage road (U4). Junction mouths are pinned flush: a road meeting another takes that road's height across its whole width.
 - **v4.2:** the ridge circuit now follows the ground (+455 at the `ridge_link` junction down to about +340 on the far side, max 10%) instead of sitting flat on a raised plinth. The Marketplace lot is 600×400, centre moved 80 studs south, so the Kurogane tunnel no longer runs along its edge. Terrain over every tunnel has at least 9 studs of cover, except under the city roads that cross them (M2).
 - **v4.1:** the ridge circuit moved about 135 studs south, off the Skyline. It's flat at +455 and joined to the Skyline by `ridge_link`. `torii_lane` now meets Shrine Rd at a right angle. There are 62 roads, and no ground roads run side by side at different heights.
 - **K3 dropped:** no safe room between the ridge circuit and the pass. The hill climb starts at HC on Hakuren Rd. RB5 has 3 arms.

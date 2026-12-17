@@ -141,9 +141,9 @@ def terrain_at(x, y, T=None):
 ROADS = []
 def road(id_, name, cls, mode, d=None, pts=None, width=None, lanes=4):
     W = {"highway": 80, "pass": 64, "skyline": 64, "arterial": 64, "connector": 64, "elevated": 70,
-         "local": 48, "exit": 36, "hillclimb": 36, "circuit": 64}[cls] if width is None else width
+         "local": 48, "exit": 36, "hillclimb": 36, "circuit": 64, "alley": 28}[cls] if width is None else width
     G = {"highway": .06, "pass": .08, "skyline": .10, "arterial": .06, "connector": .08, "elevated": .085,
-         "local": .10, "exit": .12, "hillclimb": .14, "circuit": .08}[cls]
+         "local": .10, "exit": .12, "hillclimb": .14, "circuit": .08, "alley": .12}[cls]
     if W <= 48: lanes = 2
     ROADS.append(dict(id=id_, name=name, cls=cls, mode=mode, d=d, pts=pts, width=W, lanes=lanes, max_grade=G))
 
@@ -181,7 +181,7 @@ road("kirigaoka_w", "Kirigaoka West Link", "arterial", "ground", "M760,450 C780,
 road("kirigaoka_gate", "Kirigaoka Gate (U1)", "arterial", "ground", "M850,515 C856,530 844,545 850,560")
 road("farm_ug_appr", "Ginmon UG approach", "arterial", "ground", "M200,845 C240,838 270,852 305,845")
 road("kurogane", "Kurogane Tunnel", "arterial", "tunnel", "M345,450 C460,440 620,462 760,450")
-road("ginmon_ug", "Ginmon Underground", "arterial", "tunnel", "M305,845 L670,845")
+road("ginmon_ug", "Ginmon Underground", "arterial", "tunnel", "M305,845 L641,845")
 road("south_tun_a", "South Tunnel A", "arterial", "tunnel", "M760,920 C768,990 752,1050 760,1105")
 road("south_tun_b", "South Tunnel B", "arterial", "tunnel", "M990,920 C982,990 998,1050 990,1105")
 road("bamboo_lane", "Bamboo Lane", "connector", "ground", "M480,330 C540,352 600,300 650,330 S720,352 770,320")
@@ -215,6 +215,47 @@ road("ring", "Elevated Ring", "elevated", "elevated", RING)
 road("ring_cross", "Ring Cross", "elevated", "elevated", "M850,538 C858,660 842,820 850,942")
 road("spur", "Elevated Spur (to IC1)", "elevated", "elevated", "M680,538 C660,420 690,320 700,228")
 road("minato_link", "Minato Link", "elevated", "elevated", "M1040,556 C1080,560 1120,575 1160,580")
+# v4.3: City Street Plan v1 streets (side streets = local 48, escape alleys = alley 28). Not in the OSM zones.
+CITY_STREETS = [
+    ("kita_1", "Kita Street 1", "local", "M345,470 C380,476 420,466 476,472"),
+    ("kita_2", "Kita Street 2", "local", "M345,520 C400,516 440,528 478,522"),
+    ("kita_3", "Kita Cross Street", "local", "M410,465 C414,500 404,540 412,598"),
+    ("kita_r1", "Kita–R1 Street", "local", "M320,555 C360,548 380,562 410,555"),
+    ("midtown_1", "Midtown Street 1", "local", "M482,665 C540,655 590,675 640,668"),
+    ("midtown_2", "Midtown Street 2", "local", "M482,800 C530,808 580,792 640,800"),
+    ("midtown_3", "Midtown Street 3", "local", "M482,900 C530,892 590,908 640,900"),
+    ("midtown_n1", "Midtown Avenue West", "local", "M560,622 C566,720 552,820 560,955 S562,990 560,1000"),
+    ("midtown_n2", "Midtown Avenue East", "local", "M600,668 C606,740 596,860 604,955"),
+    ("ginmon_dori", "Ginmon Dori", "local", "M380,795 C430,789 470,800 580,793"),
+    ("ginmon_back", "Ginmon Back Street", "local", "M380,895 C430,903 520,889 580,897"),
+    ("ginmon_x1", "Ginmon Cross West", "local", "M410,770 C406,820 414,870 410,920"),
+    ("ginmon_x2", "Ginmon Cross East", "local", "M545,770 C550,830 540,870 546,920"),
+    ("nishi_1", "Nishi Street", "local", "M330,612 C326,700 336,800 330,995"),
+    ("nishi_2", "Nishi–Ginmon Street", "local", "M305,790 C330,786 355,798 380,795"),
+    ("nishi_3", "Nishi South Street", "local", "M305,930 C340,925 380,938 430,930 S470,926 480,930"),
+    ("farm_link", "Farm Link", "local", "M220,825 C260,830 300,818 330,826"),
+    ("drift_spur", "Drift Spur", "local", "M412,740 C418,728 406,716 412,706"),
+    ("drift_lane", "Drift Lane", "local", "M355,655 C390,651 430,659 470,655"),
+    ("alley_g1", "Ginmon Alley 1", "alley", "M425,805 L425,830 L455,832 L455,860"),
+    ("alley_g2", "Ginmon Alley 2", "alley", "M505,805 L508,840 L530,842 L532,885"),
+    ("alley_g3", "Ginmon Alley 3", "alley", "M385,860 L398,862 L398,888"),
+    ("alley_m1", "Midtown Alley 1", "alley", "M575,700 L590,702 L592,735 L620,736 L622,760"),
+    ("alley_n1", "Nishi Alley", "alley", "M332,760 L346,762 L347,800 L362,802"),
+    ("alley_m2", "Midtown Alley 2", "alley", "M555,870 L585,872 L586,900"),
+    ("alley_k1", "Kita Alley", "alley", "M405,530 L406,560 L440,562"),
+    ("quay_rd", "Quay Road", "local", "M1096,600 C1098,700 1093,800 1096,940"),
+    ("pier_1", "Pier 1", "local", "M1078,645 L1132,647"),
+    ("pier_2", "Pier 2", "local", "M1078,715 L1132,717"),
+    ("pier_3", "Pier 3", "local", "M1078,785 L1132,787"),
+    ("pier_4", "Pier 4", "local", "M1078,855 L1132,857"),
+    ("tekko_loop", "Tekko Yard Loop", "local", "M200,1003 L66,1003 Q56,1003 56,993 L56,943 Q56,933 66,933 L286,933 Q296,933 296,943 L296,990"),
+    ("tekko_wgate", "Tekko West Gate", "local", "M44,970 C50,968 54,972 56,970"),
+    ("tekko_mid", "Tekko Yard Road", "local", "M56,972 C90,968 140,976 196,971"),
+    ("tekko_cross", "Tekko Yard Cross", "local", "M130,933 C128,960 132,985 130,1005"),
+    ("tekko_park", "Truck Park Lane", "local", "M204,962 L296,962"),
+]
+for sid, sname, scls, sd in CITY_STREETS:
+    road(sid, sname, scls, "ground", sd)
 
 # ---------------------------------------------------------------- sampling
 def sample_path(dstr):
@@ -283,7 +324,7 @@ def plen(P): return float(np.hypot(*np.diff(P, axis=0).T).sum())
 # ---------------------------------------------------------------- profiles
 done = []  # dicts with P (N,2), h (N,), mode
 
-def near_existing(x, y, mode_self, endpoint):
+def near_existing(x, y, mode_self, endpoint, along=0.0):
     best = None
     for r in done:
         ok = False
@@ -293,7 +334,10 @@ def near_existing(x, y, mode_self, endpoint):
         if not ok: continue
         dd = np.hypot(r["P"][:, 0] - x, r["P"][:, 1] - y)
         k = int(dd.argmin())
-        if dd[k] < ((30.0 if endpoint else 12.0) / SCALE) and (best is None or dd[k] < best[0]):
+        lim = 30.0 if endpoint else 12.0
+        if r["mode"] == "ground" and mode_self == "ground" and along <= (r.get("width", 0) / 2 + 4) * 1.3:
+            lim = max(lim, r.get("width", 0) / 2 + 4)  # v4.3: flush across the whole junction mouth
+        if dd[k] < (lim / SCALE) and (best is None or dd[k] < best[0]):
             best = (dd[k], r["h"][k])
     return None if best is None else best[1]
 
@@ -315,7 +359,7 @@ def profile(r):
     for i, (x, y) in enumerate(P):
         endpoint = i in (0, N - 1)
         if mode != "ground" and not endpoint: continue
-        v = near_existing(x, y, mode, endpoint)
+        v = near_existing(x, y, mode, endpoint, min(i, N - 1 - i) * SAMPLE * SCALE)
         if v is not None: pinned[i] = True; pv[i] = v
     if mode == "ground":
         h = gaussian_filter1d(raw, 6, mode="nearest") if N > 8 else raw.copy()
@@ -331,13 +375,15 @@ def profile(r):
             h = grade_limit(h, pinned, r["max_grade"], ds)
     elif mode == "bridge":
         a = pv[0] if pinned[0] else raw[0]; b = pv[-1] if pinned[-1] else raw[-1]
+        if pinned[0] and not pinned[-1]: b = a  # pier: flat deck out over the water
+        if pinned[-1] and not pinned[0]: a = b
         t = np.linspace(0, 1, N); h = a + (b - a) * t + (30 * np.sin(np.pi * t) if r["id"] == "kaiko_bridge" else 0)
     elif mode == "tunnel":
         a = pv[0] if pinned[0] else raw[0]; b = pv[-1] if pinned[-1] else raw[-1]
         pinned[[0, -1]] = True
-        h = np.minimum(np.linspace(a, b, N), gaussian_filter1d(raw, 4, mode="nearest") - 45)
+        h = np.minimum(np.linspace(a, b, N), gaussian_filter1d(raw, 4, mode="nearest") - 34)
         h[0], h[-1] = a, b
-        h = grade_limit(h, pinned, 0.06, ds)
+        h = grade_limit(h, pinned, 0.08, ds)
     else:  # elevated
         base = gaussian_filter1d(raw, 10, mode="wrap" if r["id"] == "ring" else "nearest") + 60
         if r["id"] in ("ring", "ring_cross"):
@@ -362,9 +408,47 @@ def profile(r):
 
 # build ordered list, injecting switchbacks after skyline + pass
 order = []
+WATER0 = (ocean | bay | lake1 | lake2 | river).astype(np.uint8)
+WDIST = cv2.distanceTransform((1 - WATER0).astype(np.uint8), cv2.DIST_L2, 5)  # px to nearest water
+WATER_SPLIT = {"shrine_rd", "lake_loop", "pier_1", "pier_2", "pier_3", "pier_4"}  # Kaiko ends + quay keep v4.2 behaviour
+BRIDGE_NAMES = {"shrine_rd": "Ryusei Bridge", "lake_loop": "Lake Inlet Bridge"}
+def split_water(r):
+    """v4.3: a ground road that crosses water becomes ground pieces + bridge pieces (bridges profiled last)."""
+    P = r["P"]; N = len(P)
+    if r["mode"] != "ground" or N < 4 or r["id"] not in WATER_SPLIT: return [r], []
+    ii = np.clip((P[:, 1] * PX).astype(int), 0, RES - 1); jj = np.clip((P[:, 0] * PX).astype(int), 0, RES - 1)
+    wet = WDIST[ii, jj] < (r["width"] / 2 + 6) / 4.0
+    if not wet.any(): return [r], []
+    w = wet.copy()
+    for k in np.nonzero(wet)[0]: w[max(0, k - 3):k + 4] = True
+    runs, k = [], 0
+    while k < N:
+        if w[k]:
+            e = k
+            while e + 1 < N and w[e + 1]: e += 1
+            runs.append((k, e)); k = e + 1
+        else: k += 1
+    cuts, prev = [], 0
+    for a, b in runs:
+        if a - prev >= 3: cuts.append(("ground", prev, a))
+        else: a = prev
+        cuts.append(("bridge", a, min(b + 1, N - 1))); prev = min(b + 1, N - 1)
+    if N - 1 - prev >= 3: cuts.append(("ground", prev, N - 1))
+    elif cuts: cuts[-1] = (cuts[-1][0], cuts[-1][1], N - 1)
+    grounds, bridges, gi, bi = [], [], 0, 0
+    for mode, a, b in cuts:
+        q = dict(r); q["P"] = P[a:b + 1].copy(); q["d"] = None; q["mode"] = mode
+        if mode == "ground":
+            q["id"] = r["id"] if gi == 0 else f"{r['id']}_{gi + 1}"; gi += 1; grounds.append(q)
+        else:
+            bi += 1; q["id"] = f"{r['id']}_br{bi}"; q["name"] = BRIDGE_NAMES.get(r["id"], r["name"] + " Bridge"); bridges.append(q)
+    return grounds, bridges
+LATE_BRIDGES = []
 for r in ROADS:
     r["P"] = sample_path(r["d"])
-    order.append(r)
+    g_, b_ = split_water(r)
+    order += g_; LATE_BRIDGES += b_
+    if b_: print("WATER SPLIT", r["id"], [q["id"] for q in g_ + b_])
     if r["id"] == "kumo_bridge":
         for sw in SWITCH:
             sid, name, cls, S, E, side = sw[:6]; amp = sw[6] if len(sw) > 6 else 38
@@ -373,6 +457,7 @@ for r in ROADS:
                               lanes=2 if cls in ("exit", "hillclimb") else 4,
                               max_grade={"skyline": .10, "exit": .12, "hillclimb": .14, "pass": .08}[cls]))
 
+order += LATE_BRIDGES
 for r in order:
     if "S" in r:
         # endpoint heights from existing roads (or terrain), choose legs to hit the grade
@@ -400,11 +485,41 @@ for r in order:
         raw = np.array([terrain_at(x, y) for x, y in P])
         r["h"] = h; r["achieved_grade"] = float((np.abs(np.diff(h)) / (SAMPLE * SCALE)).max())
         r["clearance_min"] = float((h - raw).min())
-        done.append(dict(P=P, h=h, mode="ground", id=r["id"]))
+        done.append(dict(P=P, h=h, mode="ground", id=r["id"], width=r["width"]))
         continue
     profile(r)
-    done.append(dict(P=r["P"], h=r["h"], mode=r["mode"], id=r["id"]))
+    done.append(dict(P=r["P"], h=r["h"], mode=r["mode"], id=r["id"], width=r["width"]))
 
+# v4.3: junction mouths flush. Every ground road is pinned to the earlier ground road it meets or crosses,
+# across that road's whole width, then re-graded so the change blends in (fixes 3-6 stud lips at junctions).
+gdone = []
+for r in order:
+    if r["mode"] != "ground":
+        continue
+    P, h = r["P"], r["h"].copy(); pin = np.zeros(len(P), bool); val = np.zeros(len(P))
+    for q in gdone:
+        lim = (q["width"] / 2 + 4) / SCALE
+        near = np.zeros(len(P), bool); kk = np.zeros(len(P), int)
+        for i, (x, y) in enumerate(P):
+            dd = np.hypot(q["P"][:, 0] - x, q["P"][:, 1] - y); kk[i] = int(dd.argmin()); near[i] = dd[kk[i]] < lim
+        # pin only real junction mouths: a run of near points no longer than the mouth itself (not a tangent merge)
+        i = 0; maxrun = int(np.ceil(2 * lim * SCALE / 16.0)) + 2
+        while i < len(P):
+            if near[i]:
+                e = i
+                while e + 1 < len(P) and near[e + 1]: e += 1
+                js = range(i, e + 1) if e - i + 1 <= maxrun else \
+                     (range(i, min(e + 1, i + maxrun)) if i == 0 else (range(max(i, e + 1 - maxrun), e + 1) if e == len(P) - 1 else range(0)))
+                if True:
+                    for j in js:
+                        if not pin[j]: pin[j] = True; val[j] = q["h"][kk[j]]
+                i = e + 1
+            else: i += 1
+    if pin.any() and np.abs(h[pin] - val[pin]).max() > 0.5:
+        h[pin] = val[pin]
+        h = grade_limit(h, pin, r["max_grade"] * 1.15, SAMPLE * SCALE)
+        r["h"] = h
+    gdone.append(r)
 # ---------------------------------------------------------------- flatten terrain under ground roads
 R = np.zeros((RES, RES), np.float32); M = np.zeros((RES, RES), np.uint8)
 for r in order:
@@ -448,7 +563,7 @@ for a in order:
                 if c < 28: issues.append(("low_clearance", a["id"], b["id"], round(float(c), 1), [round(float(v)) for v in a["P"][i]]))
 for a in order:
     if a["mode"] != "tunnel": continue
-    cov = np.array([terrain_at(x, y, TER) for x, y in a["P"]]) - (a["h"] + 40)
+    cov = np.array([terrain_at(x, y, TER) for x, y in a["P"]]) - (a["h"] + 26)
     inner = cov[12:-12]
     a["cover_min"] = float(inner.min()) if len(inner) else 0
     if len(inner) and inner.min() < 0: issues.append(("thin_tunnel_cover", a["id"], round(float(inner.min()), 1)))
@@ -539,18 +654,6 @@ blend = (Pn * (1 - s2) + TER * s2).astype(np.float32)
 keep = (M == 1) | water
 TER = np.where(keep, TER, blend).astype(np.float32)
 C_PLOT = PM.astype(bool)
-# v4.2: tunnel cover >= 12 studs over the inner tunnel (BuildRoads opens a trench where cover < 5)
-TM = np.zeros((RES, RES), np.uint8); TH = np.zeros((RES, RES), np.float32)
-for a in order:
-    if a["mode"] != "tunnel": continue
-    P, H = a["P"], a["h"]; w = int(round((a["width"] / 2 + 16) / 4))
-    for i in range(14, len(P) - 15):
-        p0 = tuple(np.round(P[i] * PX).astype(int)); p1 = tuple(np.round(P[i + 1] * PX).astype(int))
-        cv2.line(TM, p0, p1, 1, 2 * w + 1); cv2.line(TH, p0, p1, float(max(H[i], H[i + 1]) + 40 + 12), 2 * w + 1)
-td, tl = cv2.distanceTransformWithLabels((1 - TM).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
-ys, xs = np.nonzero(TM == 1); lut3 = np.zeros(tl.max() + 1, np.float32); lut3[tl[ys, xs]] = TH[ys, xs]
-Tn = lut3[tl]; s3 = np.clip(td / 15.0, 0, 1); s3 = s3 * s3 * (3 - 2 * s3)
-TER = np.where(water | (M == 1) | ((TM == 0) & (td > 15)), TER, np.maximum(TER, Tn * (1 - s3) + TER * s3)).astype(np.float32)
 
 def district_of(x, y, cls):
     if cls == "highway": return "Highway"
