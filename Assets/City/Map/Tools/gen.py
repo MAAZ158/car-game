@@ -195,7 +195,7 @@ road("ginmon_ug", "Ginmon Underground", "arterial", "tunnel", "M240,845 L641,845
 road("south_tun_a", "South Tunnel A", "arterial", "tunnel", "M760,920 C768,990 752,1050 760,1105")
 road("south_tun_b", "South Tunnel B", "arterial", "tunnel", "M990,920 C982,990 998,1050 990,1105")
 road("bamboo_lane", "Bamboo Lane", "connector", "ground", "M480,330 C540,352 600,300 650,330 S720,352 770,320")
-road("sakura_lane", "Sakura Lane", "connector", "ground", "M367,315 C400,300 430,282 476,262")
+road("sakura_lane", "Sakura Lane", "connector", "ground", "M367,315 C390,316 410,296 430,282 S460,268 476,262")
 road("drift_loop", "Drift Loop Road", "connector", "ground", "M200,598 C260,590 300,606 350,597 S430,590 480,598")
 road("circuit_rd", "Circuit Road (U5)", "connector", "ground", "M480,560 C520,548 600,612 648,620")
 road("tekko_rd", "Tekko Road", "connector", "ground", "M200,1000 C260,990 300,1008 360,998 S440,985 480,990")
@@ -244,7 +244,6 @@ CITY_STREETS = [
     ("nishi_2", "Nishi–Ginmon Street", "local", "M305,790 C330,786 355,798 380,795"),
     ("nishi_3", "Nishi South Street", "local", "M305,930 C340,925 380,938 430,930 S470,926 480,930"),
     ("farm_link", "Farm Link", "local", "M220,825 C260,830 300,818 330,826"),
-    ("drift_spur", "Drift Spur", "local", "M412,740 C418,728 406,716 412,706"),
     ("drift_lane", "Drift Lane", "local", "M355,655 C390,651 430,659 470,655"),
     ("alley_g1", "Ginmon Alley 1", "alley", "M425,805 L425,830 L455,832 L455,860"),
     ("alley_g2", "Ginmon Alley 2", "alley", "M505,805 L508,840 L530,842 L532,885"),
@@ -452,10 +451,10 @@ def split_water(r):
     if r["mode"] != "ground" or N < 4 or (r["id"] not in WATER_SPLIT and r["id"] not in OVERPASS): return [r], []
     ii = np.clip((P[:, 1] * PX).astype(int), 0, RES - 1); jj = np.clip((P[:, 0] * PX).astype(int), 0, RES - 1)
     wet = (WDIST[ii, jj] < (r["width"] / 2 + 6) / 4.0) if r["id"] in WATER_SPLIT else np.zeros(N, bool)
-    for ox, oy in OVERPASS.get(r["id"], []): wet |= np.hypot(P[:, 0] - ox, P[:, 1] - oy) < 40.0 / SCALE
+    for ox, oy in OVERPASS.get(r["id"], []): wet |= np.hypot(P[:, 0] - ox, P[:, 1] - oy) < 30.0 / SCALE
     if not wet.any(): return [r], []
-    w = wet.copy()
-    for k in np.nonzero(wet)[0]: w[max(0, k - 3):k + 4] = True
+    w = wet.copy(); ext = 1 if r["id"] in OVERPASS else 3  # v4.6: overpass deck only as long as the cut
+    for k in np.nonzero(wet)[0]: w[max(0, k - ext):k + ext + 1] = True
     runs, k = [], 0
     while k < N:
         if w[k]:

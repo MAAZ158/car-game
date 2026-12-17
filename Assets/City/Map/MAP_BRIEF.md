@@ -1,4 +1,4 @@
-# Car Game Map: Claude Code Brief (v4.5, 17 Dec 2026)
+# Car Game Map: Claude Code Brief (v4.6, 17 Dec 2026)
 
 You build the new map. Before acting, read this file, `Assets/PIPELINE.md`, `Assets/City/Shibuya/NOTES.md`, `Assets/City/Map/Docs/map-streets.md` and `CLAUDE.md`. Work one stage at a time, report back after each, and log it at the top of `Assets/PROGRESS_ASSETS.md`.
 
@@ -149,6 +149,7 @@ Columns A–D run west→east (X −4750, −2375, 0, 2375). Rows 1–4 run nort
 - Document scale, pivots, export settings and naming in `Assets/City/Map/Docs/`.
 
 ## 8. Data notes
+- **v4.6:** fixes from M1e: `drift_spur` removed (a copy of `drift_access`); `midtown_n2_br1` shortened to 112 studs (only the Ginmon cut); `sakura_lane` now leaves the lake loop at a right angle (no acute split). 127 road pieces.
 - **v4.5:** Street Plan v2: 20 more streets outside the OSM zones (Hanazono around the lake, Kita North, Tunnel Hill, Hanamori residential grid, Sakura Forest Drive and Kaiko View Road south of the coast highway, Hanamori II, farmland): 128 road pieces, about 222,900 studs. The river now starts at Ryusei Falls (`markers.json` → `waterfall`): a plunge pool with a 75-stud cliff behind it, north of the Ryusei Bridge. The river channel is 10 studs deeper so the bridges clear it (Ryusei 8–10, Lake Inlet 14–18).
 - **v4.4:** where two roads end at the same point, both now share one level landing (no step). Ginmon UG starts at x −2850 (was −2336), so Nishi St crosses over the covered part; Midtown Avenue East crosses the east portal cut on a short deck (`midtown_n2_br1`). 108 road pieces.
 - **v4.3:** City Street Plan v1 streets added (Kita, Midtown, Ginmon, Nishi, drift car parks, Docks quay + 4 piers, Tekko Yard): 106 roads, about 190,600 studs. New class `alley` (28 wide, 12%). Water crossings split into bridge pieces: `shrine_rd_br1` (Ryusei Bridge, B3), `lake_loop_br1` (Lake Inlet Bridge, B4), `pier_1_br1`–`pier_4_br1` (flat pier decks). Tunnels: 24 clear, road at ground −34 (8 cover), 8% portal ramps; the v4.2 terrain raise over tunnels is gone (no berms). `ginmon_ug` now ends at the ring frontage road (U4). Junction mouths are pinned flush: a road meeting another takes that road's height across its whole width.
