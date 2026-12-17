@@ -3,6 +3,35 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-17 — Map M1f: data v4.6, final M1 fixes, test-drive prep (branch `map-v2`)
+- **Data v4.6:**
+  - Brief v4.6, 127 roads. `MapV2Data` replaced; PNG backups overwritten.
+  - Terrain re-imported by the owner: RB3 −0.1, RB5 −0.3, K1 −0.2, SUMMIT 0.0, X1 −0.3.
+- **kn_1 under the terrain (build issue, fixed):**
+  - market_st and r7_access run about 47 above kn_1, 55 studs to the side. Their skirt step blocks reach down to the "far ground", which there is kn_1's own carved road, so terrain (Asphalt colour) filled a column 12–24 above kn_1's start. kn_1's clear only reaches 10 above its surface, so the top stayed as an overhang.
+  - Fix: `otherSlabIn` skips any skirt block with another road's slab inside its column.
+  - Result: poke-through 0.02%, kn_1 none. The edge gate now shows the real 47-stud cliff beside r7_access.
+- **Server boot failure, found in the gate playtest and fixed:**
+  - `MapService` puts the mini map JSON in one StringValue, which Roblox caps at 200,000 characters. This build gave 200,569, so `MapService.Init` errored and no service started (no MapData, Showrooms or Listings).
+  - Cause: my M1e change built city/quay GuardRails in `City.Roads`, which the mini map counts as streets.
+  - Fix: the builder puts those rails in `Expressway/`, and the 38 rails in this build were moved there in place (no re-run of BuildRoads).
+  - Boot is clean again with MapData at 199,775: only 225 under the limit, so new roads need a MapService change in `src/` first.
+- **Build:**
+  - BuildRoads ran once on the fresh terrain: Roads 6883, Expressway 1474, Touge 1186; 10 shared-node yields; 39 rails; no road without parts.
+  - Then BuildMarkers, BuildDealerships (25), BuildMarketplace (24), BuildWaterfall.
+- **Gates:**
+  - **Junction step: FAIL.** 66 of 158,718 pairs over 0.5 (0.04%), at 21 places, max 2.79 at shrine_rd_2/skyline_shrine. The lake split went from 4.23 to 0.70. The shrine junction: skyline_shrine meets at 58° still on a 9% grade, so its acute corner sits 2.8 above shrine_rd_2; a data fix is needed.
+  - **Rails on roads:** 0.
+  - **Feet:** 17, worst +0.15.
+  - **Tunnels, covered/open:** unchanged from M1e.
+  - **Edge dents / poke / float:** 0.15% / 0.02% / 0.24%.
+  - **Dealerships and lot:** 25 dealerships, 0 overlaps; lot touches only market_access.
+- **Test drive:**
+  - `test-drive.md` (v4.6) adds checkpoint 20 (Ryusei Falls, from the bridge) and 21 (Hanamori, hm_1 centre), plus a "what to look at" line per Street Plan v2 area.
+  - All 21 teleports were raycast against the build. 20 were on a road. U4 was on terrain: the U4 marker itself is 55 studs east of ring_frontage, so the teleport moved to x 310. Ryusei moved up to Y 144 for the arched deck.
+- **Rojo:** server started on port 34872 for the owner to connect.
+- **Previews:** `2026-12-17_map-m1f/` (4 shots).
+
 ## 2026-12-17 — Map M1e: data v4.5, Street Plan v2, Ryusei Falls, junction landings (branch `map-v2`)
 - **Data v4.5:**
   - Brief v4.5, 128 roads. `MapV2Data` replaced (Part1–4 + Markers1); PNG backups overwritten.

@@ -523,7 +523,7 @@ for _, pc in pieces do
 		slab:SetAttribute("Slab", true)
 		built[r.id] += 1
 		if not tunnel and (not deck or r.mode == "bridge") then
-			table.insert(conform, { cf = slab.CFrame, w = w, len = len, thick = thick, bridge = deck })
+			table.insert(conform, { cf = slab.CFrame, w = w, len = len, thick = thick, bridge = deck, id = r.id })
 		end
 		count.merged += run[2] - run[1] - 1
 		local reach = (len + OVERLAP) / 2 + w / 2
@@ -545,6 +545,24 @@ local function onSlab(pos: Vector3, hy: number, margin: number): boolean
 		local l = s.CFrame:PointToObjectSpace(pos)
 		if math.abs(l.X) < s.Size.X / 2 + margin and math.abs(l.Z) < s.Size.Z / 2 + margin and math.abs(l.Y) < s.Size.Y / 2 + hy then
 			return true
+		end
+	end
+	return false
+end
+-- M1f: another road's slab inside a terrain column (x/z within margin, top between yLo - 2 and yHi + 12), so a skirt
+-- block from a higher road never buries a lower road beside it (kn_1 under market_st/r7_access).
+local function otherSlabIn(pos: Vector3, yLo: number, yHi: number, margin: number, id: string): boolean
+	local cx, cz = math.floor(pos.X / CELL), math.floor(pos.Z / CELL)
+	for dx = -1, 1 do
+		for dz = -1, 1 do
+			for _, s in slabGrid[(cx + dx) * 1000 + cz + dz] or {} do
+				if s:GetAttribute("RoadId") ~= id and s.Position.Y > yLo - 2 and s.Position.Y < yHi + 12 then
+					local l = s.CFrame:PointToObjectSpace(Vector3.new(pos.X, s.Position.Y, pos.Z))
+					if math.abs(l.X) < s.Size.X / 2 + margin and math.abs(l.Z) < s.Size.Z / 2 + margin then
+						return true
+					end
+				end
+			end
 		end
 	end
 	return false
@@ -635,7 +653,9 @@ for _, ri in runInfo do
 				end) do
 					local z0, z1 = s[1] + 1, s[2] - 1
 					if z1 - z0 >= 2 then
-						part(parent, "GuardRail", Vector3.new(0.8, 3, z1 - z0), topCf * CFrame.new(sx * (w / 2 + 1), 1.5, (z0 + z1) / 2), C.rail,
+						-- City/quay rails go to Expressway: MapService draws every part in Roads/ as a street, and
+						-- its MapData StringValue is capped at 200,000 characters (M1f boot failure).
+						part(if touge then parent else F.Expressway, "GuardRail", Vector3.new(0.8, 3, z1 - z0), topCf * CFrame.new(sx * (w / 2 + 1), 1.5, (z0 + z1) / 2), C.rail,
 							Enum.Material.Metal, r.id)
 						railCount += 1
 					end
@@ -808,7 +828,7 @@ for _, c in conform do
 				local g1 = wHit and wHit.Position.Y
 				if wHit and wHit.Material ~= Enum.Material.Water and g1 and g1 < edge.Y - 1 and not onSlab(Vector3.new(near1.X, edge.Y, near1.Z), 4, 0) then
 					local gf = groundY(far.X, far.Z, edge.Y + 60) or g1
-					table.insert(skirts, { top = top, z = z, sx = sx, len = c.len / n, edgeY = edge.Y, g1 = g1, gf = math.min(gf, edge.Y), w = c.w,
+					table.insert(skirts, { top = top, z = z, sx = sx, len = c.len / n, edgeY = edge.Y, g1 = g1, gf = math.min(gf, edge.Y), w = c.w, id = c.id,
 						mat = wHit.Material })
 				end
 			end
@@ -829,9 +849,9 @@ for _, s in skirts do
 	local bottom = math.min(s.g1, s.gf) - 4
 	for _, b in blocks do
 		local h = b[3] - bottom
-		if h > 0.5 then
-			local cx = s.sx * (b[1] + b[2] / 2)
-			local p = (s.top * CFrame.new(cx, 0, s.z)).Position
+		local cx = s.sx * (b[1] + b[2] / 2)
+		local p = (s.top * CFrame.new(cx, 0, s.z)).Position
+		if h > 0.5 and not otherSlabIn(p, bottom, b[3], math.max(b[2], s.len) / 2 + 3, s.id) then
 			workspace.Terrain:FillBlock(CFrame.new(p.X, bottom + h / 2, p.Z) * s.top.Rotation, Vector3.new(b[2], h, s.len + 2), mat)
 		end
 	end
