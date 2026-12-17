@@ -3,6 +3,28 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-17 — Map M1a-fix: terrain conform, bridge piers, bamboo material (branch `map-v2`)
+- **BuildRoads terrain pass** for ground roads (Roads, Touge) and the ends of bridge decks. It runs after all slabs and
+  before the tunnel carve. It differs from the spec in four ways, each because of a measured problem:
+  - The fill tests the slab centre and both ends, and goes as deep as the gap + 2 (minimum 12).
+  - The clear starts 3 below the road surface, not at the slab centre: with 4-stud voxels the spec'd clear left up to
+    ~1.1 of terrain above roads.
+  - Bridge decks get the clear only where terrain is within 1 of the deck bottom. No water was touched.
+  - A re-fill pass was tried and dropped: it pushed poke-through to 1.09%.
+- **Result over all 8,861 non-tunnel road points:**
+  - Poke-through 0.16% (from 15%).
+  - Floating 0.77%, plus 8 points that are overpasses over tunnel trenches.
+  - Almost all of what's left is where ridge_circuit (Y 468) and skyline_mid (Y 437–476) run side by side at different
+    heights (skyline_mid #181–188 is up to 29 under the ridge plateau), and where torii_lane and shrine_rd do the same. This
+    needs a data fix in gen.py.
+- **Bridges:** kumo_bridge has 6 Piers (every 200). kaiko_bridge has 2 Abutments plus its 2 towers.
+- **Material:** Slate → LeafyGrass over the whole map in 361 tiles of 512 studs (2,375-stud tiles are over Roblox's region
+  limit). A 100-stud grid now finds 0 Slate.
+- **Previews:** top views are near-orthographic (FOV 10, framed exactly on each quadrant), plus hill-climb hairpin, Kumo and
+  Kaiko low-angle shots. The dashed look of roads in the top views is terrain detail dropping at that camera distance; the
+  low-angle shots show roads clean.
+- **Next:** a gen.py fix for the ridge/skyline and torii/shrine overlaps, then M1b.
+
 ## 2026-12-17 — Map M1a: old map stored, terrain, roads (branch `map-v2`, place 101347881120570)
 - Brief v4 (9,500 × 9,500). The pack was re-unpacked: 61 roads, 25/11 plots, 47 car spawn points and 35 spawns checked. The old
   City, Dealerships and Marketplace were moved to `ServerStorage.OldMap` (old terrain saved there as `OldTerrain`). Backups are

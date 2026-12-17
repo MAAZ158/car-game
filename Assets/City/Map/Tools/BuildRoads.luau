@@ -31,6 +31,7 @@ local MAX_LEN = 2000 -- Roblox part limit is 2048
 local MAX_TURN = math.rad(1) -- merge steps while the heading stays within 1°
 local MAX_SIDE, MAX_UP = 0.5, 0.05 -- merged slab may miss a JSON point by at most this much (studs)
 local PILLAR_EVERY = 150
+local PIER_EVERY = 200 -- kumo_bridge
 local TUNNEL_CLEAR = 40
 local MIN_COVER = 5 -- less terrain than this above the tunnel roof → open trench
 local RAIL_DROP = 6
@@ -140,6 +141,7 @@ end
 -- Pass 1: slabs, walls, rails, pillars, towers. Tunnel carving is collected and done last, so it can't change
 -- the terrain heights other raycasts read.
 local carve: { { cf: CFrame, size: Vector3 } } = {}
+local conform: { { cf: CFrame, w: number, len: number } } = {} -- ground slabs in Roads and Touge (not decks, not tunnels)
 local built: { [string]: number } = {}
 
 for _, r in roads do
@@ -170,9 +172,12 @@ for _, r in roads do
 		local topCf = CFrame.new(mid + Vector3.new(0, lift, 0)) * cf.Rotation -- centre of the top face
 		local slope = math.abs(b.Y - a.Y) / math.max(Vector2.new(b.X - a.X, b.Z - a.Z).Magnitude, 0.01)
 		local name = deck and (slope > 0.005 and "Ramp" or "Deck") or touge and "TougeRoad" or tunnel and "tunnel" or r.cls
-		part(parent, name, Vector3.new(w, thick, len + OVERLAP), topCf * CFrame.new(0, -thick / 2, 0), deck and C.deck or C.road,
+		local slab = part(parent, name, Vector3.new(w, thick, len + OVERLAP), topCf * CFrame.new(0, -thick / 2, 0), deck and C.deck or C.road,
 			deck and Enum.Material.Concrete or Enum.Material.Asphalt, r.id)
 		built[r.id] += 1
+		if not tunnel and (not deck or r.mode == "bridge") then
+			table.insert(conform, { cf = slab.CFrame, w = w, len = len, thick = thick, bridge = deck })
+		end
 		count.merged += run[2] - run[1] - 1
 
 		if deck then
@@ -251,10 +256,69 @@ for _, r in roads do
 			end
 			part(F.Expressway, "Tower", Vector3.new(w + 20, 8, 8), CFrame.new(p.X, topY - 4, p.Z) * cf, C.concrete, Enum.Material.Concrete, r.id)
 		end
+		-- Abutments: a block across the deck at each end, 8 along the road, down to the terrain.
+		for _, e in { { P[1], P[2] }, { P[#P], P[#P - 1] } } do
+			local cf = CFrame.lookAt(e[1], Vector3.new(e[2].X, e[1].Y, e[2].Z)).Rotation -- level
+			local c = (CFrame.new(e[1]) * cf * CFrame.new(0, 0, -4)).Position -- 4 studs in from the end
+			local top = c.Y - DECK_THICK
+			local g = groundY(c.X, c.Z, top) or -40
+			if top - g > 1 then
+				part(F.Expressway, "Abutment", Vector3.new(w + 2, top - g, 8), CFrame.new(c.X, (top + g) / 2, c.Z) * cf, C.concrete,
+					Enum.Material.Concrete, r.id)
+			end
+		end
+	elseif r.id == "kumo_bridge" then
+		-- Piers every PIER_EVERY studs along the deck, down to the lake bed (rays ignore water).
+		local nextAt, acc = PIER_EVERY, 0
+		for i = 2, #P do
+			local seg = (P[i] - P[i - 1]).Magnitude
+			while seg > 0 and acc + seg >= nextAt do
+				local p = P[i - 1]:Lerp(P[i], (nextAt - acc) / seg)
+				local top = p.Y - DECK_THICK
+				local g = groundY(p.X, p.Z, top) or -40
+				if top - g > 1 then
+					part(F.Expressway, "Pier", Vector3.new(8, top - g, 8), CFrame.new(p.X, (top + g) / 2, p.Z) * CFrame.lookAt(P[i - 1], Vector3.new(P[i].X, P[i - 1].Y, P[i].Z)).Rotation,
+						C.concrete, Enum.Material.Concrete, r.id)
+				end
+				nextAt += PIER_EVERY
+			end
+			acc += seg
+		end
 	end
 end
 
--- Pass 2: carve the tunnels.
+-- Pass 2: make the terrain follow the ground roads. Rays first (so fills don't change what later rays see), then all
+-- fills, then all clears (clears win), then the tunnels.
+-- Ground slabs: fill where the centre or either end is > 1 above the terrain, deep enough to reach it (at least 12).
+-- Bridge decks: no fill; clear only where terrain rises above the deck bottom, so lake and sea water stay.
+local fills, clears = {}, {}
+for _, c in conform do
+	local maxGap, above = -math.huge, false
+	for _, z in { 0, -c.len / 2, c.len / 2 } do
+		local p = (c.cf * CFrame.new(0, -c.thick / 2, z)).Position
+		local g = groundY(p.X, p.Z, p.Y + 60)
+		local gap = g and p.Y - g or 12
+		maxGap = math.max(maxGap, gap)
+		above = above or gap < 1 -- terrain within 1 below the slab bottom, or higher
+	end
+	if not c.bridge and maxGap > 1 then
+		table.insert(fills, { c = c, depth = math.max(12, maxGap + 2) })
+	end
+	if not c.bridge or above then
+		table.insert(clears, c)
+	end
+end
+for _, f in fills do
+	local c = f.c
+	workspace.Terrain:FillBlock(c.cf * CFrame.new(0, -c.thick / 2 - f.depth / 2, 0), Vector3.new(c.w + 4, f.depth, c.len), Enum.Material.Ground)
+end
+for _, c in clears do
+	-- From 3 below the road surface to 10 above the slab centre: with 4-stud voxels, clearing only from the slab centre
+	-- left terrain up to ~1.1 above the road. Measured from the surface, so a deck's clear doesn't undercut the road it joins.
+	local low, high = c.thick / 2 - 3, 10
+	workspace.Terrain:FillBlock(c.cf * CFrame.new(0, (low + high) / 2, 0), Vector3.new(c.w + 6, high - low, c.len + 2), Enum.Material.Air)
+end
+-- Pass 3: carve the tunnels.
 for _, c in carve do
 	workspace.Terrain:FillBlock(c.cf, c.size, Enum.Material.Air)
 end
@@ -265,7 +329,7 @@ for _, r in roads do
 		table.insert(missing, r.id)
 	end
 end
-local msg = string.format("BuildRoads: Roads %d, Expressway %d, Touge %d, TunnelShell %d; points merged away %d; tunnel boxes %d; roads without parts: %s",
-	count.Roads, count.Expressway, count.Touge, count.TunnelShell, count.merged, #carve, #missing == 0 and "none" or table.concat(missing, ", "))
+local msg = string.format("BuildRoads: Roads %d, Expressway %d, Touge %d, TunnelShell %d; points merged away %d; tunnel boxes %d; conform %d (fills %d); roads without parts: %s",
+	count.Roads, count.Expressway, count.Touge, count.TunnelShell, count.merged, #carve, #conform, #fills, #missing == 0 and "none" or table.concat(missing, ", "))
 print(msg)
 return msg
