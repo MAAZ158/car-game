@@ -585,6 +585,30 @@ for r in gr:
         h = r["h"].copy(); h[pin] = val[pin]
         r["h"] = grade_limit(h, pin, r["max_grade"] * 1.2, SAMPLE * SCALE)
 print("LANDINGS", len(nodes))
+# v4.7: level approach at T-junctions. A road ending on another road is pinned to that road's surface from
+# its end out to (other half width + 0.75 x own width), so an acute or steep approach has no raised corner.
+napp = 0
+for r in gr:
+    N = len(r["P"]); pin = np.zeros(N, bool); val = np.zeros(N)
+    for e, step in ((0, 1), (N - 1, -1)):
+        x, y = r["P"][e]; best = None
+        for q in gr:
+            if q is r: continue
+            dd = np.hypot(q["P"][:, 0] - x, q["P"][:, 1] - y); k = int(dd.argmin())
+            if dd[k] < (q["width"] / 2 + 6) / SCALE and 3 < k < len(q["P"]) - 4 and (best is None or dd[k] < best[0]):
+                best = (dd[k], q)
+        if best is None: continue
+        q = best[1]; reach = (q["width"] / 2 + 0.75 * r["width"]) / SCALE; i = e
+        cap = int(np.ceil(reach * SCALE / 16.0)) + 1  # never along a tangent merge
+        while 0 <= i < N and abs(i - e) < cap:
+            dd = np.hypot(q["P"][:, 0] - r["P"][i, 0], q["P"][:, 1] - r["P"][i, 1]); k = int(dd.argmin())
+            if dd[k] >= reach: break
+            pin[i] = True; val[i] = q["h"][k]; i += step
+        napp += 1
+    if pin.any():
+        h = r["h"].copy(); h[pin] = val[pin]
+        r["h"] = grade_limit(h, pin, r["max_grade"] * 1.2, SAMPLE * SCALE)
+print("T-APPROACHES", napp)
 # ---------------------------------------------------------------- flatten terrain under ground roads
 R = np.zeros((RES, RES), np.float32); M = np.zeros((RES, RES), np.uint8)
 for r in order:
