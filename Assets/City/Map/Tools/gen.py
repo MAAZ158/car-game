@@ -108,7 +108,7 @@ cv2.ellipse(lake1, (int(262 * PX), int(315 * PX)), (int(70 * PX), int(45 * PX)),
 lake2 = np.zeros_like(ocean)
 cv2.ellipse(lake2, (int(480 * PX), int(110 * PX)), (int(62 * PX), int(46 * PX)), 0, 0, 360, 1, -1)
 river = np.zeros_like(ocean)
-rp = poly_from_d("M70,158 C90,205 150,212 180,250 S220,292 242,302", 200)
+rp = poly_from_d("M66,150 C68,154 69,156 70,158 C90,205 150,212 180,250 S220,292 242,302", 200)
 cv2.polylines(river, [np.round(rp * PX).astype(np.int32)], False, 1, int(8 * PX))
 
 # beach + sea shaping
@@ -120,7 +120,17 @@ H = np.where(bay, -30.0, H)
 H = np.where(lake1, hs(42.0), H)
 H = np.where(lake2, hs(450.0), H)
 H_pre_river = H.copy()
-H = np.where(river, cv2.GaussianBlur(H_pre_river, (0, 0), 8) - 8, H)
+H = np.where(river, cv2.GaussianBlur(H_pre_river, (0, 0), 8) - 18, H)  # v4.5: deeper channel, bridges clear it
+# v4.5: the river starts at a waterfall in the western range: plunge pool + crescent cliff behind it
+WF_C = (66.0, 147.0)
+pool = np.zeros_like(ocean); cv2.ellipse(pool, (int(WF_C[0] * PX), int(WF_C[1] * PX)), (int(7 * PX), int(5 * PX)), 0, 0, 360, 1, -1)
+WF_POOL = float(H[int(160 * PX), int(70 * PX)]) + 3.0  # just above the river where it leaves the pool
+H = np.where(pool, WF_POOL, H)
+river |= pool
+cliff = np.zeros_like(ocean); cv2.ellipse(cliff, (int(WF_C[0] * PX), int(WF_C[1] * PX)), (int(13 * PX), int(10 * PX)), 0, 180, 360, 1, -1)
+cliff = (cliff == 1) & (pool == 0)
+WF_TOP = WF_POOL + 75.0
+H = np.where(cliff, np.maximum(H, WF_TOP), H)
 # lake rims slightly above water
 for m, lvl in ((lake1, hs(42.0)), (lake2, hs(450.0))):
     dd = cv2.distanceTransform((1 - m).astype(np.uint8), cv2.DIST_L2, 5)
@@ -253,6 +263,29 @@ CITY_STREETS = [
     ("tekko_mid", "Tekko Yard Road", "local", "M56,972 C90,968 140,976 196,971"),
     ("tekko_cross", "Tekko Yard Cross", "local", "M130,933 C128,960 132,985 130,1005"),
     ("tekko_park", "Truck Park Lane", "local", "M204,962 L296,962"),
+]
+# v4.5: Street Plan v2 — more streets in every district outside the OSM zones
+CITY_STREETS += [
+    ("hz_w1", "Hanazono West Lane", "local", "M40,300 C80,296 120,304 157,300"),
+    ("hz_w2", "Hanazono Pond Lane", "local", "M40,400 C80,396 120,410 172,382"),
+    ("hz_w3", "Hanazono West Street", "local", "M95,212 C100,280 90,350 98,452 S102,480 98,500"),
+    ("hz_s1", "Hanazono South Street", "local", "M98,452 C150,446 220,456 300,450 S380,444 480,452"),
+    ("hz_e2", "Hanazono Garden Lane", "local", "M353,352 C400,362 440,348 480,358"),
+    ("hz_e3", "Hanazono East Street", "local", "M420,355 C424,385 416,420 420,452"),
+    ("kn_1", "Kita North Street", "local", "M480,392 C540,386 600,398 660,390 S720,386 760,392"),
+    ("th_1", "Tunnel Hill Street", "local", "M610,430 C650,426 700,434 760,430"),
+    ("th_2", "Tunnel Hill Avenue", "local", "M640,392 C636,450 644,520 640,600"),
+    ("hm_1", "Hanamori Lane", "local", "M480,1050 C600,1044 760,1058 900,1048 S1000,1044 1060,1050"),
+    ("hm_2", "Hanamori Street 1", "local", "M820,1000 C826,1040 816,1070 822,1105"),
+    ("hm_3", "Hanamori Street 2", "local", "M900,1000 C906,1040 896,1070 902,1105"),
+    ("hm_4", "Hanamori Street 3", "local", "M1040,1000 C1046,1040 1036,1070 1042,1105"),
+    ("hm_5", "Hanamori Street 4", "local", "M700,1000 C706,1040 696,1070 702,1105"),
+    ("sf_1", "Sakura Forest Drive", "connector", "M630,1105 C660,1145 760,1160 880,1145 S980,1125 1000,1105"),
+    ("sf_2", "Kaiko View Road", "connector", "M1078,1105 C1090,1140 1120,1160 1150,1150"),
+    ("h2_1", "Hanamori II Street", "local", "M1100,300 C1106,380 1096,460 1100,540"),
+    ("h2_2", "Hanamori II Lane", "local", "M1070,520 C1100,516 1130,524 1160,520"),
+    ("fm_1", "Farm Lane East", "local", "M245,620 C240,700 250,800 245,915"),
+    ("fm_2", "Orchard Lane", "local", "M40,580 C120,574 160,586 200,580"),
 ]
 for sid, sname, scls, sd in CITY_STREETS:
     road(sid, sname, scls, "ground", sd)
@@ -824,7 +857,10 @@ markers = dict(
     car_spawn_note="Marker = CarSpawnPoint 8x1x16 (attrs District, RoadKind), CFrame.lookAt(pos, pos + look).",
     junctions={k: P3(x, y) for k, (x, y) in junc.items()},
     race_starts={k: P3(x, y, 1) for k, (x, y) in race_starts.items()},
-    race_routes=circuits)
+    race_routes=circuits,
+    waterfall=dict(name="Ryusei Falls", top=[r3(to_studs(*WF_C)[0]), r3(WF_TOP), r3(to_studs(WF_C[0], WF_C[1] - 5.5)[1])],
+                   bottom=[r3(to_studs(*WF_C)[0]), r3(WF_POOL), r3(to_studs(*WF_C)[1])], width=36,
+                   note="River source. Cliff lip at top (north side of the plunge pool); falls face south into the pool."))
 json.dump(markers, open(f"{OUT}/markers.json", "w"), indent=1)
 
 # ---------------------------------------------------------------- report
