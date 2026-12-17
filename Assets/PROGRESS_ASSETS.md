@@ -3,6 +3,19 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-17 — Map M1: spawn diagnosis (branch `map-v2`, read only, no fix)
+- **Edit-mode check:**
+  - 25 DealershipPlot tags, all in `workspace.City.Plots`, none in ServerStorage.
+  - `workspace.Dealerships` has D01–D25, each with a direct `PlayerSpawn` child (anchored, invisible, non-collide).
+  - No SpawnLocation in workspace. The only two are in `ServerStorage.OldTemplate` and `ServerStorage.OldMap.City`.
+  - StreamingEnabled is on (min 512, target 2048).
+- **Play tests:**
+  - Server + 1 client: PlotId D01. On server and client the character stood on D01's PlayerSpawn (−3049.8, 52.1, −1670.8), Running, with the PlotPad below. 3 `LoadCharacter` respawns in a row were sampled at 0.2/2/5/15 s and stayed there every time; no fall, no reset.
+  - Solo Play: PlotId D22, on its PlayerSpawn from 5.6 s to +15 s.
+  - No warnings or errors from DealershipService. The client errors are only the known early `PlayerDots` drops; the server and client warnings are only `rbxassetid://203785492` (wrong asset type).
+- **Cause:** not reproduced in the current place. It's none of the NEXT.md fix cases, so nothing was changed.
+- **Next:** the owner says how they saw it (which Play button, which session or saved copy, what they saw) so it can be reproduced.
+
 ## 2026-12-17 — Map M1c: data v4.2, ridge circuit follows ground, Marketplace clear of tunnel (branch `map-v2`)
 - **Data v4.2** (pushed to `map-v2` by the map Claude, terrain PNGs now in git):
   - Checked: brief v4.2, 62 roads, 25 plots, 47 car spawns, 35 spawns, lot 600×400.
