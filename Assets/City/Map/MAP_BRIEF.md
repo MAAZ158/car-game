@@ -1,109 +1,155 @@
-# Car Game Map: Claude Code Brief (v2, 17 Dec 2026)
+# Car Game Map: Claude Code Brief (v4, 17 Dec 2026)
 
-You coordinate building the new map. Read this file, `Assets/PIPELINE.md` and `Assets/City/Shibuya/NOTES.md` fully before acting. Work one stage at a time and report back after each. Log each step in `Assets/PROGRESS_ASSETS.md`.
+You build the new map. Before acting, read this file, `Assets/PIPELINE.md`, `Assets/City/Shibuya/NOTES.md`, `Assets/City/Map/Docs/map-streets.md` and `CLAUDE.md`. Work one stage at a time, report back after each, and log it at the top of `Assets/PROGRESS_ASSETS.md`.
 
 ## 1. Sources of truth (in this order)
-1. `Assets/City/Map/Data/roads.json` and `markers.json` hold exact road centrelines, widths, modes and heights, plus spawns, dealership lots, junctions and race starts.
-2. `Assets/City/Map/Data/heightmap_16bit.png` (or `heightmap_8bit.png`) and `colormap.png` are the terrain. Roads are already carved into it.
-3. Plan pages, for layout intent and junction shapes (ask the user for the links if needed): Merged Map v3, Road Plan v3, City Street Plan v1, Junction Plan v1.
-4. `Assets/City/Map/Data/preview.png` is a top-down check image.
+1. `Assets/City/Map/Data/roads.json` and `markers.json` hold exact centrelines, widths, modes and heights, plus dealership plots, car spawn points, home spawns, junctions, race starts and the Marketplace lot. Never edit them by hand.
+2. `Data/heightmap_16bit.png` (fallback `heightmap_8bit.png`) and `colormap.png` are the terrain. Roads, plots and the Marketplace lot are already carved into it.
+3. Plan pages, for intent and junction shapes: Merged Map v3, Road Plan v3, City Street Plan v1, Junction Plan v1.
+4. `Data/preview.png` is the top-down check.
 
-If something isn't covered here, ask. Don't redesign, move or rename areas. All names are original placeholders: never use real brands, logos or landmark copies.
+If something isn't covered here, ask. Don't redesign, move or rename areas. Names are original placeholders: never use real brands, logos or landmark copies.
 
 ## 2. Fixed decisions (do not re-plan)
-- Map: 12,000 × 12,000 studs, centred on the origin. X and Z run from −6000 to 6000; north = −Z; Y = height.
-- Plan to Studio: X = x·10 − 6000, Z = y·10 − 6000, where (x, y) are plan units.
-- Widths in studs: highway, pass, Skyline, arterial and elevated = 64 (4 lanes, 14-stud lanes + 8-stud median); connector = 56; local, exit and hill climb = 30 (2 lanes); side street = 30; alley = 18–20.
-- Max grades: highway 6%, pass and connector 8%, Skyline and local 10%, K-exits 12%, hill climb 14%. `roads.json` already meets them.
-- Key heights (studs): coast +10; city +15 to +40; elevated ring deck +75 (about 60 above ground); Kagero Pass +160 → crest +393 → +330 at RB5; Skyline +450 to +695; summit car park +900; lake +42; mountain lake +450; sea 0.
-- Roblox limits: 20k triangles per mesh; 2,048 studs max per MeshPart axis (split longer pieces); one material per MeshPart.
-- Units: Blender works in metres, 1 stud = 0.28 m. Uploads via MCP `upload_asset` arrive as 1 Blender metre = 1 stud, so use `model:ScaleTo(1/0.28)` in Studio (the exact steps are in `Assets/PIPELINE.md`).
-- Credits: "© OpenStreetMap contributors" must show in the game (and the Meshy credit if any Meshy model ships).
-- Existing gameplay systems stay untouched. The map work is separate from car and gameplay code.
+- **Coordinates:** the map is **9,500 × 9,500 studs** (changed from 12,000 on 17 Dec), centred on the origin: X and Z run from −4750 to 4750, north = −Z, Y = height. Plan (x, y) → Studio X = x·7.91667 − 4750, Z = y·7.91667 − 4750. Road widths, radii and plot sizes stay the same in studs; only distances and heights shrank.
+- **Widths (studs), matched to the old map's feel:**
 
-## 3. Tools (already installed on this PC; don't reinstall, see `Assets/PIPELINE.md`)
+  | Road kind | Width |
+  |---|---|
+  | highway | 80 |
+  | elevated deck | 70 |
+  | pass, Skyline, arterial, connector, circuit | 64 |
+  | local | 48 |
+  | K-exits, hill climb | 36 |
+  | alleys (M4) | 28 |
+
+  Lanes: 4 when the road is 64 or wider, otherwise 2.
+- **Curves:** mountain hairpins have a centreline radius of at least about 68 studs (the old touge's tightest is 64).
+- **Max grades:** highway 6%, pass and connector 8%, Skyline and local 10%, K-exits 12%, hill climb 14%. `roads.json` already meets them. New ramps: 6–8% (the old ramps' 11% is too steep).
+- **Key heights (studs):**
+
+  | Place | Height |
+  |---|---|
+  | coast | +10 |
+  | city | +15 to +40 |
+  | ring deck | +75 |
+  | Kagero Pass | +136, crest +319, +261 at RB5 |
+  | Skyline | +361 to +557 |
+  | summit car park | +721 |
+  | mountain lake | +365 |
+  | Marketplace lot | +39.5 |
+  | sea | 0 |
+
+- **Roblox limits:** 20k triangles per mesh; 2,048 studs max per MeshPart axis; one material per MeshPart.
+- **Imported models:** Blender works in metres; Open Cloud uploads arrive as 1 m = 1 stud, so use `model:ScaleTo(1/0.28)` (see `Assets/PIPELINE.md`).
+- **Credits:** "© OpenStreetMap contributors" must show in the game, plus the Meshy credit if any Meshy model ships.
+- **Code:** game code in `src/` stays untouched. `tools/` may get only the minimal patches named in M1.
+- **Python:** `Assets/City/Map/Tools/*.py` is run by Claude (chat) to regenerate the data. Never run it on this PC.
+
+## 3. Tools (installed; don't reinstall; see `Assets/PIPELINE.md`)
+
 | Tool | Use for |
 |---|---|
-| Roblox Studio MCP | All building, terrain import, scripts, testing |
-| Blender 5.3 + BlenderMCP (`blender` MCP server) | Buildings, bridge, tunnel and junction meshes, cleanup, export |
-| BlenderGIS 2.2.14 (patched: HTTPS, User-Agent, Overpass server) | OSM import of Shinbaya Core and Kirigaoka (M3). Overpass often returns 502: download once, keep small queries |
-| 21 Blender skills in `.claude/skills/` | Map work uses environment-artist, procedural-modeling, geometry-nodes, archviz, set-dressing, scene-assembly, vegetation-artist, asset-optimization, lod-pipeline, collision-proxy, export-pipeline, qa-review. Our NOTES.md files win over a skill |
-| Three.js 0.187 (`Assets/City/Generator/`) | Optional: load `roads.json` + `markers.json` into the existing preview page for a quick 3D layout check before Studio |
-| Sculta (user's laptop, prompts from Claude) | Props (trees, lamps, signs, barriers) as `.glb`; rules in the project doc "Sculta → Roblox" |
+| Roblox Studio MCP | Building, terrain import, scripts, tests |
+| Blender 5.3 + BlenderMCP | Buildings, bridge, tunnel and junction meshes; export |
+| BlenderGIS 2.2.14 (patched) | OSM import, M3. Overpass gives 502 when busy: download once, keep queries small |
+| 21 skills in `.claude/skills/` | Map work: environment-artist, procedural-modeling, geometry-nodes, archviz, set-dressing, scene-assembly, vegetation-artist, asset-optimization, lod-pipeline, collision-proxy, export-pipeline, qa-review. Our NOTES.md files win over any skill |
+| Three.js 0.187 (`Assets/City/Generator/`) | Optional 3D check of `roads.json` |
+| Sculta (user's laptop) | Props as `.glb`, from Claude's prompts |
 
-## 4. Repo layout (branch `map-v2`, created from `asset-pipeline`)
-```
-Assets/City/Map/
-  Data/   roads.json, markers.json (committed) + heightmap_*.png, colormap.png, preview.png (git-ignored: keep local, back up outside the repo)
-  Tools/  gen.py, preview.py   (regenerate data if the plan changes)
-  Docs/   map-streets.md, test-drive.md, export-settings.md
-```
-Blender files and exports follow the existing rules (`Assets/City/Shibuya/Blender`, `Export`, git-ignored).
-Studio hierarchy: `Workspace.Map` contains `Roads/<chunk>/<road_id>`, `Markers/{HomeSpawns,Junctions,RaceStarts}`, `Plots` (DealershipPlot), `SpawnPoints` (CarSpawnPoint) and `Chunks/<chunk>/...`. Don't run `tools/BuildCity.luau`: it builds the old city.
+## 4. Repo and Studio layout
+- **Branch:** `map-v2` holds all map work. **Place:** `CarGame_MapV2` only; the live place is never edited.
+- **Repo:** `Assets/City/Map/{Data, Tools, Docs}`. The PNGs are git-ignored, so keep them local and back them up to `G:\roblox games\car-game-backups\map\`.
+- **Studio:** `MapService` (mini map) reads only the **direct children** of `workspace.City.Roads`, `.Expressway` and `.Touge`. So:
+  - **Old map:** move `workspace.City`, `workspace.Dealerships` and `workspace.Marketplace` to `ServerStorage.OldMap`. Keep them; never delete.
+  - **New `workspace.City`** has these folders:
 
-## 5. Chunks (4 × 4, each 3,000 × 3,000 studs)
-Columns A–D run west→east (X −6000, −3000, 0, 3000). Rows 1–4 run north→south (Z −6000, −3000, 0, 3000).
+    | Folder | Contents | Part names |
+    |---|---|---|
+    | `Roads/` | Every ground and tunnel road part, directly inside | `highway` (highway class), `arterial`, `connector`, `local`, `circuit`, `tunnel`, `ParkingLot` (Marketplace lot); attribute `RoadId` on each part |
+    | `Expressway/` | Elevated roads and bridges | Flat deck `Deck`, sloped deck `Ramp`; pillars, walls and towers get other names (the mini map ignores them) |
+    | `Touge/` | Pass, Skyline, exits, hill climb | Road `TougeRoad`, rails `GuardRail` |
+    | `Plots/` | Dealership plots | `DealershipPlot` |
+    | `SpawnPoints/` | Car spawns | `CarSpawnPoint` |
+    | `Markers/` | Placeholders | `HomeSpawns/`, `Junctions/`, `RaceStarts/` |
+
+## 5. Chunks (4 × 4, each 2,375 studs; used from M3 on for meshes and streaming)
+Columns A–D run west→east (X −4750, −2375, 0, 2375). Rows 1–4 run north→south (Z −4750, −2375, 0, 2375).
+
 | | A | B | C | D |
 |---|---|---|---|---|
-| 1 | West range, falls, shrine, Skyline west | Mountain lake, Kumo Bridge, pass west, K4 | Ridge circuit, K2, IC1, bamboo | Mt Hakuren, hill climb, K1, RB5, Hakuren Rd |
-| 2 | Hanazono, lake, R1, R4 | Kita, R7, central circuit, Kurogane W | Kirigaoka W, ring NW, core N | Kirigaoka E, Hanamori II, IC3 |
-| 3 | Farmland, RB2 | Ginmon, Nishi, drift car parks, RB3 | Shinbaya Core, crossing, Midtown E, IC2 | Core E, docks, bay, Kaiko Bridge |
-| 4 | Tekko Yard, beach W, ocean | RB7, beach E, R5, U3 | Yotsukado X1, south tunnel A | R6, south tunnel B, forest E, East Hwy S |
-A road belongs to the chunk that holds its first point. Use `StreamingEnabled = true`.
+| 1 | West range, falls, shrine, Skyline W | Mountain lake, Kumo Bridge, pass W, K4 | Ridge circuit, K2, IC1, bamboo | Mt Hakuren, hill climb, K1, RB5 |
+| 2 | Hanazono, lake, R1, R4 | Kita, R7, Marketplace, central circuit | Kirigaoka W, ring NW, core N | Kirigaoka E, Hanamori II, IC3 |
+| 3 | Farmland, RB2 | Ginmon, Nishi, drift car parks, RB3 | Core, crossing, Midtown E, IC2 | Core E, docks, bay, Kaiko Bridge |
+| 4 | Tekko Yard, beach W, ocean | RB7, beach E, R5, U3 | Yotsukado X1, south tunnel A | R6, south tunnel B, forest E |
 
-## 6. Stages (map stages M0–M6; separate from game Phases 10/12)
-Visual polish (lighting, decoration) belongs to game Phase 12. M0–M3 are structure.
+## 6. Stages M0–M6 (separate from game Phases 10/12; visual polish waits for game Phase 12)
 
-**M0 – Prep (no building).** Branch `map-v2`. Work only in place copy `CarGame_MapV2` (the user saves it via File → Save As). Copy this pack into `Assets/City/Map/`. Export the current map's street style to `Assets/City/Map/Docs/map-streets.md`: widths, turn radii, junction types and sizes, ramp angles, kerb and sidewalk sizes. Confirm the tools in section 3 still work (no installs).
+**M0 – Prep and survey.** Done 17 Dec (`Docs/m0-report.md`, `Docs/map-streets.md`).
 
-**M1 – Greybox terrain + roads + markers.** Acceptance: drive every road and route end to end.
-1. Terrain: Terrain Editor → Create → Import. Use `heightmap_16bit.png` (fall back to `heightmap_8bit.png` if it's rejected) with `colormap.png`. Region: Position (0, 560, 0), Size (12000, 1200, 12000); this maps black = Y −40 and white = Y +1160. Check it: compare terrain height at 5 junctions (`markers.json`) with the file; they should be within ±3 studs. Adjust Position Y if they're off.
-2. Roads: write a builder (a Studio plugin script or a command-bar module) that reads `roads.json`.
-   - **ground:** anchored Asphalt parts between consecutive points; top surface at point Y; thickness 2; overlap by 2 studs so bends have no gaps; closed loops (`closed=true`) join last to first.
-   - **elevated:** concrete deck, thickness 4, with pillars every ~120 studs down to the terrain, plus side barriers 3 studs high.
-   - **bridge:** deck plus barriers; Kaiko gets 2 towers at 1/4 and 3/4 of its length.
-   - **tunnel:** road plus walls plus a roof box 40 studs high; carve the terrain to Air inside; open trench where the terrain cover is thin (near the portals).
-   - Group by chunk and id. Keep the part count sane: merge straight runs where the heading changes by less than 1°.
-3. Markers, made exactly like `tools/BuildCity.luau` makes them so the game code keeps working:
-   - `dealership_plots` → `DealershipPlot` part 110×1×120, attributes `PlotId` and `District`, tag `DealershipPlot`, `CFrame.lookAt(pos, pos + look)` (plot-local −Z faces the road). The ground under each plot is already flat. Nothing may stand in the plot box below 62 studs. The other 11 plots (`dealership_plots_after_osm`) go in after M3.
-   - `car_spawn_points` → `CarSpawnPoint` part 8×1×16, attributes `District` and `RoadKind`, tag `CarSpawnPoint`.
-   - `spawns` (35 homes) → `HomeSpawn` markers (attributes `Area`, `Home`). Moving player spawns from dealerships to homes is a gameplay change: don't touch game code; list what would need changing.
-   - Junction IDs as BillboardGui labels; race starts as chequered pads.
-4. Test drive with an existing car. Check widths, grades, hairpins (K1, K2, K4, hill climb, Skyline descents), ring ramps and bridge clearance. Log problems in `Assets/City/Map/Docs/test-drive.md`.
+**M1 – Greybox.** Acceptance: every road and route drives end to end, and the mini map, dealerships and Marketplace work.
+1. **Move the old map** to `ServerStorage.OldMap`, as in section 4.
+2. **Terrain:** Terrain Editor → Import, using `heightmap_16bit.png` (fallback 8-bit) and `colormap.png`, both 2,375 px (1 px = 4 studs). Region: Position (0, 460, 0), Size (9500, 1000, 9500), so black = Y −40 and white = Y +960.
+   - Check the 5 junctions RB3, RB5, K1, SUMMIT and X1 by raycast: each must be within ±3 studs of `markers.json`. If they're off, adjust Position Y.
+3. **Road builder:** write it as `Assets/City/Map/Tools/BuildRoads.luau` (Luau, run in edit mode) and run it.
+   - **Segments:** consecutive points become anchored Asphalt slabs. The slab top sits at point Y. Slabs are 2 thick and 4 longer than their step, so bends have no gaps. Merge runs where the heading changes by less than 1°. `closed=true` joins the last point to the first.
+   - **elevated:** Concrete deck 4 thick, 6×6 pillars down to the terrain every ~150 studs, and 1×3 deck walls.
+   - **bridge:** deck plus walls. Kaiko gets 2 towers, at ¼ and ¾ of its length.
+   - **tunnel:** road plus 2 walls plus a roof (40 clear). Carve the terrain to Air inside. Where the terrain cover is under 5 studs, build an open trench instead (no roof).
+   - **Touge:** 0.8×3 Metal `GuardRail` on both edges wherever the road sits more than 6 above the terrain beside it.
+   - **Junction tops:** the road whose class is higher (highway > pass/Skyline > arterial > connector > local) sits 0.02 higher, so the surfaces don't flicker.
+   - **Report:** part count per folder, plus the length of `MapService`'s JSON (target under 200 KB). If it's over, merge more.
+4. **Markers** (make them the same way as `tools/BuildCity.luau`; read its `marker()` and plot code first):
+   - **`dealership_plots`** (25) → `DealershipPlot`, 110×1×120, attributes `PlotId` and `District`, tag `DealershipPlot`, `CFrame.lookAt(pos, pos + look)`. Plot ground = `pos.Y`; use the same marker height offset above the ground as BuildCity. The 11 `dealership_plots_after_osm` come in M3.
+   - **`car_spawn_points`** (48) → `CarSpawnPoint`, 8×1×16, attributes `District` and `RoadKind`, tag `CarSpawnPoint`, `CFrame.lookAt(pos, pos + look)`.
+   - **`spawns`** (35) → `HomeSpawn` markers with attributes `Area` and `Home`. Don't change spawn code; list what moving player spawns from dealerships to homes would need.
+   - **Junctions:** BillboardGui labels. **Race starts:** chequered pads.
+5. **Tool patches (minimal, `tools/` only):**
+   - `BuildDealerships.luau`: the constant `GROUND` becomes per-marker (plot ground = marker Y minus BuildCity's marker offset). Nothing else changes. Run it.
+   - `BuildMarketplace.luau`:
+     - Set `CENTER` and `LOT_TOP` from `markers.json` `marketplace`, and make every absolute Y an offset from `LOT_TOP`.
+     - The builder must create the `ParkingLot` part (600×1×560, top = `LOT_TOP`) in `City.Roads` first.
+     - Delete the Driveway/RoadSign lines: entry is by `market_access` on the west edge.
+     - Keep `Spots`/`MarketSpot1..24` as they are. Run it.
+6. **Test drive** with an existing car. Check:
+   - widths;
+   - grades;
+   - hairpins (K1, K2, K4, hill climb, both Skyline descents);
+   - ring ramps;
+   - Kaiko and Kumo bridge clearance;
+   - mini map;
+   - one dealership and the Marketplace.
 
-**M2 – Junction pass.** Build the grade separations and ramps from Junction Plan v1:
-- IC1 trumpet, IC2 diamond, IC3 directional
-- U1–U7 underpasses (U3 and U7 are at-grade in the data for now: lower the highway about 20 studs there)
-- Yotsukado X1, roundabouts RB1–RB7 (about 200 studs across; RB3 280)
-- the hill climb junction HC on Hakuren Rd
+   Log the results in `Docs/test-drive.md` and take 4 top-down screenshots for `Assets/Previews/`.
 
-Acceptance: every junction works in every direction.
+**M2 – Junction pass.** Build these from Junction Plan v1. Acceptance: every junction works in every direction.
+- IC1 trumpet, IC2 diamond, IC3 directional.
+- U1–U7 underpasses. U3 and U7 are at grade in the data, so lower the highway about 20 there.
+- X1 Yotsukado.
+- RB1–RB7 roundabouts, 200 studs across (RB3 280).
+- HC on Hakuren Rd.
 
 **M3 – OSM districts + prototype street.**
-- BlenderGIS: import a ~1 km area for Shinbaya Core and the area for Kirigaoka (R2/R3 spawns move onto real streets afterwards).
-- Scale 3.57; tiles ≤ 2,048 studs; buildings as simple boxes first. Remove real names and brands.
+- BlenderGIS: import Shinbaya Core (~1 km) and Kirigaoka. Scale 3.57; tiles of 2,048 studs or less; buildings as boxes first; remove real names and brands.
 - Join the imported streets to the ring frontage road and the gates (U1, U4–U6, Kirigaoka links).
-- Ginmon: user to decide between OSM and the Street Plan layout.
-- Add the core and Kirigaoka dealership plots and car spawn points on the imported streets.
-- Build one prototype street (Ginmon Dori): road, kerbs, sidewalks, 2–3 buildings, sakura trees, street lights, traffic signals, signs, markings, plus a day/night test. The user approves it before scaling up.
+- Add the 11 remaining plots, plus the core and Kirigaoka car spawns, and move R2/R3 onto real streets.
+- Ginmon uses the Street Plan layout (OSM optional).
+- Build the prototype street Ginmon Dori: road, kerbs, sidewalks, 2–3 buildings, sakura, lights, signals, signs, markings, and a day/night test. The owner approves it before anything scales up.
 
-**M4 – Buildings and district streets** (Street Plan v1 for Ginmon, Midtown, Kita, Nishi, docks, Tekko Yard, R1/R4–R7). Use modular buildings with variations; detail levels by region: core highest, residential medium, mountains mostly terrain and trees.
+**M4 – Buildings and district streets** (Street Plan v1). Modular buildings with variations; detail by region (core highest).
 
-**M5 – Vegetation and street furniture.** Sculta props in 3 detail tiers (hero, standard, distant); one mesh per prop, reused; scattered by script per zone (sakura in Hanazono, Hanamori and Hanamori II; bamboo; evergreen; pines on the mountains).
+**M5 – Vegetation and street furniture.** Sculta props in 3 tiers (hero, standard, distant), each mesh reused, scattered by zone.
 
-**M6 – Lighting, atmosphere, optimisation** (in game Phase 12; optimisation checks run at every stage).
+**M6 – Lighting, atmosphere, optimisation** (game Phase 12). Optimisation checks run at every stage.
 
 ## 7. Rules
-- Inspect before changing. Never overwrite existing systems, scripts or assets.
-- Build and test in small chunks. Show a screenshot or summary at the end of each stage and wait for approval.
-- Don't call anything "Roblox-ready" until it has been imported and tested in Studio.
+- Inspect before changing. Never overwrite game systems or assets.
+- Build in small steps. End each stage with a summary and screenshots, then wait for approval.
+- Nothing is "Roblox-ready" until it's tested in Studio.
 - Document scale, pivots, export settings and naming in `Assets/City/Map/Docs/`.
-- Keep reports short and beginner-friendly.
 
-## 8. Known data notes
-- K3 was dropped: there was no room for a safe descent between the ridge circuit and the pass. The ridge circuit joins the Skyline directly.
-- The hill climb now starts at junction HC on Hakuren Road and goes up the east face of Mt Hakuren. RB5 has 3 arms.
-- Kirigaoka sits on a hillside from about +30 to +330 (higher than the first proposal).
-- Tunnel cover is thin near the portals by design, so build those parts as open trenches.
-- Shinbaya Core and Kirigaoka have no plots or car spawns yet, because their streets come from OSM in M3.
-- To change the plan: edit `Assets/City/Map/Tools/gen.py` (it holds the road paths in plan units), run it, then rebuild the affected chunks.
+## 8. Data notes
+- **K3 dropped:** no safe room between the ridge circuit and the pass. The hill climb starts at HC on Hakuren Rd. RB5 has 3 arms.
+- **Kirigaoka** sits on a hillside, about +30 to +270.
+- **Bridge ends:** these are expected where roads meet water: Kaiko south abutment, B3 Ryusei (Shrine Rd), B4 lake inlet (lake loop). B3 and B4 need short bridge decks in M2.
+- **Shinbaya Core and Kirigaoka** have no plots or car spawns until M3.

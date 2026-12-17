@@ -1,7 +1,7 @@
 """Generate the Car Game map data pack from the approved plan pages.
 
 Plan coords: 1 unit = 10 studs, map 1200 x 1200 units.
-Studio: X = x*10 - 6000, Z = y*10 - 6000 (north = -Z), Y = height in studs.
+Studio: X = x*SCALE - HALF, Z = y*SCALE - HALF (north = -Z), Y = height in studs. Map 9,500 x 9,500.
 Heightmap: 3000 x 3000 px (1 px = 4 studs, Roblox importer scale).
 """
 import json, math, os
@@ -13,15 +13,18 @@ from svgpathtools import parse_path
 
 OUT = "../Data"
 os.makedirs(OUT, exist_ok=True)
-RES = 3000                 # heightmap px
+MAP = 9500.0; SCALE = MAP / 1200.0; HALF = MAP / 2   # studs per plan unit
+HS = MAP / 12000.0          # height scale vs the 12k design
+def hs(h): return h if h <= 40 else 40 + (h - 40) * HS
+RES = int(MAP / 4)          # heightmap px (1 px = 4 studs)
 PX = RES / 1200.0          # px per plan unit (2.5)
-Y_MIN, Y_MAX = -40.0, 1160.0
-SAMPLE = 1.6               # plan units between road samples (16 studs)
+Y_MIN, Y_MAX = -40.0, 960.0
+SAMPLE = 16.0 / SCALE      # plan units between road samples (16 studs)
 
 def r3(v): return round(float(v), 1)
 
 def to_studs(x, y):
-    return x * 10 - 6000, y * 10 - 6000
+    return x * SCALE - HALF, y * SCALE - HALF
 
 # ---------------------------------------------------------------- terrain
 ctrl = [
@@ -55,7 +58,7 @@ ctrl = [
     (1200,960,6),(950,1180,8),
 ]
 cp = np.array([(x, y) for x, y, h in ctrl], float)
-ch = np.array([h for x, y, h in ctrl], float)
+ch = np.array([hs(h) for x, y, h in ctrl], float)
 rbf = RBFInterpolator(cp, ch, kernel="thin_plate_spline", smoothing=2.0)
 
 N0 = 600  # coarse eval grid then upsample
@@ -77,12 +80,12 @@ def fractal(octaves):
     return n
 noise = fractal([(12, 1.0), (30, 0.5), (80, 0.25), (200, 0.12)])
 mtn_w = np.clip((260 - uy) / 120, 0, 1) * np.clip((960 - ux) / 160, 0, 1)
-H += noise * 45 * mtn_w
+H += noise * 45 * HS * mtn_w
 
 # Mount Hakuren cone
 d = np.hypot(ux - 1035, uy - 40)
-cone = np.where(d < 200, 1150 - 800 * (d / 200) ** 1.1, 350 * np.exp(-((d - 200) / 60) ** 2))
-cone = cone + noise * 30 * np.clip((cone - 360) / 200, 0, 1) * np.clip((1100 - cone) / 150, 0, 1)
+cone = np.where(d < 200, hs(1150) - (hs(1150) - hs(350)) * (d / 200) ** 1.1, hs(350) * np.exp(-((d - 200) / 60) ** 2))
+cone = cone + noise * 30 * HS * np.clip((cone - hs(360)) / 200, 0, 1) * np.clip((hs(1100) - cone) / 150, 0, 1)
 H = np.maximum(H, cone.astype(np.float32))
 
 def poly_from_d(dstr, n=400):
@@ -114,19 +117,19 @@ H = np.where(beach & (1 - ocean), np.minimum(H, 1 + bdist * 0.35), H)
 H = np.where(ocean, -30.0, H)
 H = np.where(bay, -30.0, H)
 # lakes and river: water surface heights
-H = np.where(lake1, 42.0, H)
-H = np.where(lake2, 450.0, H)
+H = np.where(lake1, hs(42.0), H)
+H = np.where(lake2, hs(450.0), H)
 H_pre_river = H.copy()
 H = np.where(river, cv2.GaussianBlur(H_pre_river, (0, 0), 8) - 8, H)
 # lake rims slightly above water
-for m, lvl in ((lake1, 42.0), (lake2, 450.0)):
+for m, lvl in ((lake1, hs(42.0)), (lake2, hs(450.0))):
     dd = cv2.distanceTransform((1 - m).astype(np.uint8), cv2.DIST_L2, 5)
     rim = (dd > 0) & (dd < 12)
     H = np.where(rim, np.maximum(H, lvl + 3), H)
 H = cv2.GaussianBlur(H, (0, 0), 1.2)
 H = np.where(ocean | bay, -30.0, H)
-H = np.where(lake1, 42.0, H)
-H = np.where(lake2, 450.0, H)
+H = np.where(lake1, hs(42.0), H)
+H = np.where(lake2, hs(450.0), H)
 TERRAIN_RAW = H.copy()
 
 def terrain_at(x, y, T=None):
@@ -137,11 +140,11 @@ def terrain_at(x, y, T=None):
 # ---------------------------------------------------------------- roads
 ROADS = []
 def road(id_, name, cls, mode, d=None, pts=None, width=None, lanes=4):
-    W = {"highway": 64, "pass": 64, "skyline": 64, "arterial": 64, "connector": 56, "elevated": 64,
-         "local": 30, "exit": 30, "hillclimb": 30, "circuit": 64}[cls] if width is None else width
+    W = {"highway": 80, "pass": 64, "skyline": 64, "arterial": 64, "connector": 64, "elevated": 70,
+         "local": 48, "exit": 36, "hillclimb": 36, "circuit": 64}[cls] if width is None else width
     G = {"highway": .06, "pass": .08, "skyline": .10, "arterial": .06, "connector": .08, "elevated": .085,
          "local": .10, "exit": .12, "hillclimb": .14, "circuit": .08}[cls]
-    if W <= 30: lanes = 2
+    if W <= 48: lanes = 2
     ROADS.append(dict(id=id_, name=name, cls=cls, mode=mode, d=d, pts=pts, width=W, lanes=lanes, max_grade=G))
 
 RING = "M678,538 L1022,538 A30,30 0 0 1 1052,568 L1052,912 A30,30 0 0 1 1022,942 L678,942 A30,30 0 0 1 648,912 L648,568 A30,30 0 0 1 678,538 Z"
@@ -151,7 +154,7 @@ road("nagamichi", "Nagamichi Highway", "highway", "ground", "M40,165 C46,205 54,
 road("east_hwy_s", "East Highway (south)", "highway", "ground", "M1160,1105 C1176,1040 1146,980 1160,940")
 road("east_hwy_n", "East Highway (north)", "highway", "ground", "M1160,620 C1174,540 1146,470 1160,400 S1174,300 1160,262")
 road("kaiko_bridge", "Kaiko Suspension Bridge", "highway", "bridge", "M1160,940 L1160,620")
-road("kagero_pass", "Kagero Pass", "pass", "ground", "M330,215 C380,240 420,200 470,215 S540,250 580,222 S660,182 700,226 S780,262 830,232 S875,205 905,240 L1000,250")
+road("kagero_pass", "Kagero Pass", "pass", "ground", "M330,215 C380,240 420,200 470,215 S540,250 580,222 S660,182 700,226 S780,262 830,232 S875,205 905,240 S965,256 1000,250")
 road("shrine_rd", "Shrine Road", "arterial", "ground", "M40,165 Q180,180 330,215")
 road("skyline_mid", "Kumogiri Skyline", "skyline", "ground", "M935,148 C905,160 880,140 850,112 S790,80 760,90 S690,112 660,96 S620,84 600,88 S572,98 565,104")
 road("skyline_w", "Kumogiri Skyline (west)", "skyline", "ground", "M395,104 C370,96 335,88 300,110 S240,128 200,102")
@@ -163,12 +166,12 @@ SWITCH = [
     ("skyline_summit", "Kumogiri Skyline (summit descent)", "skyline", (1030, 108), (935, 148), +1, 60),
     ("skyline_shrine", "Kumogiri Skyline (shrine descent)", "skyline", (200, 102), (135, 178), +1),
     ("hill_climb", "Hakuren hill climb", "hillclimb", (1112, 256), (1030, 108), +1, 60),
-    ("k1", "Skyline exit K1", "exit", (935, 148), (905, 240), +1),
-    ("k2", "Skyline exit K2", "exit", (760, 90), (778, 252), +1),
+    ("k1", "Skyline exit K1", "exit", (935, 148), (905, 240), -1),
+    ("k2", "Skyline exit K2", "exit", (760, 90), (778, 252), -1),
     ("k4", "Skyline exit K4", "exit", (395, 104), (422, 206), +1),
 ]
 road("central_ave", "Central Avenue", "arterial", "ground", "M40,740 C120,725 160,752 200,740 S300,725 340,742 S430,752 480,740 S580,728 648,740")
-road("market_st", "Market Street", "connector", "ground", width=64, d= "M470,215 C478,260 488,300 480,330 S470,420 476,500 S488,540 480,560 S472,580 480,598 S490,700 480,740 S470,800 478,850 S490,930 480,990 S472,1060 480,1105")
+road("market_st", "Market Street", "connector", "ground", d= "M470,215 C478,260 488,300 480,330 S470,420 476,500 S488,540 480,560 S472,580 480,598 S490,700 480,740 S470,800 478,850 S490,930 480,990 S472,1060 480,1105")
 road("hanazono_rd", "Hanazono Road", "arterial", "ground", "M40,500 C100,488 150,512 200,500 S240,492 262,500 S310,508 330,490 Q345,475 345,450")
 road("farm_rd", "Farm Road", "arterial", "ground", "M200,500 C210,540 192,575 200,598 S210,700 200,740 S190,800 200,845 S210,930 200,1000 S196,1040 200,1060")
 road("docks_rd", "Docks Road", "arterial", "ground", "M1078,566 C1086,640 1070,700 1078,800 S1086,920 1078,990 S1070,1060 1078,1105")
@@ -204,6 +207,7 @@ road("r1_loop", "R1 Loop", "local", "ground", "M248,550 A27,23 0 1 1 302,550 A27
 road("r5_access", "R5 Access", "local", "ground", "M555,1035 L555,1105")
 road("r6_access", "R6 Access", "local", "ground", "M1020,1036 L1020,1105")
 road("drift_access", "Drift Car Park Access", "local", "ground", "M412,740 C418,728 406,716 412,706")
+road("market_access", "Marketplace Access", "local", "ground", "M478,490 C500,494 515,486 535,490")
 road("kirigaoka_n", "Kirigaoka North Link", "local", "ground", "M940,275 C934,268 950,258 950,246")
 
 road("ring", "Elevated Ring", "elevated", "elevated", RING)
@@ -238,16 +242,40 @@ def chaikin(P, it=4):
         Q.append(P[-1]); P = np.array(Q)
     return P
 
-def switchback(S, E, legs, amp, side, onesided=False):
+def fillet(V, R):
+    """Round every interior corner of polyline V with radius R (shrunk only if segments are too short)."""
+    out = [V[0]]
+    for i in range(1, len(V) - 1):
+        A, B, C = V[i - 1], V[i], V[i + 1]
+        d1 = B - A; l1 = np.hypot(*d1); d2 = C - B; l2 = np.hypot(*d2)
+        if l1 < 1e-6 or l2 < 1e-6: continue
+        d1 /= l1; d2 /= l2
+        th = np.arccos(np.clip(np.dot(d1, d2), -1, 1))
+        if th < 1e-3: out.append(B); continue
+        t = min(R * np.tan(th / 2), l1 / 2, l2 / 2); r = t / np.tan(th / 2)
+        P1, P2 = B - d1 * t, B + d2 * t
+        turn = np.sign(d1[0] * d2[1] - d1[1] * d2[0])
+        nrm = np.array([-d1[1], d1[0]]) * turn; Cc = P1 + nrm * r
+        a0 = np.arctan2(*(P1 - Cc)[::-1]); a1 = np.arctan2(*(P2 - Cc)[::-1])
+        da = (a1 - a0 + np.pi) % (2 * np.pi) - np.pi
+        for k in np.linspace(0, 1, 10):
+            out.append(Cc + r * np.array([np.cos(a0 + da * k), np.sin(a0 + da * k)]))
+    out.append(V[-1])
+    return np.array(out)
+
+def switchback(S, E, hp, amp, side, onesided=False, R=70.0 / SCALE, lead=160.0 / SCALE):
+    """Legs across the slope, hairpins spread evenly down the axis; every corner rounded to R (70 studs)."""
     S, E = np.array(S, float), np.array(E, float)
-    v = E - S; L = np.hypot(*v); u = v / L; n = np.array([-u[1], u[0]]) * side
-    lead = 0.14
-    P = [S, S + v * lead]
-    for i in range(1, legs):
-        f = lead + (1 - 2 * lead) * (i / legs)
-        P.append(S + v * f + n * amp * ((1 if i % 2 else 0.15) if onesided else (1 if i % 2 else -1)))
-    P += [E - v * lead, E]
-    return resample(chaikin(np.array(P)))
+    v = E - S; D = np.hypot(*v); u = v / D; n = np.array([-u[1], u[0]]) * side
+    lo, hi = (0.0, 2 * amp) if onesided else (-amp, amp)
+    free = D - 2 * lead - 2 * R; step = free / hp
+    V = [S, S + u * lead]
+    for i in range(hp):
+        off = (hi, lo)[i % 2]
+        b = lead + i * step + (step - 2 * R) / 2
+        V += [S + u * b + n * off, S + u * (b + 2 * R) + n * off]
+    V += [S + u * (D - lead), E]
+    return resample(fillet(np.array(V), R))
 
 def plen(P): return float(np.hypot(*np.diff(P, axis=0).T).sum())
 
@@ -264,7 +292,7 @@ def near_existing(x, y, mode_self, endpoint):
         if not ok: continue
         dd = np.hypot(r["P"][:, 0] - x, r["P"][:, 1] - y)
         k = int(dd.argmin())
-        if dd[k] < (3.0 if endpoint else 1.2) and (best is None or dd[k] < best[0]):
+        if dd[k] < ((30.0 if endpoint else 12.0) / SCALE) and (best is None or dd[k] < best[0]):
             best = (dd[k], r["h"][k])
     return None if best is None else best[1]
 
@@ -278,7 +306,7 @@ def grade_limit(h, pinned, g, ds, iters=200):
     return h
 
 def profile(r):
-    P = r["P"]; N = len(P); ds = SAMPLE * 10
+    P = r["P"]; N = len(P); ds = SAMPLE * SCALE
     raw = np.array([terrain_at(x, y) for x, y in P])
     if r["mode"] == "ground": raw = np.maximum(raw, 8.0)
     pinned = np.zeros(N, bool); pv = np.zeros(N)
@@ -319,7 +347,7 @@ def profile(r):
                 if q["mode"] != "ground": continue
                 for i, (x, y) in enumerate(P):
                     dd = np.hypot(q["P"][:, 0] - x, q["P"][:, 1] - y); k = int(dd.argmin())
-                    if dd[k] < 6: gref[i] = max(gref[i], q["h"][k])
+                    if dd[k] < 60 / SCALE: gref[i] = max(gref[i], q["h"][k])
             need = gref + 35; need[:5] = -1e9; need[-5:] = -1e9
             h = np.maximum(h, need)
             pinned[[0, -1]] = True; h[0], h[-1] = a, b
@@ -338,7 +366,7 @@ for r in ROADS:
         for sw in SWITCH:
             sid, name, cls, S, E, side = sw[:6]; amp = sw[6] if len(sw) > 6 else 38
             order.append(dict(id=sid, name=name, cls=cls, mode="ground", d=None, S=S, E=E, side=side, amp=amp,
-                              width=30 if cls in ("exit", "hillclimb") else 64,
+                              width=36 if cls in ("exit", "hillclimb") else 64,
                               lanes=2 if cls in ("exit", "hillclimb") else 4,
                               max_grade={"skyline": .10, "exit": .12, "hillclimb": .14, "pass": .08}[cls]))
 
@@ -348,24 +376,26 @@ for r in order:
         a = near_existing(*r["S"], "ground", True); b = near_existing(*r["E"], "ground", True)
         a = terrain_at(*r["S"]) if a is None else a
         b = terrain_at(*r["E"]) if b is None else b
-        if r["id"] == "hill_climb": b = 900.0
-        if r["id"] == "skyline_summit": a = 900.0
-        need = abs(a - b) / (r["max_grade"] * 0.9) / 10  # plan units
-        legs = 1; amp = r["amp"]; one = r["id"] in ("hill_climb", "skyline_summit", "skyline_shrine")
-        straight = float(np.hypot(*np.subtract(r["E"], r["S"])))
-        while True:
-            P = switchback(r["S"], r["E"], legs, amp, r["side"], one) if legs > 1 else resample(np.array([r["S"], r["E"]], float))
-            if plen(P) >= need: break
-            if legs >= 2 and straight * 0.72 / (legs + 1) < 13:   # hairpins would be too close: widen instead
-                amp *= 1.15
-            else:
-                legs += 1
-            if amp > 160: break
+        if r["id"] == "hill_climb": b = hs(900.0)
+        if r["id"] == "skyline_summit": a = hs(900.0)
+        need = abs(a - b) / (r["max_grade"] * 0.9) / SCALE  # plan units
+        one = r["id"] in ("hill_climb", "skyline_summit", "skyline_shrine", "k4")
+        D = float(np.hypot(*np.subtract(r["E"], r["S"]))); hpmax = max(0, int((D - 320 / SCALE - 140 / SCALE) // (140 / SCALE)))
+        legs, amp, P = 0, 0.0, resample(np.array([r["S"], r["E"]], float))
+        if plen(P) < need:
+            best = None
+            for hp in range(1, hpmax + 1):
+                for amp_try in np.arange(14.0, max(r["amp"], 14.0) * 1.7 + 0.1, 1.0):
+                    Q = switchback(r["S"], r["E"], hp, amp_try, r["side"], one)
+                    if plen(Q) >= need: best = (hp, amp_try, Q); break
+                if best: break
+            if best is None: best = (hpmax, r["amp"], switchback(r["S"], r["E"], hpmax, r["amp"], r["side"], one))
+            legs, amp, P = best
         r["amp_used"] = round(amp, 1)
         r["P"] = P; r["legs"] = legs; r["d"] = None
         N = len(P); h = np.linspace(a, b, N)
         raw = np.array([terrain_at(x, y) for x, y in P])
-        r["h"] = h; r["achieved_grade"] = float((np.abs(np.diff(h)) / (SAMPLE * 10)).max())
+        r["h"] = h; r["achieved_grade"] = float((np.abs(np.diff(h)) / (SAMPLE * SCALE)).max())
         r["clearance_min"] = float((h - raw).min())
         done.append(dict(P=P, h=h, mode="ground", id=r["id"]))
         continue
@@ -410,7 +440,7 @@ for a in order:
         if b is a or b["mode"] != "ground": continue
         for i in range(0, len(a["P"]), 2):
             dd = np.hypot(b["P"][:, 0] - a["P"][i, 0], b["P"][:, 1] - a["P"][i, 1]); k = int(dd.argmin())
-            if dd[k] < 2.5 and 5 < i < len(a["P"]) - 6:
+            if dd[k] < 25 / SCALE and 5 < i < len(a["P"]) - 6:
                 c = a["h"][i] - b["h"][k]
                 if c < 28: issues.append(("low_clearance", a["id"], b["id"], round(float(c), 1), [round(float(v)) for v in a["P"][i]]))
 for a in order:
@@ -425,8 +455,13 @@ for i, a in enumerate(sw_ids):
         if b is a or b["mode"] != "ground": continue
         for k in range(8, len(a["P"]) - 8, 2):
             dd = np.hypot(b["P"][:, 0] - a["P"][k, 0], b["P"][:, 1] - a["P"][k, 1]); j = int(dd.argmin())
-            if dd[j] * 10 < (a["width"] + b["width"]) / 2 + 10 and abs(a["h"][k] - b["h"][j]) > 3:
+            if dd[j] * SCALE < (a["width"] + b["width"]) / 2 + 10 and abs(a["h"][k] - b["h"][j]) > 3:
                 issues.append(("switchback_overlap", a["id"], b["id"], [round(float(v)) for v in a["P"][k]])); break
+for r in order:
+    if r["mode"] != "ground": continue
+    for q in r["P"][::3]:
+        if water[min(int(q[1] * PX), RES - 1), min(int(q[0] * PX), RES - 1)]:
+            issues.append(("road_in_water", r["id"], [round(float(v)) for v in q])); break
 json.dump(issues, open(f"{OUT}/_issues.json", "w"))
 print("ISSUES", len(issues)); [print(x) for x in issues[:40]]
 
@@ -441,14 +476,14 @@ city_roads = [r for r in order if r["mode"] == "ground" and r["cls"] in ("arteri
 blockers = [r for r in order if r["mode"] in ("ground", "elevated", "bridge")]
 def plot_rect(c, look):  # corners in plan units
     f = np.array(look); rgt = np.array([-f[1], f[0]])
-    hw, hd = PLOT_W / 20 + 0.4, PLOT_D / 20 + 0.4
+    hw, hd = (PLOT_W / 2 + 4) / SCALE, (PLOT_D / 2 + 4) / SCALE
     return np.array([c + rgt * a * hw + f * b * hd for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
 def rect_hits(c, look, placed):
     poly = plot_rect(c, look).astype(np.float32)
     for r in blockers:
         if r["mode"] == "elevated" or r["cls"] in ("highway",): pad = 0
         for q in r["P"][::2]:
-            if cv2.pointPolygonTest(poly, (float(q[0]), float(q[1])), True) > -r["width"] / 20: return True
+            if cv2.pointPolygonTest(poly, (float(q[0]), float(q[1])), True) > -r["width"] / 2 / SCALE: return True
     for p in placed:
         if np.hypot(*(p["c"] - c)) < 17: return True
     ci, cj = int(c[1] * PX), int(c[0] * PX)
@@ -471,7 +506,7 @@ for i, (lx, ly) in enumerate(LOTS):
             t = r["P"][k + 2] - r["P"][k - 2]; t = t / np.hypot(*t); n = np.array([-t[1], t[0]])
             for side in ((1, -1) if np.dot(np.array([lx, ly]) - r["P"][k], n) >= 0 else (-1, 1)):
                 nn = n * side
-                c = r["P"][k] + nn * (r["width"] / 2 + 4 + PLOT_D / 2) / 10
+                c = r["P"][k] + nn * (r["width"] / 2 + 8 + PLOT_D / 2) / SCALE
                 look = -nn
                 if not rect_hits(c, look, plots):
                     ok = dict(c=c, look=look, h=float(r["h"][k]) + 0.05, road=r["id"]); break
@@ -485,6 +520,15 @@ PM = np.zeros((RES, RES), np.uint8); PH = np.zeros((RES, RES), np.float32)
 for p in plots:
     poly = np.round(plot_rect(p["c"], p["look"]) * PX).astype(np.int32)
     cv2.fillPoly(PM, [poly], 1); cv2.fillPoly(PH, [poly], p["h"] - 0.5)
+# Marketplace lot (600 x 560 studs) at Tunnel Hill, entered from Market St via market_access
+MKT_C = np.array([565.0, 490.0]); MKT_W, MKT_D = 600, 560
+ma = [r for r in order if r["id"] == "market_access"][0]
+MKT_Y = float(ma["h"][-1]) + 0.05
+mw, md = MKT_W / 2 / SCALE, MKT_D / 2 / SCALE
+mpoly = np.array([[MKT_C[0] - mw, MKT_C[1] - md], [MKT_C[0] + mw, MKT_C[1] - md],
+                  [MKT_C[0] + mw, MKT_C[1] + md], [MKT_C[0] - mw, MKT_C[1] + md]])
+cv2.fillPoly(PM, [np.round(mpoly * PX).astype(np.int32)], 1)
+cv2.fillPoly(PH, [np.round(mpoly * PX).astype(np.int32)], MKT_Y - 0.5)
 pd_, pl_ = cv2.distanceTransformWithLabels((1 - PM).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
 ys, xs = np.nonzero(PM == 1); lut2 = np.zeros(pl_.max() + 1, np.float32); lut2[pl_[ys, xs]] = PH[ys, xs]
 Pn = lut2[pl_]; s2 = np.clip(pd_ / 15.0, 0, 1); s2 = s2 * s2 * (3 - 2 * s2)
@@ -510,7 +554,7 @@ for r in order:
     P, H = r["P"], r["h"]
     for k in range(10, len(P) - 10, 25):   # every ~400 studs
         t = P[k + 1] - P[k - 1]; t = t / np.hypot(*t); n = np.array([-t[1], t[0]])
-        q = P[k] + n * (r["width"] / 4) / 10
+        q = P[k] + n * (r["width"] / 4) / SCALE
         if any(np.hypot(*(p["c"] - q)) < 10 for p in plots): continue
         d = district_of(q[0], q[1], r["cls"])
         spawn_c.setdefault(d, []).append(dict(q=q, h=float(H[k]) + 1.5, look=t, kind=r["cls"]))
@@ -554,9 +598,9 @@ C[everg] = MAT["Grass"]
 C[bamboo] = MAT["Slate"]
 C[farm] = MAT["Ground"]
 slope = np.hypot(*np.gradient(cv2.GaussianBlur(TER, (0, 0), 2))) / 4.0
-rocky = ((TER > 420) & (slope > 0.35)) | (TER > 700)
+rocky = ((TER > hs(420)) & (slope > 0.35)) | (TER > hs(700))
 C[rocky] = MAT["Rock"]
-C[(TER > 900) & (np.hypot(ux - 1035, uy - 40) < 140)] = MAT["Snow"]
+C[(TER > hs(900)) & (np.hypot(ux - 1035, uy - 40) < 140)] = MAT["Snow"]
 C[urban] = MAT["Pavement"]
 C[beach.astype(bool) & ~ocean.astype(bool)] = MAT["Sand"]
 C[M == 1] = MAT["Asphalt"]
@@ -574,16 +618,16 @@ np.save(f"{OUT}/_ter.npy", TER)
 def r3(v): return round(float(v), 1)
 roads_out = []
 for r in order:
-    pts = [[r3(x * 10 - 6000), r3(h), r3(y * 10 - 6000)] for (x, y), h in zip(r["P"], r["h"])]
+    pts = [[r3(x * SCALE - HALF), r3(h), r3(y * SCALE - HALF)] for (x, y), h in zip(r["P"], r["h"])]
     roads_out.append(dict(id=r["id"], name=r["name"], cls=r["cls"], mode=r["mode"], width=r["width"],
                           lanes=r["lanes"], max_grade=r["max_grade"],
                           achieved_grade=round(r["achieved_grade"], 3),
-                          length_studs=round(plen(r["P"]) * 10),
+                          length_studs=round(plen(r["P"]) * SCALE),
                           closed=bool(r["d"] and r["d"].strip().endswith("Z")),
                           points=pts))
 meta = dict(
     note="Generated from Car Game Road Plan v3 / Junction Plan v1. Points are road centrelines (X, Y, Z) in studs every ~16 studs; Y is the road surface height.",
-    coords="Studio X = x*10-6000, Z = y*10-6000 from plan units; north = -Z; map spans -6000..6000 on X and Z.",
+    coords=f"Studio X = x*{SCALE:.5f}-{HALF:.0f}, Z = y*{SCALE:.5f}-{HALF:.0f} from plan units; north = -Z; map spans -{HALF:.0f}..{HALF:.0f} on X and Z (9,500 x 9,500 studs).",
     modes={"ground": "on terrain (terrain already flattened to match)", "elevated": "deck on pillars; terrain untouched",
            "bridge": "deck over water/valley", "tunnel": "below terrain; needs a tunnel box + portals"},
     grade_separations_todo=["U1 Kirigaoka Gate under ring", "U2 Docks Rd under Minato Link", "U3 Coast Hwy under Market St (data: at-grade for now)",
@@ -621,6 +665,9 @@ markers = dict(
                            pos=[r3(to_studs(*p["c"])[0]), r3(p["h"]), r3(to_studs(*p["c"])[1])],
                            look=[round(float(p["look"][0]), 4), 0, round(float(p["look"][1]), 4)], road=p["road"]) for p in plots],
     dealership_plots_after_osm=pending_plots,
+    marketplace=dict(center=[r3(to_studs(*MKT_C)[0]), r3(MKT_Y), r3(to_studs(*MKT_C)[1])], size=[MKT_W, MKT_D],
+                     entrance_from="market_access (west edge, from Market St)",
+                     note="workspace.Marketplace is rebuilt here by tools/BuildMarketplace.luau with CENTER/LOT_TOP set to these values; ground already flattened to center.Y - 0.05"),
     dealership_note="Marker = DealershipPlot (attrs PlotId, District), CFrame.lookAt(pos, pos + look): plot-local -Z faces the road. Ground under each plot is flattened to pos.Y - 0.05.",
     car_spawn_points=car_spawns,
     car_spawn_note="Marker = CarSpawnPoint 8x1x16 (attrs District, RoadKind), CFrame.lookAt(pos, pos + look).",
@@ -632,7 +679,7 @@ json.dump(markers, open(f"{OUT}/markers.json", "w"), indent=1)
 # ---------------------------------------------------------------- report
 rep = []
 for r in order:
-    rep.append((r["id"], r["mode"], r["cls"], round(plen(r["P"]) * 10), r["max_grade"], round(r["achieved_grade"], 3),
+    rep.append((r["id"], r["mode"], r["cls"], round(plen(r["P"]) * SCALE), r["max_grade"], round(r["achieved_grade"], 3),
                 round(float(r["h"].min())), round(float(r["h"].max())), round(r["clearance_min_final"]), r.get("legs", ""), r.get("amp_used", "")))
 json.dump(rep, open(f"{OUT}/_report.json", "w"))
 for row in rep: print(row)

@@ -16,9 +16,9 @@ for lv in range(100,1200,100):
     m=((T[:-1,:]<lv)!=(T[1:,:]<lv)); img[:-1][m]=(img[:-1][m]*0.6).astype(np.uint8)
 R=json.load(open(f"{OUT}/roads.json"))["roads"]
 col={"ground":(60,60,66),"elevated":(240,180,40),"bridge":(20,20,20),"tunnel":(120,80,170)}
-k=S/12000
+k=S/9500
 for r in sorted(R,key=lambda r:["tunnel","ground","bridge","elevated"].index(r["mode"])):
-    P=np.array([[(p[0]+6000)*k,(p[2]+6000)*k] for p in r["points"]]).round().astype(np.int32)
+    P=np.array([[(p[0]+4750)*k,(p[2]+4750)*k] for p in r["points"]]).round().astype(np.int32)
     w=max(1,int(round(r["width"]*k)))
     c=col[r["mode"]]
     if r["cls"] in ("pass","skyline","exit","hillclimb") and r["mode"]=="ground": c=(225,120,40)
@@ -28,11 +28,11 @@ for r in sorted(R,key=lambda r:["tunnel","ground","bridge","elevated"].index(r["
         if r["mode"]=="elevated": cv2.polylines(img,[P],r["closed"],(90,60,0),w+3,cv2.LINE_AA)
         cv2.polylines(img,[P],r["closed"],c,w+1,cv2.LINE_AA)
 M=json.load(open(f"{OUT}/markers.json"))
-for s in M["spawns"]: cv2.circle(img,(int((s["pos"][0]+6000)*k),int((s["pos"][2]+6000)*k)),3,(250,215,90),-1)
+for s in M["spawns"]: cv2.circle(img,(int((s["pos"][0]+4750)*k),int((s["pos"][2]+4750)*k)),3,(250,215,90),-1)
 for d in M["dealership_plots"]:
     c=np.array([d["pos"][0],d["pos"][2]]); f=np.array([d["look"][0],d["look"][2]]); g=np.array([-f[1],f[0]])
-    pts=np.array([c+g*a*55+f*b*60 for a,b in((-1,-1),(1,-1),(1,1),(-1,1))]); pts=((pts+6000)*k).round().astype(np.int32)
-    cv2.fillPoly(img,[pts],(30,30,40)); fr=((c+f*60+6000)*k).astype(int); cv2.circle(img,tuple(fr),2,(255,80,80),-1)
-for d in M["dealership_plots_after_osm"]: x,z=int((d["approx_pos"][0]+6000)*k),int((d["approx_pos"][1]+6000)*k); cv2.rectangle(img,(x-4,z-4),(x+4,z+4),(30,30,40),1)
-for c in M["car_spawn_points"]: x,z=int((c["pos"][0]+6000)*k),int((c["pos"][2]+6000)*k); cv2.circle(img,(x,z),3,(40,200,255),-1)
+    pts=np.array([c+g*a*55+f*b*60 for a,b in((-1,-1),(1,-1),(1,1),(-1,1))]); pts=((pts+4750)*k).round().astype(np.int32)
+    cv2.fillPoly(img,[pts],(30,30,40)); fr=((c+f*60+4750)*k).astype(int); cv2.circle(img,tuple(fr),2,(255,80,80),-1)
+for d in M["dealership_plots_after_osm"]: x,z=int((d["approx_pos"][0]+4750)*k),int((d["approx_pos"][1]+4750)*k); cv2.rectangle(img,(x-4,z-4),(x+4,z+4),(30,30,40),1)
+for c in M["car_spawn_points"]: x,z=int((c["pos"][0]+4750)*k),int((c["pos"][2]+4750)*k); cv2.circle(img,(x,z),3,(40,200,255),-1)
 cv2.imwrite(f"{OUT}/preview.png",cv2.cvtColor(img,cv2.COLOR_RGB2BGR))

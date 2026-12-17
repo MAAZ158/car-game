@@ -3,6 +3,25 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-17 — Map M1a: old map stored, terrain, roads (branch `map-v2`, place 101347881120570)
+- Brief v4 (9,500 × 9,500). The pack was re-unpacked: 61 roads, 25/11 plots, 47 car spawn points and 35 spawns checked. The old
+  City, Dealerships and Marketplace were moved to `ServerStorage.OldMap` (old terrain saved there as `OldTerrain`). Backups are
+  in `car-game-backups/2026-12-17_map-m1a_*.rbxm`.
+- Terrain was imported at Position (0, 460, 0), Size (9500, 1000, 9500). The first try used Generate by mistake, and was
+  cleared and redone. Junction check RB3/RB5/K1/SUMMIT/X1: Δ −0.3 to +0.4, so no correction.
+- `roads.json` is stored in `ServerStorage.MapV2Data` (3 StringValues, 209,627 bytes). `City/Map/Tools/BuildRoads.luau` has
+  been run:
+  - Parts per folder: Roads 3,548, Expressway 1,138, Touge 1,173, TunnelShell 548.
+  - 5,044 slabs; 4,330 points merged away.
+  - 61/61 roads have parts. Longest part 1,988.
+  - Mini map JSON 116.9 KB.
+  - 5 sampled slab tops are within 0.04 of the JSON after the planned junction lift.
+- Problem: terrain pokes through ground roads on slopes. 15% of points have terrain more than 0.1 above the road top, mostly
+  up to about 3.7 (one spot on skyline_mid 29). The worst roads are hill_climb, east_hwy_n, sakura_lane and torii_lane. So
+  roads look dashed. A fix is needed before driving tests.
+- Previews: `Previews/2026-12-17_map-m1a/` (nw, ne, sw, se).
+- Next: the owner decides the terrain-under-roads fix, then M1b (plots, markers, `tools/` patch).
+
 ## 2026-12-17 — Map M0: pack + street survey (branch `map-v2`)
 - Map pack unpacked to `City/Map/` (60 roads, 25 plots, 48 car spawn points, 35 spawns checked). Its PNGs are backed up
   in `car-game-backups/map/`. Survey of the old city's streets (read-only) is in `City/Map/Docs/map-streets.md`. Checks and conflicts: `City/Map/Docs/m0-report.md`.
