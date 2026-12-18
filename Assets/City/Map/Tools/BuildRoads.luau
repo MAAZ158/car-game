@@ -584,7 +584,10 @@ do
 						local top = n + Vector3.new(0, other.rank * 0.02 - 0.03, 0)
 						local pad = part(F.Expressway, "JunctionPad", Vector3.new(THICK, other.w, other.w),
 							CFrame.fromMatrix(top - up * (THICK / 2), up, along.LookVector), C.road, Enum.Material.Asphalt, other.r.id)
-						pad.Shape = Enum.PartType.Cylinder
+						-- M1h: at a right-angle turn a disc misses the outer corner (hanazono_rd/kurogane); there the pad stays square.
+						if math.abs(outDir(other, oe):Dot(outDir(rd, e))) > 0.3 then
+							pad.Shape = Enum.PartType.Cylinder
+						end
 						junctionPads += 1
 						table.insert(pads, { cf = CFrame.fromMatrix(top, along.RightVector, up), r = other.w / 2 })
 					end
@@ -1225,6 +1228,57 @@ for _, c in carve do
 	end
 end
 
+-- M1h Pass 4: one clear leaves partly filled 4-stud voxels standing at slab edges and on narrow curve wedges. Measure the
+-- terrain over every road surface (and lumps over 0.5 up to 2 studs beside it) and clear it, until none is left (at most 5 times).
+local lumps, lumpPasses = {}, 0
+local function sweep(top: CFrame, beside: boolean, inward: number?)
+	local u = top.UpVector
+	if workspace:Raycast(top.Position + u * 10, u * (if beside then -9.5 else -9.9), rayParams) then
+		table.insert(lumps, { top = top * CFrame.new(inward or 0, 0, 0), beside = beside })
+	end
+end
+while lumpPasses < 5 do
+	task.wait(0.5) -- terrain raycasts see an edit only after a frame
+	lumps = {}
+	for k, p in CollectionService:GetTagged(TAG) do
+		if k % 500 == 0 then
+			task.wait()
+		end
+		local sz = p.Size
+		if p:GetAttribute("Slab") then
+			local w = if p.Name == "tunnel" then sz.X - 3 else sz.X + 4 -- a tunnel's edge is its wall
+			local nx, nz = math.ceil(w / 4), math.ceil(sz.Z / 4)
+			for ix = 0, nx do
+				local x = (ix / nx - 0.5) * w
+				local beside = math.abs(x) > sz.X / 2
+				-- keep the 6-wide clear on the road (in a tunnel it may reach into the wall)
+				local inward = if beside or p.Name == "tunnel" then 0 else math.clamp(x, 3 - sz.X / 2, sz.X / 2 - 3) - x
+				for iz = 0, nz do
+					sweep(p.CFrame * CFrame.new(x, sz.Y / 2, (iz / nz - 0.5) * sz.Z), beside, inward)
+				end
+			end
+		elseif p.Name == "CurveJoint" then
+			local side = if p.CFrame.RightVector.Y > 0 then 1 else -1
+			local top = p.CFrame * CFrame.new(side * sz.X / 2, 0, 0) * CFrame.Angles(0, 0, -side * math.pi / 2) -- Y up
+			local n = math.ceil(math.max(sz.Y, sz.Z) / 3)
+			for iy = 0, n do
+				for iz = iy, n do -- the wedge's solid half
+					sweep(top * CFrame.new(-side * (iy / n - 0.5) * sz.Y, 0, (iz / n - 0.5) * sz.Z), false)
+				end
+			end
+		end
+	end
+	if #lumps == 0 then
+		break
+	end
+	lumpPasses += 1
+	for _, l in lumps do
+		-- On the road from 3 below the surface; beside it from 1 below, so the skirt stays.
+		local low = if l.beside then -1 else -3
+		workspace.Terrain:FillBlock(l.top * CFrame.new(0, (low + 10) / 2, 0), Vector3.new(6, 10 - low, 6), Enum.Material.Air)
+	end
+end
+
 local missing = {}
 for _, rd in RD do
 	if (built[rd.r.id] or 0) == 0 then
@@ -1236,8 +1290,8 @@ for id, v in tunnelLen do
 	table.insert(tl, ("%s %d/%d"):format(id, v.covered, v.open))
 end
 table.sort(tl)
-local msg = string.format("BuildRoads: Roads %d, Expressway %d, Touge %d, TunnelShell %d; points merged away %d; mouth cuts %d (shared-node yields %d, junction pads %d); curve wedges %d (widest gap left %.2f); turnaround pads %d, barrier rows %d (no room for a circle: %s); open ends %d%s; rails %d, deck walls %d, kerbs %d, portal faces %d; tunnel boxes %d; conform %d (fills %d, skirt chunks %d); tunnels covered/open %s; roads without parts: %s",
-	count.Roads, count.Expressway, count.Touge, count.TunnelShell, count.merged, nCuts, sharedCount, junctionPads, jointWedges, jointGap, turnPads, stubs, table.concat(noCircle, ", "), #openEnds, if #openEnds > 0 then " [" .. table.concat(openEnds, "; ") .. "]" else "", railCount, wallCount, kerbs, portalCount, #carve, #conform, #fills, #skirts,
+local msg = string.format("BuildRoads: Roads %d, Expressway %d, Touge %d, TunnelShell %d; points merged away %d; mouth cuts %d (shared-node yields %d, junction pads %d); curve wedges %d (widest gap left %.2f); turnaround pads %d, barrier rows %d (no room for a circle: %s); open ends %d%s; rails %d, deck walls %d, kerbs %d, portal faces %d; tunnel boxes %d; conform %d (fills %d, skirt chunks %d); terrain sweep passes %d, spots left %d; tunnels covered/open %s; roads without parts: %s",
+	count.Roads, count.Expressway, count.Touge, count.TunnelShell, count.merged, nCuts, sharedCount, junctionPads, jointWedges, jointGap, turnPads, stubs, table.concat(noCircle, ", "), #openEnds, if #openEnds > 0 then " [" .. table.concat(openEnds, "; ") .. "]" else "", railCount, wallCount, kerbs, portalCount, #carve, #conform, #fills, #skirts, lumpPasses, #lumps,
 	table.concat(tl, ", "), #missing == 0 and "none" or table.concat(missing, ", "))
 print(msg)
 _G.MapV2Mouths = mouths -- for the junction step measurement

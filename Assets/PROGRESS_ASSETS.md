@@ -3,6 +3,31 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-18 — Map M1h: data v4.9, last open ends and joins (branch `map-v2`)
+- **Data v4.9:** 124 road pieces, 25 plots, 48 car spawns, 35 spawns, 21 dead ends (counts match NEXT.md). `MapV2Data` and the PNG backups replaced. Terrain re-imported by the owner: RB3 −0.08, RB5 −0.32, K1 −0.19, SUMMIT +0.01, X1 −0.32.
+- **BuildRoads fixes:**
+  - Terrain sweep after all other terrain work: measures the terrain over every road surface and curve wedge, plus lumps over 0.5 up to 2 studs beside the road, and clears it (at most 5 passes). One clear left partly filled voxels at slab edges.
+  - A junction pad at a right-angle turn is square, not round: the disc missed the outer corner (hanazono_rd/kurogane, the "lump" at −2001, −1216 was unpaved ground).
+- **Build:** the final tool ran once from start to finish on fresh terrain (after dry runs on the old terrain), then BuildMarkers, BuildDealerships, BuildMarketplace, BuildWaterfall. No hand fixes.
+- **Gates:**
+  - **Open ends: PASS.** Only the 4 pier ends, which have kerbs (was 12).
+  - **Junction step: FAIL, about the same.** 43 of 221,741 pairs over 0.5 (0.02%) at 16 places, max 1.08 (shrine_rd_2/skyline_shrine).
+  - **Curve joints:** widest open gap 0.1 on 2,614 joints. **Terrain on curve wedges** 0 (was 7).
+  - **Terrain over road surfaces:** 44 of 1,175,504 samples, 32 of them at tunnel edges.
+  - **Pillars in lanes / terrain on decks / rails on roads:** 0 / 0 / 0.
+  - **Feet:** worst measured +0.15; kumo_bridge/k4 can't be measured (k4 yields there).
+  - **Poke / float / edge dents:** 0.01% / 0.27% / 0.05%.
+  - **Dealerships / lot:** 25, 0 overlaps; the lot touches only market_access and its turnaround pad.
+  - **Tunnels covered/open:** ginmon_ug 2357/783, kurogane 2518/744, south_tun_a and b 725/708.
+  - **Mini map:** 193,983 bytes in 2 chunks; the big map draws. Boot: no new errors.
+- **Ride check:** torii_lane/shrine_rd_2 1.9 (−2367, −3069; was 5.5), spur/kagero_pass 1.7 (816, −2890; unchanged). The hanamori_rd and kurogane lumps are gone.
+- **Left for the map Claude (data):**
+  - Snapped road starts fold back on themselves: hz_w1 point 1 (−4417, −2377) and hanamori_rd point 1 (4418, −1192) lie past the road they start on. Steps 2.4 and 1.2 there.
+  - dockside is a 9-stud stub inside docks_rd, so it has no parts; it is not in `dead_ends` (NEXT.md says osm_stub).
+  - Small unpaved corners, 1.2–3.1 below the road: torii_lane (−2434, −3080), alley_k1 (−1537, −316), nishi_3 (−2460, 2609), east_hwy_s (4474, 3978).
+- **Previews:** `Assets/Previews/2026-12-18_map-m1h/` (map_overview shows Studio's gizmo arrows).
+- **Next:** owner saves the place (File > Save).
+
 ## 2026-12-18 — Map M1g: data v4.8, curve joints, dead ends, owner test-drive fixes (branch `map-v2`)
 - **Mini map chunks:** `minimap-chunks` reviewed and tested (2 chunks; 4 chunks with a 50,000 limit, same map drawn), merged: main `869ca8c`, map-v2 `4d9086a`.
 - **Data v4.8:** 126 roads, 218,704 studs; `MapV2Data` and the PNG backups replaced. Terrain re-imported by the owner: RB3 −0.08, RB5 −0.32, K1 −0.19, SUMMIT +0.01, X1 −0.32.
