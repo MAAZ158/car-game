@@ -39,8 +39,14 @@ Assets/
   City/Shibuya/               Data (OSM + elevation), Blender, Export, NOTES.md
   City/Generator/             Three.js layout generator + browser preview (npm start → http://127.0.0.1:5173)
 ```
-Big binaries (.blend, .fbx, .glb/.gltf/.bin, .obj, images, .tif/.hgt, .osm/.pbf, .zip, node_modules) are git-ignored.
+Big binaries (.blend, .fbx, .glb/.gltf/.bin, .obj, images, .tif/.hgt, .osm/.pbf, .zip, node_modules) are git-ignored,
+except preview images and car exports (below).
 Back them up outside the repo (e.g. next to `G:\roblox games\car-game-backups\`).
+
+**Car exports reach Maaz's PC via git; Maaz's Claude Code uploads them to Roblox (owner's account can't upload).**
+- Committed: `Cars/<CarName>/Export/*.fbx`, `*.glb` and their textures (.png/.jpg, also in subfolders of `Export/`).
+- **At most 25 MB per file.** Check before committing; if one is larger, stop and tell the owner.
+- `.blend` files and `Cars/<CarName>/Source/` stay ignored.
 
 ## Scale
 - Blender works in **metres** (scene unit scale 1.0).

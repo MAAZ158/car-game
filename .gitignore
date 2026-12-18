@@ -36,4 +36,11 @@ Assets/**/*.zip
 !Assets/Previews/**/*.png
 !Assets/Previews/**/*.jpg
 !Assets/Previews/**/*.jpeg
+
+# ...and finished car exports with their textures (max 25 MB per file): git carries them to Maaz's PC for upload
+!Assets/Cars/*/Export/*.fbx
+!Assets/Cars/*/Export/*.glb
+!Assets/Cars/*/Export/**/*.png
+!Assets/Cars/*/Export/**/*.jpg
+Assets/Cars/*/Source/
 __pycache__/

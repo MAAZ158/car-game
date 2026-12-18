@@ -3,6 +3,19 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-18 — Car workspace and car exports through git (branch `cars`)
+**Done**
+- Laptop: `cars` is checked out in its own folder (git worktree) next to the main clone. Blender's temp and render cache
+  folders now point to D:.
+- `.gitignore`: FBX/GLB files and PNG/JPG textures in `Assets/Cars/*/Export/` are now committed, at most 25 MB per file.
+  `.blend` and `Source/` stay ignored. Rule and reason: `PIPELINE.md`, "Where things live".
+
+**Tested:** `git check-ignore` on sample paths gives the expected result for each rule.
+
+**Problems:** none. No exports are committed yet (the earlier ones are only on the main PC).
+
+**Next:** the Meshy car pipeline.
+
 ## 2026-12-18 — Laptop set up as a second workstation
 **Done** (specs, versions and paths: `WORKSTATION_LAPTOP.md`)
 - Repo cloned, push access OK. Blender 5.3.1 and Roblox Studio were already installed.
