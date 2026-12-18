@@ -164,7 +164,7 @@ for n, nm, x, z in CP:
 
 # ---------------------------------------------------------------- title, north arrow, scale, legend
 c.rectangle(0, 0, TW, 64); c.set_source_rgba(0.04, 0.05, 0.08, 0.95); c.fill()
-text(24, 32, "CAR GAME MAP v4.10 · navigation map for playtesting", 30, anchor="l", outline=None)
+text(24, 32, "CAR GAME MAP v4.11 · navigation map for playtesting", 30, anchor="l", outline=None)
 text(TW - 24, 32, "Grid squares = 950 studs · A–J west→east, 1–10 north→south", 20, anchor="r", outline=None, rgb=(0.8, 0.83, 0.9))
 ax, ay = W - 80, 150
 c.move_to(ax, ay - 46); c.line_to(ax + 20, ay + 14); c.line_to(ax, ay + 2); c.line_to(ax - 20, ay + 14); c.close_path()
