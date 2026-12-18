@@ -208,19 +208,18 @@ road("beach_rd", "Beach Road (U7)", "connector", "ground", "M630,1000 C634,1040 
 road("central_circuit", "Central Circuit", "circuit", "ground", "M498,575 A62,42 0 1 1 622,575 A62,42 0 1 1 498,575 Z")
 road("lake_loop", "Lake Loop", "local", "ground", "M157,315 A105,75 0 1 1 367,315 A105,75 0 1 1 157,315 Z")
 road("lake_link", "Lake Link", "local", "ground", "M262,390 C270,420 254,460 262,500")
-road("torii_lane", "Torii Lane", "local", "ground", "M262,240 C262,224 282,210 304,208")
+road("torii_lane", "Torii Lane", "local", "ground", "M330,258 C324,240 306,220 291,206")
 road("farm_lane_n", "Farm Lane North", "local", "ground", "M40,665 C120,655 200,676 305,664")
 road("farm_lane_s", "Farm Lane South", "local", "ground", "M40,825 C110,834 210,815 305,826 L330,826")
 road("farm_lane_x", "Farm Lane Cross", "local", "ground", "M130,625 C122,700 138,800 130,915")
 road("r4_access", "R4 Access", "local", "ground", "M135,500 L135,566")
-road("r7_access", "R7 Access", "local", "ground", "M480,385 C460,381 430,389 400,385")
+road("r7_access", "R7 Access", "local", "ground", "M473,385 C455,381 430,389 400,385")
 road("r1_access", "R1 Access", "local", "ground", "M275,500 L275,527")
 road("r1_loop", "R1 Loop", "local", "ground", "M248,550 A27,23 0 1 1 302,550 A27,23 0 1 1 248,550 Z")
 road("r5_access", "R5 Access", "local", "ground", "M555,1035 L555,1105")
 road("r6_access", "R6 Access", "local", "ground", "M1020,1036 L1020,1105")
 road("drift_access", "Drift Car Park Access", "local", "ground", "M412,740 C418,728 406,716 412,706")
 road("market_access", "Marketplace Access", "local", "ground", "M478,490 C500,494 515,486 535,490")
-road("kirigaoka_n", "Kirigaoka North Link", "local", "ground", "M940,275 C934,268 950,258 950,246")
 
 road("ring", "Elevated Ring", "elevated", "elevated", RING)
 road("ring_cross", "Ring Cross", "elevated", "elevated", "M850,538 C858,660 842,820 850,942")
@@ -233,7 +232,7 @@ CITY_STREETS = [
     ("kita_3", "Kita Cross Street", "local", "M410,465 C414,500 404,540 412,598"),
     ("kita_r1", "Kita–R1 Street", "local", "M320,555 C360,548 380,562 410,555"),
     ("midtown_1", "Midtown Street 1", "local", "M482,665 C540,655 590,675 640,668"),
-    ("midtown_2", "Midtown Street 2", "local", "M482,800 C530,808 580,792 640,800"),
+    ("midtown_2", "Midtown Street 2", "local", "M580,793 C600,797 620,802 640,800"),
     ("midtown_3", "Midtown Street 3", "local", "M482,900 C530,892 590,908 640,900"),
     ("midtown_n1", "Midtown Avenue West", "local", "M560,622 C566,720 552,820 560,955 L560,1000"),
     ("midtown_n2", "Midtown Avenue East", "local", "M600,668 C606,740 596,860 604,955"),
@@ -269,7 +268,6 @@ CITY_STREETS += [
     ("hz_w3", "Hanazono West Street", "local", "M95,212 C100,280 90,350 98,452 L98,500"),
     ("hz_s1", "Hanazono South Street", "local", "M98,452 C150,446 220,456 300,450"),
     ("hz_e2", "Hanazono Garden Lane", "local", "M353,352 C400,362 440,348 480,358"),
-    ("hz_e3", "Hanazono East Street", "local", "M420,355 C424,385 416,420 420,452"),
     ("kn_1", "Kita North Street", "local", "M480,392 C540,386 600,398 660,390 S720,386 760,392"),
     ("th_1", "Tunnel Hill Street", "local", "M610,430 C650,426 700,434 760,430"),
     ("th_2", "Tunnel Hill Avenue", "local", "M640,392 C636,450 644,520 640,600"),
@@ -511,9 +509,18 @@ for r in order:
         pt = P[e]; inward = P[1] if e == 0 else P[-2]
         touching = False; best = None
         for q in order:
+            qp_ = _poly(q)
             if q is r: continue
-            dd, c = _segd(pt, _poly(q))
-            if dd * SCALE < q["width"] / 2 + 6: touching = True; break
+            if q["mode"] in ("elevated", "tunnel"):  # v4.9: a deck or tunnel counts only at its own end (portal / ramp foot)
+                if min(np.hypot(*(qp_[0] - pt)), np.hypot(*(qp_[-1] - pt))) * SCALE > q["width"] / 2 + 6: continue
+            dd, c = _segd(pt, qp_)
+            if dd * SCALE < q["width"] / 2 + 6:
+                touching = True
+                if dd * SCALE > 3:  # v4.9: snap the end onto the other road's centreline (no 6-stud gap, no overshoot)
+                    if e == 0: r["P"] = np.vstack([c[None, :], P[1:]])
+                    else: r["P"] = np.vstack([P[:-1], c[None, :]])
+                    P = r["P"]; nconn += 1
+                break
             if q["mode"] in ("ground", "bridge") and (best is None or dd < best[0]): best = (dd, c, q)
         if touching: continue
         out = pt - inward; out = out / max(np.hypot(*out), 1e-9)
@@ -523,7 +530,7 @@ for r in order:
             for t_ in np.arange(16, 301, 8) / SCALE:
                 qp = pt + out * t_
                 for q in order:
-                    if q is r or q["mode"] not in ("ground", "bridge"): continue
+                    if q is r or q["mode"] not in ("ground", "bridge"): continue  # (ray)
                     dd, c = _segd(qp, _poly(q))
                     if dd * SCALE < 6: hit = qp; break
                 if hit is not None: break
@@ -544,14 +551,14 @@ for r in order:
         for cnt, i in enumerate(idx):
             if cnt * SAMPLE * SCALE > 300: break
             for q in order:
-                if q is r: continue
+                if q is r or q["mode"] in ("elevated", "tunnel"): continue
                 dd, c = _segd(P[i], _poly(q))
                 if dd * SCALE < 9: cut = i; break
             if cut is not None: break
         if cut is not None and base_id not in NO_EXTEND:
             r["P"] = P[cut:] if e == 0 else P[:cut + 1]; P = r["P"]; nconn += 1
             continue
-        x, y = pt; osm = any(x0 - 40 <= x <= x1 + 40 and y0 - 40 <= y <= y1 + 40 for x0, y0, x1, y1 in OSM_RECTS)
+        x, y = pt; osm = any(x0 - 60 <= x <= x1 + 60 and y0 - 60 <= y <= y1 + 60 for x0, y0, x1, y1 in OSM_RECTS)
         DEAD_ENDS.append(dict(road=r["id"], end=0 if e == 0 else 1, xy=(float(x), float(y)), out=(float(out[0]), float(out[1])),
                               width=r["width"], kind="osm_stub" if osm else "turnaround"))
 for r in order:  # tunnels whose portal end has no road yet (they lead into an OSM zone): barrier until M3
@@ -560,7 +567,7 @@ for r in order:  # tunnels whose portal end has no road yet (they lead into an O
         pt = r["P"][e]; inward = r["P"][1] if e == 0 else r["P"][-2]
         if any(_segd(pt, _poly(q))[0] * SCALE < q["width"] / 2 + 6 for q in order if q is not r): continue
         out = pt - inward; out = out / max(np.hypot(*out), 1e-9); x, y = pt
-        osm = any(x0 - 40 <= x <= x1 + 40 and y0 - 40 <= y <= y1 + 40 for x0, y0, x1, y1 in OSM_RECTS)
+        osm = any(x0 - 60 <= x <= x1 + 60 and y0 - 60 <= y <= y1 + 60 for x0, y0, x1, y1 in OSM_RECTS)
         DEAD_ENDS.append(dict(road=r["id"], end=0 if e == 0 else 1, xy=(float(x), float(y)), out=(float(out[0]), float(out[1])),
                               width=r["width"], kind="osm_stub" if osm else "turnaround"))
 print("DEAD END CONNECTIONS", nconn, "| remaining", len(DEAD_ENDS), [(d_["road"], d_["kind"]) for d_ in DEAD_ENDS])

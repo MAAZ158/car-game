@@ -1,4 +1,4 @@
-# Car Game Map: Claude Code Brief (v4.8, 18 Dec 2026)
+# Car Game Map: Claude Code Brief (v4.9, 18 Dec 2026)
 
 You build the new map. Before acting, read this file, `Assets/PIPELINE.md`, `Assets/City/Shibuya/NOTES.md`, `Assets/City/Map/Docs/map-streets.md` and `CLAUDE.md`. Work one stage at a time, report back after each, and log it at the top of `Assets/PROGRESS_ASSETS.md`.
 
@@ -149,6 +149,7 @@ Columns A–D run west→east (X −4750, −2375, 0, 2375). Rows 1–4 run nort
 - Document scale, pivots, export settings and naming in `Assets/City/Map/Docs/`.
 
 ## 8. Data notes
+- **v4.9 (M1g items):** a road end now snaps onto the centreline of the road it meets (no 6-stud gaps, no overshoot); a raised deck or tunnel overhead no longer counts as a connection (only its own end does). So central_ave and circuit_rd reach ring_frontage, midtown_1 reaches market_st, docks_rd starts at the quay junction, and dockside and both kirigaoka_gate ends are `osm_stub`. midtown_2 starts where Ginmon Dori ends (no more running beside it); torii_lane now leaves the lake loop's NE side and meets Shrine Rd at an angle (no side-by-side join); r7_access starts on market_st; hz_e3 and kirigaoka_n removed. 124 road pieces, 21 dead ends.
 - **v4.8 (owner test drive, 18 Dec):** no open road ends. Every ground road end now touches another road: 55 ends were extended straight to the next road (≤ 300 studs) or trimmed back to their last crossing. The 20 that can't connect are in `markers.json` → `dead_ends`: `turnaround` (cul-de-sac pad) or `osm_stub` (barrier; the road continues into an OSM zone in M3, incl. the south tunnels' north portals). Fixes: K4 now ends ON Kagero Pass (was 62 studs short and 22 higher); Minato Link starts on the ring's east side (was inside the corner); S-curve hooks removed (ring_frontage, midtown_n1, hz_w3); circuit_rd no longer cuts through the central circuit (circuit_w + circuit_rd links); quay_rd bends into Docks Road at both ends; drift_spur, farm_link, alley_g3 removed; fm_1 stops at farm_lane_s (clear of the Ginmon UG ramp); hz_s1 stops short of the Kurogane portal. 126 road pieces, about 218,700 studs.
 - **v4.7:** level approaches at T-junctions: a road ending on another is pinned to that road's surface out to (other half width + 0.75 × own width), at most a few points (fixes the 2.79 raised corner at shrine_rd_2/skyline_shrine and similar steep or acute approaches; 88 approaches).
 - **v4.6:** fixes from M1e: `drift_spur` removed (a copy of `drift_access`); `midtown_n2_br1` shortened to 112 studs (only the Ginmon cut); `sakura_lane` now leaves the lake loop at a right angle (no acute split). The Ryusei Bridge deck arches 8 studs (16–18 above the river, was 8–10). 127 road pieces.
