@@ -179,7 +179,7 @@ SWITCH = [
     ("hill_climb", "Hakuren hill climb", "hillclimb", (1112, 256), (1030, 108), +1, 60),
     ("k1", "Skyline exit K1", "exit", (935, 148), (905, 240), -1),
     ("k2", "Skyline exit K2", "exit", (760, 90), (778, 252), -1),
-    ("k4", "Skyline exit K4", "exit", (395, 104), (422, 206), +1),
+    ("k4", "Skyline exit K4", "exit", (395, 104), (423, 213.8), +1),  # v4.8: end ON kagero_pass (was 62 studs short)
 ]
 road("central_ave", "Central Avenue", "arterial", "ground", "M40,740 C120,725 160,752 200,740 S300,725 340,742 S430,752 480,740 S580,728 648,740")
 road("market_st", "Market Street", "connector", "ground", d= "M470,215 C478,260 488,300 480,330 S470,420 476,500 S488,540 480,560 S472,580 480,598 S490,700 480,740 S470,800 478,850 S490,930 480,990 S472,1060 480,1105")
@@ -197,19 +197,20 @@ road("south_tun_b", "South Tunnel B", "arterial", "tunnel", "M990,920 C982,990 9
 road("bamboo_lane", "Bamboo Lane", "connector", "ground", "M480,330 C540,352 600,300 650,330 S720,352 770,320")
 road("sakura_lane", "Sakura Lane", "connector", "ground", "M367,315 C390,316 410,296 430,282 S460,268 476,262")
 road("drift_loop", "Drift Loop Road", "connector", "ground", "M200,598 C260,590 300,606 350,597 S430,590 480,598")
-road("circuit_rd", "Circuit Road (U5)", "connector", "ground", "M480,560 C520,548 600,612 648,620")
+road("circuit_w", "Circuit Link West", "connector", "ground", "M480,575 L498,575")  # v4.8: no road through the circuit
+road("circuit_rd", "Circuit Road (U5)", "connector", "ground", "M622,575 C632,582 640,600 648,620")
 road("tekko_rd", "Tekko Road", "connector", "ground", "M200,1000 C260,990 300,1008 360,998 S440,985 480,990")
 road("forest_rd", "Hanamori Forest Road", "connector", "ground", "M480,990 C540,1010 600,985 660,1000 S760,1020 820,1000 S920,985 960,1000 S1040,1012 1078,990")
 road("hanamori_rd", "Hanamori Road", "connector", "ground", "M1160,450 C1130,440 1100,462 1070,450")
 road("dockside", "Dockside Entry (U6)", "connector", "ground", "M1078,700 C1068,706 1060,694 1052,700")
-road("ring_frontage", "Ring Frontage Road", "connector", "ground", "M640,600 C636,700 644,800 638,942 S632,980 630,1000")
+road("ring_frontage", "Ring Frontage Road", "connector", "ground", "M640,600 C636,700 644,800 638,942 L630,1000")
 road("beach_rd", "Beach Road (U7)", "connector", "ground", "M630,1000 C634,1040 626,1080 630,1105 L630,1150")
 road("central_circuit", "Central Circuit", "circuit", "ground", "M498,575 A62,42 0 1 1 622,575 A62,42 0 1 1 498,575 Z")
 road("lake_loop", "Lake Loop", "local", "ground", "M157,315 A105,75 0 1 1 367,315 A105,75 0 1 1 157,315 Z")
 road("lake_link", "Lake Link", "local", "ground", "M262,390 C270,420 254,460 262,500")
 road("torii_lane", "Torii Lane", "local", "ground", "M262,240 C262,224 282,210 304,208")
 road("farm_lane_n", "Farm Lane North", "local", "ground", "M40,665 C120,655 200,676 305,664")
-road("farm_lane_s", "Farm Lane South", "local", "ground", "M40,825 C110,834 210,815 305,826")
+road("farm_lane_s", "Farm Lane South", "local", "ground", "M40,825 C110,834 210,815 305,826 L330,826")
 road("farm_lane_x", "Farm Lane Cross", "local", "ground", "M130,625 C122,700 138,800 130,915")
 road("r4_access", "R4 Access", "local", "ground", "M135,500 L135,566")
 road("r7_access", "R7 Access", "local", "ground", "M480,385 C460,381 430,389 400,385")
@@ -224,7 +225,7 @@ road("kirigaoka_n", "Kirigaoka North Link", "local", "ground", "M940,275 C934,26
 road("ring", "Elevated Ring", "elevated", "elevated", RING)
 road("ring_cross", "Ring Cross", "elevated", "elevated", "M850,538 C858,660 842,820 850,942")
 road("spur", "Elevated Spur (to IC1)", "elevated", "elevated", "M680,538 C660,420 690,320 700,228")
-road("minato_link", "Minato Link", "elevated", "elevated", "M1040,556 C1080,560 1120,575 1160,580")
+road("minato_link", "Minato Link", "elevated", "elevated", "M1052,580 C1085,578 1120,576 1160,580")
 # v4.3: City Street Plan v1 streets (side streets = local 48, escape alleys = alley 28). Not in the OSM zones.
 CITY_STREETS = [
     ("kita_1", "Kita Street 1", "local", "M345,470 C380,476 420,466 476,472"),
@@ -234,7 +235,7 @@ CITY_STREETS = [
     ("midtown_1", "Midtown Street 1", "local", "M482,665 C540,655 590,675 640,668"),
     ("midtown_2", "Midtown Street 2", "local", "M482,800 C530,808 580,792 640,800"),
     ("midtown_3", "Midtown Street 3", "local", "M482,900 C530,892 590,908 640,900"),
-    ("midtown_n1", "Midtown Avenue West", "local", "M560,622 C566,720 552,820 560,955 S562,990 560,1000"),
+    ("midtown_n1", "Midtown Avenue West", "local", "M560,622 C566,720 552,820 560,955 L560,1000"),
     ("midtown_n2", "Midtown Avenue East", "local", "M600,668 C606,740 596,860 604,955"),
     ("ginmon_dori", "Ginmon Dori", "local", "M380,795 C430,789 470,800 580,793"),
     ("ginmon_back", "Ginmon Back Street", "local", "M380,895 C430,903 520,889 580,897"),
@@ -243,16 +244,14 @@ CITY_STREETS = [
     ("nishi_1", "Nishi Street", "local", "M330,612 C326,700 336,800 330,995"),
     ("nishi_2", "Nishi–Ginmon Street", "local", "M305,790 C330,786 355,798 380,795"),
     ("nishi_3", "Nishi South Street", "local", "M305,930 C340,925 380,938 430,930 S470,926 480,930"),
-    ("farm_link", "Farm Link", "local", "M220,825 C260,830 300,818 330,826"),
     ("drift_lane", "Drift Lane", "local", "M355,655 C390,651 430,659 470,655"),
     ("alley_g1", "Ginmon Alley 1", "alley", "M425,805 L425,830 L455,832 L455,860"),
     ("alley_g2", "Ginmon Alley 2", "alley", "M505,805 L508,840 L530,842 L532,885"),
-    ("alley_g3", "Ginmon Alley 3", "alley", "M385,860 L398,862 L398,888"),
     ("alley_m1", "Midtown Alley 1", "alley", "M575,700 L590,702 L592,735 L620,736 L622,760"),
     ("alley_n1", "Nishi Alley", "alley", "M332,760 L346,762 L347,800 L362,802"),
     ("alley_m2", "Midtown Alley 2", "alley", "M555,870 L585,872 L586,900"),
     ("alley_k1", "Kita Alley", "alley", "M405,530 L406,560 L440,562"),
-    ("quay_rd", "Quay Road", "local", "M1096,600 C1098,700 1093,800 1096,940"),
+    ("quay_rd", "Quay Road", "local", "M1078,592 C1090,596 1096,610 1096,640 C1098,720 1093,820 1096,900 C1096,930 1090,945 1078,948"),
     ("pier_1", "Pier 1", "local", "M1078,645 L1132,647"),
     ("pier_2", "Pier 2", "local", "M1078,715 L1132,717"),
     ("pier_3", "Pier 3", "local", "M1078,785 L1132,787"),
@@ -267,8 +266,8 @@ CITY_STREETS = [
 CITY_STREETS += [
     ("hz_w1", "Hanazono West Lane", "local", "M40,300 C80,296 120,304 157,300"),
     ("hz_w2", "Hanazono Pond Lane", "local", "M40,400 C80,396 120,410 172,382"),
-    ("hz_w3", "Hanazono West Street", "local", "M95,212 C100,280 90,350 98,452 S102,480 98,500"),
-    ("hz_s1", "Hanazono South Street", "local", "M98,452 C150,446 220,456 300,450 S380,444 480,452"),
+    ("hz_w3", "Hanazono West Street", "local", "M95,212 C100,280 90,350 98,452 L98,500"),
+    ("hz_s1", "Hanazono South Street", "local", "M98,452 C150,446 220,456 300,450"),
     ("hz_e2", "Hanazono Garden Lane", "local", "M353,352 C400,362 440,348 480,358"),
     ("hz_e3", "Hanazono East Street", "local", "M420,355 C424,385 416,420 420,452"),
     ("kn_1", "Kita North Street", "local", "M480,392 C540,386 600,398 660,390 S720,386 760,392"),
@@ -283,7 +282,7 @@ CITY_STREETS += [
     ("sf_2", "Kaiko View Road", "connector", "M1078,1105 C1090,1140 1120,1160 1150,1150"),
     ("h2_1", "Hanamori II Street", "local", "M1100,300 C1106,380 1096,460 1100,540"),
     ("h2_2", "Hanamori II Lane", "local", "M1070,520 C1100,516 1130,524 1160,520"),
-    ("fm_1", "Farm Lane East", "local", "M245,620 C240,700 250,800 245,915"),
+    ("fm_1", "Farm Lane East", "local", "M245,620 C240,700 250,780 245,821"),
     ("fm_2", "Orchard Lane", "local", "M40,580 C120,574 160,586 200,580"),
 ]
 for sid, sname, scls, sd in CITY_STREETS:
@@ -439,6 +438,7 @@ def profile(r):
     return r
 
 # build ordered list, injecting switchbacks after skyline + pass
+for r in ROADS: r["P"] = sample_path(r["d"])
 order = []
 WATER0 = (ocean | bay | lake1 | lake2 | river).astype(np.uint8)
 WDIST = cv2.distanceTransform((1 - WATER0).astype(np.uint8), cv2.DIST_L2, 5)  # px to nearest water
@@ -479,7 +479,6 @@ def split_water(r):
     return grounds, bridges
 LATE_BRIDGES = []
 for r in ROADS:
-    r["P"] = sample_path(r["d"])
     g_, b_ = split_water(r)
     order += g_; LATE_BRIDGES += b_
     if b_: print("WATER SPLIT", r["id"], [q["id"] for q in g_ + b_])
@@ -492,6 +491,79 @@ for r in ROADS:
                               max_grade={"skyline": .10, "exit": .12, "hillclimb": .14, "pass": .08}[cls]))
 
 order += LATE_BRIDGES
+# v4.8: connect dead ends. Every ground road end that doesn't touch another road is extended straight to the
+# nearest road if that is within 300 studs and roughly ahead (<= 70 deg). Ends that can't connect are listed
+# as dead ends: a turnaround pad, or a barrier where the road will continue into an OSM zone in M3.
+OSM_RECTS = [(770, 275, 1070, 515), (670, 560, 1030, 920)]  # Kirigaoka, Shinbaya Core (plan units)
+NO_EXTEND = {"pier_1", "pier_2", "pier_3", "pier_4", "beach_rd", "r4_access", "r5_access", "r6_access", "r7_access"}
+def _segd(pt, Q):
+    a = Q[:-1]; b = Q[1:]; ab = b - a
+    t = np.clip(((pt - a) * ab).sum(1) / np.maximum((ab * ab).sum(1), 1e-9), 0, 1)
+    c = a + ab * t[:, None]; dd = np.hypot(*(c - pt).T); k = int(dd.argmin())
+    return dd[k], c[k]
+DEAD_ENDS = []; nconn = 0
+def _poly(q): return q["P"] if "P" in q else np.array([q["S"], q["E"]], float)
+for r in order:
+    if r["mode"] != "ground" or "P" not in r: continue
+    P = r["P"]
+    if len(P) > 4 and np.hypot(*(P[0] - P[-1])) * SCALE < 20: continue  # closed loop
+    for e in (0, -1):
+        pt = P[e]; inward = P[1] if e == 0 else P[-2]
+        touching = False; best = None
+        for q in order:
+            if q is r: continue
+            dd, c = _segd(pt, _poly(q))
+            if dd * SCALE < q["width"] / 2 + 6: touching = True; break
+            if q["mode"] in ("ground", "bridge") and (best is None or dd < best[0]): best = (dd, c, q)
+        if touching: continue
+        out = pt - inward; out = out / max(np.hypot(*out), 1e-9)
+        base_id = r["id"].split("_br")[0]
+        hit = None
+        if base_id not in NO_EXTEND:  # straight ahead first: the first road centreline within 300 studs
+            for t_ in np.arange(16, 301, 8) / SCALE:
+                qp = pt + out * t_
+                for q in order:
+                    if q is r or q["mode"] not in ("ground", "bridge"): continue
+                    dd, c = _segd(qp, _poly(q))
+                    if dd * SCALE < 6: hit = qp; break
+                if hit is not None: break
+        if hit is not None:
+            v = hit - pt; L = np.hypot(*v); n = max(1, int(np.ceil(L * SCALE / 16)))
+            ext = np.array([pt + v * (i / n) for i in range(1, n + 1)])
+            r["P"] = np.vstack([ext[::-1], P]) if e == 0 else np.vstack([P, ext]); P = r["P"]; nconn += 1
+            continue
+        if base_id not in NO_EXTEND and best is not None and best[0] * SCALE <= 300:
+            v = best[1] - pt; L = np.hypot(*v)
+            if np.degrees(np.arccos(np.clip((v / L) @ out, -1, 1))) <= 70:
+                n = max(1, int(np.ceil(L * SCALE / 16)))
+                ext = np.array([pt + v * (i / n) for i in range(1, n + 1)])
+                r["P"] = np.vstack([ext[::-1], P]) if e == 0 else np.vstack([P, ext]); P = r["P"]; nconn += 1
+                continue
+        # stub past a crossing: trim back to the crossing if it is within 300 studs
+        N_ = len(P); idx = range(0, N_) if e == 0 else range(N_ - 1, -1, -1); cut = None
+        for cnt, i in enumerate(idx):
+            if cnt * SAMPLE * SCALE > 300: break
+            for q in order:
+                if q is r: continue
+                dd, c = _segd(P[i], _poly(q))
+                if dd * SCALE < 9: cut = i; break
+            if cut is not None: break
+        if cut is not None and base_id not in NO_EXTEND:
+            r["P"] = P[cut:] if e == 0 else P[:cut + 1]; P = r["P"]; nconn += 1
+            continue
+        x, y = pt; osm = any(x0 - 40 <= x <= x1 + 40 and y0 - 40 <= y <= y1 + 40 for x0, y0, x1, y1 in OSM_RECTS)
+        DEAD_ENDS.append(dict(road=r["id"], end=0 if e == 0 else 1, xy=(float(x), float(y)), out=(float(out[0]), float(out[1])),
+                              width=r["width"], kind="osm_stub" if osm else "turnaround"))
+for r in order:  # tunnels whose portal end has no road yet (they lead into an OSM zone): barrier until M3
+    if r["mode"] != "tunnel": continue
+    for e in (0, -1):
+        pt = r["P"][e]; inward = r["P"][1] if e == 0 else r["P"][-2]
+        if any(_segd(pt, _poly(q))[0] * SCALE < q["width"] / 2 + 6 for q in order if q is not r): continue
+        out = pt - inward; out = out / max(np.hypot(*out), 1e-9); x, y = pt
+        osm = any(x0 - 40 <= x <= x1 + 40 and y0 - 40 <= y <= y1 + 40 for x0, y0, x1, y1 in OSM_RECTS)
+        DEAD_ENDS.append(dict(road=r["id"], end=0 if e == 0 else 1, xy=(float(x), float(y)), out=(float(out[0]), float(out[1])),
+                              width=r["width"], kind="osm_stub" if osm else "turnaround"))
+print("DEAD END CONNECTIONS", nconn, "| remaining", len(DEAD_ENDS), [(d_["road"], d_["kind"]) for d_ in DEAD_ENDS])
 for r in order:
     if "S" in r:
         # endpoint heights from existing roads (or terrain), choose legs to hit the grade
@@ -864,6 +936,12 @@ race_starts = {"tunnel_sprint":(560,450),"core_nw":(700,600),"hidden_alleys":(10
                "coast_west":(300,1060),"hakuren_hillclimb":(1000,250),"nagamichi_north":(40,300)}
 circuits = ["kagero_pass", "central_circuit", "lake_loop", "ridge_circuit", "skyline_mid",
             "outer_loop: nagamichi>sakura_coast>east_hwy_s>kaiko_bridge>east_hwy_n>hakuren_rd>kagero_pass>shrine_rd"]
+def height_at_road_end(d_):
+    for q in order:
+        if q["id"] == d_["road"] or q["id"].startswith(d_["road"] + "_"):
+            P = q["P"]; k = int(np.hypot(P[:, 0] - d_["xy"][0], P[:, 1] - d_["xy"][1]).argmin())
+            if np.hypot(*(P[k] - np.array(d_["xy"]))) * SCALE < 20: return float(q["h"][k])
+    return float(terrain_at(d_["xy"][0], d_["xy"][1], TER))
 road_height = {}
 markers = dict(
     note="Heights are terrain height after road flattening. R2/R3 sit in Kirigaoka (OSM): move them onto real streets after the OSM import.",
@@ -881,6 +959,9 @@ markers = dict(
     junctions={k: P3(x, y) for k, (x, y) in junc.items()},
     race_starts={k: P3(x, y, 1) for k, (x, y) in race_starts.items()},
     race_routes=circuits,
+    dead_ends=[dict(road=d_["road"], kind=d_["kind"], width=d_["width"],
+                    pos=[r3(to_studs(*d_["xy"])[0]), r3(height_at_road_end(d_)), r3(to_studs(*d_["xy"])[1])],
+                    look=[r3(d_["out"][0]), 0, r3(d_["out"][1])]) for d_ in DEAD_ENDS],
     waterfall=dict(name="Ryusei Falls", top=[r3(to_studs(*WF_C)[0]), r3(WF_TOP), r3(to_studs(WF_C[0], WF_C[1] - 5.5)[1])],
                    bottom=[r3(to_studs(*WF_C)[0]), r3(WF_POOL), r3(to_studs(*WF_C)[1])], width=36,
                    note="River source. Cliff lip at top (north side of the plunge pool); falls face south into the pool."))

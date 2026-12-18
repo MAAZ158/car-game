@@ -1,4 +1,4 @@
-# Car Game Map: Claude Code Brief (v4.7, 17 Dec 2026)
+# Car Game Map: Claude Code Brief (v4.8, 18 Dec 2026)
 
 You build the new map. Before acting, read this file, `Assets/PIPELINE.md`, `Assets/City/Shibuya/NOTES.md`, `Assets/City/Map/Docs/map-streets.md` and `CLAUDE.md`. Work one stage at a time, report back after each, and log it at the top of `Assets/PROGRESS_ASSETS.md`.
 
@@ -149,6 +149,7 @@ Columns A–D run west→east (X −4750, −2375, 0, 2375). Rows 1–4 run nort
 - Document scale, pivots, export settings and naming in `Assets/City/Map/Docs/`.
 
 ## 8. Data notes
+- **v4.8 (owner test drive, 18 Dec):** no open road ends. Every ground road end now touches another road: 55 ends were extended straight to the next road (≤ 300 studs) or trimmed back to their last crossing. The 20 that can't connect are in `markers.json` → `dead_ends`: `turnaround` (cul-de-sac pad) or `osm_stub` (barrier; the road continues into an OSM zone in M3, incl. the south tunnels' north portals). Fixes: K4 now ends ON Kagero Pass (was 62 studs short and 22 higher); Minato Link starts on the ring's east side (was inside the corner); S-curve hooks removed (ring_frontage, midtown_n1, hz_w3); circuit_rd no longer cuts through the central circuit (circuit_w + circuit_rd links); quay_rd bends into Docks Road at both ends; drift_spur, farm_link, alley_g3 removed; fm_1 stops at farm_lane_s (clear of the Ginmon UG ramp); hz_s1 stops short of the Kurogane portal. 126 road pieces, about 218,700 studs.
 - **v4.7:** level approaches at T-junctions: a road ending on another is pinned to that road's surface out to (other half width + 0.75 × own width), at most a few points (fixes the 2.79 raised corner at shrine_rd_2/skyline_shrine and similar steep or acute approaches; 88 approaches).
 - **v4.6:** fixes from M1e: `drift_spur` removed (a copy of `drift_access`); `midtown_n2_br1` shortened to 112 studs (only the Ginmon cut); `sakura_lane` now leaves the lake loop at a right angle (no acute split). The Ryusei Bridge deck arches 8 studs (16–18 above the river, was 8–10). 127 road pieces.
 - **v4.5:** Street Plan v2: 20 more streets outside the OSM zones (Hanazono around the lake, Kita North, Tunnel Hill, Hanamori residential grid, Sakura Forest Drive and Kaiko View Road south of the coast highway, Hanamori II, farmland): 128 road pieces, about 222,900 studs. The river now starts at Ryusei Falls (`markers.json` → `waterfall`): a plunge pool with a 75-stud cliff behind it, north of the Ryusei Bridge. The river channel is 10 studs deeper so the bridges clear it (Ryusei 8–10, Lake Inlet 14–18).
