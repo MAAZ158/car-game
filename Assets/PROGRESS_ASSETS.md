@@ -3,6 +3,28 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-18 — Meshy Kaze RS v2: doors, tailgate, flaws fixed, exported (branch `cars`)
+**Done** (details, hinge table and paint list: `Cars/Kaze_RS_Meshy/NOTES.md`)
+- The whole pipeline runs on the laptop. `raw.py` (step 0) is new and all paths are relative now. `CLAUDE.md` has the car-export rule.
+- Four doors and the tailgate are separate, each with its own glass, trim, inner panel, overlay texture and hinge origin. The
+  body has jambs, B-pillars, a firewall and boot sides, so open doors show no holes.
+- Smooth edges around lamps and glass, dark speck gone, lighter headlight housings.
+- Exported to `Cars/Kaze_RS_Meshy/Export/`: FBX 2.5 MB + 7 textures, Meshy's AI identifier in each.
+
+**Tested**
+- Source matches the notes (225,196 triangles, same ContentID). Rebuild of v1: 30 parts, 29,467 triangles, exactly as noted.
+- v2: 44 parts, 31,473 triangles (budget 32,000), body 7.15 × 16.50 studs, wheelbase 10, track 5.8. The FBX re-imports with the
+  same parts and size, and the hinge origins are kept.
+- Doors at 70° and tailgate at 80° clip nothing. Not tested in Studio.
+
+**Problems**
+- While opening, the left rear door grazes the sill by about 5 mm and the tailgate brushes the taillights at about 8°.
+- The game dims lamp colours by day (`DAY_DIM`), so the headlights may still look a bit grey there.
+
+**Previews:** `Previews/2026-12-18_kaze-meshy-v2/`
+
+**Next:** upload and integration on the main PC (checklist in the car's notes).
+
 ## 2026-12-18 — Car workspace and car exports through git (branch `cars`)
 **Done**
 - Laptop: `cars` is checked out in its own folder (git worktree) next to the main clone. Blender's temp and render cache

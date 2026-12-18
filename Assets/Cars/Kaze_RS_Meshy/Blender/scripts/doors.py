@@ -1,0 +1,164 @@
+# Makes the cut doors and tailgate openable (called by lowpoly.py): inner panels + rims, body-side jambs, B-pillars, cabin closures, hinge origins.
+# One-sided on purpose (Roblox culls back faces): everything visible with a door open has its own face.
+import bpy, bmesh, numpy as np, seams
+from mathutils import Vector, Matrix
+from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
+SWATCH = (.5, .996)                                                    # plain dark strip at the top of Trim_Color
+V = lambda v: np.array(v, float)
+def union(objs):
+    """welds the parts by position -> verts, faces, class of each face (index into objs)"""
+    idx, vs, fs, cl = {}, [], [], []
+    for k, o in enumerate(objs):
+        m = []
+        for v in o.data.vertices:
+            key = tuple(round(c, 5) for c in v.co)
+            if key not in idx: idx[key] = len(vs); vs.append(V(v.co))
+            m.append(idx[key])
+        for p in o.data.polygons:
+            f = [m[i] for i in p.vertices]
+            if len(set(f)) == 3: fs.append(f); cl.append(k)
+    return np.array(vs), np.array(fs), np.array(cl)
+def loops(fs):
+    """boundary loops, in face winding order"""
+    e = {}
+    for f in fs:
+        for a, b in ((f[0], f[1]), (f[1], f[2]), (f[2], f[0])): e[(a, b)] = e.get((a, b), 0)+1
+    nx = {}
+    for a, b in e:
+        if (b, a) not in e: nx.setdefault(a, []).append(b)
+    out = []
+    while nx:
+        a = next(iter(nx)); lp = [a]
+        while True:
+            q = nx.get(lp[-1])
+            if not q: break
+            b = q.pop()
+            if not nx[lp[-1]]: del nx[lp[-1]]
+            if b == a: break
+            lp.append(b)
+        out.append(lp)
+    return out
+def length(vs, lp): X = vs[lp]; return np.linalg.norm(X-np.roll(X, -1, 0), axis=1).sum()
+def vnorm(vs, fs):
+    n = np.cross(vs[fs[:, 1]]-vs[fs[:, 0]], vs[fs[:, 2]]-vs[fs[:, 0]]); o = np.zeros_like(vs)
+    for k in range(3): np.add.at(o, fs[:, k], n)
+    return o/(np.linalg.norm(o, axis=1)[:, None]+1e-12)
+def inward(vs, lp, N):
+    """per loop vertex: unit vector along the surface, into the panel (the faces lie left of the winding)"""
+    X = vs[lp]; t = np.roll(X, -1, 0)-np.roll(X, 1, 0); t /= np.linalg.norm(t, axis=1)[:, None]+1e-12; i = np.cross(N[lp], t); i /= np.linalg.norm(i, axis=1)[:, None]+1e-12
+    g = np.linalg.norm(np.roll(X, -1, 0)-X, axis=1); a = np.cumsum(g)-g; d = abs(a[:, None]-a); d = np.minimum(d, g.sum()-d); i = np.exp(-(d/.03)**2)*(g+np.roll(g, 1))@i   # averaged along 3 cm: small nicks must not turn the rim outwards
+    return i/(np.linalg.norm(i, axis=1)[:, None]+1e-12)
+def add(o, vs, fs, uv=SWATCH):
+    """appends flat faces to a part (its own custom normals stay)"""
+    bm = bmesh.new(); bm.from_mesh(o.data); ul = bm.loops.layers.uv.verify(); nv = [bm.verts.new(v) for v in vs]
+    for f in fs:
+        if len(set(f)) < 3 or bm.faces.get([nv[i] for i in f]): continue          # decimation can leave a folded pair on the same three points
+        g = bm.faces.new([nv[i] for i in f]); g.smooth = False
+        for l in g.loops: l[ul].uv = uv
+    for v in nv:
+        if not v.link_faces: bm.verts.remove(v)
+    bm.to_mesh(o.data); bm.free()
+def strip(A, Bq, want):
+    """quads (as triangles) between two closed rings; `want` = per-vertex direction the faces must look to"""
+    n = len(A); vs = np.r_[A, Bq]; fs = []
+    for i in range(n):
+        j = (i+1) % n
+        for t in ((i, j, n+j), (i, n+j, n+i)):
+            q = np.cross(vs[t[1]]-vs[t[0]], vs[t[2]]-vs[t[0]]); fs.append(t if q@(want[i]+want[j]) >= 0 else t[::-1])
+    return vs, fs
+def snap(ev, src):
+    """decimation can throw a vertex far off the sheet: back to the nearest original one"""
+    kd = KDTree(len(src)); [kd.insert(c, i) for i, c in enumerate(src)]; kd.balance(); return [src[kd.find(v.co)[1]] for v in ev.vertices]
+def shell(objs, trim, glass, depth, skip=None, target=260, inset=.012):
+    """inner side of an opening panel: a reduced, flipped copy moved inwards, plus the rim that closes its edge"""
+    vs, fs, cl = union(objs); N = vnorm(vs, fs); lp = max(loops(fs), key=lambda l: length(vs, l)); inn = inward(vs, lp, N)
+    off = vs+depth(vs, N); off[lp] += inn*inset; off[lp, 2] += inset*np.maximum(inn[:, 2], 0)
+    if skip is not None: k = ~skip(vs[fs].mean(1)); fs, cl = fs[k], cl[k]
+    extra, kind = [], []
+    for h in loops(fs):                                                # where the mirror or the wing stands sit on the panel
+        if set(h) & set(lp): continue
+        c = len(off); off = np.r_[off, off[h].mean(0)[None]]; extra += [(h[(i+1) % len(h)], h[i], c) for i in range(len(h))]; kind += [2 if any(v in set(fs[cl == 2].flat) for v in h) else 0]*len(h)
+    fs = np.r_[fs, np.array(extra, int).reshape(-1, 3)]; cl = np.r_[cl, np.array(kind, int)]
+    gl = np.zeros(len(off), bool); gl[fs[cl == 2]] = True; ng = np.zeros(len(off), bool); ng[fs[cl != 2]] = True
+    me = bpy.data.meshes.new("in"); me.from_pydata(off.tolist(), [], fs[:, ::-1].tolist()); me.polygons.foreach_set("material_index", (cl == 2).astype(int))
+    o = bpy.data.objects.new("in", me); bpy.context.scene.collection.objects.link(o); g = o.vertex_groups.new(name="f"); lock = gl & ng; lock[lp] = True
+    g.add(np.where(~lock)[0].tolist(), 1, 'REPLACE'); g.add(np.where(lock)[0].tolist(), 0, 'REPLACE')
+    m = o.modifiers.new("d", 'DECIMATE'); m.ratio = min(1, target/len(fs)); m.vertex_group = "f"; m.use_collapse_triangulate = True
+    ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data; W = snap(ev, off)
+    pol = [(tuple(p.vertices), p.material_index) for p in ev.polygons]; bpy.data.objects.remove(o)
+    add(trim, W, [p for p, k in pol if k == 0]); add(glass, W, [p for p, k in pol if k == 1]); add(trim, *strip(vs[lp], off[lp], -inn))
+    return vs, lp, inn
+def face_out(o):
+    """turns the few slivers that the border smoothing folded over, else they are holes in Roblox"""
+    me = o.data; c = np.array([n.vector for n in me.corner_normals]).reshape(-1, 3, 3); g = np.array([p.normal for p in me.polygons]); bad = np.where((c.mean(1)*g).sum(1) < 0)[0]
+    for i in bad:
+        p = me.polygons[i]; nv = dict(zip(p.vertices, c[i].copy())); p.flip(); c[i] = [nv[v] for v in p.vertices]
+    me.update(); me.normals_split_custom_set(c.reshape(-1, 3).tolist()); return len(bad)
+def liner(src, dst, cut, off, target):
+    """inner side of the roof and window frames: a reduced, flipped copy"""
+    vs, fs, _ = union([src]); N = vnorm(vs, fs); fs = fs[cut(vs[fs]).all(1)]; me = bpy.data.meshes.new("l"); me.from_pydata((vs-N*off).tolist(), [], fs[:, ::-1].tolist()); o = bpy.data.objects.new("l", me); bpy.context.scene.collection.objects.link(o)
+    m = o.modifiers.new("d", 'DECIMATE'); m.ratio = min(1, target/len(fs)); m.use_collapse_triangulate = True; ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
+    add(dst, snap(ev, vs-N*off), [tuple(p.vertices) for p in ev.polygons]); bpy.data.objects.remove(o)
+def origin(objs, h):
+    for o in objs: o.data.transform(Matrix.Translation(-Vector(h))); o.location = h
+def box(lo, hi):
+    c = [(x, y, z) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]
+    q = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]; return c, [t for a, b, d, e in q for t in ((a, b, d), (a, d, e))]
+def build(out, interior):
+    body = out["Trim"]; hinges = {}
+    # ---- cabin closures: the old door cards (two long boxes) go; firewall and boot side walls come ----
+    bm = bmesh.new(); bm.from_mesh(interior.data); seen = set(); kill = []
+    for v in bm.verts:
+        if v in seen: continue
+        st, isl = [v], []; seen.add(v)
+        while st:
+            a = st.pop(); isl.append(a)
+            for e in a.link_edges:
+                b = e.other_vert(a)
+                if b not in seen: seen.add(b); st.append(b)
+        y = [a.co.y for a in isl]; x = [a.co.x for a in isl]
+        if max(y)-min(y) > 2.5 and max(x)-min(x) < .25: kill += isl
+    assert len(kill) == 16, len(kill); bmesh.ops.delete(bm, geom=kill, context='VERTS'); bm.to_mesh(interior.data); bm.free()
+    add(interior, *box((-.72, .88, -.12), (.72, .96, .63)))
+    for s in (-1, 1):
+        for lo, hi in (((.630, -1.92, -.07), (.640, -1.05, .625)), ((.630, -1.92, .610), (.78, -1.28, .625))):
+            add(interior, *box((min(lo[0]*s, hi[0]*s), lo[1], lo[2]), (max(lo[0]*s, hi[0]*s), hi[1], hi[2])))
+    up = lambda t: (t[..., 2] > .66) & (t[..., 1] < .95) & (t[..., 1] > -2.1)
+    liner(out["Paint"], interior, up, .012, 260); liner(out["Trim"], interior, up, .012, 200)
+    # ---- doors ----
+    for s, n in ((-1, "L"), (1, "R")):
+        names = ["DoorF"+n, "DoorR"+n]; sets = [[out[k], out[k+"_T"], out[k+"_G"]] for k in names]
+        vs, fs, _ = union(sets[0]+sets[1]); N = vnorm(vs, fs); lp = max(loops(fs), key=lambda l: length(vs, l)); X = vs[lp]; inn = inward(vs, lp, N)
+        bv = BVHTree.FromPolygons(vs.tolist(), fs.tolist())
+        w = np.clip((X[:, 2]-.60)/.12, 0, 1); Y = X.copy(); Y[:, 0] = s*(.62*(1-w)+(abs(X[:, 0])-.05)*w); Y -= inn*.015; add(body, *strip(X, Y, inn))          # jamb, a little wider inside so the door edge swings clear
+        ring = []
+        for z in (-.03, .2, .42, .60, .70, .86, 1.02):                                                                                         # B-pillar behind the gap between the doors
+            m = np.array(seams.MID[s]); y = np.interp(z, m[::-1, 1], m[::-1, 0]) if z < .647 else np.interp(z, [.647, .9, 1.1], [m[0, 0], -.30, -.33])
+            sk = min(abs(h[0].x) for h in (bv.ray_cast(Vector((s*2, y+d, z)), Vector((-s, 0, 0))) for d in (-.055, -.02, .02, .055)) if h[0] is not None); xo = sk-(.070 if z < .65 else .038)
+            ring.append([(s*xo, y+.055, z), (s*xo, y-.055, z), (s*(xo-.06), y-.055, z), (s*(xo-.06), y+.055, z)])
+        pv = np.array(ring).reshape(-1, 3); pf = []
+        for i in range(len(ring)-1):
+            c = pv[i*4:i*4+8].mean(0)
+            for k in range(4):
+                a, b, d, e = i*4+k, i*4+(k+1) % 4, i*4+4+(k+1) % 4, i*4+4+k
+                for t in ((a, b, d), (a, d, e)): q = np.cross(pv[t[1]]-pv[t[0]], pv[t[2]]-pv[t[0]]); pf.append(t if q@(pv[list(t)].mean(0)-c) > 0 else t[::-1])
+        add(interior, pv, pf)
+        for nm, objs in zip(names, sets):
+            dp = lambda v, N: np.stack([-s*np.interp(v[:, 2], [.60, .72], [.05, .02]), 0*v[:, 0], 0*v[:, 0]], 1)
+            mirror = (lambda c: (c[:, 1] > .36) & (c[:, 1] < .80) & (c[:, 2] < .81) & (c[:, 2] > .56) & (abs(c[:, 0]) > .885-(c[:, 2]-.62)*.3)) if nm[4] == "F" else None
+            # the mirror test may only touch the black part, never the paint
+            co = np.array([v.co for v in objs[0].data.vertices]); ymax = co[:, 1].max(); e = co[:, 1] > ymax-.04; h = (s*abs(co[e, 0]).max(), ymax, .30)
+            if mirror:
+                tri_T = {tuple(np.round(c, 4)) for c in (np.mean([objs[1].data.vertices[i].co for i in p.vertices], 0) for p in objs[1].data.polygons)}
+                base = mirror; mirror = lambda c, base=base, tri_T=tri_T: base(c) & np.array([tuple(np.round(q, 4)) in tri_T for q in c])
+            shell(objs, objs[1], objs[2], dp, mirror, 250); origin(objs, h); hinges[nm] = h
+    # ---- tailgate ----
+    objs = [out["Tailgate"], out["Tailgate_T"], out["Tailgate_G"]]
+    vs, lp, inn = shell(objs, objs[1], objs[2], lambda v, N: np.stack([0*v[:, 0], np.interp(v[:, 2], [.62, .74], [.026, 0]), np.interp(v[:, 2], [.62, .74], [0, -.025])], 1), None, 420, .014); N = vnorm(*union(objs[:1])[:2])
+    X = vs[lp]; c = np.array([0, -1.7, .45]); d = c-X; d /= np.linalg.norm(d, axis=1)[:, None]; Y = X+d*.07; low = (X[:, 2] < .675) & (X[:, 1] < -2.08); Y[low] = np.c_[np.clip(X[low, 0], -.72, .72), np.full(low.sum(), -2.08), X[low, 2]-.004]; Y -= inn*.015
+    add(body, *strip(X, Y, inn))
+    wing = out.pop("Wing"); t = objs[1]; bpy.ops.object.select_all(action='DESELECT'); wing.select_set(True); t.select_set(True); bpy.context.view_layer.objects.active = t; bpy.ops.object.join()
+    top = X[X[:, 1] > -1.48]; h = (0, top[:, 1].max(), top[:, 2].max()); origin(objs, h); hinges["Tailgate"] = h
+    print("TURNED", {o.name: face_out(o) for o in out.values()})
+    for k, h in hinges.items(): print("HINGE", k, [round(float(c), 4) for c in h])

@@ -21,6 +21,8 @@ The owner's other Claude follows this work on GitHub, so every step must be visi
 - **Previews for every visual step** in `Assets/Previews/<date>_<step-name>/`: PNG or JPG, at most 1600 px wide,
   under 1 MB each. Cars: front, side, rear and three-quarter renders. Map: top-down views. Plus browser screenshots.
   No account names or private screens in them.
-- Everything else big (.blend, .fbx, .glb, textures, OSM/elevation data, node_modules) stays out of git
-  (`.gitignore`); only `Assets/Previews/` images are committed.
+- **Car exports are committed too:** .fbx, .glb, .png and .jpg in `Assets/Cars/*/Export/`, at most 25 MB per file
+  (see `Assets/PIPELINE.md`).
+- Everything else big (.blend, `Assets/Cars/*/Source/`, other .fbx/.glb/textures, OSM/elevation data, node_modules)
+  stays out of git (`.gitignore`).
 - **Commit and push to `asset-pipeline` at the end of every step**, with a clear message.

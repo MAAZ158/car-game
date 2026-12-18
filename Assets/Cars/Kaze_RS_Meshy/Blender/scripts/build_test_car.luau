@@ -1,3 +1,4 @@
+-- OUTDATED: for the 30-part v1. v2 has doors (Door_FL would match the wheel pattern below), see NOTES.md "For the integration".
 -- Edit mode, AssetTests only. Builds ServerStorage.AssetTests.Kaze_RS_Meshy (drivable) from the normalised import
 -- (Kaze_RS_Meshy_Import) and a copy of CarModels.KazeRS: same A-Chassis, Tune, Floor/Shell, Underglow and SeatOffset.
 local AT = game.ServerStorage.AssetTests

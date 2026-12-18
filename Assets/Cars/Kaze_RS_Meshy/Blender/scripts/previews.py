@@ -1,0 +1,57 @@
+# Preview renders, every material one-sided like in Roblox. blender -b Kaze_RS_Meshy_export.blend --python previews.py -- <out folder> [name ...]
+import bpy, os, sys
+from math import radians
+from mathutils import Vector
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from check_doors import OPEN, pose, group
+D = bpy.data; S = bpy.context.scene; K = os.path.dirname(os.path.dirname(D.filepath)); T = os.path.join(K, "Textures"); arg = sys.argv[sys.argv.index("--")+1:]; OUT = os.path.abspath(arg[0])
+def mat(name, col, rough=.4, metal=0., emit=0., alpha=1., img=None, overlay=False, coat=0.):
+    m = D.materials.new(name); m.use_nodes = True; m.use_backface_culling = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]; i = b.inputs
+    i["Base Color"].default_value = (*col, 1); i["Roughness"].default_value = rough; i["Metallic"].default_value = metal; i["Coat Weight"].default_value = coat; i["Alpha"].default_value = alpha
+    if emit: i["Emission Color"].default_value = (*col, 1); i["Emission Strength"].default_value = emit
+    if alpha < 1: m.surface_render_method = 'BLENDED'
+    if img:
+        x = nt.nodes.new("ShaderNodeTexImage"); x.image = D.images.load(os.path.join(T, img))
+        if overlay:
+            mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = 'RGBA'; mx.inputs[6].default_value = (*col, 1); nt.links.new(x.outputs[0], mx.inputs[7]); nt.links.new(x.outputs[1], mx.inputs[0]); nt.links.new(mx.outputs[2], i["Base Color"])
+        else: nt.links.new(x.outputs[0], i["Base Color"])
+    return m
+def put(o, m): o.data.materials.clear(); o.data.materials.append(m)
+def dress(paint, rim):
+    trim = mat("trim", (1,)*3, .5, img="Trim_Color.png"); glass = mat("glass", (.02, .025, .03), .05, alpha=.55)
+    for o in D.objects:
+        k = o.name
+        if o.type != 'MESH' or k == "floor": continue
+        if k in OPEN or k == "Body_Paint": put(o, mat(k, paint, .35, .2, coat=1, img=k.replace("_Paint", "")+"_Overlay.png", overlay=True))
+        elif k.endswith("Glass"): put(o, glass)
+        elif k.startswith("Headlight"): put(o, mat(k, (.9, .9, .88), .2, emit=.3))
+        elif k.startswith("Taillight"): put(o, mat(k, (.55, .01, .01), .2, emit=.2))
+        elif k.startswith("Reverse"): put(o, mat(k, (.8, .8, .8), .2))
+        elif k.startswith("Rim"): put(o, mat(k, rim, .3, .8))
+        elif k.startswith("Tyre"): put(o, mat(k, (.015,)*3, .8))
+        elif k.startswith("BrakeDisc"): put(o, mat(k, (.4,)*3, .4, .8))
+        elif k.startswith("Caliper"): put(o, mat(k, (.5, .02, .02), .4))
+        elif k == "Interior_Seats": put(o, mat(k, (.35, .02, .02), .8))
+        elif k == "Interior": put(o, mat(k, (.04,)*3, .8))
+        else: put(o, trim)
+A = tuple(OPEN); C = (0, 0, .28)                                       # name: (camera, target, lens, open parts, red)
+VIEWS = {"front_34": ((-4.2, 5.6, 1.7), C, 50, (), 0), "rear_34": ((4.2, -5.6, 1.8), C, 50, (), 0), "side": ((-9, 0, .6), C, 60, (), 0), "top": ((.01, 0, 10), C, 60, (), 0),
+         "door_FL_open": ((-4.6, -1.6, 1.5), (-.4, .2, .25), 50, A[:1], 0), "all_open": ((-5.0, -5.2, 2.6), (0, -.2, .4), 45, A, 0), "recoloured": ((-4.2, 5.6, 1.7), C, 50, (), 1),
+         "x_front": ((0, 7, .6), C, 60, (), 0), "x_rear": ((0, -7, .8), C, 60, (), 0), "x_jamb": ((-3.4, .5, .9), (-.5, .1, .25), 45, A[:1]+A[2:3], 0), "x_panel": ((-3.2, 2.6, 1.3), (-.8, -.1, .3), 45, A[:4], 0),
+         "x_boot": ((.8, -4.6, .9), (0, -1.6, .45), 50, A[4:], 0), "x_hinge": ((-3.2, 3.0, 1.0), (-.95, .6, .25), 70, A[:1], 0), "x_tail": ((-1.6, -3.9, 1.4), (-.3, -2, .6), 60, (), 0), "x_head": ((-1.7, 3.9, .6), (-.4, 2, .3), 60, (), 0), "x_rdoor": ((-4, -2.2, .7), (-.8, -1.1, .3), 70, (), 0)}
+if __name__ == "__main__":
+    S.render.engine = 'BLENDER_EEVEE'; S.render.resolution_x, S.render.resolution_y = 1600, 900; S.eevee.taa_render_samples = 32; S.view_settings.view_transform = 'AgX'
+    S.world = D.worlds.new("w"); S.world.use_nodes = True; S.world.node_tree.nodes["Background"].inputs[0].default_value = (.62, .68, .76, 1); S.world.node_tree.nodes["Background"].inputs[1].default_value = .9
+    for o in [o for o in D.objects if o.type in ('LIGHT', 'CAMERA')]: D.objects.remove(o)
+    for e, r in ((3.2, (40, 12, 35)), (1.2, (55, 0, 200))):
+        l = D.lights.new("sun", 'SUN'); l.energy = e; l.angle = .1; lo = D.objects.new("sun", l); lo.rotation_euler = [radians(a) for a in r]; S.collection.objects.link(lo)
+    bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0, -.336)); f = bpy.context.object; f.name = "floor"; put(f, mat("floor", (.22, .23, .24), .9))
+    cam = D.objects.new("cam", D.cameras.new("cam")); S.collection.objects.link(cam); S.camera = cam; rest = {o.name: o.matrix_world.copy() for o in D.objects}; was = None; S.render.image_settings.file_format = 'JPEG'; S.render.image_settings.quality = 88
+    for n, (p, t, lens, op, red) in VIEWS.items():
+        if (len(arg) > 1 and n not in arg[1:]) or (len(arg) == 1 and n.startswith("x_")): continue
+        if was != red: dress((.45, .012, .015) if red else (.02, .10, .42), (.75, .48, .10) if red else (.05,)*3); was = red
+        for k in OPEN:
+            for o in group(k): o.matrix_world = rest[o.name]
+        bpy.context.view_layer.update(); ms = {k: pose(k, 1) for k in op}
+        for k, m in ms.items():
+            for o in group(k): o.matrix_world = m@rest[o.name]
+        cam.location = p; cam.rotation_euler = (Vector(t)-Vector(p)).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = lens; S.render.filepath = os.path.join(OUT, n+".jpg"); bpy.ops.render.render(write_still=True)

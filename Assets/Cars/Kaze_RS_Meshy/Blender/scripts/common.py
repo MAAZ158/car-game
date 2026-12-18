@@ -1,6 +1,6 @@
 # Shared helpers: load the raw Meshy body, fit it to the A-Chassis (metres, front +Y, origin = DriveSeat), sample its texture.
 import bpy, numpy as np, glob, os
-ROOT = r"G:\roblox games\claude projects\Assets\Cars\Kaze_RS_Meshy"
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))    # Assets/Cars/Kaze_RS_Meshy
 def arr(m):
     n = len(m.vertices); co = np.empty(n*3); m.vertices.foreach_get('co', co)
     lv = np.empty(len(m.loops), int); m.loops.foreach_get('vertex_index', lv)
@@ -20,4 +20,4 @@ def sample(tex, uv):
     h, w = tex.shape[:2]
     x = np.clip((uv[..., 0] % 1)*w, 0, w-1).astype(int); y = np.clip((uv[..., 1] % 1)*h, 0, h-1).astype(int)
     return tex[y, x, :3]
-TEX = [f for f in glob.glob(ROOT + r"\Source\*\*_texture.png")][0]
+TEX = glob.glob(ROOT + r"\Source\**\*_texture.png", recursive=True)[0]

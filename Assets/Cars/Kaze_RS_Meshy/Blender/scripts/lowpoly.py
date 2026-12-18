@@ -3,42 +3,60 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
 from mathutils.kdtree import KDTree
+import bmesh, collections, doors
 scn = bpy.context.scene; D = bpy.data
-TARGET = {"Paint": 10500, "Trim": 7500, "Glass": 900, "Wing": 900, "LensL": 120, "LensR": 120, "HeadlightL": 90, "HeadlightR": 90,
-          "TaillightL": 110, "TaillightR": 110, "ReverseL": 30, "ReverseR": 30}
-NAME = {"Paint": "Body_Paint", "Trim": "Trim_Black", "LensL": "Light_HousingL", "LensR": "Light_HousingR"}
+TARGET = {"Paint": 6900, "Trim": 5350, "Glass": 420, "Wing": 800, "LensL": 90, "LensR": 90, "HeadlightL": 100, "HeadlightR": 100,
+          "TaillightL": 110, "TaillightR": 110, "ReverseL": 30, "ReverseR": 30, "Tailgate": 750, "Tailgate_T": 260, "Tailgate_G": 130}
+NAME = {"Paint": "Body_Paint", "Trim": "Trim_Black", "LensL": "Light_HousingL", "LensR": "Light_HousingR", "Tailgate_T": "Tailgate_Trim", "Tailgate_G": "Tailgate_Glass"}
+for w in ("FL", "FR", "RL", "RR"):
+    TARGET.update({"Door"+w: 480, "Door"+w+"_T": 330 if w[0] == "F" else 130, "Door"+w+"_G": 90}); NAME.update({"Door"+w: "Door_"+w, "Door"+w+"_T": "Door_"+w+"_Trim", "Door"+w+"_G": "Door_"+w+"_Glass"})
+PAINT = ["Paint", "DoorFL", "DoorFR", "DoorRL", "DoorRR", "Tailgate"]                                             # every part the shop colours
 def active(o):
     bpy.ops.object.select_all(action='DESELECT'); o.hide_set(False); o.select_set(True); bpy.context.view_layer.objects.active = o
 # nearest high-poly normal, so decimated parts keep the original shading across the part borders
 hp = D.objects["HP_All"].data; n = len(hp.vertices); hc = np.empty(n*3); hp.vertices.foreach_get('co', hc); hc = hc.reshape(-1, 3)
 hn = np.empty(n*3); hp.attributes["hpn"].data.foreach_get('vector', hn); hn = hn.reshape(-1, 3)
-he = np.empty(len(hp.edges)*2, int); hp.edges.foreach_get('vertices', he); he = he.reshape(-1, 2); dg = np.bincount(he.ravel(), minlength=n)[:, None]
-for _ in range(4):                                                     # calm Meshy's small surface wobbles
-    s = np.zeros_like(hn); np.add.at(s, he[:, 0], hn[he[:, 1]]); np.add.at(s, he[:, 1], hn[he[:, 0]]); hn = hn+s/np.maximum(dg, 1); hn /= np.linalg.norm(hn, axis=1)[:, None]+1e-9
 kd = KDTree(n); [kd.insert(c, i) for i, c in enumerate(hc)]; kd.balance()
 out = {}
 for key, tgt in TARGET.items():
     s = D.objects["HP_"+key]; o = s.copy(); o.data = s.data.copy(); o.name = NAME.get(key, key); o.data.name = o.name; scn.collection.objects.link(o); active(o)
     if key == "Trim":                                                  # the flat underside and wheel wells need almost no triangles
-        import bmesh
         bm = bmesh.new(); bm.from_mesh(o.data)
         bmesh.ops.dissolve_limit(bm, angle_limit=.035, verts=[v for v in bm.verts if v.co.z < -.1 and abs(v.co.x) < .8], edges=[e for e in bm.edges if all(v.co.z < -.1 and abs(v.co.x) < .8 for v in e.verts)])
         bmesh.ops.triangulate(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free()
     m = o.modifiers.new("d", 'DECIMATE'); m.ratio = min(1, tgt/len(o.data.polygons)); m.use_collapse_triangulate = True
+    lk = np.empty(len(o.data.vertices)); o.data.attributes["lock"].data.foreach_get('value', lk); vg = o.vertex_groups.new(name="free")         # border vertices stay: no cracks, no new waves
+    vg.add(np.where(lk < .5)[0].tolist(), 1, 'REPLACE'); vg.add(np.where(lk >= .5)[0].tolist(), 0, 'REPLACE'); m.vertex_group = "free"
     bpy.ops.object.modifier_apply(modifier="d")
-    for a in [a.name for a in o.data.attributes if a.name == "hpn"]: o.data.attributes.remove(o.data.attributes[a])
-    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+    for a in [a.name for a in o.data.attributes if a.name in ("hpn", "lock")]: o.data.attributes.remove(o.data.attributes[a])
+    o.vertex_groups.clear(); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=.004, area_weight=.3); bpy.ops.object.mode_set(mode='OBJECT')
-    me = o.data; nrm = []
-    for v in me.vertices:
-        best = next((hn[i] for c, i, d in kd.find_n(v.co, 6) if hn[i]@np.array(v.normal) > .6), np.array(v.normal)); nrm.append(best)
-    me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), bool)); me.normals_split_custom_set_from_vertices(nrm); me.update()
-    out[key] = o; print("LP", o.name, len(me.polygons))
+    out[key] = o; print("LP", o.name, len(o.data.polygons))
+# normals: the Meshy ones, but along the part borders and wherever those point away from the low-poly surface that surface counts (else the edges glint white)
+kc = lambda c: tuple(round(x, 5) for x in c)
+for keys in [PAINT]+[[k] for k in TARGET if k not in PAINT]:
+    acc, ref = {}, {}
+    for k in keys:
+        for v in out[k].data.vertices:
+            if kc(v.co) not in ref: ref[kc(v.co)] = next((hn[i] for c, i, d in kd.find_n(v.co, 6) if d < 1e-5 or hn[i]@np.array(v.normal) > .6), np.array(v.normal))
+    for k in keys:
+        me = out[k].data
+        for p in me.polygons:
+            q = [kc(me.vertices[i].co) for i in p.vertices]; pn = np.array(p.normal)
+            if pn@sum(ref[c] for c in q) > 0:                          # folded slivers do not count
+                for c in q: acc[c] = acc.get(c, 0)+pn*p.area
+    for k in keys:
+        me = out[k].data; lone = {i for e, c in collections.Counter(e for p in me.polygons for e in p.edge_keys).items() if c == 1 for i in e}; nrm = []
+        for v in me.vertices:
+            c = kc(v.co); g = np.array(acc.get(c, ref[c]), float); g /= np.linalg.norm(g)+1e-12; nrm.append(g if v.index in lone or g@ref[c] < .7 else ref[c])
+        me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), bool)); me.normals_split_custom_set_from_vertices(nrm); me.update()
 # one shared atlas for trim + housings + lights
-grp = [out[k] for k in TARGET if k not in ("Paint", "Glass")]
+grp = [out[k] for k in TARGET if k not in PAINT and k != "Glass" and not k.endswith("_G")]
 bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in grp]; bpy.context.view_layer.objects.active = grp[0]
 bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT')
 bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(margin=.003, rotate=True); bpy.ops.object.mode_set(mode='OBJECT')
+for o in grp:
+    for d in o.data.uv_layers[0].data: d.uv *= .985                    # leaves a strip at the top for doors.SWATCH
 
 # ---- bake (Cycles, emission, selected to active) ----
 scn.render.engine = 'CYCLES'; scn.cycles.samples = 4; scn.cycles.device = 'CPU'; scn.view_settings.view_transform = 'Standard'
@@ -53,20 +71,39 @@ def bake(objs, img):
         bpy.ops.object.bake(type='EMIT', use_clear=scn.render.bake.use_clear); scn.render.bake.use_clear = False
 for o in D.objects: o.hide_render = True
 for o in out.values(): o.hide_render = False
-ip = D.images.new("paint_raw", 1024, 1024); bake([out["Paint"]], ip)
+raw = {k: D.images.new("raw_"+k, *([1024]*2 if k == "Paint" else [512]*2)) for k in PAINT}
+for k, i in raw.items(): bake([out[k]], i)
 it = D.images.new("trim_raw", 1024, 1024); bake(grp, it)
+ih = D.images.new("housing_raw", 1024, 1024); bake([out["LensL"], out["LensR"]], ih)
 px = lambda i: np.array(i.pixels[:], np.float32).reshape(i.size[1], i.size[0], 4)
 def save(a, name):
     i = D.images.new(name, a.shape[1], a.shape[0], alpha=True); i.alpha_mode = 'STRAIGHT'; i.pixels.foreach_set(a.astype(np.float32).reshape(-1)); i.filepath_raw = ROOT+"\\Textures\\"+name+".png"; i.file_format = 'PNG'; i.save(); return i
-# paint overlay: black lines, alpha = how much darker than the flat Meshy blue. The part's own Color shows through the rest.
-a = px(ip); ov = np.zeros_like(a); al = np.clip((.86-a[..., 2])/.45, 0, 1)*.85; al[(a[..., 2] < .02) & (a[..., 0] < .02) & (a[..., 1] < .02)] = 0   # unbaked texels
-ov[..., :3] = .02; ov[..., 3] = al; save(ov, "Body_Overlay")
+# paint overlays: black lines, alpha = how much darker than the flat Meshy blue. The part's own Color shows through the rest.
+key = lambda c: tuple(round(x, 5) for x in c); owner = {k: {key(v.co) for v in out[k].data.vertices} for k in PAINT}
+for k in PAINT:
+    a = px(raw[k]); H = a.shape[0]; ov = np.zeros_like(a); al = np.clip((.86-a[..., 2])/.45, 0, 1)*.85; al[(a[..., 2] < .02) & (a[..., 0] < .02) & (a[..., 1] < .02)] = 0   # unbaked texels
+    me = out[k].data; uvl = me.uv_layers[0].data; others = set().union(*(owner[q] for q in PAINT if q != k)); cnt = {}; ln, fr = np.zeros((H, H)), np.ones((H, H))
+    for p in me.polygons:
+        for e in p.edge_keys: cnt[e] = cnt.get(e, 0)+1
+    for p in me.polygons:                                              # shut lines: an even 3 mm on both sides of every door / tailgate edge
+        for q in range(3):
+            l0, l1 = p.loop_indices[q], p.loop_indices[(q+1) % 3]; v0, v1 = me.loops[l0].vertex_index, me.loops[l1].vertex_index
+            if cnt[tuple(sorted((v0, v1)))] > 1: continue
+            shut = key(me.vertices[v0].co) in others and key(me.vertices[v1].co) in others
+            A, B_ = np.array(uvl[l0].uv)*H, np.array(uvl[l1].uv)*H; d3 = (me.vertices[v1].co-me.vertices[v0].co).length; d = B_-A; hw = max(.9, (.003 if shut else .018)*np.linalg.norm(d)/(d3+1e-9))
+            lo = np.maximum(np.floor(np.minimum(A, B_)-hw-2), 0).astype(int); hi = np.minimum(np.ceil(np.maximum(A, B_)+hw+2), H).astype(int)
+            gx, gy = np.meshgrid(np.arange(lo[0], hi[0]), np.arange(lo[1], hi[1])); g = np.stack([gx+.5, gy+.5], -1)-A; tt = np.clip(g@d/(d@d+1e-9), 0, 1); dist = np.linalg.norm(g-tt[..., None]*d, axis=-1)
+            if shut: ln[gy, gx] = np.maximum(ln[gy, gx], .85*np.clip(hw+.5-dist, 0, 1))
+            else: fr[gy, gx] = np.minimum(fr[gy, gx], np.clip(dist-hw+.5, 0, 1))                          # Meshy's ragged dark fringe next to glass, lamps and trim
+    ov[..., :3] = .02; ov[..., 3] = np.maximum(al*fr, ln); save(ov, NAME.get(k, k).replace("_Paint", "")+"_Overlay")
 t = px(it)[..., :3]; k = np.clip((t[..., 2]-t[..., 0]-.06)/.1, 0, 1)[..., None]; t = t*(1-k)+np.array([.105, .108, .112])*k     # no paint colour left in the trim
 t[..., 1:] = np.minimum(t[..., 1:], t[..., :1]+.012)                   # and no bluish cast (edge fringes, the panel in the lower grille)
+hs = px(ih)[..., :3].sum(2) > .05; t[hs] = .50+.5*t[hs]                  # headlight housings: light silver by day, Meshy's detail kept
+t[1012:] = .045                                                        # doors.SWATCH
 save(np.dstack([t, np.ones((1024, 1024))]), "Trim_Color")
 
 # ---- the scripted Kaze RS wheels + interior ----
-civ = r"G:\roblox games\claude projects\Assets\Cars\Civic_Type_R\Blender\Civic_Type_R_export.blend"
+civ = os.path.join(os.path.dirname(ROOT), "Civic_Type_R", "Blender", "Civic_Type_R_export.blend")
 with D.libraries.load(civ) as (f, t): t.objects = [n for n in f.objects if n.split("_")[0] in ("Tyre", "Rim", "BrakeDisc", "Caliper", "Interior")]
 for o in t.objects: scn.collection.objects.link(o); o.hide_render = False
 from mathutils.bvhtree import BVHTree
@@ -81,6 +118,7 @@ for nm in ("Interior", "Interior_Seats"):                             # pull the
         if h[0] is not None: v.co = c+d/L*max(h[3]-.03, .05); mv += 1
     print("LP", nm, "pulled in", mv, "of", len(o.data.vertices))
 for o in [o for o in D.objects if o.name.startswith("HP_")]: D.objects.remove(o)
+doors.build(out, D.objects["Interior"])
 tot = 0
 for o in D.objects:
     if o.type == 'MESH': o.data.calc_loop_triangles(); k = len(o.data.loop_triangles); tot += k
