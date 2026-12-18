@@ -1,8 +1,8 @@
 # Map v2: how the map is made (workflow, data, tools, status)
 
 A self-contained overview of the new map for the Roblox car game: what it is, how it is produced, how it is
-built in Roblox Studio, how it is checked, and where it stands. State as of **17 Dec 2026, data v4.6, stage M1f**
-(branch `map-v2`; ready for the owner's M1 test drive).
+built in Roblox Studio, how it is checked, and where it stands. State as of **18 Dec 2026, data v4.8, stage M1g**
+(branch `map-v2`; after the owner's first test drive).
 
 All sizes are Roblox **studs**. Y is height, **north is −Z**. Images are in `Assets/Previews/` and are linked below
 with paths relative to this file.
@@ -16,7 +16,7 @@ dealerships, stealing and chasing cars. The mountains are in the north: a touge 
 climb, a summit car park at +721 and a mountain lake. The city is in the middle and south, at +15 to +40: a core
 district, Ginmon, Nishi, Midtown, Kirigaoka on a hillside, Hanamori, docks with 4 piers, Tekko Yard and the Marketplace.
 There is a raised ring road (+75 deck), a coast highway along a beach in the south, a bay crossed by the Kaiko Bridge,
-4 tunnels and a river that starts at Ryusei Falls. The data has 127 road pieces (about 222,600 studs of road), 25
+4 tunnels and a river that starts at Ryusei Falls. The data has 126 road pieces (about 218,700 studs of road), 25
 dealership plots, 48 car spawn points, 35 home spawns, 36 named junctions, 7 race starts and one Marketplace lot.
 
 ![Data preview: top-down plan of the roads over the terrain](../../../Previews/2026-12-17_map-m1e/data_preview_topdown.jpg)
@@ -134,7 +134,8 @@ Bridge) → `shrine_rd_2` (ground). Pieces that continue each other share an end
 ### `markers.json`
 `spawns` (35 home spawns), `dealership_plots` (25; 11 more come in M3), `car_spawn_points` (48), `junctions`
 (36 named points such as RB1–RB7 roundabouts, IC1–IC3 interchanges, U4, X1, K1, HC, SUMMIT), `race_starts` (7),
-`race_routes`, `marketplace` (lot centre, top height, 600 × 400), `waterfall` (top, bottom, width).
+`race_routes`, `marketplace` (lot centre, top height, 600 × 400), `waterfall` (top, bottom, width), `dead_ends` (20 road
+ends that connect to nothing: `turnaround` or `osm_stub`).
 
 ---
 
@@ -147,7 +148,7 @@ Each builder is a Luau ModuleScript run once in edit mode. It removes only what 
 | Folder in `workspace.City` | Contents |
 |---|---|
 | `Roads/` | ground and tunnel road slabs (part name = road class), the Marketplace `ParkingLot`; attribute `RoadId` |
-| `Expressway/` | bridge and elevated decks (`Deck`, `Ramp`), piers, deck walls, towers |
+| `Expressway/` | bridge and elevated decks (`Deck`, `Ramp`), piers, deck walls, towers; also junction pads, curve wedges, turnaround pads and barriers, which the mini map doesn't draw |
 | `Touge/` | mountain roads (`TougeRoad`), `GuardRail` |
 | `Plots/`, `SpawnPoints/`, `Markers/` | dealership plots, car spawns, home spawns, junction labels, race starts, the waterfall |
 
@@ -169,6 +170,9 @@ Each builder is a Luau ModuleScript run once in edit mode. It removes only what 
 6. **Terrain conform:** fill under roads that float, clear terrain that pokes through, and a 12-stud skirt at road
    height beside ground roads, then a 24-stud slope down to the natural ground. A skirt block is skipped
    where another road lies inside its column, so a higher road never buries a lower one.
+7. **Curves and ends (M1g):** wedges fill the outer side of each bend, so the road edge has no sawtooth. Where roads end at
+   one node, a round junction pad fills the corner. A dead end gets a turnaround pad (2 × the road's width) or, where a
+   street will continue later, a row of barriers with a "Road opens soon" sign.
 
 The other builders: **BuildMarkers** (plots 110×120, car spawns, home spawns, labels), **BuildDealerships** (25 dealership
 buildings on the plots), **BuildMarketplace** (hall plus 24 car spots on the lot), **BuildWaterfall** (two textured
@@ -192,7 +196,10 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 | Floating | road point more than 2 above the terrain (tunnels and overpasses excluded) | ≤ 1% |
 | Dealerships | collidable dealership parts overlapping road parts | 25 built, 0 overlaps |
 | Marketplace lot | parts touching the lot | only `market_access` |
-| Mini map | size of `MapService`'s map JSON at server boot (playtest) | under 200,000 characters: a hard Roblox StringValue limit; over it, the server boot stops |
+| Open ends | every road end touches another road at its level, a turnaround pad or a barrier row (BuildRoads report) | 0 |
+| Curve joints | widest gap along the outer edge between consecutive slabs | ≤ 0.5 |
+| Pillars / terrain on decks | deck pillars overlapping a ground road; terrain above a deck | 0 / 0 |
+| Mini map | size and chunk count of `MapService`'s map JSON at server boot (playtest) | reported; no limit since it is split into chunks (18 Dec) |
 
 ---
 
@@ -207,6 +214,21 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 | M1d | v4.3 | City streets, water bridges, alleys; junction mouths, rails outside the edge, flush feet, tunnels 24 clear, edge skirts | junction step FAIL: 149 pairs > 0.5 at 26 places, max 4.23; all other gates pass. `cefa437` |
 | M1e | v4.5 | Street Plan v2 (+20 streets), Ryusei Falls, shared-node landings, water-side rails | junction step FAIL but better: 80 pairs (0.05%) at 23 places, max 4.23; all other gates pass. `c29e0f8` |
 | M1f | v4.6 | drift_spur removed, shorter U4 deck, sakura_lane at a right angle, Ryusei Bridge arched; skirts no longer bury a lower road (kn_1); city rails out of `Roads/` (mini map limit); test-drive checkpoints 20–21 | junction step FAIL: 66 pairs (0.04%) at 21 places, max 2.79 (shrine junction); all other gates pass; mini map 199,775 of 200,000 |
+| M1g | v4.8 | Owner's test-drive fixes: curve wedges, junction pads, turnaround pads, barriers; 55 loose road ends joined or trimmed in the data; mini map split into chunks | open ends FAIL: 12 (8 in the data, 4 pier ends with kerbs); junction step FAIL: 44 pairs (0.02%) at 14 places, max 1.08; all other gates pass; mini map 196,453 in 2 chunks |
+
+### M1g gate results
+| Gate | Result |
+|---|---|
+| Terrain Δ | RB3 −0.08, RB5 −0.32, K1 −0.19, SUMMIT +0.01, X1 −0.32 |
+| Open ends | **FAIL**: 12 (see open issues) |
+| Junction step | **FAIL**: 44 of 224,327 pairs > 0.5, 14 places. Worst: 1.08 shrine_rd_2/skyline_shrine, 0.98 tekko_loop, 0.88 nishi_3/tekko_loop |
+| Curve joints | 0.0 measured (builder leaves ≤ 0.25) |
+| Pillars in lanes / terrain on decks / rails on roads | 0 / 0 / 0 |
+| Feet | worst measured +0.15 |
+| Tunnels covered/open | ginmon_ug 2357/783, kurogane 2518/744, south_tun_a 725/708, south_tun_b 725/708 |
+| Edge dents / poke / float | 0.07% / 0.02% / 0.28% |
+| Dealerships / lot | 25, 0 overlaps / only market_access and its turnaround pad |
+| Mini map | 196,453 bytes, 2 chunks |
 
 ### M1f gate results
 | Gate | Result |
@@ -221,10 +243,11 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 | Mini map | 199,775 bytes: only 225 under the hard limit |
 
 ### Open issues
-- **Mini map limit (game code):** MapData must stay under 200,000 characters or the server boot stops. There is no
-  room for more roads until `MapService` (in `src/`, outside map work) splits or compacts it.
-- **shrine_rd_2/skyline_shrine** (2.79): skyline_shrine meets at 58° while still on a 9% grade, so its acute corner
-  sits up to 2.8 above shrine_rd_2. Needs a flatter last ~60 studs or a squarer meeting in the data.
+- **Open road ends (data):** central_ave and circuit_rd stop about 36 short of ring_frontage, midtown_1 6 short of
+  market_st, hz_e3 at the Kurogane cut; docks_rd, dockside and both kirigaoka_gate ends stop under raised decks.
+- **midtown_2 / ginmon_dori** run side by side for about 1,000 studs (the owner's "extra weird looking road").
+- **r7_access** sticks out 22 studs past market_st with no room to turn; closed with barriers for now.
+- **torii_lane / shrine_rd_2** merge almost side by side with up to 5.5 studs of height between them.
 - **U4 marker** (380, 18.7, 1939.6) sits on terrain 55 studs east of ring_frontage's edge.
 - **r7_access / market_st** run about 47 studs above kn_1 and only 55 studs to the side: a real cliff between roads.
 - **quay_rd** has 30-stud drops at the quay edge (railed).
@@ -240,6 +263,28 @@ buildings → M5 vegetation and street furniture → M6 lighting and optimisatio
 
 All greybox: flat colours, no buildings yet except the dealerships and the Marketplace. Some shots show Studio's
 editor gizmo (coloured arrows or balls); ignore them.
+
+### M1g (data v4.8)
+![Whole map](../../../Previews/2026-12-18_map-m1g/map_overview.jpg)
+*The whole map from above (north up).*
+
+![Skyline corner](../../../Previews/2026-12-18_map-m1g/01_weird_turns_after.jpg)
+*The skyline_w / skyline_shrine corner from the owner's camera: junction pad and filled curve edge.*
+
+![Minato Link](../../../Previews/2026-12-18_map-m1g/02_road_ends_after.jpg)
+*Minato Link now starts at the ring's edge, with no loose end.*
+
+![Ginmon](../../../Previews/2026-12-18_map-m1g/03_extra_road_after.jpg)
+*Ginmon: the stub beside the dealership is gone; midtown_2 still runs beside ginmon_dori.*
+
+![K4 hairpin](../../../Previews/2026-12-18_map-m1g/k4_hairpin.jpg)
+*K4 hairpin with filled curve joints.*
+
+![Turnaround pad](../../../Previews/2026-12-18_map-m1g/turnaround_pad.jpg)
+*A turnaround pad (r6_access).*
+
+![Barrier row](../../../Previews/2026-12-18_map-m1g/osm_barrier.jpg)
+*A street that will continue later (kirigaoka_w).*
 
 ### M1e (data v4.5)
 ![Ryusei Falls from the Ryusei Bridge](../../../Previews/2026-12-17_map-m1e/ryusei_falls.jpg)

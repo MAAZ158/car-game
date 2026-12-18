@@ -23,6 +23,11 @@ for i = 1, #dataFolder:GetChildren() do
 	table.insert(chunks, (v :: StringValue).Value)
 end
 local roads = HttpService:JSONDecode(table.concat(chunks)).roads
+local markerChunks = {}
+while dataFolder:FindFirstChild("Markers" .. #markerChunks + 1) do
+	table.insert(markerChunks, (dataFolder["Markers" .. #markerChunks + 1] :: StringValue).Value)
+end
+local deadEnds = HttpService:JSONDecode(table.concat(markerChunks)).dead_ends or {}
 
 -- Settings (brief §2 / M1 step 3)
 local THICK = 2 -- ground and tunnel slabs
@@ -353,7 +358,7 @@ local function cutPoints(rd: any, outside: Vector3, inside: Vector3, other: any)
 	local c = outside:Lerp(inside, lo)
 	local dir = Vector3.new(inside.X - outside.X, 0, inside.Z - outside.Z).Unit
 	local hc = near(c, other.w, rd)[other]
-	local sin = hc and math.abs(dir.X * hc.dir.Z - dir.Z * hc.dir.X) or 1
+	local sin = hc and math.min(math.abs(dir.X * hc.dir.Z - dir.Z * hc.dir.X), 1) or 1 -- M1g: rounding past 1 gave a NaN slab
 	local ext = math.min(rd.w / 2 * math.sqrt(1 - sin * sin) / math.max(sin, 0.05), rd.w / 2) + 1
 	local e = c + dir * ext
 	local he = near(e, other.w, rd)[other]
@@ -562,7 +567,8 @@ end
 -- (summit, skyline_w/skyline_shrine, hakuren_rd/kagero_pass, east_hwy_s and nagamichi corners). A disc of the other
 -- road's width in the plane of its end slab fills it; near() extrapolates that plane, so the cut road ends flush.
 -- In Expressway (not Roads): MapService's mini map string has no room left.
-local pads: { { cf: CFrame, r: number } } = {}
+local pads: { { cf: CFrame, r: number, depth: number? } } = {}
+local junctionPads = 0
 do
 	local done = {}
 	for _, rd in RD do
@@ -579,9 +585,96 @@ do
 						local pad = part(F.Expressway, "JunctionPad", Vector3.new(THICK, other.w, other.w),
 							CFrame.fromMatrix(top - up * (THICK / 2), up, along.LookVector), C.road, Enum.Material.Asphalt, other.r.id)
 						pad.Shape = Enum.PartType.Cylinder
+						junctionPads += 1
 						table.insert(pads, { cf = CFrame.fromMatrix(top, along.RightVector, up), r = other.w / 2 })
 					end
 				end
+			end
+		end
+	end
+end
+
+-- M1g b: curve joints. Two slabs that meet at a bend leave a wedge open on the outer side (the sawtooth edge). Fill the
+-- triangle node - corner - corner with two WedgeParts, same top. In Expressway, like the pads: the mini map doesn't draw them.
+local wedges: { WedgePart } = {}
+local jointWedges, jointGap = 0, 0 -- jointGap: widest corner gap left open after the filling
+local function fillJoint(i: RunInfo, j: RunInfo, jStart: number, iEnd: number)
+	-- iEnd / jStart: which end of each slab is at the node (-1 = the run's b end, 1 = its a end)
+	local pi_, pj = i.topCf * CFrame.new(0, 0, iEnd * i.len / 2), j.topCf * CFrame.new(0, 0, jStart * j.len / 2)
+	local P = (pi_.Position + pj.Position) / 2 - Vector3.new(0, 0.01, 0)
+	local out = pi_.LookVector * -iEnd -- from slab i toward the node
+	local flip = if iEnd == jStart then -1 else 1 -- two road starts (or ends) at one node: the other's right is our left
+	local wi, wj = i.pc.rd.w / 2, j.pc.rd.w / 2
+	for _, s in { -1, 1 } do
+		local A = (pi_ * CFrame.new(s * wi, -0.01, 0)).Position
+		local B = (pj * CFrame.new(s * flip * wj, -0.01, 0)).Position
+		local AB = B - A
+		local gap = AB.Magnitude - OVERLAP
+		if AB:Dot(out) > 0 and gap > 0.25 then
+			-- Two right triangles, split at the foot M of the height onto the longest side.
+			local p, q, apex = A, B, P
+			if (P - A).Magnitude > (p - q).Magnitude then
+				p, q, apex = P, A, B
+			end
+			if (P - B).Magnitude > (p - q).Magnitude then
+				p, q, apex = P, B, A
+			end
+			local M = p + (q - p) * ((apex - p):Dot(q - p) / (q - p):Dot(q - p))
+			for _, corner in { p, q } do
+				local y, z = (corner - M).Unit, (M - apex).Unit
+				local x = y:Cross(z)
+				local up = if x.Y > 0 then x else -x
+				local wedge = Instance.new("WedgePart")
+				wedge.Name = "CurveJoint"
+				wedge.Anchored = true
+				wedge.Size = Vector3.new(THICK, (corner - M).Magnitude, (M - apex).Magnitude)
+				wedge.CFrame = CFrame.fromMatrix((corner + apex) / 2 - up * (THICK / 2), x, y, z)
+				local deck = i.pc.rd.r.mode == "elevated" or i.pc.rd.r.mode == "bridge"
+				wedge.Color = if deck then C.deck else C.road
+				wedge.Material = if deck then Enum.Material.Concrete else Enum.Material.Asphalt
+				wedge.TopSurface, wedge.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+				wedge:SetAttribute("RoadId", i.pc.rd.r.id)
+				CollectionService:AddTag(wedge, TAG)
+				wedge.Parent = F.Expressway
+				count.Expressway += 1
+				jointWedges += 1
+				table.insert(wedges, wedge)
+			end
+		else
+			jointGap = math.max(jointGap, if AB:Dot(out) > 0 then gap else 0)
+		end
+	end
+end
+do
+	local first, last = {}, {} -- piece → its first and last run
+	for k, ri in runInfo do
+		first[ri.pc] = first[ri.pc] or ri
+		last[ri.pc] = ri
+		local nx = runInfo[k + 1]
+		if nx and nx.pc == ri.pc then
+			fillJoint(ri, nx, 1, -1)
+		end
+	end
+	local ends = {} -- open road ends: the slab there, for roads that continue each other
+	for pc, ri in first do
+		local lr = last[pc]
+		if pc.rd.r.closed and flat(ri.a - lr.b) < 1 then
+			fillJoint(lr, ri, 1, -1)
+		elseif not pc.rd.r.closed then
+			for _, en in { { ri = ri, at = ri.a, side = 1, e = 1 }, { ri = lr, at = lr.b, side = -1, e = #pc.rd.P } } do
+				if flat(en.at - pc.rd.P[en.e]) < 1 then
+					table.insert(ends, en)
+				end
+			end
+		end
+	end
+	for k, a in ends do
+		for m = k + 1, #ends do
+			local b = ends[m]
+			local ra, rb = a.ri.pc.rd, b.ri.pc.rd
+			if ra ~= rb and (a.at - b.at).Magnitude < SAME_LEVEL and outDir(ra, a.e):Dot(outDir(rb, b.e)) < -0.5
+				and not sharedYield[ra][a.e][rb] and not sharedYield[rb][b.e][ra] then
+				fillJoint(a.ri, b.ri, b.side, a.side)
 			end
 		end
 	end
@@ -644,9 +737,130 @@ local function clearOf(pos: Vector3, rd: any, gap: number, dy: number?): boolean
 	return true
 end
 
+-- M1g a: dead ends (markers.json dead_ends). turnaround: a round pad, 2 x the road's width, in the plane of the road's
+-- end, with rails where the ground beside drops more than RAIL_DROP. osm_stub: barriers across the road 6 studs before
+-- the end, and a sign.
+local turnPads, stubs, railCount = 0, 0, 0
+local function onTurnPad(p: Vector3): boolean
+	for _, pd in pads do
+		if pd.depth and flat(p - pd.cf.Position) < pd.r + 1 and math.abs(p.Y - pd.cf.Position.Y) < RAIL_DROP then
+			return true
+		end
+	end
+	return false
+end
+local deadAt: { Vector3 } = {}
+local noCircle = {}
+for _, d in deadEnds do
+	local pos = Vector3.new(d.pos[1], d.pos[2], d.pos[3])
+	local rd, e = nil, 1
+	for _, o in RD do
+		for _, oe in { 1, #o.P } do
+			if o.r.id == d.road and (o.P[oe] - pos).Magnitude < 2 then
+				rd, e = o, oe
+			end
+		end
+	end
+	if not rd then
+		warn("BuildRoads: no road end at dead end", d.road, pos)
+		continue
+	end
+	table.insert(deadAt, pos)
+	local step = if e == 1 then 1 else -1
+	local lift = Vector3.new(0, rd.rank * 0.02, 0)
+	local R = d.width
+	-- A circle that would cut into a road at another height doesn't fit (r7_access sticks out 22 studs past market_st,
+	-- which is 3 higher): barriers close that end instead.
+	local fits = true
+	for other, h in near(pos, R + 45, rd) do
+		local dy = math.abs(pos.Y - h.y)
+		fits = fits and not (h.d < R + other.w / 2 + 1 and dy > 0.5 and dy < NEAR_DY)
+	end
+	if d.kind == "turnaround" and fits then
+		local along = CFrame.lookAt(rd.P[e], rd.P[e + step])
+		local up = along.UpVector
+		local topCf = CFrame.fromMatrix(rd.P[e] + lift - Vector3.new(0, 0.03, 0), along.RightVector, up)
+		local pad = part(F.Expressway, "TurnaroundPad", Vector3.new(THICK, 2 * R, 2 * R),
+			CFrame.fromMatrix(topCf.Position - up * (THICK / 2), up, along.LookVector), C.road, Enum.Material.Asphalt, d.road)
+		pad.Shape = Enum.PartType.Cylinder
+		turnPads += 1
+		local depth, n = 12, 24
+		for k = 1, n do
+			local a = CFrame.Angles(0, 2 * math.pi * k / n, 0)
+			local edge = (topCf * a * CFrame.new(0, 0, -R + 2)).Position
+			depth = math.max(depth, math.min(edge.Y - (groundY(edge.X, edge.Z, edge.Y + 50) or edge.Y) + 2, 60))
+			local high = false
+			for _, off in { 3, 12 } do
+				local p = (topCf * a * CFrame.new(0, 0, -R - off)).Position
+				local g = groundY(p.X, p.Z, p.Y + 50)
+				local wHit = workspace:Raycast(p + Vector3.new(0, 50, 0), Vector3.new(0, -150, 0), waterParams)
+				high = high or not g or p.Y - g > RAIL_DROP or (wHit ~= nil and wHit.Material == Enum.Material.Water)
+			end
+			local railCf = topCf * a * CFrame.new(0, 1.5, -R - 0.6)
+			local len = 2 * (R + 1) * math.tan(math.pi / n)
+			local free = true
+			for _, x in { -len / 2, 0, len / 2 } do
+				local p = (railCf * CFrame.new(x, 0, 0)).Position
+				free = free and clearOf(p, rd, 2, RAIL_DROP) and not onSlab(p, 2.2, 0.6)
+			end
+			if high and free then
+				part(F.Expressway, "GuardRail", Vector3.new(len, 3, 0.8), railCf, C.rail, Enum.Material.Metal, d.road)
+				railCount += 1
+			end
+		end
+		table.insert(pads, { cf = topCf, r = R, depth = depth })
+	else
+		local face = CFrame.lookAt(rd.P[e] + lift, rd.P[e + step]) -- -Z: back along the road
+		local n = math.floor(rd.w / 8)
+		for k = 1, n do
+			part(F.Expressway, "OsmBarrier", Vector3.new(7.6, 3, 2), face * CFrame.new((k - (n + 1) / 2) * 8, 1.5, -6), C.concrete, Enum.Material.Concrete, d.road)
+		end
+		if d.kind == "osm_stub" then
+			for _, x in { -9, 9 } do
+				part(F.Expressway, "OsmSign", Vector3.new(0.8, 12, 0.8), face * CFrame.new(x, 6, -4), C.rail, Enum.Material.Metal, d.road)
+			end
+			local board = part(F.Expressway, "OsmSign", Vector3.new(24, 6, 0.6), face * CFrame.new(0, 10, -4.6), Color3.fromRGB(235, 140, 40), Enum.Material.SmoothPlastic, d.road)
+			local gui = Instance.new("SurfaceGui")
+			gui.Face = Enum.NormalId.Front
+			gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+			gui.PixelsPerStud = 20
+			local label = Instance.new("TextLabel")
+			label.Size = UDim2.fromScale(1, 1)
+			label.BackgroundTransparency = 1
+			label.Font = Enum.Font.GothamBold
+			label.Text = "Road opens soon"
+			label.TextColor3 = Color3.fromRGB(20, 20, 20)
+			label.TextScaled = true
+			label.Parent = gui
+			gui.Parent = board
+		else
+			table.insert(noCircle, d.road)
+		end
+		stubs += 1
+	end
+end
+-- M1g c: open ends. Every road end must touch another road's surface, a turnaround pad or an osm barrier row.
+local openEnds = {}
+for _, rd in RD do
+	if not rd.r.closed then
+		for _, e in { 1, #rd.P } do
+			local p, touches = rd.P[e], false
+			for _, q in deadAt do
+				touches = touches or (q - p).Magnitude < 2
+			end
+			for other, h in near(p, 45, rd) do
+				touches = touches or (h.d <= other.w / 2 + 2 and math.abs(p.Y - h.y) < SAME_LEVEL)
+			end
+			if not touches then
+				table.insert(openEnds, ("%s (%.0f, %.0f, %.0f)"):format(rd.r.id, p.X, p.Y, p.Z))
+			end
+		end
+	end
+end
+
 -- ── Pass 1b: deck walls, rails, tunnel shells, kerbs ─────────────────────────────────────────────────────
 local tunnelLen: { [string]: { covered: number, open: number } } = {}
-local railCount, wallCount, portalCount = 0, 0, 0
+local wallCount, portalCount = 0, 0
 local lastRoof: { [Piece]: boolean? } = {}
 for _, ri in runInfo do
 	local pc, len, mid, topCf = ri.pc, ri.len, ri.mid, ri.topCf
@@ -699,7 +913,7 @@ for _, ri in runInfo do
 				for _, s in spans(len, function(z)
 					local p = (topCf * CFrame.new(sx * (w / 2 + 1), 1.5, z)).Position
 					-- M1g: a road more than RAIL_DROP below is no mouth to keep open (hz_s1 beside the Kurogane cut)
-					return clearOf(p, rd, RAIL_GAP, RAIL_DROP) and not onSlab(p, 2.2, 0.6) -- rail 3 tall: touching a surface counts
+					return clearOf(p, rd, RAIL_GAP, RAIL_DROP) and not onSlab(p, 2.2, 0.6) and not onTurnPad(p) -- rail 3 tall: touching a surface counts
 				end) do
 					local z0, z1 = s[1] + 1, s[2] - 1
 					if z1 - z0 >= 2 then
@@ -904,7 +1118,13 @@ end
 local fills, clears, skirts = {}, {}, {}
 for _, c in conform do
 	local maxGap, above = -math.huge, false
-	for _, z in { 0, -c.len / 2, c.len / 2 } do
+	local zs = { 0, -c.len / 2, c.len / 2 }
+	if c.bridge then -- M1g: every 8 studs (terrain between the three samples stood 0.7 through the spur deck)
+		for z = -c.len / 2 + 8, c.len / 2 - 8, 8 do
+			table.insert(zs, z)
+		end
+	end
+	for _, z in zs do
 		-- M1g: bridge decks also sample both edges (a river bank rose 4-5 onto the Ryusei deck's north edge)
 		for _, x in if c.bridge then { 0, -c.w / 2, c.w / 2 } else { 0 } do
 			local p = (c.cf * CFrame.new(x, -c.thick / 2, z)).Position
@@ -964,10 +1184,11 @@ for _, s in skirts do
 	end
 end
 for _, pd in pads do
-	workspace.Terrain:FillCylinder(pd.cf * CFrame.new(0, -THICK - 6, 0), 12, pd.r, Enum.Material.Ground)
+	workspace.Terrain:FillCylinder(pd.cf * CFrame.new(0, -THICK - (pd.depth or 12) / 2, 0), pd.depth or 12, pd.r, Enum.Material.Ground)
 end
 for _, pd in pads do
 	workspace.Terrain:FillCylinder(pd.cf * CFrame.new(0, 3.5, 0), 13, pd.r, Enum.Material.Air)
+	workspace.Terrain:FillCylinder(pd.cf * CFrame.new(0, 5.25, 0), 9.5, pd.r + 4, Enum.Material.Air) -- beside it: only above the surface
 end
 for _, c in clears do
 	-- Under the road (its width only): from 3 below the surface to 10 above, so 4-stud voxels can't show through.
@@ -983,6 +1204,12 @@ for _, c in clears do
 			workspace.Terrain:ReplaceMaterial(region, 4, m, Enum.Material.Ground)
 		end
 	end
+end
+-- M1g: the curve wedges too (from 3 below their top to 10 above); terrain stood up to 1.3 through them.
+for _, wd in wedges do
+	local up = if wd.CFrame.RightVector.Y > 0 then 1 else -1
+	workspace.Terrain:FillBlock(wd.CFrame * CFrame.new(up * (THICK / 2 + 3.5), 0, 0), Vector3.new(13, wd.Size.Y, wd.Size.Z), Enum.Material.Air)
+	workspace.Terrain:FillBlock(wd.CFrame * CFrame.new(up * (THICK / 2 + 5.25), 0, 0), Vector3.new(9.5, wd.Size.Y + 8, wd.Size.Z + 8), Enum.Material.Air)
 end
 -- Pass 3: carve the tunnels.
 for _, c in carve do
@@ -1009,8 +1236,8 @@ for id, v in tunnelLen do
 	table.insert(tl, ("%s %d/%d"):format(id, v.covered, v.open))
 end
 table.sort(tl)
-local msg = string.format("BuildRoads: Roads %d, Expressway %d, Touge %d, TunnelShell %d; points merged away %d; mouth cuts %d (shared-node yields %d, junction pads %d); rails %d, deck walls %d, kerbs %d, portal faces %d; tunnel boxes %d; conform %d (fills %d, skirt chunks %d); tunnels covered/open %s; roads without parts: %s",
-	count.Roads, count.Expressway, count.Touge, count.TunnelShell, count.merged, nCuts, sharedCount, #pads, railCount, wallCount, kerbs, portalCount, #carve, #conform, #fills, #skirts,
+local msg = string.format("BuildRoads: Roads %d, Expressway %d, Touge %d, TunnelShell %d; points merged away %d; mouth cuts %d (shared-node yields %d, junction pads %d); curve wedges %d (widest gap left %.2f); turnaround pads %d, barrier rows %d (no room for a circle: %s); open ends %d%s; rails %d, deck walls %d, kerbs %d, portal faces %d; tunnel boxes %d; conform %d (fills %d, skirt chunks %d); tunnels covered/open %s; roads without parts: %s",
+	count.Roads, count.Expressway, count.Touge, count.TunnelShell, count.merged, nCuts, sharedCount, junctionPads, jointWedges, jointGap, turnPads, stubs, table.concat(noCircle, ", "), #openEnds, if #openEnds > 0 then " [" .. table.concat(openEnds, "; ") .. "]" else "", railCount, wallCount, kerbs, portalCount, #carve, #conform, #fills, #skirts,
 	table.concat(tl, ", "), #missing == 0 and "none" or table.concat(missing, ", "))
 print(msg)
 _G.MapV2Mouths = mouths -- for the junction step measurement

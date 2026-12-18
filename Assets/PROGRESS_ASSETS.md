@@ -3,6 +3,35 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-18 — Map M1g: data v4.8, curve joints, dead ends, owner test-drive fixes (branch `map-v2`)
+- **Mini map chunks:** `minimap-chunks` reviewed and tested (2 chunks; 4 chunks with a 50,000 limit, same map drawn), merged: main `869ca8c`, map-v2 `4d9086a`.
+- **Data v4.8:** 126 roads, 218,704 studs; `MapV2Data` and the PNG backups replaced. Terrain re-imported by the owner: RB3 −0.08, RB5 −0.32, K1 −0.19, SUMMIT +0.01, X1 −0.32.
+- **Owner screenshots, located by mini map and matched from the same camera:**
+  1. Weird turns: (−3180, −3765), the skyline_w / skyline_shrine corner, **not K4**. No paving behind the corner and a sawtooth curve edge. Fixed (junction pad + curve joints).
+  2. Road ends: (3480, −535), minato_link's square start stuck out through the ring's far side. Fixed by v4.8.
+  3. Extra road: (−835, 1325). The short ginmon_x2 stub beside the dealership is gone in v4.8. **Still there:** midtown_2 runs beside ginmon_dori for about 1,000 studs with a thin sliver between them. Needs a data fix.
+- **BuildRoads additions:**
+  - a. Dead ends from `markers.json`: 12 turnaround pads, 7 "Road opens soon" barrier rows. r7_access (−950, −1702) has no room for a circle (it sticks out 22 studs past market_st, which is 3 higher), so it gets barriers without a sign.
+  - b. Curve joints: 272 wedges fill the outer side of every bend; the edge is continuous.
+  - c. Open-end gate, listed in the build report.
+  - Bug fixed: at an exact right-angle T a sine rounded above 1 gave a NaN slab (ginmon_back) and stopped the build.
+  - Terrain is now also cleared over the wedges and beside the pads, and bridge decks are sampled every 8 studs.
+- **Build:** one run each on the fresh terrain: BuildRoads, BuildMarkers, BuildDealerships, BuildMarketplace, BuildWaterfall. The terrain clears in the last bullet above were found by the gates and applied in place with the same operations; the final tool was compiled but not run again from start to finish.
+- **Gates:**
+  - **Open ends: FAIL, 12.** central_ave (380, 1108) and circuit_rd (380, 158) stop about 36 short of ring_frontage; midtown_1 (−934, 515) 6 short of market_st; hz_e3 (−1425, −1172) at the Kurogane cut, 34 above its road; docks_rd (3793, −173), dockside (3578, 792) and both kirigaoka_gate ends (1979, −495 / −317) stop under raised decks; plus the 4 pier ends, which have kerbs.
+  - **Junction step: FAIL, but better.** 44 of 224,327 pairs over 0.5 (0.02%) at 14 places, max 1.08 (was 2.79).
+  - **Curve joints:** widest open gap 0.0 measured on 2,623 joints (the builder leaves at most 0.25).
+  - **Pillars in lanes** 0, **terrain on decks** 0, **rails on roads** 0.
+  - **Feet:** worst of those measured +0.15. kumo_bridge/k4 can't be measured (k4 yields there).
+  - **Poke / float / edge dents:** 0.02% / 0.28% / 0.07%. Terrain still shows up to 0.65 on 7 curve wedges.
+  - **Dealerships / lot:** 25, 0 overlaps; the lot touches only market_access and its turnaround pad.
+  - **Tunnels covered/open:** ginmon_ug 2357/783, kurogane 2518/744, south_tun_a and b 725/708.
+  - **Mini map:** 196,453 bytes in 2 chunks. Boot clean, big map draws.
+- **Ride check:** torii_lane joins shrine_rd_2 almost side by side and up to 5.5 lower (−2475, −3093): **over 1, reported, not hand-fixed.** spur/kagero_pass 1.7 (816, −2890). Terrain lumps at lane edges: hanamori_rd 1.7 (4441, −1213), kurogane 1.5 (−2001, −1216).
+- **Also:** kirigaoka_n is only 17 studs long and lies inside other roads, so it has no parts of its own.
+- **Previews:** `Assets/Previews/2026-12-18_map-m1g/`.
+- **Next:** owner saves the place; map Claude: open ends, midtown_2/ginmon_dori, r7_access overshoot, torii_lane.
+
 ## 2026-12-17 — Map M1 test drive: results + BuildRoads fixes for M1g (branch `map-v2`)
 - **Test drive (M1f build, place unchanged):** all 21 checkpoints in `Docs/test-drive.md` checked with an automated drive (car footprint on 3 lanes of all 127 roads + every junction turn; headroom, steps, terrain/walls on the road, pillars in lanes, waterfall, kerbs). Result per checkpoint is in its Result column.
 - **Build problems found and fixed in `Tools/BuildRoads.luau` (go live with the M1g build):**
