@@ -131,6 +131,24 @@ cliff = np.zeros_like(ocean); cv2.ellipse(cliff, (int(WF_C[0] * PX), int(WF_C[1]
 cliff = (cliff == 1) & (pool == 0)
 WF_TOP = WF_POOL + 75.0
 H = np.where(cliff, np.maximum(H, WF_TOP), H)
+# v4.10: a mountain spring feeds Ryusei Falls. Spring pool high in the western range, then a narrow stream
+# tumbling down to the cliff lip. Bed = 5 below the ground, never rising downstream, ending just under the lip.
+SPRING_C = (40.0, 88.0)
+SP = poly_from_d("M40,88 C44,100 50,112 56,124 S63,136 66,141", 300)
+spring = np.zeros_like(ocean); cv2.ellipse(spring, (int(SPRING_C[0] * PX), int(SPRING_C[1] * PX)), (int(3 * PX), int(2.2 * PX)), 0, 0, 360, 1, -1)
+SPRING_Y = float(H[int(SPRING_C[1] * PX), int(SPRING_C[0] * PX)]) - 4.0
+H = np.where(spring, SPRING_Y, H)
+bed = []; lo = SPRING_Y
+for x_, y_ in SP:
+    lo = min(lo, float(H[int(y_ * PX), int(x_ * PX)]) - 5.0); bed.append(lo)
+bed[-1] = min(bed[-1], WF_TOP - 2.0)
+BED = np.full_like(H, np.inf, dtype=np.float32); stream = np.zeros_like(ocean)
+for (x_, y_), b_ in zip(SP, bed):
+    m_ = np.zeros_like(ocean); cv2.circle(m_, (int(x_ * PX), int(y_ * PX)), 2, 1, -1)
+    BED = np.where(m_ == 1, np.minimum(BED, b_), BED); stream |= m_
+H = np.where(stream == 1, np.minimum(H, BED), H)
+river |= stream | spring
+STREAM_PTS = [(float(x_), float(y_), float(b_)) for (x_, y_), b_ in list(zip(SP, bed))[::10]] + [(float(SP[-1][0]), float(SP[-1][1]), float(bed[-1]))]
 # lake rims slightly above water
 for m, lvl in ((lake1, hs(42.0)), (lake2, hs(450.0))):
     dd = cv2.distanceTransform((1 - m).astype(np.uint8), cv2.DIST_L2, 5)
@@ -495,6 +513,7 @@ order += LATE_BRIDGES
 OSM_RECTS = [(770, 275, 1070, 515), (670, 560, 1030, 920)]  # Kirigaoka, Shinbaya Core (plan units)
 NO_EXTEND = {"pier_1", "pier_2", "pier_3", "pier_4", "beach_rd", "r4_access", "r5_access", "r6_access", "r7_access"}
 def _segd(pt, Q):
+    if len(Q) < 2: return (np.hypot(*(Q[0] - pt)) if len(Q) else 1e9), (Q[0] if len(Q) else pt)
     a = Q[:-1]; b = Q[1:]; ab = b - a
     t = np.clip(((pt - a) * ab).sum(1) / np.maximum((ab * ab).sum(1), 1e-9), 0, 1)
     c = a + ab * t[:, None]; dd = np.hypot(*(c - pt).T); k = int(dd.argmin())
@@ -517,14 +536,28 @@ for r in order:
             if dd * SCALE < q["width"] / 2 + 6:
                 touching = True
                 if dd * SCALE > 3:  # v4.9: snap the end onto the other road's centreline (no 6-stud gap, no overshoot)
-                    if e == 0: r["P"] = np.vstack([c[None, :], P[1:]])
-                    else: r["P"] = np.vstack([P[:-1], c[None, :]])
+                    # v4.10: also drop the points next to the end that still lie inside the other road (no fold-back)
+                    inside = [_segd(P[i_], qp_)[0] * SCALE < q["width"] / 2 for i_ in range(len(P))]
+                    if e == 0:
+                        k_ = 1
+                        while k_ < len(P) - 2 and inside[k_]: k_ += 1
+                        r["P"] = np.vstack([c[None, :], P[k_:]])
+                    else:
+                        k_ = len(P) - 2
+                        while k_ > 1 and inside[k_]: k_ -= 1
+                        r["P"] = np.vstack([P[:k_ + 1], c[None, :]])
                     P = r["P"]; nconn += 1
                 break
             if q["mode"] in ("ground", "bridge") and (best is None or dd < best[0]): best = (dd, c, q)
         if touching: continue
         out = pt - inward; out = out / max(np.hypot(*out), 1e-9)
         base_id = r["id"].split("_br")[0]
+        x, y = pt
+        if any(x0 - 60 <= x <= x1 + 60 and y0 - 60 <= y <= y1 + 60 for x0, y0, x1, y1 in OSM_RECTS) and \
+                any(x0 - 4 <= x + out[0] * 20 <= x1 + 4 and y0 - 4 <= y + out[1] * 20 <= y1 + 4 for x0, y0, x1, y1 in OSM_RECTS):
+            DEAD_ENDS.append(dict(road=r["id"], end=0 if e == 0 else 1, xy=(float(x), float(y)), out=(float(out[0]), float(out[1])),
+                                  width=r["width"], kind="osm_stub"))  # v4.10: heading into an OSM zone: barrier, keep the road
+            continue
         hit = None
         if base_id not in NO_EXTEND:  # straight ahead first: the first road centreline within 300 studs
             for t_ in np.arange(16, 301, 8) / SCALE:
@@ -555,7 +588,7 @@ for r in order:
                 dd, c = _segd(P[i], _poly(q))
                 if dd * SCALE < 9: cut = i; break
             if cut is not None: break
-        if cut is not None and base_id not in NO_EXTEND:
+        if cut is not None and base_id not in NO_EXTEND and (len(P) - cut if e == 0 else cut + 1) >= 3:
             r["P"] = P[cut:] if e == 0 else P[:cut + 1]; P = r["P"]; nconn += 1
             continue
         x, y = pt; osm = any(x0 - 60 <= x <= x1 + 60 and y0 - 60 <= y <= y1 + 60 for x0, y0, x1, y1 in OSM_RECTS)
@@ -971,7 +1004,10 @@ markers = dict(
                     look=[r3(d_["out"][0]), 0, r3(d_["out"][1])]) for d_ in DEAD_ENDS],
     waterfall=dict(name="Ryusei Falls", top=[r3(to_studs(*WF_C)[0]), r3(WF_TOP), r3(to_studs(WF_C[0], WF_C[1] - 5.5)[1])],
                    bottom=[r3(to_studs(*WF_C)[0]), r3(WF_POOL), r3(to_studs(*WF_C)[1])], width=36,
-                   note="River source. Cliff lip at top (north side of the plunge pool); falls face south into the pool."))
+                   note="Cliff lip at top (north side of the plunge pool); falls face south into the pool.",
+                   spring=[r3(to_studs(*SPRING_C)[0]), r3(SPRING_Y), r3(to_studs(*SPRING_C)[1])],
+                   stream=[[r3(to_studs(x_, y_)[0]), r3(b_), r3(to_studs(x_, y_)[1])] for x_, y_, b_ in STREAM_PTS],
+                   stream_note="Spring pool at the top of the western range; a narrow stream (about 16 studs wide) runs down to the falls lip. Points: bed height, downstream order."))
 json.dump(markers, open(f"{OUT}/markers.json", "w"), indent=1)
 
 # ---------------------------------------------------------------- report
