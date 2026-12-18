@@ -3,6 +3,32 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-18 — Laptop set up as a second workstation
+**Done** (specs, versions and paths: `WORKSTATION_LAPTOP.md`)
+- Repo cloned, push access OK. Blender 5.3.1 and Roblox Studio were already installed.
+- Added the BlenderMCP add-on, BlenderGIS 2.2.14 with the three changes from `PIPELINE.md`, Three.js 0.187.0, and the `blender`
+  and `Roblox_Studio` MCP servers.
+- Branch `cars` is made from this commit, for car work only. Nothing in `src/`, the game place or other branches changed.
+
+**Tested**
+- MCP round trips: Blender (cube) and Studio (part in a blank baseplate) both created and deleted.
+- glTF and FBX export: a cube re-imports at the right size.
+- 21/21 Blender skills listed by a new Claude Code session in the repo.
+- Get OSM with certificate checks on: OK on the fourth try (three HTTP 502, server busy).
+- Three.js test page renders in headless Edge; 0 vulnerabilities.
+- Eevee, 25,000 triangles at 1600 × 900: 33.9 s the first time, 9.4 s the second; 2.8 GB peak RAM.
+
+**Problems**
+- **Asset ownership test failed:** Roblox refused the cube upload with HTTP 403 (account side, not the setup). Until that is
+  solved, assets can't be uploaded from this laptop's account.
+- Integrated GPU only, and C: had 9.8 GB free.
+- Small version differences from the main PC: Blender 5.3.1 / 5.3.0, BlenderMCP add-on 2.4 / 2.1, Node 24 / 26.
+
+**Previews:** `Previews/2026-12-18_laptop-setup/` (Get OSM top view, data © OpenStreetMap contributors; Three.js test page;
+Eevee test).
+
+**Next:** solve the upload refusal, then repeat the ownership test.
+
 ## 2026-12-15 — Meshy test: a Meshy-generated car against the scripted Kaze RS
 **Goal:** decide which pipeline to use for future cars. Nothing in the game changed: the Kaze RS, `car-kaze-rs` and main are
 untouched. Details, rebuild steps and source report: `Cars/Kaze_RS_Meshy/NOTES.md`.
