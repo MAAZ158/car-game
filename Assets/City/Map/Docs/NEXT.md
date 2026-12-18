@@ -16,6 +16,12 @@ Place 101347881120570 only (STOP if PlaceId == 118121598057756). src/ untouched.
 - 126 road pieces, about 218,700 studs; 25 plots, 48 car spawns, 35 spawns; 20 dead ends. Junction heights unchanged.
 
 ## Steps
+A. MINI MAP CHUNKS FIRST (game code; the owner approved on 18 Dec merging it once both tests pass). Branch `minimap-chunks` (from main, commit by the map Claude) changes only `src/server/Services/MapService.luau` and `src/client/Controllers/MapController.luau`: MapData becomes Folder ReplicatedStorage.MapData with StringValues "1".."n" (190,000 characters each) and a Count attribute set last; the client joins them in order.
+   1. Read the diff (`git diff main minimap-chunks`) and check it. Fix only real bugs (show the fix).
+   2. Grep src/ for any other reader of ReplicatedStorage.MapData (report if none).
+   3. Test in CarGame_MapV2 with Rojo serving minimap-chunks: Play (server + 1 client). Report the server print (bytes, chunks), and that the mini map and the big map draw all roads, plots and dots. No MapService/MapController errors.
+   4. Multi-chunk proof: temporarily set CHUNK = 50000, Play, and confirm 4–5 chunks and an identical map. Restore 190000.
+   5. If both pass: merge minimap-chunks into main, push main; merge main into map-v2 (merge only, no src edits on map-v2), push. If either fails: STOP and report; do not merge and do not run M1g.
 0. SYNC. `git pull`. MAP_BRIEF.md first line must end "(v4.8, 18 Dec 2026)" (else STOP). Verify the counts above. Replace ServerStorage.MapV2Data. Overwrite the PNG backups.
 1. LOCATE the 3 owner screenshots: for each, give the camera position (X, Z), the roads in view, and the cause in one line. Use the mini map, the junction labels and the plots.
 2. TERRAIN. `workspace.Terrain:Clear()`. Tell me the import steps (Position 0,460,0 | Size 9500,1000,9500 | heightmap_16bit.png + colormap.png | Import). WAIT for "terrain done". Check RB3 20.1, RB5 261.4, K1 556.8, SUMMIT 720.3, X1 19.3 (|Δ| ≤ 3, else STOP).
@@ -27,7 +33,7 @@ Place 101347881120570 only (STOP if PlaceId == 118121598057756). src/ untouched.
    b. **Curve joints:** on curves, fill the gap at each joint's outer side between consecutive parts (a wedge or fan piece, same top), so the road edge is continuous, with no sawtooth. Gate: max gap between consecutive parts' outer corners ≤ 0.5 studs on every road.
    c. **Open-end gate:** every road end touches another road's surface, a turnaround pad or an osm barrier. Gate: 0 open ends (list any).
 4. BUILD once, in order: BuildRoads, BuildMarkers, BuildDealerships, BuildMarketplace, BuildWaterfall.
-5. MINI MAP: report the MapData size before the boot test. If it is over 199,000 and the minimap-chunks change is not merged into map-v2, STOP before booting and tell me.
+5. MINI MAP: report the MapData size and chunk count in the boot test (chunks are merged in step A).
 6. GATES (as M1f) + open ends 0 + curve-joint gap + pillars in lanes 0 + terrain on decks 0. Boot log.
 7. Screenshots (≤ 1600 px, < 1 MB) → Assets/Previews/2026-12-18_map-m1g/: one "_after" for each owner screenshot from the same camera, k4_hairpin (curve joints), a turnaround pad, an osm barrier, map_overview.
 8. Tell me to save the place (File > Save). PROGRESS_ASSETS.md entry at the top. Update MAP_WORKFLOW.md. Commit "Map M1g: data v4.8, no open ends, curve joints, owner test-drive fixes". Push.
@@ -35,6 +41,7 @@ Place 101347881120570 only (STOP if PlaceId == 118121598057756). src/ untouched.
 DO NOT: run tools/BuildCity.luau; edit src/; delete ServerStorage.OldMap; publish; edit this file.
 
 ## REPLY FORMAT (nothing else)
+## Mini map chunks — review notes | test a | test b (50k) | merge hashes (main, map-v2)
 ## Owner screenshots — 1/2/3: position | roads | cause
 ## Terrain — Δ table
 ## BuildRoads diff — a, b, c
