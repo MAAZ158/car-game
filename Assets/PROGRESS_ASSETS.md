@@ -3,6 +3,31 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-18 — Map M1i: data v4.10, mountain spring and stream above Ryusei Falls (branch `map-v2`)
+- **Data v4.10:** 124 road pieces, 24 dead ends, 25 plots, 48 car spawns, 35 spawns (counts match). `MapV2Data` and the PNG backups replaced. Terrain re-imported by the owner: RB3 −0.08, RB5 −0.32, K1 −0.19, SUMMIT +0.01, X1 −0.32.
+- **Stream check: MISS on height.** The surface is Water at the spring and all 31 points, but 4.2–14.1 below "bed + 4" (the import puts the water surface at or below the bed height, with water more than 50 deep under it). Terrain not touched; BuildWaterfall reads the real surface.
+- **BuildWaterfall additions** (all in `City.Markers.Waterfall`):
+  - a. Spring: bubbles and a quiet stream sound (free Pro Sound Effects asset 9119647236, RollOffMaxDistance 120).
+  - b. 20 cascades (bed drop > 6 between two points; 10–15 were expected), 14 wide, with mist.
+  - c. 10 see-through flow strips between them.
+  - The scroll script now runs on each client: 32 textures scrolled on the server would replicate every step.
+- **BuildRoads: `CornerPatch`.** A road joining at a shallow angle was cut where its centreline meets the other road, leaving part of its width unpaved. Its strip now carries on in the plane of the other road, 0.05 lower, wherever an edge has no slab. 74 patches at 18 roads, including the four corners (torii_lane, alley_k1, nishi_3, east_hwy_s): no bare ground left in any lane.
+- **Build:** one run each, in order. BuildWaterfall was run a second time to make the flow strips more see-through (it only replaces its own parts).
+- **Gates:**
+  - **Open ends: PASS** (only the 4 pier ends with kerbs). Barrier rows 12, none on another road.
+  - **Junction step: FAIL, about the same.** 48 of 220,692 pairs over 0.5 (0.02%) at 16 places, max 1.08 (shrine_rd_2/skyline_shrine); docks_rd/quay_rd 0.90 (was 0.76).
+  - **Curve joints:** widest open gap 0.1 on 2,662 joints; terrain on wedges 0.
+  - **Terrain over road surfaces:** 43 of 1,182,695 samples, 32 at tunnel edges; tallest 7.3 right at the kurogane wall (−1080, −1234).
+  - **Pillars in lanes / terrain on decks / rails on roads:** 0 / 0 / 0.
+  - **Feet:** worst measured +0.15; kumo_bridge/k4 can't be measured.
+  - **Poke / float / edge dents:** 0.01% / 0.27% / 0.05%.
+  - **Dealerships / lot:** 25, 0 overlaps; the lot touches only market_access and its turnaround pad.
+  - **Tunnels covered/open:** ginmon_ug 2357/783, kurogane 2518/744, south_tun_a and b 725/708.
+  - **Mini map:** 194,720 bytes in 2 chunks; the big map draws. Boot: no new errors. At the spring in a playtest: 32 of 32 textures scroll, the sound plays.
+- **Ride check:** torii_lane/shrine_rd_2 1.9, spur/kagero_pass 1.7 (both unchanged); hz_w1 and hanamori_rd fold-backs gone.
+- **Previews:** `Assets/Previews/2026-12-18_map-m1i/`.
+- **Next:** owner saves the place (File > Save).
+
 ## 2026-12-18 — Map M1h: data v4.9, last open ends and joins (branch `map-v2`)
 - **Data v4.9:** 124 road pieces, 25 plots, 48 car spawns, 35 spawns, 21 dead ends (counts match NEXT.md). `MapV2Data` and the PNG backups replaced. Terrain re-imported by the owner: RB3 −0.08, RB5 −0.32, K1 −0.19, SUMMIT +0.01, X1 −0.32.
 - **BuildRoads fixes:**

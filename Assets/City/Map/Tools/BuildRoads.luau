@@ -374,6 +374,7 @@ for _, rd in RD do
 	for i = 1, #P do
 		inside[i] = (yieldsTo(rd, i))
 	end
+	rd.inside = inside -- for the corner patches
 	local cur: { Vector3 }? = nil
 	local foot: { number } = {}
 	local startDy, endDy = nil, nil
@@ -738,6 +739,53 @@ local function clearOf(pos: Vector3, rd: any, gap: number, dy: number?): boolean
 		end
 	end
 	return true
+end
+
+-- M1i: CornerPatch. A road that joins another at a shallow angle (or bends at its mouth) is cut where its CENTRELINE
+-- reaches the other road, so part of its width beside the other road stayed unpaved. Carry its strip on, in the plane of
+-- the other road and 0.05 lower, wherever an edge of it lies on no slab. In Expressway, like the pads.
+local cornerPatches, patchAt = 0, {}
+for _, rd in RD do
+	for i = 2, #rd.P do
+		local a, b = rd.P[i - 1], rd.P[i]
+		local oa, ob = rd.inside[i - 1], rd.inside[i]
+		local other = oa or ob
+		if not other or rd.r.mode ~= "ground" or other.r.mode ~= "ground" or flat(b - a) < 0.5 then
+			continue
+		end
+		if not oa then
+			a = (cutPoints(rd, a, b, other))
+		elseif not ob then
+			b = (cutPoints(rd, b, a, other))
+		end
+		local n = math.ceil(flat(b - a) / 8)
+		for k = 1, n do
+			local p, q = a:Lerp(b, (k - 1) / n), a:Lerp(b, k / n)
+			local mid = (p + q) / 2
+			local h = near(mid, other.w, rd)[other]
+			local f = Vector3.new(q.X - p.X, 0, q.Z - p.Z)
+			if not h or f.Magnitude < 0.1 then
+				continue
+			end
+			local side = Vector3.new(-f.Unit.Z, 0, f.Unit.X) * (rd.w / 2 - 1)
+			mid = Vector3.new(mid.X, h.y, mid.Z)
+			local open = false
+			for _, at in { p, mid, q } do
+				local c = Vector3.new(at.X, h.y, at.Z)
+				open = open or not onSlab(c + side, 2, 0) or not onSlab(c - side, 2, 0)
+			end
+			if open then
+				local up = Vector3.new(-h.dir.X * h.g, 1, -h.dir.Z * h.g).Unit -- the other road's surface normal
+				local look = Vector3.new(f.X, -(f.X * up.X + f.Z * up.Z) / up.Y, f.Z)
+				local topCf = CFrame.lookAt(mid, mid + look, up) + Vector3.new(0, other.rank * 0.02 - 0.05, 0)
+				local patch = part(F.Expressway, "CornerPatch", Vector3.new(rd.w, THICK, look.Magnitude + 2), topCf * CFrame.new(0, -THICK / 2, 0),
+					C.road, Enum.Material.Asphalt, rd.r.id)
+				table.insert(conform, { cf = patch.CFrame, w = rd.w, len = look.Magnitude, thick = THICK, bridge = false, id = rd.r.id })
+				cornerPatches += 1
+				patchAt[rd.r.id] = (patchAt[rd.r.id] or 0) + 1
+			end
+		end
+	end
 end
 
 -- M1g a: dead ends (markers.json dead_ends). turnaround: a round pad, 2 x the road's width, in the plane of the road's
@@ -1245,7 +1293,7 @@ while lumpPasses < 5 do
 			task.wait()
 		end
 		local sz = p.Size
-		if p:GetAttribute("Slab") then
+		if p:GetAttribute("Slab") or p.Name == "CornerPatch" then
 			local w = if p.Name == "tunnel" then sz.X - 3 else sz.X + 4 -- a tunnel's edge is its wall
 			local nx, nz = math.ceil(w / 4), math.ceil(sz.Z / 4)
 			for ix = 0, nx do
@@ -1290,8 +1338,13 @@ for id, v in tunnelLen do
 	table.insert(tl, ("%s %d/%d"):format(id, v.covered, v.open))
 end
 table.sort(tl)
-local msg = string.format("BuildRoads: Roads %d, Expressway %d, Touge %d, TunnelShell %d; points merged away %d; mouth cuts %d (shared-node yields %d, junction pads %d); curve wedges %d (widest gap left %.2f); turnaround pads %d, barrier rows %d (no room for a circle: %s); open ends %d%s; rails %d, deck walls %d, kerbs %d, portal faces %d; tunnel boxes %d; conform %d (fills %d, skirt chunks %d); terrain sweep passes %d, spots left %d; tunnels covered/open %s; roads without parts: %s",
-	count.Roads, count.Expressway, count.Touge, count.TunnelShell, count.merged, nCuts, sharedCount, junctionPads, jointWedges, jointGap, turnPads, stubs, table.concat(noCircle, ", "), #openEnds, if #openEnds > 0 then " [" .. table.concat(openEnds, "; ") .. "]" else "", railCount, wallCount, kerbs, portalCount, #carve, #conform, #fills, #skirts, lumpPasses, #lumps,
+local pl = {}
+for id, v in patchAt do
+	table.insert(pl, id .. " " .. v)
+end
+table.sort(pl)
+local msg = string.format("BuildRoads: Roads %d, Expressway %d, Touge %d, TunnelShell %d; points merged away %d; mouth cuts %d (shared-node yields %d, junction pads %d); corner patches %d (%s); curve wedges %d (widest gap left %.2f); turnaround pads %d, barrier rows %d (no room for a circle: %s); open ends %d%s; rails %d, deck walls %d, kerbs %d, portal faces %d; tunnel boxes %d; conform %d (fills %d, skirt chunks %d); terrain sweep passes %d, spots left %d; tunnels covered/open %s; roads without parts: %s",
+	count.Roads, count.Expressway, count.Touge, count.TunnelShell, count.merged, nCuts, sharedCount, junctionPads, cornerPatches, table.concat(pl, ", "), jointWedges, jointGap, turnPads, stubs, table.concat(noCircle, ", "), #openEnds, if #openEnds > 0 then " [" .. table.concat(openEnds, "; ") .. "]" else "", railCount, wallCount, kerbs, portalCount, #carve, #conform, #fills, #skirts, lumpPasses, #lumps,
 	table.concat(tl, ", "), #missing == 0 and "none" or table.concat(missing, ", "))
 print(msg)
 _G.MapV2Mouths = mouths -- for the junction step measurement

@@ -1,7 +1,7 @@
 # Map v2: how the map is made (workflow, data, tools, status)
 
 A self-contained overview of the new map for the Roblox car game: what it is, how it is produced, how it is
-built in Roblox Studio, how it is checked, and where it stands. State as of **18 Dec 2026, data v4.9, stage M1h**
+built in Roblox Studio, how it is checked, and where it stands. State as of **18 Dec 2026, data v4.10, stage M1i**
 (branch `map-v2`; after the owner's first test drive).
 
 All sizes are Roblox **studs**. Y is height, **north is −Z**. Images are in `Assets/Previews/` and are linked below
@@ -134,7 +134,7 @@ Bridge) → `shrine_rd_2` (ground). Pieces that continue each other share an end
 ### `markers.json`
 `spawns` (35 home spawns), `dealership_plots` (25; 11 more come in M3), `car_spawn_points` (48), `junctions`
 (36 named points such as RB1–RB7 roundabouts, IC1–IC3 interchanges, U4, X1, K1, HC, SUMMIT), `race_starts` (7),
-`race_routes`, `marketplace` (lot centre, top height, 600 × 400), `waterfall` (top, bottom, width), `dead_ends` (21 road
+`race_routes`, `marketplace` (lot centre, top height, 600 × 400), `waterfall` (top, bottom, width, `spring`, `stream` points), `dead_ends` (24 road
 ends that connect to nothing: `turnaround` or `osm_stub`).
 
 ---
@@ -175,10 +175,13 @@ Each builder is a Luau ModuleScript run once in edit mode. It removes only what 
    street will continue later, a row of barriers with a "Road opens soon" sign.
 8. **Terrain sweep (M1h):** last of all, the terrain over every road surface is measured and cleared again until nothing shows
    (at most 5 passes), because one clear leaves partly filled voxels at the edges.
+9. **Corner patches (M1i):** where a road joins another at a shallow angle, its strip carries on under the other road's edge,
+   so no part of the lane stays unpaved.
 
 The other builders: **BuildMarkers** (plots 110×120, car spawns, home spawns, labels), **BuildDealerships** (25 dealership
 buildings on the plots), **BuildMarketplace** (hall plus 24 car spots on the lot), **BuildWaterfall** (two textured
-water sheets, mist and a looping sound).
+water sheets, mist and a looping sound; since M1i also the mountain spring and stream above the falls: cascades where the
+bed drops more than 6, see-through flow strips between them).
 
 ---
 
@@ -218,6 +221,22 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 | M1f | v4.6 | drift_spur removed, shorter U4 deck, sakura_lane at a right angle, Ryusei Bridge arched; skirts no longer bury a lower road (kn_1); city rails out of `Roads/` (mini map limit); test-drive checkpoints 20–21 | junction step FAIL: 66 pairs (0.04%) at 21 places, max 2.79 (shrine junction); all other gates pass; mini map 199,775 of 200,000 |
 | M1g | v4.8 | Owner's test-drive fixes: curve wedges, junction pads, turnaround pads, barriers; 55 loose road ends joined or trimmed in the data; mini map split into chunks | open ends FAIL: 12 (8 in the data, 4 pier ends with kerbs); junction step FAIL: 44 pairs (0.02%) at 14 places, max 1.08; all other gates pass; mini map 196,453 in 2 chunks |
 | M1h | v4.9 | Road ends snap to centrelines, midtown_2 / torii_lane / r7_access fixed in the data; terrain sweep, square pads at right-angle turns | open ends PASS; junction step FAIL: 43 pairs (0.02%) at 16 places, max 1.08; all other gates pass; mini map 193,983 in 2 chunks |
+| M1i | v4.10 | Mountain spring and stream above Ryusei Falls; fold-backs fixed and OSM-bound stubs kept in the data; corner patches | junction step FAIL: 48 pairs (0.02%) at 16 places, max 1.08; stream surface 4–14 below the expected height; all other gates pass; mini map 194,720 in 2 chunks |
+
+### M1i gate results
+| Gate | Result |
+|---|---|
+| Terrain Δ | RB3 −0.08, RB5 −0.32, K1 −0.19, SUMMIT +0.01, X1 −0.32 |
+| Stream | Water at the spring and all 31 points; surface 4.2–14.1 below "bed + 4" |
+| Open ends | 4 pier ends with kerbs only |
+| Junction step | **FAIL**: 48 of 220,692 pairs > 0.5, 16 places. Worst: 1.08 shrine_rd_2/skyline_shrine, 0.98 tekko_loop, 0.90 docks_rd/quay_rd |
+| Curve joints | widest open gap 0.1; terrain on wedges 0 |
+| Pillars in lanes / terrain on decks / rails on roads | 0 / 0 / 0 |
+| Feet | worst measured +0.15 |
+| Tunnels covered/open | ginmon_ug 2357/783, kurogane 2518/744, south_tun_a 725/708, south_tun_b 725/708 |
+| Edge dents / poke / float | 0.05% / 0.01% / 0.27% |
+| Dealerships / lot | 25, 0 overlaps / only market_access and its turnaround pad |
+| Mini map | 194,720 bytes, 2 chunks |
 
 ### M1h gate results
 | Gate | Result |
@@ -261,9 +280,7 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 
 ### Open issues
 - **torii_lane / shrine_rd_2** still meet with a 1.9-stud step (was 5.5); **spur / kagero_pass** 1.7.
-- **Snapped starts fold back (data):** the second point of hz_w1 and hanamori_rd lies past the road they start on.
-- **dockside (data)** is a 9-stud stub inside docks_rd, so nothing is built for it.
-- **Small unpaved corners** (1.2–3.1 below the road): torii_lane, alley_k1, nishi_3, east_hwy_s.
+- **Stream water** is a column more than 50 studs deep (the import fills it), with its surface 4–14 below the expected height.
 - **U4 marker** (380, 18.7, 1939.6) sits on terrain 55 studs east of ring_frontage's edge.
 - **r7_access / market_st** run about 47 studs above kn_1 and only 55 studs to the side: a real cliff between roads.
 - **quay_rd** has 30-stud drops at the quay edge (railed).
@@ -279,6 +296,19 @@ buildings → M5 vegetation and street furniture → M6 lighting and optimisatio
 
 All greybox: flat colours, no buildings yet except the dealerships and the Marketplace. Some shots show Studio's
 editor gizmo (coloured arrows or balls); ignore them.
+
+### M1i (data v4.10)
+![Ryusei Falls and the stream](../../../Previews/2026-12-18_map-m1i/falls_from_bridge.jpg)
+*Ryusei Falls from the Ryusei Bridge, with the mountain stream above it.*
+
+![Cascades](../../../Previews/2026-12-18_map-m1i/stream_cascades.jpg)
+*The cascades halfway up the slope.*
+
+![Spring](../../../Previews/2026-12-18_map-m1i/spring.jpg)
+*The spring pool at the top.*
+
+![torii_lane](../../../Previews/2026-12-18_map-m1i/corner_torii_lane.jpg)
+*Paved corner: torii_lane. The others: [alley_k1](../../../Previews/2026-12-18_map-m1i/corner_alley_k1.jpg), [nishi_3](../../../Previews/2026-12-18_map-m1i/corner_nishi_3.jpg), [east_hwy_s](../../../Previews/2026-12-18_map-m1i/corner_east_hwy_s.jpg).*
 
 ### M1h (data v4.9)
 ![Whole map](../../../Previews/2026-12-18_map-m1h/map_overview.jpg)
