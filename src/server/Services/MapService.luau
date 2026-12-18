@@ -1,5 +1,6 @@
 -- Mini map data (PHASE5_PLAN.md section 7). Clients only stream ~2,048 studs of the city, so the server packs the
--- road shapes and dealership plots into one JSON StringValue (ReplicatedStorage.MapData, sent once on join), and
+-- road shapes and dealership plots into JSON, split into StringValue chunks (Folder ReplicatedStorage.MapData,
+-- children "1".."n", attribute Count; sent once on join), and
 -- sends every player's position as a packed PlayerDots buffer at Config.Map.DotRate Hz.
 -- MapData: { b = { minX, minZ, maxX, maxZ }, r = { { x, z, w, l, rot, kind } }, p = { { plotId, x, z, rot } } }
 --   rot is the GUI rotation in degrees (screen x = world X, screen y = world Z: north-up with -Z as north).
@@ -14,6 +15,8 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 
 local MapService = {}
+
+local CHUNK = 190000 -- characters per MapData StringValue (Roblox limit 200,000)
 
 local KIND = { highway = 1, Deck = 1, Ramp = 1, TougeRoad = 2, ParkingLot = 3, runway = 3 }
 
@@ -108,11 +111,23 @@ end
 
 function MapService.Init()
 	local t = os.clock()
-	local value = Instance.new("StringValue")
-	value.Name = "MapData"
-	value.Value = build()
-	value.Parent = ReplicatedStorage
-	print(("[MapService] MapData %d bytes, built in %.1f ms"):format(#value.Value, (os.clock() - t) * 1000))
+	-- MapData is a Folder of StringValues "1".."n" (each <= CHUNK characters; a StringValue holds at most 200,000).
+	-- The Count attribute is set last, so a client that sees Count knows every chunk exists.
+	local json = build()
+	assert(not json:find("[\128-\255]"), "[MapService] MapData must be ASCII to split by bytes")
+	local folder = Instance.new("Folder")
+	folder.Name = "MapData"
+	local n = 0
+	for i = 1, #json, CHUNK do
+		n += 1
+		local part = Instance.new("StringValue")
+		part.Name = tostring(n)
+		part.Value = json:sub(i, i + CHUNK - 1)
+		part.Parent = folder
+	end
+	folder:SetAttribute("Count", n)
+	folder.Parent = ReplicatedStorage
+	print(("[MapService] MapData %d bytes in %d chunk(s), built in %.1f ms"):format(#json, n, (os.clock() - t) * 1000))
 	Players.PlayerAdded:Connect(onPlayerAdded)
 	Players.PlayerRemoving:Connect(onPlayerRemoving)
 	for _, p in Players:GetPlayers() do

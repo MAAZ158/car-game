@@ -493,8 +493,21 @@ function MapController.Start()
 	UserInputService:GetPropertyChangedSignal("TouchEnabled"):Connect(layout)
 	UserInputService:GetPropertyChangedSignal("KeyboardEnabled"):Connect(layout)
 	Settings.OnChanged(layout)
-	local value = ReplicatedStorage:WaitForChild("MapData") :: StringValue
-	data = HttpService:JSONDecode(value.Value)
+	-- MapData is a Folder of StringValue chunks "1".."n" with a Count attribute (MapService); join them in order.
+	local folder = ReplicatedStorage:WaitForChild("MapData")
+	while folder:GetAttribute("Count") == nil do
+		folder:GetAttributeChangedSignal("Count"):Wait()
+	end
+	local parts = {}
+	for i = 1, folder:GetAttribute("Count") :: number do
+		local chunk = folder:WaitForChild(tostring(i), 10) :: StringValue?
+		if not chunk then
+			warn(("[MapController] MapData chunk %d missing after 10 s"):format(i))
+			return
+		end
+		parts[i] = chunk.Value
+	end
+	data = HttpService:JSONDecode(table.concat(parts))
 	buildCanvas()
 	Remotes.PlayerDots.OnClientEvent:Connect(onDots)
 	UserInputService.InputBegan:Connect(function(input, processed)
