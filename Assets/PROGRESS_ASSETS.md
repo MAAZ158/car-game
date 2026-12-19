@@ -3,6 +3,23 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-19 — Kuro: check sheet corrected by hand (branch `cars`)
+**Done** (`Cars/Kuro/car.json` only, still not approved)
+- Headlamps: four round ones. Taillamps: three bars per side, the innermost is the reverse light. Left and right are mirrored.
+- Boot lid instead of a hatch, hinged at its front edge below the rear window. The rear window's own limits moved with it.
+- Both rear pillar badges and the whole tail emblem are painted over, the number plate is blank, the false box on the left taillamp is gone.
+- The right door's lower edge is at the same height as the left one.
+
+**Tested**
+- Trial cut in a temporary copy: both doors, the boot lid and all lamps come out as separate parts in the right places.
+
+**Problems**
+- The full build stops after that, in `doors.py`: Kuro's low roof squeezes the shared interior, so its old door cards are not recognised. Needs a pipeline fix.
+- Meshy drew no side or rear seams for the boot lid; they are placed from the reference photos.
+- Meshy added a bright blob in each black panel next to the taillamps. They are not on the real car and are left as they are.
+
+**Next:** decide on the blobs, fix the door-card step, approve, build.
+
 ## 2026-12-19 — Fused wheels, and the first new car: Kuro proposed (branch `cars`)
 **Done**
 - New shared step `_Pipeline/wheels.py`: when Meshy fused the wheels to the body, it finds the four tyres, cuts them out with a 2 cm margin
