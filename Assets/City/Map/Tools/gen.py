@@ -121,69 +121,34 @@ H = np.where(lake1, hs(42.0), H)
 H = np.where(lake2, hs(450.0), H)
 H_pre_river = H.copy()
 H = np.where(river, cv2.GaussianBlur(H_pre_river, (0, 0), 8) - 18, H)  # v4.5: deeper channel, bridges clear it
-# v4.11: Ryusei Falls rebuilt after the owner's reference photo: a cirque (horseshoe of sheer rock) with a tall
-# narrow fall dropping from a notch in its back wall onto a rocky two-step cascade, into a wide clear lake that
-# drains south under the Ryusei Bridge. A spring high in the range feeds a hanging-valley stream into the notch.
-WF_C = (64.0, 142.0)                       # lake centre (plan units)
-WF_POOL = float(H[int(160 * PX), int(70 * PX)]) + 3.0
-yy_, xx_ = np.mgrid[0:RES, 0:RES] / PX     # plan-unit coordinates of every pixel
-pool = (((xx_ - WF_C[0]) / 14.0) ** 2 + ((yy_ - WF_C[1]) / 8.0) ** 2) <= 1.0          # lake 220 x 127 studs
+# v4.5: the river starts at a waterfall in the western range: plunge pool + crescent cliff behind it
+WF_C = (66.0, 147.0)
+pool = np.zeros_like(ocean); cv2.ellipse(pool, (int(WF_C[0] * PX), int(WF_C[1] * PX)), (int(7 * PX), int(5 * PX)), 0, 0, 360, 1, -1)
+WF_POOL = float(H[int(160 * PX), int(70 * PX)]) + 3.0  # just above the river where it leaves the pool
 H = np.where(pool, WF_POOL, H)
-# cirque wall: a horseshoe between two ellipses, open to the south; tallest at the back (the falls), lower on the arms
-ro = (((xx_ - 64.0) / 26.0) ** 2 + ((yy_ - 140.0) / 22.0) ** 2) <= 1.0
-ri = (((xx_ - 64.0) / 17.5) ** 2 + ((yy_ - 140.0) / 12.5) ** 2) <= 1.0
-cliff = ro & ~ri & (yy_ <= 134.0)  # sheer only at the back; the arms are steep green slopes (below)
-CLIFF_TOP = WF_POOL + 205.0
-wall_h = CLIFF_TOP - 90.0 * np.clip(np.abs(xx_ - 64.0) / 26.0, 0, 1) ** 1.5
-H = np.where(cliff, np.maximum(H, wall_h), H)
-# the cirque is cut into a mountain shoulder, not a free-standing rim: the ground outside the wall rises to meet it
-rr_ = np.sqrt(((xx_ - 64.0) / 26.0) ** 2 + ((yy_ - 140.0) / 22.0) ** 2)
-mass = (CLIFF_TOP - 110.0 * np.clip(np.abs(xx_ - 64.0) / 40.0, 0, 1) ** 1.5) - (rr_ - 1.0) * 24.0 * SCALE * 0.55
-fade = np.clip(1.0 - (yy_ - 128.0) / 18.0, 0, 1)        # open valley mouth to the south
-shoulder = (rr_ >= 0.72) & (rr_ <= 2.6) & ~ri | ((rr_ >= 1.0) & (rr_ <= 2.6))
-# valley sides inside the cirque: steep slopes from the lake shore up to the shoulder
-side = ri & ~pool & (np.abs(xx_ - 64.0) > 10.0)
-side_h = WF_POOL + 8.0 + (np.abs(xx_ - 64.0) - 10.0) * SCALE * 0.9
-H = np.where(side, np.maximum(H, np.minimum(side_h, mass) * fade + H * (1 - fade)), H)
-H = np.where(shoulder, np.maximum(H, H + (np.maximum(mass, H) - H) * fade), H)
-# cascade: two rocky steps between the falls base and the lake
-step1 = ri & ~pool & (yy_ < 131.0) & (np.abs(xx_ - 64.0) < 9.0)
-step2 = ri & ~pool & (yy_ >= 131.0) & (np.abs(xx_ - 64.0) < 10.0)
-WF_STEP1, WF_STEP2 = WF_POOL + 14.0, WF_POOL + 7.0
-H = np.where(step1, WF_STEP1, H); H = np.where(step2, np.minimum(H, WF_STEP2), H)
-other_floor = ri & ~pool & ~step1 & ~step2 & ~side   # rest of the cirque floor: grassy, a little above the lake
-H = np.where(other_floor, np.clip(H, WF_POOL + 3.0, WF_POOL + 18.0), H)
-# notch in the back wall where the stream pours over
-WF_TOP = CLIFF_TOP - 12.0
-notch = (np.abs(xx_ - 64.0) < 3.2) & ro & ~ri & (yy_ < 130.0)
-H = np.where(notch, np.minimum(H, WF_TOP), H)
-river |= pool | step1 | step2
-WF_LIP_Y = 127.2                            # plan y of the cliff face at the notch (inner ellipse back edge)
-# spring + hanging-valley stream into the notch
+river |= pool
+cliff = np.zeros_like(ocean); cv2.ellipse(cliff, (int(WF_C[0] * PX), int(WF_C[1] * PX)), (int(13 * PX), int(10 * PX)), 0, 180, 360, 1, -1)
+cliff = (cliff == 1) & (pool == 0)
+WF_TOP = WF_POOL + 75.0
+H = np.where(cliff, np.maximum(H, WF_TOP), H)
+# v4.10: a mountain spring feeds Ryusei Falls. Spring pool high in the western range, then a narrow stream
+# tumbling down to the cliff lip. Bed = 5 below the ground, never rising downstream, ending just under the lip.
 SPRING_C = (40.0, 88.0)
-SP = poly_from_d("M40,88 C44,98 52,106 58,112 S63,118 64,124", 300)
-spring = (((xx_ - SPRING_C[0]) / 3.0) ** 2 + ((yy_ - SPRING_C[1]) / 2.2) ** 2) <= 1.0
+SP = poly_from_d("M40,88 C44,100 50,112 56,124 S63,136 66,141", 300)
+spring = np.zeros_like(ocean); cv2.ellipse(spring, (int(SPRING_C[0] * PX), int(SPRING_C[1] * PX)), (int(3 * PX), int(2.2 * PX)), 0, 0, 360, 1, -1)
 SPRING_Y = float(H[int(SPRING_C[1] * PX), int(SPRING_C[0] * PX)]) - 4.0
 H = np.where(spring, SPRING_Y, H)
 bed = []; lo = SPRING_Y
 for x_, y_ in SP:
     lo = min(lo, float(H[int(y_ * PX), int(x_ * PX)]) - 5.0); bed.append(lo)
-bed = [min(b_, max(WF_TOP - 1.0, b_)) for b_ in bed]
-lift = WF_TOP - 1.0 - bed[-1]
-if lift > 0:  # the stream must arrive AT the notch: raise the lower part of the bed smoothly onto it
-    n_ = len(bed)
-    for i_ in range(n_):
-        t_ = i_ / (n_ - 1); bed[i_] = bed[i_] + lift * t_ ** 2
-    for i_ in range(1, n_): bed[i_] = min(bed[i_], bed[i_ - 1])
+bed[-1] = min(bed[-1], WF_TOP - 2.0)
 BED = np.full_like(H, np.inf, dtype=np.float32); stream = np.zeros_like(ocean)
 for (x_, y_), b_ in zip(SP, bed):
     m_ = np.zeros_like(ocean); cv2.circle(m_, (int(x_ * PX), int(y_ * PX)), 2, 1, -1)
     BED = np.where(m_ == 1, np.minimum(BED, b_), BED); stream |= m_
-H = np.where(stream == 1, BED, H)  # the stream bed is cut or filled to its line, so it reaches the notch
+H = np.where(stream == 1, np.minimum(H, BED), H)
 river |= stream | spring
 STREAM_PTS = [(float(x_), float(y_), float(b_)) for (x_, y_), b_ in list(zip(SP, bed))[::10]] + [(float(SP[-1][0]), float(SP[-1][1]), float(bed[-1]))]
-print("FALLS", dict(lake=round(WF_POOL, 1), step1=round(WF_STEP1, 1), top=round(WF_TOP, 1), cliff=round(CLIFF_TOP, 1),
-                    drop=round(WF_TOP - WF_STEP1, 1), stream_end=round(bed[-1], 1)))
 # lake rims slightly above water
 for m, lvl in ((lake1, hs(42.0)), (lake2, hs(450.0))):
     dd = cv2.distanceTransform((1 - m).astype(np.uint8), cv2.DIST_L2, 5)
@@ -954,9 +919,6 @@ C[farm] = MAT["Ground"]
 slope = np.hypot(*np.gradient(cv2.GaussianBlur(TER, (0, 0), 2))) / 4.0
 rocky = ((TER > hs(420)) & (slope > 0.35)) | (TER > hs(700))
 C[rocky] = MAT["Rock"]
-# v4.11: Ryusei Falls cirque: rock on its steep faces (any slope > 0.9 within the cirque area), grass on the rest
-cirq_area = (np.sqrt(((ux - 64.0) / 30.0) ** 2 + ((uy - 138.0) / 26.0) ** 2) <= 1.0)
-C[cirq_area & (slope > 0.9)] = MAT["Rock"]
 C[(TER > hs(900)) & (np.hypot(ux - 1035, uy - 40) < 140)] = MAT["Snow"]
 C[urban] = MAT["Pavement"]
 C[beach.astype(bool) & ~ocean.astype(bool)] = MAT["Sand"]
@@ -1040,14 +1002,9 @@ markers = dict(
     dead_ends=[dict(road=d_["road"], kind=d_["kind"], width=d_["width"],
                     pos=[r3(to_studs(*d_["xy"])[0]), r3(height_at_road_end(d_)), r3(to_studs(*d_["xy"])[1])],
                     look=[r3(d_["out"][0]), 0, r3(d_["out"][1])]) for d_ in DEAD_ENDS],
-    waterfall=dict(name="Ryusei Falls", top=[r3(to_studs(64.0, WF_LIP_Y)[0]), r3(WF_TOP), r3(to_studs(64.0, WF_LIP_Y)[1])],
-                   bottom=[r3(to_studs(64.0, WF_LIP_Y + 1.2)[0]), r3(WF_STEP1), r3(to_studs(64.0, WF_LIP_Y + 1.2)[1])], width=26,
-                   lake=dict(center=[r3(to_studs(*WF_C)[0]), r3(WF_POOL), r3(to_studs(*WF_C)[1])], size=[r3(28 * SCALE), r3(16 * SCALE)]),
-                   cascade=[[r3(to_studs(64.0, 129.0)[0]), r3(WF_STEP1), r3(to_studs(64.0, 129.0)[1])],
-                            [r3(to_studs(64.0, 132.5)[0]), r3(WF_STEP2), r3(to_studs(64.0, 132.5)[1])],
-                            [r3(to_studs(64.0, 134.5)[0]), r3(WF_POOL), r3(to_studs(64.0, 134.5)[1])]],
-                   cliff_top=r3(CLIFF_TOP),
-                   note="Reference: owner photo (Assets/Previews/2026-12-18_owner-testdrive/04_falls_reference.jpg). Tall narrow twin-ribbon fall from the notch in the cirque back wall, faces south; white two-step cascade; wide clear lake.",
+    waterfall=dict(name="Ryusei Falls", top=[r3(to_studs(*WF_C)[0]), r3(WF_TOP), r3(to_studs(WF_C[0], WF_C[1] - 5.5)[1])],
+                   bottom=[r3(to_studs(*WF_C)[0]), r3(WF_POOL), r3(to_studs(*WF_C)[1])], width=36,
+                   note="Cliff lip at top (north side of the plunge pool); falls face south into the pool.",
                    spring=[r3(to_studs(*SPRING_C)[0]), r3(SPRING_Y), r3(to_studs(*SPRING_C)[1])],
                    stream=[[r3(to_studs(x_, y_)[0]), r3(b_), r3(to_studs(x_, y_)[1])] for x_, y_, b_ in STREAM_PTS],
                    stream_note="Spring pool at the top of the western range; a narrow stream (about 16 studs wide) runs down to the falls lip. Points: bed height, downstream order."))
