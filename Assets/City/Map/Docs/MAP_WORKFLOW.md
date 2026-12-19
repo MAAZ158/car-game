@@ -62,7 +62,7 @@ a report (commit + progress entry + previews). The map Claude reviews it and wri
                                        2. change the build tools (minimal diffs)
                                        3. build ONCE: BuildRoads → BuildMarkers →
                                           BuildDealerships → BuildMarketplace
-                                          (→ BuildWaterfall)
+                                          (→ BuildWaterfall → BuildJunctions)
                                        4. gates (measured by raycasts, see §7)
                                        5. screenshots → Assets/Previews/<date>_map-<stage>/
                                        6. PROGRESS_ASSETS.md entry, commit, push ──────►  File > Save in Studio
@@ -98,6 +98,7 @@ Assets/City/Map/
     BuildRoads.luau       roads, decks, tunnels, rails, terrain conform
     BuildMarkers.luau     plots, car spawns, home spawns, junction labels, race starts
     BuildWaterfall.luau   Ryusei Falls (greybox)
+    BuildJunctions.luau   M2a: roundabouts RB1–RB7, HC, X1 (always last)
   Docs/
     NEXT.md               the current task, written by the map Claude
     test-drive.md         checkpoints for the owner's drive, with teleport snippets
@@ -222,6 +223,26 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 | M1g | v4.8 | Owner's test-drive fixes: curve wedges, junction pads, turnaround pads, barriers; 55 loose road ends joined or trimmed in the data; mini map split into chunks | open ends FAIL: 12 (8 in the data, 4 pier ends with kerbs); junction step FAIL: 44 pairs (0.02%) at 14 places, max 1.08; all other gates pass; mini map 196,453 in 2 chunks |
 | M1h | v4.9 | Road ends snap to centrelines, midtown_2 / torii_lane / r7_access fixed in the data; terrain sweep, square pads at right-angle turns | open ends PASS; junction step FAIL: 43 pairs (0.02%) at 16 places, max 1.08; all other gates pass; mini map 193,983 in 2 chunks |
 | M1i | v4.10 | Mountain spring and stream above Ryusei Falls; fold-backs fixed and OSM-bound stubs kept in the data; corner patches | junction step FAIL: 48 pairs (0.02%) at 16 places, max 1.08; stream surface 4–14 below the expected height; all other gates pass; mini map 194,720 in 2 chunks |
+
+### M2a gate results
+Tool: `BuildJunctions.luau`, always last. It cuts the M1 road parts inside each junction, so after a BuildRoads run it must run again. It can be rerun alone.
+Each ring or box is a plane fitted through its arms' heights at the edge (RB4 tilts 8.1%, HC 7.8%, RB1 3.0%, others under 1%); `LEVEL = true` builds them flat.
+
+| Gate | Result |
+|---|---|
+| Drive paths (97 arm pairs) | Surface: PASS, 0 off-road. Step: PASS, max 0.73. Grade ≤ 8%: FAIL at RB4 10.5%, RB5 8.8%, HC 20.5% (the roads themselves are that steep); the other six are 1.2–4.6% |
+| Surface overlap < 0.01 | FAIL: about 37 of 70,000 samples on new surfaces, at short joints |
+| Props in drive paths | PASS: 0 |
+| Mini map | PASS: 7 rings, 2 boxes; 197,739 bytes, 2 chunks |
+| M1: open ends | PASS: 0 new |
+| M1: junction step ≤ 1.2 | FAIL: 1.59 at the side of the hill climb's mouth (HC), not in a lane; then 1.08 (old) |
+
+| | RB1 | RB2 | RB3 | RB4 | RB5 | RB6 | RB7 | HC | X1 |
+|---|---|---|---|---|---|---|---|---|---|
+| Centre Y − marker Y | +0.9 | +0.9 | +0.8 | −0.7 | −5.6 | +0.7 | +0.7 | +1.3 | +0.7 |
+| Terrain cut / fill | 4.7 / 5.0 | 1.2 / 3.5 | 2.7 / 4.3 | 25.6 / 4.6 | 30.1 / 14.6 | 2.8 / 2.8 | 1.0 / 4.1 | 16.9 / 4.9 | 3.1 / 3.6 |
+
+Previews: `Assets/Previews/2026-12-19_map-m2a/`.
 
 ### M1i gate results
 | Gate | Result |

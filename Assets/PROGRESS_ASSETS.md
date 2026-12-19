@@ -3,6 +3,25 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-19 — Map M2a: at-grade junctions RB1–RB7, HC, X1 (branch `map-v2`)
+- **New tool `BuildJunctions.luau`**, run after the five M1 tools. Data still v4.10; no terrain import. Everything it makes is tagged `MapV2Junction`; rings, boxes and approaches are in `City.Roads`, the rest in `City.JunctionProps`.
+- **Changed from NEXT.md, on purpose:**
+  - **Rings and boxes are planes fitted through their arms, not level at the marker Y.** The assumption "all RB arms meet within ±2 of the marker Y" doesn't hold: at the ring edge the arms are −8.8/+7.2/+4.4 off at RB4, −6.4/−5.1 at RB5, +3.6/−2.0 at RB1, and +5.9/−3.6 at HC. A level ring would need ramps of about 26%. Tilt: RB4 8.1%, HC 7.8%, RB1 3.0%, the rest under 1%. Centres are within 1.3 of the marker, except **RB5: 5.6 lower**. `LEVEL = true` in the tool builds them flat (not tested).
+  - **BuildRoads and the other four tools were not rerun.** The place already held their exact v4.10 output, and BuildRoads erodes tunnel cover when it runs on built terrain (its own header).
+  - Every arm's last 40 studs were rebuilt as an approach (kagero_pass at RB5: 100, laid over a dip in the road).
+  - Signs: 120 from the centre, or 20 outside the edge where the ring is bigger (RB3, RB5). No Kirigaoka Heights at RB5: no road goes there.
+  - Circulation checked clockwise seen from above, which is what keeping left gives (NEXT.md says anticlockwise).
+- **Gates:**
+  - **Drive paths: FAIL on grade only.** 97 arm pairs, no terrain and no hole on any path, worst step 0.34 at the roundabouts and X1 (0.73 at HC, on the old hill climb). Grade: RB1 4.6%, RB2 1.5%, RB3 1.4%, RB6 1.2%, RB7 1.5%, X1 1.3%; **RB4 10.5%, RB5 8.8%, HC 20.5%**. Those roads are already that steep in the data (Kagero Pass 8.2%, Hakuren Rd 7.8–8.5%, hill climb 17%).
+  - **No surface overlap: FAIL, small.** About 37 of 70,000 samples on the new surfaces are within 0.01 of another one, all at short joints. (About 100 more are M1's own slabs, mostly r1_access and farm_rd.)
+  - **Props clear: PASS** (0).
+  - **Mini map: PASS.** 7 rings and 2 boxes; 197,739 bytes in 2 chunks.
+  - **M1 gates:** open ends 0 new (road data unchanged). Junction step **FAIL**: max 1.59, at the side edge of the hill climb's mouth at HC, not in a lane; next is the old 1.08 at shrine_rd_2/skyline_shrine.
+- **Playtest:** RB3 west→north and south→east, RB5 both ways, X1 north→west and east→south: all arrived, no sudden slowdown, car upright. A script steered a real Kestrel GT at 45–55 studs/s.
+- **To look at (not changed):** RB5's race-start pad floats about 5 above the lowered island and cuts through the torii (BuildMarkers puts it at the marker Y). A car spawn at (4014, −2661) is in the mouth of HC. r1_access joins right at RB6's rim, so it crosses the east arm's entry. Steep earth banks behind RB4 and RB5 (cuts up to 25.6 and 30.1). No guard rails round the rings.
+- **Previews:** `Assets/Previews/2026-12-19_map-m2a/`.
+- **Next:** owner saves the place (File > Save), then M2b (underpasses).
+
 ## 2026-12-18 — Map M1i: data v4.10, mountain spring and stream above Ryusei Falls (branch `map-v2`)
 - **Data v4.10:** 124 road pieces, 24 dead ends, 25 plots, 48 car spawns, 35 spawns (counts match). `MapV2Data` and the PNG backups replaced. Terrain re-imported by the owner: RB3 −0.08, RB5 −0.32, K1 −0.19, SUMMIT +0.01, X1 −0.32.
 - **Stream check: MISS on height.** The surface is Water at the spring and all 31 points, but 4.2–14.1 below "bed + 4" (the import puts the water surface at or below the bed height, with water more than 50 deep under it). Terrain not touched; BuildWaterfall reads the real surface.
