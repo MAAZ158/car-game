@@ -1079,6 +1079,27 @@ for _, pc in pieces do
 	end
 end
 
+-- M2b: a pillar's face stays 4 studs outside every ground road that passes under its deck.
+local function overGroundRoad(q: Vector3): boolean
+	for _, o in RD do
+		if o.r.mode == "ground" then
+			local lim = o.w / 2 + 4 + 3 -- 3: half a pillar
+			for i = 2, #o.P do
+				local a, b = o.P[i - 1], o.P[i]
+				if math.abs(a.X - q.X) < lim + 40 and math.abs(a.Z - q.Z) < lim + 40 and a.Y < q.Y - 10 then
+					local d = Vector3.new(b.X - a.X, 0, b.Z - a.Z)
+					local v = Vector3.new(q.X - a.X, 0, q.Z - a.Z)
+					local t = math.clamp(v:Dot(d) / math.max(d:Dot(d), 0.01), 0, 1)
+					if (v - d * t).Magnitude < lim then
+						return true
+					end
+				end
+			end
+		end
+	end
+	return false
+end
+
 -- Pillars, towers, piers (whole road, from the JSON points).
 for _, rd in RD do
 	local r, P, w = rd.r, rd.P, rd.w
@@ -1091,18 +1112,30 @@ for _, rd in RD do
 				dist = 0
 				-- M1g: never in another road's lane (7 stood in kirigaoka_gate, central_ave, circuit_rd, th_1, kn_1,
 				-- bamboo_lane): try this point, then up to 4 points either way; none clear → no pillar here.
-				for _, k in { 0, 1, -1, 2, -2, 3, -3, 4, -4 } do
+				local function try(k: number): boolean
 					local q = P[i + k]
-					if q then
-						local top = q.Y - DECK_THICK
-						local g = groundY(q.X, q.Z, top) or -40
-						if not otherSlabIn(q, g - 2, top - 14, 6, r.id) then
-							if top - g > 1 then
-								part(F.Expressway, "Pillar", Vector3.new(6, top - g + 2, 6), CFrame.new(q.X, (top + g - 2) / 2, q.Z), C.concrete,
-									Enum.Material.Concrete, r.id)
-							end
-							break
-						end
+					if not q then
+						return false
+					end
+					local top = q.Y - DECK_THICK
+					local g = groundY(q.X, q.Z, top) or -40
+					if otherSlabIn(q, g - 2, top - 14, 6, r.id) or overGroundRoad(q) then
+						return false
+					end
+					if top - g > 1 then
+						part(F.Expressway, "Pillar", Vector3.new(6, top - g + 2, 6), CFrame.new(q.X, (top + g - 2) / 2, q.Z), C.concrete,
+							Enum.Material.Concrete, r.id)
+					end
+					return true
+				end
+				local placed = false
+				for _, k in { 0, 1, -1, 2, -2, 3, -3, 4, -4 } do
+					placed = placed or try(k)
+				end
+				-- M2b: skipping it would leave a gap of 300; a pillar on each side of the road instead.
+				if not placed then
+					for _, s in { -1, 1 } do
+						local _ = try(s * 5) or try(s * 6) or try(s * 7) or try(s * 8)
 					end
 				end
 			end

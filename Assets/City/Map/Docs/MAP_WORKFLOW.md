@@ -1,7 +1,7 @@
 # Map v2: how the map is made (workflow, data, tools, status)
 
 A self-contained overview of the new map for the Roblox car game: what it is, how it is produced, how it is
-built in Roblox Studio, how it is checked, and where it stands. State as of **18 Dec 2026, data v4.10, stage M1i**
+built in Roblox Studio, how it is checked, and where it stands. State as of **19 Dec 2026, data v4.12, stage M2b**
 (branch `map-v2`; after the owner's first test drive).
 
 All sizes are Roblox **studs**. Y is height, **north is −Z**. Images are in `Assets/Previews/` and are linked below
@@ -98,7 +98,7 @@ Assets/City/Map/
     BuildRoads.luau       roads, decks, tunnels, rails, terrain conform
     BuildMarkers.luau     plots, car spawns, home spawns, junction labels, race starts
     BuildWaterfall.luau   Ryusei Falls (greybox)
-    BuildJunctions.luau   M2a: roundabouts RB1–RB7, HC, X1 (always last)
+    BuildJunctions.luau   M2a/M2b: roundabouts RB1–RB7, HC, X1, underpass dressing (always last)
   Docs/
     NEXT.md               the current task, written by the map Claude
     test-drive.md         checkpoints for the owner's drive, with teleport snippets
@@ -223,6 +223,27 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 | M1g | v4.8 | Owner's test-drive fixes: curve wedges, junction pads, turnaround pads, barriers; 55 loose road ends joined or trimmed in the data; mini map split into chunks | open ends FAIL: 12 (8 in the data, 4 pier ends with kerbs); junction step FAIL: 44 pairs (0.02%) at 14 places, max 1.08; all other gates pass; mini map 196,453 in 2 chunks |
 | M1h | v4.9 | Road ends snap to centrelines, midtown_2 / torii_lane / r7_access fixed in the data; terrain sweep, square pads at right-angle turns | open ends PASS; junction step FAIL: 43 pairs (0.02%) at 16 places, max 1.08; all other gates pass; mini map 193,983 in 2 chunks |
 | M1i | v4.10 | Mountain spring and stream above Ryusei Falls; fold-backs fixed and OSM-bound stubs kept in the data; corner patches | junction step FAIL: 48 pairs (0.02%) at 16 places, max 1.08; stream surface 4–14 below the expected height; all other gates pass; mini map 194,720 in 2 chunks |
+
+### M2b gate results
+Data v4.12. Every ring and box is now level, at the mean height of its arms. If an arm is more than 1 off, that junction falls back to a fitted plane (none does).
+
+| Gate | Result |
+|---|---|
+| Terrain Δ | RB3 −0.08, RB5 −0.60, K1 −0.19, SUMMIT +0.01, X1 −0.32, RB1 −0.73, RB4 −0.61, HC −0.53 |
+| Drive paths (97 arm pairs) | Surface PASS, 0 off-road. Step PASS, max 0.57. Props PASS, 0 |
+| Level (cross-slope ≤ 1%) | PASS: height spread ≤ 0.04 at all nine |
+| Grade ≤ the road's own limit | **FAIL**: nagamichi 6.9% (6), kagero_pass 9.2% (8), market_st at RB4 9.6% (8), hakuren_rd 11.9% at HC and 10.7% at RB5 (8), hill climb 15.2% (14) |
+| Surface overlap < 0.01 | **FAIL**: 1 of about 68,000 samples (RB6) |
+| Open ends | PASS: 4 pier ends with kerbs only |
+| Junction step ≤ 1.2 | PASS: max 1.08 (shrine_rd_2/skyline_shrine) |
+| Curve joints | widest open gap 0.1; terrain on wedges 0 |
+| Tunnels covered/open | ginmon_ug 2357/783, kurogane 2518/744, south_tun_a 725/708, south_tun_b 725/708 |
+| Pillars within 4 of a ground road | 0 of 116; one gap over 220 (241, ring_cross above kirigaoka_gate) |
+| Headroom | U1 31.2 (board), 37.2 (deck); U6 61.6 (deck). U2, U4, U5: no road passes under a deck |
+| Steepest bank | RB4 39.5°, HC 39.7°, RB5 46.6° at the outer rim (99% under 40°) |
+| Mini map | PASS: 199,554 bytes, 2 chunks |
+
+Previews: `Assets/Previews/2026-12-19_map-m2b/`.
 
 ### M2a gate results
 Tool: `BuildJunctions.luau`, always last. It cuts the M1 road parts inside each junction, so after a BuildRoads run it must run again. It can be rerun alone.

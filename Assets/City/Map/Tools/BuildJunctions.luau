@@ -3,33 +3,38 @@
 -- Reads ServerStorage.MapV2Data (roads.json + markers.json). Everything it makes is tagged MapV2Junction and is destroyed
 -- first on a rerun; road parts it cut stay cut (only BuildRoads brings them back), so rerunning gives the same result.
 --
--- Each junction is one plane, fitted through its arms' heights at the junction edge. Arms on a hill differ too much for a
--- level ring (Kagero Pass climbs 16.5 studs across RB4; a level ring would need 26% ramps). LEVEL = true builds them flat.
+-- Each junction is level, at the mean height of its arms at the junction edge (data v4.12 has level platforms where the
+-- roads climb). If an arm is more than 1 stud off that, the junction falls back to a plane fitted through its arms.
+-- It also dresses the underpasses (DRESS), where an elevated deck crosses a ground road.
 assert(game.PlaceId == 101347881120570, "BuildJunctions: wrong place, only CarGame_MapV2 (101347881120570)")
 
 local CollectionService = game:GetService("CollectionService")
 local HttpService = game:GetService("HttpService")
 local TAG, ROAD_TAG = "MapV2Junction", "MapV2Road"
-local LEVEL = false
+local LEVEL = true
 local THICK = 2
 local RING = 40 -- carriageway width
 local APPROACH = 40 -- an arm is rebuilt over its last this many studs
 local MAX_TILT = 0.082 -- Kagero Pass itself climbs 8.2% through RB4
 local SKIRT, BLEND = 12, 24
+local CUT_BLEND, CUT_SLOPE = 60, 0.8 -- a cut bank rises at most 39 degrees, over this many studs
+local RAIL_DROP = 4
+-- Underpasses with a real deck over a ground road. U2, U4 and U5 have none: minato_link passes 108 studs north of where
+-- docks_rd starts, and the ring runs beside ring_frontage there, not over it.
+local DRESS = { { "U1", "ring", "kirigaoka_gate" }, { "U6", "ring", "dockside" } }
 
-type Spec = { kind: string, size: number, arms: { [string]: number }, approach: { [string]: number }?, keep: { [string]: boolean }?, names: { [string]: string }? }
--- arms: road id -> arm count expected by NEXT.md. approach: longer approach over a dip. keep: this arm's own slabs run
--- on into the box (it is steeper than the box, so a new approach would only be steeper still). names: sign text.
+type Spec = { kind: string, size: number, arms: { [string]: number }, names: { [string]: string }? }
+-- arms: road id -> arm count expected by NEXT.md. names: sign text.
 local SPECS: { [string]: Spec } = {
 	RB1 = { kind = "ring", size = 200, arms = { nagamichi = 2, hanazono_rd = 1 } },
 	RB2 = { kind = "ring", size = 200, arms = { central_ave = 2, farm_rd = 2 } },
 	RB3 = { kind = "ring", size = 280, arms = { central_ave = 2, market_st = 2 } },
 	RB4 = { kind = "ring", size = 200, arms = { kagero_pass = 2, market_st = 1 } },
-	RB5 = { kind = "ring", size = 220, arms = { kagero_pass = 1, hakuren_rd = 1 }, approach = { kagero_pass = 100 },
+	RB5 = { kind = "ring", size = 220, arms = { kagero_pass = 1, hakuren_rd = 1 },
 		names = { kagero_pass = "Kagero Pass", hakuren_rd = "East Hwy / Summit hill climb" } },
 	RB6 = { kind = "ring", size = 200, arms = { hanazono_rd = 2, lake_link = 1 } },
 	RB7 = { kind = "ring", size = 200, arms = { market_st = 2, tekko_rd = 1, forest_rd = 1 } },
-	HC = { kind = "box", size = 120, arms = { hakuren_rd = 2, hill_climb = 1 }, keep = { hill_climb = true } },
+	HC = { kind = "box", size = 120, arms = { hakuren_rd = 2, hill_climb = 1 } },
 	X1 = { kind = "box", size = 160, arms = { forest_rd = 2, beach_rd = 1, ring_frontage = 1 },
 		names = { ring_frontage = "Shinbaya Core", beach_rd = "Yuhi Beach", forest_rdW = "Ginmon", forest_rdE = "Sakura Forest" } },
 }
@@ -188,14 +193,18 @@ for _, id in ORDER do
 	end
 
 	-- The junction plane: y = Y + gx*(x-cx) + gz*(z-cz), least squares through the arm heights at the edge.
-	local gx, gz, Y = 0, 0, centre.Y
-	if not LEVEL then
-		local fit = {}
-		for _, a in arms do
-			if not (spec.keep and spec.keep[a.id]) then
-				table.insert(fit, (a.at(0)))
-			end
-		end
+	local gx, gz, Y = 0, 0, 0
+	local fit = {}
+	for _, a in arms do
+		table.insert(fit, (a.at(0)))
+		Y += fit[#fit].Y / #arms
+	end
+	local level, off = LEVEL, 0
+	for _, e in fit do
+		off = math.max(off, math.abs(e.Y - Y))
+	end
+	level = level and off <= 1
+	if not level then
 		local best = math.huge
 		for ix = -41, 41 do
 			for iz = -41, 41 do
@@ -232,18 +241,26 @@ for _, id in ORDER do
 
 	-- a. Cut. First read the road's real surface where each approach will start.
 	for _, a in arms do
-		a.len = spec.approach and spec.approach[a.id] or APPROACH
+		a.len = APPROACH
 		local p = (a.at(a.len))
-		local hit = workspace:Raycast(p + Vector3.new(0, 6, 0), Vector3.new(0, -12, 0), onRoad)
-		a.startY = if hit then hit.Position.Y else p.Y
+		a.startY = -math.huge -- the highest point where the two overlap, so no corner of the old slab shows through
+		for _, d in { a.len - 1.5, a.len, a.len + 1 } do
+			local c, out = a.at(d)
+			for _, x in { -0.48, 0, 0.48 } do
+				local q = c + Vector3.new(-out.Z, 0, out.X) * a.w * x
+				local hit = workspace:Raycast(q + Vector3.new(0, 6, 0), Vector3.new(0, -12, 0), onRoad)
+				if hit and hit.Instance:GetAttribute("RoadId") == a.id then
+					a.startY = math.max(a.startY, hit.Position.Y)
+				end
+			end
+		end
+		if a.startY == -math.huge then
+			a.startY = p.Y
+		end
 	end
 	local destroyed, shortened = 0, 0
 	local function dead(p: Vector3, rid: string): boolean
-		local d = sdf(p)
-		if spec.keep and spec.keep[rid] then
-			return d < -14 -- its own slabs dive into the box there
-		end
-		return d < (if spec.arms[rid] then APPROACH - 1 else -6)
+		return sdf(p) < (if spec.arms[rid] then APPROACH - 1 else -6)
 	end
 	local op = OverlapParams.new()
 	op.FilterType = Enum.RaycastFilterType.Include
@@ -294,7 +311,8 @@ for _, id in ORDER do
 		end
 	end
 
-	-- b. Ring or box. Neighbouring slabs differ by 0.02 in height, so their overlaps don't flicker.
+	-- b. Ring or box. Neighbouring slabs differ by 0.02 in height, so their overlaps don't flicker;
+	-- 0.08 clears the last half stud of an approach that climbs into the edge.
 	local function surface(class: string, parent: Instance, name: string, size: Vector3, topCf: CFrame, rid: string): BasePart
 		local p = make(class, parent, name, size, topCf * CFrame.new(0, -size.Y / 2, 0), C.road, Enum.Material.Asphalt, rid)
 		p:SetAttribute("Drive", true)
@@ -305,11 +323,11 @@ for _, id in ORDER do
 		local len = 2 * half * math.tan(math.pi / 36) + 4
 		for k = 0, 35 do
 			local dir = Vector3.new(math.sin(k * math.pi / 18), 0, -math.cos(k * math.pi / 18))
-			local cf = planeCf(centre + dir * (half - RING / 2), dir) * CFrame.new(0, 0.02 + 0.02 * (k % 3), 0)
+			local cf = planeCf(centre + dir * (half - RING / 2), dir) * CFrame.new(0, 0.08 + 0.02 * (k % 3), 0)
 			surface("Part", city.Roads, "arterial", Vector3.new(len, THICK, RING), cf, ringId)
 		end
 	else
-		surface("Part", city.Roads, "arterial", Vector3.new(spec.size, THICK, spec.size), planeCf(centre, axis.LookVector) * CFrame.new(0, 0.02, 0), ringId)
+		surface("Part", city.Roads, "arterial", Vector3.new(spec.size, THICK, spec.size), planeCf(centre, axis.LookVector) * CFrame.new(0, 0.08, 0), ringId)
 	end
 
 	-- c. Approaches: from the road's surface `len` outside the edge to just under the ring, rolled step by step from the
@@ -335,25 +353,12 @@ for _, id in ORDER do
 		end
 	end
 	for _, a in arms do
-		if spec.keep and spec.keep[a.id] then
-			-- It climbs out of the box: a sloped fillet on each side, so a car cutting the corner meets no wall.
-			local p, out = a.at(8) -- past the corner of the box, which it leaves at an angle
-			local right = Vector3.new(-out.Z, 0, out.X)
-			for _, s in { -1, 1 } do
-				local edge = p + right * s * (a.w / 2 - 1)
-				local hit = workspace:Raycast(edge + Vector3.new(0, 12, 0), Vector3.new(0, -24, 0), onRoad)
-				if hit and hit.Position.Y > planeY(edge) + 0.3 then
-					triangle(onPlane(edge - out * 33, -0.05), hit.Position - Vector3.new(0, 0.05, 0), onPlane(edge + right * s * 24, -0.05), ringId)
-				end
-			end
-			continue
-		end
 		local inset = function(w: number): number
 			return if ring then half - math.sqrt(half * half - w * w / 4) + 1 else 10
 		end
 		local p0 = (a.at(a.len))
 		local p1 = (a.at(1))
-		p0 = Vector3.new(p0.X, a.startY + 0.05, p0.Z)
+		p0 = Vector3.new(p0.X, a.startY + 0.07, p0.Z)
 		p1 = onPlane(p1)
 		local dir = flat(p1 - p0).Unit
 		local right = Vector3.new(-dir.Z, 0, dir.X)
@@ -362,7 +367,7 @@ for _, id in ORDER do
 		for k = 1, n do
 			local q0, q1 = p0:Lerp(p1, (k - 1) / n), p0:Lerp(p1, k / n)
 			local cf = CFrame.lookAt((q0 + q1) / 2, q1) * CFrame.Angles(0, 0, roll1 * k / n)
-			surface("Part", city.Roads, "arterial", Vector3.new(a.w, THICK, (q1 - q0).Magnitude + 1), cf * CFrame.new(0, -0.02 * (k % 2), 0), ringId)
+			surface("Part", city.Roads, "arterial", Vector3.new(a.w, THICK, (q1 - q0).Magnitude + 1), cf * CFrame.new(0, -0.02 * ((k - 1) % 2), 0), ringId)
 		end
 		-- Mouth: level with the junction from its edge inward, so a falling arm leaves no lip under the ring's rim.
 		local w1 = a.w * 1.25
@@ -379,7 +384,7 @@ for _, id in ORDER do
 
 	-- g. Terrain, column by column: cleared above the junction, filled below it, then held within a 45-degree cone for
 	-- BLEND studs so it meets the natural ground. Clamping (not blending) keeps a rerun from moving it again.
-	local reach = half * (if ring then 1 else 1.42) + SKIRT + BLEND
+	local reach = half * (if ring then 1 else 1.42) + SKIRT + CUT_BLEND
 	local y0 = math.floor((Y - reach * 0.08 - BLEND - 24) / 4) * 4
 	local y1 = math.ceil((Y + reach * 0.08 + BLEND + 80) / 4) * 4
 	local x0, z0 = math.floor((centre.X - reach) / 4) * 4, math.floor((centre.Z - reach) / 4) * 4
@@ -387,6 +392,7 @@ for _, id in ORDER do
 	local region = Region3.new(Vector3.new(x0, y0, z0), Vector3.new(x0 + nx * 4, y1, z0 + nz * 4))
 	local mats, occ = workspace.Terrain:ReadVoxels(region, 4)
 	local maxCut, maxFill = 0, 0
+	local bank = {} -- columns cut beyond the skirt, for the bank-slope gate
 	local roadOp = OverlapParams.new()
 	roadOp.FilterType = Enum.RaycastFilterType.Include
 	roadOp.FilterDescendantsInstances = { city.Roads, city.Expressway, city.Touge }
@@ -397,7 +403,7 @@ for _, id in ORDER do
 		for iz = 1, nz do
 			local p = Vector3.new(x0 + ix * 4 - 2, 0, z0 + iz * 4 - 2)
 			local d = sdf(p)
-			if d > SKIRT + BLEND then
+			if d > SKIRT + CUT_BLEND then
 				continue
 			end
 			local top = planeY(p)
@@ -423,7 +429,7 @@ for _, id in ORDER do
 				end
 			end
 			local slack = math.max(0, d - SKIRT)
-			local lo, hi = top - 1.2 - slack, top - 0.6 + slack
+			local lo, hi = if slack > BLEND then -math.huge else top - 1.2 - slack, top - 0.6 + slack * CUT_SLOPE
 			if d < -2 then -- under the slabs: below their underside
 				lo, hi = top - 3.5, top - 3
 			end
@@ -439,6 +445,9 @@ for _, id in ORDER do
 				continue
 			end
 			maxCut, maxFill = math.max(maxCut, s - want), math.max(maxFill, want - s)
+			if slack > 0 and want < s then
+				bank[ix * 10000 + iz] = p
+			end
 			if want > s and not bare then
 				mat = Enum.Material.Grass
 			end
@@ -502,6 +511,39 @@ for _, id in ORDER do
 			break
 		end
 		passes = pass
+	end
+
+	-- Guard rails along the edge where the ground falls away, open at every arm mouth. Looked for at 6 and 30 studs out:
+	-- the skirt holds the first 12 studs level with the road.
+	local rails = 0
+	for k = 0, 71 do
+		local p, dir, len -- p: middle of one stretch of the edge, dir: outward
+		if ring then
+			dir = Vector3.new(math.sin((k + 0.5) * math.pi / 36), 0, -math.cos((k + 0.5) * math.pi / 36))
+			p, len = centre + dir * (half + 1), 2 * (half + 1) * math.tan(math.pi / 72) + 0.4
+		else
+			local side = axis.Rotation * CFrame.Angles(0, (k // 18) * math.pi / 2, 0)
+			dir, len = side.LookVector, spec.size / 18
+			p = centre + dir * (half + 1) + side.RightVector * ((k % 18 + 0.5) * len - half)
+		end
+		local mouth = false
+		for _, a in arms do
+			local e, out = a.at(0)
+			local v = flat(p - e)
+			mouth = mouth or (v:Dot(out) > -half and (v - out * v:Dot(out)).Magnitude < a.w * 0.625 + len / 2 + 1)
+		end
+		if not mouth then
+			local drop = 0
+			for _, d in { 6, 30 } do
+				local q = onPlane(p + dir * d)
+				local h = workspace:Raycast(q + Vector3.new(0, 60, 0), Vector3.new(0, -200, 0), onTerrain)
+				drop = math.max(drop, if h then q.Y - h.Position.Y else 200)
+			end
+			if drop > RAIL_DROP then
+				make("Part", props, "GuardRail", Vector3.new(0.8, 3, len), planeCf(p, Vector3.new(-dir.Z, 0, dir.X)) * CFrame.new(0, 1.5, 0), C.concrete, Enum.Material.Metal, ringId)
+				rails += 1
+			end
+		end
 	end
 
 	-- Paint lies on whatever surface is under it.
@@ -678,15 +720,119 @@ for _, id in ORDER do
 		end
 	end
 
-	built[id] = { centre = centre, half = half, ring = ring, arms = arms, spot = spot, ringId = ringId, planeY = planeY, sdf = sdf }
+	built[id] = { centre = centre, half = half, ring = ring, arms = arms, spot = spot, ringId = ringId, planeY = planeY, sdf = sdf, bank = bank }
 	local grades = {}
 	for _, a in arms do
 		if a.grade then
 			table.insert(grades, ("%s%s %.1f%%"):format(a.id, a.compass, a.grade * 100))
 		end
 	end
-	table.insert(report, ("%s: destroyed %d, shortened %d; centre %.1f (marker %.1f), tilt %.1f%%; approaches %s; terrain cut %.1f fill %.1f, sweep passes %d, spots left %d"):format(
-		id, destroyed, shortened, Y, centre.Y, math.sqrt(gx * gx + gz * gz) * 100, table.concat(grades, ", "), maxCut, maxFill, passes, left))
+	table.insert(report, ("%s: destroyed %d, shortened %d; centre %.1f (marker %.1f), tilt %.1f%%, arms within %.2f; rails %d; approaches %s; terrain cut %.1f fill %.1f, sweep passes %d, spots left %d"):format(
+		id, destroyed, shortened, Y, centre.Y, math.sqrt(gx * gx + gz * gz) * 100, off, rails, table.concat(grades, ", "), maxCut, maxFill, passes, left))
+end
+
+-- Underpasses: abutment walls beside the ground road and a clearance board under each edge of the deck.
+for _, u in DRESS do
+	local function byId(id: string): any
+		for _, r in roads do
+			if r.id == id then
+				return r
+			end
+		end
+		error("BuildJunctions: no road " .. id)
+	end
+	local deck, road = byId(u[2]), byId(u[3])
+	local m = centres[u[1]]
+	local mark = Vector3.new(m[1], 0, m[3])
+	local function nearest(r: any): (Vector3, Vector3) -- point and direction of the segment nearest the marker
+		local best, p, dir = math.huge, Vector3.zero, Vector3.zero
+		for i = 2, #r.points do
+			local a, b = r.points[i - 1], r.points[i]
+			local A, B = Vector3.new(a[1], a[2], a[3]), Vector3.new(b[1], b[2], b[3])
+			local d = flat(B - A)
+			local t = math.clamp(flat(mark - A):Dot(d) / d:Dot(d), 0, 1)
+			local q = A:Lerp(B, t)
+			if flat(q - mark).Magnitude < best then
+				best, p, dir = flat(q - mark).Magnitude, q, d.Unit
+			end
+		end
+		return p, dir
+	end
+	local over, along = nearest(deck)
+	local at = nearest(road)
+	local across = Vector3.new(-along.Z, 0, along.X)
+	local under = over.Y - 4 -- deck thickness
+	-- The road's centreline from 5 studs before the deck to 5 past it; a road that ends under the deck runs on straight.
+	local reach = deck.width / 2 + 5
+	local P = {}
+	for _, p in road.points do
+		table.insert(P, Vector3.new(p[1], at.Y, p[3]))
+	end
+	table.insert(P, 1, P[1] + (P[1] - P[2]).Unit * 100)
+	table.insert(P, P[#P] + (P[#P] - P[#P - 1]).Unit * 100)
+	local path = {}
+	for i = 2, #P do
+		local a, b = P[i - 1], P[i]
+		local d0, d1 = flat(a - over):Dot(across), flat(b - over):Dot(across)
+		local t0, t1 = 0, 1
+		for _, lim in { -reach, reach } do
+			if (d0 - lim) * (d1 - lim) < 0 then
+				local t = (lim - d0) / (d1 - d0)
+				if math.abs(d0) > reach and (d0 > 0) == (lim > 0) then
+					t0 = t
+				else
+					t1 = t
+				end
+			end
+		end
+		if math.abs(a:Lerp(b, (t0 + t1) / 2):Dot(across) - over:Dot(across)) < reach then
+			if #path == 0 then
+				table.insert(path, a:Lerp(b, t0))
+			end
+			table.insert(path, a:Lerp(b, t1))
+		end
+	end
+	for _, s in { -1, 1 } do
+		local prev
+		for i, p in path do
+			local dir = flat(path[math.min(i + 1, #path)] - path[math.max(i - 1, 1)]).Unit
+			local q = p + Vector3.new(-dir.Z, 0, dir.X) * s * (road.width / 2 + 4)
+			if prev then
+				make("Part", props, "Abutment", Vector3.new(2, under - at.Y + 2, (q - prev).Magnitude + 0.5), CFrame.lookAt(prev, q) * CFrame.new(0, (under - at.Y) / 2 - 1, -(q - prev).Magnitude / 2),
+					C.concrete, Enum.Material.Concrete, u[1])
+			end
+			prev = q
+		end
+		-- The board hangs under the deck's edge, over the road, facing out.
+		local edge = over + across * s * (deck.width / 2 - 0.5)
+		local mid, best = over, math.huge
+		for i = 2, #path do
+			for k = 0, 8 do
+				local q = path[i - 1]:Lerp(path[i], k / 8)
+				local d = math.abs(flat(q - edge):Dot(across))
+				if d < best then
+					mid, best = q, d
+				end
+			end
+		end
+		local face = CFrame.lookAlong(Vector3.new(mid.X, under - 2.5, mid.Z), across * s)
+		local board = make("Part", props, "ClearanceBoard", Vector3.new(30, 5, 0.5), face, C.black, Enum.Material.SmoothPlastic, u[1])
+		local gui = Instance.new("SurfaceGui")
+		gui.Face = Enum.NormalId.Front
+		gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+		gui.PixelsPerStud = 25
+		local text = Instance.new("TextLabel")
+		text.Size = UDim2.fromScale(0.96, 0.8)
+		text.Position = UDim2.fromScale(0.02, 0.1)
+		text.BackgroundColor3 = Color3.fromRGB(255, 205, 0)
+		text.Font = Enum.Font.GothamBold
+		text.TextColor3 = C.black
+		text.TextScaled = true
+		text.Text = "16 studs"
+		text.Parent = gui
+		gui.Parent = board
+	end
+	table.insert(report, ("%s: %s over %s at %.0f, %.0f: underside %.1f above the road"):format(u[1], u[2], u[3], over.X, over.Z, under - at.Y))
 end
 
 local counts = {}

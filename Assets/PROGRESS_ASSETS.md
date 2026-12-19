@@ -3,6 +3,29 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-19 — Map M2b: data v4.12, level mountain junctions, ring underpasses (branch `map-v2`)
+- **Data v4.12 loaded, terrain re-imported by the owner.** Δ: RB3 −0.08, RB5 −0.60, K1 −0.19, SUMMIT +0.01, X1 −0.32, RB1 −0.73, RB4 −0.61, HC −0.53. All six tools built in order; BuildRoads once.
+- **BuildJunctions:**
+  - **All 9 junctions are level.** No arm is more than 0.73 from its junction's height, so none needed the plane fit. The special cases from M2a (long kagero_pass approach, hill climb running into the box) are gone.
+  - **Guard rails: only RB5 needs them** (14 pieces, south side). The terrain 6 studs outside is never more than 4 below, because the builder itself fills the first 12 studs level; so the drop is checked at 6 and at 30 studs.
+  - **Banks:** cuts blend over 60 studs at up to 39°. Steepest: RB4 39.5°, HC 39.7°, RB5 46.6° at 10 of 3,096 points on the outer rim, where the natural cliff starts; the rest of RB5 is under 41°.
+  - Approach ends and ring tops raised slightly so no slab sits level with another.
+- **Underpasses:** only **U1** (ring over kirigaoka_gate) and **U6** (ring over dockside) are real crossings, so only those got walls and "16 studs" boards. **U2, U4 and U5 have none:** minato_link passes 108 studs north of where docks_rd starts; at U4 and U5 the ring runs beside ring_frontage. dockside ends at its barrier under the deck.
+- **BuildRoads (pillars only):** a pillar's face stays at least 4 studs from every ground road below its deck. **No pillar moved:** all 116 stand exactly where they did, because M1g's rule had already shifted the six that were in a road; the new rule only guarantees the distance. One gap is over 220: 241 on ring_cross at (1991, −250), where it runs above kirigaoka_gate.
+- **Gates:**
+  - **Drive paths (97 pairs):** surface PASS, 0 off-road. Step PASS, max 0.57 (HC, on the hill climb). Props PASS, 0. Every ring and box level PASS (height spread ≤ 0.04).
+  - **Grade against each road's own limit: FAIL** at RB1, RB4, RB5 and HC (over any 20 studs): nagamichi 6.9% (limit 6), kagero_pass 9.2% (8), market_st 9.6% (8), hakuren_rd 11.9% east of HC and 10.7% at RB5 (8), hill climb 15.2% on the inside of its first bend (14). RB2, RB3, RB6, RB7, X1 pass.
+  - **Surface overlap: FAIL by one spot.** 1 of about 68,000 samples on junction surfaces (RB6, under 1 stud wide). 46 more are BuildRoads' own slabs.
+  - **Open ends: PASS** (4 pier ends with kerbs). **Junction step ≤ 1.2: PASS**, max 1.08 at shrine_rd_2/skyline_shrine; the 1.59 at HC is gone.
+  - **Curve joints:** widest gap 0.1, terrain on wedges 0. **Tunnels covered/open:** same as M1i.
+  - **Headroom:** U1 31.2 to the board, 37.2 to the deck; U6 61.6 to the deck. **Pillars:** 0 within 4 studs of a ground road.
+  - **Mini map: PASS.** 199,554 bytes in 2 chunks.
+- **Playtest:** a script steered a real Kestrel GT at 50 studs/s through RB4 both ways, RB5 both ways, RB1 north→south, HC both ways and up the hill climb, RB6 in from r1_access, and U1, U4, U5, U6. All 13 arrived, no sudden slowdown, upright ≥ 0.99.
+- **For the map Claude:** HC's level platform covers only about 64 studs of hakuren_rd east of the centre, not 120 (196.5 at 72, 194.9 at 88), which is why that arm is steep.
+- **Not checked:** driving by hand, phone view.
+- **Previews:** `Assets/Previews/2026-12-19_map-m2b/`.
+- **Next:** owner saves the place (File > Save), then M2c (U3, U7, IC1–IC3).
+
 ## 2026-12-19 — Map M2a: at-grade junctions RB1–RB7, HC, X1 (branch `map-v2`)
 - **New tool `BuildJunctions.luau`**, run after the five M1 tools. Data still v4.10; no terrain import. Everything it makes is tagged `MapV2Junction`; rings, boxes and approaches are in `City.Roads`, the rest in `City.JunctionProps`.
 - **Changed from NEXT.md, on purpose:**
