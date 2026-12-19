@@ -123,6 +123,7 @@ Columns A–D run west→east (X −4750, −2375, 0, 2375). Rows 1–4 run nort
    Log the results in `Docs/test-drive.md` and take 4 top-down screenshots for `Assets/Previews/`.
 
 **M2 – Junction pass.** Build these from Junction Plan v1. Acceptance: every junction works in every direction.
+*M1 signed off by the owner 19 Dec 2026 (data v4.10). B3/B4 bridge decks were done in M1. M2 runs in three steps:* **M2a** at-grade junctions (RB1–RB7, HC, X1; no data change), **M2b** underpasses U1–U7 (data: highway cut at U3/U7), **M2c** interchanges IC1–IC3 (data: ramp centrelines).
 - IC1 trumpet, IC2 diamond, IC3 directional.
 - U1–U7 underpasses. U3 and U7 are at grade in the data, so lower the highway about 20 there.
 - X1 Yotsukado.
