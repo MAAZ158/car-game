@@ -232,7 +232,7 @@ road("farm_lane_s", "Farm Lane South", "local", "ground", "M40,825 C110,834 210,
 road("farm_lane_x", "Farm Lane Cross", "local", "ground", "M130,625 C122,700 138,800 130,915")
 road("r4_access", "R4 Access", "local", "ground", "M135,500 L135,566")
 road("r7_access", "R7 Access", "local", "ground", "M473,385 C455,381 430,389 400,385")
-road("r1_access", "R1 Access", "local", "ground", "M275,500 L275,527")
+road("r1_access", "R1 Access", "local", "ground", "M292,500 L292,527")
 road("r1_loop", "R1 Loop", "local", "ground", "M248,550 A27,23 0 1 1 302,550 A27,23 0 1 1 248,550 Z")
 road("r5_access", "R5 Access", "local", "ground", "M555,1035 L555,1105")
 road("r6_access", "R6 Access", "local", "ground", "M1020,1036 L1020,1105")
@@ -397,6 +397,17 @@ def grade_limit(h, pinned, g, ds, iters=200):
             if not pinned[i]: h[i] = np.clip(h[i], h[i + 1] - lim, h[i + 1] + lim)
     return h
 
+# v4.12 (M2a review): roundabouts / T-junctions whose arms climb through them get a level platform.
+# Every ground sample within R studs of the centre is pinned to the junction height; the road is re-graded outside.
+LEVEL_J = {"RB4": ((470, 215), 219.1, 150.0), "RB5": ((1000, 250), 261.4, 160.0), "HC": ((1112, 256), 197.0, 120.0),
+           "RB1": ((40, 500), 71.5, 140.0)}
+def level_pins(P):
+    pin = np.zeros(len(P), bool); val = np.zeros(len(P))
+    for (cx, cy), y, R in LEVEL_J.values():
+        d = np.hypot(P[:, 0] - cx, P[:, 1] - cy) * SCALE
+        m = d < R; pin |= m; val[m] = y
+    return pin, val
+
 def profile(r):
     P = r["P"]; N = len(P); ds = SAMPLE * SCALE
     raw = np.array([terrain_at(x, y) for x, y in P])
@@ -411,6 +422,7 @@ def profile(r):
     if mode == "ground":
         h = gaussian_filter1d(raw, 6, mode="nearest") if N > 8 else raw.copy()
         h[pinned] = pv[pinned]
+        lp, lv = level_pins(P); pinned |= lp; h[lp] = lv[lp]
         if r["cls"] in ("exit", "hillclimb") or r["id"].startswith("skyline_s") :
             a = pv[0] if pinned[0] else raw[0]; b = pv[-1] if pinned[-1] else raw[-1]
             h = np.linspace(a, b, N); pinned[[0, -1]] = True; h[0], h[-1] = a, b
@@ -628,6 +640,13 @@ for r in order:
         r["amp_used"] = round(amp, 1)
         r["P"] = P; r["legs"] = legs; r["d"] = None
         N = len(P); h = np.linspace(a, b, N)
+        lp, lv = level_pins(P)
+        if lp.any():
+            a2 = lv[lp][0]; k0 = int(np.where(lp)[0].max()) + 1 if lp[0] else 0
+            k1 = int(np.where(lp)[0].min()) if lp[-1] and not lp[0] else N
+            h = np.full(N, a2)
+            if lp[0]: h[k0:] = np.linspace(a2, b, N - k0)
+            else: h[:k1] = np.linspace(a, a2, k1)
         raw = np.array([terrain_at(x, y) for x, y in P])
         r["h"] = h; r["achieved_grade"] = float((np.abs(np.diff(h)) / (SAMPLE * SCALE)).max())
         r["clearance_min"] = float((h - raw).min())
@@ -886,6 +905,8 @@ def fps(L, n):
 N_PER = {"Shinbaya": 6, "Mountains": 6, "Highway": 5, "Ginmon": 4, "Midtown": 4, "Docks": 4}
 car_spawns = []
 for d, L in spawn_c.items():
+    JX = [(470,215,170),(1000,250,180),(1112,256,150),(40,500,160),(200,740,160),(480,740,200),(262,500,160),(480,990,160),(630,1000,140)]
+    L = [c for c in L if all(np.hypot(c["q"][0]-x, c["q"][1]-y) * SCALE > R for x, y, R in JX)]
     for c in fps(L, N_PER.get(d, 3)):
         X, Z = to_studs(*c["q"])
         car_spawns.append(dict(district=d, road_kind=c["kind"], pos=[r3(X), r3(c["h"]), r3(Z)],
@@ -1008,6 +1029,10 @@ markers = dict(
                    spring=[r3(to_studs(*SPRING_C)[0]), r3(SPRING_Y), r3(to_studs(*SPRING_C)[1])],
                    stream=[[r3(to_studs(x_, y_)[0]), r3(b_), r3(to_studs(x_, y_)[1])] for x_, y_, b_ in STREAM_PTS],
                    stream_note="Spring pool at the top of the western range; a narrow stream (about 16 studs wide) runs down to the falls lip. Points: bed height, downstream order."))
+# v4.12: the hill-climb race starts on the hill climb itself, 40 studs past the HC platform (was on RB5's island)
+_hc = next(q for q in order if q["id"] == "hill_climb"); _d = np.hypot(_hc["P"][:, 0] - 1112, _hc["P"][:, 1] - 256) * SCALE
+_k = int(np.argmax(_d > 160)); _X, _Z = to_studs(*_hc["P"][_k])
+markers["race_starts"]["hakuren_hillclimb"] = [r3(_X), r3(_hc["h"][_k] + 1), r3(_Z)]
 json.dump(markers, open(f"{OUT}/markers.json", "w"), indent=1)
 
 # ---------------------------------------------------------------- report
