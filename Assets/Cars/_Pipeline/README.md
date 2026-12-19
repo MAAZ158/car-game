@@ -22,6 +22,7 @@ holes? lamps?), writes the car's `NOTES.md` and the entry in `PROGRESS_ASSETS.md
 |---|---|
 | `process_car.py` | The one entry point. Also `build <Car> --check`: builds and compares with `Export/` instead of replacing it (run it on the Kaze RS after every change here), and `propose <Car> --again` for an approved car (writes `car.proposed.json`) |
 | `raw.py` | Imports the FBX, finds the front and the four loose wheels |
+| `wheels.py` | Only when Meshy fused the wheels to the body: finds the four tyres, cuts them out (2 cm margin), closes the arches with a black liner. Stops when four are not clear |
 | `propose.py` | Seam finder: writes `car.json` and the check sheet |
 | `split.py`, `seams.py` | Fit, badges off, cut into parts along `car.json` |
 | `lowpoly.py`, `doors.py` | Reduce, bake, inner panels, jambs, hinges |
@@ -40,7 +41,7 @@ between two known places (window frame to sill, lamp to the middle of the tail, 
 nothing. The percentage on the sheet is the share of the path on a drawn line; under 45 % it also prints `CHECK`.
 
 ## Fixing car.json by hand
-- Two doors: delete `rear`, `belt_rear`, `window_rear` under `doors` and the hinges `Door_RL`, `Door_RR`. `mid` is then the door's back edge.
+- Two doors (one long door is found by itself; otherwise): delete `rear`, `belt_rear`, `window_rear` under `doors` and the hinges `Door_RL`, `Door_RR`. `mid` is then the door's back edge.
 - A badge it missed: add a box to `badges` (`x0, x1, y0, y1, z0, z1`, `fill` = `paint` or `black`; `flatten` only if it is raised).
 - Lamps in the colour of the paint: correct `outline` (points `|x|, z`).
 - Too many triangles: add `"triangles": {"Trim": 5000}` (names and defaults: `TARGET` in `lowpoly.py`).

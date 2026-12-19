@@ -3,6 +3,24 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-19 — Fused wheels, and the first new car: Kuro proposed (branch `cars`)
+**Done**
+- New shared step `_Pipeline/wheels.py`: when Meshy fused the wheels to the body, it finds the four tyres, cuts them out with a 2 cm margin
+  and closes the arches with a plain black liner. It stops when four clear wheels are not there.
+- The seam finder now recognises a coupé with one long door per side. Four-door cars take the same route as before.
+- Kuro (Stock, beginner) proposed: `Cars/Kuro/car.json`, not approved, nothing cut into parts yet.
+
+**Tested**
+- Kuro: 4 of 4 wheels cut. Two doors found, 90 to 100 % of their upright edges on drawn lines.
+- Kaze RS `build --check`: accepted, identical to v2 (44 parts, 31,472 triangles, vertices and textures the same). Its proposal is identical too.
+
+**Problems** (Kuro's `car.json` must be corrected before approval)
+- Headlamps and taillamps were not found (grey on grey): they need an outline by hand. The tailgate line hangs on the taillamps, so it is wrong too.
+- The round badges on the rear pillars were missed, and the left taillamp is wrongly boxed as lettering.
+- The right door's lower edge sits lower than the left one (Meshy drew that line only on the left).
+
+**Next:** correct Kuro's `car.json`, approve, build.
+
 ## 2026-12-19 — Reusable pipeline for Meshy cars (branch `cars`)
 **Done** (workflow and prompts: `Cars/_Pipeline/README.md`)
 - The Kaze RS scripts moved to `Cars/_Pipeline/` and are no longer tied to one car. Everything car-specific is in the car's `car.json`.

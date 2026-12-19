@@ -1,5 +1,5 @@
 # Step 0: blender -b --factory-startup --python raw.py -- <car folder> [front] -> Blender/<Car>_raw.blend
-# Imports Meshy's FBX, turns the front to +Y, finds the four loose wheels; everything else that is loose belongs to the body (HP_Body).
+# Imports Meshy's FBX, turns the front to +Y, finds the four loose wheels (fused ones: wheels.py cuts them out); everything else that is loose belongs to the body (HP_Body).
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
 from math import radians
@@ -28,7 +28,12 @@ for x in bpy.data.objects:                                             # a wheel
     if x != body and .85 < d[1]/(d[2]+1e-9) < 1.18 and .10 < d[1]/L < .25 and abs(m[0]) > .25*(hi[0]-lo[0]):
         k = ("F" if m[1] > (lo[1]+hi[1])/2 else "R")+("R" if m[0] > 0 else "L")
         if k not in wheels or d[1] > wheels[k][2]: wheels[k] = (x.name, m, d[1], a, b)
-assert len(wheels) == 4, ("STOP: Meshy's four wheels are not separate parts; found", sorted(wheels))
+bpy.context.scene["fused"] = len(wheels) < 4
+if len(wheels) < 4:                                                    # fused to the body: wheels.py cuts them out, or stops
+    import wheels as fused
+    bpy.ops.object.select_all(action='SELECT'); bpy.context.view_layer.objects.active = body
+    if len(bpy.data.objects) > 1: bpy.ops.object.join()
+    wheels = fused.cut(body); box = {body.name: box[body.name]}
 inside = lambda n: any((box[n][0] > w[3]-.01*L).all() and (box[n][1] < w[4]+.01*L).all() for w in wheels.values())
 rest = [x for x in bpy.data.objects if x != body and not inside(x.name)]
 if rest:                                                               # loose mirrors, lamps, wing...

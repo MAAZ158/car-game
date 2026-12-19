@@ -108,23 +108,32 @@ def follow(name, o, src, dst, cost=None, weak=.45):
     return c
 cells = lambda o, p: (lambda m: (m.__setitem__(tuple(np.array(p).T), True), m)[1])(np.zeros(o.hit.shape, bool))
 # ---- side windows, belt line, doors ----
-DOOR = {"front": {}, "mid": {}, "rear": {}}; EX = {}
+def coupe(o, zb):
+    """(front, back) y of one long door: two clear upright lines far apart and none where the line between two doors would be; else None"""
+    j = (o.B > .05) & (o.B < zb-.08); up = (grow(o.L, 4)[:, j] > .25).mean(1); best = lambda a, b: max((up[i], o.A[i]) for i in np.where((o.A > a) & (o.A < b))[0]); f, m, b = best(.2, .9), best(-.42, .15), best(-1., -.45)
+    return (f[1], b[1]) if min(f[0], b[0]) > .75 and m[0] < .6 else None
+DOOR = {"front": {}, "mid": {}, "rear": {}}; EX = {}; ONE = []
 for n, s in (("left", "L"), ("right", "R")):
     o = O[n]; reg = [c for c in label(o.solid & (abs(o.N[..., 0]) > .4) & o.box(-1.9, 1.3, .35, ZT)) if o.B[c[:, 1]].mean() > .45]
     if not reg: raise SystemExit("STOP: no side windows found ("+n+")")
     dlo = cells(o, reg[0]); ys = np.where(dlo.any(1))[0]; belt = np.array([o.B[np.argmax(dlo[i])] for i in ys]); BELT = lambda y, a=o.A[ys], b=belt: np.interp(y, a, b); zb = float(np.median(belt[(o.A[ys] > -.9) & (o.A[ys] < .3)])); rim = grow(dlo.astype(float), 3) > 0
     rim &= ~o.solid & o.hit & (o.B < zb+.06)[None]
+    one = coupe(o, zb); ONE.append(one is not None); y0_, y1_ = (round(one[1]+.03, 2), round(one[0]-.03, 2)) if one else (-.35, .74)
     L_ = {}                                                            # door bottom: the highest clear line along the sill (the lines under it are creases)
     for z in np.arange(-.2, .13, .02):
-        c = path(np.where(o.box(-.36, .75, z-.03, z+.03), o.cost, np.inf), o.box(.74, .745, -1, 1), o.box(-.355, -.35, -1, 1))
+        c = path(np.where(o.box(y0_-.01, y1_+.01, z-.03, z+.03), o.cost, np.inf), o.box(y1_, y1_+.005, -1, 1), o.box(y0_-.005, y0_, -1, 1))
         if c is not None: L_[z] = float(np.clip(grow(o.L, 1)[tuple(c.T)]/.3, 0, 1).mean())
-    z = max(k for k in L_ if L_[k] > .8*max(L_.values())); sill = follow("sill line "+s, o, o.box(.74, .745, -1, 1), o.box(-.355, -.35, -1, 1), np.where(o.box(-.36, .75, z-.03, z+.03), o.cost, np.inf)); z_ = o.xy(sill); zs_ = np.interp(o.A, z_[::-1, 0], z_[::-1, 1])
+    z = max(k for k in L_ if L_[k] > .8*max(L_.values())); sill = follow("sill line "+s, o, o.box(y1_, y1_+.005, -1, 1), o.box(y0_-.005, y0_, -1, 1), np.where(o.box(y0_-.01, y1_+.01, z-.03, z+.03), o.cost, np.inf)); z_ = o.xy(sill); zs_ = np.interp(o.A, z_[::-1, 0], z_[::-1, 1])
     SURE.setdefault("sill", 1)
+    if one:                                                            # the door may start ahead of the window, at the foot of the windscreen
+        F = follow("front door, front edge "+s, o, o.hit & ~o.solid & o.box(one[0]-.2, one[0]+.12, zb-.03, zb+.01), cells(o, sill[:1])); M = follow("between the doors "+s, o, rim & o.box(one[1]-.15, one[1]+.15, -1, 2), cells(o, sill[-1:]))
+        DOOR["front"][s], DOOR["mid"][s] = simple(o.xy(F)), simple(o.xy(M)); EX[s] = (o, dlo, BELT, zb, M, None); continue
     M = follow("between the doors "+s, o, rim & o.box(-.7, .1, -1, 2), cells(o, sill) & o.box(-.7, .1, -1, 2)); my = o.A[M[:, 0]]; shut = lambda m: np.where((m[:, None] & (o.B > z_[:, 1].max()+.02)[None]) | (o.B[None] < zs_[:, None]-.012), np.inf, o.cost)         # the other door lines may not use this one
     F = follow("front door, front edge "+s, o, rim & o.box(.4, 1.2, -1, 2), cells(o, sill[:1]), shut(o.A < my.max()+.2)); R = follow("rear door, back edge "+s, o, rim & o.box(-1.6, -.8, -1, 2), cells(o, sill[-1:]), shut(o.A > my.min()-.15))
     DOOR["front"][s], DOOR["mid"][s], DOOR["rear"][s] = simple(o.xy(F)), simple(o.xy(M)), simple(o.xy(R))[::-1]; EX[s] = (o, dlo, BELT, zb, M, R)
-four = SURE["rear door, back edge L"]+SURE["rear door, back edge R"] > .9; note("doors: %d (change \"doors\" if that is wrong: no \"rear\" = two doors)" % (4 if four else 2))
-o, dlo, BELT, zb, M, R = EX["L"]; mt, rt, ft = DOOR["mid"]["L"][0], DOOR["rear"]["L"][-1], DOOR["front"]["L"][0]
+if ONE[0] != ONE[1]: raise SystemExit("STOP: one side looks like a two-door car, the other does not")
+four = not ONE[0] and SURE["rear door, back edge L"]+SURE["rear door, back edge R"] > .9; note("doors: %d (change \"doors\" if that is wrong: no \"rear\" = two doors)" % (4 if four else 2))
+o, dlo, BELT, zb, M, R = EX["L"]; mt, rt, ft = DOOR["mid"]["L"][0], None if ONE[0] else DOOR["rear"]["L"][-1], DOOR["front"]["L"][0]
 # glass or black trim: the glass is what lies in the middle of the panes
 g = o.im[..., 1]; deep, edge = shrink(dlo.astype(float), 12) > 0, dlo & ~(shrink(dlo.astype(float), 4) > 0); gg, gt = np.median(g[deep]), np.median(g[edge]); tone = float(gt+.15*(gg-gt)); pane = dlo & ((g > (gg+gt)/2) == (gg > gt))
 if abs(gg-gt) < .015: note("CHECK glass and black trim have almost the same tone: look at the window frames after the build")
@@ -152,16 +161,18 @@ def outline(p):
         h += b[:-1]
     return simple(np.array(h+h[:1]), .006)[:-1]
 for nm, v, sg, hidden in (("head", "front", 1, NEUTRAL), ("tail", "rear", -1, RED)):
-    pts = []
-    for w in (v, "left", "right"):
-        q = O[w]; c = q.im; m = q.hit & (abs(q.X[..., 0]) > (.3 if sg > 0 else .22)) & (q.X[..., 1]*sg > 1.5) & (q.X[..., 2] > (.1 if sg > 0 else .3)) & (q.X[..., 2] < .95)
-        if hidden: m &= q.paint & ~q.main                             # same colour as the paint: look for islands inside a dark frame
-        else: m &= (~q.paint & q.solid & (c.mean(2) > .17) & (c@PW < .12)) if sg > 0 else (~q.paint & (c[..., 0]-c[..., 1] > .28))
-        l = label(m)
-        if hidden:
-            for a in l: c_ = cells(q, a); g_ = (grow(c_.astype(float), 3) > 0) & ~(grow(c_.astype(float), 1) > 0); m[tuple(a.T)] &= (q.solid | ~q.paint)[g_].mean() > .8
+    for hidden in dict.fromkeys((hidden, hidden or NEUTRAL)):          # no lamp by its colour on a grey car: look for framed islands
+        pts = []
+        for w in (v, "left", "right"):
+            q = O[w]; c = q.im; m = q.hit & (abs(q.X[..., 0]) > (.3 if sg > 0 else .22)) & (q.X[..., 1]*sg > 1.5) & (q.X[..., 2] > (.1 if sg > 0 else .3)) & (q.X[..., 2] < .95)
+            if hidden: m &= q.paint & ~q.main                             # same colour as the paint: look for islands inside a dark frame
+            else: m &= (~q.paint & q.solid & (c.mean(2) > .17) & (c@PW < .12)) if sg > 0 else (~q.paint & (c[..., 0]-c[..., 1] > .28))
             l = label(m)
-        pts += [q.X[tuple(a.T)] for a in l if len(a) > 40]
+            if hidden:
+                for a in l: c_ = cells(q, a); g_ = (grow(c_.astype(float), 3) > 0) & ~(grow(c_.astype(float), 1) > 0); m[tuple(a.T)] &= (q.solid | ~q.paint)[g_].mean() > .8
+                l = label(m)
+            pts += [q.X[tuple(a.T)] for a in l if len(a) > 40]
+        if pts: break
     pts = [p for p in pts if len(p) > .25*max(map(len, pts))]
     if not pts:
         note("CHECK %slamps: not found, this box is a guess" % nm); pts = [np.array([[x, 2.1*sg, z] for x in (.5, .85) for z in ((.25, .42) if sg > 0 else (.5, .65))])]; hidden = True
@@ -183,8 +194,9 @@ for y in np.arange(Y0+.05, -1.2, .03):
         if len(up_) > 1 and (sample(T, uv[up_[0][2]].mean(0)[None])[0]@PW < PT) and [h for h in hits if h[1] < -.2 and up_[1][0]+.03 < h[0] < up_[0][0]]: gap.append(y); deck.setdefault(round(float(y), 3), []).append(up_[1][0])
         elif up_: deck.setdefault(round(float(y), 3), []).append(up_[0][0])
 if len(gap) > 4:
-    a, b = min(gap), max(gap); ks = [k for k in sorted(deck) if a-.06 <= k <= b+.06 and np.median(deck[k]) > max(deck[j][0] for j in deck if j <= b)-.35]; dk = np.array([(k, np.median(deck[k])) for k in ks]); dk[:, 1] = np.maximum.accumulate(dk[:, 1]); wx = float(np.nanmax(abs(P[(P[:, 1] > a) & (P[:, 1] < b) & (P[:, 2] > np.interp(P[:, 1], dk[:, 0], dk[:, 1])+.06) & (abs(P[:, 0]) < .95)][:, 0])))
-    WING = {"y": round(float(b+.06), 3), "cut_y": round(float(b+.01), 3), "z": round(float(dk[:, 1].min()+.03), 3), "x": round(wx+.05, 3), "clear": .035, "deck": r3(simple(dk, .008))}
+    a, b = min(gap), max(gap); ks = [k for k in sorted(deck) if a-.06 <= k <= b+.06 and np.median(deck[k]) > max(deck[j][0] for j in deck if j <= b)-.35]; dk = np.array([(k, np.median(deck[k])) for k in ks]); dk[:, 1] = np.maximum.accumulate(dk[:, 1]); wp = abs(P[(P[:, 1] > a) & (P[:, 1] < b) & (P[:, 2] > np.interp(P[:, 1], dk[:, 0], dk[:, 1])+.06) & (abs(P[:, 0]) < .95)][:, 0])
+    if len(wp):                                                        # nothing above the deck = it was the rear window over the boot
+        wx = float(wp.max()); WING = {"y": round(float(b+.06), 3), "cut_y": round(float(b+.01), 3), "z": round(float(dk[:, 1].min()+.03), 3), "x": round(wx+.05, 3), "clear": .035, "deck": r3(simple(dk, .008))}
 # ---- tailgate or boot lid: lower edge from behind (both halves folded together), upper edge from above ----
 r = O["rear"]; NX = r.im.shape[0]//2; fold = lambda a, f=np.maximum: f(a[NX:], a[:NX][::-1]); fs, fh, fL = fold(r.solid), fold(r.hit), (r.L[NX:]+r.L[:NX][::-1])/2; FA = r.A[NX:]; fc_ = toll(fL, fh & ~fs)
 tl = OUT3["tail"]; lamp = np.zeros_like(fs); lamp[np.clip((abs(tl[:, 0])/H).astype(int), 0, NX-1), np.clip(((tl[:, 2]-r.b0)/H).astype(int), 0, r.im.shape[1]-1)] = True; lamp = grow(lamp.astype(float), 2) > 0

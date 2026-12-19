@@ -63,7 +63,7 @@ def repaint(sel, colour, pad=1.5):
     print("repainted faces", sel.sum(), "texels", n)
 box = lambda x0, x1, y0, y1, z0, z1: (c[:, 0] > x0) & (c[:, 0] < x1) & (c[:, 1] > y0) & (c[:, 1] < y1) & (c[:, 2] > z0) & (c[:, 2] < z1)
 for b in C["badges"]: print(b["name"], end=": "); repaint(box(*b["box"]), FILL[b["fill"]])
-for sy in (1, -1):                                                    # red brake smears inside the wheel wells
+for sy in (1, -1) if not bpy.context.scene.get("fused") else ():      # red brake smears inside the wheel wells (cut-out wheels: the wells are already black, the arch is narrower)
     repaint((np.hypot(c[:, 1]-1.4*sy, c[:, 2]) < .42) & (c[:, 2] < .37) & (abs(c[:, 0]) < .955), BLACK)
 for b in C["specks"]: print(b["name"], end=": "); repaint(box(*b["box"]), FILL[b.get("fill", "paint")])
 
