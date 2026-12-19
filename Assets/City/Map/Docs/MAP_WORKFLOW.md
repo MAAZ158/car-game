@@ -1,8 +1,8 @@
 # Map v2: how the map is made (workflow, data, tools, status)
 
 A self-contained overview of the new map for the Roblox car game: what it is, how it is produced, how it is
-built in Roblox Studio, how it is checked, and where it stands. State as of **19 Dec 2026, data v4.12, stage M2b**
-(branch `map-v2`; after the owner's first test drive).
+built in Roblox Studio, how it is checked, and where it stands. State as of **19 Dec 2026, data v4.12, stage M2b2**
+(branch `map-v2`; after the owner's hand drive of M2b).
 
 All sizes are Roblox **studs**. Y is height, **north is −Z**. Images are in `Assets/Previews/` and are linked below
 with paths relative to this file.
@@ -165,8 +165,8 @@ Each builder is a Luau ModuleScript run once in edit mode. It removes only what 
    stop 8 studs before it.
 4. **Tunnels:** 24 clear. Where the ground above has at least 5 studs of cover it gets walls and a roof and only the
    inside is carved. Where it doesn't, it's an open cut with retaining walls and a concrete portal face where the cover starts.
-5. **Rails:** metal guard rails just outside the edge where the road sits more than 6 above the ground beside it, or (since M1e)
-   where water or a drop is within 12 studs (quays). Rails never stand on a road and stay open across junction mouths.
+5. **Rails (M2b2):** metal guard rails 1 stud outside both edges of every ground road except `local` streets and alleys. They stay
+   open at junction mouths (12 studs beyond the other road), dealership plots, the Marketplace, car spawns, turnaround pads and barriers.
    City rails go in `Expressway/`, because the mini map draws every part in `Roads/`.
 6. **Terrain conform:** fill under roads that float, clear terrain that pokes through, and a 12-stud skirt at road
    height beside ground roads, then a 24-stud slope down to the natural ground. A skirt block is skipped
@@ -178,6 +178,9 @@ Each builder is a Luau ModuleScript run once in edit mode. It removes only what 
    (at most 5 passes), because one clear leaves partly filled voxels at the edges.
 9. **Corner patches (M1i):** where a road joins another at a shallow angle, its strip carries on under the other road's edge,
    so no part of the lane stays unpaved.
+10. **Smooth joints (M2b2):** where two slabs can't meet flush (a bend on a slope, a banked mouth), that stretch is a strip of
+   wedges (`RoadStrip`) sharing its neighbours' end edges, so the surface is continuous. Its slab stays just below for the mini map.
+   `SURFACE_ONLY = true` rebuilds all this without touching the terrain.
 
 The other builders: **BuildMarkers** (plots 110×120, car spawns, home spawns, labels), **BuildDealerships** (25 dealership
 buildings on the plots), **BuildMarketplace** (hall plus 24 car spots on the lot), **BuildWaterfall** (two textured
@@ -194,6 +197,7 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 |---|---|---|
 | Terrain height | ray down at RB3, RB5, K1, SUMMIT, X1 vs `markers.json` | \|Δ\| ≤ 3 |
 | Junction step | 4-stud grid within 80 studs of every junction and road-end mouth; top faces of ground slabs only; height step between neighbours with the grade removed | ≤ 0.5 |
+| Surface lips (M2b2) | every road, every stud, at the centre and 4 studs inside both edges; height change that neither surface's slope explains | ≤ 0.10 |
 | Rails on roads | every `GuardRail` tested for overlap with road slabs | 0 |
 | Feet | deck top vs ground-road top where they meet | \|Δ\| ≤ 0.2 |
 | Tunnel cover | covered vs open-cut length per tunnel | reported |
@@ -223,6 +227,23 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 | M1g | v4.8 | Owner's test-drive fixes: curve wedges, junction pads, turnaround pads, barriers; 55 loose road ends joined or trimmed in the data; mini map split into chunks | open ends FAIL: 12 (8 in the data, 4 pier ends with kerbs); junction step FAIL: 44 pairs (0.02%) at 14 places, max 1.08; all other gates pass; mini map 196,453 in 2 chunks |
 | M1h | v4.9 | Road ends snap to centrelines, midtown_2 / torii_lane / r7_access fixed in the data; terrain sweep, square pads at right-angle turns | open ends PASS; junction step FAIL: 43 pairs (0.02%) at 16 places, max 1.08; all other gates pass; mini map 193,983 in 2 chunks |
 | M1i | v4.10 | Mountain spring and stream above Ryusei Falls; fold-backs fixed and OSM-bound stubs kept in the data; corner patches | junction step FAIL: 48 pairs (0.02%) at 16 places, max 1.08; stream surface 4–14 below the expected height; all other gates pass; mini map 194,720 in 2 chunks |
+
+### M2b2 gate results
+Data v4.12, terrain not touched. Road surfaces, rails and the U1/U6 underpasses rebuilt.
+
+| Gate | Result |
+|---|---|
+| Surface lips ≤ 0.10 | PASS: largest 0.10 in 674,772 samples (before: 1,536 over, worst 2.56) |
+| Junction paths (97 arm pairs) | PASS: 0 off-road, 0 props; largest change over 2 studs 0.39 (hill climb's own slope) |
+| Open ends | PASS: 4 pier ends with kerbs only |
+| Curve joints | widest gap 0.02; terrain above a road 0 of 166,643 |
+| Rails | 4,475 parts, 174,725 studs; 0 in a drive corridor, at a car spawn or across a plot's front |
+| Underpasses | U1 and U6 200 long; roof 32.7 / 59.6 above the road, lamps 23.7; terrain inside 0 |
+| Terrain | identical at 34,225 grid points and the 5 check points |
+| Mini map | PASS: 200,210 bytes, 2 chunks |
+| Parts | Roads 6,845, Expressway 27,078 (was 1,982), Touge 2,836, JunctionProps 928 |
+
+Playtest jolts before and after are in `Assets/PROGRESS_ASSETS.md`. Previews: `Assets/Previews/2026-12-19_map-m2b2/`.
 
 ### M2b gate results
 Data v4.12. Every ring and box is now level, at the mean height of its arms. If an arm is more than 1 off, that junction falls back to a fitted plane (none does).

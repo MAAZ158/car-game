@@ -3,6 +3,43 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-19 — Map M2b2: smooth road surfaces, rails on all roads, 200-stud underpasses (branch `map-v2`)
+- **Data still v4.12, no terrain import.** BuildRoads (`SURFACE_ONLY = true`) then BuildJunctions; the other four tools were not rerun. Terrain identical before and after at 34,225 grid points and at RB3, RB5, K1, SUMMIT, X1.
+- **Smooth joints: NEXT.md option d, a continuous surface made of wedges.**
+  - Where two slabs are in line and at the same grade, they still overlap by 4. Where they only differ in grade, both end at the joint.
+  - Where they can't meet flush (a bend on a slope, a banked mouth, a side road joining), that stretch becomes a strip of wedges (`RoadStrip`, in `City.Expressway`) sharing its neighbours' end edges. Its slab stays just below, so the mini map still draws it.
+  - Junction pads, turnaround pads and corner patches are built from the same wedges.
+  - **Not done as written:** the 0.25% grade rule for merging runs. The data's heights are rounded to 0.1, so it would break up straight roads for nothing.
+- **Parts:** Roads 6,793 → 6,845, Expressway 1,982 → 27,078, Touge 1,234 → 2,836, JunctionProps 676 → 928. About 23,000 of the new parts are wedges.
+- **Rails:** 4,475 parts, 174,725 studs (connector 48,433, highway 37,138, arterial 31,382, skyline 18,002, exit 13,788, pass 12,759, hill climb 8,152, circuit 4,818, junction 252). None on `local` or alleys. None inside tunnels' open cuts either: their retaining walls stand at the road edge.
+- **Underpasses U1 and U6:** 200 long, walls, roof, portal bands with the name and "16 studs", 5 lamps each, 40 apart. Roof 32.7 (U1) and 59.6 (U6) above the road.
+- **Gates:**
+  - **Surface lips: PASS.** 674,772 samples, largest step 0.10 (limit 0.10). Before: 1,536 over the limit, worst 2.56. Largest left: ginmon_back/midtown_3 at (−800, 2336), 0.1000, two parallel streets 0.1 apart in the data. A "lip" is a height change that neither surface's own slope explains: a 14% road rises 0.14 per stud by itself.
+  - **Two pinholes** under 1 stud at road edges: alley_k1 (−1546, −323), tekko_cross (−3703, 2665).
+  - **Junction paths (97 pairs): PASS.** No hole, no terrain, no prop in a lane; largest change over 2 studs 0.39, on the hill climb's own slope.
+  - **Open ends: PASS** (4 pier ends with kerbs). **Curve joints:** widest gap 0.02. **Terrain above a road:** 0 of 166,643.
+  - **Rails: PASS.** 0 inside a drive corridor, 0 at a car spawn, 0 across a plot's front. 6 rails at sharp inside corners stand on the new corner fill, outside the road's width.
+  - **Headroom: PASS.** Lowest thing over a lane: U1's lamps, 23.7. In U6 the road-closed sign (already there) stands 7 above the road at its barrier. Terrain inside: 0.
+  - **Mini map: PASS.** 200,210 bytes in 2 chunks.
+- **Playtest** (same script, car and routes before and after, 50 studs/s; largest vertical jolt, then 99th percentile, studs/s per frame):
+
+| Route | Largest before | after | 99% before | after |
+|---|---|---|---|---|
+| Kagero Pass through RB4 | 1.93 | 1.24 | 0.81 | 0.56 |
+| Kagero Pass through RB5 | 1.98 | 1.76 | 1.37 | 0.76 |
+| Nagamichi through RB1 | 1.50 | 0.53 | 0.52 | 0.38 |
+| Hakuren Rd through HC | 2.36 | 1.90 | 1.90 | 0.76 |
+| HC, first 400 of the hill climb | 2.63 | **2.81** | 0.73 | **1.01** |
+| J1 | 0.86 | 0.34 | 0.68 | 0.31 |
+| U1 | 0.50 | 0.33 | 0.31 | 0.27 |
+| U6 | not recorded | 0.28 | not recorded | 0.23 |
+
+  All arrived, upright ≥ 0.99. The hill climb got slightly worse: its largest jolt is at (4005, −2773), where the level platform turns straight into the climb. That is a kink in the data's heights, not a lip.
+- **For the map Claude:** the sudden grade changes left (foot of the hill climb, RB5 west at (2937, −2731), RB4 west at (−1155, −3089)) need the heights eased over 30–60 studs in the data.
+- **Not checked:** driving by hand, and frame rate on a phone with 25,000 more parts.
+- **Previews:** `Assets/Previews/2026-12-19_map-m2b2/`.
+- **Next:** owner saves the place (File > Save), then M2c (U3, U7, IC1–IC3).
+
 ## 2026-12-19 — Map M2b: data v4.12, level mountain junctions, ring underpasses (branch `map-v2`)
 - **Data v4.12 loaded, terrain re-imported by the owner.** Δ: RB3 −0.08, RB5 −0.60, K1 −0.19, SUMMIT +0.01, X1 −0.32, RB1 −0.73, RB4 −0.61, HC −0.53. All six tools built in order; BuildRoads once.
 - **BuildJunctions:**
