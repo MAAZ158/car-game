@@ -14,25 +14,17 @@ integration happen on the main PC (see "For the integration").
 | Branding found | raised "H" badges on grille and hatch, lettering at the hatch's lower right, wheel-centre caps. No number plates; a plain panel in the lower grille |
 
 **AI identifiers:** every PNG has an XMP block: `meshy:AIGenerated="true"`, `meshy:ContentID=01a2760f-6853-7435-828f-e59cd4182c13`,
-`meshy:Provider="Meshy"`, `meshy:System="meshy-6-lite"`, `dc:publisher="Meshy"`. `keep_xmp.js` copies it into every texture
+`meshy:Provider="Meshy"`, `meshy:System="meshy-6-lite"`, `dc:publisher="Meshy"`. `_Pipeline/keep_xmp.js` copies it into every texture
 we derive, and it is in the exported FBX's embedded textures. Not checked: whether Roblox keeps it after upload. Meshes
 carry no identifier of their own.
 
-## Rebuild (background Blender 5.3, about 3 minutes; paths are relative to the scripts)
-Needs `Source/` (unzipped) and the scripted car's `Civic_Type_R/Blender/Civic_Type_R_export.blend` (wheels, interior; from its
-`detail.py` + `export_prep.py`).
-0. `raw.py` → `_raw.blend`: imports the FBX, checks 225,196 triangles, turns the front to +Y, separates the loose parts (`HP_Body`).
-1. `split.py` → `_split.blend`: fits to the chassis, removes hidden faces, repaints badges and specks, refines the mesh where
-   the texture changes colour, cuts the parts, then smooths every border line. `seams.py` holds the door and hatch lines.
-2. `lowpoly.py` → `_export.blend` + `Textures/`: reduces each part (border vertices stay, so no cracks), new UVs, bakes, adds
-   wheels and interior. `doors.py` (called by it) adds inner panels, jambs, pillars and the hinge origins.
-3. `node keep_xmp.js <source base colour png> Textures/*.png`, then `export.py` → `Export/` (FBX + the 7 textures it uses).
-4. Checks: `check_doors.py` (what each door cuts through while opening), `previews.py -- <folder>` (one-sided materials, like Roblox).
-5. `build_test_car.luau` (Studio edit mode, AssetTests only) still expects the old 30 parts.
+## Rebuild (about 2 minutes)
+`python Assets/Cars/_Pipeline/process_car.py build Kaze_RS_Meshy --check` rebuilds the car from `Source/` and `car.json` and compares it with
+`Export/` (without `--check` it replaces `Export/`). Steps and scripts: `Assets/Cars/_Pipeline/README.md`. Everything that is special to this car
+(fit, badges, lamps, seam lines, hinges) is in `car.json`; its lines were drawn by hand, the seam finder came later.
+Proven on 2026-12-19: 44 parts, same triangles, vertices and textures as v2.
 
-Cut positions for this car (metres, origin DriveSeat, front +Y; exact polylines in `seams.py`, another Meshy car needs new ones):
-front door edge y .96 to .80, between the doors y −.19 to −.25, rear door's back edge y −.60 (sill) to −1.29 (belt);
-tailgate top edge y −1.36 to −1.47, sides x ±.60 to ±.71, lower edge z .36. Lamps stay on the body.
+`Blender/scripts/build_test_car.luau` (Studio edit mode, AssetTests only) still expects the old 30 parts.
 
 ## Result
 - Size: body 7.15 × 16.50 studs, wheelbase 10, track 5.8, front −Z.

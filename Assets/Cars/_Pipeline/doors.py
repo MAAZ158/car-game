@@ -1,6 +1,7 @@
 # Makes the cut doors and tailgate openable (called by lowpoly.py): inner panels + rims, body-side jambs, B-pillars, cabin closures, hinge origins.
 # One-sided on purpose (Roblox culls back faces): everything visible with a door open has its own face.
 import bpy, bmesh, numpy as np, seams
+from common import C
 from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
@@ -106,7 +107,7 @@ def box(lo, hi):
     c = [(x, y, z) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]
     q = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]; return c, [t for a, b, d, e in q for t in ((a, b, d), (a, d, e))]
 def build(out, interior):
-    body = out["Trim"]; hinges = {}
+    body = out["Trim"]; hinges = C["hinges"]; CB = C["cabin"]; b0, b1 = CB["belt"]; fw, bt, ln = CB["firewall"], CB["boot"], CB["lining"]
     # ---- cabin closures: the old door cards (two long boxes) go; firewall and boot side walls come ----
     bm = bmesh.new(); bm.from_mesh(interior.data); seen = set(); kill = []
     for v in bm.verts:
@@ -120,22 +121,22 @@ def build(out, interior):
         y = [a.co.y for a in isl]; x = [a.co.x for a in isl]
         if max(y)-min(y) > 2.5 and max(x)-min(x) < .25: kill += isl
     assert len(kill) == 16, len(kill); bmesh.ops.delete(bm, geom=kill, context='VERTS'); bm.to_mesh(interior.data); bm.free()
-    add(interior, *box((-.72, .88, -.12), (.72, .96, .63)))
+    add(interior, *box((-.72, fw[0], -.12), (.72, fw[1], fw[2])))
     for s in (-1, 1):
-        for lo, hi in (((.630, -1.92, -.07), (.640, -1.05, .625)), ((.630, -1.92, .610), (.78, -1.28, .625))):
+        for lo, hi in (((.630, bt[0], -.07), (.640, -1.05, bt[1])), ((.630, bt[0], bt[1]-.015), (.78, -1.28, bt[1]))):
             add(interior, *box((min(lo[0]*s, hi[0]*s), lo[1], lo[2]), (max(lo[0]*s, hi[0]*s), hi[1], hi[2])))
-    up = lambda t: (t[..., 2] > .66) & (t[..., 1] < .95) & (t[..., 1] > -2.1)
+    up = lambda t: (t[..., 2] > ln[0]) & (t[..., 1] < ln[2]) & (t[..., 1] > ln[1])
     liner(out["Paint"], interior, up, .012, 260); liner(out["Trim"], interior, up, .012, 200)
     # ---- doors ----
     for s, n in ((-1, "L"), (1, "R")):
-        names = ["DoorF"+n, "DoorR"+n]; sets = [[out[k], out[k+"_T"], out[k+"_G"]] for k in names]
-        vs, fs, _ = union(sets[0]+sets[1]); N = vnorm(vs, fs); lp = max(loops(fs), key=lambda l: length(vs, l)); X = vs[lp]; inn = inward(vs, lp, N)
+        names = ["DoorF"+n]+["DoorR"+n]*seams.REAR; sets = [[out[k], out[k+"_T"], out[k+"_G"]] for k in names]
+        vs, fs, _ = union(sum(sets, [])); N = vnorm(vs, fs); lp = max(loops(fs), key=lambda l: length(vs, l)); X = vs[lp]; inn = inward(vs, lp, N)
         bv = BVHTree.FromPolygons(vs.tolist(), fs.tolist())
-        w = np.clip((X[:, 2]-.60)/.12, 0, 1); Y = X.copy(); Y[:, 0] = s*(.62*(1-w)+(abs(X[:, 0])-.05)*w); Y -= inn*.015; add(body, *strip(X, Y, inn))          # jamb, a little wider inside so the door edge swings clear
+        w = np.clip((X[:, 2]-b0)/(b1-b0), 0, 1); Y = X.copy(); Y[:, 0] = s*(CB["inner_x"]*(1-w)+(abs(X[:, 0])-.05)*w); Y -= inn*.015; add(body, *strip(X, Y, inn))          # jamb, a little wider inside so the door edge swings clear
         ring = []
-        for z in (-.03, .2, .42, .60, .70, .86, 1.02):                                                                                         # B-pillar behind the gap between the doors
-            m = np.array(seams.MID[s]); y = np.interp(z, m[::-1, 1], m[::-1, 0]) if z < .647 else np.interp(z, [.647, .9, 1.1], [m[0, 0], -.30, -.33])
-            sk = min(abs(h[0].x) for h in (bv.ray_cast(Vector((s*2, y+d, z)), Vector((-s, 0, 0))) for d in (-.055, -.02, .02, .055)) if h[0] is not None); xo = sk-(.070 if z < .65 else .038)
+        for z in CB["pillar_z"] if seams.REAR else ():                                                                                         # B-pillar behind the gap between the doors
+            m = np.array(seams.mid(s)); up = np.array([m[0]]+seams.D["pillar"]); y = np.interp(z, m[::-1, 1], m[::-1, 0]) if z < m[0, 1] else np.interp(z, up[:, 1], up[:, 0])
+            sk = min(abs(h[0].x) for h in (bv.ray_cast(Vector((s*2, y+d, z)), Vector((-s, 0, 0))) for d in (-.055, -.02, .02, .055)) if h[0] is not None); xo = sk-(.070 if z < m[0, 1]+.003 else .038)
             ring.append([(s*xo, y+.055, z), (s*xo, y-.055, z), (s*(xo-.06), y-.055, z), (s*(xo-.06), y+.055, z)])
         pv = np.array(ring).reshape(-1, 3); pf = []
         for i in range(len(ring)-1):
@@ -143,22 +144,25 @@ def build(out, interior):
             for k in range(4):
                 a, b, d, e = i*4+k, i*4+(k+1) % 4, i*4+4+(k+1) % 4, i*4+4+k
                 for t in ((a, b, d), (a, d, e)): q = np.cross(pv[t[1]]-pv[t[0]], pv[t[2]]-pv[t[0]]); pf.append(t if q@(pv[list(t)].mean(0)-c) > 0 else t[::-1])
-        add(interior, pv, pf)
+        if ring: add(interior, pv, pf)
         for nm, objs in zip(names, sets):
-            dp = lambda v, N: np.stack([-s*np.interp(v[:, 2], [.60, .72], [.05, .02]), 0*v[:, 0], 0*v[:, 0]], 1)
-            mirror = (lambda c: (c[:, 1] > .36) & (c[:, 1] < .80) & (c[:, 2] < .81) & (c[:, 2] > .56) & (abs(c[:, 0]) > .885-(c[:, 2]-.62)*.3)) if nm[4] == "F" else None
+            dp = lambda v, N: np.stack([-s*np.interp(v[:, 2], [b0, b1], [.05, .02]), 0*v[:, 0], 0*v[:, 0]], 1)
+            q = seams.D.get("mirror"); mirror = (lambda c: (c[:, 1] > q["y"][0]) & (c[:, 1] < q["y"][1]) & (c[:, 2] < q["z"][1]) & (c[:, 2] > q["z"][0]) & (abs(c[:, 0]) > q["x"]-(c[:, 2]-q["z"][0]-.06)*.3)) if nm[4] == "F" and q else None
             # the mirror test may only touch the black part, never the paint
-            co = np.array([v.co for v in objs[0].data.vertices]); ymax = co[:, 1].max(); e = co[:, 1] > ymax-.04; h = (s*abs(co[e, 0]).max(), ymax, .30)
             if mirror:
                 tri_T = {tuple(np.round(c, 4)) for c in (np.mean([objs[1].data.vertices[i].co for i in p.vertices], 0) for p in objs[1].data.polygons)}
                 base = mirror; mirror = lambda c, base=base, tri_T=tri_T: base(c) & np.array([tuple(np.round(q, 4)) in tri_T for q in c])
-            shell(objs, objs[1], objs[2], dp, mirror, 250); origin(objs, h); hinges[nm] = h
+            shell(objs, objs[1], objs[2], dp, mirror, 250); origin(objs, hinges["Door_"+nm[4:]])
     # ---- tailgate ----
-    objs = [out["Tailgate"], out["Tailgate_T"], out["Tailgate_G"]]
-    vs, lp, inn = shell(objs, objs[1], objs[2], lambda v, N: np.stack([0*v[:, 0], np.interp(v[:, 2], [.62, .74], [.026, 0]), np.interp(v[:, 2], [.62, .74], [0, -.025])], 1), None, 420, .014); N = vnorm(*union(objs[:1])[:2])
-    X = vs[lp]; c = np.array([0, -1.7, .45]); d = c-X; d /= np.linalg.norm(d, axis=1)[:, None]; Y = X+d*.07; low = (X[:, 2] < .675) & (X[:, 1] < -2.08); Y[low] = np.c_[np.clip(X[low, 0], -.72, .72), np.full(low.sum(), -2.08), X[low, 2]-.004]; Y -= inn*.015
+    T = seams.T; d0, d1 = b0+.02, b1+.02
+    if "Tailgate_T" not in out:                                        # a plain boot lid: its inner panel still needs a trim part
+        me = bpy.data.meshes.new("Tailgate_Trim"); me.uv_layers.new(name="UVMap"); out["Tailgate_T"] = bpy.data.objects.new("Tailgate_Trim", me); bpy.context.scene.collection.objects.link(out["Tailgate_T"])
+    objs = [out[k] for k in ("Tailgate", "Tailgate_T", "Tailgate_G") if k in out]
+    vs, lp, inn = shell(objs, objs[1], objs[-1], lambda v, N: np.stack([0*v[:, 0], np.interp(v[:, 2], [d0, d1], [.026, 0]), np.interp(v[:, 2], [d0, d1], [0, -.025])], 1), None, 420, .014); N = vnorm(*union(objs[:1])[:2])
+    X = vs[lp]; c = np.array(T["centre"]); lz, ly, lx = T["ledge"]; d = c-X; d /= np.linalg.norm(d, axis=1)[:, None]; Y = X+d*.07; low = (X[:, 2] < lz) & (X[:, 1] < ly); Y[low] = np.c_[np.clip(X[low, 0], -lx, lx), np.full(low.sum(), ly), X[low, 2]-.004]; Y -= inn*.015
     add(body, *strip(X, Y, inn))
-    wing = out.pop("Wing"); t = objs[1]; bpy.ops.object.select_all(action='DESELECT'); wing.select_set(True); t.select_set(True); bpy.context.view_layer.objects.active = t; bpy.ops.object.join()
-    top = X[X[:, 1] > -1.48]; h = (0, top[:, 1].max(), top[:, 2].max()); origin(objs, h); hinges["Tailgate"] = h
+    wing, t = out.pop("Wing", None), objs[1]
+    if wing: bpy.ops.object.select_all(action='DESELECT'); wing.select_set(True); t.select_set(True); bpy.context.view_layer.objects.active = t; bpy.ops.object.join()
+    origin(objs, hinges["Tailgate"])
     print("TURNED", {o.name: face_out(o) for o in out.values()})
     for k, h in hinges.items(): print("HINGE", k, [round(float(c), 4) for c in h])

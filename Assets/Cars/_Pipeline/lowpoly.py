@@ -1,5 +1,5 @@
-# Step 2: blender -b Kaze_RS_Meshy_split.blend --python lowpoly.py -> Kaze_RS_Meshy_export.blend + Textures/*.png
-# Decimates each part, gives it new UVs, bakes the cleaned Meshy texture onto them, adds the scripted car's wheels + interior.
+# Step 2: blender -b <Car>_split.blend --python lowpoly.py -- <car folder> -> <Car>_export.blend + Textures/*.png
+# Decimates each part, gives it new UVs, bakes the cleaned Meshy texture onto them, adds the library's wheels + interior.
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
 from mathutils.kdtree import KDTree
@@ -10,7 +10,8 @@ TARGET = {"Paint": 6900, "Trim": 5350, "Glass": 420, "Wing": 800, "LensL": 90, "
 NAME = {"Paint": "Body_Paint", "Trim": "Trim_Black", "LensL": "Light_HousingL", "LensR": "Light_HousingR", "Tailgate_T": "Tailgate_Trim", "Tailgate_G": "Tailgate_Glass"}
 for w in ("FL", "FR", "RL", "RR"):
     TARGET.update({"Door"+w: 480, "Door"+w+"_T": 330 if w[0] == "F" else 130, "Door"+w+"_G": 90}); NAME.update({"Door"+w: "Door_"+w, "Door"+w+"_T": "Door_"+w+"_Trim", "Door"+w+"_G": "Door_"+w+"_Glass"})
-PAINT = ["Paint", "DoorFL", "DoorFR", "DoorRL", "DoorRR", "Tailgate"]                                             # every part the shop colours
+TARGET.update(C.get("triangles", {})); TARGET = {k: v for k, v in TARGET.items() if "HP_"+k in D.objects}          # car.json can change a budget; a part the car does not have is skipped
+PAINT = [k for k in ("Paint", "DoorFL", "DoorFR", "DoorRL", "DoorRR", "Tailgate") if k in TARGET]                                             # every part the shop colours
 def active(o):
     bpy.ops.object.select_all(action='DESELECT'); o.hide_set(False); o.select_set(True); bpy.context.view_layer.objects.active = o
 # nearest high-poly normal, so decimated parts keep the original shading across the part borders
@@ -74,14 +75,15 @@ for o in out.values(): o.hide_render = False
 raw = {k: D.images.new("raw_"+k, *([1024]*2 if k == "Paint" else [512]*2)) for k in PAINT}
 for k, i in raw.items(): bake([out[k]], i)
 it = D.images.new("trim_raw", 1024, 1024); bake(grp, it)
-ih = D.images.new("housing_raw", 1024, 1024); bake([out["LensL"], out["LensR"]], ih)
+ih = D.images.new("housing_raw", 1024, 1024); bake([out[k] for k in ("LensL", "LensR") if k in out], ih)
 px = lambda i: np.array(i.pixels[:], np.float32).reshape(i.size[1], i.size[0], 4)
 def save(a, name):
-    i = D.images.new(name, a.shape[1], a.shape[0], alpha=True); i.alpha_mode = 'STRAIGHT'; i.pixels.foreach_set(a.astype(np.float32).reshape(-1)); i.filepath_raw = ROOT+"\\Textures\\"+name+".png"; i.file_format = 'PNG'; i.save(); return i
-# paint overlays: black lines, alpha = how much darker than the flat Meshy blue. The part's own Color shows through the rest.
+    i = D.images.new(name, a.shape[1], a.shape[0], alpha=True); i.alpha_mode = 'STRAIGHT'; i.pixels.foreach_set(a.astype(np.float32).reshape(-1)); i.filepath_raw = os.path.join(TEXDIR, name+".png"); i.file_format = 'PNG'; i.save(); return i
+PW, PC = np.array(C["paint"]["weights"], np.float32), C["paint"]["colour"]; ch = int(np.argmax(PC))
+# paint overlays: black lines, alpha = how much darker than the flat Meshy paint (in its brightest channel). The part's own Color shows through the rest.
 key = lambda c: tuple(round(x, 5) for x in c); owner = {k: {key(v.co) for v in out[k].data.vertices} for k in PAINT}
 for k in PAINT:
-    a = px(raw[k]); H = a.shape[0]; ov = np.zeros_like(a); al = np.clip((.86-a[..., 2])/.45, 0, 1)*.85; al[(a[..., 2] < .02) & (a[..., 0] < .02) & (a[..., 1] < .02)] = 0   # unbaked texels
+    a = px(raw[k]); H = a.shape[0]; ov = np.zeros_like(a); al = np.clip((.86-a[..., ch]/PC[ch])/.45, 0, 1)*.85; al[(a[..., 2] < .02) & (a[..., 0] < .02) & (a[..., 1] < .02)] = 0   # unbaked texels
     me = out[k].data; uvl = me.uv_layers[0].data; others = set().union(*(owner[q] for q in PAINT if q != k)); cnt = {}; ln, fr = np.zeros((H, H)), np.ones((H, H))
     for p in me.polygons:
         for e in p.edge_keys: cnt[e] = cnt.get(e, 0)+1
@@ -96,15 +98,14 @@ for k in PAINT:
             if shut: ln[gy, gx] = np.maximum(ln[gy, gx], .85*np.clip(hw+.5-dist, 0, 1))
             else: fr[gy, gx] = np.minimum(fr[gy, gx], np.clip(dist-hw+.5, 0, 1))                          # Meshy's ragged dark fringe next to glass, lamps and trim
     ov[..., :3] = .02; ov[..., 3] = np.maximum(al*fr, ln); save(ov, NAME.get(k, k).replace("_Paint", "")+"_Overlay")
-t = px(it)[..., :3]; k = np.clip((t[..., 2]-t[..., 0]-.06)/.1, 0, 1)[..., None]; t = t*(1-k)+np.array([.105, .108, .112])*k     # no paint colour left in the trim
+t = px(it)[..., :3]; k = np.clip((t@PW-.06)/.1, 0, 1)[..., None]*(abs(PW.sum()) < 1e-6); t = t*(1-k)+np.array(C["black"])*k     # no paint colour left in the trim
 t[..., 1:] = np.minimum(t[..., 1:], t[..., :1]+.012)                   # and no bluish cast (edge fringes, the panel in the lower grille)
 hs = px(ih)[..., :3].sum(2) > .05; t[hs] = .50+.5*t[hs]                  # headlight housings: light silver by day, Meshy's detail kept
 t[1012:] = .045                                                        # doors.SWATCH
 save(np.dstack([t, np.ones((1024, 1024))]), "Trim_Color")
 
-# ---- the scripted Kaze RS wheels + interior ----
-civ = os.path.join(os.path.dirname(ROOT), "Civic_Type_R", "Blender", "Civic_Type_R_export.blend")
-with D.libraries.load(civ) as (f, t): t.objects = [n for n in f.objects if n.split("_")[0] in ("Tyre", "Rim", "BrakeDisc", "Caliper", "Interior")]
+# ---- shared wheels + interior (library.py) ----
+with D.libraries.load(os.path.join(PIPE, "library.blend")) as (f, t): t.objects = [n for n in f.objects if n.split("_")[0] in ("Tyre", "Rim", "BrakeDisc", "Caliper", "Interior")]
 for o in t.objects: scn.collection.objects.link(o); o.hide_render = False
 from mathutils.bvhtree import BVHTree
 from mathutils import Vector
@@ -123,4 +124,4 @@ tot = 0
 for o in D.objects:
     if o.type == 'MESH': o.data.calc_loop_triangles(); k = len(o.data.loop_triangles); tot += k
 print("TOTAL", tot, "objects", len(D.objects), [o.name for o in D.objects])
-bpy.ops.wm.save_as_mainfile(filepath=ROOT+r"\Blender\Kaze_RS_Meshy_export.blend")
+bpy.ops.wm.save_as_mainfile(filepath=blend("export"))

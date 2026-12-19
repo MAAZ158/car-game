@@ -1,0 +1,38 @@
+"""One command per car (README.md).  python process_car.py propose <Car> | build <Car> [--check]
+propose: unzips the car from _Inbox, finds seams, badges and lamps, writes car.json ("approved": false) and the check sheet. Cuts nothing.
+build:   needs "approved": true. Cuts, reduces, bakes, exports, checks; Export/ and the previews only change when every check passes.
+--check: builds and compares with the current Export/ instead of replacing it (use it after changing the pipeline)."""
+import sys, os, glob, json, shutil, subprocess, time, zipfile, datetime
+PIPE = os.path.dirname(os.path.abspath(__file__)); CARS = os.path.dirname(PIPE); BLENDER = os.environ.get("BLENDER", r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe")
+def blender(script, car, *args, file=None, show=("RAW", "LP", "TOTAL", "EXPORTED", "CHECK", "RESULT", "LIBRARY", "SEAM", "STOP")):
+    t = time.time(); log = os.path.join(car, "Blender", script+".log") if car else os.path.join(PIPE, script+".log")
+    with open(log, "w", encoding="utf8") as f:
+        r = subprocess.run([BLENDER, "-b"]+([file] if file else ["--factory-startup"])+["--python-exit-code", "1", "--python", os.path.join(PIPE, script+".py"), "--", car or ""]+list(args), stdout=f, stderr=subprocess.STDOUT)
+    out = open(log, encoding="utf8", errors="replace").read()
+    if script not in ("split", "lowpoly"): print("\n".join(l for l in out.splitlines() if l.startswith(show)))
+    print("-- %s: %.0f s" % (script, time.time()-t), flush=True)
+    if r.returncode: sys.exit("STOP in %s.py\n%s\n(full log: %s)" % (script, "" if "RESULT" in out else "\n".join(out.splitlines()[-12:]), log))
+def unzip(name, car):
+    src = os.path.join(car, "Source")
+    if glob.glob(os.path.join(glob.escape(src), "**", "*_texture.fbx"), recursive=True): return print("Source/ is already there")
+    zips = glob.glob(os.path.join(CARS, "_Inbox", "*.zip")); z = [f for f in zips if os.path.basename(f).lower() == name.lower()+".zip"] or zips
+    if len(z) != 1: sys.exit("STOP: put one Meshy zip in Assets/Cars/_Inbox/ (or name it %s.zip); found %d" % (name, len(z)))
+    os.makedirs(src, exist_ok=True); zipfile.ZipFile(z[0]).extractall(src); shutil.move(z[0], src); print("unzipped", os.path.basename(z[0]), "-> Source/")
+def main():
+    if len(sys.argv) < 3 or sys.argv[1] not in ("propose", "build") or os.path.basename(sys.argv[2]) != sys.argv[2] or sys.argv[2].startswith(("_", ".")): sys.exit(__doc__)
+    mode, name = sys.argv[1:3]; car = os.path.join(CARS, name); cfg = os.path.join(car, "car.json"); B = lambda s: os.path.join(car, "Blender", name+"_"+s+".blend"); date = datetime.date.today().isoformat(); PREV = os.path.join(os.path.dirname(CARS), "Previews")
+    if mode == "propose":
+        if os.path.exists(cfg) and json.load(open(cfg, encoding="utf8")).get("approved") and "--again" not in sys.argv: sys.exit("STOP: %s is already approved; propose would replace its car.json (add --again to write car.proposed.json next to it)" % name)
+        os.makedirs(os.path.join(car, "Blender"), exist_ok=True); unzip(name, car); sheet = os.path.join(PREV, date+"_"+name.lower().replace("_", "-")+"-seams"); blender("raw", car); blender("propose", car, sheet, file=B("raw")); return print("Check sheet:", sheet, "\nNothing is cut yet. Correct car.json if needed, then set \"approved\": true and run build.")
+    if not os.path.exists(cfg) or not json.load(open(cfg, encoding="utf8")).get("approved"): sys.exit("STOP: run propose first and approve its check sheet (\"approved\": true in car.json)")
+    check = "--check" in sys.argv; os.makedirs(os.path.join(car, "Blender"), exist_ok=True)
+    if not os.path.exists(os.path.join(PIPE, "library.blend")): blender("library", None)
+    blender("raw", car); blender("split", car, file=B("raw")); blender("lowpoly", car, file=B("split"))
+    tex = glob.glob(os.path.join(glob.escape(car), "Source", "**", "*_texture.png"), recursive=True)[0]; subprocess.run(["node", os.path.join(PIPE, "keep_xmp.js"), tex]+glob.glob(os.path.join(glob.escape(car), "Textures", "*.png")), check=True, stdout=subprocess.DEVNULL)
+    blender("export", car, file=B("export")); blender("checks", car, *["compare"]*check, file=B("export"))
+    if check: return print("Export/ left as it was")
+    out = os.path.join(PREV, date+"_"+name.lower().replace("_", "-")); blender("previews", car, out, file=B("export"))
+    ex = os.path.join(car, "Export"); os.makedirs(ex, exist_ok=True)
+    for f in os.listdir(os.path.join(car, "Build")): shutil.copy(os.path.join(car, "Build", f), ex)
+    print("Export:", ex, "\nPreviews:", out)
+if __name__ == "__main__": main()

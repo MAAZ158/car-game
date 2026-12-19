@@ -1,11 +1,12 @@
-# Step 1: blender -b Kaze_RS_Meshy_raw.blend --python split.py  -> Kaze_RS_Meshy_split.blend (high-poly parts, HP_*)
+# Step 1: blender -b <Car>_raw.blend --python split.py -- <car folder> -> <Car>_split.blend (high-poly parts, HP_*). All positions come from car.json.
 # Fits the Meshy body to the chassis, removes the badges (geometry + texture) and cuts it into parts along the
 # texture's own colour borders (marching triangles, so the edges follow the colour and not the triangles).
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
 import seams
-PAINT = np.array([.051, .541, 1.0]); BLACK = np.array([.105, .108, .112])
-src = bpy.data.objects["HP_Body"]; co, tri, uv = arr(src.data); P = fit(co); T = load_tex(TEX).copy()
+PAINT, BLACK = np.array(C["paint"]["colour"]), np.array(C["black"]); PW = np.array(C["paint"]["weights"], float); PT = C["paint"]["threshold"]      # paint = where colour . PW > PT
+FILL = {"paint": PAINT, "black": BLACK}; LAMP = C["lamps"]; NEUTRAL = abs(PW.sum()) > 1e-6                      # white, grey or black paint has no hue to go by
+src = bpy.data.objects["HP_Body"]; co, tri, uv = arr(src.data); P = fit(co); T = load_tex(source("*_texture.png")).copy()
 
 # ---- drop the hidden inner walls (Meshy makes a thick shell): keep faces from which some ray reaches the open ----
 from mathutils.bvhtree import BVHTree
@@ -31,22 +32,25 @@ def vnormals(P, tri):
     n = np.cross(P[tri[:, 1]]-P[tri[:, 0]], P[tri[:, 2]]-P[tri[:, 0]]); v = np.zeros_like(P)
     for k in range(3): np.add.at(v, tri[:, k], n)
     return v/(np.linalg.norm(v, axis=1)[:, None]+1e-12)
-def flatten(side, hx, z0, z1, ymin, pad=.03, top=.03):
-    q = (P[:, 1]*side > ymin) & (abs(P[:, 0]) < hx+pad) & (P[:, 2] > z0-pad) & (P[:, 2] < z1+top)
-    inner = q & (abs(P[:, 0]) < hx) & (P[:, 2] > z0) & (P[:, 2] < z1); ring = np.where(q & ~inner)[0]
+def plate(f):
+    side, ymin, pad = np.sign(f["y"]), abs(f["y"]), f["ring"]; (x0, x1), (z0, z1) = f["x"], f["z"]; hx, ax = (x1-x0)/2, abs(P[:, 0]-(x0+x1)/2)
+    q = (P[:, 1]*side > ymin) & (ax < hx+pad) & (P[:, 2] > z0-pad) & (P[:, 2] < z1+pad)
+    inner = q & (ax < hx) & (P[:, 2] > z0) & (P[:, 2] < z1); ring = np.where(q & ~inner)[0]
     ring = ring[::max(1, len(ring)//700)]; X = P[ring][:, [0, 2]]; Y = P[ring, 1]
     phi = lambda a, b: (lambda r2: .5*r2*np.log(r2+1e-12))(((a[:, None]-b[None])**2).sum(2))
     n = len(X); L = np.zeros((n+3, n+3)); L[:n, :n] = phi(X, X)+np.eye(n)*1e-5; L[:n, n] = 1; L[:n, n+1:] = X; L[n, :n] = 1; L[n+1:, :n] = X.T
     w = np.linalg.solve(L, np.r_[Y, 0, 0, 0]); Q = P[inner][:, [0, 2]]
-    new = phi(Q, X)@w[:n]+w[n]+Q@w[n+1:]; print("flatten", side, inner.sum(), "max move", abs(new-P[inner, 1]).max().round(4)); P[inner, 1] = new
-q = (P[:, 1] > 2.15) & (abs(P[:, 0]) < .26) & (P[:, 2] > .22) & (P[:, 2] < .37); inner = q & (abs(P[:, 0]) < .115)   # grille: smooth parabola from both sides
-F = lambda p: np.stack([np.ones(len(p)), p[:, 0]**2, p[:, 2], p[:, 2]**2], 1)
-P[inner, 1] = F(P[inner])@np.linalg.lstsq(F(P[q & ~inner]), P[q & ~inner, 1], rcond=None)[0]; print("flatten front", inner.sum())
-flatten(-1, .115, .425, .552, 2.05)
+    new = phi(Q, X)@w[:n]+w[n]+Q@w[n+1:]; print("flatten plate", inner.sum(), "max move", abs(new-P[inner, 1]).max().round(4)); P[inner, 1] = new
+def grille(f):                                                          # badge over a grille: smooth parabola from both sides
+    hx = f["x"][1]; q = (P[:, 1] > f["y"]) & (abs(P[:, 0]) < hx+f["ring"]) & (P[:, 2] > f["z"][0]) & (P[:, 2] < f["z"][1]); inner = q & (abs(P[:, 0]) < hx)
+    F = lambda p: np.stack([np.ones(len(p)), p[:, 0]**2, p[:, 2], p[:, 2]**2], 1)
+    P[inner, 1] = F(P[inner])@np.linalg.lstsq(F(P[q & ~inner]), P[q & ~inner, 1], rcond=None)[0]; print("flatten grille", inner.sum())
+for b in C["badges"]:
+    if "flatten" in b: {"grille": grille, "plate": plate}[b["flatten"]["mode"]](b["flatten"])
 
 # ---- branding in the texture: repaint the texels of the faces in each box ----
 c = P[tri].mean(1); H, W = T.shape[:2]
-def repaint(sel, colour, only_dark=False, pad=1.5):
+def repaint(sel, colour, pad=1.5):
     n = 0
     for t in np.where(sel)[0]:
         a = uv[t]*[W, H]; lo = np.floor(a.min(0)-2).astype(int); hi = np.ceil(a.max(0)+2).astype(int)
@@ -55,19 +59,13 @@ def repaint(sel, colour, only_dark=False, pad=1.5):
         for k in range(3):
             d = a[(k+1) % 3]-a[k]; ok &= s*(d[0]*(p[..., 1]-a[k][1])-d[1]*(p[..., 0]-a[k][0]))/(np.hypot(*d)+1e-9) > -pad
         yy, xx = gy[ok], gx[ok]
-        if only_dark: k = (T[yy, xx, 2]-T[yy, xx, 0]) < .5; yy, xx = yy[k], xx[k]
         T[yy, xx, :3] = colour; n += len(yy)
     print("repainted faces", sel.sum(), "texels", n)
 box = lambda x0, x1, y0, y1, z0, z1: (c[:, 0] > x0) & (c[:, 0] < x1) & (c[:, 1] > y0) & (c[:, 1] < y1) & (c[:, 2] > z0) & (c[:, 2] < z1)
-repaint(box(-.1, .1, 2.15, 2.4, .235, .36), BLACK)          # grille badge -> plain black grille
-repaint(box(-.125, .125, -2.4, -2.05, .415, .565), PAINT)             # hatch badge -> paint
-repaint(box(.27, .55, -2.4, -2.1, .33, .43), PAINT)                   # hatch lettering -> paint
+for b in C["badges"]: print(b["name"], end=": "); repaint(box(*b["box"]), FILL[b["fill"]])
 for sy in (1, -1):                                                    # red brake smears inside the wheel wells
     repaint((np.hypot(c[:, 1]-1.4*sy, c[:, 2]) < .42) & (c[:, 2] < .37) & (abs(c[:, 0]) < .955), BLACK)
-
-repaint(box(-1.1, -.7, -1.10, -1.02, .48, .53), PAINT)                # dark specks: by the rear-left handle, behind the rear-left door,
-repaint(box(-1.1, -.7, -1.35, -1.27, .385, .435), PAINT)              # under the front-right handle
-repaint(box(.7, 1.1, .02, .09, .475, .505), PAINT)
+for b in C["specks"]: print(b["name"], end=": "); repaint(box(*b["box"]), FILL[b.get("fill", "paint")])
 
 # ---- refine: split triangles (conforming) where the texture changes inside them, so the colour borders are cut at about 8 mm, not 3 cm ----
 N = vnormals(P, tri); e_ = np.unique(np.sort(np.r_[tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]], 1), axis=0)
@@ -76,7 +74,7 @@ for _ in range(4):                                                     # calm Me
 BARY = np.array([[a, b, 6-a-b] for a in range(7) for b in range(7-a)])/6
 for rnd in range(3):
     col = np.stack([sample(T, np.einsum('k,nkj->nj', w, uv)) for w in BARY], 1)
-    br = col[..., 2]-col[..., 0]; rg = col[..., 0]-col[..., 1]; need = (np.ptp(br, 1) > .25) | (np.ptp(rg, 1) > .2) | ((np.ptp(col[..., 1], 1) > .07) & (br.max(1) < .25))
+    br = col@PW; rg = col[..., 0]-col[..., 1]; need = (np.ptp(br, 1) > .25) | (np.ptp(rg, 1) > .2) | ((np.ptp(col[..., 1], 1) > .07) & (br.max(1) < .25))
     ed = np.sort(tri[:, [[0, 1], [1, 2], [2, 0]]], 2); ln = np.linalg.norm(P[ed[..., 0]]-P[ed[..., 1]], axis=2)
     need &= ln.max(1) > .010; ue, inv = np.unique(ed.reshape(-1, 2), axis=0, return_inverse=True); inv = inv.reshape(-1, 3)
     mark = np.zeros(len(ue), bool); mark[inv[need][ln[need] > .008]] = True
@@ -99,7 +97,7 @@ def smooth(f, n):
     for _ in range(n):
         s = np.zeros_like(f); np.add.at(s, E[:, 0], f[E[:, 1]]); np.add.at(s, E[:, 1], f[E[:, 0]]); f = .5*f+.5*s/(deg if f.ndim == 1 else deg[:, None])
     return f
-dark = vc.copy(); dark[vc[:, 2]-vc[:, 0] > .2] = .105                       # glass test: paint must not bleed into it
+dark = vc.copy(); dark[vc@PW > .2] = .105                       # glass test: paint must not bleed into it
 A = {"N": N, "c": smooth(vc, 4), "p": smooth(vc, 8), "g": smooth(dark, 8)}
 
 # ---- cut helper: splits every triangle that a vertex field f crosses at f = 0 ----
@@ -142,9 +140,11 @@ def area(): return .5*np.linalg.norm(np.cross(P[tri[:, 1]]-P[tri[:, 0]], P[tri[:
 
 # paint field, with the wheel wells and the underside forced to black
 def paintfield():
-    f = A["p"][:, 2]-A["p"][:, 0]-.42
+    f = A["p"]@PW-PT
+    for l in LAMP.values():                                            # lamps the paint colour can't be told from: car.json gives their outline
+        if "outline" in l: k = (P[:, 1] > l["y"][0]) & (P[:, 1] < l["y"][1]); f[k] = np.minimum(f[k], -8*seams.sdf(np.c_[abs(P[k, 0]), P[k, 2]], l["outline"]))
     under = (P[:, 2] < -.06) & (A["N"][:, 2] < -.55); f[under] = -abs(f[under])-.05
-    lip = P[:, 1] > 1.85; f[lip] = np.minimum(f[lip], (P[lip, 2]+.085)*8)          # the splitter is black all the way round
+    if "splitter" in C: lip = P[:, 1] > C["splitter"][0]; f[lip] = np.minimum(f[lip], (P[lip, 2]-C["splitter"][1])*8)          # black all the way round
     for sy in (1, -1):
         r = np.hypot(P[:, 1]-1.4*sy, P[:, 2]); ax = -(A["N"][:, 1]*(P[:, 1]-1.4*sy)+A["N"][:, 2]*P[:, 2])/(r+1e-9)
         w = (r < .43) & (abs(P[:, 0]) < .985) & ((ax > .5) | ((abs(P[:, 0]) < .9) & (ax > .1)) | (abs(P[:, 0]) < .72)); f[w] = -abs(f[w])-.05
@@ -153,12 +153,6 @@ cut(paintfield()); isp = face(paintfield()) > 0
 for lim, val in ((.03, True), (.0025, False)):                       # tiny paint islands -> trim; tiny dark specks -> paint
     m = isp == val; lab = comps(m); ar = np.bincount(lab[m], area()[m], minlength=len(tri)); sm = m & (ar[np.where(lab < 0, 0, lab)] < lim); isp[sm] = not val; print("flipped", sm.sum())
 part = np.where(isp, "Paint", "Trim").astype("U16")
-DECK = lambda y: np.interp(y, [-2.25, -2.18, -2.0, -1.88, -1.76, -1.6], [.66, .715, .775, .825, .865, .945])
-def resplit(f, sel, yes):
-    """cut the faces in sel along f and give the positive side the name `yes`"""
-    global part
-    par = cut(f, sel); part = part[par]; sel = sel[par]; f2 = None
-    return par, sel
 def carve(fn, fsel, yes, minarea=0):
     global part
     par = cut(fn(), fsel()); part = part[par]; m = fsel() & (face(fn()) > 0)
@@ -168,37 +162,45 @@ def carve(fn, fsel, yes, minarea=0):
 cc = lambda: P[tri].mean(1)
 trim = lambda: part == "Trim"
 # wing: everything black above the hatch surface
-carve(lambda: np.where(P[:, 1] < -1.70, P[:, 2]-DECK(P[:, 1])-.035, -.05), lambda: trim() & (cc()[:, 1] < -1.65) & (cc()[:, 2] > .7) & (abs(cc()[:, 0]) < .8), "Wing", .01)
+W_ = C.get("wing")
+if W_:
+    DECK = lambda y: np.interp(y, *np.array(W_["deck"], float).T)
+    carve(lambda: np.where(P[:, 1] < W_["cut_y"], P[:, 2]-DECK(P[:, 1])-W_["clear"], -.05), lambda: trim() & (cc()[:, 1] < W_["y"]) & (cc()[:, 2] > W_["z"]) & (abs(cc()[:, 0]) < W_["x"]), "Wing", .01)
 # glass: windscreen and side windows by their lighter texture tone; the rear window is mostly shadow-dark, so by position
-carve(lambda: A["g"][:, 1]-.125, lambda: trim() & (cc()[:, 2] > .55) & (cc()[:, 1] > -1.75) & (face(A["N"][:, 1]) > -.35) & ~((abs(cc()[:, 0]) > .86) & (cc()[:, 1] > .55)), "Glass", .02)
-carve(lambda: np.minimum(.57-abs(P[:, 0]), .05), lambda: trim() & (cc()[:, 1] < -1.2) & (cc()[:, 1] > -2.15) & (cc()[:, 2] > .68) & (face(A["N"][:, 2]) > .3) & (abs(cc()[:, 0]) < .66), "Glass", .05)
+G = C["glass"]; GR = G["rear"]
+carve(lambda: A["g"][:, 1]-G["tone"], lambda: trim() & (cc()[:, 2] > G["z"]) & (cc()[:, 1] > G["y"]) & (face(A["N"][:, 1]) > -.35) & ~((abs(cc()[:, 0]) > G["mirror"][0]) & (cc()[:, 1] > G["mirror"][1])), "Glass", .02)
+carve(lambda: np.minimum(GR["half_width"]-abs(P[:, 0]), .05), lambda: trim() & (cc()[:, 1] < GR["y"][1]) & (cc()[:, 1] > GR["y"][0]) & (cc()[:, 2] > GR["z"]) & (face(A["N"][:, 2]) > .3) & (abs(cc()[:, 0]) < GR["x"]), "Glass", .05)
 # lights
 for s, n in ((-1, "L"), (1, "R")):
-    front = lambda: trim() & (cc()[:, 1] > 1.7) & (np.hypot(cc()[:, 1]-1.4, cc()[:, 2]) > .45) & (cc()[:, 2] > .17) & (cc()[:, 2] < .48) & (cc()[:, 0]*s > .44)
-    carve(lambda: np.minimum(A["c"].mean(1)-.17, .12-(A["c"][:, 2]-A["c"][:, 0])), front, "Lens"+n, .004)        # grey or white, not the blue fringe
-    carve(lambda: P[:, 2]-np.interp(abs(P[:, 0]), [.44, .6, .75, .785, .80], [.362, .372, .394, .37, .25]), lambda: part == "Lens"+n, "Headlight"+n)   # light strip along the top + outer block
-    rear = lambda: trim() & (cc()[:, 1] < -1.55) & (cc()[:, 2] > .42) & (cc()[:, 2] < .74) & (cc()[:, 0]*s > .3)
-    carve(lambda: A["c"][:, 0]-A["c"][:, 1]-.28, rear, "Taillight"+n, .002)
-    carve(lambda: .60-abs(P[:, 0]), lambda: part == "Taillight"+n, "Reverse"+n)
+    inbox = lambda l: (cc()[:, 0]*s > l["x"][0]) & (cc()[:, 0]*s < l["x"][1]) & (cc()[:, 1] > l["y"][0]) & (cc()[:, 1] < l["y"][1]) & (cc()[:, 2] > l["z"][0]) & (cc()[:, 2] < l["z"][1])
+    shape = lambda l: seams.sdf(np.c_[P[:, 0]*s, P[:, 2]], l["outline"])
+    h, t = LAMP["head"], LAMP["tail"]; front = lambda: trim() & inbox(h) & (np.hypot(cc()[:, 1]-1.4, cc()[:, 2]) > .45)
+    carve((lambda: shape(h)) if "outline" in h else lambda: np.minimum(A["c"].mean(1)-.17, .12-A["c"]@PW), front, "Lens"+n, .004)        # grey or white, not the blue fringe
+    carve(lambda: P[:, 2]-np.interp(abs(P[:, 0]), *np.array(h["strip"], float).T), lambda: part == "Lens"+n, "Headlight"+n)   # light strip along the top + outer block
+    rear = lambda: trim() & inbox(t)
+    carve((lambda: shape(t)) if "outline" in t else lambda: A["c"][:, 0]-A["c"][:, 1]-.28, rear, "Taillight"+n, .002)
+    carve(lambda: t["reverse_x"]-abs(P[:, 0]), lambda: part == "Taillight"+n, "Reverse"+n)
 
-# dark smears Meshy painted on the fender edge in front of the front arches -> clean paint
-c = P[tri].mean(1); rr = np.hypot(c[:, 1]-1.4, c[:, 2]); repaint((part == "Paint") & (rr < .60) & (c[:, 1] > 1.4) & (c[:, 1] < 1.86) & (c[:, 2] < .40) & (abs(A["N"][tri].mean(1)[:, 0]) > .3), PAINT, pad=.5)
+# dark smears Meshy painted on the paint next to the arches -> clean paint
+for q in C["smears"]:
+    c = P[tri].mean(1); rr = np.hypot(c[:, 1]-1.4*q["wheel"], c[:, 2]); repaint((part == "Paint") & (rr < q["radius"]) & (c[:, 1] > q["y"][0]) & (c[:, 1] < q["y"][1]) & (c[:, 2] < q["z"]) & (abs(A["N"][tri].mean(1)[:, 0]) > .3), PAINT, pad=.5)
 
-# ---- doors and tailgate, cut along the panel lines (seams.py): paint = <name>, glass = <name>_G, black = <name>_T ----
+# ---- doors and tailgate, cut along the panel lines (car.json, seams.py): paint = <name>, glass = <name>_G, black = <name>_T ----
 NX = lambda: A["N"][tri].mean(1)[:, 0]
 for s in (-1, 1):
     for nm, (low, full) in seams.doors(s).items():
         side = lambda: (cc()[:, 0]*s > .55)
         carve(lambda: seams.sdf(P[:, 1:], low), lambda: (part == "Paint") & side(), nm, .02)
-        fs = lambda: np.isin(part, ("Trim", "Glass")) & side() & (cc()[:, 2] > .55)
+        fs = lambda: np.isin(part, ("Trim", "Glass")) & side() & (cc()[:, 2] > G["z"])
         part = part[cut(seams.sdf(P[:, 1:], full), fs())]; m = fs() & (face(seams.sdf(P[:, 1:], full)) > 0); lab = comps(m); ar = area()
         for l in np.unique(lab[m]):                                    # keep the pieces that hold a side window (the windscreen faces forward)
             k = lab == l; g = k & (part == "Glass")
             if ar[g].sum() > .05 and (ar[g]*abs(NX()[g])).sum()/ar[g].sum() > .5: part[g] = nm+"_G"; part[k & ~g] = nm+"_T"; print(nm, "window", ar[g].sum().round(3), "trim", ar[k & ~g].sum().round(3))
-rw = (part == "Trim") & (abs(cc()[:, 0]) < .57) & (cc()[:, 1] < -1.53) & (cc()[:, 1] > -2.02) & (cc()[:, 2] > .72) & (A["N"][tri].mean(1)[:, 2] > .3); part[rw] = "Glass"   # stray islands in the rear window
-carve(lambda: seams.hatch(P), lambda: (part == "Paint") & (cc()[:, 1] < -1.3) & (cc()[:, 2] > .33), "Tailgate", .02)
+i_ = GR["islands"]; rw = (part == "Trim") & (abs(cc()[:, 0]) < GR["half_width"]) & (cc()[:, 1] < i_[1]) & (cc()[:, 1] > i_[0]) & (cc()[:, 2] > i_[2]) & (A["N"][tri].mean(1)[:, 2] > .3); part[rw] = "Glass"   # stray islands in the rear window
+TG = seams.T
+carve(lambda: seams.hatch(P), lambda: (part == "Paint") & (cc()[:, 1] < TG["paint"][0]) & (cc()[:, 2] > TG["paint"][1]), "Tailgate", .02)
 for src, yes in (("Glass", "Tailgate_G"), ("Trim", "Tailgate_T")):
-    carve(lambda: seams.hatch(P), lambda: (part == src) & (cc()[:, 1] < -1.35) & (cc()[:, 2] > .67) & (abs(cc()[:, 0]) < .72), yes)
+    carve(lambda: seams.hatch(P), lambda: (part == src) & (cc()[:, 1] < TG["window"][0]) & (cc()[:, 2] > TG["window"][1]) & (abs(cc()[:, 0]) < TG["window"][2]), yes)
 for a in np.unique(part):                                              # crumbs smaller than 12 cm2 join the neighbour they touch most
     m = part == a; lab = comps(m); ar = np.bincount(lab[m], area()[m], minlength=len(tri)); cr = m & (ar[np.where(lab < 0, 0, lab)] < .0012)
     if cr.any():
@@ -264,7 +266,7 @@ lock = np.zeros(len(P), bool); lock[remap[np.unique(bd)]] = True
 fn = np.cross(P[tri[:, 1]]-P[tri[:, 0]], P[tri[:, 2]]-P[tri[:, 0]]); print("border vertices", len(np.unique(bd)), "->", lock.sum(), "flipped faces", ((fn*A["N"][tri].mean(1)).sum(1) < -1e-7).sum())
 
 # ---- write the parts ----
-img = bpy.data.images.new("Meshy_clean", W, H); img.pixels.foreach_set(T.reshape(-1)); img.filepath_raw = ROOT+r"\Textures\meshy_clean_2048.png"; img.file_format = 'PNG'; img.save()
+img = bpy.data.images.new("Meshy_clean", W, H); img.pixels.foreach_set(T.reshape(-1)); img.filepath_raw = os.path.join(TEXDIR, "meshy_clean_2048.png"); img.file_format = 'PNG'; img.save()
 for o in [o for o in bpy.data.objects]: bpy.data.objects.remove(o)
 mat = bpy.data.materials.new("HP"); mat.use_nodes = True; nt = mat.node_tree; nt.nodes.clear()
 tx = nt.nodes.new("ShaderNodeTexImage"); tx.image = img; em = nt.nodes.new("ShaderNodeEmission"); ou = nt.nodes.new("ShaderNodeOutputMaterial")
@@ -278,4 +280,4 @@ def mk(name, sel):
     o = bpy.data.objects.new(name, m); bpy.context.scene.collection.objects.link(o); return o
 for p in np.unique(part): o = mk("HP_"+p, part == p); print(o.name, len(o.data.polygons), "area", area()[part == p].sum().round(3))
 mk("HP_All", np.ones(len(tri), bool)).hide_render = True
-bpy.ops.wm.save_as_mainfile(filepath=ROOT+r"\Blender\Kaze_RS_Meshy_split.blend")
+bpy.ops.wm.save_as_mainfile(filepath=blend("split"))

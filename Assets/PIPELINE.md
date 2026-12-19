@@ -35,6 +35,8 @@ BlenderGIS notes:
 Assets/
   PIPELINE.md                 this file
   Cars/NOTES.md               A-Chassis body spec (wheel positions, named parts, CarLook change)
+  Cars/_Pipeline/             Meshy car -> finished car, one command per car (README.md there)
+  Cars/_Inbox/                drop new Meshy zips here (git-ignored)
   Cars/_Template/             copy to Cars/<CarName>/: References, Blender, Export, Textures, NOTES.md
   City/Shibuya/               Data (OSM + elevation), Blender, Export, NOTES.md
   City/Generator/             Three.js layout generator + browser preview (npm start → http://127.0.0.1:5173)

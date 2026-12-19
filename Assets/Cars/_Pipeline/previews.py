@@ -1,9 +1,10 @@
-# Preview renders, every material one-sided like in Roblox. blender -b Kaze_RS_Meshy_export.blend --python previews.py -- <out folder> [name ...]
-import bpy, os, sys
+# Preview renders, every material one-sided like in Roblox. blender -b <Car>_export.blend --python previews.py -- <car folder> <out folder> [name ...]
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from common import *
 from math import radians
 from mathutils import Vector
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from check_doors import OPEN, pose, group
-D = bpy.data; S = bpy.context.scene; K = os.path.dirname(os.path.dirname(D.filepath)); T = os.path.join(K, "Textures"); arg = sys.argv[sys.argv.index("--")+1:]; OUT = os.path.abspath(arg[0])
+from checks import OPEN, pose, group
+D = bpy.data; S = bpy.context.scene; T = TEXDIR; arg = ARG[1:]; OUT = os.path.abspath(arg[0])
 def mat(name, col, rough=.4, metal=0., emit=0., alpha=1., img=None, overlay=False, coat=0.):
     m = D.materials.new(name); m.use_nodes = True; m.use_backface_culling = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]; i = b.inputs
     i["Base Color"].default_value = (*col, 1); i["Roughness"].default_value = rough; i["Metallic"].default_value = metal; i["Coat Weight"].default_value = coat; i["Alpha"].default_value = alpha
@@ -33,11 +34,11 @@ def dress(paint, rim):
         elif k == "Interior_Seats": put(o, mat(k, (.35, .02, .02), .8))
         elif k == "Interior": put(o, mat(k, (.04,)*3, .8))
         else: put(o, trim)
-A = tuple(OPEN); C = (0, 0, .28)                                       # name: (camera, target, lens, open parts, red)
-VIEWS = {"front_34": ((-4.2, 5.6, 1.7), C, 50, (), 0), "rear_34": ((4.2, -5.6, 1.8), C, 50, (), 0), "side": ((-9, 0, .6), C, 60, (), 0), "top": ((.01, 0, 10), C, 60, (), 0),
-         "door_FL_open": ((-4.6, -1.6, 1.5), (-.4, .2, .25), 50, A[:1], 0), "all_open": ((-5.0, -5.2, 2.6), (0, -.2, .4), 45, A, 0), "recoloured": ((-4.2, 5.6, 1.7), C, 50, (), 1),
-         "x_front": ((0, 7, .6), C, 60, (), 0), "x_rear": ((0, -7, .8), C, 60, (), 0), "x_jamb": ((-3.4, .5, .9), (-.5, .1, .25), 45, A[:1]+A[2:3], 0), "x_panel": ((-3.2, 2.6, 1.3), (-.8, -.1, .3), 45, A[:4], 0),
-         "x_boot": ((.8, -4.6, .9), (0, -1.6, .45), 50, A[4:], 0), "x_hinge": ((-3.2, 3.0, 1.0), (-.95, .6, .25), 70, A[:1], 0), "x_tail": ((-1.6, -3.9, 1.4), (-.3, -2, .6), 60, (), 0), "x_head": ((-1.7, 3.9, .6), (-.4, 2, .3), 60, (), 0), "x_rdoor": ((-4, -2.2, .7), (-.8, -1.1, .3), 70, (), 0)}
+A = tuple(OPEN); M = (0, 0, .28)                                       # name: (camera, target, lens, open parts, red)
+VIEWS = {"front_34": ((-4.2, 5.6, 1.7), M, 50, (), 0), "rear_34": ((4.2, -5.6, 1.8), M, 50, (), 0), "side": ((-9, 0, .6), M, 60, (), 0), "top": ((.01, 0, 10), M, 60, (), 0),
+         "door_FL_open": ((-4.6, -1.6, 1.5), (-.4, .2, .25), 50, A[:1], 0), "all_open": ((-5.0, -5.2, 2.6), (0, -.2, .4), 45, A, 0), "recoloured": ((-4.2, 5.6, 1.7), M, 50, (), 1),
+         "front": ((0, 7, .6), M, 60, (), 0), "rear": ((0, -7, .8), M, 60, (), 0), "x_jamb": ((-3.4, .5, .9), (-.5, .1, .25), 45, tuple(k for k in A if k in ("Door_FL", "Door_RL")), 0), "x_panel": ((-3.2, 2.6, 1.3), (-.8, -.1, .3), 45, A[:-1], 0),
+         "x_boot": ((.8, -4.6, .9), (0, -1.6, .45), 50, A[-1:], 0), "x_hinge": ((-3.2, 3.0, 1.0), (-.95, .6, .25), 70, A[:1], 0), "x_tail": ((-1.6, -3.9, 1.4), (-.3, -2, .6), 60, (), 0), "x_head": ((-1.7, 3.9, .6), (-.4, 2, .3), 60, (), 0), "x_rdoor": ((-4, -2.2, .7), (-.8, -1.1, .3), 70, (), 0)}
 if __name__ == "__main__":
     S.render.engine = 'BLENDER_EEVEE'; S.render.resolution_x, S.render.resolution_y = 1600, 900; S.eevee.taa_render_samples = 32; S.view_settings.view_transform = 'AgX'
     S.world = D.worlds.new("w"); S.world.use_nodes = True; S.world.node_tree.nodes["Background"].inputs[0].default_value = (.62, .68, .76, 1); S.world.node_tree.nodes["Background"].inputs[1].default_value = .9

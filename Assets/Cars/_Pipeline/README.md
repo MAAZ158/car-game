@@ -1,0 +1,46 @@
+# Car pipeline: a Meshy car in, an export-ready car out
+
+1. Drop the Meshy zip (FBX + textures) in `Assets/Cars/_Inbox/`, one zip at a time or named `<Car>.zip`. `<Car>` is a fictional name.
+2. Paste **Propose car: \<Car\>**. The zip moves to `<Car>/Source/`, `car.json` is proposed, nothing is cut.
+3. Look at the check sheet in `Assets/Previews/<date>_<car>-seams/`: door and tailgate lines, red boxes (repainted), lamps, hinges.
+4. Say what is wrong ("front door line 3 cm too far back", "that red box is a vent"). Claude corrects `car.json` (metres, front +Y).
+5. Paste **Build car: \<Car\>**. That is your approval. `Export/` changes only if every check passes.
+6. Maaz's PC pulls `cars` and uploads `<Car>/Export/`. The paint part list is in the Kaze RS notes, "For the integration".
+
+## The two prompts
+> Propose car: \<Car\>
+
+Claude runs `python Assets/Cars/_Pipeline/process_car.py propose <Car>`, shows the check sheet and every `CHECK` line, then waits.
+
+> Build car: \<Car\>
+
+Claude sets `"approved": true` in `car.json`, runs `python Assets/Cars/_Pipeline/process_car.py build <Car>`, looks at the previews (badges gone?
+holes? lamps?), writes the car's `NOTES.md` and the entry in `PROGRESS_ASSETS.md`, then commits and pushes `cars`. If it stops, Claude reports why.
+
+## Scripts
+| Script | Does |
+|---|---|
+| `process_car.py` | The one entry point. Also `build <Car> --check`: builds and compares with `Export/` instead of replacing it (run it on the Kaze RS after every change here), and `propose <Car> --again` for an approved car (writes `car.proposed.json`) |
+| `raw.py` | Imports the FBX, finds the front and the four loose wheels |
+| `propose.py` | Seam finder: writes `car.json` and the check sheet |
+| `split.py`, `seams.py` | Fit, badges off, cut into parts along `car.json` |
+| `lowpoly.py`, `doors.py` | Reduce, bake, inner panels, jambs, hinges |
+| `keep_xmp.js`, `export.py` | Meshy's AI identifiers back in, FBX + textures to `Build/` |
+| `checks.py`, `previews.py` | Accept checks; renders, one-sided like in Roblox |
+| `library.py` | Builds `library.blend` (our wheels, rims, interior, lamps) from the scripted car's scripts; runs by itself when the file is missing |
+
+Accept checks: wheelbase 10, track 5.8, front −Z, width ≤ 7.2 studs, all parts there, ≤ 32,000 triangles, ≤ 25 MB per file, origins on the
+hinges, open doors and tailgate clip nothing, Meshy identifiers kept, no brand marks in the badge boxes and no brand words.
+
+Needs Blender 5.3 (other path: set `BLENDER`), Python 3 and Node. Propose takes about half a minute, build about 2.
+
+## How the seam finder works
+It looks at the fitted body from five sides on a 5 mm grid and marks thin dark lines and creases in the paint. Each seam is the cheapest path
+between two known places (window frame to sill, lamp to the middle of the tail, along the rear window), where walking on a drawn line costs almost
+nothing. The percentage on the sheet is the share of the path on a drawn line; under 45 % it also prints `CHECK`.
+
+## Fixing car.json by hand
+- Two doors: delete `rear`, `belt_rear`, `window_rear` under `doors` and the hinges `Door_RL`, `Door_RR`. `mid` is then the door's back edge.
+- A badge it missed: add a box to `badges` (`x0, x1, y0, y1, z0, z1`, `fill` = `paint` or `black`; `flatten` only if it is raised).
+- Lamps in the colour of the paint: correct `outline` (points `|x|, z`).
+- Too many triangles: add `"triangles": {"Trim": 5000}` (names and defaults: `TARGET` in `lowpoly.py`).

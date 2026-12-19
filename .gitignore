@@ -44,3 +44,11 @@ Assets/**/*.zip
 !Assets/Cars/*/Export/**/*.jpg
 Assets/Cars/*/Source/
 __pycache__/
+
+# Car pipeline (Assets/Cars/_Pipeline): the inbox for Meshy zips, unchecked builds and logs
+Assets/Cars/_Inbox/*
+!Assets/Cars/_Inbox/.gitkeep
+Assets/Cars/*/Build/
+Assets/Cars/*/Blender/*.log
+Assets/Cars/_Pipeline/*.log
+Assets/Cars/*/car.proposed.json

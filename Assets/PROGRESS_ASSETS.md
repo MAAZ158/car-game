@@ -3,6 +3,30 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-19 — Reusable pipeline for Meshy cars (branch `cars`)
+**Done** (workflow and prompts: `Cars/_Pipeline/README.md`)
+- The Kaze RS scripts moved to `Cars/_Pipeline/` and are no longer tied to one car. Everything car-specific is in the car's `car.json`.
+- One command: `process_car.py propose <Car>` (unzip, find the lines, check sheet, stop) and `build <Car>` (cut to export, checks, previews).
+- New seam finder: proposes doors, tailgate, badges, lettering, lamps, hinges and wing, and draws them on five pictures.
+- `library.blend` (our wheels, rims, interior, lamps) is built by a script. New Meshy zips go in `Cars/_Inbox/`.
+
+**Tested**
+- Kaze RS rebuilt from `car.json`: 44 parts, 31,472 triangles in the re-imported FBX (v2: the same), same names, hinges within 0.05 mm, all
+  vertices and textures identical. `Export/` is untouched.
+- Seam finder on the Kaze RS: its door lines lie 2 to 6 mm (average) from the hand-drawn ones. The car built from that proposal, without
+  any correction, passes every check.
+- A made-up second car (the same body in red, other size, direction and roof height) also goes through both steps and passes.
+- The two-door, no-wing route builds and passes too (the same body without rear doors).
+
+**Problems**
+- No other real Meshy car has been tried yet, so the first new one may need corrections on the check sheet. Boot lids (saloons) are untested.
+- Meshy's wheels must be separate parts, else it stops.
+- Lamps in the colour of the paint (taillights on a red car, headlights on a white one) are found less exactly: check their outline.
+
+**Previews:** `Previews/2026-12-19_kaze-rs-meshy-seams/` (check sheet sample)
+
+**Next:** the first new car through `_Inbox/`.
+
 ## 2026-12-18 — Meshy Kaze RS v2: doors, tailgate, flaws fixed, exported (branch `cars`)
 **Done** (details, hinge table and paint list: `Cars/Kaze_RS_Meshy/NOTES.md`)
 - The whole pipeline runs on the laptop. `raw.py` (step 0) is new and all paths are relative now. `CLAUDE.md` has the car-export rule.
