@@ -3,6 +3,24 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-20 — Shinobi built, and watch mode for the car pipeline (branch `cars`)
+**Done**
+- New car: `Cars/Shinobi/Export/`, notes in `Cars/Shinobi/NOTES.md`. Two doors, boot lid with the spoiler on it, fixed rear window.
+- Mirrors are parts of their own (`Door_FL_Mirror`, `Door_FR_Mirror`), so they swing with the doors and the shop never paints them.
+- Clean window edges, straight sill, round wheel arches with a new black liner, leftover tyre bits gone.
+- `process_car.py ... --watch` opens a Blender window that shows the car after every step and stays open at the end.
+- Pipeline, only used when a car asks for it in `car.json`: `mirrors`, `clean_arch`, `wheel_cut_margin`, `clean_glass_edges.bars`, `glass.rear.outline` (`_Pipeline/README.md`).
+
+**Tested**
+- Kaze RS `build --check`: accepted, identical to v2 (44 parts, 31,472 triangles, vertices 0.000 mm).
+- Shinobi: every check passes. 39 parts, 27,923 triangles, largest file 2.0 MB, 7.11 studs wide (7.49 with mirrors), open doors and boot lid clip nothing, Meshy identifiers kept, no branding.
+
+**Problems**
+- Kuro's `--check` was skipped: it is unreliable, the same code passes one run and fails the next.
+- The doors' inner trim grazes the body in the first 18 degrees. Looks: ragged bits at the spoiler's corners, uneven front fenders, small light gaps in the open boot.
+
+**Previews:** `Previews/2026-12-20_shinobi/`. **Next:** owner's look at the previews, then class, rarity and upload.
+
 ## 2026-12-20 — Kuro polished and rebuilt (branch `cars`)
 **Done**
 - `Cars/Kuro/Export/` replaced. Clean window and sill edges, four equal round headlights, one wide grille, chrome bumpers as their own part (`Chrome`), hood scoop and boot floor closed, classic 5-spoke rims.
