@@ -249,8 +249,8 @@ road("ic3_n", "Minato IC North Ramp", "ramp", "elevated", "M1109.95,575.33 L1111
 road("ic3_s", "Minato IC South Ramp", "ramp", "elevated", "M1110.05,579.87 L1112.07,579.99 L1114.07,580.27 L1116.04,580.70 L1117.98,581.30 L1119.85,582.04 L1121.67,582.94 L1123.42,583.95 L1125.17,584.96 L1126.92,585.97 L1128.67,586.98 L1130.42,587.99 L1132.17,589.00 L1133.92,590.01 L1135.67,591.02 L1137.42,592.03 L1139.17,593.04 L1140.92,594.05 L1142.67,595.06 L1144.42,596.07 L1146.17,597.08 L1147.92,598.09 L1149.67,599.10 L1151.42,600.11 L1153.17,601.13 L1154.92,602.14 L1156.67,603.15 L1158.42,604.16 L1160.17,605.17 L1161.92,606.18 L1162.05,605.96")
 road("ic2_n", "Ring West IC North Ramp", "ramp", "elevated", "M655.7,740 L655.7,628 C655.7,612 648,606 648,592")
 road("ic2_s", "Ring West IC South Ramp", "ramp", "elevated", "M655.7,740 L655.7,852 C655.7,868 648,874 648,888")
-road("u3_nw", "Coast Underpass Ramp NW", "ramp", "ground", "M479,1066 C475,1078 463,1092 445,1094 C424,1095 406,1094 391,1094")
-road("u3_ne", "Coast Underpass Ramp NE", "ramp", "ground", "M479,1066 C483,1078 497,1092 515,1094 C528,1096 534,1100 540,1105")
+road("u3_nw", "Coast Underpass Ramp NW", "ramp", "ground", "M473.94,1065.98 C473,1078 463,1092 445,1094 C424,1095 406,1094 391,1094")
+road("u3_ne", "Coast Underpass Ramp NE", "ramp", "ground", "M473.94,1065.98 C481,1078 497,1092 515,1094 C528,1096 534,1100 540,1105")
 road("u3_sw", "Coast Underpass Ramp SW", "ramp", "ground", "M480,1145 C476,1133 465,1119 448,1117 C434,1115 428,1110 424,1105")
 road("u3_se", "Coast Underpass Ramp SE", "ramp", "ground", "M480,1145 C484,1133 495,1119 512,1117 C530,1115 535,1110 540,1105")
 # v4.3: City Street Plan v1 streets (side streets = local 48, escape alleys = alley 28). Not in the OSM zones.
@@ -261,19 +261,16 @@ CITY_STREETS = [
     ("kita_r1", "Kita–R1 Street", "local", "M320,555 C360,548 380,562 410,555"),
     ("midtown_1", "Midtown Street 1", "local", "M482,665 C540,655 590,675 640,668"),
     ("midtown_2", "Midtown Street 2", "local", "M580,793 C600,797 620,802 640,800"),
-    ("midtown_3", "Midtown Street 3", "local", "M482,900 C530,892 590,908 640,900"),
+    ("midtown_3", "Midtown Street 3", "local", "M581,898 C600,904 620,902 640,900"),  # v4.16: west part removed (it ran beside Ginmon Back, which is now 64 wide)
     ("midtown_n1", "Midtown Avenue West", "local", "M560,622 C566,720 552,820 560,955 L560,1000"),
     ("midtown_n2", "Midtown Avenue East", "local", "M600,668 C606,740 596,860 604,955"),
     ("ginmon_dori", "Ginmon Dori", "local", "M380,795 C430,789 470,800 580,793"),
     ("ginmon_back", "Ginmon Back Street", "local", "M380,895 C430,903 520,889 580,897"),
     ("ginmon_x1", "Ginmon Cross West", "local", "M410,770 C406,820 414,870 410,920"),
-    ("ginmon_x2", "Ginmon Cross East", "local", "M545,770 C550,830 540,870 546,920"),
     ("nishi_1", "Nishi Street", "local", "M330,612 C326,700 336,800 330,995"),
     ("nishi_2", "Nishi–Ginmon Street", "local", "M305,790 C330,786 355,798 380,795"),
     ("nishi_3", "Nishi South Street", "local", "M305,930 C340,925 380,938 430,930 S470,926 480,930"),
     ("drift_lane", "Drift Lane", "local", "M355,655 C390,651 430,659 470,655"),
-    ("alley_g1", "Ginmon Alley 1", "alley", "M425,805 L425,830 L455,832 L455,860"),
-    ("alley_g2", "Ginmon Alley 2", "alley", "M505,805 L508,840 L530,842 L532,885"),
     ("alley_m1", "Midtown Alley 1", "alley", "M575,700 L590,702 L592,735 L620,736 L622,760"),
     ("alley_n1", "Nishi Alley", "alley", "M332,760 L346,762 L347,800 L362,802"),
     ("alley_m2", "Midtown Alley 2", "alley", "M555,870 L585,872 L586,900"),
@@ -311,8 +308,20 @@ CITY_STREETS += [
     ("fm_1", "Farm Lane East", "local", "M245,620 C240,700 250,780 245,821"),
     ("fm_2", "Orchard Lane", "local", "M40,580 C120,574 160,586 200,580"),
 ]
+# v4.16 (M3a): Ginmon from OpenStreetMap (Ginza, Tokyo, rotated 51 deg so its main avenue runs east-west; 3.57 studs/m along,
+# 3.18 studs/m across so the real avenue spacing fits between Ginmon Dori and Ginmon Back). Every real street in the crop is kept
+# (owner, 20 Dec); side streets are 28 wide: room for one car with space to spare. Names are original placeholders.
+CITY_STREETS += [
+    ("gm_suzu", "Suzu Lane", "alley", "M409.52,777.47 L559.20,777.47"),
+    ("gm_kasumi", "Kasumi Street", "alley", "M409.14,821.18 L557.94,821.18"),
+    ("gm_tsukimi", "Tsukimi Street", "alley", "M409.77,839.24 L557.68,839.24"),
+    ("gm_hoshi", "Hoshi Street", "alley", "M410.40,855.28 L557.43,855.28"),
+    ("gm_hotaru", "Hotaru Alley", "alley", "M410.91,873.35 L557.43,873.35"),
+    ("gm_akane", "Akane Street", "alley", "M531.92,777.47 L531.92,894.44"),
+]
+STREET_WIDTH = {"ginmon_dori": 64, "ginmon_back": 64}  # v4.16: Ginmon's two avenues (class local: no rails in town)
 for sid, sname, scls, sd in CITY_STREETS:
-    road(sid, sname, scls, "ground", sd)
+    road(sid, sname, scls, "ground", sd, width=STREET_WIDTH.get(sid))
 
 # ---------------------------------------------------------------- sampling
 def sample_path(dstr):
@@ -834,7 +843,16 @@ for rid, parent in (("ic3_n", "minato_link"), ("ic3_s", "minato_link"), ("ic2_n"
     if parent:
         pq = _byid[parent]; kq = int(np.hypot(*(pq["P"] - r["P"][0]).T).argmin())
         tail = pq["h"][max(0, kq - 5):kq + 1].astype(float); h[0] = tail[-1]
+        if rid == "ic1_ramp":  # v4.16: while the ramp is still over the spur deck, it is the deck
+            dsp = np.array([np.hypot(*(pq["P"] - pt).T).min() for pt in r["P"]]) * SCALE
+            kk = [int(np.hypot(*(pq["P"] - pt).T).argmin()) for pt in r["P"]]
+            on = dsp < pq["width"] / 2 + 2; h[on] = pq["h"][np.array(kk)[on]]
         hh = np.concatenate([tail[:-1], h]); pin = np.zeros(len(hh), bool); pin[:len(tail)] = True; pin[-(4 if rid == "ic1_ramp" else 1):] = True
+        if rid == "ic1_ramp": pin[len(tail) - 1:][on] = True
+        if rid in ("ic3_n", "ic3_s"):  # v4.16: level with East Hwy from its edge in
+            hw = _byid["east_hwy_n"]; dh = np.array([np.hypot(*(hw["P"] - pt).T).min() for pt in r["P"]]) * SCALE
+            kh = [int(np.hypot(*(hw["P"] - pt).T).argmin()) for pt in r["P"]]; edge = dh < hw["width"] / 2 + 2
+            hh[len(tail) - 1:][edge] = hw["h"][np.array(kh)[edge]]; pin[len(tail) - 1:] |= edge
         r["h"] = ease_vertical(hh, pin, r["max_grade"] * 1.1, SAMPLE * SCALE)[len(tail) - 1:]
     else:
         pin = np.zeros(len(h), bool); pin[[0, -1]] = True
@@ -1086,7 +1104,7 @@ for r in order:
 _URB = [(670, 560, 1030, 920), (770, 275, 1070, 515), (380, 770, 580, 920), (488, 625, 640, 950), (345, 458, 473, 593),
         (305, 715, 378, 1000), (355, 600, 470, 710), (1055, 596, 1100, 946), (0, 928, 300, 1010)]
 meta = dict(
-    version="v4.15",
+    version="v4.16",
     street_zones=dict(note="Town street grids (studs, axis-aligned boxes x0,z0,x1,z1). A road sample inside one is a 'street': no guard rails there.",
                       boxes=[[r3(a * SCALE - HALF), r3(b * SCALE - HALF), r3(c * SCALE - HALF), r3(d * SCALE - HALF)] for a, b, c, d in _URB]),
     note="Generated from Car Game Road Plan v3 / Junction Plan v1. Points are road centrelines (X, Y, Z) in studs every ~16 studs; Y is the road surface height.",
@@ -1146,9 +1164,10 @@ markers = dict(
     car_spawn_note="Marker = CarSpawnPoint 8x1x16 (attrs District, RoadKind), CFrame.lookAt(pos, pos + look).",
     signals=[dict(id=k, pos=[r3(to_studs(x, y)[0]), r3(height_at_road_end(dict(road=rd, xy=(x, y)))), r3(to_studs(x, y)[1])], roads=rr)
              for k, (x, y), rd, rr in [("IC2_foot", (655.7, 740), "central_ave", ["central_ave", "ic2_n", "ic2_s"]),
-                                        ("U3_north", (479, 1066), "market_st", ["market_st", "u3_nw", "u3_ne"]),
-                                        ("U3_south", (480, 1145), "market_st_2", ["market_st_2", "u3_sw", "u3_se"])]],
-    signals_note="v4.14: signal-controlled junctions (M2c): traffic-light poles on each approach, stop lines. Visual only for now.",
+                                        ("U3_north", (473.94,1065.98), "market_st", ["market_st", "u3_nw", "u3_ne"]),
+                                        ("U3_south", (480, 1145), "market_st_2", ["market_st_2", "u3_sw", "u3_se"]),
+                                        ("Ginmon_Crossing", (480.00, 795.03), "ginmon_dori", ["market_st", "ginmon_dori"])]],
+    signals_note="v4.14: signal-controlled junctions (M2c): traffic-light poles on each approach, stop lines. Visual only for now. v4.16: Ginmon_Crossing is a scramble crossing (zebra stripes on all four sides plus both diagonals).",
     junctions={k: P3(x, y) for k, (x, y) in junc.items()},
     race_starts={k: P3(x, y, 1) for k, (x, y) in race_starts.items()},
     race_routes=circuits,

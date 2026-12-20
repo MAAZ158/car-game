@@ -447,14 +447,14 @@
     120
    ],
    "pos": [
-    -1098.6,
+    -1106.0,
     18.5,
-    2440.2
+    2248.4
    ],
    "look": [
-    -0.0387,
+    0.0387,
     0,
-    -0.9992
+    0.9992
    ],
    "road": "ginmon_back"
   },
@@ -1295,9 +1295,9 @@
    "district": "Ginmon",
    "road_kind": "local",
    "pos": [
-    -1342.1,
+    -1342.0,
     20.8,
-    2367.2
+    2371.2
    ],
    "look": [
     0.9999,
@@ -1321,30 +1321,30 @@
   },
   {
    "district": "Ginmon",
-   "road_kind": "local",
+   "road_kind": "alley",
    "pos": [
-    -325.7,
-    20.3,
-    2386.2
+    -1347.8,
+    23.6,
+    1412.0
    ],
    "look": [
-    0.9973,
+    1.0,
     0,
-    0.0731
+    0.0
    ]
   },
   {
    "district": "Ginmon",
    "road_kind": "local",
    "pos": [
-    -1581.7,
-    25.1,
-    1543.1
+    -347.5,
+    20.1,
+    2286.8
    ],
    "look": [
-    0.9992,
+    0.0139,
     0,
-    -0.0412
+    0.9999
    ]
   },
   {
@@ -1604,9 +1604,9 @@
   {
    "id": "U3_north",
    "pos": [
-    -957.9,
-    13.2,
-    3689.2
+    -998.0,
+    13.8,
+    3689.0
    ],
    "roads": [
     "market_st",
@@ -1626,9 +1626,21 @@
     "u3_sw",
     "u3_se"
    ]
+  },
+  {
+   "id": "Ginmon_Crossing",
+   "pos": [
+    -950.0,
+    19.1,
+    1544.0
+   ],
+   "roads": [
+    "market_st",
+    "ginmon_dori"
+   ]
   }
  ],
- "signals_note": "v4.14: signal-controlled junctions (M2c): traffic-light poles on each approach, stop lines. Visual only for now.",
+ "signals_note": "v4.14: signal-controlled junctions (M2c): traffic-light poles on each approach, stop lines. Visual only for now. v4.16: Ginmon_Crossing is a scramble crossing (zebra stripes on all four sides plus both diagonals).",
  "junctions": {
   "RB1": [
    -4433.3,
