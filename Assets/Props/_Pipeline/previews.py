@@ -2,13 +2,13 @@
 # blender -b Blender/<Prop>[_V<n>].blend --python previews.py -- <prop folder> <out folder> <tag>
 # -> <tag>_hero.jpg (three-quarter from the front, a 1.8 m grey person beside it) and <tag>_front/side/top/back.png (orthographic, one scale,
 #    framed by size_m so variants compare). process_prop.py puts the four views and the first reference into <prop>_sheet.jpg.
-import bpy, json, os, sys
+import bpy, json, os, sys, numpy as np
 from math import radians, atan, tan
 from mathutils import Vector
 ARG = sys.argv[sys.argv.index("--")+1:]; ROOT, OUT, TAG = os.path.abspath(ARG[0]), os.path.abspath(ARG[1]), ARG[2]; P = json.load(open(os.path.join(ROOT, "prop.json"), encoding="utf8"))
 D = bpy.data; S = bpy.context.scene; os.makedirs(OUT, exist_ok=True)
 M = [o for o in S.objects if o.type == 'MESH']; pts = [o.matrix_world@Vector(c) for o in M for c in o.bound_box]
-lo, hi = (Vector([f(p[i] for p in pts) for i in range(3)]) for f in (min, max)); mid = (lo+hi)/2; X, Y, Z = P["size_m"]
+lo, hi = (Vector([f(p[i] for p in pts) for i in range(3)]) for f in (min, max)); mid = (lo+hi)/2; X, Y, Z = np.max(np.array(P["size_m"], float).reshape(-1, 3), 0)     # per-variant sizes: the largest, so all variants share one scale
 for p in P["parts"]:                                                   # neon parts glow, as in Roblox
     for m in D.objects[p["name"]].data.materials:
         m.use_backface_culling = True; b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')

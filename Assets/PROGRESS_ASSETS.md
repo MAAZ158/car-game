@@ -3,6 +3,22 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-21 — Sakura_Tree built, 4 variants + LOD (branch `props`)
+**Done**
+- `Sakura_Tree`: flared S-twisting trunk, 3-5 forking limbs, 25-40 blossom clusters at the tips, petal ring. V1 dome 7.5 m, V2 tall oval 9 m, V3 umbrella 7 m / 8 m wide, V4 leaning 8 m. Generated bark, blossom (2 x 2 atlas) and petal textures.
+- Pipeline (owner's corrections): `size_m` may be one size per variant; `lib.tube_along` makes UVs (u around, v along); the LOD is a second run of `build.py` with `lib.LOD = True`, checked against `lod_triangles` (Decimate removed).
+
+**Tested**
+- Every check passes for all 4 variants and their LODs: 2,684-4,110 triangles (LOD 828-1,216). Streetlight_Single draft still 496 triangles, PASS.
+
+**Problems** (hero vs the reference's three-quarter view)
+- Canopy far sparser: separate pom-pom clusters with large gaps instead of one full, dense dome; bare branch ends show between clusters.
+- Some low clusters hang below the dome on long side branches (V1 right side), the outline is lumpy, not round.
+- Variants differ less than asked at hero distance (V3 does not read as an umbrella).
+- Pink is close but cooler; no blossom inside the canopy, so the trunk and limbs are seen right through it. Not tested in Roblox.
+
+**Previews:** `Previews/2026-12-21_sakura-tree/`. **Next:** owner's look; likely more clusters per tip and tips kept inside the dome.
+
 ## 2026-12-21 — Prop factory set up, pilot Streetlight_Single (branch `props`)
 **Done**
 - `Assets/Props/_Pipeline/`: `process_prop.py` (intake, build `--draft`/`--watch`, variants), `lib.py` (build.py helpers: palette, part, tube_along, lathe, card, texture, bevel, set_pivot, seeded), `checks.py`, `previews.py`, `export.py` (car FBX settings, LOD by Decimate, `studio.json`).

@@ -1,0 +1,24 @@
+{
+  "name": "Sakura_Tree",
+  "notes": "mature cherry blossom tree for streets, parks and roadside verges. Flared S-twisting trunk, 3-5 limbs forking twice, 25-40 blossom clusters at the branch tips with gaps, fallen-petal ring. Lowest blossom about 2.5 m up so cars pass under. V1 broad dome, V2 tall oval, V3 wide umbrella, V4 leaning and lopsided.",
+  "kind": "foliage",
+  "size_m": [[6.4, 6.4, 7.5], [5.8, 5.8, 9.0], [8.0, 8.0, 7.0], [7.4, 6.2, 8.0]],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {"name": "Trunk",    "material": "bark",    "collision": "hull"},
+    {"name": "Branches", "material": "bark",    "collision": "none"},
+    {"name": "Blossom",  "material": "blossom", "collision": "none"},
+    {"name": "Petals",   "material": "petals",  "collision": "none"}
+  ],
+  "materials": {
+    "bark":    {"texture": "Sakura_Bark.png", "colour": [0.25, 0.16, 0.11], "rough": 0.9},
+    "blossom": {"texture": "Sakura_Blossom.png", "alpha": true, "colour": [0.93, 0.42, 0.66], "rough": 0.8},
+    "petals":  {"texture": "Sakura_Petals.png", "alpha": true, "colour": [0.93, 0.5, 0.7], "rough": 0.8}
+  },
+  "triangles": 6000,
+  "lod_triangles": 1500,
+  "variants": 4,
+  "tags": ["Tree", "Sakura"],
+  "approved": true
+}

@@ -8,6 +8,8 @@ from mathutils import Vector, Matrix
 
 ARG = sys.argv[sys.argv.index("--")+1:]; ROOT = os.path.abspath(ARG[0]); PROP = os.path.basename(ROOT)
 P = json.load(open(os.path.join(ROOT, "prop.json"), encoding="utf8")); VARIANT = int(ARG[1]) if len(ARG) > 1 else 1
+LOD = ARG[2:3] == ["lod"]                                              # the LOD run (lod_triangles set): build.py makes its cheap version
+SIZE = P["size_m"][VARIANT-1] if isinstance(P["size_m"][0], list) else P["size_m"]      # size_m: one [x, y, z], or one per variant
 TEX = os.path.join(ROOT, "Textures"); os.makedirs(TEX, exist_ok=True)
 PALETTE = PROP+"_Palette.png"; CELLS = {}
 
@@ -61,13 +63,18 @@ def part(name, objects):
     o.data.set_sharp_from_angle(angle=radians(40)); return o
 
 def tube_along(points, r, sides, name="tube"):
-    """open tube through the points (no end caps: its ends go inside other pieces); r: one radius, or one per point (taper)"""
+    """open tube through the points (no end caps: its ends go inside other pieces); r: one radius, or one per point (taper).
+    UVs: u once around, v along the length in circumferences (square texels on a tiling bark texture)"""
     p = [Vector(q) for q in points]; R = list(r) if isinstance(r, (list, tuple)) else [r]*len(p)
     t = [(p[min(i+1, len(p)-1)]-p[max(i-1, 0)]).normalized() for i in range(len(p))]; n = t[0].orthogonal().normalized(); verts = []
     for i in range(len(p)):
         n = (n-t[i]*n.dot(t[i])).normalized(); b = t[i].cross(n)          # frame carried along the path, so the tube does not twist
         verts += [p[i]+R[i]*(cos(a)*n+sin(a)*b) for a in (2*pi*j/sides for j in range(sides))]
-    return mesh(name, verts, [(i*sides+j, i*sides+(j+1) % sides, (i+1)*sides+(j+1) % sides, (i+1)*sides+j) for i in range(len(p)-1) for j in range(sides)])
+    o = mesh(name, verts, [(i*sides+j, i*sides+(j+1) % sides, (i+1)*sides+(j+1) % sides, (i+1)*sides+j) for i in range(len(p)-1) for j in range(sides)])
+    L = [0]
+    for i in range(1, len(p)): L.append(L[-1]+(p[i]-p[i-1]).length/(pi*(R[i]+R[i-1])))
+    o.data.uv_layers[0].data.foreach_set("uv", [c for i in range(len(p)-1) for j in range(sides) for c in (j/sides, L[i], (j+1)/sides, L[i], (j+1)/sides, L[i+1], j/sides, L[i+1])])
+    return o
 
 def lathe(profile, sides, name="lathe"):
     """surface of revolution around Z. profile [(r, z), ...] listed from the bottom up (normals then point out); r = 0 closes that end"""
@@ -95,7 +102,7 @@ def set_pivot(kind):
     for o in objs: o.data.transform(Matrix.Translation(d)@o.matrix_world); o.matrix_world = Matrix()
 
 if __name__ == "__main__":                                             # run after build.py: finish and save
-    set_pivot(P["pivot"]); f = os.path.join(ROOT, "Blender", PROP+("_V%d" % VARIANT if P.get("variants", 1) > 1 else "")+".blend")
+    set_pivot(P["pivot"]); f = os.path.join(ROOT, "Blender", PROP+("_V%d" % VARIANT if P.get("variants", 1) > 1 else "")+"_LOD"*LOD+".blend")
     os.makedirs(os.path.dirname(f), exist_ok=True); bpy.ops.wm.save_as_mainfile(filepath=f); print("BUILT", os.path.basename(f))
 else:                                                                  # imported by build.py: start from an empty scene
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)

@@ -1,5 +1,5 @@
-# Export of one built prop. blender -b Blender/<Prop>[_V<n>].blend --python export.py -- <prop folder> <variant>
-# -> Build/<Prop>[_V<n>].fbx (+ _LOD.fbx when lod_triangles is set, by Decimate), its palette/textures and studio.json (README "Studio side").
+# Export of one built prop. blender -b Blender/<Prop>[_V<n>][_LOD].blend --python export.py -- <prop folder> <variant> [lod]
+# -> Build/<Prop>[_V<n>][_LOD].fbx (the LOD comes from build.py's own LOD run), its palette/textures and studio.json (README "Studio side").
 # process_prop.py moves Build/ to Export/ once every check passes. FBX settings: the car export's, so the import path is the one that works.
 import bpy, json, os, sys, shutil
 ARG = sys.argv[sys.argv.index("--")+1:]; ROOT = os.path.abspath(ARG[0]); PROP = os.path.basename(ROOT); P = json.load(open(os.path.join(ROOT, "prop.json"), encoding="utf8"))
@@ -13,10 +13,7 @@ def fbx(f):
         axis_forward='-Z', axis_up='Y', bake_space_transform=True, use_mesh_modifiers=True, mesh_smooth_type='OFF', add_leaf_bones=False, bake_anim=False,
         path_mode='COPY', embed_textures=True)
 for o in M: o.data.calc_loop_triangles()
-tri = sum(len(o.data.loop_triangles) for o in M); fbx(name(V)); print("EXPORTED", name(V), len(M), "parts", tri, "triangles")
-if P.get("lod_triangles"):
-    for o in M: o.modifiers.new("lod", 'DECIMATE').ratio = min(1, P["lod_triangles"]/tri)
-    fbx(name(V, "_LOD")); print("EXPORTED", name(V, "_LOD"))
+f = name(V, "_LOD"*(ARG[2:3] == ["lod"])); fbx(f); print("EXPORTED", f, len(M), "parts", sum(len(o.data.loop_triangles) for o in M), "triangles")
 tex = {m["texture"] for m in P["materials"].values() if m.get("texture")} | ({PROP+"_Palette.png"} if any(not m.get("texture") for m in P["materials"].values()) else set())
 for f in tex: shutil.copy(os.path.join(ROOT, "Textures", f), OUT)
 def setup(p):

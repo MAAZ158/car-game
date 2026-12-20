@@ -54,6 +54,9 @@ def main():
         if not draft: blender(prop, "export", str(v), file=blend, log="export"+sfx)
         blender(prop, "checks", str(v), file=blend, log="checks"+sfx)
         blender(prop, "previews", shots, low+sfx.lower(), file=blend, log="previews"+sfx)
+        if P.get("lod_triangles") and not draft:                       # build.py again with LOD = True: its own cheap version, checked against lod_triangles
+            lod = blend.replace(".blend", "_LOD.blend"); blender(prop, "lib", str(v), "lod", extra=[os.path.join(prop, "build.py")], log="build_lod"+sfx)
+            blender(prop, "export", str(v), "lod", file=lod, log="export_lod"+sfx); blender(prop, "checks", str(v), "lod", file=lod, log="checks_lod"+sfx)
     heroes = [os.path.join(shots, low+("_v%d" % v if n > 1 else "")+"_hero.jpg") for v in range(1, n+1)]; tag = low+("_v1" if n > 1 else "")
     sheet([os.path.join(shots, "%s_%s.png" % (tag, k)) for k in ("front", "side", "top", "back")], refs[0] if refs else None, os.path.join(build, low+"_sheet.jpg"), "%s  %s  %s" % (name, "draft" if draft else "build", datetime.date.today()))
     shutil.copy(heroes[0], os.path.join(build, low+"_hero.jpg"))

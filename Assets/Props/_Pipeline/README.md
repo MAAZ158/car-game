@@ -21,7 +21,7 @@ Same shape as the car factory (`Assets/Cars/_Pipeline/`), but nothing comes from
   "name": "Streetlight_Single",
   "notes": "single curved-arm streetlight, city streets (Ginmon, Midtown)",
   "kind": "hard",                       // hard | organic | foliage  (foliage = textured cards with see-through gaps)
-  "size_m": [1.9, 0.4, 8.0],            // x, y, z bounding box in metres; the build must land within 5 %
+  "size_m": [1.9, 0.4, 8.0],            // x, y, z bounding box in metres, within 5 %; or one [x, y, z] per variant (lib.SIZE is this variant's)
   "pivot": "foot",                      // foot = origin at the point that touches the ground (pole foot, trunk base); base_centre = centre of the footprint
   "front": "-Y",                        // the side that faces the road / the viewer
   "parts": [
@@ -30,7 +30,7 @@ Same shape as the car factory (`Assets/Cars/_Pipeline/`), but nothing comes from
   ],
   "materials": {"metal_dark": {"colour": [0.18, 0.18, 0.2], "metal": 0.8, "rough": 0.45}, "lamp_warm": {"colour": [1, 0.94, 0.82]}},
   "triangles": 800,                     // total budget; every part also ≤ 20,000 (Roblox)
-  "lod_triangles": null,                // or a number: also exports <Prop>_LOD.fbx (forests, repeated props)
+  "lod_triangles": null,                // or a number: build.py runs again with lib.LOD = True (its cheap version), exported as <Prop>_LOD.fbx
   "variants": 1,                        // n > 1: build.py runs n times with VARIANT = 1..n, exports <Prop>_V1.fbx …
   "tags": ["StreetLight"],
   "approved": false
@@ -46,6 +46,7 @@ parts ≤ 2,048 studs on every axis.
   in Roblox). Foliage and real surface detail use their own texture in `Textures/` (≤ 1024 px). See-through cards need `"alpha": true` on the material.
 - No hidden faces, nothing floating (every piece touches the part it belongs to), normals outward, UVs on everything.
 - Round things: 8 to 16 sides, decided by size. Small bevels only where they show from a car.
+- LOD (`lod_triangles` set): when `lib.LOD` is true, build the far version yourself (fewer, bigger cards; fewer sides), checked against `lod_triangles`. No Decimate: it wrecks cards.
 - Deterministic: the same `build.py` gives the same mesh (seeded randomness). Variants differ only through `VARIANT` (shape, height, density).
 - Foliage: branches as tapered tubes, blossom as clusters of crossed textured cards (`lib.card`) with a generated alpha texture (`lib.texture`),
   never single flowers as geometry and never solid blobs. Collision only on the trunk.

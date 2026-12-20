@@ -1,4 +1,4 @@
-# Checks of one built prop (README "Checks"). blender -b Blender/<Prop>[_V<n>].blend --python checks.py -- <prop folder> <variant>
+# Checks of one built prop (README "Checks"). blender -b Blender/<Prop>[_V<n>][_LOD].blend --python checks.py -- <prop folder> <variant> [lod]
 # "CHECK ok" = passed, "CHECK warn" = look at it, "STOP" = failed: then RESULT FAIL and exit code 1. Files: Textures/ and Build/ as they are now.
 import bpy, bmesh, numpy as np, os, sys, json, re, glob
 from mathutils.bvhtree import BVHTree
@@ -30,15 +30,15 @@ def tree(polys):
     return BVHTree.FromPolygons(v, f)
 
 M = {o.name: o for o in bpy.context.scene.objects if o.type == 'MESH'}; V = {k: np.array([o.matrix_world@v.co for v in o.data.vertices]) for k, o in M.items()}
-allv = np.vstack(list(V.values())); lo, hi = allv.min(0), allv.max(0); size, want = hi-lo, np.array(P["size_m"], float)
+allv = np.vstack(list(V.values())); lo, hi = allv.min(0), allv.max(0); S = P["size_m"]; size, want = hi-lo, np.array(S[int(ARG[1])-1] if isinstance(S[0], list) else S, float)   # one size, or one per variant
 ok("size within 5 %", (np.abs(size-want) <= .05*want).all(), "%.2f x %.2f x %.2f m = %.1f x %.1f x %.1f studs (wanted %.2f x %.2f x %.2f m)" % (*size, *size/ST, *want))
 c = allv[allv[:, 2] < lo[2]+.01] if P["pivot"] == "foot" else allv; c = (c.min(0)+c.max(0))/2; org = max(o.matrix_world.translation.length for o in M.values())
 ok("pivot "+P["pivot"], abs(lo[2]) < .001 and np.abs(c[:2]).max() < .01 and org < .001, "ground at z %.3f m, pivot point %.3f m from the origin, part origins %.3f m off" % (lo[2], np.abs(c[:2]).max(), org))
 need = {p["name"] for p in P["parts"]}; miss, extra = sorted(need-set(M)), sorted(set(M)-need)
 ok("parts as listed", not miss and not extra, ", ".join(sorted(M)) + (" | missing %s" % miss if miss else "") + (" | not listed %s" % extra if extra else ""))
 for o in M.values(): o.data.calc_loop_triangles()
-T = {k: len(o.data.loop_triangles) for k, o in M.items()}
-ok("triangles", sum(T.values()) <= P["triangles"] and max(T.values()) <= 20000, "%d of %d (%s)" % (sum(T.values()), P["triangles"], ", ".join("%s %d" % kv for kv in T.items())))
+T = {k: len(o.data.loop_triangles) for k, o in M.items()}; BUDGET = P["lod_triangles"] if ARG[2:3] == ["lod"] else P["triangles"]
+ok("triangles"+" (LOD)"*(BUDGET != P["triangles"]), sum(T.values()) <= BUDGET and max(T.values()) <= 20000, "%d of %d (%s)" % (sum(T.values()), BUDGET, ", ".join("%s %d" % kv for kv in T.items())))
 big = max(np.ptp(V[k], 0).max()/ST for k in M); ok("<= 2,048 studs a part", big <= 2048, "largest %.1f studs" % big)
 ok("one material a part", all(len(o.data.materials) == 1 and o.data.materials[0] for o in M.values()), ", ".join("%s %s" % (k, [m.name for m in o.data.materials if m]) for k, o in M.items()))
 ok("UVs on every part", all(o.data.uv_layers for o in M.values()), "%d of %d" % (sum(bool(o.data.uv_layers) for o in M.values()), len(M)))
