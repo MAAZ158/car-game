@@ -14,7 +14,7 @@ bpy.ops.object.select_all(action='DESELECT'); tot = {}
 for o in [o for o in bpy.data.objects if o.type == 'MESH']:
     o.hide_set(False); o.select_set(True); k = o.name
     if k in PAINT: o.data.materials.clear(); o.data.materials.append(body[k])
-    elif k.endswith("_Trim") or k.startswith(("Trim_", "Light_Housing", "Headlight", "Taillight", "Reverse")): o.data.materials.clear(); o.data.materials.append(trim)
+    elif k.endswith(("_Trim", "_Mirror")) or k.startswith(("Trim_", "Light_Housing", "Headlight", "Taillight", "Reverse")): o.data.materials.clear(); o.data.materials.append(trim)
     elif k.endswith("Glass"): o.data.materials.clear()
     elif k == "Chrome": o.data.materials.clear(); o.data.materials.append(chrome)
     bpy.context.view_layer.objects.active = o; o.data.calc_loop_triangles(); tot[k] = len(o.data.loop_triangles)

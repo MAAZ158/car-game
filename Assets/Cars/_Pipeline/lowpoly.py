@@ -6,8 +6,8 @@ from mathutils.kdtree import KDTree
 import bmesh, collections, doors, interior
 scn = bpy.context.scene; D = bpy.data
 TARGET = {"Paint": 6900, "Trim": 5350, "Glass": 420, "Wing": 800, "LensL": 90, "LensR": 90, "HeadlightL": 100, "HeadlightR": 100,
-          "TaillightL": 110, "TaillightR": 110, "ReverseL": 30, "ReverseR": 30, "Chrome": 900, "Tailgate": 750, "Tailgate_T": 260, "Tailgate_G": 130}
-NAME = {"Paint": "Body_Paint", "Trim": "Trim_Black", "LensL": "Light_HousingL", "LensR": "Light_HousingR", "Tailgate_T": "Tailgate_Trim", "Tailgate_G": "Tailgate_Glass"}
+          "TaillightL": 110, "TaillightR": 110, "ReverseL": 30, "ReverseR": 30, "Chrome": 900, "Tailgate": 750, "Tailgate_T": 260, "Tailgate_G": 130, "MirrorL": 220, "MirrorR": 220}
+NAME = {"Paint": "Body_Paint", "Trim": "Trim_Black", "LensL": "Light_HousingL", "LensR": "Light_HousingR", "Tailgate_T": "Tailgate_Trim", "Tailgate_G": "Tailgate_Glass", "MirrorL": "Door_FL_Mirror", "MirrorR": "Door_FR_Mirror"}
 for w in ("FL", "FR", "RL", "RR"):
     TARGET.update({"Door"+w: 480, "Door"+w+"_T": 330 if w[0] == "F" else 130, "Door"+w+"_G": 90}); NAME.update({"Door"+w: "Door_"+w, "Door"+w+"_T": "Door_"+w+"_Trim", "Door"+w+"_G": "Door_"+w+"_Glass"})
 TARGET.update(C.get("triangles", {})); TARGET = {k: v for k, v in TARGET.items() if "HP_"+k in D.objects}          # car.json can change a budget; a part the car does not have is skipped

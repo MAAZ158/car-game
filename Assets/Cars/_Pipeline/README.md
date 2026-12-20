@@ -61,6 +61,11 @@ Two hints when it guesses wrong, after `propose <Car>` (without them nothing cha
 - Opt-in extras (a car without the key is built exactly as before; examples in the Kuro's `car.json`):
   - `clean_glass_edges`: smooth window outlines (corners are rounded) with a black `frame` in metres. `side` in (y, z), both sides alike; `top` in (|x|, y) for windscreen and rear window, from the middle outwards and back.
   - `clean_sill_edge`: a straight paint/black line at height `z` between the wheels, with clean paint up to `paint` metres above it.
+  - `clean_glass_edges.bars`: polygons inside those outlines that stay black, such as the bar between two side windows. `side` in (y, z), `top` in (|x|, y). Make a bar about 8 cm wide, thinner ones get pinched.
+  - `glass.rear.outline`: the rear window as one outline in (|x|, y), when the lid starts below it.
+  - `mirrors`: cuts the mirrors off as `Door_FL_Mirror` and `Door_FR_Mirror` (trim colour, they swing with the doors). Everything in the box `y`, `z` that is farther out than the line `x` [[z, |x|], ...]. The 7.2-stud limit then counts the body alone, and 7.6 studs counts the mirrors too.
+  - `clean_arch` (fused wheels only): per axle, `F` or `R`, the fender ends in a circle of `radius` metres around the wheel with a new black liner behind it. `x` is how far out the old wheel is cut away.
+  - `wheel_cut_margin` (fused wheels only): metres per axle, for loose tyre bits the normal cut leaves behind, such as with steered front wheels.
   - `chrome`: bumper outlines in (|x|, z) between two `y`. They become the part `Chrome`: bright metal, never in the shop's colour.
   - `panels`: plain black four-cornered faces that close an opening, visible from the side where the points run counter-clockwise.
   - `rim_style`: another rim from `library.py` (`STYLES`). Still one `Rim` mesh per wheel.

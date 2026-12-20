@@ -155,7 +155,7 @@ def build(out, interior):
             if mirror:
                 tri_T = {tuple(np.round(c, 4)) for c in (np.mean([objs[1].data.vertices[i].co for i in p.vertices], 0) for p in objs[1].data.polygons)}
                 base = mirror; mirror = lambda c, base=base, tri_T=tri_T: base(c) & np.array([tuple(np.round(q, 4)) in tri_T for q in c])
-            shell(objs, objs[1], objs[2], dp, mirror, 250); origin(objs, hinges["Door_"+nm[4:]])
+            shell(objs, objs[1], objs[2], dp, mirror, 250); origin(objs+[out[k] for k in ("Mirror"+n,) if nm[4] == "F" and k in out], hinges["Door_"+nm[4:]])
     # ---- tailgate ----
     T = seams.T; d0, d1 = b0+.02, b1+.02
     if "Tailgate_T" not in out:                                        # a plain boot lid: its inner panel still needs a trim part

@@ -24,6 +24,7 @@ def vote(vis):
     for q in range(3): np.add.at(cnt, tri[:, q], 1); np.add.at(s, tri[:, q], vis)
     return (s/cnt)[tri].mean(1) > .5
 for _ in range(4): vis = vote(vis)
+if "clean_arch" in C: vis |= (uv == uv[:, :1]).all((1, 2))             # the new arch liner (one texture point per face) stays whole
 print("visible faces", vis.sum(), "of", len(tri)); tri, uv = tri[vis], uv[vis]
 used = np.unique(tri); re_ = -np.ones(len(P), int); re_[used] = np.arange(len(used)); P, tri = P[used], re_[tri]
 
@@ -73,6 +74,10 @@ def repaint_exact(b, colour):
     if not len(ids): raise SystemExit("STOP: an exact box in car.json touches nothing on the body: %s" % b.tolist())
     px, X = places(ids); k = ((X > b[:, 0]) & (X < b[:, 1])).all(1); T[px[k, 0], px[k, 1], :3] = colour; print("repainted exactly, texels", k.sum())
 box = lambda x0, x1, y0, y1, z0, z1: (c[:, 0] > x0) & (c[:, 0] < x1) & (c[:, 1] > y0) & (c[:, 1] < y1) & (c[:, 2] > z0) & (c[:, 2] < z1)
+def mirror(X):
+    """+ inside the mirrors: farther out than the line x over z, in the box y, z"""
+    m = C["mirrors"]; return np.minimum.reduce([abs(X[:, 0])-np.interp(X[:, 2], *np.array(m["x"], float).T), X[:, 1]-m["y"][0], m["y"][1]-X[:, 1], X[:, 2]-m["z"][0], m["z"][1]-X[:, 2]])
+if "mirrors" in C: print("mirrors", end=": "); repaint(mirror(c) > 0, BLACK)
 for b in C["badges"]: print(b["name"], end=": "); repaint(box(*b["box"]), FILL[b["fill"]])
 for sy in (1, -1) if not bpy.context.scene.get("fused") else ():      # red brake smears inside the wheel wells (cut-out wheels: the wells are already black, the arch is narrower)
     repaint((np.hypot(c[:, 1]-1.4*sy, c[:, 2]) < .42) & (c[:, 2] < .37) & (abs(c[:, 0]) < .955), BLACK)
@@ -185,7 +190,11 @@ def paintfield():
     for d, ok, band in zones(P, A["N"]): k = ok & (d > -band); f[k] = -8*d[k]
     for q in CHROME: k = q(P) > -.004; f[k] = abs(f[k])+.05                # cut out of the paint below
     return f
+ARCH = [(lambda X, sy=1.4*(1 if k == "F" else -1), g=g: np.hypot(X[:, 1]-sy, X[:, 2])-g["radius"]) for k, g in C.get("clean_arch", {}).items()]
+for q in ARCH:                                                         # the fender ends in a clean circle around the wheel (wheels.py put the liner just behind it)
+    s_ = lambda: (abs(P[tri].mean(1)[:, 0]) > .7) & (q(P[tri].mean(1)) < .1); cut(q(P), s_()); k = ~(s_() & (face(q(P)) < 0)); tri, uv = tri[k], uv[k]
 cut(paintfield()); isp = face(paintfield()) > 0
+if ARCH: isp &= ~(uv == uv[:, :1]).all((1, 2))                        # the arch liner is never paint
 for lim, val in ((.03, True), (.0025, False)):                       # tiny paint islands -> trim; tiny dark specks -> paint
     m = isp == val; lab = comps(m); ar = np.bincount(lab[m], area()[m], minlength=len(tri)); sm = m & (ar[np.where(lab < 0, 0, lab)] < lim); isp[sm] = not val; print("flipped", sm.sum())
 part = np.where(isp, "Paint", "Trim").astype("U16")
@@ -197,6 +206,8 @@ def carve(fn, fsel, yes, minarea=0):
     part[m] = yes; print(yes, m.sum(), "area", area()[m].sum().round(3))
 cc = lambda: P[tri].mean(1)
 trim = lambda: part == "Trim"
+if "mirrors" in C:                                                     # a part of their own on each front door, in the trim colour
+    for s, n in ((-1, "L"), (1, "R")): carve(lambda: mirror(P)*(P[:, 0]*s > 0), lambda: np.isin(part, ("Paint", "Trim")) & (cc()[:, 0]*s > .7), "Mirror"+n, .002)
 # wing: everything black above the hatch surface
 W_ = C.get("wing")
 if W_:
@@ -204,9 +215,9 @@ if W_:
     carve(lambda: np.where(P[:, 1] < W_["cut_y"], P[:, 2]-DECK(P[:, 1])-W_["clear"], -.05), lambda: trim() & (cc()[:, 1] < W_["y"]) & (cc()[:, 2] > W_["z"]) & (abs(cc()[:, 0]) < W_["x"]), "Wing", .01)
 # glass: windscreen and side windows by their lighter texture tone; the rear window is mostly shadow-dark, so by position
 G = C["glass"]; GR = G["rear"]
-for i in range(len(CG["side"]+CG["top"]) if CG else 0): carve(lambda: zones(P, A["N"])[i][0]-CG["frame"], lambda: trim() & zones(cc(), A["N"][tri].mean(1))[i][1], "Glass")      # a black frame of even width around it
+for i in range(len(CG["side"]+CG["top"]) if CG else 0): carve(lambda: np.minimum.reduce([zones(P, A["N"])[i][0]-CG["frame"]]+[-seams.sdf(P[:, 1:] if i < len(CG["side"]) else np.c_[abs(P[:, 0]), P[:, 1]], q) for q in CG.get("bars", {}).get("side" if i < len(CG["side"]) else "top", [])]), lambda: trim() & zones(cc(), A["N"][tri].mean(1))[i][1], "Glass")      # a black frame of even width around it
 if not CG: carve(lambda: A["g"][:, 1]-G["tone"], lambda: trim() & (cc()[:, 2] > G["z"]) & (cc()[:, 1] > G["y"]) & (face(A["N"][:, 1]) > -.35) & ~((abs(cc()[:, 0]) > G["mirror"][0]) & (cc()[:, 1] > G["mirror"][1])), "Glass", .02)
-if not CG: carve(lambda: np.minimum(GR["half_width"]-abs(P[:, 0]), .05), lambda: trim() & (cc()[:, 1] < GR["y"][1]) & (cc()[:, 1] > GR["y"][0]) & (cc()[:, 2] > GR["z"]) & (face(A["N"][:, 2]) > .3) & (abs(cc()[:, 0]) < GR["x"]), "Glass", .05)
+if not CG or "outline" in GR: carve(lambda: seams.sdf(np.c_[abs(P[:, 0]), P[:, 1]], GR["outline"]) if "outline" in GR else np.minimum(GR["half_width"]-abs(P[:, 0]), .05), lambda: trim() & (cc()[:, 1] < GR["y"][1]) & (cc()[:, 1] > GR["y"][0]) & (cc()[:, 2] > GR["z"]) & (face(A["N"][:, 2]) > .3) & (abs(cc()[:, 0]) < GR["x"]), "Glass", .05)
 # lights
 for s, n in ((-1, "L"), (1, "R")):
     inbox = lambda l: (cc()[:, 0]*s > l["x"][0]) & (cc()[:, 0]*s < l["x"][1]) & (cc()[:, 1] > l["y"][0]) & (cc()[:, 1] < l["y"][1]) & (cc()[:, 2] > l["z"][0]) & (cc()[:, 2] < l["z"][1])
@@ -235,7 +246,7 @@ for s in (-1, 1):
         for l in np.unique(lab[m]):                                    # keep the pieces that hold a side window (the windscreen faces forward)
             k = lab == l; g = k & (part == "Glass")
             if ar[g].sum() > .05 and (ar[g]*abs(NX()[g])).sum()/ar[g].sum() > .5: part[g] = nm+"_G"; part[k & ~g] = nm+"_T"; print(nm, "window", ar[g].sum().round(3), "trim", ar[k & ~g].sum().round(3))
-i_ = GR["islands"]; rw = (part == "Trim") & (abs(cc()[:, 0]) < GR["half_width"]) & (cc()[:, 1] < i_[1]) & (cc()[:, 1] > i_[0]) & (cc()[:, 2] > i_[2]) & (A["N"][tri].mean(1)[:, 2] > .3); part[rw & (not CG)] = "Glass"   # stray islands in the rear window
+i_ = GR["islands"]; rw = (part == "Trim") & (abs(cc()[:, 0]) < GR["half_width"]) & (cc()[:, 1] < i_[1]) & (cc()[:, 1] > i_[0]) & (cc()[:, 2] > i_[2]) & (A["N"][tri].mean(1)[:, 2] > .3); part[rw & (not CG and "outline" not in GR)] = "Glass"   # stray islands in the rear window
 TG = seams.T
 carve(lambda: seams.hatch(P), lambda: (part == "Paint") & (cc()[:, 1] < TG["paint"][0]) & (cc()[:, 2] > TG["paint"][1]), "Tailgate", .02)
 for src, yes in (("Glass", "Tailgate_G"), ("Trim", "Tailgate_T")):
@@ -302,6 +313,7 @@ for ch in CH:
         if i not in kp: k = min(kp, key=lambda k: abs(sl[k]-sl[i])); remap[ch[i]] = ch[k]
 tri = remap[tri]; ok = (tri[:, 0] != tri[:, 1]) & (tri[:, 1] != tri[:, 2]) & (tri[:, 2] != tri[:, 0]); tri, uv, part = tri[ok], uv[ok], part[ok]
 lock = np.zeros(len(P), bool); lock[remap[np.unique(bd)]] = True
+for q in ARCH: lock |= (abs(q(P)) < .002) & (abs(P[:, 0]) > .7)
 fn = np.cross(P[tri[:, 1]]-P[tri[:, 0]], P[tri[:, 2]]-P[tri[:, 0]]); print("border vertices", len(np.unique(bd)), "->", lock.sum(), "flipped faces", ((fn*A["N"][tri].mean(1)).sum(1) < -1e-7).sum())
 
 # ---- write the parts ----

@@ -8,7 +8,7 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 D = bpy.data; OPEN = {"Door_FL": ('Z', -70), "Door_FR": ('Z', 70), "Door_RL": ('Z', -70), "Door_RR": ('Z', 70), "Tailgate": ('X', -80)}; OPEN = {k: v for k, v in OPEN.items() if k in D.objects}
 BRANDS = b"honda civic type-r typer toyota nissan mazda subaru mitsubishi lexus acura infiniti porsche ferrari lamborghini mclaren bmw mercedes audi volkswagen ford mustang chevrolet corvette dodge tesla bugatti koenigsegg pagani hyundai alfa maserati bentley supra skyline brembo michelin".split()
-group = lambda k: [D.objects[n] for n in (k, k+"_Glass", k+"_Trim") if n in D.objects]
+group = lambda k: [D.objects[n] for n in (k, k+"_Glass", k+"_Trim", k+"_Mirror") if n in D.objects]
 def tree(objs, M=None):
     v, f, own = [], [], []
     for o in objs:
@@ -38,11 +38,12 @@ if __name__ == "__main__":
     err = max(max(abs(W[k][1]-(1.4 if k[0] == "F" else -1.4)), abs(W[k][2])) for k in W); ok("Meshy wheels sit on the chassis wheels", err < .02, "largest offset %.1f cm (wheelbase 10 studs)" % (err*100))
     R = {k: D.objects["Rim_"+k].location for k in W}; wb, tr = (R["FL"].y-R["RL"].y)/ST, (R["FR"].x-R["FL"].x)/ST; ok("wheelbase 10, track 5.8", abs(wb-10) < .01 and abs(tr-5.8) < .01, "%.2f, %.2f" % (wb, tr))
     p = allv([o for o in M if o.name in OPEN or o.name == "Body_Paint"]); s = np.ptp(p, 0)/ST; a = np.ptp(allv(M), 0)/ST; ok("width <= 7.2 studs", s[0] <= 7.2, "body %.2f x %.2f long, %.2f tall with wheels, %.2f wide with mirrors" % (s[0], a[1], a[2], a[0]))
+    if "mirrors" in C: ok("width with mirrors <= 7.6 studs", a[0] <= 7.6, "%.2f" % a[0])
     # files
     F = {f: os.path.getsize(os.path.join(BUILD, f)) for f in os.listdir(BUILD)}; ok("files <= 25 MB", max(F.values()) <= 25*2**20, ", ".join("%s %.2f MB" % (k, v/1e6) for k, v in F.items()))
     X = imported(BUILD); T = sum(x[2] for x in X.values()); ok("<= 32,000 triangles", T <= 32000, "%d in %d parts, largest %d" % (T, len(X), max(x[2] for x in X.values())))
     ok("front is -Z", all(X[k][1][:, 1].mean() > 1 for k in X if k.startswith("Headlight")) and all(X[k][1][:, 1].mean() < -1 for k in X if k.startswith("Taillight")) and any(k.startswith("Headlight") for k in X), "headlights in front, taillights behind")
-    need = {"Body_Paint", "Trim_Black", "Glass", "HeadlightL", "HeadlightR", "TaillightL", "TaillightR", "Interior", "Interior_Seats", "Tailgate", "Tailgate_Trim"}|{n+q for n in ["Door_FL", "Door_FR"]+["Door_RL", "Door_RR"]*("rear" in C["doors"]) for q in ("", "_Trim", "_Glass")}|({"Chrome"} if "chrome" in C else set())|{n+"_"+k for n in ("Rim", "Tyre", "BrakeDisc", "Caliper") for k in W}
+    need = {"Body_Paint", "Trim_Black", "Glass", "HeadlightL", "HeadlightR", "TaillightL", "TaillightR", "Interior", "Interior_Seats", "Tailgate", "Tailgate_Trim"}|{n+q for n in ["Door_FL", "Door_FR"]+["Door_RL", "Door_RR"]*("rear" in C["doors"]) for q in ("", "_Trim", "_Glass")}|({"Chrome"} if "chrome" in C else set())|({"Door_FL_Mirror", "Door_FR_Mirror"} if "mirrors" in C else set())|{n+"_"+k for n in ("Rim", "Tyre", "BrakeDisc", "Caliper") for k in W}
     ok("all parts there", not need-set(X), "missing "+", ".join(sorted(need-set(X))) if need-set(X) else ", ".join(sorted(X)))
     e = max(np.abs(X[k][0]-np.array(C["hinges"][k])).max() for k in OPEN); ok("origins on the hinges", e < 1e-3, "largest offset %.2f mm" % (e*1000))
     # Meshy's AI identifiers
