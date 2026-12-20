@@ -52,3 +52,6 @@ Assets/Cars/*/Build/
 Assets/Cars/*/Blender/*.log
 Assets/Cars/_Pipeline/*.log
 Assets/Cars/*/car.proposed.json
+
+# Private words the guard hook keeps out of commits (.claude/hooks/guard.py)
+.claude/guard-private.txt

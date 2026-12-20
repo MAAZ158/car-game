@@ -3,6 +3,20 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-20 — Guard hook and `/car` skill for Claude Code (branch `cars`)
+**Done**
+- `.claude/hooks/guard.py`, switched on in `.claude/settings.json`. On `cars` it blocks edits to `src/`, pushes to other branches, and commits with `src/`, `Source/`, files over 25 MB or a private word.
+- The private words are in `.claude/guard-private.txt`, which stays on each PC. Without it, commits go through with a warning.
+- `/car propose <Car>` and `/car build <Car>` run the pipeline with the standing rules. Only the owner can start them.
+
+**Tested**
+- `python .claude/hooks/test_guard.py`: all cases pass.
+
+**Problems**
+- The hook reads the command text. It stops slips, not a script that runs git by itself. Files must be staged in one command and committed in the next.
+
+**Next:** first real use of `/car` with the next Meshy car.
+
 ## 2026-12-20 — Kuro built and exported (branch `cars`)
 **Done**
 - Kuro approved and built: `Cars/Kuro/Export/`, notes in `Cars/Kuro/NOTES.md`. The blobs beside the taillamps are black now.

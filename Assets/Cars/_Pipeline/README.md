@@ -8,6 +8,8 @@
 6. Maaz's PC pulls `cars` and uploads `<Car>/Export/`. The paint part list is in the Kaze RS notes, "For the integration".
 
 ## The two prompts
+In Claude Code, `/car propose <Car>` and `/car build <Car>` do the same (`.claude/skills/car/`).
+
 > Propose car: \<Car\>
 
 Claude runs `python Assets/Cars/_Pipeline/process_car.py propose <Car>`, shows the check sheet and every `CHECK` line, then waits.
