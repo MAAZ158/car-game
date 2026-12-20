@@ -399,6 +399,126 @@
    "road": "th_2"
   },
   {
+   "id": "D26",
+   "district": "Shinbaya",
+   "size": [
+    110,
+    1,
+    120
+   ],
+   "pos": [
+    1122.7,
+    17.5,
+    131.0
+   ],
+   "look": [
+    -0.856,
+    0,
+    0.5171
+   ],
+   "road": "sb_019"
+  },
+  {
+   "id": "D27",
+   "district": "Shinbaya",
+   "size": [
+    110,
+    1,
+    120
+   ],
+   "pos": [
+    3074.9,
+    19.9,
+    268.8
+   ],
+   "look": [
+    -0.3664,
+    0,
+    0.9305
+   ],
+   "road": "sb_045"
+  },
+  {
+   "id": "D28",
+   "district": "Shinbaya",
+   "size": [
+    110,
+    1,
+    120
+   ],
+   "pos": [
+    3028.5,
+    10.6,
+    1089.5
+   ],
+   "look": [
+    -0.208,
+    0,
+    -0.9781
+   ],
+   "road": "sb_046"
+  },
+  {
+   "id": "D29",
+   "district": "Shinbaya",
+   "size": [
+    110,
+    1,
+    120
+   ],
+   "pos": [
+    947.2,
+    17.4,
+    1526.6
+   ],
+   "look": [
+    -0.6937,
+    0,
+    -0.7203
+   ],
+   "road": "sb_017"
+  },
+  {
+   "id": "D30",
+   "district": "Shinbaya",
+   "size": [
+    110,
+    1,
+    120
+   ],
+   "pos": [
+    2337.3,
+    15.3,
+    2083.2
+   ],
+   "look": [
+    -0.4611,
+    0,
+    0.8873
+   ],
+   "road": "sb_042"
+  },
+  {
+   "id": "D31",
+   "district": "Shinbaya",
+   "size": [
+    110,
+    1,
+    120
+   ],
+   "pos": [
+    846.4,
+    19.1,
+    2105.7
+   ],
+   "look": [
+    -0.7639,
+    0,
+    0.6453
+   ],
+   "road": "sb_016"
+  },
+  {
    "id": "D05",
    "district": "Outskirts",
    "size": [
@@ -849,48 +969,6 @@
    ]
   },
   {
-   "district": "Shinbaya",
-   "approx_pos": [
-    1187.5,
-    316.7
-   ]
-  },
-  {
-   "district": "Shinbaya",
-   "approx_pos": [
-    3047.9,
-    356.2
-   ]
-  },
-  {
-   "district": "Shinbaya",
-   "approx_pos": [
-    3047.9,
-    1147.9
-   ]
-  },
-  {
-   "district": "Shinbaya",
-   "approx_pos": [
-    1187.5,
-    1385.4
-   ]
-  },
-  {
-   "district": "Shinbaya",
-   "approx_pos": [
-    2256.2,
-    2256.2
-   ]
-  },
-  {
-   "district": "Shinbaya",
-   "approx_pos": [
-    831.2,
-    2256.2
-   ]
-  },
-  {
    "district": "Kirigaoka",
    "approx_pos": [
     3285.4,
@@ -1183,12 +1261,12 @@
    "district": "Midtown",
    "road_kind": "connector",
    "pos": [
-    300.9,
+    301.3,
     19.6,
-    1409.5
+    1441.6
    ],
    "look": [
-    0.011,
+    0.0103,
     0,
     0.9999
    ]
@@ -1197,14 +1275,14 @@
    "district": "Midtown",
    "road_kind": "arterial",
    "pos": [
-    -718.5,
+    -718.6,
     21.3,
     1079.9
    ],
    "look": [
     0.9895,
     0,
-    -0.1443
+    -0.1444
    ]
   },
   {
@@ -1584,6 +1662,90 @@
     0,
     0.1054
    ]
+  },
+  {
+   "district": "Shinbaya",
+   "road_kind": "local",
+   "pos": [
+    3392.2,
+    11.3,
+    2289.2
+   ],
+   "look": [
+    0.0,
+    0,
+    1.0
+   ]
+  },
+  {
+   "district": "Shinbaya",
+   "road_kind": "local",
+   "pos": [
+    777.7,
+    25.2,
+    -304.7
+   ],
+   "look": [
+    1.0,
+    0,
+    0.0
+   ]
+  },
+  {
+   "district": "Shinbaya",
+   "road_kind": "local",
+   "pos": [
+    566.2,
+    21.1,
+    2369.9
+   ],
+   "look": [
+    0.0,
+    0,
+    -1.0
+   ]
+  },
+  {
+   "district": "Shinbaya",
+   "road_kind": "local",
+   "pos": [
+    3180.0,
+    45.2,
+    -304.7
+   ],
+   "look": [
+    1.0,
+    0,
+    0.0
+   ]
+  },
+  {
+   "district": "Shinbaya",
+   "road_kind": "local",
+   "pos": [
+    1871.8,
+    16.7,
+    1109.2
+   ],
+   "look": [
+    0.9877,
+    0,
+    0.1562
+   ]
+  },
+  {
+   "district": "Shinbaya",
+   "road_kind": "local",
+   "pos": [
+    2019.5,
+    18.8,
+    2521.3
+   ],
+   "look": [
+    -1.0,
+    0,
+    0.0
+   ]
   }
  ],
  "car_spawn_note": "Marker = CarSpawnPoint 8x1x16 (attrs District, RoadKind), CFrame.lookAt(pos, pos + look).",
@@ -1626,6 +1788,15 @@
     "u3_sw",
     "u3_se"
    ]
+  },
+  {
+   "id": "Shinbaya_Scramble",
+   "pos": [
+    1979.2,
+    14.5,
+    1108.3
+   ],
+   "roads": []
   },
   {
    "id": "Ginmon_Crossing",
@@ -1719,17 +1890,17 @@
   ],
   "U4": [
    380.0,
-   18.7,
+   18.2,
    1939.6
   ],
   "U5": [
    380.0,
-   18.1,
+   17.5,
    158.3
   ],
   "U6": [
    3578.3,
-   8.9,
+   9.2,
    791.7
   ],
   "U7": [
@@ -1831,7 +2002,7 @@
   ],
   "core_nw": [
    791.7,
-   19.0,
+   19.8,
    0.0
   ],
   "hidden_alleys": [
@@ -1869,21 +2040,6 @@
   "outer_loop: nagamichi>sakura_coast>sakura_coast_br1>sakura_coast_2>east_hwy_s>kaiko_bridge>east_hwy_n>hakuren_rd>kagero_pass>shrine_rd"
  ],
  "dead_ends": [
-  {
-   "road": "central_ave",
-   "kind": "osm_stub",
-   "width": 64,
-   "pos": [
-    538.3,
-    17.6,
-    1108.3
-   ],
-   "look": [
-    1.0,
-    0,
-    0.0
-   ]
-  },
   {
    "road": "market_st_2",
    "kind": "turnaround",
@@ -1945,21 +2101,6 @@
    ]
   },
   {
-   "road": "kirigaoka_gate",
-   "kind": "osm_stub",
-   "width": 64,
-   "pos": [
-    1979.2,
-    30.1,
-    -316.7
-   ],
-   "look": [
-    0.3,
-    0,
-    0.9
-   ]
-  },
-  {
    "road": "bamboo_lane",
    "kind": "osm_stub",
    "width": 64,
@@ -1987,21 +2128,6 @@
     -0.9,
     0,
     -0.4
-   ]
-  },
-  {
-   "road": "dockside",
-   "kind": "osm_stub",
-   "width": 64,
-   "pos": [
-    3578.3,
-    9.4,
-    791.7
-   ],
-   "look": [
-    -0.9,
-    0,
-    0.5
    ]
   },
   {
@@ -2215,33 +2341,33 @@
    ]
   },
   {
-   "road": "south_tun_a",
-   "kind": "osm_stub",
-   "width": 64,
+   "road": "sb_032",
+   "kind": "turnaround",
+   "width": 48,
    "pos": [
-    1266.7,
-    18.8,
-    2533.3
+    1996.8,
+    15.2,
+    1661.3
    ],
    "look": [
-    -0.1,
+    1.0,
     0,
-    -1.0
+    -0.1
    ]
   },
   {
-   "road": "south_tun_b",
-   "kind": "osm_stub",
-   "width": 64,
+   "road": "sb_135",
+   "kind": "turnaround",
+   "width": 28,
    "pos": [
-    3087.5,
-    13.7,
-    2533.3
+    3032.2,
+    11.5,
+    2189.7
    ],
    "look": [
-    0.1,
+    -0.4,
     0,
-    -1.0
+    -0.9
    ]
   }
  ],

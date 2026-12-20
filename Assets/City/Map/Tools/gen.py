@@ -199,7 +199,7 @@ SWITCH = [
     ("k2", "Skyline exit K2", "exit", (760, 90), (778, 252), -1),
     ("k4", "Skyline exit K4", "exit", (395, 104), (423, 213.8), +1),  # v4.8: end ON kagero_pass (was 62 studs short)
 ]
-road("central_ave", "Central Avenue", "arterial", "ground", "M40,740 C120,725 160,752 200,740 S300,725 340,742 S430,752 480,740 S580,728 648,740 L668,740")  # v4.14: on under the ring to the IC2 ramps
+road("central_ave", "Central Avenue", "arterial", "ground", "M40,740 C120,725 160,752 200,740 S300,725 340,742 S430,752 480,740 S580,728 648,740 L670,740")  # v4.14: on under the ring to the IC2 ramps
 road("market_st", "Market Street", "connector", "ground", d= "M470,215 C478,260 488,300 480,330 S470,420 476,500 S488,540 480,560 S472,580 480,598 S490,700 480,740 S470,800 478,850 S490,930 480,990 S472,1060 480,1105 L480,1150")  # v4.14: on over the Coast Hwy (U3) to the beach
 road("hanazono_rd", "Hanazono Road", "arterial", "ground", "M40,500 C100,488 150,512 200,500 S240,492 262,500 S310,508 330,490 Q345,475 345,450")
 road("farm_rd", "Farm Road", "arterial", "ground", "M200,500 C210,540 192,575 200,598 S210,700 200,740 S190,800 200,845 S210,930 200,1000 S196,1040 200,1060")
@@ -319,7 +319,27 @@ CITY_STREETS += [
     ("gm_hotaru", "Hotaru Alley", "alley", "M410.91,873.35 L557.43,873.35"),
     ("gm_akane", "Akane Street", "alley", "M531.92,777.47 L531.92,894.44"),
 ]
-STREET_WIDTH = {"ginmon_dori": 64, "ginmon_back": 64}  # v4.16: Ginmon's two avenues (class local: no rails in town)
+STREET_WIDTH = {"ginmon_dori": 64, "ginmon_back": 64}
+# v4.17 (M3b): Shinbaya Core from OpenStreetMap (Shibuya, Tokyo, north up, 3.57 studs/m, 798 m square centred on the scramble
+# crossing). Every real street in the crop kept (dual carriageways merged, pieces joined): avenues 64, main streets 48, side
+# streets 28. A new Ring Inner Road runs round the box just inside the elevated ring and collects every street end and gate.
+CITY_STREETS += [
+    ("sb_ring", "Ring Inner Road", "local", "M678,560 L1022,560 A8,8 0 0 1 1030,568 L1030,912 A8,8 0 0 1 1022,920 L678,920 A8,8 0 0 1 670,912 L670,568 A8,8 0 0 1 678,560 Z"),
+    ("sb_u5", "Circuit Link", "local", "M648,620 L670,620"),
+    ("sb_u4", "Frontage Link", "local", "M640.5,845 L670,845"),
+    ("sb_dock", "Dockside Link", "connector", "M1052,700 L1030,700"),
+]
+_SB_AVE = ["Hikari Avenue", "Kawabe Avenue", "Sumire Avenue", "Kaede Avenue", "Hagane Avenue", "Akatsuki Avenue", "Tsubasa Avenue", "Ginga Avenue", "Kohaku Avenue", "Raiden Avenue", "Shion Avenue", "Hayate Avenue", "Mizore Avenue"]
+_SB_MAIN = ["Kitsune Slope", "Neon Street", "Tanuki Street", "Hotaru Slope", "Kagami Street", "Suzume Street", "Momiji Street", "Yuzu Street", "Sango Street", "Ibuki Street", "Hinode Street", "Kiku Street", "Fuji Street", "Nami Street", "Tsuki Street", "Kumo Street", "Sora Street", "Hana Street", "Kaze Street", "Mori Street", "Ishi Street", "Yuki Street", "Kawa Street", "Umi Street", "Hoshi Slope", "Tora Street", "Ryu Street", "Kame Street", "Tsuru Street", "Kani Street", "Ebi Street", "Tako Street", "Ika Street", "Saba Street", "Aji Street", "Tai Street"]
+_sbd = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data_shinbaya.json")))
+_na = _nm = _ns = 0
+for _i, _d in enumerate(_sbd):
+    _path = "M" + " L".join(f"{x},{y}" for x, y in _d["plan"])
+    if _d["group"] == "ave": _nmx = _SB_AVE[_na % len(_SB_AVE)]; _na += 1; _cl = "local"
+    elif _d["group"] == "main": _nmx = _SB_MAIN[_nm % len(_SB_MAIN)]; _nm += 1; _cl = "local"
+    else: _ns += 1; _nmx = f"Shinbaya Lane {_ns}"; _cl = "alley"
+    CITY_STREETS.append((f"sb_{_i:03d}", _nmx, _cl, _path))
+    STREET_WIDTH[f"sb_{_i:03d}"] = _d["width"]  # v4.16: Ginmon's two avenues (class local: no rails in town)
 for sid, sname, scls, sd in CITY_STREETS:
     road(sid, sname, scls, "ground", sd, width=STREET_WIDTH.get(sid))
 
@@ -593,7 +613,7 @@ order += LATE_BRIDGES
 # v4.8: connect dead ends. Every ground road end that doesn't touch another road is extended straight to the
 # nearest road if that is within 300 studs and roughly ahead (<= 70 deg). Ends that can't connect are listed
 # as dead ends: a turnaround pad, or a barrier where the road will continue into an OSM zone in M3.
-OSM_RECTS = [(770, 275, 1070, 515), (670, 560, 1030, 920)]  # Kirigaoka, Shinbaya Core (plan units)
+OSM_RECTS = [(770, 275, 1070, 515)]  # Kirigaoka (plan units); v4.17: Shinbaya Core is built
 NO_EXTEND = {"pier_1", "pier_2", "pier_3", "pier_4", "beach_rd", "market_st", "market_st_2", "r4_access", "r5_access", "r6_access", "r7_access"}
 def _segd(pt, Q):
     if len(Q) < 2: return (np.hypot(*(Q[0] - pt)) if len(Q) else 1e9), (Q[0] if len(Q) else pt)
@@ -962,7 +982,7 @@ def rect_hits(c, look, placed):
     if water[min(ci, RES - 1), min(cj, RES - 1)]: return True
     return False
 plots = []; pending_plots = []
-OSM_ZONES = [(670, 560, 1030, 920, "Shinbaya"), (770, 275, 1070, 515, "Kirigaoka")]
+OSM_ZONES = [(770, 275, 1070, 515, "Kirigaoka")]  # v4.17: Shinbaya is built, its plots are placed now
 for i, (lx, ly) in enumerate(LOTS):
     oz = [z for z in OSM_ZONES if z[0] <= lx < z[2] and z[1] <= ly < z[3]]
     if oz:
@@ -988,7 +1008,11 @@ for i, (lx, ly) in enumerate(LOTS):
         if ok: break
     if ok is None:
         print("PLOT FAIL", i, lx, ly); continue
-    ok["id"] = f"D{len(plots)+1:02d}"; plots.append(ok)
+    if 670 <= lx < 1030 and 560 <= ly < 920:  # v4.17: Shinbaya Core plots (were pending) get new ids after D25; existing ids never change
+        _nsb = sum(1 for q in plots if q.get("sb")); ok["id"] = f"D{26 + _nsb:02d}"; ok["sb"] = True
+    else:
+        ok["id"] = f"D{sum(1 for q in plots if not q.get('sb')) + 1:02d}"
+    plots.append(ok)
 # flatten terrain under plots (keep roads untouched)
 PM = np.zeros((RES, RES), np.uint8); PH = np.zeros((RES, RES), np.float32)
 for p in plots:
@@ -1104,7 +1128,7 @@ for r in order:
 _URB = [(670, 560, 1030, 920), (770, 275, 1070, 515), (380, 770, 580, 920), (488, 625, 640, 950), (345, 458, 473, 593),
         (305, 715, 378, 1000), (355, 600, 470, 710), (1055, 596, 1100, 946), (0, 928, 300, 1010)]
 meta = dict(
-    version="v4.16",
+    version="v4.17",
     street_zones=dict(note="Town street grids (studs, axis-aligned boxes x0,z0,x1,z1). A road sample inside one is a 'street': no guard rails there.",
                       boxes=[[r3(a * SCALE - HALF), r3(b * SCALE - HALF), r3(c * SCALE - HALF), r3(d * SCALE - HALF)] for a, b, c, d in _URB]),
     note="Generated from Car Game Road Plan v3 / Junction Plan v1. Points are road centrelines (X, Y, Z) in studs every ~16 studs; Y is the road surface height.",
@@ -1166,6 +1190,7 @@ markers = dict(
              for k, (x, y), rd, rr in [("IC2_foot", (655.7, 740), "central_ave", ["central_ave", "ic2_n", "ic2_s"]),
                                         ("U3_north", (473.94,1065.98), "market_st", ["market_st", "u3_nw", "u3_ne"]),
                                         ("U3_south", (480, 1145), "market_st_2", ["market_st_2", "u3_sw", "u3_se"]),
+                                        ("Shinbaya_Scramble", (850.0, 740.0), "sb_000", []),
                                         ("Ginmon_Crossing", (480.00, 795.03), "ginmon_dori", ["market_st", "ginmon_dori"])]],
     signals_note="v4.14: signal-controlled junctions (M2c): traffic-light poles on each approach, stop lines. Visual only for now. v4.16: Ginmon_Crossing is a scramble crossing (zebra stripes on all four sides plus both diagonals).",
     junctions={k: P3(x, y) for k, (x, y) in junc.items()},
