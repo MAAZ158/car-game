@@ -7,3 +7,6 @@ Glow: No glow or emissive materials.
 Collision: Yes. Use a simple, efficient collision shape around the trunk; the canopy and blossom clusters should not block vehicles.
 Variants: 3–4 variants with different trunk bends, canopy silhouettes, heights, and blossom density. Keep the same overall visual style.
 Performance: Optimise for real-time gameplay. Avoid excessive individual flower geometry; use efficient clustered geometry or textures where appropriate.
+
+SIZE (owner, 20 Dec, replaces "Approximate size" above): big, mature tree. The "studs" above meant metres.
+Height 7-9 m (about 25-32 studs) across the variants, canopy 6-8 m wide (about 21-29 studs), crown underside 2.5-3 m up so cars pass under it.
