@@ -1,5 +1,6 @@
-"""One command per car (README.md).  python process_car.py propose <Car> | build <Car> [--check] [preview names]
+"""One command per car (README.md).  python process_car.py propose <Car> [--doors 2] [--tail-colour brown-orange] | build <Car> [--check] [preview names]
 propose: unzips the car from _Inbox, finds seams, badges and lamps, writes car.json ("approved": false) and the check sheet. Cuts nothing.
+         --doors 2: one long door a side, its back edge may curve; --tail-colour: taillights that are not red.
 build:   needs "approved": true. Cuts, reduces, bakes, exports, checks; Export/ and the previews only change when every check passes.
 --check: builds and compares with the current Export/ instead of replacing it (use it after changing the pipeline)."""
 import sys, os, glob, json, shutil, subprocess, time, zipfile, datetime
@@ -23,7 +24,7 @@ def main():
     mode, name = sys.argv[1:3]; car = os.path.join(CARS, name); cfg = os.path.join(car, "car.json"); B = lambda s: os.path.join(car, "Blender", name+"_"+s+".blend"); date = datetime.date.today().isoformat(); PREV = os.path.join(os.path.dirname(CARS), "Previews")
     if mode == "propose":
         if os.path.exists(cfg) and json.load(open(cfg, encoding="utf8")).get("approved") and "--again" not in sys.argv: sys.exit("STOP: %s is already approved; propose would replace its car.json (add --again to write car.proposed.json next to it)" % name)
-        os.makedirs(os.path.join(car, "Blender"), exist_ok=True); unzip(name, car); sheet = os.path.join(PREV, date+"_"+name.lower().replace("_", "-")+"-seams"); blender("raw", car); blender("propose", car, sheet, file=B("raw")); return print("Check sheet:", sheet, "\nNothing is cut yet. Correct car.json if needed, then set \"approved\": true and run build.")
+        os.makedirs(os.path.join(car, "Blender"), exist_ok=True); unzip(name, car); sheet = os.path.join(PREV, date+"_"+name.lower().replace("_", "-")+"-seams"); blender("raw", car); blender("propose", car, sheet, *[a for a in sys.argv[3:] if a != "--again"], file=B("raw")); return print("Check sheet:", sheet, "\nNothing is cut yet. Correct car.json if needed, then set \"approved\": true and run build.")
     if not os.path.exists(cfg) or not json.load(open(cfg, encoding="utf8")).get("approved"): sys.exit("STOP: run propose first and approve its check sheet (\"approved\": true in car.json)")
     check = "--check" in sys.argv; os.makedirs(os.path.join(car, "Blender"), exist_ok=True)
     lib = [os.path.join(PIPE, "library"+e) for e in (".blend", ".py")]

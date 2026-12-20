@@ -18,7 +18,7 @@ How the pipeline works and how to correct `car.json`: `Assets/Cars/_Pipeline/REA
 - The repo is public: no account names, user IDs or email addresses in any file or commit message.
 
 ## propose <Car>
-1. `python Assets/Cars/_Pipeline/process_car.py propose <Car>`
+1. `python Assets/Cars/_Pipeline/process_car.py propose <Car>`, plus any switches the owner typed (`--doors 2`, `--tail-colour brown-orange`)
 2. Look at the check sheet in `Assets/Previews/<date>_<car>-seams/` yourself.
 3. Report every `CHECK` line, what looks wrong (seams, badges, lamps, hinges), and link the sheet.
 4. Stop and wait. No approval, no build, no commit. The check sheet is never committed.

@@ -5,6 +5,9 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
 import heapq
 from mathutils.bvhtree import BVHTree
+opt = lambda n: (ARG[ARG.index(n)+1:]+[""])[0] if n in ARG else None; DOORS, TAIL = opt("--doors"), opt("--tail-colour")          # the owner's hints; without them nothing changes
+TINT = {"brown-orange": lambda c: (c[..., 0]-c[..., 1] > .04) & (c[..., 0]-c[..., 2] > .07)}                                             # lamp colours that are not red
+if DOORS not in (None, "2") or TAIL not in (None, *TINT) or {a for a in ARG if a.startswith("--")}-{"--doors", "--tail-colour"}: raise SystemExit("STOP: the switches are --doors and --tail-colour; --doors takes 2, --tail-colour takes "+" or ".join(TINT))
 H, ST, S = .005, .28, bpy.context.scene; NOTE = []; SURE = {}
 def note(t): NOTE.append(t); print("SEAM", t)
 r3 = lambda p: [[round(float(a), 3), round(float(b), 3)] for a, b in p]
@@ -111,6 +114,7 @@ cells = lambda o, p: (lambda m: (m.__setitem__(tuple(np.array(p).T), True), m)[1
 def coupe(o, zb):
     """(front, back) y of one long door: two clear upright lines far apart and none where the line between two doors would be; else None"""
     j = (o.B > .05) & (o.B < zb-.08); up = (grow(o.L, 4)[:, j] > .25).mean(1); best = lambda a, b: max((up[i], o.A[i]) for i in np.where((o.A > a) & (o.A < b))[0]); f, m, b = best(.2, .9), best(-.42, .15), best(-1., -.45)
+    if DOORS: return f[1], f[1]-.6                                     # said to be one long door: sure of the front edge only, the back edge may curve into the sill
     return (f[1], b[1]) if min(f[0], b[0]) > .75 and m[0] < .6 else None
 DOOR = {"front": {}, "mid": {}, "rear": {}}; EX = {}; ONE = []
 for n, s in (("left", "L"), ("right", "R")):
@@ -126,7 +130,9 @@ for n, s in (("left", "L"), ("right", "R")):
     z = max(k for k in L_ if L_[k] > .8*max(L_.values())); sill = follow("sill line "+s, o, o.box(y1_, y1_+.005, -1, 1), o.box(y0_-.005, y0_, -1, 1), np.where(o.box(y0_-.01, y1_+.01, z-.03, z+.03), o.cost, np.inf)); z_ = o.xy(sill); zs_ = np.interp(o.A, z_[::-1, 0], z_[::-1, 1])
     SURE.setdefault("sill", 1)
     if one:                                                            # the door may start ahead of the window, at the foot of the windscreen
-        F = follow("front door, front edge "+s, o, o.hit & ~o.solid & o.box(one[0]-.2, one[0]+.12, zb-.03, zb+.01), cells(o, sill[:1])); M = follow("between the doors "+s, o, rim & o.box(one[1]-.15, one[1]+.15, -1, 2), cells(o, sill[-1:]))
+        F = follow("front door, front edge "+s, o, o.hit & ~o.solid & o.box(one[0]-.2, one[0]+.12, zb-.03, zb+.01), cells(o, sill[:1]))
+        if DOORS: M = follow("between the doors "+s, o, rim & o.box(-1.2, one[0]-.9, -1, 2), cells(o, sill[:1]), np.where(o.box(-9, y1_+.01, z-.03, z+.04) | o.box(-9, y1_-.1, z, 9), o.cost, np.inf))[:-1]      # down the curve and along the sill to the front edge, but not along that edge
+        else: M = follow("between the doors "+s, o, rim & o.box(one[1]-.15, one[1]+.15, -1, 2), cells(o, sill[-1:]))
         DOOR["front"][s], DOOR["mid"][s] = simple(o.xy(F)), simple(o.xy(M)); EX[s] = (o, dlo, BELT, zb, M, None); continue
     M = follow("between the doors "+s, o, rim & o.box(-.7, .1, -1, 2), cells(o, sill) & o.box(-.7, .1, -1, 2)); my = o.A[M[:, 0]]; shut = lambda m: np.where((m[:, None] & (o.B > z_[:, 1].max()+.02)[None]) | (o.B[None] < zs_[:, None]-.012), np.inf, o.cost)         # the other door lines may not use this one
     F = follow("front door, front edge "+s, o, rim & o.box(.4, 1.2, -1, 2), cells(o, sill[:1]), shut(o.A < my.max()+.2)); R = follow("rear door, back edge "+s, o, rim & o.box(-1.6, -.8, -1, 2), cells(o, sill[-1:]), shut(o.A > my.min()-.15))
@@ -159,14 +165,15 @@ def outline(p):
             while len(b) > 1 and (b[-1][0]-b[-2][0])*(c[1]-b[-2][1])-(b[-1][1]-b[-2][1])*(c[0]-b[-2][0]) <= 0: b.pop()
             b.append(c)
         h += b[:-1]
+    if TAIL: h = [np.add(a, np.subtract(b, a)*f) for a, b in zip(h, h[1:]+h[:1]) for f in np.arange(0, 1, .004/max(np.hypot(*np.subtract(b, a)), .004))]      # evenly spaced, so smoothing keeps the corners
     return simple(np.array(h+h[:1]), .006)[:-1]
-for nm, v, sg, hidden in (("head", "front", 1, NEUTRAL), ("tail", "rear", -1, RED)):
+for nm, v, sg, hidden in (("head", "front", 1, NEUTRAL), ("tail", "rear", -1, RED and not TAIL)):
     for hidden in dict.fromkeys((hidden, hidden or NEUTRAL)):          # no lamp by its colour on a grey car: look for framed islands
         pts = []
         for w in (v, "left", "right"):
             q = O[w]; c = q.im; m = q.hit & (abs(q.X[..., 0]) > (.3 if sg > 0 else .22)) & (q.X[..., 1]*sg > 1.5) & (q.X[..., 2] > (.1 if sg > 0 else .3)) & (q.X[..., 2] < .95)
             if hidden: m &= q.paint & ~q.main                             # same colour as the paint: look for islands inside a dark frame
-            else: m &= (~q.paint & q.solid & (c.mean(2) > .17) & (c@PW < .12)) if sg > 0 else (~q.paint & (c[..., 0]-c[..., 1] > .28))
+            else: m &= (~q.paint & q.solid & (c.mean(2) > .17) & (c@PW < .12)) if sg > 0 else (~q.paint & (TINT[TAIL](c) if TAIL else c[..., 0]-c[..., 1] > .28))
             l = label(m)
             if hidden:
                 for a in l: c_ = cells(q, a); g_ = (grow(c_.astype(float), 3) > 0) & ~(grow(c_.astype(float), 1) > 0); m[tuple(a.T)] &= (q.solid | ~q.paint)[g_].mean() > .8
@@ -178,7 +185,8 @@ for nm, v, sg, hidden in (("head", "front", 1, NEUTRAL), ("tail", "rear", -1, RE
         note("CHECK %slamps: not found, this box is a guess" % nm); pts = [np.array([[x, 2.1*sg, z] for x in (.5, .85) for z in ((.25, .42) if sg > 0 else (.5, .65))])]; hidden = True
     p = np.concatenate(pts); ax = abs(p[:, 0]); a, b = np.percentile(ax, 1), ax.max(); z0, z1 = np.percentile(p[:, 2], (1, 99)); OUT3[nm] = p
     d = LAMPS[nm] = {"x": [round(float(a-(.03 if sg > 0 else .12)), 3), 9], "y": sorted([9*sg, round(float((p[:, 1]*sg).min()-.1)*sg, 3)]), "z": [round(float(z0-.08), 3), round(float(z1+.05), 3)]}
-    if hidden: note("CHECK %slamps have the colour of the paint: the build cuts them along the drawn outline" % nm); d["outline"] = r3(outline(np.c_[ax, p[:, 2]]))
+    if hidden: note("CHECK %slamps have the colour of the paint: the build cuts them along the drawn outline" % nm)
+    if hidden or (TAIL and sg < 0): d["outline"] = r3(outline(np.c_[ax, p[:, 2]]))                                                   # the build only knows red lamps by their colour
     if sg > 0: xs = np.linspace(a, b, 6); mid_ = [np.median(p[abs(ax-x) < .04, 2]) if (abs(ax-x) < .04).any() else (z0+z1)/2 for x in xs]; d["strip"] = r3([[x, z] for x, z in zip(xs[:-1], mid_[:-1])]+[[xs[-1]-.02, z0]])
     else: d["reverse_x"] = round(float(a+.4*(b-a)), 3)
 # ---- wing: black with air under it ----

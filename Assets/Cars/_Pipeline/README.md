@@ -43,6 +43,12 @@ It looks at the fitted body from five sides on a 5 mm grid and marks thin dark l
 between two known places (window frame to sill, lamp to the middle of the tail, along the rear window), where walking on a drawn line costs almost
 nothing. The percentage on the sheet is the share of the path on a drawn line; under 45 % it also prints `CHECK`.
 
+Two hints when it guesses wrong, after `propose <Car>` (without them nothing changes):
+- `--doors 2`: one long door a side. Skips the door count and follows a back edge that curves into the sill.
+- `--tail-colour brown-orange`: taillights that are not red. They also get an `outline`, because the build only knows red lamps by colour. More colours: `TINT` in `propose.py`.
+
+`build --check` does not run `propose.py`: after a change there, compare the `car.json` it proposes for the Kaze RS and the Kuro before and after.
+
 ## Fixing car.json by hand
 - Two doors (one long door is found by itself; otherwise): delete `rear`, `belt_rear`, `window_rear` under `doors` and the hinges `Door_RL`, `Door_RR`. `mid` is then the door's back edge.
 - A badge it missed: add a box to `badges` (`x0, x1, y0, y1, z0, z1`, `fill` = `paint` or `black`; `flatten` only if it is raised). Plain repaints go in `specks`; `"exact": true` cuts them off at the box edge instead of at the nearest triangle, and their `fill` may also be a colour, like `[0.01, 0.01, 0.01]`.
