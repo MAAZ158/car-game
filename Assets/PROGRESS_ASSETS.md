@@ -3,6 +3,19 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-20 — Kaze RS v3: smoothed body, new check baseline (branch `cars`)
+**Done**
+- Kaze RS rebuilt with `smooth_body` 0.6 (`crease_deg` 8). Seats stay red. `Cars/Kaze_RS_Meshy/Export/` replaced: from now on `--check` compares with this version, not with v2.
+
+**Tested**
+- Every check passes: 44 parts, 31,440 triangles, largest move 1.25 cm (limit 1.5), nothing clips when fully open.
+- `build --check` against the new baseline: accepted, 0.000 mm.
+
+**Problems**
+- The gain is small, because this body was already fairly smooth. The hood vent got flatter with a ragged left end, and there are jagged highlights above the left headlight and on the bumper. Not tested in Roblox.
+
+**Previews:** `Previews/2026-12-20_kaze-rs-meshy/`. **Next:** owner's look: keep v3 or go back to v2 (`ac0a62c`).
+
 ## 2026-12-20 — Kuro rebuilt: smoothed, chrome rims, black seats, tail in body colour (branch `cars`)
 **Done**
 - Kuro: `smooth_body` 0.6, black seats, bright chrome rims by default (one `Rim` per wheel, the shop can still colour them), tail panel between the lamps in the body colour. `Cars/Kuro/Export/` replaced.
