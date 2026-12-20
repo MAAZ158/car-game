@@ -3,6 +3,64 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-21 — Map M3b: data v4.17, Shinbaya Core from OpenStreetMap (branch `map-v2`)
+- **Time:** about 1 h 40 min (02:29–04:08), no full rebuild.
+- **Terrain patch:** 343,031 voxel columns set, in 512-stud tiles.
+  - Shinbaya: 10 random spots, −0.32 to +0.30.
+  - CentralAve: 3 spots, 0.12 / −0.50 / −0.50. The box is narrow, so few cells are calm.
+- **Roads (BuildRoads ONLY):**
+  - 154 sb_ roads, 152 with parts:
+    - sb_011 duplicates sb_008's east part and folds back on itself in the data;
+    - sb_033 is 33 long and lies inside a junction.
+  - Also rebuilt: central_ave, circuit_rd, ring_frontage, kirigaoka_gate, dockside, then south_tun_a/b (v4.16 stub barriers at their mouths, and a tilted pad).
+  - Terrain was written only inside the two patch boxes.
+  - Square junction pads that are flat within 0.03 are now one slab, not 720 wedges: 49 of 96. Expressway would otherwise have reached 98,739 parts.
+- **Pillars (ring, ring_cross):** nearest face 6.0 from a Shinbaya street (0 under 4). 9 moved, 1 added. Longest span 209, so no bent.
+- **Rails:** none on samples inside `meta.street_zones` except ramps and highways.
+  - New BuildRoads `RAILS_OF` rebuilt only the rails of affected roads.
+  - 422 removed: bamboo_lane 1, central_ave 75, docks_rd 96, dockside 6, drift_loop 19, farm_rd 25, hakuren_rd 21, kirigaoka_w 28, market_st 70, ring_frontage 43, tekko_rd 38.
+  - By hand: 3 hanazono_rd pieces removed and 2 trimmed.
+  - Result: 0 inside zones (one farm_lane_x end 0.02 in). Nagamichi (highway) keeps its rails.
+  - Town_Kerbs adds 19,573 studs of kerb where the rails went.
+- **BuildJunctions:**
+  - Shinbaya_Streets: 109,198 studs of pavement, 134 stop lines (toward wider roads), 0 spots of ground over a pavement.
+  - Shinbaya Scramble: zebra on the arms and diagonals, stop lines. The data makes it a T (sb_027 W–E, sb_035 from the north, no south arm), so there are 3 signal poles, not 4.
+  - Headroom under ring_cross: 55.8.
+  - U6's walls no longer cross sb_dock: the underpass follows a ground road onward.
+  - LevelBanks: 669 spots raised, 30 lowered; 132–136 of about 4,200 still off (was 192–199).
+- **LevelPlots.luau (new, all 31 plots):**
+  - Most ground above a pad, before: D01 2.45, D02 1.95, D03 1.49, D04 3.35, D08 1.55, D09 0.95, D10 1.65, D11 2.25, D12 1.35, D13 1.35, D14 1.95, D15 2.05, D16 1.95, D17 1.95, D18 1.35, D19 2.90, D20 1.65, D22 1.75, D24 0.14, D25 1.72, D26 2.45, D27 2.05, D31 1.78. The rest were 0.
+  - After: 0.00 on every plot.
+  - Driveway seams are all within 0.15, except D19 at the road (0.38, 36% grade). D24 is 28% and D03 19%.
+  - BuildMarkers' D07-only driveway was replaced by this.
+- **Markers:** new spawns, the signal, labels and core_nw. BuildDealerships was run for D26–D31 only.
+- **Checks:**
+  - **Lips:** 19 of 110k+ samples over 0.10, max 0.51.
+    - sb_001/sb_004 mouth at (2109,1973) 0.51; sb_002 −0.30.
+    - sb_006/sb_007: two overlapping flat pads near (2588,1091), 0.22–0.33.
+    - sb_ring loop seam 0.20 (the data starts at y 22.9 and ends at 22.3).
+    - The ring and tunnels after the fixes: 1 bad of 43,875 (that seam).
+  - **Ground above a road:** 0 of 694,536.
+  - **Paths:** 78, covering the gates both ways, the scramble, 20 street pairs and the D26–D31 driveways. 0 off-road; worst step 0.25 (sb_120/sb_006).
+  - **Mini map: 302,525 bytes in 2 chunks, over the 200 KB limit. Not changed.** Proposed fix: in MapService, merge adjacent collinear pieces of the same road.
+  - **Parts:** Roads 11,092 (was 7,187), Expressway 66,867, Touge 2,910, JunctionProps 22,024. Roads is under 20,000, so no merge.
+- **Playtest** (KestrelGT):
+
+| Route | Result | Worst jolt | Notes |
+|---|---|---|---|
+| Central Ave → sb_ring → Kirigaoka Gate, 50 | arrived 81 s, upright 1.00 | 0.44 | drifts 23 off line at the Kirigaoka turn |
+| Chase west of the scramble, 30 | stuck | 2.46 | climbed the kerb at (1731,1216) after the sb_027 jink |
+| Chase west of the scramble, 50 | crashed, upright 0.75 | 8.04 | same spot |
+| Scramble W→E / E→W / N→W / N→E, 30 | all arrived | ≤ 0.28 | kerb clearance ≥ 5.75 |
+| Winding sb_066, 30 / 50 | arrived | 0.21 / 0.33 | at 50 it touches the kerb at (1059,860) |
+
+- **Problems:**
+  - The chase route fails at one tight jink, where a 0.4 kerb can strand the car.
+  - The sb_ mouths and the sb_006/007 pads still have lips.
+  - The mini map is over its limit.
+- **Previews:** `Assets/Previews/2026-12-21_map-m3b/`. There is no "before" shot of a plot. The viewport was narrow, so the shots are portrait.
+- **Next:** data fixes for sb_011, the sb_ring seam, the scramble's missing south arm and the steep D19 driveway; a decision on the mini map.
+
 ## 2026-12-21 — Map M3a: data v4.16, Ginmon from OpenStreetMap (branch `map-v2`)
 - **Time:** about 26 minutes (01:09–01:35), no terrain import, no full rebuild.
 - **Terrain patch:** 40,125 cells (IC1, Ginmon, U3), 35,117 voxel columns set; 15 random spots within 0.34. ApplyTerrainPatch now works in 512-stud tiles (the Ginmon box was too big for one terrain read).

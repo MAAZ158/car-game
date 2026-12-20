@@ -1,7 +1,7 @@
 # Map v2: how the map is made (workflow, data, tools, status)
 
 A self-contained overview of the new map for the Roblox car game: what it is, how it is produced, how it is
-built in Roblox Studio, how it is checked, and where it stands. State as of **21 Dec 2026, data v4.16, stage M3a**
+built in Roblox Studio, how it is checked, and where it stands. State as of **21 Dec 2026, data v4.17, stage M3b**
 (branch `map-v2`; not yet driven by hand).
 
 All sizes are Roblox **studs**. Y is height, **north is −Z**. Images are in `Assets/Previews/` and are linked below
@@ -99,9 +99,14 @@ Assets/City/Map/
     BuildMarkers.luau     plots, car spawns, home spawns, junction labels, race starts
     BuildWaterfall.luau   Ryusei Falls (greybox)
     BuildJunctions.luau   M2a/M2b: roundabouts RB1–RB7, HC, X1, underpass dressing, signals, ramp signs;
-                          M3a: the scramble crossing and Ginmon's kerbs, pavements and stop lines
+                          M3a: the scramble crossing and Ginmon's kerbs, pavements and stop lines;
+                          M3b: the same for Shinbaya (Shinbaya_Streets), Town_Kerbs where rails were removed
+    LevelPlots.luau       M3b: run after BuildDealerships; clears ground over each plot pad, skirts under its edges,
+                          paves a driveway to the road (tagged MapV2Plot, replaced on a rerun)
     ApplyTerrainPatch.luau  M2d: writes a small terrain change from the data, without a new import (in 512-stud tiles)
-                          (BuildRoads and BuildJunctions have an ONLY list for a partial rebuild; empty = the whole map)
+                          (BuildRoads and BuildJunctions have an ONLY list for a partial rebuild; empty = the whole map.
+                          BuildRoads also has RAILS_OF (rebuild only those roads' rails) and PILLARS_OF (only their pillars
+                          inside GROUND_BOXES). No guard rails on samples inside meta.street_zones, except ramps and highways.)
     LevelBanks.luau       M2d2: levels the ground behind open tunnel and underpass walls; run it last
   Docs/
     NEXT.md               the current task, written by the map Claude
@@ -232,6 +237,27 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 | M1g | v4.8 | Owner's test-drive fixes: curve wedges, junction pads, turnaround pads, barriers; 55 loose road ends joined or trimmed in the data; mini map split into chunks | open ends FAIL: 12 (8 in the data, 4 pier ends with kerbs); junction step FAIL: 44 pairs (0.02%) at 14 places, max 1.08; all other gates pass; mini map 196,453 in 2 chunks |
 | M1h | v4.9 | Road ends snap to centrelines, midtown_2 / torii_lane / r7_access fixed in the data; terrain sweep, square pads at right-angle turns | open ends PASS; junction step FAIL: 43 pairs (0.02%) at 16 places, max 1.08; all other gates pass; mini map 193,983 in 2 chunks |
 | M1i | v4.10 | Mountain spring and stream above Ryusei Falls; fold-backs fixed and OSM-bound stubs kept in the data; corner patches | junction step FAIL: 48 pairs (0.02%) at 16 places, max 1.08; stream surface 4–14 below the expected height; all other gates pass; mini map 194,720 in 2 chunks |
+
+### M3b results
+Data v4.17: Shinbaya Core from OpenStreetMap (real Shibuya). 154 sb_ streets built (152 have parts: sb_011 is a duplicate of
+sb_008 that folds back on itself, sb_033 is 33 long inside a junction), plus central_ave, circuit_rd, ring_frontage,
+kirigaoka_gate, dockside and the two south tunnels. Plots D26–D31 added. Rails removed inside town street zones (422).
+
+| Gate | Result |
+|---|---|
+| Terrain patch (343,031 columns) | Shinbaya: 10 spots within 0.32; CentralAve: 3 spots, worst 0.50 (narrow box) |
+| Pillars of ring / ring_cross | PASS: nearest face 6.0 from a Shinbaya street; 9 moved, 1 added; longest span 209 |
+| Rails inside street zones | PASS: 0 (one farm_lane_x end 0.02 inside); 422 removed, kerbs added (19,573 studs) |
+| Surface lips ≤ 0.10 | FAIL: 19 of 110k+ samples over 0.10, max 0.51 (sb_001/sb_004 mouth); sb_ring seam 0.20 (data) |
+| Terrain above a road | PASS: 0 of 694,536 |
+| Paths (78) | PASS: gates, scramble, 20 street pairs, D26–D31 driveways; worst step 0.25 |
+| Scramble headroom (ring_cross) | PASS: 55.8 |
+| Plots (31) | PASS: ground above every pad 0.00 (was up to 3.35); driveway seams ≤ 0.15 except D19 0.38 (36% grade) |
+| Mini map | FAIL: 302,525 bytes, 2 chunks (limit 200 KB); fix proposed, not made |
+| Playtest | PASS: ring route at 50, scramble from each arm at 30, winding sb_066 at 30/50; FAIL: the chase with a jink at 30/50 (kerb at 1731,1216) |
+| Parts | Roads 11,092, Expressway 66,867, Touge 2,910, JunctionProps 22,024 |
+
+Details: `Assets/PROGRESS_ASSETS.md`. Previews: `Assets/Previews/2026-12-21_map-m3b/`.
 
 ### M3a results
 Data v4.16: Ginmon from OpenStreetMap (real Ginza, turned 51°). A partial rebuild of 20 roads: the six new 28-wide streets, the
@@ -443,6 +469,25 @@ buildings → M5 vegetation and street furniture → M6 lighting and optimisatio
 
 All greybox: flat colours, no buildings yet except the dealerships and the Marketplace. Some shots show Studio's
 editor gizmo (coloured arrows or balls); ignore them.
+
+### M3b (data v4.17, Shinbaya)
+![Shinbaya from above](../../../Previews/2026-12-21_map-m3b/1-shinbaya_from_above.jpg)
+*Shinbaya from above, with ring_cross running north–south over it.*
+
+![Shinbaya Scramble](../../../Previews/2026-12-21_map-m3b/2-scramble_street_level_with_deck.jpg)
+*Shinbaya Scramble at street level: zebra, signals and the ring_cross deck above.*
+
+![Side street](../../../Previews/2026-12-21_map-m3b/3-side_street_28_wide_with_car.jpg)
+*A 28-wide Shinbaya street with a car, in the playtest (night).*
+
+![Ring at the gate](../../../Previews/2026-12-21_map-m3b/4-ring_road_at_central_ave_gate.jpg)
+*The ring road at the Central Ave gate.*
+
+![Market St](../../../Previews/2026-12-21_map-m3b/5-market_st_ginmon_no_rails.jpg)
+*Market St at Ginmon Crossing, kerbs and no guard rails.*
+
+![D04](../../../Previews/2026-12-21_map-m3b/6-plot_D04_after_levelplots.jpg)
+*Plot D04 after LevelPlots: no ground over the pad, a paved driveway to th_2.*
 
 ### M3a (data v4.16, Ginmon)
 ![Ginmon from above](../../../Previews/2026-12-20_map-m3a/1-ginmon_from_above.jpg)

@@ -74,7 +74,9 @@ local function readJson(prefix: string): any
 	return HttpService:JSONDecode(table.concat(t))
 end
 local markers = readJson("Markers")
-local roads, centres = readJson("Part").roads, markers.junctions
+local roadJson = readJson("Part")
+local roads, centres = roadJson.roads, markers.junctions
+local streetBoxes = roadJson.meta.street_zones.boxes
 
 -- Clear the previous build
 local function mine(id: string): boolean -- "U3_north" belongs to U3
@@ -1010,6 +1012,31 @@ for _, u in DRESS do
 	for _, p in road.points do
 		table.insert(P, Vector3.new(p[1], p[2], p[3]))
 	end
+	-- M3b: where another ground road carries on from an end (dockside -> sb_dock), the walls follow it, not a straight line.
+	local onward = {} -- [1] before the first point, [2] after the last, each in driving order away from the road
+	for _, o in roads do
+		if o ~= road and o.mode == "ground" and not o.closed then
+			for _, e in { { 1, 1 }, { #o.points, -1 } } do
+				local q = Vector3.new(table.unpack(o.points[e[1]]))
+				for k, mine2 in { P[1], P[#P] } do
+					if not onward[k] and flat(q - mine2).Magnitude < 3 then
+						onward[k] = {}
+						local i = e[1] + e[2]
+						while o.points[i] do
+							table.insert(onward[k], Vector3.new(table.unpack(o.points[i])))
+							i += e[2]
+						end
+					end
+				end
+			end
+		end
+	end
+	for _, v in onward[1] or {} do
+		table.insert(P, 1, v)
+	end
+	for _, v in onward[2] or {} do
+		table.insert(P, v)
+	end
 	table.insert(P, 1, P[1] + flat(P[1] - P[2]).Unit * COVER)
 	table.insert(P, P[#P] + flat(P[#P] - P[#P - 1]).Unit * COVER)
 	local arc, mid = { 0 }, 0
@@ -1158,7 +1185,8 @@ end
 
 -- M2c: traffic lights (markers.signals), visual only: on every approach a pole on the left kerb and a stop line 6 before the junction.
 -- M3a: a scramble crossing also gets zebra stripes over every arm and both diagonals; its stop lines stand behind the stripes.
-local SCRAMBLE = { Ginmon_Crossing = true }
+local SCRAMBLE = { Ginmon_Crossing = true, Shinbaya_Scramble = true }
+local SIGNAL_ROADS = { Shinbaya_Scramble = { "sb_027", "sb_035" } } -- data v4.17 leaves this signal's road list empty
 local paved = include({ city.Roads, city.Expressway, city.Touge })
 local function roadPaint(p: Vector3, dir: Vector3, size: Vector3, id: string) -- white paint on the road surface, its length along dir
 	local h = workspace:Raycast(p + Vector3.new(0, 6, 0), Vector3.new(0, -14, 0), paved)
@@ -1171,6 +1199,10 @@ end
 for _, sg in markers.signals or {} do
 	if not mine(sg.id) then
 		continue
+	end
+	if #sg.roads == 0 then
+		sg = table.clone(sg)
+		sg.roads = SIGNAL_ROADS[sg.id] or {}
 	end
 	local centre = Vector3.new(table.unpack(sg.pos))
 	local poles = 0
@@ -1261,26 +1293,77 @@ end
 
 -- M3a: Ginmon's 28-wide streets (gm_*): a kerb and pavement on both sides, PAVEMENT wide and KERB high, open at every other road, and
 -- stop lines where they enter a wider road. Akane Street also stops at the streets it crosses.
+-- M3b: the same for every Shinbaya street (sb_*), whose stop lines stand where it meets a wider road. Town_Kerbs: a kerb alone along the
+-- stretches inside a street zone of the other town roads that had guard rails there (BuildRoads now puts none inside a town).
 local PAVEMENT, KERB = 6, 0.4
-if mine("Ginmon") then
-	local ID = "Ginmon_Streets"
+local function inStreetZone(p: Vector3): boolean
+	for _, b in streetBoxes do
+		if p.X >= b[1] and p.X <= b[3] and p.Z >= b[2] and p.Z <= b[4] then
+			return true
+		end
+	end
+	return false
+end
+local bbox = {}
+for _, r in roads do
+	local b = { math.huge, -math.huge, math.huge, -math.huge }
+	for _, q in r.points do
+		b = { math.min(b[1], q[1]), math.max(b[2], q[1]), math.min(b[3], q[3]), math.max(b[4], q[3]) }
+	end
+	bbox[r] = b
+end
+local function boxesMeet(r: any, o: any, m: number): boolean
+	local a, b = bbox[r], bbox[o]
+	return a[1] - m <= b[2] and b[1] - m <= a[2] and a[3] - m <= b[4] and b[3] - m <= a[4]
+end
+local beside = include({ city.Roads, city.Expressway, city.Touge, city.Plots }) -- paving, pads or a driveway beside the edge: no kerb
+local STREETS = {
+	{ id = "Ginmon_Streets", pick = function(r: any): boolean
+		return r.id:match("^gm_") ~= nil
+	end },
+	{ id = "Shinbaya_Streets", pick = function(r: any): boolean
+		return r.id:match("^sb_") ~= nil
+	end },
+	{ id = "Town_Kerbs", kerbOnly = true, pick = function(r: any): boolean
+		if r.mode ~= "ground" or r.id:match("^gm_") or r.id:match("^sb_") or r.cls == "local" or r.cls == "alley" or r.cls == "ramp" or r.cls == "highway" then
+			return false
+		end
+		for _, q in r.points do
+			if inStreetZone(Vector3.new(q[1], 0, q[3])) then
+				return true
+			end
+		end
+		return false
+	end },
+}
+for _, grp in STREETS do
+	if not mine(grp.id) then
+		continue
+	end
+	local ID = grp.id
 	local pavedStuds, lines = 0, 0
 	local pavements = {}
 	for _, r in roads do
-		if not r.id:match("^gm_") then
+		if not grp.pick(r) then
 			continue
 		end
 		local S: { { p: Vector3, d: Vector3 } } = {} -- the centreline, every stud
-		for i = 2, #r.points do
-			local a, b = Vector3.new(table.unpack(r.points[i - 1])), Vector3.new(table.unpack(r.points[i]))
+		local pts = r.points
+		if r.closed then
+			pts = table.clone(pts)
+			table.insert(pts, pts[1])
+		end
+		for i = 2, #pts do
+			local a, b = Vector3.new(table.unpack(pts[i - 1])), Vector3.new(table.unpack(pts[i]))
 			local L = flat(b - a).Magnitude
 			for t = 0, L - 0.5 do
 				table.insert(S, { p = a:Lerp(b, t / L), d = flat(b - a).Unit })
 			end
 		end
 		local yields = {} -- the roads this one gives way to
-		for _, o in roads do
-			if o ~= r and o.mode == "ground" and (o.cls ~= "alley" or r.id == "gm_akane") then
+		for _, o in if grp.kerbOnly then {} else roads do
+			local gives = if ID == "Ginmon_Streets" then o.cls ~= "alley" or r.id == "gm_akane" else o.width > r.width
+			if o ~= r and o.mode == "ground" and gives and boxesMeet(r, o, o.width / 2 + 8) then
 				for k = 1, #S, 8 do
 					if not yields[o.id] and select(2, nearest(o, S[k].p)) < o.width / 2 + 8 then
 						yields[o.id] = o
@@ -1296,7 +1379,7 @@ if mine("Ginmon") then
 			end
 			return g
 		end
-		for k = 2, #S do
+		for k = 2, if grp.kerbOnly then 0 else #S do
 			local g0, g1 = gap(S[k - 1].p), gap(S[k].p)
 			if (g0 > 4) ~= (g1 > 4) then
 				local dir = if g1 < g0 then S[k].d else -S[k].d -- driving in, on the left
@@ -1310,8 +1393,9 @@ if mine("Ginmon") then
 				local out = Vector3.new(-s.d.Z, 0, s.d.X) * side
 				local at = s.p + out * (r.width / 2)
 				local open = gap(s.p + out * (r.width / 2 + PAVEMENT / 2)) < (if r.id == "gm_akane" then PAVEMENT + 0.1 else 0.5)
-				for _, x in { 0.5, 3, 5.5 } do
-					open = open or workspace:Raycast(at + out * x + Vector3.new(0, 4, 0), Vector3.new(0, -8, 0), paved) ~= nil
+					or (grp.kerbOnly and not inStreetZone(at))
+				for _, x in if open then {} else { 0.5, 3, 5.5 } do
+					open = open or workspace:Raycast(at + out * x + Vector3.new(0, 4, 0), Vector3.new(0, -8, 0), if ID == "Ginmon_Streets" then paved else beside) ~= nil
 				end
 				local h = workspace:Raycast(at - out + Vector3.new(0, 4, 0), Vector3.new(0, -8, 0), paved)
 				edge[k] = if h and not open then Vector3.new(at.X, h.Position.Y, at.Z) else nil
@@ -1339,7 +1423,9 @@ if mine("Ginmon") then
 				local x = if cf.RightVector:Dot(Vector3.new(-S[a].d.Z, 0, S[a].d.X) * side) > 0 then 1 else -1
 				local len = (to - from).Magnitude + 0.04
 				make("Part", props, "StreetKerb", Vector3.new(1, 2, len), cf * CFrame.new(x * 0.5, KERB - 1, 0), C.concrete, Enum.Material.Concrete, ID)
-				table.insert(pavements, make("Part", props, "Pavement", Vector3.new(PAVEMENT - 1, 2, len), cf * CFrame.new(x * (1 + (PAVEMENT - 1) / 2), KERB - 1, 0), C.pavement, Enum.Material.Pavement, ID))
+				if not grp.kerbOnly then
+					table.insert(pavements, make("Part", props, "Pavement", Vector3.new(PAVEMENT - 1, 2, len), cf * CFrame.new(x * (1 + (PAVEMENT - 1) / 2), KERB - 1, 0), C.pavement, Enum.Material.Pavement, ID))
+				end
 				pavedStuds += len
 				a = b
 			end
@@ -1369,7 +1455,7 @@ if mine("Ginmon") then
 			workspace.Terrain:FillBlock(top * CFrame.new(0, (10 - pass * 0.8) / 2, 0), Vector3.new(4 + pass, 10 + pass * 0.8, 4 + pass), Enum.Material.Air)
 		end
 	end
-	table.insert(report, ("%s: pavement %.0f studs, %d stop lines, spots with ground over the pavement %d"):format(ID, pavedStuds, lines, left))
+	table.insert(report, ("%s: %s %.0f studs, %d stop lines, spots with ground over the pavement %d"):format(ID, if grp.kerbOnly then "kerb" else "pavement", pavedStuds, lines, left))
 end
 
 -- M2d: ramp direction signs: one at each end of each ramp, beside the road the ramp leaves or joins, on the ramp's side, facing the

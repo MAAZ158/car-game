@@ -26,7 +26,15 @@ for i = 1, #dataFolder:GetChildren() do
 end
 local roadData = HttpService:JSONDecode(table.concat(chunks))
 local roads = roadData.roads
-local streetBoxes = roadData.meta.street_zones.boxes -- town street grids: local roads inside them get no rails
+local streetBoxes = roadData.meta.street_zones.boxes -- town street grids: no guard rails inside them (M3b)
+local function isStreet(p: Vector3): boolean
+	for _, b in streetBoxes do
+		if p.X >= b[1] and p.X <= b[3] and p.Z >= b[2] and p.Z <= b[4] then
+			return true
+		end
+	end
+	return false
+end
 local markerChunks = {}
 while dataFolder:FindFirstChild("Markers" .. #markerChunks + 1) do
 	table.insert(markerChunks, (dataFolder["Markers" .. #markerChunks + 1] :: StringValue).Value)
@@ -41,7 +49,11 @@ local KEEP = { TunnelWall = true, TunnelShoulder = true, TunnelRoof = true, Port
 -- built again; everything else stays. Terrain is then written only inside GROUND_BOXES { x0, x1, z0, z1 }, with the rules of a full run.
 -- BuildJunctions has the same switch (ONLY), run it after. Empty: the whole map.
 local ONLY: { string } = {}
-local GROUND_BOXES = { { 600, 950, -2900, -2600 }, { -1840, 320, 1270, 2560 }, { -1310, -520, 3590, 4010 } } -- M3a: IC1, Ginmon, U3 (the boxes of the v4.16 terrain patch)
+local GROUND_BOXES = { { 200, 3700, -650, 2900 }, { -2088, 200, 1072, 1224 } } -- M3b: Shinbaya, CentralAve (the boxes of the v4.17 terrain patch)
+-- M3b: with ONLY set, the roads in RAILS_OF get just their guard rails built again (surfaces stay), and the elevated roads in
+-- PILLARS_OF just their pillars inside GROUND_BOXES (decks stay).
+local RAILS_OF: { string } = {}
+local PILLARS_OF: { string } = {}
 local PARTIAL = #ONLY > 0
 local THICK = 2 -- ground and tunnel slabs
 local DECK_THICK = 4 -- elevated and bridge decks
@@ -104,9 +116,15 @@ local C = {
 	rail = Color3.fromRGB(150, 150, 150),
 }
 
-local picked: { [string]: boolean } = {}
+local picked: { [string]: boolean }, railsOf: { [string]: boolean }, pillarsOf: { [string]: boolean } = {}, {}, {}
 for _, id in ONLY do
 	picked[id] = true
+end
+for _, id in RAILS_OF do
+	railsOf[id] = true
+end
+for _, id in PILLARS_OF do
+	pillarsOf[id] = true
 end
 local deckWalls: { [string]: boolean } = {} -- partial: decks a picked ramp joins get their side walls again (the openings move with the ramp)
 for _, r in if PARTIAL then roads else {} do
@@ -120,7 +138,7 @@ for _, r in if PARTIAL then roads else {} do
 end
 local function works(id: string, name: string): boolean -- does this run make this part?
 	if PARTIAL then
-		return picked[id] or (deckWalls[id] and name == "DeckWall")
+		return picked[id] or (deckWalls[id] and name == "DeckWall") or (railsOf[id] and name == "GuardRail")
 	end
 	return not (SURFACE_ONLY and KEEP[name])
 end
@@ -137,7 +155,7 @@ end
 -- Clear the previous build
 local lastStrip = 0
 for _, p in CollectionService:GetTagged(TAG) do
-	if works(p:GetAttribute("RoadId"), p.Name) then
+	if works(p:GetAttribute("RoadId"), p.Name) or (PARTIAL and p.Name == "Pillar" and pillarsOf[p:GetAttribute("RoadId")] and inGround(p.Position)) then
 		p:Destroy()
 	elseif PARTIAL then
 		lastStrip = math.max(lastStrip, p:GetAttribute("Strip") or 0)
@@ -264,7 +282,7 @@ local function part(parent: Instance, name: string, size: Vector3, cf: CFrame, c
 	p.TopSurface = Enum.SurfaceType.Smooth
 	p.BottomSurface = Enum.SurfaceType.Smooth
 	p:SetAttribute("RoadId", roadId)
-	if not works(roadId, name) then
+	if not works(roadId, name) and not (name == "Pillar" and pillarsOf[roadId] and inGround(cf.Position)) then
 		return p -- the one already standing stays
 	end
 	CollectionService:AddTag(p, TAG)
@@ -1398,6 +1416,7 @@ end
 -- In Expressway (not Roads): MapService's mini map string has no room left.
 -- A round (or square) pad as a fan of 24 (72) triangles. Its rim lies just under every road it touches and on the road's extended
 -- surface elsewhere (M2b2), so it never stands up through a road.
+local FLAT_PAD, flatPads = 0.03, 0
 local function fan(name: string, topCf: CFrame, r: number, square: boolean, on: { [any]: boolean }, rd: any)
 	local n = if square then 72 else 24
 	local function ring(f: number): { Vector3 }
@@ -1425,6 +1444,37 @@ local function fan(name: string, topCf: CFrame, r: number, square: boolean, on: 
 	local inner, mid = rim, rim
 	if square then -- its corners reach far enough for the roads under it to bend away
 		inner, mid = ring(0.7), ring(0.8)
+	end
+	-- M3b: a square pad whose rings and centre all lie within FLAT_PAD of one plane (least squares; the rings are symmetric about the
+	-- centre, so the terms separate) is one slab instead of 720 wedges. Shinbaya has dozens of square pads.
+	if square then
+		local pts = { Vector3.zero }
+		for _, ringPts in { rim, inner, mid } do
+			for _, q in ringPts do
+				table.insert(pts, topCf:PointToObjectSpace(q))
+			end
+		end
+		local sy, sxx, sxy, szz, szy = 0, 0, 0, 0, 0
+		for _, q in pts do
+			sy += q.Y
+			sxx += q.X * q.X
+			sxy += q.X * q.Y
+			szz += q.Z * q.Z
+			szy += q.Z * q.Y
+		end
+		local a, b, c = sy / #pts, sxy / sxx, szy / szz
+		local worst = 0
+		for _, q in pts do
+			worst = math.max(worst, math.abs(a + b * q.X + c * q.Z - q.Y))
+		end
+		if worst < FLAT_PAD then
+			local up = topCf:VectorToWorldSpace(Vector3.new(-b, 1, -c).Unit)
+			local right = (topCf.RightVector - up * topCf.RightVector:Dot(up)).Unit
+			local cf = CFrame.fromMatrix(topCf.Position + topCf.UpVector * a, right, up)
+			part(F.Expressway, name, Vector3.new(2 * r + 2 * LAP, THICK, 2 * r + 2 * LAP), cf * CFrame.new(0, -THICK / 2, 0), C.road, Enum.Material.Asphalt, rd.r.id)
+			flatPads += 1
+			return
+		end
 	end
 	for k = 1, n do
 		local j = k % n + 1
@@ -1458,6 +1508,9 @@ do
 								if flat(o2.P[e2] - n) < 3 then
 									on[o2] = true
 								end
+							end
+							if o2.r.closed then -- M3b: a loop through the node (sb_ring at the beach tunnels) caps the pad too
+								on[o2] = true
 							end
 						end
 						-- M1h: at a right-angle turn a disc misses the outer corner (hanazono_rd/kurogane); there the pad stays square.
@@ -1936,7 +1989,7 @@ for _, d in deadEnds do
 				local p = (railCf * CFrame.new(x, 0, 0)).Position
 				free = free and clearOf(p, rd, 2, RAIL_DROP) and not onSlab(p, 2.2, 0.6)
 			end
-			if high and free then
+			if high and free and not isStreet(edge) then
 				part(F.Expressway, "GuardRail", Vector3.new(len, 3, 0.8), railCf, C.rail, Enum.Material.Metal, d.road)
 				railCount += 1
 			end
@@ -2344,8 +2397,8 @@ for id, cut in CUTS do
 	end
 end
 
--- M2b2/M2b3: guard rails along both edges of every ground road, except alleys and `local` roads inside a town street grid
--- (street_zones). Each side is one line 1 stud outside the edge through all of a piece's joints, walked every 2 studs, so rails
+-- M2b2/M2b3: guard rails along both edges of every ground road, except alleys and (M3b) anything but ramps and the highway inside a
+-- town street grid (street_zones). Each side is one line 1 stud outside the edge through all of a piece's joints, walked every 2 studs, so rails
 -- have neither gaps nor spikes at bends. Where the line would stand on paving (a pad, a corner patch) it moves out past it. Open
 -- at other roads' mouths (only on the side they leave on), dealership plots, the Marketplace, car spawn points, turnaround pads
 -- and barrier rows; 2 clear of walls. Every open stretch is kept in _G.MapV2RailGaps with its reason, for the coverage gate.
@@ -2385,16 +2438,8 @@ do
 		end
 		return nil, nil
 	end
-	local function isStreet(p: Vector3): boolean
-		for _, b in streetBoxes do
-			if p.X >= b[1] and p.X <= b[3] and p.Z >= b[2] and p.Z <= b[4] then
-				return true
-			end
-		end
-		return false
-	end
-	local function railed(rd: any, p: Vector3): boolean
-		return rd.r.mode == "ground" and rd.r.cls ~= "alley" and (rd.r.cls ~= "local" or not isStreet(p))
+	local function railed(rd: any, p: Vector3): boolean -- M3b: no rail inside a town, whatever the class, except on ramps and the highway
+		return rd.r.mode == "ground" and rd.r.cls ~= "alley" and (rd.r.cls == "ramp" or rd.r.cls == "highway" or not isStreet(p))
 	end
 	-- Roads that carry this one on at its end are no mouth: the rail runs up to them.
 	local carriesOn: { [any]: { [any]: boolean } } = {}
@@ -2649,7 +2694,7 @@ do
 	end
 
 	local function relevant(rd: any): boolean -- partial: the picked roads, and those that share an end with one (their rails must be known)
-		local yes = not PARTIAL or picked[rd.r.id]
+		local yes = not PARTIAL or picked[rd.r.id] or railsOf[rd.r.id]
 		for _, e in if yes then {} else { 1, #rd.P } do
 			for o in near(rd.P[e], 6, rd) do
 				yes = yes or picked[o.r.id]
@@ -3134,7 +3179,7 @@ if not SURFACE_ONLY or PARTIAL then
 				continue
 			end
 			local sz = p.Size
-			if p:GetAttribute("Slab") then
+			if p:GetAttribute("Slab") or (p.Name == "JunctionPad" and p.ClassName == "Part") then -- M3b: a flat square pad sweeps like a slab
 				local cut = CUTS[p:GetAttribute("RoadId")]
 				local walled = cut and math.max(math.abs(p.Position[cut.axis] - cut.from), math.abs(p.Position[cut.axis] - cut.to)) < cut.to - cut.from
 				local w = if p.Name == "tunnel" then sz.X + 2 * WALL_FACE - 1 elseif walled then sz.X else sz.X + 4 -- a tunnel's or cut's edge is its wall
@@ -3225,9 +3270,9 @@ local railBy = {}
 for cls, len in railClasses do
 	table.insert(railBy, ("%s %.0f"):format(cls, len))
 end
-local msg = string.format("BuildRoads%s: gores %d, wall rails %d; strips %d (%d wedges), joints left not flush %d [%s], bends with a pinched inside %d; rail length %.0f (%s); Roads %d, Expressway %d, Touge %d, TunnelShell %d; points merged away %d; mouth cuts %d (shared-node yields %d, junction pads %d); corner patches %d (%s); slivers filled %d; curve wedges %d (widest gap left %.2f); turnaround pads %d, barrier rows %d (no room for a circle: %s); open ends %d%s; rails %d, deck walls %d, kerbs %d, portal faces %d; tunnel boxes %d; conform %d (fills %d, skirt chunks %d); terrain sweep passes %d, spots left %d, at tunnel walls %d; tunnels covered/open %s; roads without parts: %s",
+local msg = string.format("BuildRoads%s: gores %d, wall rails %d; strips %d (%d wedges), joints left not flush %d [%s], bends with a pinched inside %d; rail length %.0f (%s); Roads %d, Expressway %d, Touge %d, TunnelShell %d; points merged away %d; mouth cuts %d (shared-node yields %d, junction pads %d, %d of them one flat slab); corner patches %d (%s); slivers filled %d; curve wedges %d (widest gap left %.2f); turnaround pads %d, barrier rows %d (no room for a circle: %s); open ends %d%s; rails %d, deck walls %d, kerbs %d, portal faces %d; tunnel boxes %d; conform %d (fills %d, skirt chunks %d); terrain sweep passes %d, spots left %d, at tunnel walls %d; tunnels covered/open %s; roads without parts: %s",
 	if PARTIAL then " (only " .. table.concat(ONLY, " ") .. ")" elseif SURFACE_ONLY then " (surface only, no terrain writes)" else "", gores, wallRails, strips, stripWedges, unflush, unflushAt, sharp, railLen, table.concat(railBy, ", "),
-	count.Roads, count.Expressway, count.Touge, count.TunnelShell, count.merged, nCuts, sharedCount, junctionPads, cornerPatches, table.concat(pl, ", "), slivers, jointWedges, jointGap, turnPads, stubs, table.concat(noCircle, ", "), #openEnds, if #openEnds > 0 then " [" .. table.concat(openEnds, "; ") .. "]" else "", railCount, wallCount, kerbs, portalCount, #carve, #conform, #fills, #skirts, lumpPasses, #lumps, shoulderLeft,
+	count.Roads, count.Expressway, count.Touge, count.TunnelShell, count.merged, nCuts, sharedCount, junctionPads, flatPads, cornerPatches, table.concat(pl, ", "), slivers, jointWedges, jointGap, turnPads, stubs, table.concat(noCircle, ", "), #openEnds, if #openEnds > 0 then " [" .. table.concat(openEnds, "; ") .. "]" else "", railCount, wallCount, kerbs, portalCount, #carve, #conform, #fills, #skirts, lumpPasses, #lumps, shoulderLeft,
 	table.concat(tl, ", "), #missing == 0 and "none" or table.concat(missing, ", "))
 print(msg)
 _G.MapV2Mouths = mouths -- for the junction step measurement
