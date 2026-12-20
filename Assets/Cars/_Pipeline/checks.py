@@ -39,6 +39,7 @@ if __name__ == "__main__":
     R = {k: D.objects["Rim_"+k].location for k in W}; wb, tr = (R["FL"].y-R["RL"].y)/ST, (R["FR"].x-R["FL"].x)/ST; ok("wheelbase 10, track 5.8", abs(wb-10) < .01 and abs(tr-5.8) < .01, "%.2f, %.2f" % (wb, tr))
     p = allv([o for o in M if o.name in OPEN or o.name == "Body_Paint"]); s = np.ptp(p, 0)/ST; a = np.ptp(allv(M), 0)/ST; ok("width <= 7.2 studs", s[0] <= 7.2, "body %.2f x %.2f long, %.2f tall with wheels, %.2f wide with mirrors" % (s[0], a[1], a[2], a[0]))
     if "mirrors" in C: ok("width with mirrors <= 7.6 studs", a[0] <= 7.6, "%.2f" % a[0])
+    if "smooth_body" in C: ok("smoothing within its limit", bpy.context.scene["smooth_max_cm"] <= C["smooth_body"]["max_move_cm"], "largest move %.2f cm of %.1f allowed" % (bpy.context.scene["smooth_max_cm"], C["smooth_body"]["max_move_cm"]))
     # files
     F = {f: os.path.getsize(os.path.join(BUILD, f)) for f in os.listdir(BUILD)}; ok("files <= 25 MB", max(F.values()) <= 25*2**20, ", ".join("%s %.2f MB" % (k, v/1e6) for k, v in F.items()))
     X = imported(BUILD); T = sum(x[2] for x in X.values()); ok("<= 32,000 triangles", T <= 32000, "%d in %d parts, largest %d" % (T, len(X), max(x[2] for x in X.values())))

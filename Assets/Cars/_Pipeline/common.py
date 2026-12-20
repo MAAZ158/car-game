@@ -9,6 +9,7 @@ TEXDIR = os.path.join(ROOT, "Textures")
 for d in ("Blender", "Textures"): os.makedirs(os.path.join(ROOT, d), exist_ok=True)
 def source(pattern):
     f = sorted(glob.glob(os.path.join(glob.escape(ROOT), "Source", "**", pattern), recursive=True)); assert len(f) == 1, (pattern, "expected one file in Source/, found", f); return f[0]
+SEATS = C.get("interior_colour"); SEATS = {"black": (.025, .025, .028)}[SEATS] if isinstance(SEATS, str) else SEATS      # seat colour: "black" or [r, g, b]; without it the library's red
 def arr(m):
     n = len(m.vertices); co = np.empty(n*3); m.vertices.foreach_get('co', co)
     lv = np.empty(len(m.loops), int); m.loops.foreach_get('vertex_index', lv)

@@ -69,4 +69,6 @@ Two hints when it guesses wrong, after `propose <Car>` (without them nothing cha
   - `chrome`: bumper outlines in (|x|, z) between two `y`. They become the part `Chrome`: bright metal, never in the shop's colour.
   - `panels`: plain black four-cornered faces that close an opening, visible from the side where the points run counter-clockwise.
   - `rim_style`: another rim from `library.py` (`STYLES`). Still one `Rim` mesh per wheel.
+  - `smooth_body`: `{"strength": 0.6, "max_move_cm": 1.5}` takes small bumps and waves out of the shop-coloured parts and cleans their shading (`smooth.py`). `strength` 0 to 1 is how far a point goes towards the smooth surface. Part borders (seams, lamps, vents), arch edges and creases do not move. The check prints the largest move.
+  - `interior_colour`: the seats, `"black"` or `[r, g, b]`. Without it they are red.
 - Too many triangles: add `"triangles": {"Trim": 5000}` (names and defaults: `TARGET` in `lowpoly.py`).

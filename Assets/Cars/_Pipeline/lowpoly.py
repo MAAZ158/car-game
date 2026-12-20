@@ -36,7 +36,7 @@ for key, tgt in TARGET.items():
 # normals: the Meshy ones, but along the part borders and wherever those point away from the low-poly surface that surface counts (else the edges glint white)
 kc = lambda c: tuple(round(x, 5) for x in c)
 for keys in [PAINT]+[[k] for k in TARGET if k not in PAINT]:
-    acc, ref = {}, {}
+    acc, ref, fan = {}, {}, {}
     for k in keys:
         for v in out[k].data.vertices:
             if kc(v.co) not in ref: ref[kc(v.co)] = next((hn[i] for c, i, d in kd.find_n(v.co, 6) if d < 1e-5 or hn[i]@np.array(v.normal) > .6), np.array(v.normal))
@@ -44,12 +44,21 @@ for keys in [PAINT]+[[k] for k in TARGET if k not in PAINT]:
         me = out[k].data
         for p in me.polygons:
             q = [kc(me.vertices[i].co) for i in p.vertices]; pn = np.array(p.normal)
+            for c in q: fan.setdefault(c, []).append((pn, p.area))
             if pn@sum(ref[c] for c in q) > 0:                          # folded slivers do not count
                 for c in q: acc[c] = acc.get(c, 0)+pn*p.area
     for k in keys:
         me = out[k].data; lone = {i for e, c in collections.Counter(e for p in me.polygons for e in p.edge_keys).items() if c == 1 for i in e}; nrm = []
         for v in me.vertices:
             c = kc(v.co); g = np.array(acc.get(c, ref[c]), float); g /= np.linalg.norm(g)+1e-12; nrm.append(g if v.index in lone or g@ref[c] < .7 else ref[c])
+        if "smooth_body" in C and k in PAINT:                          # smooth by angle: the dense body's clean normal, and an own area-weighted one only where a real face turns more than 60 degrees away from it
+            cor = []
+            for p in me.polygons:
+                for i in p.vertices:
+                    c = kc(me.vertices[i].co); pn = np.array(p.normal)
+                    if p.area > 2e-5 and pn@ref[c] < .5: g = sum((f*a for f, a in fan[c] if f@pn > .82), pn*1e-9); cor.append(g/np.linalg.norm(g))
+                    else: cor.append(ref[c])
+            me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), bool)); me.normals_split_custom_set(cor); me.update(); continue
         me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), bool)); me.normals_split_custom_set_from_vertices(nrm); me.update()
 # one shared atlas for trim + housings + lights
 grp = [out[k] for k in TARGET if k not in PAINT and k not in ("Glass", "Chrome") and not k.endswith("_G")]
@@ -112,6 +121,8 @@ if "rim_style" in C:                                                   # another
     for o in [o for o in t.objects if o.name.startswith("Rim_")]: t.objects.remove(o); D.objects.remove(o)
     for o in t2.objects: o.name = "Rim_"+o.name[-2:]; t.objects.append(o)
 for o in t.objects: scn.collection.objects.link(o); o.hide_render = False
+if SEATS:
+    m = D.objects["Interior_Seats"].data.materials[0]; m.name = "Seats"; next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = (*SEATS, 1)
 from mathutils.bvhtree import BVHTree
 hp = D.objects["HP_All"].data; bv = BVHTree.FromPolygons([v.co for v in hp.vertices], [p.vertices for p in hp.polygons])
 doors.cards(D.objects["Interior"]); interior.fit(D.objects["Interior"], D.objects["Interior_Seats"], bv)

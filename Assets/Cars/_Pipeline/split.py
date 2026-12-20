@@ -290,6 +290,11 @@ ue = np.unique(e, axis=0); dg = np.maximum(np.bincount(ue.ravel(), minlength=len
 for _ in range(30):
     q = np.zeros_like(Dm); np.add.at(q, ue[:, 0], Dm[ue[:, 1]]); np.add.at(q, ue[:, 1], Dm[ue[:, 0]]); Dm = .97*q/dg; Dm[isb] = fix
 P = P+Dm
+if "smooth_body" in C:                                                 # fewer bumps on the shop-coloured parts (smooth.py)
+    import smooth
+    body = tri[np.isin(part, ("Paint", "DoorFL", "DoorFR", "DoorRL", "DoorRR", "Tailgate"))]; fixed = isb.copy()
+    for q in ARCH: fixed |= (abs(q(P)) < .002) & (abs(P[:, 0]) > .7)
+    P, A["N"], bpy.context.scene["smooth_max_cm"] = smooth.smooth(P, body, A["N"], fixed, **C["smooth_body"])
 
 # ---- coarsen the border lines once, for both neighbours: same vertices on both sides, so the reduced parts still meet exactly ----
 remap = np.arange(len(P))
