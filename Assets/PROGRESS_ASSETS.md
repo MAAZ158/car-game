@@ -3,6 +3,53 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-20 — Map M2b3: eased grades, rails on rural roads and roundabouts, smooth underpass walls (branch `map-v2`)
+- **Data v4.13, terrain re-imported by the owner.** Δ: RB3 −0.08, RB5 −0.10, K1 −0.19, SUMMIT +0.01, X1 −0.32. All six tools built in order, then BuildRoads and BuildJunctions once more with `SURFACE_ONLY = true` (a hole at farm_rd). Both are committed as `true`, the safe rerun; BuildRoads needs `false` once after each terrain import.
+- **The owner's shots:**
+  - 1 = K4's hairpin at (−2420, −3350).
+  - 2 = hm_1 at about (1286, 3575), worked out from the mini map.
+  - 3 = **Route 6 tunnel A (south_tun_a) where it leaves Sakura Coast, (1267, 3998)**, not U1 or U6.
+  - 4 = Hanazono West Lane (hz_w1) leaving Nagamichi at (−4397, −2369), not Lake Loop.
+- **Rails:** 7,391 parts (was 4,475), 267,601 studs: local 84,010, connector 50,037, highway 38,163, arterial 33,300, skyline 18,338, exit 13,910, pass 12,880, hill climb 8,170, junction rims 6,169, circuit 2,623.
+  - Coverage **90.6%**: hill climb 99.4, exit 98.0, skyline 97.4, pass 95.5, circuit 93.3, highway 92.6, local 89.5, connector 88.1, arterial 85.1.
+  - J1 hairpin: both edges railed without a gap (K4 98.6%). Lake Loop 88.7% and 92.0%. RB4's rim 376 of 629, everything except its three mouths.
+  - 0 in a drive corridor, at a car spawn or across a plot front. 236 stretches over 40 are open, all for a mouth, plot or turnaround: `City/Map/Docs/m2b3-unrailed.md`.
+- **Rim rails, % of the circumference** (openings): RB1 52 (107/85/107), RB2 46 (84/85/85/85), RB3 62 (84 × 4), RB4 60 (85/84/85), RB5 76 (85/85), RB6 63 (64/85/84), RB7 46 (84 × 4), HC 54 (83/83/54), X1 46 (92/84/84/83). **70% FAILS except at RB5.** Openings of arm width + 16 plus the flare use the rest, so it can't be reached; outside the openings the rim is complete.
+- **Tunnel walls:** one line per side, wedge tops, tapered ends, ground filled behind. Largest top jump 0.04, largest offset from width/2 + 3 0.17, gaps behind 0.
+  - Fixed on the fresh terrain: ground left standing at the foot of the walls (2,453 spots to 1). In the tool.
+  - A dip behind the Kurogane wall at (−1899, −1155) was filled by hand. **Not in the tool:** it can come back at the next import.
+- **Grass through the road** (seen on hz_w1): grass voxels right under road slabs changed to plain ground, 8,609 voxels in 413 places. In the tool.
+- **Smooth ride:** D2 **3.16% (limit 3, FAIL by 0.16**: the inside of K4's bend at (−1435, −3180)), A5 2.41, I3 2.63, J3 2.61. **Elsewhere FAIL: 241 of 48,154 samples over 4%.** The ten worst: ridge_link 15.2 (200, −3926), torii_lane 14.4 (−2163, −2767) and 14.3 (−2387, −3062), skyline_mid 12.5 (2621, −3568), skyline_w 12.0 (−3140, −3926), skyline_summit 11.8 (3374, −3883), lake_loop_2 11.7 (−1846, −2281), ridge_circuit 11.7 (229, −3895), skyline_summit 11.1 (2681, −3591), th_2 10.7 (307, −1371).
+- **Other gates:**
+  - **Surface lips: FAIL at one spot.** 674,864 samples, 0.153 at torii_lane/shrine_rd_2 (−2364, −3067), on the data's own crest there (16% up, then 9% down). Next 0.100 (ginmon_back, as before). The old pinholes at alley_k1 and tekko_cross are gone.
+  - **PASS:** junction paths (97 pairs, 0 off-road, 0 props), open ends (4 pier ends), curve joints 0.02, terrain above a road 0 of 166,640, headroom U1 23.7, pillars within 4 of a ground road 0, mini map 202,911 bytes in 2 chunks.
+- **Playtest** (same car and script, 50 studs/s; largest vertical jolt / 99th percentile). "Before" is the M2b2 build measured again in this session, because the numbers depend on the frame rate:
+
+| Route | Before | After |
+|---|---|---|
+| Kagero Pass through RB4, east | 0.70 / 0.43 | 0.50 / 0.37 |
+| Kagero Pass through RB4, west | 0.53 / 0.40 | 0.89 / 0.30 |
+| Kagero Pass through RB5 | 1.41 / 0.61 | 0.59 / 0.34 |
+| Nagamichi through RB1 | 0.56 / 0.39 | 0.59 / 0.36 |
+| Hakuren Rd through HC | 0.65 / 0.51 | 0.77 / 0.55 |
+| HC, first 400 of the hill climb | 2.58 / 0.77 | 0.85 / 0.51 * |
+| J1 | 0.97 / 0.48 | 0.42 / 0.32 (first run 1.56 / 0.71) |
+| U1 | 0.20 / 0.20 | 0.38 / 0.16 |
+| U6 | 0.17 / 0.14 | 0.22 / 0.17 |
+| Market St north into RB4 | 2.97 / 0.78 | 0.63 / 0.42 |
+| K4 onto Kagero Pass | 3.49 / 0.48 | 0.79 / 0.41 * |
+| Lake Loop | 0.26 / 0.16 | 0.29 / 0.16 |
+| Hanazono West Lane | 0.24 / 0.16 | 0.35 / 0.20 |
+| Route 6 tunnel A (shot 3) | 3.97 / 1.00 | 1.53 / 0.41 |
+
+  All arrived, upright ≥ 0.98. * The old test path cut across the corner off the road and now hit the new corner rails (3.98 and 4.67), so these two were driven again along the lane; their "before" is the old path. Against yesterday's M2b2 table: hill climb 2.81 → 0.85, Hakuren Rd 1.90 → 0.77.
+- **Not done as written:** deck walls stay at the deck's edge. U1 and U6's free-standing walls (33 and 60 high, under the ring) have no ground filled to their tops. Wall tops rise at most 0.12 per stud, gentler than the 0.25 asked. The rail stops round a mouth are a little wider on Nagamichi (its flare).
+- **Parts:** Roads 6,958, Expressway 38,035 (was 27,078), Touge 2,927, JunctionProps 1,272, TunnelShell 1,728.
+- **For the map Claude:** the grade breaks over 4% are in v4.13 itself, mostly two samples from a road's end.
+- **Not checked:** driving by hand, and frame rate on a phone (11,000 more parts than M2b2). From about 100 studs away, Studio's low-detail terrain still shows through the tunnel walls; close up they are clean.
+- **Previews:** `Assets/Previews/2026-12-20_map-m2b3/`.
+- **Next:** owner saves the place (File > Save), then M2c (U3, U7, IC1–IC3).
+
 ## 2026-12-19 — Map M2b2: smooth road surfaces, rails on all roads, 200-stud underpasses (branch `map-v2`)
 - **Data still v4.12, no terrain import.** BuildRoads (`SURFACE_ONLY = true`) then BuildJunctions; the other four tools were not rerun. Terrain identical before and after at 34,225 grid points and at RB3, RB5, K1, SUMMIT, X1.
 - **Smooth joints: NEXT.md option d, a continuous surface made of wedges.**

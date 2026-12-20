@@ -1,8 +1,8 @@
 # Map v2: how the map is made (workflow, data, tools, status)
 
 A self-contained overview of the new map for the Roblox car game: what it is, how it is produced, how it is
-built in Roblox Studio, how it is checked, and where it stands. State as of **19 Dec 2026, data v4.12, stage M2b2**
-(branch `map-v2`; after the owner's hand drive of M2b).
+built in Roblox Studio, how it is checked, and where it stands. State as of **20 Dec 2026, data v4.13, stage M2b3**
+(branch `map-v2`; after the owner's hand drive of M2b2).
 
 All sizes are Roblox **studs**. Y is height, **north is −Z**. Images are in `Assets/Previews/` and are linked below
 with paths relative to this file.
@@ -165,9 +165,10 @@ Each builder is a Luau ModuleScript run once in edit mode. It removes only what 
    stop 8 studs before it.
 4. **Tunnels:** 24 clear. Where the ground above has at least 5 studs of cover it gets walls and a roof and only the
    inside is carved. Where it doesn't, it's an open cut with retaining walls and a concrete portal face where the cover starts.
-5. **Rails (M2b2):** metal guard rails 1 stud outside both edges of every ground road except `local` streets and alleys. They stay
-   open at junction mouths (12 studs beyond the other road), dealership plots, the Marketplace, car spawns, turnaround pads and barriers.
-   City rails go in `Expressway/`, because the mini map draws every part in `Roads/`.
+5. **Rails (M2b3):** metal guard rails 1 stud outside the paving on both edges of every ground road, except alleys and `local` streets inside
+   a town grid (`meta.street_zones`). At wide corners the rail moves out with the paving. They stay open at junction mouths (only on the side where
+   the other road joins), dealership plots, the Marketplace, car spawns, turnaround pads and barriers. BuildJunctions adds a rim rail round
+   RB1–RB7, HC and X1, open at each arm. Rails go in `Expressway/`, because the mini map draws every part in `Roads/`.
 6. **Terrain conform:** fill under roads that float, clear terrain that pokes through, and a 12-stud skirt at road
    height beside ground roads, then a 24-stud slope down to the natural ground. A skirt block is skipped
    where another road lies inside its column, so a higher road never buries a lower one.
@@ -227,6 +228,24 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 | M1g | v4.8 | Owner's test-drive fixes: curve wedges, junction pads, turnaround pads, barriers; 55 loose road ends joined or trimmed in the data; mini map split into chunks | open ends FAIL: 12 (8 in the data, 4 pier ends with kerbs); junction step FAIL: 44 pairs (0.02%) at 14 places, max 1.08; all other gates pass; mini map 196,453 in 2 chunks |
 | M1h | v4.9 | Road ends snap to centrelines, midtown_2 / torii_lane / r7_access fixed in the data; terrain sweep, square pads at right-angle turns | open ends PASS; junction step FAIL: 43 pairs (0.02%) at 16 places, max 1.08; all other gates pass; mini map 193,983 in 2 chunks |
 | M1i | v4.10 | Mountain spring and stream above Ryusei Falls; fold-backs fixed and OSM-bound stubs kept in the data; corner patches | junction step FAIL: 48 pairs (0.02%) at 16 places, max 1.08; stream surface 4–14 below the expected height; all other gates pass; mini map 194,720 in 2 chunks |
+
+### M2b3 gate results
+Data v4.13, terrain re-imported, everything rebuilt.
+
+| Gate | Result |
+|---|---|
+| Smooth ride | FAIL: D2 3.16% (limit 3); A5 2.41, I3 2.63, J3 2.61 pass. Elsewhere 241 of 48,154 samples over 4%, worst 15.2 (ridge_link); the breaks are in the data |
+| Surface lips ≤ 0.10 | FAIL at one spot: 0.153 at torii_lane/shrine_rd_2 (−2364, −3067); 674,864 samples |
+| Junction paths (97 arm pairs) | PASS: 0 off-road, 0 props |
+| Open ends, curve joints, terrain above a road | PASS: 4 pier ends with kerbs only; widest gap 0.02; 0 of 166,640 |
+| Rail coverage ≥ 85% | PASS: 90.6%, lowest class arterial 85.1%; 7,391 parts, 267,601 studs; 0 in a lane, at a spawn or across a plot. Open stretches: `m2b3-unrailed.md` |
+| Rim rail ≥ 70% | FAIL except RB5 (76%): 46–63%, because the arm openings use the rest; complete outside the openings |
+| Tunnel walls | PASS: top jump 0.04, offset 0.17, gaps behind 0 |
+| Underpasses, pillars | PASS: U1 23.7 clear; 0 pillars within 4 of a ground road |
+| Mini map | PASS: 202,911 bytes, 2 chunks |
+| Parts | Roads 6,958, Expressway 38,035, Touge 2,927, JunctionProps 1,272, TunnelShell 1,728 |
+
+Playtest jolts before and after are in `Assets/PROGRESS_ASSETS.md`. Previews: `Assets/Previews/2026-12-20_map-m2b3/`.
 
 ### M2b2 gate results
 Data v4.12, terrain not touched. Road surfaces, rails and the U1/U6 underpasses rebuilt.

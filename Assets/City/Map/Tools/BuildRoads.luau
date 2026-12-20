@@ -24,7 +24,9 @@ for i = 1, #dataFolder:GetChildren() do
 	end
 	table.insert(chunks, (v :: StringValue).Value)
 end
-local roads = HttpService:JSONDecode(table.concat(chunks)).roads
+local roadData = HttpService:JSONDecode(table.concat(chunks))
+local roads = roadData.roads
+local streetBoxes = roadData.meta.street_zones.boxes -- town street grids: local roads inside them get no rails
 local markerChunks = {}
 while dataFolder:FindFirstChild("Markers" .. #markerChunks + 1) do
 	table.insert(markerChunks, (dataFolder["Markers" .. #markerChunks + 1] :: StringValue).Value)
@@ -32,8 +34,8 @@ end
 local deadEnds = HttpService:JSONDecode(table.concat(markerChunks)).dead_ends or {}
 
 -- Settings (brief §2 / M1 step 3)
-local SURFACE_ONLY = true
-local KEEP = { TunnelWall = true, TunnelRoof = true, PortalFace = true, Pillar = true, Pier = true, Tower = true, Abutment = true,
+local SURFACE_ONLY = true -- false only once, on freshly imported terrain
+local KEEP = { TunnelWall = true, TunnelShoulder = true, TunnelRoof = true, PortalFace = true, Pillar = true, Pier = true, Tower = true, Abutment = true,
 	Kerb = true, OsmBarrier = true, OsmSign = true }
 local THICK = 2 -- ground and tunnel slabs
 local DECK_THICK = 4 -- elevated and bridge decks
@@ -48,16 +50,24 @@ local MAX_SIDE, MAX_UP = 0.5, 0.05 -- merged slab may miss a JSON point by at mo
 local PILLAR_EVERY = 150
 local PIER_EVERY = 200 -- bridge piers (not kaiko_bridge, which has towers)
 local TUNNEL_CLEAR = 24
+local WALL_FACE = 3 -- a tunnel's walls stand this far outside the road's edge, inner face
+local WALL_THICK = 4
+local WALL_STEP = 4 -- their top line has a point every 4 studs
+local WALL_SLOPE = 0.12 -- and rises or falls by at most this much per stud (NEXT.md allows 0.25; less looks calmer)
+local WALL_END = 12 -- and runs down to the ground over the last 12
 local MIN_COVER = 5 -- less terrain than this above the tunnel roof → open cut
 local RAIL_DROP = 6
 local SAME_LEVEL = 3 -- roads within this height of each other meet at a junction
 local ALONGSIDE = 6 -- a road that joins another at a shallow angle meets its edge where it is up to this much higher or lower
 local NEAR_DY = 15 -- rails and deck walls only make way for roads within this height
-local RAIL = { highway = true, arterial = true, connector = true, circuit = true, pass = true, skyline = true, exit = true, hillclimb = true }
 local RAIL_GAP = 12 -- rails stop this far beyond another road's edge, so junction mouths stay open
+local TUNNEL_GAP = 8 -- ... but run up to a tunnel's retaining wall (its outer face is 7 out)
+local PUSH = 40 -- a rail that would stand on paving moves out past it, at most this far
 local RAIL_LEN = 60
 local FOOT_WALL = 8 -- deck side walls start this far from where a deck meets a ground road
-local MOUTH_BLEND = 40 -- a cut end's height correction is spread over this many studs of the yielding road
+local MOUTH_BLEND = 40 -- a cut end's banking is spread over this many studs of the yielding road
+local RIDE = 0.025 -- ... and its height and grade correction over as many as keep the added grade change per 16 studs under this
+local MOUTH_REACH = 120 -- at most
 local SKIRT, BLEND = 12, 24 -- terrain at road-edge height beside ground roads, then a slope down to the natural ground
 local TOUGE = { pass = true, skyline = true, exit = true, hillclimb = true }
 -- Junction tops: higher class sits 0.02 higher per rank (highway > pass/Skyline > arterial > connector > local/alley).
@@ -143,6 +153,14 @@ local function triangle(a: Vector3, b: Vector3, c: Vector3, name: string, deck: 
 		table.insert(made, w)
 	end
 	return made
+end
+
+local lastWait = os.clock()
+local function breathe() -- let Studio draw now and then
+	if os.clock() - lastWait > 0.5 then
+		task.wait()
+		lastWait = os.clock()
+	end
 end
 
 local rayParams = RaycastParams.new()
@@ -433,29 +451,56 @@ for _, rd in RD do
 	local startOther, endOther = nil, nil
 	local function finish()
 		if cur and #cur >= 2 then
-			-- Spread each cut end's height correction over MOUTH_BLEND studs (smoothstep), not one short slab.
-			local lo, hi = if startDy then 3 else 1, if endDy then #cur - 2 else #cur
-			if startDy then
-				local dist = 0
-				for k = 3, hi do
-					dist += flat(cur[k] - cur[k - 1])
-					local u = dist / MOUTH_BLEND
+			-- A cut end takes the other road's height and its slope along this road; a cubic fades both corrections out (M2b3: it only
+			-- took the height, over 40 studs, which left grade jumps of up to 18% at the mouths on slopes).
+			local function ease(dy: number, hit: any, from: number, step: number, last: number)
+				local c, p1 = cur[from], cur[from + step] -- the cut point, and the next one out
+				if not c or not p1 or not hit then
+					return
+				end
+				local out = Vector3.new(p1.X - c.X, 0, p1.Z - c.Z).Unit
+				local ownAt = c.Y - dy
+				local ds = math.clamp(hit.g * hit.dir:Dot(out) - (p1.Y - ownAt) / flat(p1 - c), -0.15, 0.15)
+				local L = MOUTH_BLEND
+				while L < MOUTH_REACH and 16 * math.max(math.abs(6 * dy + 4 * ds * L), math.abs(6 * dy + 2 * ds * L)) / (L * L) > RIDE do
+					L += 10
+				end
+				-- Not past the middle, nor past where a third road joins.
+				local total, dist = 0, 0
+				for k = from + step, last, step do
+					total += flat(cur[k] - cur[k - step])
+				end
+				L = math.min(L, math.max(total / 2, math.min(total, MOUTH_BLEND)))
+				for k = from + step, last, step do
+					dist += flat(cur[k] - cur[k - step])
+					if dist >= L then
+						break
+					end
+					if dist > MOUTH_BLEND then
+						for o, h in near(cur[k], 45 + rd.w / 2, rd) do
+							if o ~= hit.other and h.d < (o.w + rd.w) / 2 + 4 and math.abs(h.y - cur[k].Y) < RAIL_DROP then
+								L = math.max(MOUTH_BLEND, dist - 8)
+							end
+						end
+					end
+				end
+				dist = 0
+				for k = from + step, last, step do
+					dist += flat(cur[k] - cur[k - step])
+					local u = dist / L
 					if u >= 1 then
 						break
 					end
-					cur[k] += Vector3.new(0, startDy * (1 - u * u * (3 - 2 * u)), 0)
+					cur[k] += Vector3.new(0, dy * (1 - u * u * (3 - 2 * u)) + ds * L * u * (1 - u) ^ 2, 0)
 				end
 			end
-			if endDy then
-				local dist = 0
-				for k = #cur - 2, lo, -1 do
-					dist += flat(cur[k + 1] - cur[k])
-					local u = dist / MOUTH_BLEND
-					if u >= 1 then
-						break
-					end
-					cur[k] += Vector3.new(0, endDy * (1 - u * u * (3 - 2 * u)), 0)
-				end
+			if startDy and startHit then
+				startHit.other = startOther
+				ease(startDy, startHit, 2, 1, if endDy then #cur - 2 else #cur)
+			end
+			if endDy and endHit then
+				endHit.other = endOther
+				ease(endDy, endHit, #cur - 1, -1, if startDy then 3 else 1)
 			end
 			-- 2b banking: within MOUTH_BLEND of a cut end, points every <= 8 studs, never merged, so each slab there can be
 			-- rolled a bit more until the end matches the other road's slope across it.
@@ -556,6 +601,8 @@ end
 
 -- ── Pass 1: slabs (all roads first, so rails and walls can see every road surface) ───────────────────────
 local carve: { { cf: CFrame, size: Vector3 } } = {}
+local shoulders: { { top: CFrame, len: number, out: number } } = {} -- the strips at the foot of the tunnel walls
+local shoulderLeft = 0
 local conform: { any } = {} -- ground slabs in Roads and Touge, and bridge decks (not elevated, not tunnels)
 local built: { [string]: number } = {}
 local slabGrid: { [number]: { BasePart } } = {}
@@ -796,6 +843,27 @@ local function onTriangles(t: { { Vector3 } }, q: Vector3): number
 	local n = (b - a):Cross(c - a)
 	return if math.abs(n.Y) < 1e-3 then (a.Y + b.Y) / 2 else a.Y - (n.X * (q.X - a.X) + n.Z * (q.Z - a.Z)) / n.Y
 end
+-- A quad turned in a bend on a slope bulges: along its diagonal the two triangles miss the straight line between its ends by up
+-- to 0.4 studs, which is what a hairpin's bumps were. Cut it along the road into as many as keep that under TWIST.
+local TWIST = 0.02
+local function lengthwise(q: { Vector3 }): { { Vector3 } }
+	local t = halves(q[1], q[2], q[3], q[4])
+	local miss = 0
+	for _, f in { 0.25, 0.5, 0.75 } do
+		for _, x in { 0.25, 0.5, 0.75 } do
+			local p = q[1]:Lerp(q[2], x):Lerp(q[3]:Lerp(q[4], x), f)
+			miss = math.max(miss, math.abs(onTriangles(t, p) - p.Y))
+		end
+	end
+	local len = math.min(flat(q[3] - q[1]), flat(q[4] - q[2])) -- pieces not under 2 studs on the inside of the bend
+	local n = math.clamp(math.ceil(math.sqrt(miss / TWIST)), 1, math.clamp(math.floor(len / 2), 1, 6))
+	local out = {}
+	for m = 1, n do
+		local a, b = (m - 1) / n, m / n
+		table.insert(out, { q[1]:Lerp(q[3], a), q[2]:Lerp(q[4], a), q[1]:Lerp(q[3], b), q[2]:Lerp(q[4], b) })
+	end
+	return out
+end
 -- Height of a road's planned surface at q (its run there, extended), and how far q lies outside the road (negative: on it).
 local function surfaceAt(rd: any, q: Vector3, notNear: number?): (number?, number)
 	-- notNear: for a road that meets itself, skip its runs within 150 studs along it of this arc
@@ -815,7 +883,14 @@ local function surfaceAt(rd: any, q: Vector3, notNear: number?): (number?, numbe
 						while m < #qs and l.X / rd.w + 0.5 > ts[m + 1] do
 							m += 1
 						end
-						local quad = qs[m]
+						local quad
+						for _, piece in lengthwise(qs[m]) do -- the first one whose far edge q has not passed
+							quad = piece
+							local e = piece[4] - piece[3]
+							if e.X * (q.Z - piece[3].Z) - e.Z * (q.X - piece[3].X) >= 0 then
+								break
+							end
+						end
 						y = onTriangles(halves(quad[1], quad[2], quad[3], quad[4]), q)
 					end
 				end
@@ -1055,11 +1130,13 @@ for _, pl in plans do
 			slab:SetAttribute("R0", r0)
 			slab:SetAttribute("L1", l1)
 			slab:SetAttribute("R1", r1)
-			for _, quad in quads(pl, k) do
-				for _, t in halves(quad[1], quad[2], quad[3], quad[4]) do
-					for _, wd in triangle(t[1], t[2], t[3], "RoadStrip", deck, r.id) do
-						wd:SetAttribute("Strip", strips)
-						stripWedges += 1
+			for _, whole in quads(pl, k) do
+				for _, quad in lengthwise(whole) do
+					for _, t in halves(quad[1], quad[2], quad[3], quad[4]) do
+						for _, wd in triangle(t[1], t[2], t[3], "RoadStrip", deck, r.id) do
+							wd:SetAttribute("Strip", strips)
+							stripWedges += 1
+						end
 					end
 				end
 			end
@@ -1394,6 +1471,73 @@ for _, rd in RD do
 	end
 end
 
+-- M2b3: slivers. Near a mouth, any 2 x 2 spot of a road's own width that still has nothing on it gets a patch, on the surface of
+-- whichever road is nearest there.
+local slivers = 0
+do
+	local pavedParams = RaycastParams.new()
+	pavedParams.FilterType = Enum.RaycastFilterType.Include
+	pavedParams.FilterDescendantsInstances = { F.Roads, F.Expressway, F.Touge }
+	local function height(q: Vector3): number?
+		local y, least = nil, math.huge
+		for o in near(q, 45) do
+			local oy, out = surfaceAt(o, q)
+			if oy and out < least then
+				y, least = oy, out
+			end
+		end
+		return y and y - 0.04
+	end
+	for _, rd in RD do
+		if rd.r.mode ~= "ground" then
+			continue
+		end
+		for i = 2, #rd.P do
+			if (rd.inside[i - 1] == nil) == (rd.inside[i] == nil) then
+				continue
+			end
+			for k = math.max(2, i - 3), math.min(#rd.P, i + 3) do
+				breathe()
+				local a, b = rd.P[k - 1], rd.P[k]
+				local L = flat(b - a)
+				if L < 0.5 then
+					continue
+				end
+				local f = Vector3.new(b.X - a.X, 0, b.Z - a.Z).Unit
+				local r = Vector3.new(-f.Z, 0, f.X)
+				local spots = {}
+				for x = -rd.w / 2 + 1, rd.w / 2 - 1 do -- 1 stud: a 1-stud gap slipped between spots 2 apart (farm_rd)
+					for s = 0, L do
+						table.insert(spots, a:Lerp(b, s / L) + r * x)
+					end
+					for z = 0, rd.w / 2 - 1 do -- round b too: the outside of a bend lies beside neither segment
+						if x * x + z * z < (rd.w / 2 - 1) ^ 2 then
+							table.insert(spots, b + r * x + f * z)
+						end
+					end
+				end
+				do
+					for _, q in spots do
+						if not workspace:Raycast(q + Vector3.new(0, 5, 0), Vector3.new(0, -10, 0), pavedParams) then
+							local c = {}
+							for _, o in { { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } } do
+								local at = q + f * o[1] * 1.3 + r * o[2] * 1.3
+								local y = height(at)
+								table.insert(c, y and Vector3.new(at.X, y, at.Z))
+							end
+							if #c == 4 then
+								triangle(c[1], c[2], c[3], "CornerPatch", false, rd.r.id)
+								triangle(c[2], c[4], c[3], "CornerPatch", false, rd.r.id)
+								slivers += 1
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+end
+
 -- M1g a: dead ends (markers.json dead_ends). turnaround: a round pad, 2 x the road's width, in the plane of the road's
 -- end, with rails where the ground beside drops more than RAIL_DROP. osm_stub: barriers across the road 6 studs before
 -- the end, and a sign.
@@ -1517,6 +1661,7 @@ end
 local tunnelLen: { [string]: { covered: number, open: number } } = {}
 local wallCount, portalCount = 0, 0
 local lastRoof: { [Piece]: boolean? } = {}
+local tunnelRuns: { [Piece]: { { ri: RunInfo, roof: boolean } } } = {}
 for _, ri in runInfo do
 	local pc, len, mid, topCf = ri.pc, ri.len, ri.mid, ri.topCf
 	local rd, r = pc.rd, pc.rd.r
@@ -1552,55 +1697,15 @@ for _, ri in runInfo do
 		-- 2e: covered → walls + roof, carve only the inside; open cut (cover < MIN_COVER) → retaining walls, no roof.
 		local g = groundY(mid.X, mid.Z, 3000)
 		local roof = g ~= nil and g - (mid.Y + TUNNEL_CLEAR + 2) >= MIN_COVER
-		local wallH = roof and TUNNEL_CLEAR + 2 or math.clamp((g or mid.Y) - mid.Y + 1, 4, TUNNEL_CLEAR + 2)
-		for _, sx in { -(w / 2 + 1), w / 2 + 1 } do
-			-- M1g: under another road's slab the wall stops below it (it stood up through fm_1, hz_s1, sakura_coast and
-			-- midtown_n2_br1). Stations every 2 studs; equal heights merge into one wall.
-			local function capAt(z: number): number
-				local p = (topCf * CFrame.new(sx, 0, z)).Position
-				local lim = wallH
-				local cx, cz = math.floor(p.X / CELL), math.floor(p.Z / CELL)
-				for dx = -1, 1 do
-					for dz = -1, 1 do
-						for _, s in slabGrid[(cx + dx) * 1000 + cz + dz] or {} do
-							if s:GetAttribute("RoadId") ~= r.id then
-								local l = s.CFrame:PointToObjectSpace(Vector3.new(p.X, s.Position.Y, p.Z))
-								if math.abs(l.X) < s.Size.X / 2 + 1.5 and math.abs(l.Z) < s.Size.Z / 2 + 1.5 then
-									local sTop = (s.CFrame * CFrame.new(math.clamp(l.X, -s.Size.X / 2, s.Size.X / 2), s.Size.Y / 2, math.clamp(l.Z, -s.Size.Z / 2, s.Size.Z / 2))).Position.Y
-									if sTop > p.Y - 1 and sTop - s.Size.Y - p.Y < lim then
-										lim = math.max(0, sTop - s.Size.Y - p.Y - 0.1)
-									end
-								end
-							end
-						end
-					end
-				end
-				return lim
-			end
-			local segs = {}
-			local n = math.max(1, math.ceil(len / 2))
-			for k = 0, n do
-				local z = -len / 2 + len * k / n
-				local h = capAt(z)
-				h = if h >= wallH then wallH else math.floor(h * 2) / 2
-				local last = segs[#segs]
-				if last and last.h == h then
-					last.z1 = z
-				else
-					table.insert(segs, { z0 = z, z1 = z, h = h })
-				end
-			end
-			for k, sg in segs do
-				local a = if k == 1 then -(len + OVERLAP) / 2 else sg.z0 - 1
-				local b = if k == #segs then (len + OVERLAP) / 2 else sg.z1 + 1
-				if sg.h >= 1 and b - a > 0.5 then
-					part(shell, "TunnelWall", Vector3.new(2, sg.h, b - a), topCf * CFrame.new(sx, sg.h / 2, (a + b) / 2), C.concrete,
-						Enum.Material.Concrete, r.id)
-				end
-			end
+		tunnelRuns[pc] = tunnelRuns[pc] or {}
+		table.insert(tunnelRuns[pc], { ri = ri, roof = roof })
+		for _, sx in { -1, 1 } do -- the strip between the road and the wall
+			part(shell, "TunnelShoulder", Vector3.new(WALL_FACE + 0.6, THICK, len + OVERLAP), topCf * CFrame.new(sx * (w + WALL_FACE + 0.4) / 2, -THICK / 2 - 0.06, 0),
+				C.concrete, Enum.Material.Concrete, r.id)
+			table.insert(shoulders, { top = topCf * CFrame.new(sx * (w + WALL_FACE + 0.4) / 2, -0.06, 0), len = len + OVERLAP, out = sx })
 		end
 		if roof then
-			part(shell, "TunnelRoof", Vector3.new(w + 4, 2, len + OVERLAP), topCf * CFrame.new(0, TUNNEL_CLEAR + 1, 0), C.concrete,
+			part(shell, "TunnelRoof", Vector3.new(w + 2 * (WALL_FACE + WALL_THICK), 2, len + OVERLAP), topCf * CFrame.new(0, TUNNEL_CLEAR + 1, 0), C.concrete,
 				Enum.Material.Concrete, r.id)
 		end
 		-- Portal face where the cover starts or ends: concrete from the roof up to the ground, across the opening.
@@ -1609,7 +1714,7 @@ for _, ri in runInfo do
 			local at = topCf * CFrame.new(0, 0, len / 2) -- the run's start (lookAt: -Z points to b)
 			local gy = groundY(at.X, at.Z, 3000) or (at.Y + TUNNEL_CLEAR + 2)
 			local h = math.max(gy - (at.Y + TUNNEL_CLEAR + 2) + 1, 2)
-			part(shell, "PortalFace", Vector3.new(w + 8, h, 2), at * CFrame.new(0, TUNNEL_CLEAR + 2 + h / 2, roof and -1 or 1), C.concrete,
+			part(shell, "PortalFace", Vector3.new(w + 2 * (WALL_FACE + WALL_THICK), h, 2), at * CFrame.new(0, TUNNEL_CLEAR + 2 + h / 2, roof and -1 or 1), C.concrete,
 				Enum.Material.Concrete, r.id)
 			portalCount += 1
 		end
@@ -1622,16 +1727,172 @@ for _, ri in runInfo do
 			tl.open += len
 		end
 		-- Air inside the tube; in an open cut, all the way up through the thin cover.
-		local h = roof and TUNNEL_CLEAR or math.max(TUNNEL_CLEAR, (g or mid.Y) - mid.Y + 8)
+		local h = roof and TUNNEL_CLEAR + 2 or math.max(TUNNEL_CLEAR, (g or mid.Y) - mid.Y + 8)
 		-- From 3 below the road surface (under the slab): 4-stud voxels cleared only from the surface still show ground on the road.
-		table.insert(carve, { cf = topCf * CFrame.new(0, (h - 3) / 2, 0), size = Vector3.new(w + 2, h + 3, len + OVERLAP) })
+		table.insert(carve, { cf = topCf * CFrame.new(0, (h - 3) / 2, 0), size = Vector3.new(w + 2 * WALL_FACE + 6, h + 3, len + OVERLAP) }) -- 3 into the walls: the voxel surface bulges
 	end
 end
 
--- M2b2: guard rails along both edges of every road that isn't a town street (RAIL). Each side is one line 1 stud outside the
--- edge through all of a piece's joints, walked every 2 studs, so rails have neither gaps nor spikes at bends. Open at other
--- roads' mouths (RAIL_GAP), dealership plots, the Marketplace, car spawn points, turnaround pads and barrier rows; 2 clear of walls.
+-- M2b3: tunnel walls. One line per side, its inner face WALL_FACE outside the road's edge, with a point every WALL_STEP studs.
+-- Covered: up to the roof. Open cut: max(ground + 1, road + 3), raised where needed to keep WALL_SLOPE, down
+-- to the ground over the last WALL_END studs of the piece, and below any other road's slab. Boxes with a wedge on top, so the top
+-- is one line. The ground behind is filled up to it in pass 4.
+local backfill: { { p: Vector3, out: Vector3, dir: Vector3, top: number } } = {}
+_G.MapV2Walls = {}
+for pc, rs in tunnelRuns do
+	local rd, r, w = pc.rd, pc.rd.r, pc.rd.w
+	for _, sx in { -1, 1 } do
+		type Station = { p: Vector3, out: Vector3, roof: boolean, top: number, cap: number, ground: number }
+		local S: { Station } = {}
+		local x = sx * (w / 2 + WALL_FACE)
+		for k, e in rs do
+			local ri = e.ri
+			local before, after = rs[k - 1], rs[k + 1]
+			local function corner(other: any, side: number): Vector3
+				local q = (ri.topCf * CFrame.new(x, 0, side * ri.len / 2)).Position
+				return if other then (q + (other.ri.topCf * CFrame.new(x, 0, -side * other.ri.len / 2)).Position) / 2 else q
+			end
+			local p, q = corner(before, 1), corner(after, -1)
+			local rv = ri.topCf.RightVector * sx
+			local out = Vector3.new(rv.X, 0, rv.Z).Unit
+			local n = math.max(1, math.ceil(flat(q - p) / WALL_STEP))
+			-- The first point of a run stands at the same place as the run before's last one; both stay where the roof starts or ends.
+			for m = if before and before.roof == e.roof then 1 else 0, n do
+				local at = p:Lerp(q, m / n)
+				local g, cap = -math.huge, math.huge
+				for _, o in { 1, WALL_THICK + 1, WALL_THICK + 5 } do
+					g = math.max(g, groundY(at.X + out.X * o, at.Z + out.Z * o, at.Y + 400) or -math.huge)
+				end
+				local cx, cz = math.floor(at.X / CELL), math.floor(at.Z / CELL)
+				for dx = -1, 1 do
+					for dz = -1, 1 do
+						for _, sl in slabGrid[(cx + dx) * 1000 + cz + dz] or {} do
+							if sl:GetAttribute("RoadId") ~= r.id then
+								local c = at + out * (WALL_THICK / 2)
+								local l = sl.CFrame:PointToObjectSpace(Vector3.new(c.X, sl.Position.Y, c.Z))
+								if math.abs(l.X) < sl.Size.X / 2 + WALL_THICK / 2 + 0.5 and math.abs(l.Z) < sl.Size.Z / 2 + WALL_THICK / 2 + 0.5 then
+									local y = (sl.CFrame * CFrame.new(math.clamp(l.X, -sl.Size.X / 2, sl.Size.X / 2), sl.Size.Y / 2, math.clamp(l.Z, -sl.Size.Z / 2, sl.Size.Z / 2))).Position.Y
+									if y > at.Y - 1 then
+										cap = math.min(cap, y - sl.Size.Y - 0.1)
+									end
+								end
+							end
+						end
+					end
+				end
+				table.insert(S, { p = at, out = out, roof = e.roof, cap = cap, ground = math.max(g, at.Y),
+					top = if e.roof then at.Y + TUNNEL_CLEAR else math.max(g + 1, at.Y + 3) })
+			end
+		end
+		-- Open stretches: no steeper than 1 stud per WALL_STEP, upward only.
+		for _, way in { 1, -1 } do
+			for k = if way == 1 then 2 else #S - 1, if way == 1 then #S else 1, way do
+				local prev = S[k - way]
+				if not S[k].roof and not prev.roof then
+					S[k].top = math.max(S[k].top, prev.top - flat(S[k].p - prev.p) * WALL_SLOPE)
+				end
+			end
+		end
+		-- Where the wall begins and ends (it starts outside the road it meets), down to the ground.
+		local function stands(st: Station): boolean
+			return math.min(st.top, st.cap) > st.p.Y + 0.2
+		end
+		for _, way in { 1, -1 } do
+			local k = if way == 1 then 1 else #S
+			while S[k] and not stands(S[k]) do
+				k += way
+			end
+			if S[k] and not S[k].roof then
+				local from, m = S[k], k
+				local low = math.max(from.ground, from.p.Y) + 0.1
+				local far = k
+				while S[far + way] and flat(S[far].p - from.p) < WALL_END and not S[far + way].roof do
+					far += way
+				end
+				local span, high = math.max(flat(S[far].p - from.p), 1), S[far].top
+				while m ~= far do
+					S[m].top = math.min(S[m].top, low + (high - low) * flat(S[m].p - from.p) / span)
+					m += way
+				end
+			end
+		end
+		local function box(a: number, b: number) -- stations a..b: a box up to the lower end, a wedge above it
+			local p, q = S[a], S[b]
+			local pt, qt = math.min(p.top, p.cap), math.min(q.top, q.cap)
+			if a == b then
+				return
+			end
+			local bottom = math.min(p.p.Y, q.p.Y) - 3
+			local d = Vector3.new(q.p.X - p.p.X, 0, q.p.Z - p.p.Z)
+			local out = Vector3.new(-d.Z, 0, d.X).Unit * sx
+			if out:Dot(p.out) < 0 then
+				out = -out
+			end
+			local low = math.min(pt, qt)
+			local mid = Vector3.new((p.p.X + q.p.X) / 2, 0, (p.p.Z + q.p.Z) / 2) + out * (WALL_THICK / 2)
+			local cf = CFrame.lookAlong(mid, if qt >= pt then -d.Unit else d.Unit) -- a wedge is high at its back (+Z)
+			part(shell, "TunnelWall", Vector3.new(WALL_THICK, low - bottom, d.Magnitude + 0.1), cf + Vector3.new(0, (low + bottom) / 2, 0), C.concrete, Enum.Material.Concrete, r.id)
+			local rise = math.abs(qt - pt)
+			if rise >= 0.05 then
+				local wd = Instance.new("WedgePart")
+				wd.Name = "TunnelWall"
+				wd.Anchored = true
+				wd.Size = Vector3.new(WALL_THICK, rise, d.Magnitude + 0.04) -- lapped, so no seam stays open
+				wd.CFrame = cf + Vector3.new(0, low + rise / 2, 0)
+				wd.Color, wd.Material = C.concrete, Enum.Material.Concrete
+				wd.TopSurface, wd.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+				wd:SetAttribute("RoadId", r.id)
+				CollectionService:AddTag(wd, TAG)
+				wd.Parent = shell
+				count.TunnelShell += 1
+			end
+			table.insert(_G.MapV2Walls, { road = r.id, side = sx, roof = p.roof, a = Vector3.new(p.p.X, pt, p.p.Z), b = Vector3.new(q.p.X, qt, q.p.Z), capA = p.cap < p.top, capB = q.cap < q.top })
+		end
+		local a = 1
+		while a < #S do
+			if not (stands(S[a]) and stands(S[a + 1])) or S[a].roof ~= S[a + 1].roof then
+				a += 1
+				continue
+			end
+			local b = a + 1
+			local function fits(e: number): boolean
+				if S[e].roof ~= S[a].roof or not stands(S[e]) or flat(S[e].p - S[a].p) > TUNNEL_RUN then
+					return false
+				end
+				local A, B = S[a], S[e]
+				local at, bt = math.min(A.top, A.cap), math.min(B.top, B.cap)
+				local u, L = Vector3.new(B.p.X - A.p.X, 0, B.p.Z - A.p.Z).Unit, flat(B.p - A.p)
+				for m = a + 1, e - 1 do
+					local v = Vector3.new(S[m].p.X - A.p.X, 0, S[m].p.Z - A.p.Z)
+					local t = v:Dot(u)
+					if (v - u * t).Magnitude > 0.1 or math.abs(math.min(S[m].top, S[m].cap) - (at + (bt - at) * t / L)) > 0.05 then
+						return false
+					end
+				end
+				return true
+			end
+			while b < #S and fits(b + 1) do
+				b += 1
+			end
+			box(a, b)
+			a = b
+		end
+		for k, st in S do
+			if not st.roof and stands(st) then
+				local nx = S[math.min(k + 1, #S)].p - S[math.max(k - 1, 1)].p
+				table.insert(backfill, { p = st.p, out = st.out, dir = Vector3.new(nx.X, 0, nx.Z).Unit, top = math.min(st.top, st.cap) })
+			end
+		end
+	end
+end
+
+-- M2b2/M2b3: guard rails along both edges of every ground road, except alleys and `local` roads inside a town street grid
+-- (street_zones). Each side is one line 1 stud outside the edge through all of a piece's joints, walked every 2 studs, so rails
+-- have neither gaps nor spikes at bends. Where the line would stand on paving (a pad, a corner patch) it moves out past it. Open
+-- at other roads' mouths (only on the side they leave on), dealership plots, the Marketplace, car spawn points, turnaround pads
+-- and barrier rows; 2 clear of walls. Every open stretch is kept in _G.MapV2RailGaps with its reason, for the coverage gate.
 local railLen, railClasses = 0, {}
+local railGaps, railWalked = {}, {}
 do
 	local allMarkers = HttpService:JSONDecode(table.concat(markerChunks))
 	local lot = allMarkers.marketplace
@@ -1649,60 +1910,275 @@ do
 		end
 		table.insert(byPiece[ri.pc], ri)
 	end
-	local steps = 0
-	for _, pc in order do
-		local rd, r = pc.rd, pc.rd.r
-		if r.mode ~= "ground" or not RAIL[r.cls] then
-			continue
+	local PAVED = { RoadStrip = true, CurveJoint = true, CornerPatch = true, JunctionPad = true, TurnaroundPad = true }
+	local paving = {}
+	for _, p in CollectionService:GetTagged(TAG) do
+		if p:GetAttribute("Slab") or PAVED[p.Name] then
+			table.insert(paving, p)
 		end
-		-- Roads that carry this one on at its end are no mouth: the rail runs up to them.
-		local carriesOn = {}
+	end
+	local pavedParams = RaycastParams.new()
+	pavedParams.FilterType = Enum.RaycastFilterType.Include
+	pavedParams.FilterDescendantsInstances = paving
+	local function pavedY(p: Vector3): number?
+		local hit = workspace:Raycast(p + Vector3.new(0, 4, 0), Vector3.new(0, -8, 0), pavedParams)
+		return hit and hit.Position.Y
+	end
+	local function isStreet(p: Vector3): boolean
+		for _, b in streetBoxes do
+			if p.X >= b[1] and p.X <= b[3] and p.Z >= b[2] and p.Z <= b[4] then
+				return true
+			end
+		end
+		return false
+	end
+	local function railed(rd: any, p: Vector3): boolean
+		return rd.r.mode == "ground" and rd.r.cls ~= "alley" and (rd.r.cls ~= "local" or not isStreet(p))
+	end
+	-- Roads that carry this one on at its end are no mouth: the rail runs up to them.
+	local carriesOn: { [any]: { [any]: boolean } } = {}
+	for _, rd in RD do
+		carriesOn[rd] = {}
 		for _, e in { 1, #rd.P } do
 			for other in near(rd.P[e], 6, rd) do
 				for _, oe in { 1, #other.P } do
-					if not r.closed and not other.r.closed and flat(other.P[oe] - rd.P[e]) < 3 and outDir(rd, e):Dot(outDir(other, oe)) < -0.5 then
-						carriesOn[other] = true
+					if not rd.r.closed and not other.r.closed and flat(other.P[oe] - rd.P[e]) < 3 and outDir(rd, e):Dot(outDir(other, oe)) < -0.5 then
+						carriesOn[rd][other] = true
 					end
 				end
 			end
 		end
-		local function open(p: Vector3, dir: Vector3): boolean
-			for other, h in near(p, 40 + RAIL_GAP, rd) do
-				if not carriesOn[other] and h.d < other.w / 2 + RAIL_GAP and math.abs(p.Y - h.y) < RAIL_DROP then
-					return true
+	end
+	-- A mouth: in another road's corridor, and 14 studs further out still in it (so that road leaves on this side: the far edge
+	-- of a T and the outside of a hairpin stay railed).
+	local function inMouth(p: Vector3, out: Vector3, skip: { [any]: boolean }): boolean
+		local q = p + out * 14
+		for other, h in near(p, 40 + RAIL_GAP) do
+			local lim = other.w / 2 + (if other.r.mode == "tunnel" then TUNNEL_GAP else RAIL_GAP)
+			if not skip[other] and h.d < lim and math.abs(p.Y - h.y) < RAIL_DROP then
+				local hq = near(q, 40 + RAIL_GAP)[other]
+				local P = other.P
+				if hq and hq.d < lim then
+					local beyond = false -- past the road's own end there is no corridor
+					if not other.r.closed then
+						local v0, v1 = q - P[1], q - P[#P]
+						beyond = (hq.s < 0.5 and v0:Dot(outDir(other, 1)) < 0) or (hq.s > other.L - 0.5 and v1:Dot(outDir(other, #P)) < 0)
+					end
+					if not beyond then
+						return true
+					end
 				end
 			end
-			if onSlab(p, 2.2, 0.6) or onTurnPad(p) then
-				return true
+		end
+		return false
+	end
+	local function blocked(p: Vector3, dir: Vector3, rd: any): string?
+		if onTurnPad(p) then
+			return "turnaround"
+		end
+		for _, d in allMarkers.dealership_plots do
+			local l = CFrame.lookAlong(Vector3.new(d.pos[1], p.Y, d.pos[3]), Vector3.new(d.look[1], 0, d.look[3])):PointToObjectSpace(p)
+			if math.abs(l.X) < d.size[1] / 2 and l.Z < 0 and l.Z > -d.size[3] / 2 - 28 and math.abs(d.pos[2] - p.Y) < 10 then
+				return "plot"
 			end
-			for _, d in allMarkers.dealership_plots do
-				local l = CFrame.lookAlong(Vector3.new(d.pos[1], p.Y, d.pos[3]), Vector3.new(d.look[1], 0, d.look[3])):PointToObjectSpace(p)
-				if d.road == r.id and math.abs(l.X) < d.size[1] / 2 + 4 and math.abs(l.Z) < d.size[3] / 2 + 40 and math.abs(d.pos[2] - p.Y) < 15 then
-					return true
+			if d.road == rd.r.id and math.abs(l.X) < d.size[1] / 2 + 4 and math.abs(l.Z) < d.size[3] / 2 + 40 and math.abs(d.pos[2] - p.Y) < 15 then
+				return "plot"
+			end
+		end
+		if math.abs(p.X - lot.center[1]) < lot.size[1] / 2 + 6 and math.abs(p.Z - lot.center[3]) < lot.size[2] / 2 + 6 then
+			return "marketplace"
+		end
+		for _, c in allMarkers.car_spawn_points do
+			local v = Vector3.new(c.pos[1], c.pos[2], c.pos[3]) - p
+			if flat(v) < 16 and math.abs(v.Y) < 10 then
+				return "spawn"
+			end
+		end
+		for _, q in deadAt do
+			if flat(q - p) < math.sqrt((rd.w / 2 + 1) ^ 2 + 64) and math.abs(q.Y - p.Y) < 10 then
+				return "barrier"
+			end
+		end
+		for _, q in workspace:GetPartBoundsInBox(CFrame.lookAlong(p + Vector3.new(0, 0.4, 0), dir), Vector3.new(1, 2, 4), solidOp) do
+			if WALL[q.Name] or (solid[2] and q:IsDescendantOf(solid[2])) or (solid[3] and q:IsDescendantOf(solid[3])) then
+				return "wall"
+			end
+		end
+		return nil
+	end
+	local laid: { [number]: { Vector3 } } = {} -- stations with a rail, in 8-stud cells
+	local function cellOf(p: Vector3): number
+		return math.floor(p.X / 8) * 10000 + math.floor(p.Z / 8)
+	end
+	local function hasRail(p: Vector3, within: number): boolean
+		for dx = -1, 1 do
+			for dz = -1, 1 do
+				for _, q in laid[cellOf(p + Vector3.new(dx * 8, 0, dz * 8))] or {} do
+					if (q - p).Magnitude < within then
+						return true
+					end
 				end
 			end
-			if math.abs(p.X - lot.center[1]) < lot.size[1] / 2 + 6 and math.abs(p.Z - lot.center[3]) < lot.size[2] / 2 + 6 then
-				return true
-			end
-			for _, c in allMarkers.car_spawn_points do
-				local v = Vector3.new(c.pos[1], c.pos[2], c.pos[3]) - p
-				if flat(v) < 16 and math.abs(v.Y) < 10 then
-					return true
+		end
+		return false
+	end
+	-- One rail line. S: stations about 2 studs apart on the ground, 1 stud outside the edge; N: outward there; want: stations that
+	-- should have a rail (others are skipped without counting); skip: roads that are no mouth here.
+	local function railLine(S: { Vector3 }, N: { Vector3 }, want: { boolean }, skip: { [any]: boolean }, rd: any, side: string, fill: boolean)
+		local off, why = {}, {}
+		for k, p in S do
+			breathe()
+			off[k] = 0
+			if want[k] then
+				local y = nil
+				local d, clear = 0, 0
+				while d <= PUSH + 1 and clear < 2 do -- 1 stud past the paving, and nothing paved right behind either
+					local py = pavedY(p + N[k] * (d - 1))
+					if py then
+						y, clear = py, 0
+					else
+						clear += 1
+					end
+					d += 1
+				end
+				-- The last paved sample was d - 4 studs out.
+				if clear < 2 then
+					why[k] = "mouth" -- paved as far as we look: another road leaves here
+				elseif d > 3 then
+					local lo, hi = d - 4, d - 3
+					for _ = 1, 4 do
+						local m = (lo + hi) / 2
+						if pavedY(p + N[k] * m) then
+							lo = m
+						else
+							hi = m
+						end
+					end
+					off[k] = hi + 1
+					S[k] = Vector3.new(p.X, y :: number, p.Z)
 				end
 			end
-			for _, q in deadAt do
-				if (Vector3.new(q.X - p.X, 0, q.Z - p.Z)).Magnitude < math.sqrt((rd.w / 2 + 1) ^ 2 + 64) and math.abs(q.Y - p.Y) < 10 then
-					return true
+		end
+		for k = 2, #S do -- move out gradually: at most 1 stud sideways per stud along
+			if want[k] and want[k - 1] and not why[k - 1] then
+				off[k] = math.max(off[k], off[k - 1] - (S[k] - S[k - 1]).Magnitude)
+			end
+		end
+		for k = #S - 1, 1, -1 do
+			if want[k] and want[k + 1] and not why[k + 1] then
+				off[k] = math.max(off[k], off[k + 1] - (S[k + 1] - S[k]).Magnitude)
+			end
+		end
+		for k = 1, #S do
+			S[k] += N[k] * off[k]
+		end
+		local function lay(a: number, b: number) -- stations a..b: chords up to RAIL_LEN that stay within 0.2 sideways and 0.1 in height
+			while a < b do
+				local e = a + 1
+				while e < b and (S[e + 1] - S[a]).Magnitude <= RAIL_LEN do
+					local u = (S[e + 1] - S[a]).Unit
+					local fits = true
+					for k = a + 1, e do
+						local v = S[k] - S[a]
+						local miss = v - u * v:Dot(u)
+						fits = fits and math.abs(miss.Y) < 0.1 and flat(miss) < 0.2
+					end
+					if not fits then
+						break
+					end
+					e += 1
+				end
+				local p, q = S[a], S[e]
+				local len = (q - p).Magnitude
+				if len > 0.05 then
+					part(if TOUGE[rd.r.cls] then F.Touge else F.Expressway, "GuardRail", Vector3.new(0.8, 3, len + 0.1),
+						CFrame.lookAt(p, q) * CFrame.new(0, 1.5, -len / 2), C.rail, Enum.Material.Metal, rd.r.id)
+					railCount += 1
+					railLen += len
+					railClasses[rd.r.cls] = (railClasses[rd.r.cls] or 0) + len
+				end
+				a = e
+			end
+			return
+		end
+		local s0, gap0, gapWhy = nil, nil, {}
+		local walked = railWalked[rd.r.id] or { len = 0, rail = 0, cls = rd.r.cls }
+		railWalked[rd.r.id] = walked
+		local function closeGap(k: number)
+			if gap0 then
+				local len = 0
+				for m = gap0 + 1, k do
+					len += (S[m] - S[m - 1]).Magnitude
+				end
+				local main, most = "", 0
+				for w, c in gapWhy do
+					if c > most then
+						main, most = w, c
+					end
+				end
+				table.insert(railGaps, { road = rd.r.id, cls = rd.r.cls, side = side, len = len, why = main, from = S[gap0], to = S[k] })
+				gap0, gapWhy = nil, {}
+			end
+		end
+		for k = 1, #S + 1 do
+			local reason: string? = "end"
+			if k <= #S then
+				if not want[k] or (fill and hasRail(S[k], 3)) then
+					reason = "not railed"
+				else
+					local v = S[math.min(k + 1, #S)] - S[math.max(k - 1, 1)]
+					local up = S[k] + Vector3.new(0, 1.5, 0)
+					reason = why[k] or (if inMouth(up, N[k], skip) then "mouth" else nil) or blocked(up, if flat(v) > 0.01 then v else Vector3.zAxis, rd)
+					if not reason and pavedY(S[k]) then
+						reason = "paved"
+					end
+					if not reason then -- never inside a road's own width, whatever its slabs look like there
+						for o, h in near(S[k], 41) do
+							if h.d < o.w / 2 + 0.5 and math.abs(S[k].Y - h.y) < RAIL_DROP then
+								reason = "paved"
+							end
+						end
+					end
+					if k > 1 and want[k - 1] then
+						local step = (S[k] - S[k - 1]).Magnitude
+						walked.len += step
+						walked.rail += if reason then 0 else step
+					end
 				end
 			end
-			for _, q in workspace:GetPartBoundsInBox(CFrame.lookAlong(p + Vector3.new(0, 0.4, 0), dir), Vector3.new(1, 2, 4), solidOp) do
-				if WALL[q.Name] or q:IsDescendantOf(solid[2]) or q:IsDescendantOf(solid[3]) then
-					return true
+			if not reason then
+				s0 = s0 or k
+				closeGap(k)
+			else
+				if reason ~= "end" and reason ~= "not railed" then
+					gap0 = gap0 or k
+					gapWhy[reason] = (gapWhy[reason] or 0) + 1
+				else
+					closeGap(math.min(k, #S))
+				end
+				if s0 then
+					if k - s0 > 4 or (S[k - 1] - S[s0]).Magnitude >= 4 then -- a closed loop ends where it starts
+						lay(s0, k - 1)
+						for m = s0, k - 1 do
+							local c = cellOf(S[m])
+							laid[c] = laid[c] or {}
+							table.insert(laid[c], S[m])
+						end
+					end
+					s0 = nil
 				end
 			end
-			return false
+		end
+	end
+
+	for _, pc in order do
+		local rd = pc.rd
+		if rd.r.mode ~= "ground" or rd.r.cls == "alley" then
+			continue
 		end
 		local list = byPiece[pc]
+		local skip = table.clone(carriesOn[rd])
+		skip[rd] = true
 		for _, sx in { -1, 1 } do
 			local x = sx * (rd.w / 2 + 1)
 			local function off(ri: RunInfo, side: number): Vector3
@@ -1720,61 +2196,97 @@ do
 				table.insert(line, q)
 			end
 			table.insert(line, off(list[#list], -1))
-			local S = {} -- stations: every joint, and every 2 studs between
+			local S, N, want = {}, {}, {} -- stations: every joint, and every 2 studs between
 			for k = 2, #line do
+				local right = list[k - 1].topCf.RightVector * sx
+				local out = Vector3.new(right.X, 0, right.Z).Unit
 				local n = math.max(1, math.ceil((line[k] - line[k - 1]).Magnitude / 2))
 				for j = if k == 2 then 0 else 1, n do
-					table.insert(S, line[k - 1]:Lerp(line[k], j / n))
+					local p = line[k - 1]:Lerp(line[k], j / n)
+					table.insert(S, p)
+					table.insert(N, out)
+					table.insert(want, railed(rd, p))
 				end
 			end
-			local s0
-			local function lay(a: number, b: number) -- stations a..b: chords up to RAIL_LEN that stay within 0.2 sideways and 0.1 in height
-				while a < b do
-					local e = a + 1
-					while e < b and (S[e + 1] - S[a]).Magnitude <= RAIL_LEN do
-						local u = (S[e + 1] - S[a]).Unit
-						local fits = true
-						for k = a + 1, e do
-							local v = S[k] - S[a]
-							local miss = v - u * v:Dot(u)
-							fits = fits and math.abs(miss.Y) < 0.1 and flat(miss) < 0.2
-						end
-						if not fits then
-							break
-						end
-						e += 1
+			railLine(S, N, want, skip, rd, if sx == 1 then "R" else "L", false)
+		end
+	end
+
+	-- Round the outside of a corner where two roads end at one node (the rails of each stop at its own end): along one road's outer
+	-- edge, round the node, and back along the other's, wherever no rail stands yet.
+	local done = {}
+	for _, rd in RD do
+		if rd.r.closed or rd.r.mode ~= "ground" or rd.r.cls == "alley" then
+			continue
+		end
+		for _, e in { 1, #rd.P } do
+			local node = rd.P[e]
+			local key = math.floor(node.X) * 20000 + math.floor(node.Z)
+			if done[key] then
+				continue
+			end
+			local arms = {}
+			for o in near(node, 6) do
+				for _, oe in { 1, #o.P } do
+					if not o.r.closed and flat(o.P[oe] - node) < 3 and math.abs(o.P[oe].Y - node.Y) < SAME_LEVEL then
+						local d = outDir(o, oe)
+						table.insert(arms, { rd = o, e = oe, d = d, a = math.atan2(d.Z, d.X) })
+						done[math.floor(o.P[oe].X) * 20000 + math.floor(o.P[oe].Z)] = true
 					end
-					local p, q = S[a], S[e]
-					local len = (q - p).Magnitude
-					if len > 0.05 then
-						part(if TOUGE[r.cls] then F.Touge else F.Expressway, "GuardRail", Vector3.new(0.8, 3, len + 0.1),
-							CFrame.lookAt(p, q) * CFrame.new(0, 1.5, -len / 2), C.rail, Enum.Material.Metal, r.id)
-						railCount += 1
-						railLen += len
-						railClasses[r.cls] = (railClasses[r.cls] or 0) + len
-					end
-					a = e
 				end
 			end
-			for k = 1, #S + 1 do
-				steps += 1
-				if steps % 400 == 0 then
-					task.wait()
+			if #arms < 2 then
+				continue
+			end
+			table.sort(arms, function(p, q)
+				return p.a < q.a
+			end)
+			for k, A in arms do
+				local B = arms[k % #arms + 1]
+				local turn = (B.a - A.a) % (2 * math.pi) - math.pi
+				if turn < math.rad(2) then
+					continue
 				end
-				local d = k <= #S and S[math.min(k + 1, #S)] - S[math.max(k - 1, 1)]
-				local shut = d and not open(S[k] + Vector3.new(0, 1.5, 0), if flat(d) > 0.01 then d else Vector3.zAxis)
-				if shut then
-					s0 = s0 or k
-				elseif s0 then
-					if (S[k - 1] - S[s0]).Magnitude >= 4 then
-						lay(s0, k - 1)
+				local S, N, want, skip = {}, {}, {}, { [A.rd] = true, [B.rd] = true }
+				local function along(arm: any, right: number, rev: boolean)
+					local rows = {}
+					local o = arm.rd
+					local s = 0
+					while s <= math.min(50, o.L) do
+						local at = if arm.e == 1 then s else o.L - s
+						local i = 2
+						while i < #o.P and o.arc[i] < at do
+							i += 1
+						end
+						local p = o.P[i - 1]:Lerp(o.P[i], (at - o.arc[i - 1]) / math.max(o.arc[i] - o.arc[i - 1], 0.01))
+						local d = Vector3.new(o.P[i].X - o.P[i - 1].X, 0, o.P[i].Z - o.P[i - 1].Z).Unit * (if arm.e == 1 then 1 else -1)
+						local n = Vector3.new(-d.Z, 0, d.X) * right
+						table.insert(rows, if rev then #rows + 1 else 1, { p + n * (o.w / 2 + 1), n, railed(o, p) })
+						s += 2
 					end
-					s0 = nil
+					for _, r in rows do
+						table.insert(S, r[1])
+						table.insert(N, r[2])
+						table.insert(want, r[3])
+					end
 				end
+				along(A, 1, false) -- from 50 studs out to the node, on the side the gap is on (+90 degrees)
+				local R0, R1 = A.rd.w / 2 + 1, B.rd.w / 2 + 1
+				local n = math.ceil(turn * math.max(R0, R1) / 2)
+				for m = 1, n - 1 do
+					local t = A.a + math.pi / 2 + turn * m / n
+					local out = Vector3.new(math.cos(t), 0, math.sin(t))
+					table.insert(S, node + out * (R0 + (R1 - R0) * m / n))
+					table.insert(N, out)
+					table.insert(want, railed(A.rd, node) or railed(B.rd, node))
+				end
+				along(B, -1, true)
+				railLine(S, N, want, skip, A.rd, "corner", true)
 			end
 		end
 	end
 end
+_G.MapV2RailGaps, _G.MapV2RailWalked = railGaps, railWalked
 
 -- Pier decks (2f): a low kerb across the deck at the outer (dead) end.
 local kerbs = 0
@@ -2030,6 +2542,54 @@ if not SURFACE_ONLY then
 		end
 	end
 
+	-- M2b3: the ground behind the open cuts' walls comes up to their top, then falls 1 in 2 until it meets the natural ground.
+	task.wait(0.5)
+	local banks = {}
+	for _, f in backfill do
+		breathe()
+		for o = WALL_THICK + 1, WALL_THICK + 25, 4 do
+			local p = f.p + f.out * (o + 3)
+			local want = f.top - 0.3 - math.max(o - WALL_THICK - 5, 0) / 2
+			local g = groundY(p.X, p.Z, want + 60) or f.p.Y
+			if g > want - 0.3 then
+				break
+			end
+			if not otherSlabIn(Vector3.new(p.X, want, p.Z), g, want, 4, "") then
+				table.insert(banks, { cf = CFrame.lookAlong(Vector3.new(p.X, (want + g) / 2 - 2, p.Z), f.dir), size = Vector3.new(6, want - g + 4, WALL_STEP + 2) })
+			end
+		end
+	end
+	for _, b in banks do
+		workspace.Terrain:FillBlock(b.cf, b.size, Enum.Material.Grass)
+	end
+
+	-- M2b3: ground left standing on the strip at the foot of the tunnel walls. The same cut twice empties a voxel no further, so each
+	-- pass reaches a stud deeper into the wall.
+	for pass = 1, 6 do
+		task.wait(0.5) -- terrain raycasts see an edit only after a frame
+		local left = {}
+		for _, s in shoulders do
+			breathe()
+			local n = math.ceil(s.len / 2)
+			for i = 0, n do
+				local at = s.top * CFrame.new(0, 0, (i / n - 0.5) * s.len)
+				for _, x in { -1.4, 0, 1.2 } do
+					if workspace:Raycast((at * CFrame.new(x * s.out, 10, 0)).Position, Vector3.new(0, -9.85, 0), rayParams) then
+						table.insert(left, at * CFrame.new(s.out * ((5 + pass) / 2 - 3.4), 3.5, 0))
+						break
+					end
+				end
+			end
+		end
+		for _, cf in left do
+			workspace.Terrain:FillBlock(cf, Vector3.new(5 + pass, 13, 6), Enum.Material.Air)
+		end
+		shoulderLeft = #left
+		if #left == 0 then
+			break
+		end
+	end
+
 	-- M1h Pass 4: one clear leaves partly filled 4-stud voxels standing at slab edges and on narrow curve wedges. Measure the
 	-- terrain over every road surface (and lumps over 0.5 up to 2 studs beside it) and clear it, until none is left (at most 5 times).
 	local function sweep(top: CFrame, beside: boolean, inward: number?)
@@ -2041,13 +2601,11 @@ if not SURFACE_ONLY then
 	while lumpPasses < 5 do
 		task.wait(0.5) -- terrain raycasts see an edit only after a frame
 		lumps = {}
-		for k, p in CollectionService:GetTagged(TAG) do
-			if k % 500 == 0 then
-				task.wait()
-			end
+		for _, p in CollectionService:GetTagged(TAG) do
+			breathe()
 			local sz = p.Size
 			if p:GetAttribute("Slab") then
-				local w = if p.Name == "tunnel" then sz.X - 3 else sz.X + 4 -- a tunnel's edge is its wall
+				local w = if p.Name == "tunnel" then sz.X + 2 * WALL_FACE - 1 else sz.X + 4 -- a tunnel's edge is its wall
 				local nx, nz = math.ceil(w / 4), math.ceil(sz.Z / 4)
 				for ix = 0, nx do
 					local x = (ix / nx - 0.5) * w
@@ -2079,6 +2637,39 @@ if not SURFACE_ONLY then
 			workspace.Terrain:FillBlock(l.top * CFrame.new(0, (low + 10) / 2, 0), Vector3.new(6, 10 - low, 6), Enum.Material.Air)
 		end
 	end
+	-- M2b3: grass voxels right under a road grow blades up through it: plain Ground there. Pieces over water are left alone.
+	for _, p in CollectionService:GetTagged(TAG) do
+		if not (p:GetAttribute("Slab") or p.Name == "CornerPatch" or p.Name == "TurnaroundPad" or p.Name == "JunctionPad" or p.Name == "CurveJoint") then
+			continue
+		end
+		breathe()
+		local cf, s = p.CFrame, p.Size
+		local r, u, l = cf.RightVector, cf.UpVector, cf.LookVector
+		local e = (Vector3.new(math.abs(r.X), math.abs(r.Y), math.abs(r.Z)) * s.X + Vector3.new(math.abs(u.X), math.abs(u.Y), math.abs(u.Z)) * s.Y
+			+ Vector3.new(math.abs(l.X), math.abs(l.Y), math.abs(l.Z)) * s.Z) / 2
+		local region = Region3.new(p.Position - e - Vector3.new(0, 6, 0), p.Position + e):ExpandToGrid(4)
+		local mats, occ = workspace.Terrain:ReadVoxels(region, 4)
+		local base = region.CFrame.Position - region.Size / 2
+		local changed, water = false, false
+		for x, plane in mats do
+			for y, row in plane do
+				for z, m in row do
+					if m == Enum.Material.Water then
+						water = true
+					elseif m == Enum.Material.Grass or m == Enum.Material.LeafyGrass then
+						local q = cf:PointToObjectSpace(base + Vector3.new(x * 4 - 2, y * 4 - 2, z * 4 - 2))
+						if math.abs(u.Y) < 0.5 or (math.abs(q.X) < s.X / 2 + 2 and math.abs(q.Z) < s.Z / 2 + 2) then
+							row[z] = Enum.Material.Ground
+							changed = true
+						end
+					end
+				end
+			end
+		end
+		if changed and not water then
+			workspace.Terrain:WriteVoxels(region, 4, mats, occ)
+		end
+	end
 end -- not SURFACE_ONLY
 
 local missing = {}
@@ -2101,9 +2692,9 @@ local railBy = {}
 for cls, len in railClasses do
 	table.insert(railBy, ("%s %.0f"):format(cls, len))
 end
-local msg = string.format("BuildRoads%s: strips %d (%d wedges), joints left not flush %d [%s], bends with a pinched inside %d; rail length %.0f (%s); Roads %d, Expressway %d, Touge %d, TunnelShell %d; points merged away %d; mouth cuts %d (shared-node yields %d, junction pads %d); corner patches %d (%s); curve wedges %d (widest gap left %.2f); turnaround pads %d, barrier rows %d (no room for a circle: %s); open ends %d%s; rails %d, deck walls %d, kerbs %d, portal faces %d; tunnel boxes %d; conform %d (fills %d, skirt chunks %d); terrain sweep passes %d, spots left %d; tunnels covered/open %s; roads without parts: %s",
+local msg = string.format("BuildRoads%s: strips %d (%d wedges), joints left not flush %d [%s], bends with a pinched inside %d; rail length %.0f (%s); Roads %d, Expressway %d, Touge %d, TunnelShell %d; points merged away %d; mouth cuts %d (shared-node yields %d, junction pads %d); corner patches %d (%s); slivers filled %d; curve wedges %d (widest gap left %.2f); turnaround pads %d, barrier rows %d (no room for a circle: %s); open ends %d%s; rails %d, deck walls %d, kerbs %d, portal faces %d; tunnel boxes %d; conform %d (fills %d, skirt chunks %d); terrain sweep passes %d, spots left %d, at tunnel walls %d; tunnels covered/open %s; roads without parts: %s",
 	if SURFACE_ONLY then " (surface only, no terrain writes)" else "", strips, stripWedges, unflush, unflushAt, sharp, railLen, table.concat(railBy, ", "),
-	count.Roads, count.Expressway, count.Touge, count.TunnelShell, count.merged, nCuts, sharedCount, junctionPads, cornerPatches, table.concat(pl, ", "), jointWedges, jointGap, turnPads, stubs, table.concat(noCircle, ", "), #openEnds, if #openEnds > 0 then " [" .. table.concat(openEnds, "; ") .. "]" else "", railCount, wallCount, kerbs, portalCount, #carve, #conform, #fills, #skirts, lumpPasses, #lumps,
+	count.Roads, count.Expressway, count.Touge, count.TunnelShell, count.merged, nCuts, sharedCount, junctionPads, cornerPatches, table.concat(pl, ", "), slivers, jointWedges, jointGap, turnPads, stubs, table.concat(noCircle, ", "), #openEnds, if #openEnds > 0 then " [" .. table.concat(openEnds, "; ") .. "]" else "", railCount, wallCount, kerbs, portalCount, #carve, #conform, #fills, #skirts, lumpPasses, #lumps, shoulderLeft,
 	table.concat(tl, ", "), #missing == 0 and "none" or table.concat(missing, ", "))
 print(msg)
 _G.MapV2Mouths = mouths -- for the junction step measurement

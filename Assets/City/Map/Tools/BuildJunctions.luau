@@ -20,10 +20,11 @@ local APPROACH = 40 -- an arm is rebuilt over its last this many studs
 local MAX_TILT = 0.082 -- Kagero Pass itself climbs 8.2% through RB4
 local SKIRT, BLEND = 12, 24
 local CUT_BLEND, CUT_SLOPE = 60, 0.8 -- a cut bank rises at most 39 degrees, over this many studs
-local RAIL_DROP = 4
+local MOUTH = 8 -- the rim rail opens at an arm for the arm's width and this much on each side
 -- Underpasses with a real deck over a ground road. U2, U4 and U5 have none: minato_link passes 108 studs north of where
 -- docks_rd starts, and the ring runs beside ring_frontage there, not over it.
 local DRESS = { { "U1", "ring", "kirigaoka_gate", "Kirigaoka Gate" }, { "U6", "ring", "dockside", "Dockside" } }
+local WING = 12 -- a wedge of wall this long runs down from each portal corner
 local COVER = 200 -- length of a covered underpass, centred on the deck
 
 type Spec = { kind: string, size: number, arms: { [string]: number }, names: { [string]: string }? }
@@ -618,49 +619,126 @@ for _, id in ORDER do
 		end
 	end -- not SURFACE_ONLY
 
-	-- Guard rails along the edge where the ground falls away, open at every arm mouth. Looked for at 6 and 30 studs out:
-	-- the skirt holds the first 12 studs level with the road.
+	-- Guard rail round the whole outer edge, 1 stud outside it, open at every road that comes in (M2b3).
 	local rails = 0
 	local railEnds = {}
-	for k = 0, 71 do
-		local p, dir, len -- p: middle of one stretch of the edge, dir: outward
-		if ring then
-			dir = Vector3.new(math.sin((k + 0.5) * math.pi / 36), 0, -math.cos((k + 0.5) * math.pi / 36))
-			p, len = centre + dir * (half + 1), 2 * (half + 1) * math.tan(math.pi / 72) + 0.4
-		else
-			local side = axis.Rotation * CFrame.Angles(0, (k // 18) * math.pi / 2, 0)
-			dir, len = side.LookVector, spec.size / 18
-			p = centre + dir * (half + 1) + side.RightVector * ((k % 18 + 0.5) * len - half)
+	local E: { Vector3 } = {} -- the edge, a point about every stud, first one repeated at the end
+	if ring then
+		local n = math.ceil(2 * math.pi * half)
+		for k = 0, n do
+			local t = 2 * math.pi * k / n
+			table.insert(E, centre + Vector3.new(math.sin(t), 0, -math.cos(t)) * (half + 1.2)) -- 0.2: the ring is 36 flat slabs, their corners stick out 0.4
 		end
-		local mouth = false
+	else
+		for side = 0, 3 do
+			local cf = axis * CFrame.Angles(0, -side * math.pi / 2, 0)
+			for x = 0, 2 * half + 1 do
+				table.insert(E, (cf * CFrame.new(x - half - 1, 0, -half - 1)).Position)
+			end
+		end
+		table.insert(E, E[1])
+	end
+	local function open(p: Vector3): boolean
 		for _, a in arms do
 			local e, out = a.at(0)
 			local v = flat(p - e)
-			mouth = mouth or (v:Dot(out) > -half and (v - out * v:Dot(out)).Magnitude < a.w * 0.625 + len / 2 + 1)
-		end
-		if not mouth then
-			local drop = 0
-			for _, d in { 6, 30 } do
-				local q = onPlane(p + dir * d)
-				local h = workspace:Raycast(q + Vector3.new(0, 60, 0), Vector3.new(0, -200, 0), onTerrain)
-				drop = math.max(drop, if h then q.Y - h.Position.Y else 200)
+			if v:Dot(out) > -half and (v - out * v:Dot(out)).Magnitude < math.max(a.w / 2 + MOUTH, a.w * 0.625 + 1.5) then
+				return true
 			end
-			if drop > RAIL_DROP then
-				make("Part", props, "GuardRail", Vector3.new(0.8, 3, len), planeCf(p, Vector3.new(-dir.Z, 0, dir.X)) * CFrame.new(0, 1.5, 0), C.concrete, Enum.Material.Metal, ringId)
-				rails += 1
-				for _, s in { -1, 1 } do
-					table.insert(railEnds, onPlane(p + Vector3.new(-dir.Z, 0, dir.X) * s * len / 2))
+		end
+		for _, r in roads do -- a road that isn't an arm but comes in at the edge (r1_access at RB6)
+			if r.mode == "ground" and not spec.arms[r.id] then
+				for i = 2, #r.points do
+					local q, t = r.points[i - 1], r.points[i]
+					if math.abs(q[1] - p.X) < 80 and math.abs(q[3] - p.Z) < 80 and math.abs(q[2] - p.Y) < 8 then
+						local A = Vector3.new(q[1], 0, q[3])
+						local d = Vector3.new(t[1] - q[1], 0, t[3] - q[3])
+						local u = math.clamp((flat(p) - A):Dot(d) / math.max(d:Dot(d), 0.01), 0, 1)
+						if (flat(p) - A - d * u).Magnitude < r.width / 2 + MOUTH then
+							return true
+						end
+					end
 				end
 			end
 		end
+		return false
 	end
-	-- Join them to the road's own rails: along the approach and round the flare.
+	local function rail(p: Vector3, q: Vector3)
+		local l = (q - p).Magnitude
+		if l > 0.5 then
+			make("Part", props, "GuardRail", Vector3.new(0.8, 3, l + 0.1), CFrame.lookAt(p, q) * CFrame.new(0, 1.5, -l / 2), C.concrete, Enum.Material.Metal, ringId)
+			rails += 1
+		end
+	end
+	local rimRail, mouthLens = 0, {}
+	local spans: { { number } } = {}
+	local n0 = #E - 1
+	local shutAt = {}
+	for k = 1, n0 do
+		shutAt[k] = not open(E[k])
+	end
+	local first = 1
+	while first <= n0 and shutAt[first] do
+		first += 1
+	end
+	local s0, gap = nil, 0
+	for j = 1, n0 + 1 do -- once round, from an open place
+		local k = (first + j - 2) % n0 + 1
+		if j <= n0 and shutAt[k] then
+			s0 = s0 or j
+			if gap > 0 then
+				table.insert(mouthLens, gap)
+				gap = 0
+			end
+		else
+			if s0 then
+				table.insert(spans, { s0, j - 1 })
+				s0 = nil
+			end
+			gap += 1
+		end
+	end
+	if gap > 1 then -- the opening we started in
+		mouthLens[1] = (mouthLens[1] or 0) + gap - 1
+	end
+	local function onEdge(j: number): Vector3
+		return onPlane(E[(first + j - 2) % n0 + 1])
+	end
+	for _, sp in spans do
+		local at = sp[1]
+		table.insert(railEnds, onEdge(sp[1]))
+		table.insert(railEnds, onEdge(sp[2]))
+		while at < sp[2] do -- chords up to 60 that stay within 0.2 of the edge
+			local to = at + 1
+			local function fits(j: number): boolean
+				local p, q = onEdge(at), onEdge(j)
+				if (q - p).Magnitude > 60 then
+					return false
+				end
+				for m = at + 1, j - 1 do
+					local v = onEdge(m) - p
+					local u = (q - p).Unit
+					if (v - u * v:Dot(u)).Magnitude > 0.2 then
+						return false
+					end
+				end
+				return true
+			end
+			while to < sp[2] and fits(to + 1) do
+				to += 1
+			end
+			rail(onEdge(at), onEdge(to))
+			rimRail += (onEdge(to) - onEdge(at)).Magnitude
+			at = to
+		end
+	end
+	-- Each opening's ends run out beside the flare to where the arm's own rails start.
 	for _, a in arms do
 		local e, out = a.at(1)
 		for side, s in { -1, 1 } do
 			local right = Vector3.new(out.Z, 0, -out.X) * s
-			local corner = onPlane(e + right * (a.w * 0.625 + 1))
-			local to, best = nil, 25
+			local corner = onPlane(e + right * (a.w * 0.625 + 1.5))
+			local to, best = nil, 30
 			for _, q in railEnds do
 				if flat(q - corner).Magnitude < best then
 					to, best = q, flat(q - corner).Magnitude
@@ -668,12 +746,14 @@ for _, id in ORDER do
 			end
 			if to then
 				local from = a.start[side] + right
-				for _, seg in { { from, corner }, { corner, to } } do
-					local l = (seg[2] - seg[1]).Magnitude
-					if l > 0.5 then
-						make("Part", props, "GuardRail", Vector3.new(0.8, 3, l), CFrame.lookAt(seg[1], seg[2]) * CFrame.new(0, 1.5, -l / 2), C.concrete, Enum.Material.Metal, ringId)
-						rails += 1
-					end
+				local d = flat(to - from)
+				local t = flat(corner - from):Dot(d) / d:Dot(d)
+				-- Straight there, unless that would cut across the flare.
+				if t > 0 and t < 1 and flat(corner - from - d * t):Dot(right) > 0.3 then
+					rail(from, corner)
+					rail(corner, to)
+				else
+					rail(from, to)
 				end
 			end
 		end
@@ -860,8 +940,8 @@ for _, id in ORDER do
 			table.insert(grades, ("%s%s %.1f%%"):format(a.id, a.compass, a.grade * 100))
 		end
 	end
-	table.insert(report, ("%s: destroyed %d, shortened %d; centre %.1f (marker %.1f), tilt %.1f%%, arms within %.2f; rails %d; approaches %s; terrain cut %.1f fill %.1f, sweep passes %d, spots left %d"):format(
-		id, destroyed, shortened, Y, centre.Y, math.sqrt(gx * gx + gz * gz) * 100, off, rails, table.concat(grades, ", "), maxCut, maxFill, passes, left))
+	table.insert(report, ("%s: destroyed %d, shortened %d; centre %.1f (marker %.1f), tilt %.1f%%, arms within %.2f; rails %d; approaches %s; terrain cut %.1f fill %.1f, sweep passes %d, spots left %d; rim rail %.0f of %.0f, openings %s"):format(
+		id, destroyed, shortened, Y, centre.Y, math.sqrt(gx * gx + gz * gz) * 100, off, rails, table.concat(grades, ", "), maxCut, maxFill, passes, left, rimRail, n0, table.concat(mouthLens, "/")))
 end
 
 -- Covered underpasses: walls, a roof at the deck's underside and a portal face at each end, COVER studs along the ground road.
@@ -966,7 +1046,18 @@ for _, u in DRESS do
 			gui.Parent = board
 		end
 	end
-	-- The road's rails stop 2 short of the portals.
+	-- Wing walls: from each portal corner a wedge runs down to the ground, inner face in line with the wall's.
+	for _, e in { { s0, -1 }, { s1, 1 } } do
+		local p, out = at(e[1]), dirAt(e[1]) * e[2]
+		for _, side in { -1, 1 } do
+			local foot = flat(p) + Vector3.new(-out.Z, 0, out.X) * side * wallX + out * (WING / 2)
+			local h = workspace:Raycast(Vector3.new(foot.X, p.Y + 20, foot.Z) + out * (WING / 2), Vector3.new(0, -60, 0), onTerrain)
+			local low = math.min(if h then h.Position.Y else p.Y, p.Y) - 0.5
+			make("WedgePart", props, "UnderpassWall", Vector3.new(2, p.Y + WING - low, WING), CFrame.lookAlong(foot + Vector3.new(0, (p.Y + WING + low) / 2, 0), out), C.concrete,
+				Enum.Material.Concrete, u[1])
+		end
+	end
+	-- The road's rails stop 2 short of them.
 	for _, f in { city.Expressway, city.Touge } do
 		for _, p in f:GetChildren() do
 			if p.Name == "GuardRail" and p:GetAttribute("RoadId") == road.id then
@@ -980,7 +1071,7 @@ for _, u in DRESS do
 							bestD, s = miss, arc[i - 1] + d.Magnitude * t
 						end
 					end
-					return s > s0 - 2 and s < s1 + 2
+					return s > s0 - WING - 2 and s < s1 + WING + 2
 				end)
 			end
 		end
