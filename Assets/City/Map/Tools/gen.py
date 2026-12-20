@@ -399,8 +399,38 @@ def grade_limit(h, pinned, g, ds, iters=200):
 
 # v4.12 (M2a review): roundabouts / T-junctions whose arms climb through them get a level platform.
 # Every ground sample within R studs of the centre is pinned to the junction height; the road is re-graded outside.
-LEVEL_J = {"RB4": ((470, 215), 219.1, 150.0), "RB5": ((1000, 250), 261.4, 160.0), "HC": ((1112, 256), 197.0, 120.0),
-           "RB1": ((40, 500), 71.5, 140.0)}
+# v4.13: platforms shrunk to the ring/box + 5 so the approaches can ease into them (owner: D2 bumps)
+LEVEL_J = {"RB4": ((470, 215), 219.1, 105.0), "RB5": ((1000, 250), 261.4, 115.0), "HC": ((1112, 256), 197.0, 66.0),
+           "RB1": ((40, 500), 71.5, 105.0)}
+def ease_vertical(h, pinned, g, ds, dg=0.02, iters=None):
+    """v4.13: vertical curves, solved as an LP (HiGHS). Minimise total height change subject to:
+    pins fixed; |grade change| <= dg per sample (16 studs); |grade| <= max(limit, existing max) * 1.06.
+    Both inequalities carry penalised slack, so a tight spot between two pins still solves (as smoothly as it can)."""
+    from scipy.optimize import linprog
+    from scipy import sparse
+    N = len(h); c2 = dg * ds
+    lim = max(g, float(np.abs(np.diff(h)).max()) / ds) * 1.06 * ds
+    # variables: h (N) | t (N) |h-h0| | s2 (N-2) curvature slack | s1 (N-1) grade slack
+    nv = N + N + (N - 2) + (N - 1); o_t, o_s2, o_s1 = N, 2 * N, 3 * N - 2
+    cost = np.zeros(nv); cost[o_t:o_t + N] = 1.0; cost[o_s2:o_s2 + N - 2] = 5000.0; cost[o_s1:o_s1 + N - 1] = 2000.0
+    rows, cols, vals, ub = [], [], [], []
+    r = 0
+    def add(entries, b):
+        nonlocal r
+        for cidx, v in entries: rows.append(r); cols.append(cidx); vals.append(v)
+        ub.append(b); r += 1
+    for i in range(N):
+        add([(i, 1), (o_t + i, -1)], h[i]); add([(i, -1), (o_t + i, -1)], -h[i])
+    for i in range(1, N - 1):
+        e = [(i - 1, 1), (i, -2), (i + 1, 1)]
+        add(e + [(o_s2 + i - 1, -1)], c2); add([(k, -v) for k, v in e] + [(o_s2 + i - 1, -1)], c2)
+    for i in range(N - 1):
+        add([(i + 1, 1), (i, -1), (o_s1 + i, -1)], lim); add([(i + 1, -1), (i, 1), (o_s1 + i, -1)], lim)
+    A = sparse.csr_matrix((vals, (rows, cols)), shape=(r, nv))
+    bounds = [(float(h[i]), float(h[i])) if pinned[i] else (None, None) for i in range(N)] + [(0, None)] * (nv - N)
+    res = linprog(cost, A_ub=A, b_ub=np.array(ub), bounds=bounds, method="highs")
+    return res.x[:N] if res.status == 0 else h.copy()
+
 def level_pins(P):
     pin = np.zeros(len(P), bool); val = np.zeros(len(P))
     for (cx, cy), y, R in LEVEL_J.values():
@@ -740,6 +770,29 @@ for r in gr:
         h = r["h"].copy(); h[pin] = val[pin]
         r["h"] = grade_limit(h, pin, r["max_grade"] * 1.2, SAMPLE * SCALE)
 print("T-APPROACHES", napp)
+# v4.13 (owner hand drive, D2 bumps): final vertical-curve pass on every ground road. Anything shared with
+# another road (crossings, junction mouths, landings, T-approaches, level platforms, deck/bridge/tunnel joins)
+# stays exactly where it is; everything else is rounded so grade changes <= 2% per 16 studs.
+from scipy.spatial import cKDTree
+_trees = {q["id"]: cKDTree(q["P"]) for q in order}
+_eased = []
+for r in gr:
+    P = r["P"]; N = len(P)
+    if N < 5: continue
+    pin = np.zeros(N, bool); pin[[0, -1]] = True
+    lp, _ = level_pins(P); pin |= lp
+    for q in order:
+        if q is r: continue
+        rad = (q["width"] / 2 + r["width"] / 2 + 8) / SCALE if q["mode"] == "ground" else (r["width"] / 2 + 8) / SCALE
+        d, _k = _trees[q["id"]].query(P)
+        if q["mode"] == "ground": pin |= d < rad
+        else:  # decks/tunnels: only where they join this road (their end samples)
+            e = np.array([q["P"][0], q["P"][-1]]); de = np.min(np.hypot(P[:, None, 0] - e[None, :, 0], P[:, None, 1] - e[None, :, 1]), 1)
+            pin |= de < rad
+    for x, y, hn, rad in nodes: pin |= np.hypot(P[:, 0] - x, P[:, 1] - y) < rad
+    h0 = r["h"].copy(); r["h"] = ease_vertical(h0, pin, r["max_grade"] * 1.15, SAMPLE * SCALE)
+    _eased.append((r["id"], float(np.abs(r["h"] - h0).max())))
+print("EASED", len(_eased), "max shift", max(_eased, key=lambda t: t[1]))
 # ---------------------------------------------------------------- flatten terrain under ground roads
 R = np.zeros((RES, RES), np.float32); M = np.zeros((RES, RES), np.uint8)
 for r in order:
@@ -965,7 +1018,12 @@ for r in order:
                           length_studs=round(plen(r["P"]) * SCALE),
                           closed=bool(r["d"] and r["d"].strip().endswith("Z")),
                           points=pts))
+_URB = [(670, 560, 1030, 920), (770, 275, 1070, 515), (380, 770, 580, 920), (488, 625, 640, 950), (345, 458, 473, 593),
+        (305, 715, 378, 1000), (355, 600, 470, 710), (1055, 596, 1100, 946), (0, 928, 300, 1010)]
 meta = dict(
+    version="v4.13",
+    street_zones=dict(note="Town street grids (studs, axis-aligned boxes x0,z0,x1,z1). A road sample inside one is a 'street': no guard rails there.",
+                      boxes=[[r3(a * SCALE - HALF), r3(b * SCALE - HALF), r3(c * SCALE - HALF), r3(d * SCALE - HALF)] for a, b, c, d in _URB]),
     note="Generated from Car Game Road Plan v3 / Junction Plan v1. Points are road centrelines (X, Y, Z) in studs every ~16 studs; Y is the road surface height.",
     coords=f"Studio X = x*{SCALE:.5f}-{HALF:.0f}, Z = y*{SCALE:.5f}-{HALF:.0f} from plan units; north = -Z; map spans -{HALF:.0f}..{HALF:.0f} on X and Z (9,500 x 9,500 studs).",
     modes={"ground": "on terrain (terrain already flattened to match)", "elevated": "deck on pillars; terrain untouched",

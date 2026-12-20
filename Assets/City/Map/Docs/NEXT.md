@@ -1,47 +1,90 @@
-# NEXT: Map M2b2, smooth road surfaces, guard rails on all roads, longer underpasses (no data change)
+# NEXT: Map M2b3 (data v4.13): no bumps on slopes, rails everywhere a car can leave the road, clean underpass walls
 
-Written by the owner's map Claude, 19 Dec 2026, after the owner's hand drive of M2b (`a36895d`). Data stays **v4.12**; **no terrain import**.
+Written by the owner's map Claude on 20 Dec 2026, after the owner's hand drive of M2b2 (`b1eec33`). The owner's screenshots are in `Assets/Previews/2026-12-20_owner-drive-m2b2/` (1 to 4). Look at them before you start.
 
 ## The owner's findings
-1. **The big one: on every slope, the road surface is stepped.** Wherever the height changes (seen at RB4/D2, RB5/I3, HC/J3, RB1/A5, near J1/B4, and everywhere else on hills), the slabs show as overlapping shingles with a lip at every joint, and **the car's tyres catch on them**. The grades themselves feel fine; only the joints are wrong. Cause in `BuildRoads.luau`: every slab is `OVERLAP` (4) longer than its step, so on a grade change each slab's end (and its square-cut end face) sticks up above the next slab's top. The M1 junction-step gate missed it because it sampled every 2 studs on the centreline only.
-2. **Guard rails on every road, not just one.** Rails along both edges of all *roads*: classes highway, arterial, connector, circuit, pass, Skyline, K-exits and hill climb (and elevated/bridge decks keep their walls). **Not on streets:** class `local`, alleys, and anything in a town street grid.
-3. **U1 and U6 feel really small.** Make each a proper underpass: longer.
+1. **The road and the turns into D2 are still bumpy.** M2b2 fixed the joints between slabs. What is left is in the data: at some samples a road's grade jumped in one 16-stud step. Examples: Market St into RB4 jumped 15%, K4 onto Kagero Pass 14%, Kagero Pass west of RB4 about 11%, the hill climb at HC 13%.
+   - **Data v4.13 rounds every crest and dip.** On every ground road, the grade now changes by at most about 2.5% per 16 studs, so each change is spread over at least 60 to 100 studs.
+   - Anything shared with another road stays exactly where it was: junction mouths, crossings, landings, T-approaches, and deck, bridge and tunnel joins.
+   - The level platforms shrank to the ring or box plus 5: RB1 105, RB4 105, RB5 115, HC 66. That gives the approaches room to ease in.
+   - Worst grade change per sample, v4.12 → v4.13: D2 15.0 → 2.6, A5 9.4 → 2.5, I3 10.6 → 2.6. Over the whole map, 189 → 65 samples above 4%, and the 99th percentile fell from 6.3% to 2.5%.
+   - **Road heights moved by up to 13 studs:** kita_1 13.1, skyline_shrine 8.7, k2 7.1, hill_climb 6.0, hz_e2 6.0, kn_1 5.5, market_access 5.4, kagero_pass 3.9. 39 of 123 roads moved by more than 0.5. **So the terrain must be re-imported, and every tool must rerun.**
+2. **Not enough guard rails.** Shots 1, 2 and 4 show it. Add rails along roads **and round every roundabout**. Three cases are missing:
+   - **The outer edge at J1's hairpin (shot 1).** The rail is dropped wherever the rail line lands on a junction pad or corner patch (`onSlab` in `open()`), so wide corners have none.
+   - **Rural lanes like Lake Loop at B3 (shot 4).** They are class `local`, so they got no rails. To the owner, a *street* is a road in a town street grid. A lane through countryside is a road.
+   - **Roundabouts.** They only get rails where the ground falls away (only RB5, 14 pieces).
+3. **The underpass entry the owner calls "J3" has uneven edges (shot 3).** The walls along the approach are stepped blocks whose tops jump up and down with the terrain.
+   - There is no underpass in grid J3. From the shot (a street grid with a dealership plot nearby), it is most likely U1 Kirigaoka Gate (H5) or U6 Dockside (I6). Find it by matching the shot, and say which it was.
+   - Fix every wall of that kind, not only that one.
 
 ## Rules
-Place 101347881120570 only (STOP if PlaceId == 118121598057756). `src/` untouched. Branch `map-v2`. Backup `G:\roblox games\car-game-backups\2026-12-19_M2b2_before.rbxm` before the batch. You may edit `BuildRoads.luau` and `BuildJunctions.luau` for exactly the three items below; nothing else in them changes. Because terrain is not re-imported, BuildRoads' conform/carve passes must not run again (its header: re-running on built terrain erodes tunnel cover). **Add a flag `SURFACE_ONLY = true`** that rebuilds road parts, joints and rails but skips every terrain write; use it for this run and report that the terrain was not touched (compare 5 raycast heights before/after: RB3, RB5, K1, SUMMIT, X1 must match to 0.01).
+- Work only in place 101347881120570. **STOP** if `PlaceId == 118121598057756`.
+- Leave `src/` untouched. Work on branch `map-v2`.
+- Before the batch, save a backup to `G:\roblox games\car-game-backups\2026-12-20_M2b3_before.rbxm`.
+- **Pull first** (`git pull` on `map-v2`). `Assets/City/Map/Data/` now holds **v4.13**: `roads.json` `meta.version == "v4.13"`.
+- `meta.street_zones.boxes` is new. It lists 9 axis-aligned boxes in studs (`x0, z0, x1, z1`), the town street grids.
+- You may edit `BuildRoads.luau` and `BuildJunctions.luau` for the items below. The other tools rerun unchanged. Keep everything from M2b2: wedge strips, `RoadStrip`, the lip gate, and U1/U6 as 200-stud covered underpasses.
 
 ## Steps
-0. `git pull`; `MAP_BRIEF.md` line 1 must contain "(v4.12, 19 Dec 2026)".
-1. **Smooth joints (BuildRoads).**
-   a. Merging: a run may only continue while the heading stays within 1° **and the grade stays within 0.25%** of the run's first step (today it's heading only, plus MAX_UP 0.05).
-   b. Overlap: keep `OVERLAP` on a joint only where the two slabs have the same grade (|Δgrade| < 0.1%). Where the grade changes, each slab ends **exactly** at the shared joint point (no overrun), and the joint is closed by a **hinge filler**: one WedgePart per joint, the full road width, sitting under the two slab ends, its top face matching the two slab tops so nothing sticks up (in a sag the wedge fills the V from below; at a crest the two square ends are covered by a 0.5-thick bent "cap": two thin slabs each 2 long meeting at the joint at the two grades). Horizontal bends keep the existing CurveJoint wedges; where a joint is both a bend and a grade change, both apply.
-   c. Same rule for decks, ramps and tunnel floors.
-   d. If you find a cleaner way that gives a continuous top surface (for example one MeshPart/EditableMesh strip per run), you may use it instead, as long as the mini map still reads the parts (Names and `RoadId` unchanged, direct children of the same folders) and the gate below passes. Say which you used.
-2. **Guard rails on all roads (BuildRoads).** Replace today's rule ("Touge, where the road sits > 6 above the terrain"):
-   - Every road whose class is **highway, arterial, connector, circuit, pass, skyline, exit or hillclimb**, in ground or tunnel-open-cut mode, gets a `GuardRail` (0.8 × 3, Metal, colour as today) on **both** edges, 1 stud outside the road edge, following the road's slabs (same joints rule: no gaps, no spikes).
-   - **Gaps:** at every junction mouth (where another road or a junction ring/box meets the edge, opening = the other road's width + 12 each side), dealership plots and their driveways, the Marketplace access, car spawn points on the verge, turnaround pads, and OSM barriers. Rails stop 2 studs short of a tunnel portal or bridge abutment and of any wall.
-   - **No rails** on class `local`, alleys, parking lots, or inside towns' street grids.
-   - Rails are in the road's own folder as today (`Touge` for touge roads, otherwise `Expressway`, so the mini map ignores them). Merge straight runs (≤ 60 studs per part) to keep the count down. Report the rail part count and total length.
-   - BuildJunctions' junction rails (RB5 etc.) stay, joined to the road rails without overlapping.
-3. **Longer underpasses U1 and U6 (BuildJunctions).** Turn each into a covered underpass **200 studs long**, centred on the deck crossing, along the ground road: Concrete walls on both sides (2 thick, set back road width/2 + 3, height up to the deck's underside), a 2-thick Concrete roof at the deck's underside for the full 200 (joined to the deck), and a portal face at each end (concrete band 6 high above the opening, with the "16 studs" board and the underpass name: "Kirigaoka Gate" / "Dockside"). Inside: a PointLight (Brightness 1, Range 40, warm white) under the roof every 40 studs. The ground road's rails stop 2 short of the portals. Don't put terrain inside.
-4. **Build:** BuildRoads (`SURFACE_ONLY = true`), then BuildJunctions. Do not rerun the other four tools unless BuildRoads removed something of theirs (report if so).
-5. **Gates** (one line each, numbers):
-   - **Surface lips (new, the important one):** on every road and deck, sample **every 1 stud** along the road at 3 lateral offsets (centreline and ±(width/2 − 4)); raycast down, keep only hits on road parts. **Max upward step between samples ≤ 0.10, max downward ≤ 0.10.** Report worst 5 with road id and position. This must PASS.
-   - Junction step ≤ 1.2 (as before); open ends; curve joints (widest gap, terrain on wedges); mini map draws every road (JSON size, chunks).
-   - Rails: none inside any road's or junction's drive corridor; every listed gap open (≥ 1 car width + 12); count/length.
-   - Underpasses: headroom inside ≥ 16 the whole 200; no terrain inside.
-   - Terrain untouched (5 raycasts equal to 0.01).
-6. **Playtest by script AND note anything a hand drive would feel:** drive the slopes the owner flagged: Kagero Pass through RB4 and RB5, Hakuren Rd through HC and up the first 400 of the hill climb, Nagamichi through RB1, and the road at J1. Report max vertical jolt (car's vertical speed change between frames) before vs after if you can measure it.
-7. **Screenshots** → `Assets/Previews/2026-12-19_map-m2b2/`: close low shots of the same kind of slope joints the owner sent (one each at D2, I3, J3, A5) after the fix; a stretch of Kagero Pass with rails; a city arterial with rails and a junction gap; U1 and U6 from the approach and from inside.
-8. Tell the owner to save (File → Save). PROGRESS_ASSETS.md entry; "### M2b2 gate results" in MAP_WORKFLOW.md. Commit "Map M2b2: smooth slab joints, rails on all roads, covered underpasses U1/U6" and push to `map-v2`.
+1. **Terrain import (owner, by hand).** Open the Terrain Editor → Import. Use `heightmap_16bit.png` and `colormap.png` from `Assets/City/Map/Data/`, with Position **(0, 460, 0)** and Size **(9500, 1000, 9500)**, then press Import.
+   - Wait for the owner to say it is done.
+   - Then check 5 raycast heights against `markers.json`, within 1 stud: RB3, RB5, K1, SUMMIT, X1.
+2. **Rebuild everything, in order:** BuildRoads (`SURFACE_ONLY = false`: fresh terrain, so the conform/carve passes must run), BuildMarkers, BuildDealerships, BuildMarketplace, BuildWaterfall, BuildJunctions.
+   - BuildRoads runs once.
+   - Dealership plot 18 dropped 2.8 and some spawns moved; the reruns pick those changes up.
+3. **Rails (BuildRoads `open()` and the RAIL rule):**
+   - **a. Which roads.**
+     - Every ground road gets rails on both edges, any class, **except** alleys and **samples inside a `street_zones` box** when the road is class `local`.
+     - Highway, arterial, connector, circuit, pass, skyline, exit and hillclimb keep their rails inside towns too, as in M2b2.
+     - Rural `local` lanes now get rails: Hanazono hz_*, Lake Loop, farm lanes, torii_lane, ridge_circuit, kita_* outside the Kita box, and the like.
+   - **b. Pads and corner fill no longer remove the rail. They push it outward.** Where the rail line lands on paving (junction pad, corner patch, curve wedges, `RoadStrip`), move that station out along the edge normal until it is 1 stud past the paved edge (search up to 40 studs).
+     - Open the rail only if that point is inside another road's mouth (the existing `RAIL_GAP` test) or none is found.
+     - The outer side of a hairpin and of every wide corner must end up railed (J1, shot 1).
+   - **c. Mouths stay open only on the side where the other road actually joins.** The far edge of a T-junction stays railed.
+     - Check this at J1, RB1's arms, and the K1–K4 exits where they join Kagero Pass and the Skyline.
+   - Keep the other existing gaps: plots and driveways, the Marketplace, car spawns, turnaround pads, barrier rows, and 2 short of walls, portals and abutments.
+4. **Roundabout and box rails (BuildJunctions).**
+   - **RB1–RB7:** a continuous `GuardRail` round the **outer rim**, 1 stud outside the paved ring.
+     - Open only at each arm mouth: the arm's width + 2 × 8, measured on the rim.
+     - Each opening's ends join the arm's own rails without overlapping, curving with the flare as today. Merge into chords of 60 studs or less that stay within 0.2 of the circle.
+     - No rail on the central island. The island keeps its kerb.
+   - **HC and X1:** the same round each box's outer edges, open at the arms.
+   - This replaces the "only where the ground falls away" rule for these 9 junctions. Leave the RB5 drop rail logic in place only if it would add something the rim rail does not already give.
+5. **Underpass and cut walls: no stepped tops.** This covers every wall a car drives between: U1 and U6 approach walls and walls, tunnel open-cut retaining walls, and any `TunnelWall` / `PortalFace` / `DeckWall` that runs along a road.
+   - **Tops follow one smooth line.** Each wall's top is a line sampled every 4 studs at max(terrain + 1, road + 3), smoothed so it changes by no more than 1 stud per 4 studs. Build it from wedge-topped pieces (or `RoadStrip`-style wedges), not stacked blocks. No top may jump more than 0.3 between neighbouring pieces.
+   - **Wall faces are one straight plane per side** along a straight road (no sawtooth in plan). The inner face sits exactly at road width / 2 + 3 for its whole length.
+   - **Entry ends** taper down to the terrain with a sloped wedge over the last 12 studs. Their outer corner is flush with the ground: no gaps, and no floating or buried ends.
+   - Terrain behind each wall fills up to its top. No hole between the wall and the ground.
+6. **Gates.** Fail = fix and rerun. Report every number.
+   - **Smooth ride (data):** sample each ground road's built top surface every 4 studs on the centreline. The worst grade change over 16 studs must stay ≤ 3% at D2, A5, I3 and J3 (Market St / Kagero Pass / K4 at RB4, Nagamichi at RB1, RB5 west, HC and the foot of the hill climb), and ≤ 4% everywhere else outside junction pads. List the 10 worst.
+   - **M2b2 gates still pass:** surface lips (max ≤ 0.10, 1-stud sampling, 3 lateral offsets), junction paths (97 pairs), open ends, curve joints, terrain above a road = 0, headroom, no pillar within 4 of a ground road, mini map size and chunks. Also fix M2b2's two pinholes (alley_k1 (−1546, −323), tekko_cross (−3703, 2665)).
+   - **Rail coverage:** on every railed road edge, the share of length with rail must be ≥ 85%.
+     - List every unrailed stretch longer than 40 studs with its reason (mouth / plot / spawn / wall / pad not found).
+     - Report the J1 hairpin, Lake Loop (B3) and RB4's rim specifically.
+     - 0 rails inside a drive corridor, at a car spawn, or across a plot front.
+   - **Roundabouts:** rim rail coverage per junction (target ≥ 70% of the circumference; the rest is mouths), and the mouth widths.
+   - **Walls:** largest top jump between neighbouring wall pieces (≤ 0.3), largest plan offset of an inner face from road width / 2 + 3 (≤ 0.2), and terrain gaps behind walls (0).
+   - **Playtest:** use the M2b2 script and car at 50 studs/s, recording the largest vertical jolt and the 99th percentile. Routes:
+     - the M2b2 routes;
+     - Market St north into RB4;
+     - K4 down onto Kagero Pass;
+     - Kagero Pass west of RB4 (D2) both ways;
+     - Lake Loop through B3;
+     - through the underpass from shot 3.
+     Compare with M2b2. The hill climb (2.81) and Hakuren Rd through HC (1.90) must come down.
+7. **Screenshots** → `Assets/Previews/2026-12-20_map-m2b3/`:
+   - the same 4 views as the owner's shots 1–4, after the fix;
+   - a low shot of the D2 slope into RB4;
+   - one roundabout from above showing the rim rail and its openings.
+8. Tell the owner to save (File → Save). Add a PROGRESS_ASSETS.md entry and a "### M2b3 gate results" section in MAP_WORKFLOW.md. Commit "Map M2b3: data v4.13 (eased grades), rails on rural roads and roundabouts, smooth underpass walls" and push to `map-v2`.
 
-DO NOT: re-import or edit terrain; change roads.json/markers.json; touch U3, U7, IC1–IC3; edit `src/`; run `tools/BuildCity.luau`; publish; edit this file.
-
-## REPLY FORMAT (nothing else)
-## Joints: method used, parts before/after
-## Rails: classes covered, count, length, gaps
-## Underpasses: U1 / U6 length, headroom, lights
-## Gates: one line each (surface lips first)
-## Playtest: one line each
-## Screenshots: paths
-## Commit: hash
+## Report back with
+- Which underpass shot 3 was.
+- The terrain check (5 heights).
+- The smooth-ride table: the 10 worst points, and D2/A5/I3/J3.
+- Rails: count, length per class, coverage per road class, stretches over 40 unrailed, J1 / B3 / RB4 rim.
+- Roundabout rim coverage per junction.
+- Wall numbers.
+- The playtest table against M2b2.
+- Any gate failures, and anything not done as written, with the reason.
+- Part counts per folder (and the new count of rail parts).
