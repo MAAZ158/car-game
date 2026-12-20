@@ -3,6 +3,19 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-21 — Prop factory set up, pilot Streetlight_Single (branch `props`)
+**Done**
+- `Assets/Props/_Pipeline/`: `process_prop.py` (intake, build `--draft`/`--watch`, variants), `lib.py` (build.py helpers: palette, part, tube_along, lathe, card, texture, bevel, set_pivot, seeded), `checks.py`, `previews.py`, `export.py` (car FBX settings, LOD by Decimate, `studio.json`).
+- Pilot `Streetlight_Single`: tapered pole, base sleeve, quarter-circle arm, oval lamp head, neon lens. 2 parts, 496 triangles, 1.2 x 7.5 x 28.5 studs. Exported to `Props/Streetlight_Single/Export/`.
+
+**Tested**
+- Every check passes (`RESULT PASS`); a second build gives the same 496 triangles. A throwaway foliage prop (alpha card, generated texture, 2 seeded variants, LOD) built, checked and exported, then deleted.
+
+**Problems**
+- Not tested in Roblox. Sleeve a little fat, arm bend tighter and head shorter than in the reference.
+
+**Previews:** `Previews/2026-12-21_streetlight-single/`. **Next:** import on Maaz's PC; `/prop plan Sakura_Tree`.
+
 ## 2026-12-20 — Kaze RS back to v2, smoothing off (branch `cars`)
 **Done**
 - `smooth_body` removed from the Kaze RS's `car.json` (it made the hood scoop worse) and the car rebuilt. `Cars/Kaze_RS_Meshy/Export/` is v2 again and is the `--check` baseline. The deterministic fix in the pipeline stays.

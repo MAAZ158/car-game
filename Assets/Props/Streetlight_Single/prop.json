@@ -1,0 +1,18 @@
+{
+  "name": "Streetlight_Single",
+  "notes": "single curved-arm streetlight with an oval lamp head, city streets and side roads (Ginmon, Midtown, Kita, Nishi). The arm reaches over the road (-Y).",
+  "kind": "hard",
+  "size_m": [0.34, 2.1, 8.0],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {"name": "Pole",  "material": "metal_dark", "collision": "hull"},
+    {"name": "Light", "material": "lamp_warm",  "collision": "none", "neon": true, "light": {"type": "SpotLight", "face": "Bottom", "range": 45, "angle": 100, "brightness": 2}}
+  ],
+  "materials": {"metal_dark": {"colour": [0.3, 0.31, 0.33], "metal": 0.8, "rough": 0.45}, "lamp_warm": {"colour": [1, 0.94, 0.82]}},
+  "triangles": 800,
+  "lod_triangles": null,
+  "variants": 1,
+  "tags": ["StreetLight"],
+  "approved": true
+}

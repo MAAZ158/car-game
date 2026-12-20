@@ -1,0 +1,47 @@
+{
+ "prop": "Streetlight_Single",
+ "files": [
+  "Streetlight_Single.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "StreetLight"
+ ],
+ "parts": {
+  "Pole": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    76,
+    79,
+    84
+   ],
+   "TextureID": "Streetlight_Single_Palette.png",
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true
+  },
+  "Light": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    240,
+    209
+   ],
+   "TextureID": "Streetlight_Single_Palette.png",
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "Light": {
+    "type": "SpotLight",
+    "face": "Bottom",
+    "range": 45,
+    "angle": 100,
+    "brightness": 2
+   }
+  }
+ }
+}
