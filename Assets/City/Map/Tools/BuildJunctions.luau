@@ -13,6 +13,10 @@ local CollectionService = game:GetService("CollectionService")
 local HttpService = game:GetService("HttpService")
 local TAG, ROAD_TAG = "MapV2Junction", "MapV2Road"
 local SURFACE_ONLY = true
+-- M2d: after a partial BuildRoads run: the junction ids whose props (portals, signals, ramp signs) are made again. The level junctions
+-- (SPECS) keep everything they built; only the road parts that came back inside them are cut again. Empty: everything.
+local ONLY: { string } = {}
+local PARTIAL = #ONLY > 0
 local LEVEL = true
 local THICK = 2
 local RING = 40 -- carriageway width
@@ -72,8 +76,13 @@ local markers = readJson("Markers")
 local roads, centres = readJson("Part").roads, markers.junctions
 
 -- Clear the previous build
+local function mine(id: string): boolean -- "U3_north" belongs to U3
+	return not PARTIAL or table.find(ONLY, (id:match("^[^_]+"))) ~= nil
+end
 for _, p in CollectionService:GetTagged(TAG) do
-	p:Destroy()
+	if mine(p:GetAttribute("RoadId")) then
+		p:Destroy()
+	end
 end
 local city = workspace.City
 local props = city:FindFirstChild("JunctionProps") or Instance.new("Folder")
@@ -390,6 +399,11 @@ for _, id in ORDER do
 			p:Destroy()
 			destroyed += 1
 		end
+	end
+
+	if PARTIAL then
+		table.insert(report, ("%s: cut again: destroyed %d, shortened %d"):format(id, destroyed, shortened))
+		continue
 	end
 
 	-- Each approach starts from the end edge of what is left of the road.
@@ -947,8 +961,8 @@ for _, id in ORDER do
 		id, destroyed, shortened, Y, centre.Y, math.sqrt(gx * gx + gz * gz) * 100, off, rails, table.concat(grades, ", "), maxCut, maxFill, passes, left, rimRail, n0, table.concat(mouthLens, "/")))
 end
 
-local function clearanceBoard(cf: CFrame, w: number, words: string, back: Color3, ink: Color3, id: string)
-	local board = make("Part", props, "ClearanceBoard", Vector3.new(w, 5, 0.5), cf, back, Enum.Material.SmoothPlastic, id)
+local function clearanceBoard(cf: CFrame, w: number, words: string, back: Color3, ink: Color3, id: string, name: string?)
+	local board = make("Part", props, name or "ClearanceBoard", Vector3.new(w, 5, 0.5), cf, back, Enum.Material.SmoothPlastic, id)
 	local gui = Instance.new("SurfaceGui")
 	gui.Face = Enum.NormalId.Front
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
@@ -968,6 +982,9 @@ local YELLOW = Color3.fromRGB(255, 205, 0)
 
 -- Covered underpasses: walls, a roof at the deck's underside and a portal face at each end, COVER studs along the ground road.
 for _, u in DRESS do
+	if not mine(u[1]) then
+		continue
+	end
 	local function byId(id: string): any
 		for _, r in roads do
 			if r.id == id then
@@ -1109,6 +1126,9 @@ end
 
 -- M2c: a portal face on each side of a bridge over a cut, from the deck's underside up. BuildRoads makes the walls and the deck.
 for _, u in BRIDGES do
+	if not mine(u[1]) then
+		continue
+	end
 	local deck, road = roadById[u[2]], roadById[u[3]]
 	local P = deck.points
 	local mid = Vector3.new(table.unpack(P[math.ceil(#P / 2)]))
@@ -1138,6 +1158,9 @@ end
 -- M2c: traffic lights (markers.signals), visual only: on every approach a pole on the left kerb and a stop line 6 before the junction.
 local paved = include({ city.Roads, city.Expressway, city.Touge })
 for _, sg in markers.signals or {} do
+	if not mine(sg.id) then
+		continue
+	end
 	local centre = Vector3.new(table.unpack(sg.pos))
 	local poles = 0
 	for _, rid in sg.roads do
@@ -1199,6 +1222,67 @@ for _, sg in markers.signals or {} do
 		end
 	end
 	table.insert(report, ("%s: %d signal poles"):format(sg.id, poles))
+end
+
+-- M2d: ramp direction signs: one at each end of each ramp, beside the road the ramp leaves or joins, on the ramp's side, facing the
+-- traffic that can turn into it. On a deck the post stands on the deck's edge.
+local RAMP_SIGNS = { -- ramp, the road at its start and the text there, the road at its end and the text there
+	{ "IC1", "ic1_ramp", "spur", "→ Mt Hakuren", "kagero_pass", "↓ Shinbaya" },
+	{ "IC2", "ic2_n", "central_ave", "↑ Ring North · Kagero Pass", "ring", "Central Ave · Ginmon" },
+	{ "IC2", "ic2_s", "central_ave", "↓ Ring South · Beach", "ring", "Central Ave · Ginmon" },
+	{ "IC3", "ic3_n", "minato_link", "↑ Mt Hakuren · Kirigaoka", "east_hwy_n", "Shinbaya · Docks" },
+	{ "IC3", "ic3_s", "minato_link", "↓ Kaiko Bridge · Yuhi Beach", "east_hwy_n", "Shinbaya · Docks" },
+	{ "U3", "u3_nw", "market_st", "Tekko · Nagamichi →", "sakura_coast", "Market St · Ginmon" },
+	{ "U3", "u3_ne", "market_st", "← Docks · Kaiko", "sakura_coast", "Market St · Ginmon" },
+	{ "U3", "u3_sw", "market_st_2", "← Tekko · Nagamichi", "sakura_coast", "Market St · Yuhi Beach" },
+	{ "U3", "u3_se", "market_st_2", "Docks · Kaiko →", "sakura_coast", "Market St · Yuhi Beach" },
+}
+local signOp = OverlapParams.new()
+signOp.FilterType = Enum.RaycastFilterType.Include
+signOp.FilterDescendantsInstances = { city.Roads, city.Expressway, city.Touge, props }
+for _, g in RAMP_SIGNS do
+	if not mine(g[1]) then
+		continue
+	end
+	local P = {}
+	for k, q in roadById[g[2]].points do
+		P[k] = Vector3.new(table.unpack(q))
+	end
+	for _, e in { { P[1], P[8], g[3], g[4] }, { P[#P], P[#P - 7], g[5], g[6] } } do
+		local host = roadById[e[3]]
+		local deck = host.mode == "elevated"
+		local at, _, dir = nearest(host, e[1])
+		local away = flat(e[2] - e[1]).Unit
+		-- The way the traffic goes that can turn in; square to the ramp: the way that comes from the road's longer part.
+		local travel = if dir:Dot(away) < 0 then -dir else dir
+		if math.abs(dir:Dot(away)) < 0.3 then
+			local a, b = Vector3.new(table.unpack(host.points[1])), Vector3.new(table.unpack(host.points[#host.points]))
+			travel = if flat(a - at).Magnitude > flat(b - at).Magnitude then dir else -dir
+		end
+		local right = Vector3.new(-travel.Z, 0, travel.X)
+		local side = if right:Dot(e[2] - e[1]) > 0 then 1 else -1
+		local placed = false
+		for _, back in { 40, 60, 80, 100, 120, 20, 0, -20, -40, -60 } do
+			for out = 13, if deck then 13 else 45, 4 do
+				if placed then
+					break
+				end
+				local c, _, d = nearest(host, at - travel * back)
+				d = if d:Dot(travel) < 0 then -d else d
+				local p = c + Vector3.new(-d.Z, 0, d.X) * side * (host.width / 2 + out)
+				if #workspace:GetPartBoundsInBox(CFrame.lookAlong(p + Vector3.new(0, 6, 0), d), Vector3.new(23, 30, 4), signOp) == 0 then
+					placed = true
+					local h = workspace:Raycast(p + Vector3.new(0, 30, 0), Vector3.new(0, -80, 0), onTerrain)
+					local y = if deck or not h then c.Y else math.max(h.Position.Y, c.Y - 6)
+					local base = CFrame.lookAlong(Vector3.new(p.X, y, p.Z), -d) -- its front faces the driver
+					local post = if deck then side * 11.5 else 0 -- beside the deck's wall
+					make("Part", props, "SignPost", Vector3.new(1, 17, 1), base * CFrame.new(post, 4.5, 0), C.steel, Enum.Material.Metal, g[1])
+					clearanceBoard(base * CFrame.new(0, 12, -0.75), 22, e[4], C.hwyBoard, C.white, g[1], "SignBoard")
+				end
+			end
+		end
+		table.insert(report, ("%s: sign %s on %s %s"):format(g[1], g[2], e[3], if placed then "placed" else "HAS NO CLEAR SPOT"))
+	end
 end
 
 local counts = {}

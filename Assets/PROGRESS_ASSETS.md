@@ -3,6 +3,51 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-20 — Map M2d: data v4.15 cleanup: U3 ramps, ramp profiles, ramp signs and rails, two lips (branch `map-v2`)
+- **No terrain import, no full rebuild.** New tool `ApplyTerrainPatch.luau`; BuildRoads and BuildJunctions have an `ONLY` list (empty in the repo = the whole map). A partial run writes terrain only inside `GROUND_BOXES` (IC1, U3, U7).
+- **Terrain patch:** 13,813 cells, 11,959 voxel columns set; 15 random raycasts within 0.06. Studio draws terrain 2 studs above its filled height; the tool allows for that.
+- **Overrides removed:** ic2_n / ic2_s, minato_link, the start of ic3_n / ic3_s, and the softening of market_st and beach_rd.
+- **Overrides kept** (v4.15 still misses these joins by more than 0.3; for the map Claude):
+  - ic1_ramp: 1.4 under the spur at the spur's edge. Same curve as in M2c.
+  - ic3_n / ic3_s, last part: they reach East Hwy's height at its centreline, but are 3.5 / 1.4 above it at its edge.
+  - **u3_nw / u3_ne start (new, x/z):** the data starts them at (−958, 3689), but Market St bends there and its centreline is 40 studs west. The start lay outside the road. They now leave Market St's centreline at z 3685 and z 3605 and join their own line by z 3813 and 3798.
+- **Checks** (rebuilt roads only):
+
+| | M2c | M2d |
+|---|---|---|
+| Lips over 0.10 | 0.153 torii_lane, 0.121 kita_2 | none; largest 0.070 (73,733 samples, both spots included) |
+| Rails on ramps | 80.5% | **85.6%** (3,900 of 4,556 studs); none in a lane |
+| Terrain above a road | 0 | 0 of 189,480 |
+| Clear height U3 / U7 | 16.4 / 16.8 | 16.4 / 16.9 |
+| Mini map | 210,395 bytes | 211,714 bytes, 2 chunks |
+
+- **Paths** (both ways, 0 off-road; largest step, M2c in brackets): IC1 0.26 (0.26), IC2 0.20 (0.14), IC3 0.19 (0.20), U3 0.16 (0.17), U7 0.20 (0.20). The IC3 south → link test line still cuts the corner at the deck wall (4409, 42), as in M2c.
+- **Playtest,** 50 studs/s, all 10 arrived upright (≥ 0.99), no speed drops:
+
+| Route | Max jolt | p99 | M2c max / p99 |
+|---|---|---|---|
+| U3 north-west | 0.31 | 0.17 | 0.31 / 0.19 |
+| U3 north-east | 0.37 | 0.16 | 0.48 / 0.19 |
+| U3 south-west | 0.37 | 0.20 | 0.55 / 0.21 |
+| U3 south-east | **0.35** | 0.19 | **1.08** / 0.55 |
+| IC2 north | 0.63 | 0.22 | 0.33 / 0.20 |
+| IC3 north | 0.77 | 0.32 | 0.65 / 0.35 |
+| IC3 south | 0.47 | 0.28 | 0.54 / 0.27 |
+| IC1 east | 0.48 | 0.29 | 0.58 / 0.27 |
+| Market St over U3 | 0.49 | 0.28 | 0.24 / 0.20 |
+| Beach Rd under U7 | 0.30 | 0.16 | 0.33 / 0.18 |
+
+- **Signs:** 18 boards, one at each end of each ramp. The arrows of the U3 north pair are swapped against NEXT.md (a driver going south has Tekko on the right), and "Ginmon / Yuhi Beach" is split: Ginmon on the north ramps, Yuhi Beach on the south ones.
+- **Signals:** U3 north 4 poles, U3 south 3 (its fourth side is the beach turnaround, 40 studs away).
+- **Parts:** Roads 6,983, Expressway 41,915, Touge 2,928, JunctionProps 1,397, TunnelShell 2,016 = 55,239 (M2c 54,400).
+- **More than the list, and why:**
+  - torii_lane and kita_2 were rebuilt for the two lips (strips of at most 4 studs within 40 of the spots), and hm_1, sakura_coast_2 and sakura_coast_br1 because they cross the reset ground. Their data is unchanged. The side walls of the ring and the spur were rebuilt too.
+  - **The ground in the whole U3 and U7 boxes was reset from the v4.15 heightmap** and built up again. BuildRoads filled the banks behind the cut walls 2 studs too high and its last sweep dug beside sloped wall tops, so every rerun moved them. Both bugs date from M2b3/M2c and are fixed; the banks are now at most 1.9 under the wall top.
+- **Written down, not fixed:** the two bugs above also shaped the banks of the other tunnels' open cuts; they were left as built.
+  Also: a Market St guard rail end sticks out at the hm_1 corner, about (−953, 3600).
+- **Not checked:** driving by hand, the ramps the other way by car, phone frame rate, and a full (non-`ONLY`) run of the changed tools.
+- **Next:** the owner saves the place and drives U3.
+
 ## 2026-12-20 — Map M2c: interchanges IC1–IC3, coast underpasses U3 and U7, signals (branch `map-v2`)
 - **Data v4.14, terrain re-imported by the owner.** Δ: RB3 −0.08, RB5 −0.10, K1 −0.19, SUMMIT +0.01, X1 −0.32. All six tools built once in order, BuildRoads and BuildJunctions with `SURFACE_ONLY = false`. Both are committed as `true`.
 - **New in the tools:**

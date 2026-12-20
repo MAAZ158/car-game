@@ -1,7 +1,7 @@
 # Map v2: how the map is made (workflow, data, tools, status)
 
 A self-contained overview of the new map for the Roblox car game: what it is, how it is produced, how it is
-built in Roblox Studio, how it is checked, and where it stands. State as of **20 Dec 2026, data v4.14, stage M2c**
+built in Roblox Studio, how it is checked, and where it stands. State as of **20 Dec 2026, data v4.15, stage M2d**
 (branch `map-v2`; not yet driven by hand).
 
 All sizes are Roblox **studs**. Y is height, **north is −Z**. Images are in `Assets/Previews/` and are linked below
@@ -99,6 +99,8 @@ Assets/City/Map/
     BuildMarkers.luau     plots, car spawns, home spawns, junction labels, race starts
     BuildWaterfall.luau   Ryusei Falls (greybox)
     BuildJunctions.luau   M2a/M2b: roundabouts RB1–RB7, HC, X1, underpass dressing (always last)
+    ApplyTerrainPatch.luau  M2d: writes a small terrain change from the data, without a new import
+                          (BuildRoads and BuildJunctions have an ONLY list for a partial rebuild; empty = the whole map)
   Docs/
     NEXT.md               the current task, written by the map Claude
     test-drive.md         checkpoints for the owner's drive, with teleport snippets
@@ -228,6 +230,25 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 | M1g | v4.8 | Owner's test-drive fixes: curve wedges, junction pads, turnaround pads, barriers; 55 loose road ends joined or trimmed in the data; mini map split into chunks | open ends FAIL: 12 (8 in the data, 4 pier ends with kerbs); junction step FAIL: 44 pairs (0.02%) at 14 places, max 1.08; all other gates pass; mini map 196,453 in 2 chunks |
 | M1h | v4.9 | Road ends snap to centrelines, midtown_2 / torii_lane / r7_access fixed in the data; terrain sweep, square pads at right-angle turns | open ends PASS; junction step FAIL: 43 pairs (0.02%) at 16 places, max 1.08; all other gates pass; mini map 193,983 in 2 chunks |
 | M1i | v4.10 | Mountain spring and stream above Ryusei Falls; fold-backs fixed and OSM-bound stubs kept in the data; corner patches | junction step FAIL: 48 pairs (0.02%) at 16 places, max 1.08; stream surface 4–14 below the expected height; all other gates pass; mini map 194,720 in 2 chunks |
+
+### M2d results
+Data v4.15, a partial rebuild (the IC1–IC3, U3 and U7 roads, plus the two lip spots). Only the rebuilt roads were checked again; the
+M2c table below still stands for the rest, except the lips, the ramp rails and the part counts.
+
+| Gate | Result |
+|---|---|
+| Surface lips ≤ 0.10 | PASS: largest 0.070 (73,733 samples). torii_lane and kita_2, the two spots that failed in M2c, are fixed |
+| New junction paths (13, both ways) | PASS: 0 off-road, largest step 0.26 |
+| Headroom ≥ 16 | PASS: U3 17.0 / 16.4, U7 16.9 |
+| Terrain above a road | PASS: 0 of 189,480 |
+| Rail coverage on ramps ≥ 85% | PASS: 85.6% (80.5% in M2c) |
+| Ground behind the U3 and U7 walls | At most 1.9 under the wall top, over the 1.5 limit at 81 of 493 spots |
+| Mini map | PASS: 211,714 bytes, 2 chunks |
+| Playtest | PASS: 10 routes arrived, upright ≥ 0.99, largest jolt 0.77 (IC3 north, at East Hwy) |
+| Parts | Roads 6,983, Expressway 41,915, Touge 2,928, JunctionProps 1,397, TunnelShell 2,016 |
+
+BuildRoads still changes the heights of v4.15 at ic1_ramp and at the East Hwy end of ic3_n / ic3_s, and moves the start of u3_nw /
+u3_ne onto Market St's centreline. Details: `Assets/PROGRESS_ASSETS.md`. Previews: `Assets/Previews/2026-12-20_map-m2d/`.
 
 ### M2c gate results
 Data v4.14, terrain re-imported, everything rebuilt. New: interchanges IC1–IC3, underpasses U3 and U7, signals at IC2, U3 north and U3 south.
