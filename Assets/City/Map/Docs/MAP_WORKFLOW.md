@@ -1,7 +1,7 @@
 # Map v2: how the map is made (workflow, data, tools, status)
 
 A self-contained overview of the new map for the Roblox car game: what it is, how it is produced, how it is
-built in Roblox Studio, how it is checked, and where it stands. State as of **20 Dec 2026, data v4.15, stage M2d**
+built in Roblox Studio, how it is checked, and where it stands. State as of **20 Dec 2026, data v4.15, stage M2d2**
 (branch `map-v2`; not yet driven by hand).
 
 All sizes are Roblox **studs**. Y is height, **north is −Z**. Images are in `Assets/Previews/` and are linked below
@@ -101,6 +101,7 @@ Assets/City/Map/
     BuildJunctions.luau   M2a/M2b: roundabouts RB1–RB7, HC, X1, underpass dressing (always last)
     ApplyTerrainPatch.luau  M2d: writes a small terrain change from the data, without a new import
                           (BuildRoads and BuildJunctions have an ONLY list for a partial rebuild; empty = the whole map)
+    LevelBanks.luau       M2d2: levels the ground behind open tunnel and underpass walls; run it last
   Docs/
     NEXT.md               the current task, written by the map Claude
     test-drive.md         checkpoints for the owner's drive, with teleport snippets
@@ -242,10 +243,10 @@ M2c table below still stands for the rest, except the lips, the ramp rails and t
 | Headroom ≥ 16 | PASS: U3 17.0 / 16.4, U7 16.9 |
 | Terrain above a road | PASS: 0 of 189,480 |
 | Rail coverage on ramps ≥ 85% | PASS: 85.6% (80.5% in M2c) |
-| Ground behind the U3 and U7 walls | At most 1.9 under the wall top, over the 1.5 limit at 81 of 493 spots |
+| Ground behind the U3 and U7 walls | At most 1.8 under the wall top, over the 1.5 limit at 27 of 510 spots (after M2d2) |
 | Mini map | PASS: 211,714 bytes, 2 chunks |
 | Playtest | PASS: 10 routes arrived, upright ≥ 0.99, largest jolt 0.77 (IC3 north, at East Hwy) |
-| Parts | Roads 6,983, Expressway 41,915, Touge 2,928, JunctionProps 1,397, TunnelShell 2,016 |
+| Parts (after M2d2) | Roads 6,982, Expressway 41,864, Touge 2,928, JunctionProps 1,397, TunnelShell 2,034 |
 
 BuildRoads still changes the heights of v4.15 at ic1_ramp and at the East Hwy end of ic3_n / ic3_s, and moves the start of u3_nw /
 u3_ne onto Market St's centreline. Details: `Assets/PROGRESS_ASSETS.md`. Previews: `Assets/Previews/2026-12-20_map-m2d/`.

@@ -2225,6 +2225,16 @@ for pc, rs in tunnelRuns do
 				end
 			end
 		end
+		-- M2d2: a wall that only just reaches CUT_RAIL gets no stray bit of rail.
+		local run: { BasePart }, runLen = {}, 0
+		local function endRun()
+			for _, p in if runLen < 16 then run else {} do
+				wallRails -= 1
+				count.Expressway -= if p.Parent then 1 else 0 -- a part of a road that isn't picked was never placed
+				p:Destroy()
+			end
+			run, runLen = {}, 0
+		end
 		local function box(a: number, b: number) -- stations a..b: a box up to the lower end, a wedge above it
 			local p, q = S[a], S[b]
 			local pt, qt = math.min(p.top, p.cap), math.min(q.top, q.cap)
@@ -2257,14 +2267,19 @@ for pc, rs in tunnelRuns do
 			end
 			if cut and pt - p.p.Y >= CUT_RAIL and qt - q.p.Y >= CUT_RAIL and p.cap == math.huge and q.cap == math.huge then
 				local f, t = Vector3.new(p.p.X, pt, p.p.Z) + out, Vector3.new(q.p.X, qt, q.p.Z) + out
-				part(F.Expressway, "WallRail", Vector3.new(0.8, 3, (t - f).Magnitude + 0.1), CFrame.lookAt(f, t) * CFrame.new(0, 1.5, -(t - f).Magnitude / 2), C.rail, Enum.Material.Metal, r.id)
+				local rail = part(F.Expressway, "WallRail", Vector3.new(0.8, 3, (t - f).Magnitude + 0.1), CFrame.lookAt(f, t) * CFrame.new(0, 1.5, -(t - f).Magnitude / 2), C.rail, Enum.Material.Metal, r.id)
 				wallRails += 1
+				table.insert(run, rail)
+				runLen += (t - f).Magnitude
+			else
+				endRun()
 			end
 			table.insert(_G.MapV2Walls, { cut = cut, road = r.id, side = sx, roof = p.roof, a = Vector3.new(p.p.X, pt, p.p.Z), b = Vector3.new(q.p.X, qt, q.p.Z), capA = p.cap < p.top, capB = q.cap < q.top })
 		end
 		local a = 1
 		while a < #S do
 			if not (stands(S[a]) and stands(S[a + 1])) or S[a].roof ~= S[a + 1].roof then
+				endRun()
 				a += 1
 				continue
 			end
@@ -2291,6 +2306,7 @@ for pc, rs in tunnelRuns do
 			box(a, b)
 			a = b
 		end
+		endRun()
 		for k, st in S do
 			if not st.roof and stands(st) then
 				local nx = S[math.min(k + 1, #S)].p - S[math.max(k - 1, 1)].p
@@ -2392,9 +2408,12 @@ do
 	local pavedParams = RaycastParams.new()
 	pavedParams.FilterType = Enum.RaycastFilterType.Include
 	pavedParams.FilterDescendantsInstances = paving
-	local function pavedY(p: Vector3): number?
+	local function pavedY(p: Vector3): (number?, Instance?)
 		local hit = workspace:Raycast(p + Vector3.new(0, 4, 0), Vector3.new(0, -8, 0), pavedParams)
-		return hit and hit.Position.Y
+		if hit then
+			return hit.Position.Y, hit.Instance
+		end
+		return nil, nil
 	end
 	local function isStreet(p: Vector3): boolean
 		for _, b in streetBoxes do
@@ -2498,16 +2517,18 @@ do
 	-- should have a rail (others are skipped without counting); skip: roads that are no mouth here.
 	local function railLine(S: { Vector3 }, N: { Vector3 }, want: { boolean }, skip: { [any]: boolean }, rd: any, side: string, fill: boolean)
 		local off, why = {}, {}
+		local onRoad: { [number]: boolean } = {} -- pushed out over another road's own slabs, not round a pad or a corner patch
 		for k, p in S do
 			breathe()
 			off[k] = 0
+			local last: Instance? = nil
 			if want[k] then
 				local y = nil
 				local d, clear = 0, 0
 				while d <= PUSH + 1 and clear < 2 do -- 1 stud past the paving, and nothing paved right behind either
-					local py = pavedY(p + N[k] * (d - 1))
+					local py, on = pavedY(p + N[k] * (d - 1))
 					if py then
-						y, clear = py, 0
+						y, clear, last = py, 0, on
 					else
 						clear += 1
 					end
@@ -2527,9 +2548,23 @@ do
 						end
 					end
 					off[k] = hi + 1
+					onRoad[k] = last ~= nil and last:GetAttribute("RoadId") ~= rd.r.id and (last:GetAttribute("Slab") == true or last.Name == "RoadStrip")
 					S[k] = Vector3.new(p.X, y :: number, p.Z)
 				end
 			end
+		end
+		-- M2d2: where another road leaves at more than about 45 degrees, its edge runs away from this road faster than a rail can follow.
+		-- Those stations belong to the mouth: pushed out, they dragged the rail's end off across the grass.
+		local steep = {}
+		for k = 1, #S do
+			for _, n in { k - 1, k + 1 } do
+				if onRoad[k] and S[n] and not why[n] and off[k] - off[n] > 1.2 * flat(S[k] - S[n]) then
+					steep[k] = true
+				end
+			end
+		end
+		for k in steep do
+			why[k] = "mouth"
 		end
 		for k = 2, #S do -- move out gradually: at most 1 stud sideways per stud along
 			if want[k] and want[k - 1] and not why[k - 1] then

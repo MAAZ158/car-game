@@ -3,6 +3,19 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-20 — Map M2d2: wall banks, bent rail ends (branch `map-v2`)
+- **Asked by the owner:** fix the three things M2d only wrote down. Same data (v4.15), no terrain import.
+- **Ground behind the tunnel and underpass walls:** new tool `LevelBanks.luau`. It sets each 4-stud ground column behind an open wall to 0.3 under the wall top. Run it last, after BuildRoads and BuildJunctions; a second run on finished ground changes nothing.
+  - The four tunnels (Kurogane, Ginmon, south a and b): the ground stood about 1.5 (at most 2.3) over the wall tops along nearly the whole open stretch; now it is level with them.
+  - All walls, spots more than 0.3 over or 1.5 under the top: 2,876 of 4,208 before, 134 of 4,213 now. Most are 1.5–1.8 under; some beside tunnel mouths are up to 1.9 over, two there 7.7 and 8.0 (the hill beside the portal), and the U7 bridge corners up to 3.4 under.
+  - U3 / U7 with the M2c wall check: 27 of 510 spots over the 1.5 limit, worst 1.8 (M2d: 81 of 493, worst 1.9).
+- **Bent rail ends:** the one at Market St / hm_1 came from a map-wide bug. Where a side road leaves at a slant, the rail tried to follow that road's edge and ran off across the grass at 45°. BuildRoads now stops the rail at the mouth. The M2d roads were rebuilt with it, and theirs are gone; 15 angled ends are left there, at ramp flares and turnaround pads.
+- **Wall rails:** runs under 16 studs are no longer built; two stubs at U3 (4 parts) removed by hand.
+- **Checks:** lips at most 0.070; 26 paths, 0 off-road, largest step 0.26 (all as in M2d); terrain above a road 0 of 189,480 on the rebuilt roads, and 14 of 1,072,246 on the whole map (0.1 high, none in a tunnel); 0 wall intrusions; ramp rails 85.6%; 7,683 rails.
+- **Parts:** Roads 6,982, Expressway 41,864, Touge 2,928, JunctionProps 1,397, TunnelShell 2,034.
+- **Not done:** about 150 more bent rail ends on roads that weren't rebuilt. They need a full rail rebuild (`SURFACE_ONLY`), which replaces many parts: the owner decides. With the fix, rail coverage on arterials may then drop just under the 85% gate (85.1% in M2c).
+- **Not checked:** no new playtest (the road surfaces didn't change); the 16-stud rule compiles but hasn't been run.
+
 ## 2026-12-20 — Map M2d: data v4.15 cleanup: U3 ramps, ramp profiles, ramp signs and rails, two lips (branch `map-v2`)
 - **No terrain import, no full rebuild.** New tool `ApplyTerrainPatch.luau`; BuildRoads and BuildJunctions have an `ONLY` list (empty in the repo = the whole map). A partial run writes terrain only inside `GROUND_BOXES` (IC1, U3, U7).
 - **Terrain patch:** 13,813 cells, 11,959 voxel columns set; 15 random raycasts within 0.06. Studio draws terrain 2 studs above its filled height; the tool allows for that.
