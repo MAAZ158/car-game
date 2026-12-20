@@ -49,5 +49,6 @@ def main():
     out = os.path.join(PREV, date+"_"+name.lower().replace("_", "-")); blender("previews", car, out, *[a for a in sys.argv[3:] if not a.startswith("--")], file=B("export"))
     ex = os.path.join(car, "Export"); os.makedirs(ex, exist_ok=True)
     for f in os.listdir(os.path.join(car, "Build")): shutil.copy(os.path.join(car, "Build", f), ex)
+    blender("preview_file", car, B("preview"), file=B("export"))          # last: it cannot hold up the export
     print("Export:", ex, "\nPreviews:", out)
 if __name__ == "__main__": main()

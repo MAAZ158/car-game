@@ -3,6 +3,16 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-20 — Preview file to open in Blender (branch `cars`)
+**Done**
+- After each build the car pipeline also saves `<Car>/Blender/<Car>_preview.blend`: the finished car in the colours of the preview renders, in Material Preview, framed (`_Pipeline/preview_file.py`). Not in git. Export and checks unchanged.
+- Made for the Shinobi from its existing export file, no rebuild.
+
+**Tested**
+- Opened the Shinobi file in Blender: paint, glass and lamps show, car framed. The export file did not change. Not yet run as part of a full build.
+
+**Next:** owner's look at the Shinobi, then upload.
+
 ## 2026-12-20 — Shinobi smoothed, black seats (branch `cars`)
 **Done**
 - New opt-in step `_Pipeline/smooth.py` (`smooth_body` in `car.json`): takes bumps and waves out of the shop-coloured parts and cleans their shading. Seams, lamp and vent outlines, arch edges and creases do not move.

@@ -35,6 +35,7 @@ holes? lamps?), writes the car's `NOTES.md` and the entry in `PROGRESS_ASSETS.md
 | `interior.py` | Fits the shared seats, dash and steering wheel into the cabin: at most 25 % smaller, lowered, 2 cm of air. Stops when that is not enough. A piece that already has 1.5 cm is left alone |
 | `keep_xmp.js`, `export.py` | Meshy's AI identifiers back in, FBX + textures to `Build/` |
 | `checks.py`, `previews.py` | Accept checks; renders, one-sided like in Roblox |
+| `preview_file.py` | After each build: `<Car>/Blender/<Car>_preview.blend`, the finished car in the colours of the preview renders. Open it in Blender to look around it; not in git, not used by any step |
 | `watch.py` | The window of `--watch` |
 | `library.py` | Builds `library.blend` (our wheels, rims, interior, lamps) from the scripted car's scripts; runs by itself when the file is missing |
 
