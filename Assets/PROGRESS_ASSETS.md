@@ -3,6 +3,21 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-20 — Kuro rebuilt: smoothed, chrome rims, black seats, tail in body colour (branch `cars`)
+**Done**
+- Kuro: `smooth_body` 0.6, black seats, bright chrome rims by default (one `Rim` per wheel, the shop can still colour them), tail panel between the lamps in the body colour. `Cars/Kuro/Export/` replaced.
+- New opt-in keys in `car.json`: `rim_colour`, and `crease_deg` inside `smooth_body`. With the normal limit of 25 degrees the Kuro's long shoulder line turned lumpy; with 8 it is nearly clean.
+
+**Tested**
+- Every check passes: 36 parts, 29,474 triangles, largest move 1.29 cm (limit 1.5), nothing clips when fully open.
+- Kuro `build --check` three times in a row against the new export: accepted each time with identical output, 0.000 mm.
+- Kaze RS and Shinobi `build --check` after the pipeline change: accepted, 0.000 mm.
+
+**Problems**
+- Small glints on the shoulder line and the front corners of the hood, black nicks under the spoiler, frayed rear arches. Not tested in Roblox.
+
+**Previews:** `Previews/2026-12-20_kuro/`. **Next:** the Kaze RS with the same smoothing.
+
 ## 2026-12-20 — Car pipeline: the check gives the same answer every time (branch `cars`)
 **Done**
 - `_Pipeline/split.py`: a tiny crumb joins the neighbour it touches most. Three crumbs on the Kuro's doors touch paint and glass equally often, and Python's order of text sets, new on every start, decided. The tie is now settled by name.

@@ -10,7 +10,7 @@ def look(s):
     if s["blend"]:
         if s["blend"].endswith("_export.blend"):                       # the finished parts get their colours from previews.py
             for m in ("previews", "checks"): sys.modules.pop(m, None)
-            import previews; previews.dress((.02, .10, .42), (.05,)*3)
+            import previews; previews.dress()
         if "HP_All" in bpy.data.objects: bpy.data.objects["HP_All"].hide_set(True)          # a copy of all parts together
     win = bpy.context.window_manager.windows[0]; area = max((a for a in win.screen.areas if a.type == 'VIEW_3D'), key=lambda a: a.width*a.height); sp = area.spaces.active
     area.header_text_set(s["text"]); win.workspace.status_text_set(s["text"]); sp.shading.type = 'MATERIAL'; sp.overlay.show_overlays = False

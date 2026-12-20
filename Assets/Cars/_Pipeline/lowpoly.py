@@ -123,6 +123,10 @@ if "rim_style" in C:                                                   # another
 for o in t.objects: scn.collection.objects.link(o); o.hide_render = False
 if SEATS:
     m = D.objects["Interior_Seats"].data.materials[0]; m.name = "Seats"; next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = (*SEATS, 1)
+if RIMS:                                                               # one bright metal for the four rims; the shop colours them as before
+    m = D.materials.new("Rim"); m.use_nodes = True; i = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs; i["Base Color"].default_value = (*RIMS, 1); i["Metallic"].default_value = 1; i["Roughness"].default_value = .15
+    for o in t.objects:
+        if o.name.startswith("Rim_"): o.data.materials.clear(); o.data.materials.append(m)
 from mathutils.bvhtree import BVHTree
 hp = D.objects["HP_All"].data; bv = BVHTree.FromPolygons([v.co for v in hp.vertices], [p.vertices for p in hp.polygons])
 doors.cards(D.objects["Interior"]); interior.fit(D.objects["Interior"], D.objects["Interior_Seats"], bv)

@@ -20,9 +20,10 @@
  "badges": [
   {"name": "rear emblem", "box": [-0.262, 0.262, -9.0, -2.19, 0.25, 0.4], "fill": "paint", "flatten": {"mode": "plate", "x": [-0.12, 0.13], "z": [0.265, 0.38], "y": -2.2, "ring": 0.03}},
   {"name": "rear number plate, blank", "box": [-0.17, 0.17, -9.0, -2.215, 0.015, 0.138], "fill": "black"},
-  {"name": "rear blob left", "box": [-0.605, -0.485, -9.0, -2.19, 0.265, 0.385], "fill": "black"},
-  {"name": "rear blob right", "box": [0.485, 0.605, -9.0, -2.19, 0.265, 0.385], "fill": "black"}],
+  {"name": "rear blob left", "box": [-0.605, -0.485, -9.0, -2.19, 0.265, 0.385], "fill": "paint"},
+  {"name": "rear blob right", "box": [0.485, 0.605, -9.0, -2.19, 0.265, 0.385], "fill": "paint"}],
  "specks": [
+  {"name": "tail panel between the lamps in body colour", "box": [-0.645, 0.645, -9.0, -2.1, 0.228, 0.415], "exact": true},
   {"name": "pillar badge left", "box": [-1.1, -0.6, -1.15, -1.017, 0.63, 0.727]},
   {"name": "pillar badge right", "box": [0.6, 1.1, -1.15, -1.017, 0.63, 0.727]},
   {"name": "bar between the grille openings", "box": [-0.03, 0.042, 2.0, 9.0, 0.216, 0.392], "fill": "black"},
@@ -81,6 +82,9 @@
   {"name": "behind the hood scoop", "points": [[0.155, 1.575, 0.515], [-0.155, 1.575, 0.515], [-0.15, 1.575, 0.561], [0.15, 1.575, 0.561]]},
   {"name": "boot floor up to the body", "points": [[-0.88, -2.115, 0.02], [0.88, -2.115, 0.02], [0.88, -1.78, 0.02], [-0.88, -1.78, 0.02]]}],
  "rim_style": "classic_5spoke",
+ "rim_colour": "chrome",
+ "interior_colour": "black",
+ "smooth_body": {"strength": 0.6, "max_move_cm": 1.5, "crease_deg": 8},
  "doors": {
   "front": {
    "L": [[0.542, 0.488], [0.571, 0.398], [0.583, 0.293], [0.583, 0.098], [0.562, -0.047]],

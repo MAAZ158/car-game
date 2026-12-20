@@ -17,7 +17,8 @@ def mat(name, col, rough=.4, metal=0., emit=0., alpha=1., img=None, overlay=Fals
         else: nt.links.new(x.outputs[0], i["Base Color"])
     return m
 def put(o, m): o.data.materials.clear(); o.data.materials.append(m)
-def dress(paint, rim):
+def dress(paint=(.02, .10, .42), rim=None):
+    shine = (.15, 1) if RIMS and not rim else (.3, .8); rim = rim or RIMS or (.05,)*3
     trim = mat("trim", (1,)*3, .5, img="Trim_Color.png"); glass = mat("glass", (.02, .025, .03), .05, alpha=.55)
     for o in D.objects:
         k = o.name
@@ -28,7 +29,7 @@ def dress(paint, rim):
         elif k.startswith("Headlight"): put(o, mat(k, (.9, .9, .88), .2, emit=.3))
         elif k.startswith("Taillight"): put(o, mat(k, (.55, .01, .01), .2, emit=.2))
         elif k.startswith("Reverse"): put(o, mat(k, (.8, .8, .8), .2))
-        elif k.startswith("Rim"): put(o, mat(k, rim, .3, .8))
+        elif k.startswith("Rim"): put(o, mat(k, rim, *shine))
         elif k.startswith("Tyre"): put(o, mat(k, (.015,)*3, .8))
         elif k.startswith("BrakeDisc"): put(o, mat(k, (.4,)*3, .4, .8))
         elif k.startswith("Caliper"): put(o, mat(k, (.5, .02, .02), .4))
@@ -50,7 +51,7 @@ if __name__ == "__main__":
     cam = D.objects.new("cam", D.cameras.new("cam")); S.collection.objects.link(cam); S.camera = cam; rest = {o.name: o.matrix_world.copy() for o in D.objects}; was = None; S.render.image_settings.file_format = 'JPEG'; S.render.image_settings.quality = 88
     for n, (p, t, lens, op, red) in VIEWS.items():
         if (len(arg) > 1 and n not in arg[1:]) or (len(arg) == 1 and n.startswith("x_")): continue
-        if was != red: dress((.45, .012, .015) if red else (.02, .10, .42), (.75, .48, .10) if red else (.05,)*3); was = red
+        if was != red: dress(*[(.45, .012, .015), (.75, .48, .10)]*red); was = red
         for k in OPEN:
             for o in group(k): o.matrix_world = rest[o.name]
         bpy.context.view_layer.update(); ms = {k: pose(k, 1) for k in op}

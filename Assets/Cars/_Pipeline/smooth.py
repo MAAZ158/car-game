@@ -4,7 +4,7 @@
 import numpy as np
 from mathutils.kdtree import KDTree
 SIZE, EDGE, GRID, SHADE = .10, .03, .02, .03                           # metres: patch, how far around a fixed point the rest is held back, sample spacing, shading radius
-LIKE, CREASE = np.cos(np.radians((35, 25)))                            # surfaces that count as one; a bend sharper than this within 12 mm is a crease
+LIKE = np.cos(np.radians(35))                                          # surfaces that count as one
 unit = lambda v: v/(np.linalg.norm(v, axis=-1, keepdims=True)+1e-12)
 def tree(X):
     t = KDTree(len(X)); [t.insert(x, i) for i, x in enumerate(X)]; t.balance(); return t
@@ -13,10 +13,10 @@ def samples(P, tri):
     c = .5*np.cross(P[tri[:, 1]]-P[tri[:, 0]], P[tri[:, 2]]-P[tri[:, 0]]); a = np.linalg.norm(c, axis=1); m = P[tri].mean(1); ok = a > 1e-10; c, a, m = c[ok], a[ok], m[ok]
     _, k = np.unique(np.c_[np.floor(m/GRID), np.round(unit(c))].astype(int), axis=0, return_inverse=True); k = k.ravel(); s = lambda v: np.bincount(k, v)
     A = s(a); return np.stack([s(a*m[:, i]) for i in range(3)], 1)/A[:, None], unit(np.stack([s(c[:, i]) for i in range(3)], 1)), A
-def smooth(P, tri, N, fixed, strength, max_move_cm):
-    """P points, tri the faces of the shop-coloured parts, N normals, fixed = mask of points that may not move -> points, normals, largest move in cm"""
+def smooth(P, tri, N, fixed, strength, max_move_cm, crease_deg=25):
+    """P points, tri the faces of the shop-coloured parts, N normals, fixed = mask of points that may not move -> points, normals, largest move in cm; a bend sharper than crease_deg within 12 mm is a crease"""
     use = np.unique(tri); N = unit(N); X, XN, A = samples(P, tri); kx, kp = tree(X), tree(P[use]); m = max_move_cm/100; Q = P.copy()
-    crease = np.array([v for v in use if any(N[use[i]]@N[v] < CREASE for _, i, _ in kp.find_range(P[v], .012))], int); hold = np.unique(np.r_[use[fixed[use]], crease]); far = tree(P[hold])
+    sharp = np.cos(np.radians(crease_deg)); crease = np.array([v for v in use if any(N[use[i]]@N[v] < sharp for _, i, _ in kp.find_range(P[v], .012))], int); hold = np.unique(np.r_[use[fixed[use]], crease]); far = tree(P[hold])
     for v in use:
         w = min(far.find(P[v])[2]/EDGE, 1) if len(hold) else 1
         if w <= 0: continue
