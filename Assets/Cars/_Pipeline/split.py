@@ -258,7 +258,7 @@ for a in np.unique(part):                                              # crumbs 
         votes = {}
         for i, j in zip(np.r_[own[sm], own[sm+1]], np.r_[own[sm+1], own[sm]]):
             if cr[i] and part[j] != a: votes.setdefault(lab[i], []).append(part[j])
-        for l, v in votes.items(): part[(lab == l) & cr] = max(set(v), key=v.count)
+        for l, v in votes.items(): part[(lab == l) & cr] = max(sorted(set(v)), key=v.count)          # sorted: Python shuffles sets of names on every start, so a tie was decided by chance
 
 # ---- border lines between the parts ----
 e = np.sort(np.r_[tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]], 1); o3 = np.tile(np.arange(len(tri)), 3); od = np.lexsort((e[:, 1], e[:, 0])); e, o3 = e[od], o3[od]

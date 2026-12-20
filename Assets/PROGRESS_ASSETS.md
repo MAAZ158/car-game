@@ -3,6 +3,17 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-20 — Car pipeline: the check gives the same answer every time (branch `cars`)
+**Done**
+- `_Pipeline/split.py`: a tiny crumb joins the neighbour it touches most. Three crumbs on the Kuro's doors touch paint and glass equally often, and Python's order of text sets, new on every start, decided. The tie is now settled by name.
+
+**Tested**
+- Kuro `build --check` three times in a row: the same result every time, textures included.
+- All three say "not accepted" against the Kuro's current `Export/`, because that one was built with another draw of those ties. With that draw forced in a scratch copy: accepted, 0.000 mm. The rebuild that follows replaces it.
+- Kaze RS `build --check`: accepted, vertices 0.000 mm (no ties there).
+
+**Next:** rebuild the Kuro and the Kaze RS.
+
 ## 2026-12-20 — Preview file to open in Blender (branch `cars`)
 **Done**
 - After each build the car pipeline also saves `<Car>/Blender/<Car>_preview.blend`: the finished car in the colours of the preview renders, in Material Preview, framed (`_Pipeline/preview_file.py`). Not in git. Export and checks unchanged.
