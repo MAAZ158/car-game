@@ -41,7 +41,7 @@ local KEEP = { TunnelWall = true, TunnelShoulder = true, TunnelRoof = true, Port
 -- built again; everything else stays. Terrain is then written only inside GROUND_BOXES { x0, x1, z0, z1 }, with the rules of a full run.
 -- BuildJunctions has the same switch (ONLY), run it after. Empty: the whole map.
 local ONLY: { string } = {}
-local GROUND_BOXES = { { 600, 950, -2900, -2600 }, { -1350, -450, 3550, 4350 }, { 60, 420, 3600, 4332 } } -- IC1, U3, U7 (the whole Beach Rd cut)
+local GROUND_BOXES = { { 600, 950, -2900, -2600 }, { -1840, 320, 1270, 2560 }, { -1310, -520, 3590, 4010 } } -- M3a: IC1, Ginmon, U3 (the boxes of the v4.16 terrain patch)
 local PARTIAL = #ONLY > 0
 local THICK = 2 -- ground and tunnel slabs
 local DECK_THICK = 4 -- elevated and bridge decks
@@ -143,10 +143,8 @@ for _, p in CollectionService:GetTagged(TAG) do
 		lastStrip = math.max(lastStrip, p:GetAttribute("Strip") or 0)
 	end
 end
--- M2c/M2d: what the ramp data (v4.15) still misses by more than 0.3. ic1_ramp is 1.4 under the spur at the spur's edge, ic3_n and ic3_s
--- reach East Hwy's centreline at its height but are 3.5 and 1.4 above it at its edge: only Y changes. u3_nw and u3_ne start 40 studs
--- beside Market St's centreline, outside its edge: they start on it instead. A knot is { s along the road, height, grade }; between
--- knots the height is a cubic.
+-- What the ramp data (v4.16) still misses by more than one stud: ic3_s is about 1 above East Hwy at that road's edge. Only Y changes.
+-- A knot is { s along the road, height, grade }; between knots the height is a cubic.
 do
 	local byId = {}
 	for _, r in roads do
@@ -235,36 +233,8 @@ do
 			r.points[k][2] = y
 		end
 	end
-	-- The ramp starts on the road's centreline at z, along it, and curves into its own point k.
-	local function lead(id: string, other: string, z: number, k: number)
-		local P, Q = byId[id].points, byId[other].points
-		local i = 2
-		while Q[i][3] < z do
-			i += 1
-		end
-		local function v(p: any): Vector3
-			return Vector3.new(p[1], p[2], p[3])
-		end
-		local a, b = v(Q[i]), v(P[k])
-		local L = (b - a).Magnitude
-		local da, db = (v(Q[i + 1]) - v(Q[i])).Unit * L, (v(P[k + 1]) - v(P[k])).Unit * L
-		local new = {}
-		local n = math.ceil(L / 14)
-		for m = 0, n - 1 do
-			local t = m / n
-			local q = a * (1 + 2 * t) * (1 - t) ^ 2 + b * t * t * (3 - 2 * t) + da * t * (1 - t) ^ 2 - db * t * t * (1 - t)
-			table.insert(new, { q.X, a.Y + (b.Y - a.Y) * t, q.Z })
-		end
-		byId[id].points = table.move(P, k, #P, #new + 1, new)
-	end
-	if byId.ic2_n then
-		lead("u3_nw", "market_st", 3680, 10)
-		lead("u3_ne", "market_st", 3600, 9)
-		tail("ic3_n", 205, "east_hwy_n")
+	if byId.ic3_s then
 		tail("ic3_s", 100, "east_hwy_n")
-		local i0, h0, j0 = meets("ic1_ramp", "spur", byId.spur.width / 2, false)
-		local i1, h1, j1 = meets("ic1_ramp", "kagero_pass", byId.kagero_pass.width / 2, true)
-		profile("ic1_ramp", { { i0, h0, j0 }, { i1, h1, j1 } }, "spur", "kagero_pass")
 	end
 end
 _G.MapV2RoadData = roads -- for the gates: the heights as built

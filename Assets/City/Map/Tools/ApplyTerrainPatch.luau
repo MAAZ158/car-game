@@ -19,8 +19,17 @@ end
 
 local SOLID = 0.02
 local LIFT = 2 -- Studio draws (and rays hit) a column's surface 2 studs over its filled height
+local TILE = 512 -- Roblox reads only so much terrain at once
+local tiles = {}
+for _, b in patch.boxes do
+	for x = math.floor(b[1] / 4) * 4, b[2], TILE do
+		for z = math.floor(b[3] / 4) * 4, b[4], TILE do
+			table.insert(tiles, { x, math.min(x + TILE - 4, b[2]), z, math.min(z + TILE - 4, b[4]) })
+		end
+	end
+end
 local changed, report = 0, {}
-for name, b in patch.boxes do
+for _, b in tiles do
 	local columns, lo, hi = {}, math.huge, -math.huge
 	for x = math.floor(b[1] / 4) * 4, b[2], 4 do
 		for z = math.floor(b[3] / 4) * 4, b[4], 4 do
@@ -37,7 +46,10 @@ for name, b in patch.boxes do
 			end
 		end
 	end
-	local x0, z0 = math.floor(b[1] / 4) * 4, math.floor(b[3] / 4) * 4
+	if #columns == 0 then
+		continue
+	end
+	local x0, z0 = b[1], b[3]
 	local y0, y1 = math.floor(lo / 4) * 4 - 24, math.ceil(hi / 4) * 4 + 80
 	local region = Region3.new(Vector3.new(x0, y0, z0), Vector3.new(math.ceil(b[2] / 4) * 4 + 4, y1, math.ceil(b[4] / 4) * 4 + 4))
 	local mats, occ = workspace.Terrain:ReadVoxels(region, 4)
@@ -65,7 +77,6 @@ for name, b in patch.boxes do
 		changed += 1
 	end
 	workspace.Terrain:WriteVoxels(region, 4, mats, occ)
-	table.insert(report, ("%s %d columns"):format(name, #columns))
 end
 
 -- Check: 5 random cells in every box, not on a step (the side of a cut): those lie within 0.5 of all their neighbours.

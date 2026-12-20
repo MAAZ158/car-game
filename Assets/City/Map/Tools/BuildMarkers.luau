@@ -74,6 +74,16 @@ for n, p in M.dealership_plots do
 	for _, sx in { -18, 18 } do
 		newPart(Plots, "SignPole", Vector3.new(1, 16, 1), front * CFrame.new(sx, 8, 0), C.pole, Enum.Material.Metal)
 	end
+	if p.id == "D07" then -- M3a: a paved driveway from the garage bay (x 19..41) to the road's edge; the other plots still have bare ground there
+		local over = RaycastParams.new()
+		over.FilterType = Enum.RaycastFilterType.Include
+		over.FilterDescendantsInstances = { city.Roads }
+		local out = 0
+		while out < 20 and not workspace:Raycast((cf * CFrame.new(30, 5, -PLOT_D / 2 - out)).Position, Vector3.new(0, -10, 0), over) do
+			out += 0.5
+		end
+		newPart(Plots, "Driveway", Vector3.new(22, 1, out + 1), cf * CFrame.new(30, ROAD_TOP + 0.03 - 0.5, -PLOT_D / 2 - out / 2), C.pad, Enum.Material.Concrete)
+	end
 	neonPart(Signs, "DealerSign", Vector3.new(40, 6, 1), front * CFrame.new(0, 18, 0), NEON[n % #NEON + 1], "NeonSign")
 end
 

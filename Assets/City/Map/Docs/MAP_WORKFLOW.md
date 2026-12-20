@@ -1,7 +1,7 @@
 # Map v2: how the map is made (workflow, data, tools, status)
 
 A self-contained overview of the new map for the Roblox car game: what it is, how it is produced, how it is
-built in Roblox Studio, how it is checked, and where it stands. State as of **20 Dec 2026, data v4.15, stage M2d2**
+built in Roblox Studio, how it is checked, and where it stands. State as of **21 Dec 2026, data v4.16, stage M3a**
 (branch `map-v2`; not yet driven by hand).
 
 All sizes are Roblox **studs**. Y is height, **north is −Z**. Images are in `Assets/Previews/` and are linked below
@@ -98,8 +98,9 @@ Assets/City/Map/
     BuildRoads.luau       roads, decks, tunnels, rails, terrain conform
     BuildMarkers.luau     plots, car spawns, home spawns, junction labels, race starts
     BuildWaterfall.luau   Ryusei Falls (greybox)
-    BuildJunctions.luau   M2a/M2b: roundabouts RB1–RB7, HC, X1, underpass dressing (always last)
-    ApplyTerrainPatch.luau  M2d: writes a small terrain change from the data, without a new import
+    BuildJunctions.luau   M2a/M2b: roundabouts RB1–RB7, HC, X1, underpass dressing, signals, ramp signs;
+                          M3a: the scramble crossing and Ginmon's kerbs, pavements and stop lines
+    ApplyTerrainPatch.luau  M2d: writes a small terrain change from the data, without a new import (in 512-stud tiles)
                           (BuildRoads and BuildJunctions have an ONLY list for a partial rebuild; empty = the whole map)
     LevelBanks.luau       M2d2: levels the ground behind open tunnel and underpass walls; run it last
   Docs/
@@ -231,6 +232,27 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 | M1g | v4.8 | Owner's test-drive fixes: curve wedges, junction pads, turnaround pads, barriers; 55 loose road ends joined or trimmed in the data; mini map split into chunks | open ends FAIL: 12 (8 in the data, 4 pier ends with kerbs); junction step FAIL: 44 pairs (0.02%) at 14 places, max 1.08; all other gates pass; mini map 196,453 in 2 chunks |
 | M1h | v4.9 | Road ends snap to centrelines, midtown_2 / torii_lane / r7_access fixed in the data; terrain sweep, square pads at right-angle turns | open ends PASS; junction step FAIL: 43 pairs (0.02%) at 16 places, max 1.08; all other gates pass; mini map 193,983 in 2 chunks |
 | M1i | v4.10 | Mountain spring and stream above Ryusei Falls; fold-backs fixed and OSM-bound stubs kept in the data; corner patches | junction step FAIL: 48 pairs (0.02%) at 16 places, max 1.08; stream surface 4–14 below the expected height; all other gates pass; mini map 194,720 in 2 chunks |
+
+### M3a results
+Data v4.16: Ginmon from OpenStreetMap (real Ginza, turned 51°). A partial rebuild of 20 roads: the six new 28-wide streets, the
+two 64-wide avenues, midtown_3, the five ramps the data fixed, and the roads that meet them (market_st, ginmon_x1, midtown_n1,
+midtown_2, nishi_2, alley_m2). ginmon_x2, alley_g1 and alley_g2 were deleted (302 parts).
+
+| Gate | Result |
+|---|---|
+| Terrain patch (40,125 cells) | PASS: 15 random spots within 0.34 |
+| Surface lips ≤ 0.10 | PASS: largest 0.070 (79,804 samples on the rebuilt roads) |
+| Junction paths (43, both ways where a street has two) | PASS: 0 off-road, largest step 0.26 (IC1, as in M2d); the Ginmon paths at most 0.06 |
+| Terrain above a road | PASS: 0 of 267,868 |
+| Ground over a pavement | PASS: 0 (BuildJunctions clears it) |
+| Ginmon tunnel under Tsukimi Street | PASS: roof parts unchanged (TunnelShell 2,034); no hole seen from above |
+| Ground behind tunnel walls (LevelBanks) | 138 of 4,213 spots outside +0.3 / −1.5 (134 after M2d2), none at U3 or Ginmon |
+| Mini map | PASS: 216,007 bytes, 2 chunks; all six streets drawn |
+| Playtest | PASS at 30 and on Ginmon Dori at 50; at 50 the chase route slides wide on its 90° corners (see below) |
+| Parts | Roads 7,187, Expressway 41,877, Touge 2,928, JunctionProps 2,594, TunnelShell 2,034 |
+
+Override kept in BuildRoads: ic3_s, which v4.16 still has about 1 stud above East Hwy at that road's edge. Details:
+`Assets/PROGRESS_ASSETS.md`. Previews: `Assets/Previews/2026-12-20_map-m3a/`.
 
 ### M2d results
 Data v4.15, a partial rebuild (the IC1–IC3, U3 and U7 roads, plus the two lip spots). Only the rebuilt roads were checked again; the
@@ -421,6 +443,19 @@ buildings → M5 vegetation and street furniture → M6 lighting and optimisatio
 
 All greybox: flat colours, no buildings yet except the dealerships and the Marketplace. Some shots show Studio's
 editor gizmo (coloured arrows or balls); ignore them.
+
+### M3a (data v4.16, Ginmon)
+![Ginmon from above](../../../Previews/2026-12-20_map-m3a/1-ginmon_from_above.jpg)
+*Ginmon from the south: the five new east–west streets, Akane Street, the two 64-wide avenues and Ginmon Crossing (top).*
+
+![Ginmon Crossing](../../../Previews/2026-12-20_map-m3a/2-ginmon_crossing.jpg)
+*Ginmon Crossing: zebra stripes on all four arms and both diagonals, stop lines behind them, a signal on each corner.*
+
+![Suzu Lane](../../../Previews/2026-12-20_map-m3a/3-suzu_lane_28_wide_with_car.jpg)
+*Suzu Lane, 28 wide, with kerbs and pavements, in the playtest.*
+
+![D07](../../../Previews/2026-12-20_map-m3a/4-d07.jpg)
+*D07 on its new plot north of Ginmon Back, with a paved driveway.*
 
 ### M1i (data v4.10)
 ![Ryusei Falls and the stream](../../../Previews/2026-12-18_map-m1i/falls_from_bridge.jpg)

@@ -54,6 +54,7 @@ local GREEN = { highway = true, pass = true, skyline = true, exit = true, hillcl
 local C = {
 	road = Color3.fromRGB(28, 28, 32),
 	concrete = Color3.fromRGB(150, 150, 150),
+	pavement = Color3.fromRGB(120, 120, 124),
 	white = Color3.fromRGB(240, 240, 240),
 	grass = Color3.fromRGB(86, 125, 70),
 	torii = Color3.fromRGB(200, 50, 40),
@@ -1156,72 +1157,219 @@ for _, u in BRIDGES do
 end
 
 -- M2c: traffic lights (markers.signals), visual only: on every approach a pole on the left kerb and a stop line 6 before the junction.
+-- M3a: a scramble crossing also gets zebra stripes over every arm and both diagonals; its stop lines stand behind the stripes.
+local SCRAMBLE = { Ginmon_Crossing = true }
 local paved = include({ city.Roads, city.Expressway, city.Touge })
+local function roadPaint(p: Vector3, dir: Vector3, size: Vector3, id: string) -- white paint on the road surface, its length along dir
+	local h = workspace:Raycast(p + Vector3.new(0, 6, 0), Vector3.new(0, -14, 0), paved)
+	if h then
+		local look = (dir - h.Normal * dir:Dot(h.Normal)).Unit
+		local line = make("Part", props, "Paint", size, CFrame.lookAlong(h.Position, look, h.Normal) * CFrame.new(0, 0.025, 0), C.white, Enum.Material.SmoothPlastic, id)
+		line.CanCollide, line.CanTouch, line.CanQuery, line.CastShadow = false, false, false, false
+	end
+end
 for _, sg in markers.signals or {} do
 	if not mine(sg.id) then
 		continue
 	end
 	local centre = Vector3.new(table.unpack(sg.pos))
 	local poles = 0
-	for _, rid in sg.roads do
-		local r = roadById[rid]
-		local k, best = 1, math.huge
-		for i, q in r.points do
+	-- Walking out from the centre along r: the first point `gap` clear of the other roads, and the way out.
+	local function approach(r: any, step: number, gap: number): (Vector3?, Vector3)
+		local i, best = 1, math.huge
+		for n, q in r.points do
 			local d = flat(Vector3.new(table.unpack(q)) - centre).Magnitude
 			if d < best then
-				best, k = d, i
+				best, i = d, n
 			end
 		end
+		local walked = 0
+		while r.points[i + step] and walked < 160 do
+			local a, b = Vector3.new(table.unpack(r.points[i])), Vector3.new(table.unpack(r.points[i + step]))
+			local L = flat(b - a).Magnitude
+			for t = 0, L, 1 do
+				local p, out = a:Lerp(b, t / L), flat(b - a).Unit
+				local right = Vector3.new(out.Z, 0, -out.X) -- as seen driving in
+				local clear = true
+				for _, oid in sg.roads do
+					if oid ~= r.id then
+						for _, x in { 0, -r.width / 2 } do
+							local _, d = nearest(roadById[oid], p + right * x)
+							clear = clear and d > roadById[oid].width / 2 + gap
+						end
+					end
+				end
+				if clear then
+					return p, out
+				end
+			end
+			walked += L
+			i += step
+		end
+		return nil, Vector3.zero
+	end
+	for _, rid in sg.roads do
+		local r = roadById[rid]
 		for _, step in { -1, 1 } do
-			local walked, done = 0, false
-			local i = k
 			local e = r.points[if step == 1 then #r.points else 1]
 			if flat(Vector3.new(table.unpack(e)) - centre).Magnitude < 60 then -- the road starts here: no approach on this side
 				continue
 			end
-			while not done and r.points[i + step] and walked < 160 do
-				local a, b = Vector3.new(table.unpack(r.points[i])), Vector3.new(table.unpack(r.points[i + step]))
-				local L = flat(b - a).Magnitude
-				for t = 0, L, 1 do
-					local p, out = a:Lerp(b, t / L), flat(b - a).Unit
-					local right = Vector3.new(out.Z, 0, -out.X) -- as seen driving in
-					local clear = true
-					for _, oid in sg.roads do
-						if oid ~= rid then
-							for _, x in { 0, -r.width / 2 } do
-								local _, d = nearest(roadById[oid], p + right * x)
-								clear = clear and d > roadById[oid].width / 2 + 6
-							end
-						end
-					end
-					if clear then
-						done = true
-						local h = workspace:Raycast(p - right * r.width / 4 + Vector3.new(0, 6, 0), Vector3.new(0, -14, 0), paved)
-						if h then
-							local look = (-out + h.Normal * out:Dot(h.Normal)).Unit
-							local line = make("Part", props, "Paint", Vector3.new(r.width / 2 - 2, 0.05, 2), CFrame.lookAlong(h.Position, look, h.Normal) * CFrame.new(0, 0.025, 0),
-								C.white, Enum.Material.SmoothPlastic, sg.id)
-							line.CanCollide, line.CanTouch, line.CanQuery, line.CastShadow = false, false, false, false
-						end
-						local base = CFrame.lookAlong(p - right * (r.width / 2 + 3.5), right) -- the arm reaches over the lanes
-						make("Part", props, "SignalPole", Vector3.new(1, 21, 1), base * CFrame.new(0, 7.5, 0), C.steel, Enum.Material.Metal, sg.id)
-						make("Part", props, "SignalArm", Vector3.new(0.6, 0.6, 10), base * CFrame.new(0, 17.5, -5), C.steel, Enum.Material.Metal, sg.id)
-						local head = CFrame.lookAlong((base * CFrame.new(0, 14.2, -9)).Position, out)
-						make("Part", props, "SignalHead", Vector3.new(2, 6, 2), head, C.black, Enum.Material.SmoothPlastic, sg.id)
-						for j, col in { Color3.fromRGB(255, 50, 40), Color3.fromRGB(255, 180, 30), Color3.fromRGB(50, 230, 110) } do
-							make("Part", props, "SignalLamp", Vector3.new(0.3, 1.5, 1.5), head * CFrame.new(0, 2 - (j - 1) * 2, -1.05) * CFrame.Angles(0, math.pi / 2, 0), col, Enum.Material.Neon,
-								sg.id).Shape = Enum.PartType.Cylinder
-						end
-						poles += 1
-						break
-					end
+			local p, out = approach(r, step, 6)
+			if not p then
+				continue
+			end
+			local right = Vector3.new(out.Z, 0, -out.X)
+			local stop = if SCRAMBLE[sg.id] then approach(r, step, 17) else p
+			if stop then
+				roadPaint(stop - right * r.width / 4, -out, Vector3.new(r.width / 2 - 2, 0.05, 2), sg.id)
+			end
+			local band = if SCRAMBLE[sg.id] then approach(r, step, 8) else nil
+			if band then
+				for x = 4 - r.width / 2, r.width / 2 - 4, 6 do
+					roadPaint(band + right * x, out, Vector3.new(3, 0.05, 10), sg.id)
 				end
-				walked += L
-				i += step
+			end
+			local base = CFrame.lookAlong(p - right * (r.width / 2 + 3.5), right) -- the arm reaches over the lanes
+			make("Part", props, "SignalPole", Vector3.new(1, 21, 1), base * CFrame.new(0, 7.5, 0), C.steel, Enum.Material.Metal, sg.id)
+			make("Part", props, "SignalArm", Vector3.new(0.6, 0.6, 10), base * CFrame.new(0, 17.5, -5), C.steel, Enum.Material.Metal, sg.id)
+			local head = CFrame.lookAlong((base * CFrame.new(0, 14.2, -9)).Position, out)
+			make("Part", props, "SignalHead", Vector3.new(2, 6, 2), head, C.black, Enum.Material.SmoothPlastic, sg.id)
+			for j, col in { Color3.fromRGB(255, 50, 40), Color3.fromRGB(255, 180, 30), Color3.fromRGB(50, 230, 110) } do
+				make("Part", props, "SignalLamp", Vector3.new(0.3, 1.5, 1.5), head * CFrame.new(0, 2 - (j - 1) * 2, -1.05) * CFrame.Angles(0, math.pi / 2, 0), col, Enum.Material.Neon,
+					sg.id).Shape = Enum.PartType.Cylinder
+			end
+			poles += 1
+		end
+	end
+	if SCRAMBLE[sg.id] then
+		local A, B = roadById[sg.roads[1]], roadById[sg.roads[2]]
+		local c, _, u = nearest(A, centre)
+		local _, _, v = nearest(B, centre)
+		for k, s in { 1, -1 } do -- corner to corner; the second diagonal leaves out where it crosses the first
+			local half = u * B.width / 2 + v * s * A.width / 2
+			for t = 8, 2 * half.Magnitude - 8, 6 do
+				local at = t - half.Magnitude
+				if k == 1 or math.abs(at) > 8 then
+					roadPaint(c + half.Unit * at, half.Unit, Vector3.new(10, 0.05, 3), sg.id)
+				end
 			end
 		end
 	end
 	table.insert(report, ("%s: %d signal poles"):format(sg.id, poles))
+end
+
+-- M3a: Ginmon's 28-wide streets (gm_*): a kerb and pavement on both sides, PAVEMENT wide and KERB high, open at every other road, and
+-- stop lines where they enter a wider road. Akane Street also stops at the streets it crosses.
+local PAVEMENT, KERB = 6, 0.4
+if mine("Ginmon") then
+	local ID = "Ginmon_Streets"
+	local pavedStuds, lines = 0, 0
+	local pavements = {}
+	for _, r in roads do
+		if not r.id:match("^gm_") then
+			continue
+		end
+		local S: { { p: Vector3, d: Vector3 } } = {} -- the centreline, every stud
+		for i = 2, #r.points do
+			local a, b = Vector3.new(table.unpack(r.points[i - 1])), Vector3.new(table.unpack(r.points[i]))
+			local L = flat(b - a).Magnitude
+			for t = 0, L - 0.5 do
+				table.insert(S, { p = a:Lerp(b, t / L), d = flat(b - a).Unit })
+			end
+		end
+		local yields = {} -- the roads this one gives way to
+		for _, o in roads do
+			if o ~= r and o.mode == "ground" and (o.cls ~= "alley" or r.id == "gm_akane") then
+				for k = 1, #S, 8 do
+					if not yields[o.id] and select(2, nearest(o, S[k].p)) < o.width / 2 + 8 then
+						yields[o.id] = o
+					end
+				end
+			end
+		end
+		local function gap(p: Vector3): number -- to the edge of the nearest of those
+			local g = math.huge
+			for _, o in yields do
+				local _, d = nearest(o, p)
+				g = math.min(g, d - o.width / 2)
+			end
+			return g
+		end
+		for k = 2, #S do
+			local g0, g1 = gap(S[k - 1].p), gap(S[k].p)
+			if (g0 > 4) ~= (g1 > 4) then
+				local dir = if g1 < g0 then S[k].d else -S[k].d -- driving in, on the left
+				roadPaint(S[k].p - Vector3.new(-dir.Z, 0, dir.X) * r.width / 4, dir, Vector3.new(r.width / 2 - 2, 0.05, 1.5), ID)
+				lines += 1
+			end
+		end
+		for _, side in { -1, 1 } do
+			local edge: { Vector3? } = {} -- the kerb line's foot, nil where it stays open
+			for k, s in S do
+				local out = Vector3.new(-s.d.Z, 0, s.d.X) * side
+				local at = s.p + out * (r.width / 2)
+				local open = gap(s.p + out * (r.width / 2 + PAVEMENT / 2)) < (if r.id == "gm_akane" then PAVEMENT + 0.1 else 0.5)
+				for _, x in { 0.5, 3, 5.5 } do
+					open = open or workspace:Raycast(at + out * x + Vector3.new(0, 4, 0), Vector3.new(0, -8, 0), paved) ~= nil
+				end
+				local h = workspace:Raycast(at - out + Vector3.new(0, 4, 0), Vector3.new(0, -8, 0), paved)
+				edge[k] = if h and not open then Vector3.new(at.X, h.Position.Y, at.Z) else nil
+			end
+			local a = 1
+			while a < #S do
+				local from = edge[a]
+				if not from or not edge[a + 1] then
+					a += 1
+					continue
+				end
+				local b = a + 1
+				while b < #S and b - a < 100 and edge[b + 1] do -- one straight piece while the kerb line stays within 0.12
+					local to, fits = edge[b + 1] :: Vector3, true
+					for m = a + 1, b do
+						fits = fits and (from:Lerp(to, (m - a) / (b + 1 - a)) - (edge[m] :: Vector3)).Magnitude < 0.12
+					end
+					if not fits then
+						break
+					end
+					b += 1
+				end
+				local to = edge[b] :: Vector3
+				local cf = CFrame.lookAt((from + to) / 2, to)
+				local x = if cf.RightVector:Dot(Vector3.new(-S[a].d.Z, 0, S[a].d.X) * side) > 0 then 1 else -1
+				local len = (to - from).Magnitude + 0.04
+				make("Part", props, "StreetKerb", Vector3.new(1, 2, len), cf * CFrame.new(x * 0.5, KERB - 1, 0), C.concrete, Enum.Material.Concrete, ID)
+				table.insert(pavements, make("Part", props, "Pavement", Vector3.new(PAVEMENT - 1, 2, len), cf * CFrame.new(x * (1 + (PAVEMENT - 1) / 2), KERB - 1, 0), C.pavement, Enum.Material.Pavement, ID))
+				pavedStuds += len
+				a = b
+			end
+		end
+	end
+	-- Ground standing over a pavement, also when SURFACE_ONLY: cleared from just below its top (drawn ground stands up to 2 over its fill, so the last passes go 3 down). Every
+	-- pass cuts a little deeper and wider, as the same cut twice empties a voxel no further.
+	local left = 0
+	for pass = 0, 5 do
+		task.wait(0.5) -- terrain raycasts see an edit only after a frame
+		local spots = {}
+		for _, p in pavements do
+			for z = 0.5, p.Size.Z - 0.5, 3 do
+				for _, x in { -2, 0, 2 } do
+					local top = p.CFrame * CFrame.new(x, p.Size.Y / 2, z - p.Size.Z / 2)
+					if workspace:Raycast(top.Position + Vector3.new(0, 12, 0), Vector3.new(0, -11.97, 0), onTerrain) then
+						table.insert(spots, top)
+					end
+				end
+			end
+		end
+		left = #spots
+		if left == 0 or pass == 5 then
+			break
+		end
+		for _, top in spots do
+			workspace.Terrain:FillBlock(top * CFrame.new(0, (10 - pass * 0.8) / 2, 0), Vector3.new(4 + pass, 10 + pass * 0.8, 4 + pass), Enum.Material.Air)
+		end
+	end
+	table.insert(report, ("%s: pavement %.0f studs, %d stop lines, spots with ground over the pavement %d"):format(ID, pavedStuds, lines, left))
 end
 
 -- M2d: ramp direction signs: one at each end of each ramp, beside the road the ramp leaves or joins, on the ramp's side, facing the

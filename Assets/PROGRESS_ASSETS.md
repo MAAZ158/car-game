@@ -3,6 +3,40 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-21 — Map M3a: data v4.16, Ginmon from OpenStreetMap (branch `map-v2`)
+- **Time:** about 30 minutes (01:09–01:38), no terrain import, no full rebuild.
+- **Terrain patch:** 40,125 cells (IC1, Ginmon, U3), 35,117 voxel columns set; 15 random spots within 0.34. ApplyTerrainPatch now works in 512-stud tiles (the Ginmon box was too big for one terrain read).
+- **Deleted:** ginmon_x2, alley_g1, alley_g2 with their parts (302). midtown_3 was rebuilt shorter.
+- **Rebuilt (BuildRoads ONLY):**
+  - the list in NEXT.md: the six gm_ streets, ginmon_dori, ginmon_back, midtown_3, ic1_ramp, ic3_n, ic3_s, u3_nw, u3_ne;
+  - plus the roads that meet them, whose mouths, rails or widths changed: market_st, ginmon_x1, midtown_n1, midtown_2, nishi_2, alley_m2.
+  - Terrain was written only inside the three patch boxes. LevelBanks was run last.
+- **Overrides:** u3_nw / u3_ne leads, the ic3_n tail and the ic1_ramp profile were removed (the data now matches). Kept: **ic3_s**, still about 1 above East Hwy at its edge.
+- **Markers and D07:** D07 and car spawns 27, 29 and 30 were moved and the Ginmon_Crossing signal was added; nothing else changed. D07's old building was removed and a new one built. Its plot also got a paved driveway to Ginmon Back (new in BuildMarkers): a 1.2 dip lay between the pad and the road, as it still does at most other plots.
+- **BuildJunctions:**
+  - **Ginmon Crossing** has zebra stripes on all four arms and both diagonals, stop lines behind the stripes, and 4 signal poles.
+  - The 28-wide streets have a kerb (0.4 high) and a 6-wide pavement on each side: 11,560 studs. The pavements open at every other road and stop 6 short of the streets Akane St crosses. Ground over the pavements is cleared (0 left).
+  - **32 stop lines:** each street at the wider roads it enters, and Akane St at every street it crosses.
+- **Checks:**
+  - lips at most 0.070 on the rebuilt roads (79,804 samples);
+  - terrain above a road 0 of 267,868;
+  - 43 paths, 0 off-road. The largest step is 0.26 (IC1, as in M2d); in Ginmon at most 0.06. They cover each new street both ways, the crossing straight and turning, Akane St × each street, and D07's drive.
+  - the Ginmon tunnel's roof parts are unchanged and nothing is open seen from above (the rebuilt Kiri St cleared the ground under its own slab, down to the roof);
+  - mini map 216,007 bytes, 2 chunks, all six streets drawn.
+- **Playtest** (KestrelGT, same driver; it now looks ahead along the line instead of chasing one point):
+
+| Route | Result | Max jolt | p99 | Narrowest gap |
+|---|---|---|---|---|
+| Ginmon Dori through Ginmon Crossing, 50 | arrived, upright 1.00, no drops | 0.70 | 0.17 | nothing within 11 |
+| Chase route, 30 | arrived, upright 1.00 | 0.43 | 0.11 | kerb 2.75 |
+| Chase route, 50 | arrived, upright 0.99 | 3.18 (Kiri St corner) | 0.71 | 0: slides wide at the 90° corners onto the kerbs, and into Market St's rail turning off Kasumi St |
+
+  The chase route runs Suzu Lane → Akane St → Hotaru Alley → Kiri St → Kasumi St → Market St. The car is 7.3 wide, so a 28-wide street leaves about 10 each side.
+- **Parts:** Roads 7,187, Expressway 41,877, Touge 2,928, JunctionProps 2,594 (+1,197: pavements, kerbs, paint), TunnelShell 2,034.
+- **Seen, not fixed:**
+  - ground stands up to 3.4 over the pads of 19 other dealership plots (19 to 182 sample spots each);
+  - Market St (connector) keeps its guard rails through Ginmon.
+
 ## 2026-12-20 — Map M2d2: wall banks, bent rail ends (branch `map-v2`)
 - **Asked by the owner:** fix the three things M2d only wrote down. Same data (v4.15), no terrain import.
 - **Ground behind the tunnel and underpass walls:** new tool `LevelBanks.luau`. It sets each 4-stud ground column behind an open wall to 0.3 under the wall top. Run it last, after BuildRoads and BuildJunctions; a second run on finished ground changes nothing.
