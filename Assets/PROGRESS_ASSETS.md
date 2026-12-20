@@ -3,6 +3,18 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-20 — Kaze RS back to v2, smoothing off (branch `cars`)
+**Done**
+- `smooth_body` removed from the Kaze RS's `car.json` (it made the hood scoop worse) and the car rebuilt. `Cars/Kaze_RS_Meshy/Export/` is v2 again and is the `--check` baseline. The deterministic fix in the pipeline stays.
+
+**Tested**
+- `build --check` against v2 (`ac0a62c`): accepted, 44 parts, 31,472 triangles, vertices 0.000 mm, textures identical. The same against the new export.
+
+**Problems**
+- None new; the v2 flaws in its `NOTES.md` remain. Not tested in Roblox.
+
+**Previews:** `Previews/2026-12-20_kaze-rs-meshy/` (replaced). **Next:** owner's look, then upload.
+
 ## 2026-12-20 — Kaze RS v3: smoothed body, new check baseline (branch `cars`)
 **Done**
 - Kaze RS rebuilt with `smooth_body` 0.6 (`crease_deg` 8). Seats stay red. `Cars/Kaze_RS_Meshy/Export/` replaced: from now on `--check` compares with this version, not with v2.

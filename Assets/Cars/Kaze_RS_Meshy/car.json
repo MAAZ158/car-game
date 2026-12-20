@@ -3,7 +3,6 @@
  "file": "KazeRS_Meshy",
  "rarity": "not decided yet (the car is not in CarCatalog)",
  "approved": true,
- "smooth_body": {"strength": 0.6, "max_move_cm": 1.5, "crease_deg": 8},
  "source": {
   "triangles": 225196,
   "content_id": "01a2760f-6853-7435-828f-e59cd4182c13",
