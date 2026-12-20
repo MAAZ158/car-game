@@ -36,7 +36,7 @@ local deadEnds = HttpService:JSONDecode(table.concat(markerChunks)).dead_ends or
 -- Settings (brief §2 / M1 step 3)
 local SURFACE_ONLY = true -- false only once, on freshly imported terrain
 local KEEP = { TunnelWall = true, TunnelShoulder = true, TunnelRoof = true, PortalFace = true, Pillar = true, Pier = true, Tower = true, Abutment = true,
-	Kerb = true, OsmBarrier = true, OsmSign = true }
+	Kerb = true, OsmBarrier = true, OsmSign = true, WallRail = true }
 local THICK = 2 -- ground and tunnel slabs
 local DECK_THICK = 4 -- elevated and bridge decks
 local OVERLAP = 4 -- two slabs at the same grade overlap by this much at their joint; any other joint is exact
@@ -71,7 +71,21 @@ local MOUTH_REACH = 120 -- at most
 local SKIRT, BLEND = 12, 24 -- terrain at road-edge height beside ground roads, then a slope down to the natural ground
 local TOUGE = { pass = true, skyline = true, exit = true, hillclimb = true }
 -- Junction tops: higher class sits 0.02 higher per rank (highway > pass/Skyline > arterial > connector > local/alley).
-local RANK = { ["local"] = 0, alley = 0, connector = 1, circuit = 1, arterial = 2, pass = 3, skyline = 3, exit = 3, hillclimb = 3, highway = 4, elevated = 4 }
+local RANK = { ["local"] = 0, alley = 0, connector = 1, circuit = 1, arterial = 2, pass = 3, skyline = 3, exit = 3, hillclimb = 3, ramp = 3, highway = 4, elevated = 4 }
+
+-- M2c: where a road dips under a bridge (U3, U7), its cut gets retaining walls like an open tunnel's. axis: the coordinate from..to
+-- is on; bridge: the deck over it.
+type Cut = { axis: string, from: number, to: number, bridge: string }
+local CUTS: { [string]: Cut } = {
+	sakura_coast = { axis = "X", from = -1330, to = -560, bridge = "market_st_br1" },
+	beach_rd = { axis = "Z", from = 3640, to = 4300, bridge = "sakura_coast_br1" },
+}
+local CUT_FACE = 0.3 -- their inner face, outside the road's edge: where a guard rail would stand
+local CUT_LEVEL = 45 -- the wall is as high as the highest ground within this many studs (the strip to the slip ramps)
+local CUT_RAIL = 6 -- a wall at least this high carries a rail
+local GORE = 60 -- two decks that part stay joined over this many studs
+-- Dips left behind a tunnel wall that the bank filling misses: x from..to, z from..to, height at the first and last x.
+local DIPS = { { x0 = -1914, x1 = -1880, z0 = -1154.5, z1 = -1146.5, y0 = 51.75, y1 = 52.15 } } -- Kurogane, M2b3
 
 local C = {
 	road = Color3.fromRGB(28, 28, 32),
@@ -86,6 +100,128 @@ for _, p in CollectionService:GetTagged(TAG) do
 		p:Destroy()
 	end
 end
+-- M2c: ramp height profiles. v4.14 gives the ramps heights that don't meet the decks they join: ic2_n/ic2_s reach +75 only 210 studs
+-- after they start to overlap the ring deck, ic3_n turns from -8.5% to +6% in one step at the split, and ic1_ramp is 3.6 under the
+-- spur where it leaves it. Only Y changes. A knot is { s along the road, height, grade }; between knots the height is a cubic.
+do
+	local byId = {}
+	for _, r in roads do
+		byId[r.id] = r
+	end
+	local function arcs(r: any): { number }
+		local a = { 0 }
+		for i = 2, #r.points do
+			a[i] = a[i - 1] + math.sqrt((r.points[i][1] - r.points[i - 1][1]) ^ 2 + (r.points[i][3] - r.points[i - 1][3]) ^ 2)
+		end
+		return a
+	end
+	local function heightOf(id: string, x: number, z: number): (number, number)
+		local best, y = math.huge, 0
+		local P = byId[id].points
+		for i = 2, #P do
+			local a, b = P[i - 1], P[i]
+			local dx, dz = b[1] - a[1], b[3] - a[3]
+			local t = math.clamp(((x - a[1]) * dx + (z - a[3]) * dz) / math.max(dx * dx + dz * dz, 0.01), 0, 1)
+			local d = math.sqrt((a[1] + dx * t - x) ^ 2 + (a[3] + dz * t - z) ^ 2)
+			if d < best then
+				best, y = d, a[2] + (b[2] - a[2]) * t
+			end
+		end
+		return y, best
+	end
+	local function profile(id: string, knots: { { number } }, first: string?, last: string?)
+		-- before the first knot the road lies on `first`, after the last one on `last`
+		local r = byId[id]
+		for i, s in arcs(r) do
+			local p = r.points[i]
+			if s <= knots[1][1] then
+				p[2] = if first then (heightOf(first, p[1], p[3])) else knots[1][2]
+			elseif s >= knots[#knots][1] then
+				p[2] = if last then (heightOf(last, p[1], p[3])) else knots[#knots][2]
+			else
+				local k = 1
+				while s > knots[k + 1][1] do
+					k += 1
+				end
+				local a, b = knots[k], knots[k + 1]
+				local L = b[1] - a[1]
+				local t = (s - a[1]) / L
+				p[2] = a[2] * (1 + 2 * t) * (1 - t) ^ 2 + b[2] * t * t * (3 - 2 * t) + L * t * (1 - t) * (a[3] * (1 - t) - b[3] * t)
+			end
+		end
+	end
+	-- Where the road's centreline comes within w of another's, from its end: s there, the other's height and its grade along this road.
+	local function meets(id: string, other: string, w: number, fromEnd: boolean): (number, number, number)
+		local r = byId[id]
+		local a, n = arcs(r), #r.points
+		local i, step = if fromEnd then n else 1, if fromEnd then -1 else 1
+		while select(2, heightOf(other, r.points[i][1], r.points[i][3])) < w do
+			i += step
+		end
+		local p, q = r.points[i - step], r.points[i]
+		local lo, hi = 0, 1
+		for _ = 1, 20 do
+			local m = (lo + hi) / 2
+			if select(2, heightOf(other, p[1] + (q[1] - p[1]) * m, p[3] + (q[3] - p[3]) * m)) < w then
+				lo = m
+			else
+				hi = m
+			end
+		end
+		local y0 = (heightOf(other, p[1], p[3]))
+		local y = (heightOf(other, p[1] + (q[1] - p[1]) * lo, p[3] + (q[3] - p[3]) * lo))
+		local y1 = (heightOf(other, q[1], q[3]))
+		return a[i - step] + (a[i] - a[i - step]) * lo, y, (y1 - y0) / (a[i] - a[i - step])
+	end
+	-- Grade breaks of 8% in one step at the new bridge and dip: the mean height over 48 studs, for the points in x/z from..to.
+	local function soften(id: string, from: number, to: number)
+		local r = byId[id]
+		local a = arcs(r)
+		local function at(s: number): number
+			local i = 2
+			while i < #a and a[i] < s do
+				i += 1
+			end
+			return r.points[i - 1][2] + (r.points[i][2] - r.points[i - 1][2]) * (s - a[i - 1]) / (a[i] - a[i - 1])
+		end
+		local new = {}
+		for i, p in r.points do
+			if p[3] > from and p[3] < to then
+				local sum = 0
+				for d = -24, 24, 4 do
+					sum += at(a[i] + d) * (if math.abs(d) == 24 then 0.5 else 1)
+				end
+				new[i] = sum / 12
+			end
+		end
+		for i, y in new do
+			r.points[i][2] = y
+		end
+	end
+	if byId.ic2_n then
+		soften("market_st", 3780, 3900)
+		soften("beach_rd", 3930, 4010)
+		for _, id in { "ic2_n", "ic2_s" } do
+			local s0, y0 = meets(id, "central_ave", byId.central_ave.width / 2 + 2, false)
+			local s1, y1 = meets(id, "ring", (byId.ring.width + byId[id].width) / 2 + 2, true) -- level before the decks touch
+			local V = 50 -- vertical curve at each end
+			local g = (y1 - y0) / (s1 - s0 - V)
+			profile(id, { { s0, y0, 0 }, { s0 + V, y0 + g * V / 2, g }, { s1 - V, y1 - g * V / 2, g }, { s1, y1, 0 } }, "central_ave", "ring")
+		end
+		local link = byId.minato_link.points
+		local a, b = link[#link - 1], link[#link]
+		local gl = (b[2] - a[2]) / math.sqrt((b[1] - a[1]) ^ 2 + (b[3] - a[3]) ^ 2)
+		local s1, y1, g1 = meets("ic3_n", "east_hwy_n", byId.east_hwy_n.width / 2, true)
+		profile("ic3_n", { { 0, b[2], gl }, { 210, b[2] + 4.5, 0.03 }, { s1, y1, math.clamp(g1, -0.06, 0.06) } }, nil, "east_hwy_n")
+		s1, y1 = meets("ic3_s", "east_hwy_n", byId.east_hwy_n.width / 2, true)
+		profile("ic3_s", { { 0, b[2], gl }, { s1, y1, -0.05 } }, nil, "east_hwy_n")
+		local i0, h0, j0 = meets("ic1_ramp", "spur", byId.spur.width / 2, false)
+		local i1, h1, j1 = meets("ic1_ramp", "kagero_pass", byId.kagero_pass.width / 2, true)
+		profile("ic1_ramp", { { i0, h0, j0 }, { i1, h1, j1 } }, "spur", "kagero_pass")
+	end
+end
+_G.MapV2RoadData = roads -- for the gates: the heights as built
+
 local city = workspace:FindFirstChild("City") or Instance.new("Folder")
 city.Name = "City"
 city.Parent = workspace
@@ -302,6 +438,10 @@ end
 -- end takes the other road's height there, so no slab is stacked on another road's surface.
 local stemOf: { [any]: { [number]: any } } = {} -- rd → { [1 | #P] = road it ends inside }
 local mouths: { Vector3 } = {} -- every road end that meets another road (for the step measurement)
+local CARRIES: { [string]: boolean } = {} -- bridges over a cut: the road they carry runs on at both ends, so their walls do too
+for _, c in CUTS do
+	CARRIES[c.bridge] = true
+end
 local footAt: { [any]: { [number]: boolean } } = {} -- deck rd → { [1 | #P] = meets a ground road }
 for _, rd in RD do
 	stemOf[rd], footAt[rd] = {}, {}
@@ -312,7 +452,7 @@ for _, rd in RD do
 			for other, h in near(p, 60, rd) do
 				if math.abs(p.Y - h.y) < SAME_LEVEL and h.d < other.w / 2 + 2 then
 					table.insert(mouths, p)
-					if (rd.r.mode == "bridge" or rd.r.mode == "elevated") and isGround(other) then
+					if (rd.r.mode == "bridge" or rd.r.mode == "elevated") and isGround(other) and not CARRIES[rd.r.id] then
 						footAt[rd][e] = true
 					end
 					if h.d < other.w / 2 and interior(other, h.s) and h.d < bestD then
@@ -944,6 +1084,36 @@ do
 		end
 	end
 end
+-- M2c: a deck that ends in two ramps side by side (ic3). The ramps' start edges are the halves of its end edge.
+local forks: { { any } } = {}
+local forkEdges = {}
+for _, rd in RD do
+	local e, n = #rd.P, 0
+	local two = {}
+	if rd.r.mode == "elevated" and not rd.r.closed then
+		for _, o in RD do
+			if o ~= rd and o.r.cls == "ramp" and o.r.mode == "elevated" and math.abs(flat(o.P[1] - rd.P[e]) - o.w / 2) < 1 then
+				n += 1
+				two[n] = o
+			end
+		end
+	end
+	if n == 2 then
+		local pl
+		for _, q in planOf[rd] do
+			pl = if flat(q.list[#q.list].b - rd.P[e]) < 1 then q else pl
+		end
+		local l, r = edge(pl, #pl.list)
+		local mid, down = (l + r) / 2, Vector3.new(0, 0.02, 0)
+		if flat(two[1].P[1] - l) > flat(two[2].P[1] - l) then
+			two = { two[2], two[1] }
+		end
+		forkEdges = { { pl = planOf[two[1]][1], k = 0, e = { mid + (l - mid).Unit * two[1].w - down, mid - down } },
+			{ pl = planOf[two[2]][1], k = 0, e = { mid - down, mid + (r - mid).Unit * two[2].w - down } } }
+		two[3] = rd
+		table.insert(forks, two)
+	end
+end
 local ACROSS = 17 -- points looked at across a mouth
 local function setEdge(pl: Plan, k: number, e: { Vector3 })
 	pl.ov[k] = e
@@ -955,8 +1125,10 @@ local function setEdge(pl: Plan, k: number, e: { Vector3 })
 		end
 	end
 end
-for _, p in pending do
-	setEdge(p.pl, p.k, p.e)
+for _, list in { pending, forkEdges } do
+	for _, p in list do
+		setEdge(p.pl, p.k, p.e)
+	end
 end
 -- Mouths: the yielding road's end edges, and every corner before them that lies on the other road, take the other road's
 -- height (0.02 under it), fading out over the first 8 studs beside it, so nothing of it stands up through the road it joins
@@ -1069,7 +1241,7 @@ for _, pl in plans do
 	local deck = r.mode == "elevated" or r.mode == "bridge"
 	local tunnel = r.mode == "tunnel"
 	local touge = TOUGE[r.cls] and r.mode == "ground"
-	local parent = deck and F.Expressway or touge and F.Touge or F.Roads
+	local parent = (deck or r.cls == "ramp") and F.Expressway or touge and F.Touge or F.Roads
 	local thick = deck and DECK_THICK or THICK
 	for k = 1, n do
 		local i, j = list[k], runAt(pl, k + 1)
@@ -1092,7 +1264,7 @@ for _, pl in plans do
 	for k, ri in list do
 		local a, b, len, topCf = ri.a, ri.b, ri.len, ri.topCf
 		local slope = math.abs(b.Y - a.Y) / math.max(flat(b - a), 0.01)
-		local name = deck and (slope > 0.005 and "Ramp" or "Deck") or touge and "TougeRoad" or tunnel and "tunnel" or r.cls
+		local name = deck and (slope > 0.005 and "Ramp" or "Deck") or r.cls == "ramp" and "Ramp" or touge and "TougeRoad" or tunnel and "tunnel" or r.cls
 		local sink = 0
 		local l0, r0, l1, r1
 		if ri.strip then
@@ -1142,7 +1314,7 @@ for _, pl in plans do
 			end
 		end
 		built[r.id] += 1
-		if not tunnel and (not deck or r.mode == "bridge") then
+		if not tunnel then
 			table.insert(conform, { cf = topCf * CFrame.new(0, -thick / 2, 0), w = w, len = len, thick = thick, bridge = deck, id = r.id })
 		end
 		local reach = size.Z / 2 + w / 2
@@ -1244,7 +1416,7 @@ do
 			for other in sharedYield[rd][e] or {} do
 				for _, oe in { 1, #other.P } do
 					local key = other.idx * 2 + (if oe == 1 then 0 else 1)
-					if flat(other.P[oe] - rd.P[e]) < 3 and not done[key] then
+					if flat(other.P[oe] - rd.P[e]) < 3 and not done[key] and not (rd.r.cls == "ramp" and stemOf[rd][e]) then -- two ramps that meet on a third road need none
 						done[key] = true
 						local n = other.P[oe]
 						local along = CFrame.lookAt(n, other.P[if oe == 1 then 2 else #other.P - 1])
@@ -1383,9 +1555,9 @@ local function spans(len: number, ok: (number) -> boolean): { { number } }
 	end
 	return out
 end
-local function clearOf(pos: Vector3, rd: any, gap: number, dy: number?): boolean -- no other road's centreline within its half width + gap
+local function clearOf(pos: Vector3, rd: any, gap: number, dy: number?, ignore: { [any]: boolean }?): boolean -- no other road's centreline within its half width + gap
 	for other, h in near(pos, 40 + gap, rd) do
-		if h.d < other.w / 2 + gap and math.abs(pos.Y - h.y) < (dy or NEAR_DY) then
+		if not (ignore and ignore[other]) and h.d < other.w / 2 + gap and math.abs(pos.Y - h.y) < (dy or NEAR_DY) then
 			return false
 		end
 	end
@@ -1401,7 +1573,7 @@ for _, rd in RD do
 		local a, b = rd.P[i - 1], rd.P[i]
 		local oa, ob = rd.inside[i - 1], rd.inside[i]
 		local other = oa or ob
-		if not other or rd.r.mode ~= "ground" or other.r.mode ~= "ground" or flat(b - a) < 0.5 then
+		if not other or flat(b - a) < 0.5 or (rd.r.cls ~= "ramp" and (rd.r.mode ~= "ground" or other.r.mode ~= "ground")) then
 			continue
 		end
 		if not oa then
@@ -1459,11 +1631,13 @@ for _, rd in RD do
 						end
 						e -= 1
 					end
-					triangle(rows[1][s], rows[1][e], rows[2][s], "CornerPatch", false, rd.r.id)
-					triangle(rows[1][e], rows[2][e], rows[2][s], "CornerPatch", false, rd.r.id)
+					triangle(rows[1][s], rows[1][e], rows[2][s], "CornerPatch", rd.r.mode == "elevated", rd.r.id)
+					triangle(rows[1][e], rows[2][e], rows[2][s], "CornerPatch", rd.r.mode == "elevated", rd.r.id)
 					s = e
 				end
-				table.insert(conform, { cf = topCf * CFrame.new(0, -THICK / 2, 0), w = rd.w, len = look.Magnitude, thick = THICK, bridge = false, id = rd.r.id })
+				if rd.r.mode == "ground" then
+					table.insert(conform, { cf = topCf * CFrame.new(0, -THICK / 2, 0), w = rd.w, len = look.Magnitude, thick = THICK, bridge = false, id = rd.r.id })
+				end
 				cornerPatches += 1
 				patchAt[rd.r.id] = (patchAt[rd.r.id] or 0) + 1
 			end
@@ -1489,7 +1663,7 @@ do
 		return y and y - 0.04
 	end
 	for _, rd in RD do
-		if rd.r.mode ~= "ground" then
+		if rd.r.mode ~= "ground" and rd.r.cls ~= "ramp" then
 			continue
 		end
 		for i = 2, #rd.P do
@@ -1536,6 +1710,136 @@ do
 			end
 		end
 	end
+end
+
+-- M2c: gores and flares. Between two decks that part (the ic3 split) or come together (ic2 and the ring) the wedge is paved, up to a
+-- nose across it; a ground ramp that leaves a deck's side (ic1) gets a flare on each side of its mouth. Deck walls stay off them.
+local gore: { Instance } = {}
+local gores = 0
+do
+	local function at(rd: any, s: number): (Vector3, Vector3)
+		local i = 2
+		while i < #rd.P and rd.arc[i] < s do
+			i += 1
+		end
+		local a, b = rd.P[i - 1], rd.P[i]
+		return a:Lerp(b, math.clamp((s - rd.arc[i - 1]) / (rd.arc[i] - rd.arc[i - 1]), 0, 1)), Vector3.new(b.X - a.X, 0, b.Z - a.Z).Unit
+	end
+	local function on(rd: any, q: Vector3): Vector3
+		return Vector3.new(q.X, ((surfaceAt(rd, q)) or q.Y) - 0.03, q.Z)
+	end
+	local function pave(a: Vector3, b: Vector3, c: Vector3, id: string, deck: boolean)
+		if (b - a):Cross(c - a).Magnitude > 0.05 then
+			for _, w in triangle(a, b, c, "CornerPatch", deck, id) do
+				table.insert(gore, w)
+			end
+		end
+	end
+	-- A's inner edge at s, and the nearest point on B's edge; nil once they overlap.
+	local function pair(A: any, B: any, s: number): (Vector3?, Vector3?)
+		local c, d = at(A, s)
+		local h = near(c, 120, A)[B]
+		if not h then
+			return nil, nil
+		end
+		local bc = (at(B, h.s))
+		local side = if Vector3.new(-d.Z, 0, d.X):Dot(bc - c) > 0 then 1 else -1
+		local p = c + Vector3.new(-d.Z, 0, d.X) * side * (A.w / 2 - 0.3)
+		local hp = near(p, 120, A)[B]
+		if not hp or hp.d < B.w / 2 - 0.3 then
+			return nil, nil
+		end
+		local q0 = (at(B, hp.s))
+		local q = q0 + Vector3.new(p.X - q0.X, 0, p.Z - q0.Z).Unit * (B.w / 2 - 0.3)
+		return on(A, p), on(B, q)
+	end
+	local function fill(A: any, B: any, from: number, step: number, n: number) -- from the open end (the nose) to where they touch
+		local p0, q0 = pair(A, B, from)
+		if not p0 or not q0 then
+			return
+		end
+		gores += 1
+		local mid, across = (p0 + q0) / 2, q0 - p0
+		part(F.Expressway, "DeckWall", Vector3.new(flat(across) + 1.5, DECK_THICK + 3 + math.abs(across.Y), 2),
+			CFrame.lookAlong(Vector3.new(mid.X, math.max(p0.Y, q0.Y) + 3 - (DECK_THICK + 3 + math.abs(across.Y)) / 2, mid.Z), Vector3.new(-across.Z, 0, across.X)),
+			C.concrete, Enum.Material.Concrete, A.r.id)
+		for k = 1, n do
+			local p, q = pair(A, B, from + step * k)
+			if not p or not q then -- touching: on to the point where they meet
+				p = on(B, (p0 + q0) / 2 + at(A, from + step * k) - at(A, from + step * (k - 1)))
+				q = p
+			end
+			pave(p0 :: Vector3, q0 :: Vector3, p :: Vector3, A.r.id, true)
+			pave(q0 :: Vector3, q :: Vector3, p :: Vector3, A.r.id, true)
+			if p == q then
+				break
+			end
+			p0, q0 = p, q
+		end
+	end
+	for _, f in forks do
+		fill(f[1], f[2], GORE, -4, GORE / 4)
+	end
+	for _, rd in RD do
+		if rd.r.cls == "ramp" and rd.r.mode == "elevated" then
+			local other = stemOf[rd][#rd.P]
+			if other and other.r.mode == "elevated" then
+				-- From where the ramp is 0.5 under the other deck.
+				local s = rd.L
+				while s > 0 do
+					local c = (at(rd, s))
+					local h = near(c, 120, rd)[other]
+					if h and math.abs(h.y - c.Y) > 0.5 then
+						break
+					end
+					s -= 1
+				end
+				fill(rd, other, s, 2, 100)
+			end
+		elseif rd.r.cls == "ramp" and stemOf[rd][1] and stemOf[rd][1].r.mode == "elevated" then
+			local other = stemOf[rd][1]
+			for _, side in { -1, 1 } do
+				-- Where the ramp's own edge crosses the deck's edge.
+				local s = rd.w
+				local function edgeAt(v: number): Vector3
+					local c, d = at(rd, v)
+					return c + Vector3.new(-d.Z, 0, d.X) * side * (rd.w / 2 - 0.3)
+				end
+				while s > 0 do
+					local h = near(edgeAt(s), 120, rd)[other]
+					if h and h.d < other.w / 2 - 0.3 then
+						break
+					end
+					s -= 0.5
+				end
+				if s <= 0 then -- this edge is already outside the deck where the ramp starts
+					continue
+				end
+				local a = edgeAt(s)
+				local h = near(a, 120, rd)[other]
+				local _, d = at(rd, s)
+				local t = h.dir * (if h.dir:Dot(Vector3.new(-d.Z, 0, d.X) * side) > 0 then 1 else -1)
+				local far, deckFar = edgeAt(s + 24), a + t * (8 + 1)
+				local last = { on(other, a), on(other, deckFar) }
+				for k = 1, 4 do -- a straight line from 8 along the deck to 24 along the ramp, four quads
+					local p = edgeAt(s + 6 * k)
+					local q = deckFar:Lerp(far, k / 4)
+					p, q = on(rd, p), on(rd, q)
+					pave(last[1], last[2], p, rd.r.id, false)
+					if k < 4 then
+						pave(last[2], q, p, rd.r.id, false)
+					end
+					last = { p, q }
+				end
+			end
+		end
+	end
+end
+local goreParams = RaycastParams.new()
+goreParams.FilterType = Enum.RaycastFilterType.Include
+goreParams.FilterDescendantsInstances = gore
+local function onGore(p: Vector3): boolean
+	return #gore > 0 and workspace:Raycast(p + Vector3.new(0, 4, 0), Vector3.new(0, -8, 0), goreParams) ~= nil
 end
 
 -- M1g a: dead ends (markers.json dead_ends). turnaround: a round pad, 2 x the road's width, in the plane of the road's
@@ -1675,6 +1979,21 @@ for _, ri in runInfo do
 	end
 
 	if deck then
+		local on: { [any]: boolean } = {} -- the roads a bridge over a cut carries on
+		if CARRIES[r.id] then
+			for _, e in { 1, #rd.P } do
+				for o, h in near(rd.P[e], 6, rd) do
+					on[o] = h.d < 3
+				end
+			end
+		end
+		for _, f in forks do -- a deck and the two ramps it ends in
+			if rd == f[1] or rd == f[2] then
+				on[f[3]] = true
+			elseif rd == f[3] then
+				on[f[1]], on[f[2]] = true, true
+			end
+		end
 		-- Side walls, except within FOOT_WALL of a foot (2d) and across another road's mouth.
 		for _, sx in { -(w / 2 + 0.5), w / 2 + 0.5 } do
 			local sp = spans(len, function(z)
@@ -1684,13 +2003,34 @@ for _, ri in runInfo do
 						return false
 					end
 				end
-				return clearOf((topCf * CFrame.new(sx, 0, z)).Position, rd, 1)
+				local p = (topCf * CFrame.new(sx, 0, z)).Position
+				return clearOf(p, rd, 1, nil, on) and not onGore(p)
 			end)
 			for _, s in sp do
 				local l = if full(s) then len + OVERLAP else math.max(s[2] - s[1], 1)
 				part(parent, "DeckWall", Vector3.new(1, DECK_THICK + 3, l), topCf * CFrame.new(sx, (3 - DECK_THICK) / 2, (s[1] + s[2]) / 2),
 					C.concrete, Enum.Material.Concrete, r.id)
 				wallCount += 1
+			end
+		end
+	elseif CUTS[r.id] and not SURFACE_ONLY then
+		-- M2c: the cut of a road under a bridge: walls in the next pass, and everything above the road cleared.
+		local cut = CUTS[r.id]
+		local a, b = (ri.a :: any)[cut.axis], (ri.b :: any)[cut.axis]
+		if math.max(a, b) > cut.from and math.min(a, b) < cut.to then
+			tunnelRuns[pc] = tunnelRuns[pc] or {}
+			table.insert(tunnelRuns[pc], { ri = ri, roof = false })
+			local n = math.ceil(len / 16)
+			for k = 1, n do -- 16 at a time: only as high as the ground there, and never into the deck above
+				local at = topCf * CFrame.new(0, 0, (0.5 - (k - 0.5) / n) * len)
+				local h = 3
+				for x = -w / 2, w / 2, 8 do
+					for _, z in { -len / n / 2, 0, len / n / 2 } do
+						local p = (at * CFrame.new(x, 0, z)).Position
+						h = math.max(h, (groundY(p.X, p.Z, p.Y + 60) or p.Y) - p.Y + 5)
+					end
+				end
+				table.insert(carve, { cf = at * CFrame.new(0, (h - 3) / 2, 0), size = Vector3.new(w + 2 * CUT_FACE + 5, h + 3, len / n + 2) })
 			end
 		end
 	elseif tunnel and not SURFACE_ONLY then
@@ -1737,14 +2077,16 @@ end
 -- Covered: up to the roof. Open cut: max(ground + 1, road + 3), raised where needed to keep WALL_SLOPE, down
 -- to the ground over the last WALL_END studs of the piece, and below any other road's slab. Boxes with a wedge on top, so the top
 -- is one line. The ground behind is filled up to it in pass 4.
-local backfill: { { p: Vector3, out: Vector3, dir: Vector3, top: number } } = {}
+local backfill: { { p: Vector3, out: Vector3, dir: Vector3, top: number, cut: boolean } } = {}
+local wallRails = 0
 _G.MapV2Walls = {}
 for pc, rs in tunnelRuns do
 	local rd, r, w = pc.rd, pc.rd.r, pc.rd.w
+	local cut = CUTS[r.id] ~= nil
 	for _, sx in { -1, 1 } do
 		type Station = { p: Vector3, out: Vector3, roof: boolean, top: number, cap: number, ground: number }
 		local S: { Station } = {}
-		local x = sx * (w / 2 + WALL_FACE)
+		local x = sx * (w / 2 + (if cut then CUT_FACE else WALL_FACE))
 		for k, e in rs do
 			local ri = e.ri
 			local before, after = rs[k - 1], rs[k + 1]
@@ -1780,8 +2122,15 @@ for pc, rs in tunnelRuns do
 						end
 					end
 				end
-				table.insert(S, { p = at, out = out, roof = e.roof, cap = cap, ground = math.max(g, at.Y),
-					top = if e.roof then at.Y + TUNNEL_CLEAR else math.max(g + 1, at.Y + 3) })
+				local top = if e.roof then at.Y + TUNNEL_CLEAR else math.max(g + 1, at.Y + 3)
+				if cut then -- the highest ground out to CUT_LEVEL; no wall where that is less than 3 above the road
+					local high = g
+					for o = WALL_THICK + 9, CUT_LEVEL, 4 do
+						high = math.max(high, groundY(at.X + out.X * o, at.Z + out.Z * o, at.Y + 400) or -math.huge)
+					end
+					top = if high - at.Y > 3 then high + 1 else at.Y
+				end
+				table.insert(S, { p = at, out = out, roof = e.roof, cap = cap, ground = math.max(g, at.Y), top = top })
 			end
 		end
 		-- Open stretches: no steeper than 1 stud per WALL_STEP, upward only.
@@ -1846,7 +2195,12 @@ for pc, rs in tunnelRuns do
 				wd.Parent = shell
 				count.TunnelShell += 1
 			end
-			table.insert(_G.MapV2Walls, { road = r.id, side = sx, roof = p.roof, a = Vector3.new(p.p.X, pt, p.p.Z), b = Vector3.new(q.p.X, qt, q.p.Z), capA = p.cap < p.top, capB = q.cap < q.top })
+			if cut and pt - p.p.Y >= CUT_RAIL and qt - q.p.Y >= CUT_RAIL and p.cap == math.huge and q.cap == math.huge then
+				local f, t = Vector3.new(p.p.X, pt, p.p.Z) + out, Vector3.new(q.p.X, qt, q.p.Z) + out
+				part(F.Expressway, "WallRail", Vector3.new(0.8, 3, (t - f).Magnitude + 0.1), CFrame.lookAt(f, t) * CFrame.new(0, 1.5, -(t - f).Magnitude / 2), C.rail, Enum.Material.Metal, r.id)
+				wallRails += 1
+			end
+			table.insert(_G.MapV2Walls, { cut = cut, road = r.id, side = sx, roof = p.roof, a = Vector3.new(p.p.X, pt, p.p.Z), b = Vector3.new(q.p.X, qt, q.p.Z), capA = p.cap < p.top, capB = q.cap < q.top })
 		end
 		local a = 1
 		while a < #S do
@@ -1880,9 +2234,67 @@ for pc, rs in tunnelRuns do
 		for k, st in S do
 			if not st.roof and stands(st) then
 				local nx = S[math.min(k + 1, #S)].p - S[math.max(k - 1, 1)].p
-				table.insert(backfill, { p = st.p, out = st.out, dir = Vector3.new(nx.X, 0, nx.Z).Unit, top = math.min(st.top, st.cap) })
+				table.insert(backfill, { p = st.p, out = st.out, dir = Vector3.new(nx.X, 0, nx.Z).Unit, top = math.min(st.top, st.cap), cut = cut })
 			end
 		end
+	end
+end
+
+-- M2c: the outer wall of a ramp that runs onto a deck goes on past the ramp's own end, until it stands on the deck's wall line.
+for _, rd in RD do
+	local other = rd.r.cls == "ramp" and rd.r.mode == "elevated" and stemOf[rd][#rd.P]
+	if not other or other.r.mode ~= "elevated" then
+		continue
+	end
+	for _, sx in { -1, 1 } do
+		local from: Vector3? = nil
+		for i = 2, #rd.P do
+			if rd.inside[i] ~= other then
+				continue
+			end
+			local a, b = rd.P[i - 1], rd.P[i]
+			if not rd.inside[i - 1] then
+				a = (cutPoints(rd, a, b, other))
+			end
+			local d = Vector3.new(b.X - a.X, 0, b.Z - a.Z).Unit
+			local n = math.ceil(flat(b - a) / 4)
+			for k = 0, n do
+				local p = a:Lerp(b, k / n) + Vector3.new(-d.Z, 0, d.X) * sx * (rd.w / 2 + 0.5)
+				local h = near(p, 60, rd)[other]
+				local free = h and h.d > other.w / 2
+				if from and (free or flat(p - from) < 8) and flat(p - from) > 0.5 then
+					part(F.Expressway, "DeckWall", Vector3.new(1, DECK_THICK + 3, (p - from).Magnitude + 0.6),
+						CFrame.lookAt(from, p) * CFrame.new(0, (3 - DECK_THICK) / 2, -(p - from).Magnitude / 2), C.concrete, Enum.Material.Concrete, rd.r.id)
+					wallCount += 1
+				end
+				from = if free then p else nil
+			end
+		end
+	end
+end
+-- M2c: under each end of a bridge over a cut, a block from behind the cut's wall back to the end of the deck.
+for id, cut in CUTS do
+	local low, over
+	for _, rd in RD do
+		low = if rd.r.id == id then rd else low
+		over = if rd.r.id == cut.bridge then rd else over
+	end
+	for _, e in if low and over then { 1, #over.P } else {} do
+		local q = over.P[e]
+		local h = near(q, 120, over)[low]
+		local c = nil
+		for i = 2, #low.P do
+			if low.arc[i] >= h.s then
+				c = low.P[i - 1]:Lerp(low.P[i], (h.s - low.arc[i - 1]) / (low.arc[i] - low.arc[i - 1]))
+				break
+			end
+		end
+		local out = Vector3.new(q.X - c.X, 0, q.Z - c.Z).Unit
+		local near0, far0 = low.w / 2 + CUT_FACE + 9, h.d
+		local top = math.min(over.P[1].Y, over.P[#over.P].Y) - DECK_THICK - 0.05
+		local foot = c.Y - 3
+		part(F.Expressway, "Abutment", Vector3.new(over.w + 4, top - foot, far0 - near0), CFrame.lookAlong(Vector3.new(c.X, (top + foot) / 2, c.Z) + out * (near0 + far0) / 2, out),
+			C.concrete, Enum.Material.Concrete, over.r.id)
 	end
 end
 
@@ -2500,6 +2912,17 @@ if not SURFACE_ONLY then
 			end
 		end
 	end
+	-- M2c: no gap under the deck's edge where a ground ramp leaves it.
+	for _, rd in RD do
+		local other = rd.r.cls == "ramp" and rd.r.mode == "ground" and stemOf[rd][1]
+		if other and other.r.mode == "elevated" then
+			for i = 1, #rd.P do
+				if rd.arc[i] < 100 then
+					workspace.Terrain:FillCylinder(CFrame.new(rd.P[i] - Vector3.new(0, DECK_THICK + 0.6 + 6, 0)), 12, rd.w / 2 + 10, Enum.Material.Ground)
+				end
+			end
+		end
+	end
 	for _, pd in pads do
 		workspace.Terrain:FillCylinder(pd.cf * CFrame.new(0, -THICK - (pd.depth or 12) / 2, 0), pd.depth or 12, pd.r, Enum.Material.Ground)
 	end
@@ -2547,9 +2970,16 @@ if not SURFACE_ONLY then
 	local banks = {}
 	for _, f in backfill do
 		breathe()
-		for o = WALL_THICK + 1, WALL_THICK + 25, 4 do
+		-- M2c: beside a cut, level out to the bank of the cut, if there is one within 70 studs.
+		local level = false
+		if f.cut then
+			for o = WALL_THICK + 4, 70, 4 do
+				level = level or (groundY(f.p.X + f.out.X * o, f.p.Z + f.out.Z * o, f.top + 60) or -math.huge) > f.top - 1.3
+			end
+		end
+		for o = WALL_THICK + 1, if level then 69 else WALL_THICK + 25, 4 do
 			local p = f.p + f.out * (o + 3)
-			local want = f.top - 0.3 - math.max(o - WALL_THICK - 5, 0) / 2
+			local want = f.top - 0.3 - (if level then 0 else math.max(o - WALL_THICK - 5, 0) / 2)
 			local g = groundY(p.X, p.Z, want + 60) or f.p.Y
 			if g > want - 0.3 then
 				break
@@ -2561,6 +2991,14 @@ if not SURFACE_ONLY then
 	end
 	for _, b in banks do
 		workspace.Terrain:FillBlock(b.cf, b.size, Enum.Material.Grass)
+	end
+	for _, d in DIPS do
+		for x = d.x0, d.x1, 2 do
+			local y = d.y0 + (d.y1 - d.y0) * (x - d.x0) / (d.x1 - d.x0)
+			for z = d.z0, d.z1, 4 do
+				workspace.Terrain:FillBlock(CFrame.new(x, y - (z - d.z0) * 0.075 - 3, z), Vector3.new(4, 6, 4), Enum.Material.Grass)
+			end
+		end
 	end
 
 	-- M2b3: ground left standing on the strip at the foot of the tunnel walls. The same cut twice empties a voxel no further, so each
@@ -2651,7 +3089,7 @@ if not SURFACE_ONLY then
 		local mats, occ = workspace.Terrain:ReadVoxels(region, 4)
 		local base = region.CFrame.Position - region.Size / 2
 		local changed, water = false, false
-		for x, plane in mats do
+		for x, plane in ipairs(mats) do -- ipairs: the table also has a Size key
 			for y, row in plane do
 				for z, m in row do
 					if m == Enum.Material.Water then
@@ -2692,8 +3130,8 @@ local railBy = {}
 for cls, len in railClasses do
 	table.insert(railBy, ("%s %.0f"):format(cls, len))
 end
-local msg = string.format("BuildRoads%s: strips %d (%d wedges), joints left not flush %d [%s], bends with a pinched inside %d; rail length %.0f (%s); Roads %d, Expressway %d, Touge %d, TunnelShell %d; points merged away %d; mouth cuts %d (shared-node yields %d, junction pads %d); corner patches %d (%s); slivers filled %d; curve wedges %d (widest gap left %.2f); turnaround pads %d, barrier rows %d (no room for a circle: %s); open ends %d%s; rails %d, deck walls %d, kerbs %d, portal faces %d; tunnel boxes %d; conform %d (fills %d, skirt chunks %d); terrain sweep passes %d, spots left %d, at tunnel walls %d; tunnels covered/open %s; roads without parts: %s",
-	if SURFACE_ONLY then " (surface only, no terrain writes)" else "", strips, stripWedges, unflush, unflushAt, sharp, railLen, table.concat(railBy, ", "),
+local msg = string.format("BuildRoads%s: gores %d, wall rails %d; strips %d (%d wedges), joints left not flush %d [%s], bends with a pinched inside %d; rail length %.0f (%s); Roads %d, Expressway %d, Touge %d, TunnelShell %d; points merged away %d; mouth cuts %d (shared-node yields %d, junction pads %d); corner patches %d (%s); slivers filled %d; curve wedges %d (widest gap left %.2f); turnaround pads %d, barrier rows %d (no room for a circle: %s); open ends %d%s; rails %d, deck walls %d, kerbs %d, portal faces %d; tunnel boxes %d; conform %d (fills %d, skirt chunks %d); terrain sweep passes %d, spots left %d, at tunnel walls %d; tunnels covered/open %s; roads without parts: %s",
+	if SURFACE_ONLY then " (surface only, no terrain writes)" else "", gores, wallRails, strips, stripWedges, unflush, unflushAt, sharp, railLen, table.concat(railBy, ", "),
 	count.Roads, count.Expressway, count.Touge, count.TunnelShell, count.merged, nCuts, sharedCount, junctionPads, cornerPatches, table.concat(pl, ", "), slivers, jointWedges, jointGap, turnPads, stubs, table.concat(noCircle, ", "), #openEnds, if #openEnds > 0 then " [" .. table.concat(openEnds, "; ") .. "]" else "", railCount, wallCount, kerbs, portalCount, #carve, #conform, #fills, #skirts, lumpPasses, #lumps, shoulderLeft,
 	table.concat(tl, ", "), #missing == 0 and "none" or table.concat(missing, ", "))
 print(msg)

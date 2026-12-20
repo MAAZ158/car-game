@@ -3,6 +3,64 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-20 — Map M2c: interchanges IC1–IC3, coast underpasses U3 and U7, signals (branch `map-v2`)
+- **Data v4.14, terrain re-imported by the owner.** Δ: RB3 −0.08, RB5 −0.10, K1 −0.19, SUMMIT +0.01, X1 −0.32. All six tools built once in order, BuildRoads and BuildJunctions with `SURFACE_ONLY = false`. Both are committed as `true`.
+- **New in the tools:**
+  - BuildRoads: ramps as their own class (they yield to every road they join), forks, gores with a 2-wide nose, retaining walls with rails on top in the U3 and U7 cuts, abutments. The Kurogane dip fix from M2b3 is now in the tool and held on this import.
+  - BuildJunctions: signals from `markers.signals` (pole, head, stop line 6 before the junction), name and "16 studs" boards on both underpasses.
+- **Per junction:**
+
+| | Parts | Clear height | Largest step on its paths |
+|---|---|---|---|
+| IC1 | 379 | – | 0.26 |
+| IC2 | 1,076 | ring over Central Ave 53 | 0.14 |
+| IC3 | 496 | – | 0.20 |
+| U3 | 1,513 | 17.0 north lanes, 16.4 south lanes | 0.17 |
+| U7 | 34 (without the cut walls) | 16.9 / 16.8 | 0.20 |
+
+  26 path runs (13 both ways): 0 off-road, 0 props, except the test line IC3 south → link, which cuts the corner at the ramp's deck wall (4409, 42). The car drove that route without touching it.
+- **Heights changed in the tool, because v4.14's profile has breaks** (for the map Claude; only Y, `roads.json` untouched):
+  - ic2_n / ic2_s climb about 6.5% instead of 6, so they are level before they overlap the ring deck.
+  - ic3_n / ic3_s: the data breaks by 14.5% in one step at the split; now a smooth curve from the link's −8.5%.
+  - ic1_ramp: 3.6 below the spur where it leaves it; now follows the spur.
+  - market_st z 3780–3900 and beach_rd z 3930–4010: one-step breaks of about 8% softened.
+- **Gates that FAIL:**
+  - **Surface lips:** 692,815 samples, two over 0.10: 0.153 at torii_lane/shrine_rd_2 (−2364, −3067), as in M2b3, and **0.121 at kita_2 (−1020, −590), new**. Not fixed.
+  - **Smooth ride:** D2 **3.16** (limit 3, as M2b3). A5 2.41, I3 2.63, J3 2.61 pass. Elsewhere 239 of 49,592 samples over 4%; the ten worst are the same as in M2b3 and no ramp is among them.
+  - **Rails on ramps:** 80.5% (3,699 of 4,593 studs, 150 parts), under the 85% target.
+- **Other gates, PASS:**
+  - Rails overall 89.7% (7,681 parts, 273,075 of 304,477 studs): hill climb 99.4, exit 98.0, skyline 97.4, pass 95.0, circuit 93.3, highway 89.5, local 89.5, connector 86.6, arterial 85.1. Plus 66 rails on the cut walls. 0 in a lane, at a spawn or across a plot.
+  - Old junctions: 97 pairs, 0 off-road, 0 props. Open ends: the 4 pier ends. Curve joints 0.02. Terrain above a road 0 of 169,139.
+  - Walls: top jump 0.04, offset 0.17, gaps behind 0. Headroom U1 23.7, U6 7.0 (has its barrier sign).
+  - Pillars: 134, the nearest 6.3 from a ground road.
+  - Mini map 210,395 bytes in 2 chunks; all 9 ramps have slabs it draws.
+- **Playtest** (same car and script, 50 studs/s; largest vertical jolt / 99th percentile). All 31 arrived, upright ≥ 0.98:
+
+| New route | Jolt | M2b3 route | M2b3 | Now |
+|---|---|---|---|---|
+| IC1 onto Kagero Pass / back | 0.58 / 0.27, 0.69 / 0.33 | RB4 east | 0.50 / 0.37 | 0.65 / 0.40 |
+| IC2 north / back | 0.33 / 0.20, 0.32 / 0.17 | RB4 west | 0.89 / 0.30 | 0.73 / 0.33 |
+| IC2 south | 0.37 / 0.20 | RB5 | 0.59 / 0.34 | 0.63 / 0.37 |
+| IC3 north | 0.65 / 0.35 | RB1 | 0.59 / 0.36 | 0.50 / 0.30 |
+| IC3 south / back | 0.54 / 0.27, 0.69 / 0.30 | Hakuren Rd through HC | 0.77 / 0.55 | 1.19 / 0.43 |
+| U3 ramp nw | 0.31 / 0.19 | Hill climb start | 0.85 / 0.51 | 0.94 / 0.40 |
+| U3 ramp ne | 0.48 / 0.19 | J1 | 0.42 / 0.32 | 0.41 / 0.23 |
+| U3 ramp sw | 0.55 / 0.21 | U1 | 0.38 / 0.16 | 0.22 / 0.15 |
+| U3 ramp se * | 1.08 / 0.55 | U6 | 0.22 / 0.17 | 0.48 / 0.26 |
+| Highway through U3 | 0.28 / 0.19 | Market St into RB4 | 0.63 / 0.42 | 0.55 / 0.42 |
+| Market St over U3 | 0.24 / 0.20 | K4 onto Kagero Pass | 0.79 / 0.41 | 0.72 / 0.36 |
+| Highway over U7 | 0.29 / 0.15 | Lake Loop | 0.29 / 0.16 | 0.17 / 0.13 |
+| Beach Rd under U7 | 0.33 / 0.18 | Hanazono West Lane | 0.35 / 0.20 | 0.24 / 0.15 |
+| Sakura Coast, west → east (175 s) | 0.36 / 0.17 | Route 6 tunnel A | 1.53 / 0.41 | 1.25 / 0.32 |
+
+  * At a steady 50 the car ran wide in the right-angle turn off Market St and brushed the outer rail (50 → 40). Nothing stands in the lane.
+- **Not done as written:** IC2's gore is paved only for the last 33 studs, because higher up the ramp is still below the ring. In the cuts the wall is the barrier instead of a separate edge rail. The new ramps have no direction signs.
+- **Parts:** Roads 6,976, Expressway 41,203 (was 38,155), Touge 2,928, JunctionProps 1,368, TunnelShell 1,925: 54,400 against about 51,000 in M2b3.
+- **`src/`:** nothing uses `sakura_coast` or the old junction ids. `outer_loop` in `markers.json` still lists only `sakura_coast`, which is now three pieces (`sakura_coast`, `sakura_coast_br1`, `sakura_coast_2`): whoever builds races must chain them.
+- **Not checked:** driving by hand, the back runs of the U3 ramps and IC3 north with a car, frame rate on a phone. Beside roads there are 796 low earth bumps, none on a road.
+- **Previews:** `Assets/Previews/2026-12-20_map-m2c/`. From above, Studio's low-detail terrain still covers bits of road in the IC3 and U7 shots; in the place the road is clear.
+- **Next:** owner saves the place (File > Save) and drives the new junctions.
+
 ## 2026-12-20 — Map M2b3: eased grades, rails on rural roads and roundabouts, smooth underpass walls (branch `map-v2`)
 - **Data v4.13, terrain re-imported by the owner.** Δ: RB3 −0.08, RB5 −0.10, K1 −0.19, SUMMIT +0.01, X1 −0.32. All six tools built in order, then BuildRoads and BuildJunctions again with `SURFACE_ONLY = true` (a hole at farm_rd; the inner edge of Central Circuit had no rail, because a closed loop counted as too short to build). Both are committed as `true`, the safe rerun; BuildRoads needs `false` once after each terrain import.
 - **The owner's shots:**

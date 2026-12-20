@@ -1,8 +1,8 @@
 # Map v2: how the map is made (workflow, data, tools, status)
 
 A self-contained overview of the new map for the Roblox car game: what it is, how it is produced, how it is
-built in Roblox Studio, how it is checked, and where it stands. State as of **20 Dec 2026, data v4.13, stage M2b3**
-(branch `map-v2`; after the owner's hand drive of M2b2).
+built in Roblox Studio, how it is checked, and where it stands. State as of **20 Dec 2026, data v4.14, stage M2c**
+(branch `map-v2`; not yet driven by hand).
 
 All sizes are Roblox **studs**. Y is height, **north is −Z**. Images are in `Assets/Previews/` and are linked below
 with paths relative to this file.
@@ -228,6 +228,27 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 | M1g | v4.8 | Owner's test-drive fixes: curve wedges, junction pads, turnaround pads, barriers; 55 loose road ends joined or trimmed in the data; mini map split into chunks | open ends FAIL: 12 (8 in the data, 4 pier ends with kerbs); junction step FAIL: 44 pairs (0.02%) at 14 places, max 1.08; all other gates pass; mini map 196,453 in 2 chunks |
 | M1h | v4.9 | Road ends snap to centrelines, midtown_2 / torii_lane / r7_access fixed in the data; terrain sweep, square pads at right-angle turns | open ends PASS; junction step FAIL: 43 pairs (0.02%) at 16 places, max 1.08; all other gates pass; mini map 193,983 in 2 chunks |
 | M1i | v4.10 | Mountain spring and stream above Ryusei Falls; fold-backs fixed and OSM-bound stubs kept in the data; corner patches | junction step FAIL: 48 pairs (0.02%) at 16 places, max 1.08; stream surface 4–14 below the expected height; all other gates pass; mini map 194,720 in 2 chunks |
+
+### M2c gate results
+Data v4.14, terrain re-imported, everything rebuilt. New: interchanges IC1–IC3, underpasses U3 and U7, signals at IC2, U3 north and U3 south.
+
+| Gate | Result |
+|---|---|
+| Surface lips ≤ 0.10 | FAIL at two spots: 0.153 at torii_lane/shrine_rd_2 (−2364, −3067), as before; 0.121 at kita_2 (−1020, −590), new; 692,815 samples |
+| Smooth ride | FAIL: D2 3.16% (limit 3), as before; A5 2.41, I3 2.63, J3 2.61 pass. Elsewhere 239 of 49,592 samples over 4%, worst 15.2 (ridge_link) |
+| New junction paths (13, both ways) | PASS: 0 off-road, largest step 0.26 (limit 1.2) |
+| Old junction paths (97 arm pairs) | PASS: 0 off-road, 0 props |
+| Headroom ≥ 16 | PASS: U3 17.0 / 16.4, U7 16.9 / 16.8, U1 23.7. U6 7.0, signed as a low barrier |
+| Open ends, curve joints, terrain above a road | PASS: 4 pier ends only; widest gap 0.02; 0 of 169,139 |
+| Rail coverage ≥ 85% | Overall 89.7%, 7,681 parts, 273,075 studs. FAIL for ramps: 80.5%. Every other class passes, lowest arterial 85.1% |
+| Walls (tunnels and the two cuts) | PASS: top jump 0.04, offset 0.17, gaps behind 0 |
+| Pillars | PASS: 134, nearest 6.3 from a ground road |
+| Mini map | PASS: 210,395 bytes, 2 chunks, all 9 ramps drawn |
+| Playtest | PASS: 31 routes arrived, upright ≥ 0.98; Sakura Coast end to end 0.36 / 0.17 |
+| Parts | Roads 6,976, Expressway 41,203, Touge 2,928, JunctionProps 1,368, TunnelShell 1,925 |
+
+BuildRoads changes some heights of v4.14 where its grade breaks (ic1_ramp, ic2_n/s, ic3_n/s, market_st, beach_rd); the list and the
+playtest table are in `Assets/PROGRESS_ASSETS.md`. Previews: `Assets/Previews/2026-12-20_map-m2c/`.
 
 ### M2b3 gate results
 Data v4.13, terrain re-imported, everything rebuilt.

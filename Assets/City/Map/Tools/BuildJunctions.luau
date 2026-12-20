@@ -25,6 +25,8 @@ local MOUTH = 8 -- the rim rail opens at an arm for the arm's width and this muc
 -- docks_rd starts, and the ring runs beside ring_frontage there, not over it.
 local DRESS = { { "U1", "ring", "kirigaoka_gate", "Kirigaoka Gate" }, { "U6", "ring", "dockside", "Dockside" } }
 local WING = 12 -- a wedge of wall this long runs down from each portal corner
+-- Bridges over a cut (M2c): junction, bridge, the road under it, the name on the portal band.
+local BRIDGES = { { "U3", "market_st_br1", "sakura_coast", "Market St" }, { "U7", "sakura_coast_br1", "beach_rd", "Beach Road" } }
 local COVER = 200 -- length of a covered underpass, centred on the deck
 
 type Spec = { kind: string, size: number, arms: { [string]: number }, names: { [string]: string }? }
@@ -43,7 +45,7 @@ local SPECS: { [string]: Spec } = {
 		names = { ring_frontage = "Shinbaya Core", beach_rd = "Yuhi Beach", forest_rdW = "Ginmon", forest_rdE = "Sakura Forest" } },
 }
 local ORDER = { "RB1", "RB2", "RB3", "RB4", "RB5", "RB6", "RB7", "HC", "X1" }
-local GREEN = { highway = true, pass = true, skyline = true, exit = true, hillclimb = true }
+local GREEN = { highway = true, pass = true, skyline = true, exit = true, hillclimb = true, ramp = true }
 
 local C = {
 	road = Color3.fromRGB(28, 28, 32),
@@ -66,7 +68,8 @@ local function readJson(prefix: string): any
 	end
 	return HttpService:JSONDecode(table.concat(t))
 end
-local roads, centres = readJson("Part").roads, readJson("Markers").junctions
+local markers = readJson("Markers")
+local roads, centres = readJson("Part").roads, markers.junctions
 
 -- Clear the previous build
 for _, p in CollectionService:GetTagged(TAG) do
@@ -944,6 +947,25 @@ for _, id in ORDER do
 		id, destroyed, shortened, Y, centre.Y, math.sqrt(gx * gx + gz * gz) * 100, off, rails, table.concat(grades, ", "), maxCut, maxFill, passes, left, rimRail, n0, table.concat(mouthLens, "/")))
 end
 
+local function clearanceBoard(cf: CFrame, w: number, words: string, back: Color3, ink: Color3, id: string)
+	local board = make("Part", props, "ClearanceBoard", Vector3.new(w, 5, 0.5), cf, back, Enum.Material.SmoothPlastic, id)
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = Enum.NormalId.Front
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 25
+	local text = Instance.new("TextLabel")
+	text.Size = UDim2.fromScale(0.94, 0.84)
+	text.Position = UDim2.fromScale(0.03, 0.08)
+	text.BackgroundTransparency = 1
+	text.Font = Enum.Font.GothamBold
+	text.TextColor3 = ink
+	text.TextScaled = true
+	text.Text = words
+	text.Parent = gui
+	gui.Parent = board
+end
+local YELLOW = Color3.fromRGB(255, 205, 0)
+
 -- Covered underpasses: walls, a roof at the deck's underside and a portal face at each end, COVER studs along the ground road.
 for _, u in DRESS do
 	local function byId(id: string): any
@@ -1028,22 +1050,8 @@ for _, u in DRESS do
 		local p, out = at(e[1]), dirAt(e[1]) * e[2]
 		local face = CFrame.lookAlong(Vector3.new(p.X, under - 3, p.Z), out)
 		make("Part", props, "PortalBand", Vector3.new(2 * wallX + 4, 6, 2), face, C.concrete, Enum.Material.Concrete, u[1])
-		for _, b in { { x = -13, w = 36, text = u[4], back = C.cityBoard, ink = C.white }, { x = 20, w = 24, text = "16 studs", back = Color3.fromRGB(255, 205, 0), ink = C.black } } do
-			local board = make("Part", props, "ClearanceBoard", Vector3.new(b.w, 5, 0.5), face * CFrame.new(b.x, 0, -1.25), b.back, Enum.Material.SmoothPlastic, u[1])
-			local gui = Instance.new("SurfaceGui")
-			gui.Face = Enum.NormalId.Front
-			gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-			gui.PixelsPerStud = 25
-			local text = Instance.new("TextLabel")
-			text.Size = UDim2.fromScale(0.94, 0.84)
-			text.Position = UDim2.fromScale(0.03, 0.08)
-			text.BackgroundTransparency = 1
-			text.Font = Enum.Font.GothamBold
-			text.TextColor3 = b.ink
-			text.TextScaled = true
-			text.Text = b.text
-			text.Parent = gui
-			gui.Parent = board
+		for _, b in { { x = -13, w = 36, text = u[4], back = C.cityBoard, ink = C.white }, { x = 20, w = 24, text = "16 studs", back = YELLOW, ink = C.black } } do
+			clearanceBoard(face * CFrame.new(b.x, 0, -1.25), b.w, b.text, b.back, b.ink, u[1])
 		end
 	end
 	-- Wing walls: from each portal corner a wedge runs down to the ground, inner face in line with the wall's.
@@ -1078,6 +1086,119 @@ for _, u in DRESS do
 	end
 	table.insert(report, ("%s: covered underpass %d long over %s, headroom %.1f to the roof, %.1f under the portal bands"):format(u[1], COVER, road.id, low,
 		under - 6 - math.max(at(s0).Y, at(s1).Y)))
+end
+
+-- M2c: the centreline point of r nearest to p (horizontal): the point, its distance, and the road's direction there.
+local function nearest(r: any, p: Vector3): (Vector3, number, Vector3)
+	local best, at, dir = math.huge, p, Vector3.zAxis
+	for i = 2, #r.points do
+		local a, b = Vector3.new(table.unpack(r.points[i - 1])), Vector3.new(table.unpack(r.points[i]))
+		local d = flat(b - a)
+		local q = a:Lerp(b, math.clamp(flat(p - a):Dot(d) / math.max(d:Dot(d), 0.01), 0, 1))
+		local miss = flat(q - p).Magnitude
+		if miss < best then
+			best, at, dir = miss, q, d.Unit
+		end
+	end
+	return at, best, dir
+end
+local roadById: { [string]: any } = {}
+for _, r in roads do
+	roadById[r.id] = r
+end
+
+-- M2c: a portal face on each side of a bridge over a cut, from the deck's underside up. BuildRoads makes the walls and the deck.
+for _, u in BRIDGES do
+	local deck, road = roadById[u[2]], roadById[u[3]]
+	local P = deck.points
+	local mid = Vector3.new(table.unpack(P[math.ceil(#P / 2)]))
+	local c, _, along = nearest(road, mid)
+	local cross = Vector3.new(-along.Z, 0, along.X)
+	local a, b = nearest(deck, c - cross * road.width / 2), nearest(deck, c + cross * road.width / 2)
+	local way = (b - a).Unit
+	for _, side in { -1, 1 } do
+		local out = flat(way):Cross(Vector3.yAxis).Unit * side
+		local x = 0 -- a deck with a bend: the band stands outside its widest point
+		for _, q in P do
+			local v = Vector3.new(table.unpack(q)) - a
+			if v:Dot(way) > 0 and v:Dot(way) < (b - a).Magnitude then
+				x = math.max(x, v:Dot(out))
+			end
+		end
+		local at = (a + b) / 2 + out * (x + deck.width / 2 + 2)
+		local face = CFrame.lookAlong(at - Vector3.new(0, 1, 0), out)
+		face *= CFrame.Angles(0, 0, math.asin(way.Y) * math.sign(face.RightVector:Dot(way))) -- level across, sloping with the deck
+		make("Part", props, "PortalBand", Vector3.new(road.width + 12, 6, 2), face, C.concrete, Enum.Material.Concrete, u[1])
+		clearanceBoard(face * CFrame.new(-13, 0, -1.25), 36, u[4], C.cityBoard, C.white, u[1])
+		clearanceBoard(face * CFrame.new(20, 0, -1.25), 24, "16 studs", YELLOW, C.black, u[1])
+	end
+	table.insert(report, ("%s: portal faces on %s over %s"):format(u[1], u[2], u[3]))
+end
+
+-- M2c: traffic lights (markers.signals), visual only: on every approach a pole on the left kerb and a stop line 6 before the junction.
+local paved = include({ city.Roads, city.Expressway, city.Touge })
+for _, sg in markers.signals or {} do
+	local centre = Vector3.new(table.unpack(sg.pos))
+	local poles = 0
+	for _, rid in sg.roads do
+		local r = roadById[rid]
+		local k, best = 1, math.huge
+		for i, q in r.points do
+			local d = flat(Vector3.new(table.unpack(q)) - centre).Magnitude
+			if d < best then
+				best, k = d, i
+			end
+		end
+		for _, step in { -1, 1 } do
+			local walked, done = 0, false
+			local i = k
+			local e = r.points[if step == 1 then #r.points else 1]
+			if flat(Vector3.new(table.unpack(e)) - centre).Magnitude < 60 then -- the road starts here: no approach on this side
+				continue
+			end
+			while not done and r.points[i + step] and walked < 160 do
+				local a, b = Vector3.new(table.unpack(r.points[i])), Vector3.new(table.unpack(r.points[i + step]))
+				local L = flat(b - a).Magnitude
+				for t = 0, L, 1 do
+					local p, out = a:Lerp(b, t / L), flat(b - a).Unit
+					local right = Vector3.new(out.Z, 0, -out.X) -- as seen driving in
+					local clear = true
+					for _, oid in sg.roads do
+						if oid ~= rid then
+							for _, x in { 0, -r.width / 2 } do
+								local _, d = nearest(roadById[oid], p + right * x)
+								clear = clear and d > roadById[oid].width / 2 + 6
+							end
+						end
+					end
+					if clear then
+						done = true
+						local h = workspace:Raycast(p - right * r.width / 4 + Vector3.new(0, 6, 0), Vector3.new(0, -14, 0), paved)
+						if h then
+							local look = (-out + h.Normal * out:Dot(h.Normal)).Unit
+							local line = make("Part", props, "Paint", Vector3.new(r.width / 2 - 2, 0.05, 2), CFrame.lookAlong(h.Position, look, h.Normal) * CFrame.new(0, 0.025, 0),
+								C.white, Enum.Material.SmoothPlastic, sg.id)
+							line.CanCollide, line.CanTouch, line.CanQuery, line.CastShadow = false, false, false, false
+						end
+						local base = CFrame.lookAlong(p - right * (r.width / 2 + 3.5), right) -- the arm reaches over the lanes
+						make("Part", props, "SignalPole", Vector3.new(1, 21, 1), base * CFrame.new(0, 7.5, 0), C.steel, Enum.Material.Metal, sg.id)
+						make("Part", props, "SignalArm", Vector3.new(0.6, 0.6, 10), base * CFrame.new(0, 17.5, -5), C.steel, Enum.Material.Metal, sg.id)
+						local head = CFrame.lookAlong((base * CFrame.new(0, 14.2, -9)).Position, out)
+						make("Part", props, "SignalHead", Vector3.new(2, 6, 2), head, C.black, Enum.Material.SmoothPlastic, sg.id)
+						for j, col in { Color3.fromRGB(255, 50, 40), Color3.fromRGB(255, 180, 30), Color3.fromRGB(50, 230, 110) } do
+							make("Part", props, "SignalLamp", Vector3.new(0.3, 1.5, 1.5), head * CFrame.new(0, 2 - (j - 1) * 2, -1.05) * CFrame.Angles(0, math.pi / 2, 0), col, Enum.Material.Neon,
+								sg.id).Shape = Enum.PartType.Cylinder
+						end
+						poles += 1
+						break
+					end
+				end
+				walked += L
+				i += step
+			end
+		end
+	end
+	table.insert(report, ("%s: %d signal poles"):format(sg.id, poles))
 end
 
 local counts = {}
