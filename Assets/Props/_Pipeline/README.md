@@ -31,6 +31,7 @@ Same shape as the car factory (`Assets/Cars/_Pipeline/`), but nothing comes from
   "materials": {"metal_dark": {"colour": [0.18, 0.18, 0.2], "metal": 0.8, "rough": 0.45}, "lamp_warm": {"colour": [1, 0.94, 0.82]}},
   "triangles": 800,                     // total budget; every part also ≤ 20,000 (Roblox)
   "lod_triangles": null,                // or a number: also exports <Prop>_LOD.fbx (forests, repeated props)
+  "variants": 1,                        // n > 1: build.py runs n times with VARIANT = 1..n, exports <Prop>_V1.fbx …
   "tags": ["StreetLight"],
   "approved": false
 }
@@ -45,7 +46,9 @@ parts ≤ 2,048 studs on every axis.
   in Roblox). Foliage and real surface detail use their own texture in `Textures/` (≤ 1024 px). See-through cards need `"alpha": true` on the material.
 - No hidden faces, nothing floating (every piece touches the part it belongs to), normals outward, UVs on everything.
 - Round things: 8 to 16 sides, decided by size. Small bevels only where they show from a car.
-- Deterministic: the same `build.py` gives the same mesh (seeded randomness).
+- Deterministic: the same `build.py` gives the same mesh (seeded randomness). Variants differ only through `VARIANT` (shape, height, density).
+- Foliage: branches as tapered tubes, blossom as clusters of crossed textured cards (`lib.card`) with a generated alpha texture (`lib.texture`),
+  never single flowers as geometry and never solid blobs. Collision only on the trunk.
 
 ## Checks (`checks.py`, every build; `CHECK` lines are warnings, `STOP` lines fail the build)
 size within 5 % of `size_m` · pivot as declared · every part in `parts` present and nothing else · triangles within budget and ≤ 20,000 a part ·

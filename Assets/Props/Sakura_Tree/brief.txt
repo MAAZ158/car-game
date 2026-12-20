@@ -1,0 +1,9 @@
+Sakura Tree
+Location: Tokyo streets, parks, roadside verges, and scenic driving areas.
+Approximate size: 6–8 Roblox studs tall, with a canopy around 5–7 studs wide. Keep proportions natural and suitable for roadside placement.
+Appearance: A mature Japanese cherry blossom tree with a gently twisting dark-brown trunk, visible branching structure, and a broad rounded canopy densely covered in soft pink sakura blossoms. Add a small amount of fallen petals around the base only if practical.
+Colours and materials: Dark warm-brown textured bark; layered blossom clusters in pale pink, blush pink, and a few deeper pink accents. Use soft, readable materials that look good at normal Roblox driving-game camera distance.
+Glow: No glow or emissive materials.
+Collision: Yes. Use a simple, efficient collision shape around the trunk; the canopy and blossom clusters should not block vehicles.
+Variants: 3–4 variants with different trunk bends, canopy silhouettes, heights, and blossom density. Keep the same overall visual style.
+Performance: Optimise for real-time gameplay. Avoid excessive individual flower geometry; use efficient clustered geometry or textures where appropriate.
