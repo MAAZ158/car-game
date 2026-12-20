@@ -47,4 +47,10 @@ nothing. The percentage on the sheet is the share of the path on a drawn line; u
 - Two doors (one long door is found by itself; otherwise): delete `rear`, `belt_rear`, `window_rear` under `doors` and the hinges `Door_RL`, `Door_RR`. `mid` is then the door's back edge.
 - A badge it missed: add a box to `badges` (`x0, x1, y0, y1, z0, z1`, `fill` = `paint` or `black`; `flatten` only if it is raised).
 - Lamps in the colour of the paint: correct `outline` (points `|x|, z`).
+- Opt-in extras (a car without the key is built exactly as before; examples in the Kuro's `car.json`):
+  - `clean_glass_edges`: smooth window outlines (corners are rounded) with a black `frame` in metres. `side` in (y, z), both sides alike; `top` in (|x|, y) for windscreen and rear window, from the middle outwards and back.
+  - `clean_sill_edge`: a straight paint/black line at height `z` between the wheels, with clean paint up to `paint` metres above it.
+  - `chrome`: bumper outlines in (|x|, z) between two `y`. They become the part `Chrome`: bright metal, never in the shop's colour.
+  - `panels`: plain black four-cornered faces that close an opening, visible from the side where the points run counter-clockwise.
+  - `rim_style`: another rim from `library.py` (`STYLES`). Still one `Rim` mesh per wheel.
 - Too many triangles: add `"triangles": {"Trim": 5000}` (names and defaults: `TARGET` in `lowpoly.py`).

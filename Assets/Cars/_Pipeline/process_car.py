@@ -26,7 +26,8 @@ def main():
         os.makedirs(os.path.join(car, "Blender"), exist_ok=True); unzip(name, car); sheet = os.path.join(PREV, date+"_"+name.lower().replace("_", "-")+"-seams"); blender("raw", car); blender("propose", car, sheet, file=B("raw")); return print("Check sheet:", sheet, "\nNothing is cut yet. Correct car.json if needed, then set \"approved\": true and run build.")
     if not os.path.exists(cfg) or not json.load(open(cfg, encoding="utf8")).get("approved"): sys.exit("STOP: run propose first and approve its check sheet (\"approved\": true in car.json)")
     check = "--check" in sys.argv; os.makedirs(os.path.join(car, "Blender"), exist_ok=True)
-    if not os.path.exists(os.path.join(PIPE, "library.blend")): blender("library", None)
+    lib = [os.path.join(PIPE, "library"+e) for e in (".blend", ".py")]
+    if not os.path.exists(lib[0]) or os.path.getmtime(lib[0]) < os.path.getmtime(lib[1]): blender("library", None)      # missing, or older than its script (new rim styles)
     blender("raw", car); blender("split", car, file=B("raw")); blender("lowpoly", car, file=B("split"))
     tex = glob.glob(os.path.join(glob.escape(car), "Source", "**", "*_texture.png"), recursive=True)[0]; subprocess.run(["node", os.path.join(PIPE, "keep_xmp.js"), tex]+glob.glob(os.path.join(glob.escape(car), "Textures", "*.png")), check=True, stdout=subprocess.DEVNULL)
     blender("export", car, file=B("export")); blender("checks", car, *["compare"]*check, file=B("export"))

@@ -127,6 +127,7 @@ def build(out, interior):
     for s in (-1, 1):
         for lo, hi in (((.630, bt[0], -.07), (.640, -1.05, bt[1])), ((.630, bt[0], bt[1]-.015), (.78, -1.28, bt[1]))):
             add(interior, *box((min(lo[0]*s, hi[0]*s), lo[1], lo[2]), (max(lo[0]*s, hi[0]*s), hi[1], hi[2])))
+    for q in C.get("panels", []): add(body, q["points"], [(0, 1, 2), (0, 2, 3)])          # plain black faces that close an opening (car.json), seen from the side where the points run counter-clockwise
     up = lambda t: (t[..., 2] > ln[0]) & (t[..., 1] < ln[2]) & (t[..., 1] > ln[1])
     liner(out["Paint"], interior, up, .012, 260); liner(out["Trim"], interior, up, .012, 200)
     # ---- doors ----

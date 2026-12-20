@@ -24,6 +24,7 @@ def dress(paint, rim):
         if o.type != 'MESH' or k == "floor": continue
         if k in OPEN or k == "Body_Paint": put(o, mat(k, paint, .35, .2, coat=1, img=k.replace("_Paint", "")+"_Overlay.png", overlay=True))
         elif k.endswith("Glass"): put(o, glass)
+        elif k == "Chrome": put(o, mat(k, (.8, .8, .82), .15, 1))
         elif k.startswith("Headlight"): put(o, mat(k, (.9, .9, .88), .2, emit=.3))
         elif k.startswith("Taillight"): put(o, mat(k, (.55, .01, .01), .2, emit=.2))
         elif k.startswith("Reverse"): put(o, mat(k, (.8, .8, .8), .2))

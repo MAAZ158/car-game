@@ -50,16 +50,16 @@ for b in C["badges"]:
 
 # ---- branding in the texture: repaint the texels of the faces in each box ----
 c = P[tri].mean(1); H, W = T.shape[:2]
+def texels(t, pad):
+    a = uv[t]*[W, H]; lo = np.floor(a.min(0)-2).astype(int); hi = np.ceil(a.max(0)+2).astype(int)
+    gx, gy = np.meshgrid(np.arange(max(lo[0], 0), min(hi[0], W)), np.arange(max(lo[1], 0), min(hi[1], H))); p = np.stack([gx+.5, gy+.5], -1)
+    e1, e2 = a[1]-a[0], a[2]-a[0]; s = np.sign(e1[0]*e2[1]-e1[1]*e2[0]); ok = np.ones(gx.shape, bool)
+    for k in range(3):
+        d = a[(k+1) % 3]-a[k]; ok &= s*(d[0]*(p[..., 1]-a[k][1])-d[1]*(p[..., 0]-a[k][0]))/(np.hypot(*d)+1e-9) > -pad
+    return gy[ok], gx[ok]
 def repaint(sel, colour, pad=1.5):
     n = 0
-    for t in np.where(sel)[0]:
-        a = uv[t]*[W, H]; lo = np.floor(a.min(0)-2).astype(int); hi = np.ceil(a.max(0)+2).astype(int)
-        gx, gy = np.meshgrid(np.arange(max(lo[0], 0), min(hi[0], W)), np.arange(max(lo[1], 0), min(hi[1], H))); p = np.stack([gx+.5, gy+.5], -1)
-        e1, e2 = a[1]-a[0], a[2]-a[0]; s = np.sign(e1[0]*e2[1]-e1[1]*e2[0]); ok = np.ones(gx.shape, bool)
-        for k in range(3):
-            d = a[(k+1) % 3]-a[k]; ok &= s*(d[0]*(p[..., 1]-a[k][1])-d[1]*(p[..., 0]-a[k][0]))/(np.hypot(*d)+1e-9) > -pad
-        yy, xx = gy[ok], gx[ok]
-        T[yy, xx, :3] = colour; n += len(yy)
+    for t in np.where(sel)[0]: yy, xx = texels(t, pad); T[yy, xx, :3] = colour; n += len(yy)
     print("repainted faces", sel.sum(), "texels", n)
 box = lambda x0, x1, y0, y1, z0, z1: (c[:, 0] > x0) & (c[:, 0] < x1) & (c[:, 1] > y0) & (c[:, 1] < y1) & (c[:, 2] > z0) & (c[:, 2] < z1)
 for b in C["badges"]: print(b["name"], end=": "); repaint(box(*b["box"]), FILL[b["fill"]])
@@ -71,6 +71,26 @@ for b in C["specks"]: print(b["name"], end=": "); repaint(box(*b["box"]), FILL[b
 N = vnormals(P, tri); e_ = np.unique(np.sort(np.r_[tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]], 1), axis=0)
 for _ in range(4):                                                     # calm Meshy's small surface wobbles (shading only)
     q = N.copy(); np.add.at(q, e_[:, 0], N[e_[:, 1]]); np.add.at(q, e_[:, 1], N[e_[:, 0]]); N = q/(np.linalg.norm(q, axis=1)[:, None]+1e-9)
+# ---- clean edges (opt-in, car.json): the colour border follows a smooth line instead of Meshy's ragged texture ----
+CG, CS = C.get("clean_glass_edges"), C.get("clean_sill_edge")
+def zones(X, n):
+    """for points X with normals n: [(distance to the line, + on the black side; the points it is about; width of the clean paint next to it)], windows first"""
+    out = []; ax = abs(X[:, 0])
+    if CG:
+        q = C["doors"].get("mirror"); foot = np.zeros(len(X), bool) if not q else (X[:, 1] > q["y"][0]-.02) & (X[:, 1] < q["y"][1]+.04) & (X[:, 2] < q["z"][1]+.02) & ((ax > q["x"]-.02) | (X[:, 1] > q["y"][1]-.04))
+        for o in CG["side"]: out.append((seams.near(X[:, 1:], seams.rounded(o)), (ax > .55) & (X[:, 2] > C["glass"]["z"]) & (abs(n[:, 0]) > .5) & ~foot, .03))
+        for o in CG["top"]: out.append((seams.near(X[:, :2], seams.rounded(o+[[-x, y] for x, y in o[::-1] if x])), (X[:, 2] > C["glass"]["z"]) & (n[:, 2] > .3) & (abs(n[:, 0]) < .8), .03))
+    if CS: out.append((CS["z"]-X[:, 2], (ax > .55) & (X[:, 1] > CS["y"][0]) & (X[:, 1] < CS["y"][1]) & (X[:, 2] > -.25) & (X[:, 2] < .1), CS["paint"]))
+    return out
+def clean():
+    """the texture on both sides of those lines, texel by texel"""
+    for i, (d, ok, band) in enumerate(zones(P[tri].mean(1), N[tri].mean(1))):
+        ids = np.where(ok & (d > -band-.04))[0]; px, X = [], []
+        if not len(ids): raise SystemExit("STOP: clean edge %d in car.json touches nothing on the body" % i)
+        for t in ids:
+            yy, xx = texels(t, 1.5); a = uv[t]*[W, H]; w = (np.c_[xx+.5, yy+.5]-a[0])@np.linalg.pinv(np.array([a[1]-a[0], a[2]-a[0]])); px.append(np.c_[yy, xx]); X.append(P[tri[t, 0]]+w@(P[tri[t, 1:]]-P[tri[t, 0]]))
+        px, X = np.concatenate(px), np.concatenate(X); d = zones(X, np.zeros_like(X))[i][0]; k = d > -band; T[px[k, 0], px[k, 1], :3] = np.where(d[k, None] > 0, BLACK, PAINT); print("clean edge", i, "faces", len(ids), "texels", k.sum())
+clean()
 BARY = np.array([[a, b, 6-a-b] for a in range(7) for b in range(7-a)])/6
 for rnd in range(3):
     col = np.stack([sample(T, np.einsum('k,nkj->nj', w, uv)) for w in BARY], 1)
@@ -138,6 +158,7 @@ def comps(mask):
     return lab
 def area(): return .5*np.linalg.norm(np.cross(P[tri[:, 1]]-P[tri[:, 0]], P[tri[:, 2]]-P[tri[:, 0]]), axis=1)
 
+CHROME = [lambda X, l=l: np.minimum(seams.sdf(np.c_[abs(X[:, 0]), X[:, 2]], l["outline"]), np.minimum(X[:, 1]-l["y"][0], l["y"][1]-X[:, 1])) for l in C.get("chrome", [])]
 # paint field, with the wheel wells and the underside forced to black
 def paintfield():
     f = A["p"]@PW-PT
@@ -148,6 +169,8 @@ def paintfield():
     for sy in (1, -1):
         r = np.hypot(P[:, 1]-1.4*sy, P[:, 2]); ax = -(A["N"][:, 1]*(P[:, 1]-1.4*sy)+A["N"][:, 2]*P[:, 2])/(r+1e-9)
         w = (r < .43) & (abs(P[:, 0]) < .985) & ((ax > .5) | ((abs(P[:, 0]) < .9) & (ax > .1)) | (abs(P[:, 0]) < .72)); f[w] = -abs(f[w])-.05
+    for d, ok, band in zones(P, A["N"]): k = ok & (d > -band); f[k] = -8*d[k]
+    for q in CHROME: k = q(P) > -.004; f[k] = abs(f[k])+.05                # cut out of the paint below
     return f
 cut(paintfield()); isp = face(paintfield()) > 0
 for lim, val in ((.03, True), (.0025, False)):                       # tiny paint islands -> trim; tiny dark specks -> paint
@@ -168,8 +191,9 @@ if W_:
     carve(lambda: np.where(P[:, 1] < W_["cut_y"], P[:, 2]-DECK(P[:, 1])-W_["clear"], -.05), lambda: trim() & (cc()[:, 1] < W_["y"]) & (cc()[:, 2] > W_["z"]) & (abs(cc()[:, 0]) < W_["x"]), "Wing", .01)
 # glass: windscreen and side windows by their lighter texture tone; the rear window is mostly shadow-dark, so by position
 G = C["glass"]; GR = G["rear"]
-carve(lambda: A["g"][:, 1]-G["tone"], lambda: trim() & (cc()[:, 2] > G["z"]) & (cc()[:, 1] > G["y"]) & (face(A["N"][:, 1]) > -.35) & ~((abs(cc()[:, 0]) > G["mirror"][0]) & (cc()[:, 1] > G["mirror"][1])), "Glass", .02)
-carve(lambda: np.minimum(GR["half_width"]-abs(P[:, 0]), .05), lambda: trim() & (cc()[:, 1] < GR["y"][1]) & (cc()[:, 1] > GR["y"][0]) & (cc()[:, 2] > GR["z"]) & (face(A["N"][:, 2]) > .3) & (abs(cc()[:, 0]) < GR["x"]), "Glass", .05)
+for i in range(len(CG["side"]+CG["top"]) if CG else 0): carve(lambda: zones(P, A["N"])[i][0]-CG["frame"], lambda: trim() & zones(cc(), A["N"][tri].mean(1))[i][1], "Glass")      # a black frame of even width around it
+if not CG: carve(lambda: A["g"][:, 1]-G["tone"], lambda: trim() & (cc()[:, 2] > G["z"]) & (cc()[:, 1] > G["y"]) & (face(A["N"][:, 1]) > -.35) & ~((abs(cc()[:, 0]) > G["mirror"][0]) & (cc()[:, 1] > G["mirror"][1])), "Glass", .02)
+if not CG: carve(lambda: np.minimum(GR["half_width"]-abs(P[:, 0]), .05), lambda: trim() & (cc()[:, 1] < GR["y"][1]) & (cc()[:, 1] > GR["y"][0]) & (cc()[:, 2] > GR["z"]) & (face(A["N"][:, 2]) > .3) & (abs(cc()[:, 0]) < GR["x"]), "Glass", .05)
 # lights
 for s, n in ((-1, "L"), (1, "R")):
     inbox = lambda l: (cc()[:, 0]*s > l["x"][0]) & (cc()[:, 0]*s < l["x"][1]) & (cc()[:, 1] > l["y"][0]) & (cc()[:, 1] < l["y"][1]) & (cc()[:, 2] > l["z"][0]) & (cc()[:, 2] < l["z"][1])
@@ -180,6 +204,8 @@ for s, n in ((-1, "L"), (1, "R")):
     rear = lambda: trim() & inbox(t)
     carve((lambda: shape(t)) if "outline" in t else lambda: A["c"][:, 0]-A["c"][:, 1]-.28, rear, "Taillight"+n, .002)
     carve(lambda: t["reverse_x"]-abs(P[:, 0]), lambda: part == "Taillight"+n, "Reverse"+n)
+
+for q in CHROME: carve(lambda: q(P), lambda: (part == "Paint") & (q(cc()) > -.1), "Chrome")      # bumpers: bright metal, a part of its own, never in the shop's colour
 
 # dark smears Meshy painted on the paint next to the arches -> clean paint
 for q in C["smears"]:
@@ -196,7 +222,7 @@ for s in (-1, 1):
         for l in np.unique(lab[m]):                                    # keep the pieces that hold a side window (the windscreen faces forward)
             k = lab == l; g = k & (part == "Glass")
             if ar[g].sum() > .05 and (ar[g]*abs(NX()[g])).sum()/ar[g].sum() > .5: part[g] = nm+"_G"; part[k & ~g] = nm+"_T"; print(nm, "window", ar[g].sum().round(3), "trim", ar[k & ~g].sum().round(3))
-i_ = GR["islands"]; rw = (part == "Trim") & (abs(cc()[:, 0]) < GR["half_width"]) & (cc()[:, 1] < i_[1]) & (cc()[:, 1] > i_[0]) & (cc()[:, 2] > i_[2]) & (A["N"][tri].mean(1)[:, 2] > .3); part[rw] = "Glass"   # stray islands in the rear window
+i_ = GR["islands"]; rw = (part == "Trim") & (abs(cc()[:, 0]) < GR["half_width"]) & (cc()[:, 1] < i_[1]) & (cc()[:, 1] > i_[0]) & (cc()[:, 2] > i_[2]) & (A["N"][tri].mean(1)[:, 2] > .3); part[rw & (not CG)] = "Glass"   # stray islands in the rear window
 TG = seams.T
 carve(lambda: seams.hatch(P), lambda: (part == "Paint") & (cc()[:, 1] < TG["paint"][0]) & (cc()[:, 2] > TG["paint"][1]), "Tailgate", .02)
 for src, yes in (("Glass", "Tailgate_G"), ("Trim", "Tailgate_T")):

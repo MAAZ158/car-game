@@ -17,6 +17,14 @@ def sdf(p, poly):
         e = b-a; w = p-a; t = np.clip(w@e/(e@e), 0, 1); d = np.minimum(d, np.hypot(*(w-t[:, None]*e).T))
         c = (a[1] > p[:, 1]) != (b[1] > p[:, 1]); ins ^= c & (p[:, 0] < (b[0]-a[0])*(p[:, 1]-a[1])/(b[1]-a[1]+1e-30)+a[0])
     return np.where(ins, d, -d)
+def rounded(poly, n=3):
+    """a closed polygon with its corners cut n times: a smooth curve"""
+    v = np.array(poly, float)
+    for _ in range(n): w = np.roll(v, -1, 0); v = np.stack([.75*v+.25*w, .25*v+.75*w], 1).reshape(-1, 2)
+    return v
+def near(p, poly, m=.1):
+    """sdf, but only within m of the polygon's box (everything else: far outside); much faster on a whole body"""
+    k = ((p > poly.min(0)-m) & (p < poly.max(0)+m)).all(1); d = np.full(len(p), -9.); d[k] = sdf(p[k], poly); return d
 def hatch(P):
     ax = abs(P[:, 0]); top, sd = np.array(T["top"], float), np.array(T["side"], float); low = tup(T["low"]); low = low+[(-x, z) for x, z in low[::-1]]
     up = np.minimum.reduce([np.interp(P[:, 1], sd[:, 0], sd[:, 1])-ax, np.interp(ax, top[:, 0], top[:, 1])-P[:, 1], P[:, 2]-T["split_z"]])

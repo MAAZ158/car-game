@@ -1,7 +1,27 @@
 # Builds library.blend: the parts every car shares (wheels, rims, interior, lamps), made by the scripted car's own scripts.
 # blender -b --factory-startup --python library.py      (process_car.py runs this when library.blend is missing)
-import bpy, os, subprocess, tempfile
+import bpy, bmesh, math, os, subprocess, tempfile
+from mathutils import Vector
 PIPE = os.path.dirname(os.path.abspath(__file__)); S = os.path.join(os.path.dirname(PIPE), "Civic_Type_R", "Blender", "scripts"); B = [bpy.app.binary_path, "-b", "--python-exit-code", "1"]
+def classic_5spoke():
+    """five wide solid spokes, a deep polished-style lip and a plain centre cap; wheel space like the other rims: axle = X, outside = +X"""
+    bm = bmesh.new(); at = lambda r, a, x: bm.verts.new((x, r*math.cos(a), r*math.sin(a)))
+    def revolve(prof, n):
+        R = [[at(r, 2*math.pi*i/n, x) for i in range(n)] for r, x in prof]
+        for a, b in zip(R, R[1:]):
+            for i in range(n): j = (i+1) % n; bm.faces.new((a[i], a[j], b[j], b[i]))
+        return R
+    revolve([(.205, .055), (.212, .118), (.232, .142), (.250, .150), (.247, .105), (.243, -.150), (.228, -.150)], 36)
+    bm.faces.new(revolve([(.072, .060), (.068, .098), (.040, .104), (.036, .122), (.026, .128)], 20)[-1])
+    for k in range(5):
+        a0 = math.radians(90+72*k); S = []
+        for r, w, x, d in ((.060, .027, .092, .040), (.110, .022, .094, .034), (.165, .027, .084, .030), (.214, .038, .070, .026)):       # radius, half width, front face, depth
+            S.append([at(math.hypot(r, t), a0+math.atan2(t, r), y) for t, y in ((-w, x-d), (-w, x-.010), (-w*.55, x), (w*.55, x), (w, x-.010), (w, x-d))])
+        for a, b in zip(S, S[1:]):
+            for i in range(6): j = (i+1) % 6; bm.faces.new((a[i], a[j], b[j], b[i]))
+        bm.faces.new(S[0]); bm.faces.new(S[-1][::-1])
+    return bm
+STYLES = {"classic_5spoke": classic_5spoke}                            # car.json "rim_style"; without it a car gets the scripted car's rims
 KEEP = ("Tyre_", "Rim_", "BrakeDisc_", "Caliper_", "Interior", "Headlight", "Taillight", "Reverse", "Light_")
 with tempfile.TemporaryDirectory() as t:                               # in a temp folder: the scripted car's own .blend files stay as they are
     d = os.path.join(t, "Civic_Type_R_detail.blend")
@@ -10,4 +30,11 @@ with tempfile.TemporaryDirectory() as t:                               # in a te
     bpy.ops.wm.open_mainfile(filepath=os.path.join(t, "Civic_Type_R_export.blend"))
     for o in [o for o in bpy.data.objects if not o.name.startswith(KEEP)]: bpy.data.objects.remove(o)
     n = {o.name: len(o.data.polygons) for o in bpy.data.objects}; assert sum(k.startswith(KEEP[:4]) for k in n) == 16 and "Interior" in n, n
+    for s, f in STYLES.items():
+        for w in ("FL", "FR", "RL", "RR"):
+            bm = f(); old = bpy.data.objects["Rim_"+w]
+            if w[1] == "L":
+                for v in bm.verts: v.co.x = -v.co.x
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces); me = bpy.data.meshes.new("Rim"); bm.to_mesh(me); bm.free(); me.materials.append(old.data.materials[0]); me.shade_smooth(); me.set_sharp_from_angle(angle=math.radians(35))
+            o = bpy.data.objects.new("RimStyle_%s_%s" % (s, w), me); bpy.context.scene.collection.objects.link(o); o.location = old.location
     bpy.data.orphans_purge(do_recursive=True); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(PIPE, "library.blend")); print("LIBRARY", n)

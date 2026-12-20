@@ -6,7 +6,7 @@ from mathutils.kdtree import KDTree
 import bmesh, collections, doors, interior
 scn = bpy.context.scene; D = bpy.data
 TARGET = {"Paint": 6900, "Trim": 5350, "Glass": 420, "Wing": 800, "LensL": 90, "LensR": 90, "HeadlightL": 100, "HeadlightR": 100,
-          "TaillightL": 110, "TaillightR": 110, "ReverseL": 30, "ReverseR": 30, "Tailgate": 750, "Tailgate_T": 260, "Tailgate_G": 130}
+          "TaillightL": 110, "TaillightR": 110, "ReverseL": 30, "ReverseR": 30, "Chrome": 900, "Tailgate": 750, "Tailgate_T": 260, "Tailgate_G": 130}
 NAME = {"Paint": "Body_Paint", "Trim": "Trim_Black", "LensL": "Light_HousingL", "LensR": "Light_HousingR", "Tailgate_T": "Tailgate_Trim", "Tailgate_G": "Tailgate_Glass"}
 for w in ("FL", "FR", "RL", "RR"):
     TARGET.update({"Door"+w: 480, "Door"+w+"_T": 330 if w[0] == "F" else 130, "Door"+w+"_G": 90}); NAME.update({"Door"+w: "Door_"+w, "Door"+w+"_T": "Door_"+w+"_Trim", "Door"+w+"_G": "Door_"+w+"_Glass"})
@@ -52,7 +52,7 @@ for keys in [PAINT]+[[k] for k in TARGET if k not in PAINT]:
             c = kc(v.co); g = np.array(acc.get(c, ref[c]), float); g /= np.linalg.norm(g)+1e-12; nrm.append(g if v.index in lone or g@ref[c] < .7 else ref[c])
         me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), bool)); me.normals_split_custom_set_from_vertices(nrm); me.update()
 # one shared atlas for trim + housings + lights
-grp = [out[k] for k in TARGET if k not in PAINT and k != "Glass" and not k.endswith("_G")]
+grp = [out[k] for k in TARGET if k not in PAINT and k not in ("Glass", "Chrome") and not k.endswith("_G")]
 bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in grp]; bpy.context.view_layer.objects.active = grp[0]
 bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT')
 bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(margin=.003, rotate=True); bpy.ops.object.mode_set(mode='OBJECT')
@@ -106,6 +106,11 @@ save(np.dstack([t, np.ones((1024, 1024))]), "Trim_Color")
 
 # ---- shared wheels + interior (library.py) ----
 with D.libraries.load(os.path.join(PIPE, "library.blend")) as (f, t): t.objects = [n for n in f.objects if n.split("_")[0] in ("Tyre", "Rim", "BrakeDisc", "Caliper", "Interior")]
+if "rim_style" in C:                                                   # another rim from the library, same names: still one Rim per wheel
+    with D.libraries.load(os.path.join(PIPE, "library.blend")) as (f, t2): t2.objects = [n for n in f.objects if n.startswith("RimStyle_"+C["rim_style"]+"_")]
+    if len(t2.objects) != 4: raise SystemExit("STOP: library.blend has no rim_style %r" % C["rim_style"])
+    for o in [o for o in t.objects if o.name.startswith("Rim_")]: t.objects.remove(o); D.objects.remove(o)
+    for o in t2.objects: o.name = "Rim_"+o.name[-2:]; t.objects.append(o)
 for o in t.objects: scn.collection.objects.link(o); o.hide_render = False
 from mathutils.bvhtree import BVHTree
 hp = D.objects["HP_All"].data; bv = BVHTree.FromPolygons([v.co for v in hp.vertices], [p.vertices for p in hp.polygons])
