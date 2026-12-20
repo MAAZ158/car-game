@@ -249,10 +249,10 @@ road("ic3_n", "Minato IC North Ramp", "ramp", "elevated", "M1109.95,575.33 L1111
 road("ic3_s", "Minato IC South Ramp", "ramp", "elevated", "M1110.05,579.87 L1112.07,579.99 L1114.07,580.27 L1116.04,580.70 L1117.98,581.30 L1119.85,582.04 L1121.67,582.94 L1123.42,583.95 L1125.17,584.96 L1126.92,585.97 L1128.67,586.98 L1130.42,587.99 L1132.17,589.00 L1133.92,590.01 L1135.67,591.02 L1137.42,592.03 L1139.17,593.04 L1140.92,594.05 L1142.67,595.06 L1144.42,596.07 L1146.17,597.08 L1147.92,598.09 L1149.67,599.10 L1151.42,600.11 L1153.17,601.13 L1154.92,602.14 L1156.67,603.15 L1158.42,604.16 L1160.17,605.17 L1161.92,606.18 L1162.05,605.96")
 road("ic2_n", "Ring West IC North Ramp", "ramp", "elevated", "M655.7,740 L655.7,628 C655.7,612 648,606 648,592")
 road("ic2_s", "Ring West IC South Ramp", "ramp", "elevated", "M655.7,740 L655.7,852 C655.7,868 648,874 648,888")
-road("u3_nw", "Coast Underpass Ramp NW", "ramp", "ground", "M479,1080 C468,1082 456,1092 440,1094 C420,1095 404,1094 391,1094")
-road("u3_ne", "Coast Underpass Ramp NE", "ramp", "ground", "M479,1080 C490,1082 502,1092 518,1094 C528,1096 534,1100 540,1105")
-road("u3_sw", "Coast Underpass Ramp SW", "ramp", "ground", "M480,1138 C466,1134 456,1120 444,1117 C434,1114 428,1110 424,1105")
-road("u3_se", "Coast Underpass Ramp SE", "ramp", "ground", "M480,1138 C494,1134 504,1120 520,1117 C530,1114 535,1110 540,1105")
+road("u3_nw", "Coast Underpass Ramp NW", "ramp", "ground", "M479,1066 C475,1078 463,1092 445,1094 C424,1095 406,1094 391,1094")
+road("u3_ne", "Coast Underpass Ramp NE", "ramp", "ground", "M479,1066 C483,1078 497,1092 515,1094 C528,1096 534,1100 540,1105")
+road("u3_sw", "Coast Underpass Ramp SW", "ramp", "ground", "M480,1145 C476,1133 465,1119 448,1117 C434,1115 428,1110 424,1105")
+road("u3_se", "Coast Underpass Ramp SE", "ramp", "ground", "M480,1145 C484,1133 495,1119 512,1117 C530,1115 535,1110 540,1105")
 # v4.3: City Street Plan v1 streets (side streets = local 48, escape alleys = alley 28). Not in the OSM zones.
 CITY_STREETS = [
     ("kita_1", "Kita Street 1", "local", "M345,470 C380,476 420,466 476,472"),
@@ -506,7 +506,14 @@ def profile(r):
                 for i, (x, y) in enumerate(P):
                     dd = np.hypot(q["P"][:, 0] - x, q["P"][:, 1] - y); k = int(dd.argmin())
                     if dd[k] < 60 / SCALE: gref[i] = max(gref[i], q["h"][k])
-            need = gref + (31 if r["id"] == "minato_link" else 35); need[:5] = -1e9; need[-5:] = -1e9
+            need = gref + 35
+            if r["id"] == "minato_link" or r["cls"] == "ramp":  # v4.15: over open ground it only needs to clear the terrain; 22 over roads
+                groad = np.where(gref > raw + 0.5, gref, -1e9); need = np.maximum(groad + 22, raw + 8)
+            need[:5] = -1e9; need[-5:] = -1e9
+            fe = ELEV_FLAT_END.get(r["id"])
+            if fe:
+                arc = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))]) * SCALE
+                kf = int(np.searchsorted(arc, arc[-1] - fe)); h[kf:] = b; h[:kf + 1] = np.linspace(a, b, kf + 1); pinned[kf:] = True
             h = np.maximum(h, need)
             if r["cls"] == "ramp" or r["id"] == "minato_link":  # v4.14: no dip-then-climb on a deck: hold the height instead
                 h = np.maximum.accumulate(h[::-1])[::-1] if a >= b else np.maximum.accumulate(h)
@@ -524,7 +531,8 @@ WATER0 = (ocean | bay | lake1 | lake2 | river).astype(np.uint8)
 WDIST = cv2.distanceTransform((1 - WATER0).astype(np.uint8), cv2.DIST_L2, 5)  # px to nearest water
 OVERPASS = {"midtown_n2": [(600, 845)], "market_st": [(480, 1105, 58.0)], "sakura_coast": [(630, 1105, 48.0)]}  # v4.4 tunnel cut; v4.14 U3 (Market St over the highway), U7 (highway over Beach Rd)
 DIP = {"sakura_coast": [(480, 1105, 16.0, 70.0)], "market_st": [(480, 1105, -5.0, 135.0)], "beach_rd": [(630, 1105, 22.0, 45.0)]}  # U3: highway -15, Market St +5  # v4.14: (x, y, depth, flat half-length studs): U3 cut, U7 underpass
-ELEV_END = {"minato_link": 48.0}  # v4.14: free elevated end height (IC3 split)
+ELEV_END = {"minato_link": 48.0}
+ELEV_FLAT_END = {"ic2_n": 210.0, "ic2_s": 210.0}  # v4.15: last N studs held at the deck height they merge onto  # v4.14: free elevated end height (IC3 split)
 WATER_SPLIT = {"shrine_rd", "lake_loop", "pier_1", "pier_2", "pier_3", "pier_4"}  # Kaiko ends + quay keep v4.2 behaviour
 BRIDGE_NAMES = {"shrine_rd": "Ryusei Bridge", "lake_loop": "Lake Inlet Bridge"}
 def split_water(r):
@@ -807,6 +815,8 @@ for r in gr:
     lp, _ = level_pins(P); pin |= lp
     for q in order:
         if q is r: continue
+        bq, br_ = q["id"].split("_br")[0].rstrip("_2"), r["id"].split("_br")[0].rstrip("_2")
+        if {bq, br_} in ({"beach_rd", "sakura_coast"}, {"market_st", "sakura_coast"}): continue  # v4.15: grade-separated, not shared
         rad = (q["width"] / 2 + r["width"] / 2 + 8) / SCALE if q["mode"] == "ground" else (r["width"] / 2 + 8) / SCALE
         d, _k = _trees[q["id"]].query(P)
         if q["mode"] == "ground": pin |= d < rad
@@ -817,6 +827,20 @@ for r in gr:
     h0 = r["h"].copy(); r["h"] = ease_vertical(h0, pin, r["max_grade"] * 1.15, SAMPLE * SCALE)
     _eased.append((r["id"], float(np.abs(r["h"] - h0).max())))
 print("EASED", len(_eased), "max shift", max(_eased, key=lambda t: t[1]))
+# v4.15: elevated ramps get vertical curves too; the deck they leave is prepended (fixed) so the join is rounded as well
+_byid = {q["id"]: q for q in order}
+for rid, parent in (("ic3_n", "minato_link"), ("ic3_s", "minato_link"), ("ic2_n", None), ("ic2_s", None), ("ic1_ramp", "spur")):
+    r = _byid[rid]; h = r["h"].astype(float)
+    if parent:
+        pq = _byid[parent]; kq = int(np.hypot(*(pq["P"] - r["P"][0]).T).argmin())
+        tail = pq["h"][max(0, kq - 5):kq + 1].astype(float); h[0] = tail[-1]
+        hh = np.concatenate([tail[:-1], h]); pin = np.zeros(len(hh), bool); pin[:len(tail)] = True; pin[-(4 if rid == "ic1_ramp" else 1):] = True
+        r["h"] = ease_vertical(hh, pin, r["max_grade"] * 1.1, SAMPLE * SCALE)[len(tail) - 1:]
+    else:
+        pin = np.zeros(len(h), bool); pin[[0, -1]] = True
+        arc = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(r["P"], axis=0).T))]) * SCALE
+        pin |= arc > arc[-1] - 60  # last 60 studs stay on the ring
+        r["h"] = ease_vertical(h, pin, r["max_grade"] * 1.1, SAMPLE * SCALE)
 # v4.14: re-tie every bridge piece to its ground neighbours' final end heights (passes above may have moved them)
 for r in order:
     if r["mode"] != "bridge" or "_br" not in r["id"]: continue
@@ -1062,7 +1086,7 @@ for r in order:
 _URB = [(670, 560, 1030, 920), (770, 275, 1070, 515), (380, 770, 580, 920), (488, 625, 640, 950), (345, 458, 473, 593),
         (305, 715, 378, 1000), (355, 600, 470, 710), (1055, 596, 1100, 946), (0, 928, 300, 1010)]
 meta = dict(
-    version="v4.14",
+    version="v4.15",
     street_zones=dict(note="Town street grids (studs, axis-aligned boxes x0,z0,x1,z1). A road sample inside one is a 'street': no guard rails there.",
                       boxes=[[r3(a * SCALE - HALF), r3(b * SCALE - HALF), r3(c * SCALE - HALF), r3(d * SCALE - HALF)] for a, b, c, d in _URB]),
     note="Generated from Car Game Road Plan v3 / Junction Plan v1. Points are road centrelines (X, Y, Z) in studs every ~16 studs; Y is the road surface height.",
@@ -1099,7 +1123,7 @@ junc = {"RB1":(40,500),"RB2":(200,740),"RB3":(480,740),"RB4":(470,215),"RB5":(10
 race_starts = {"tunnel_sprint":(560,450),"core_nw":(700,600),"hidden_alleys":(1000,830),"forest_sprint":(700,1040),
                "coast_west":(300,1060),"hakuren_hillclimb":(1000,250),"nagamichi_north":(40,300)}
 circuits = ["kagero_pass", "central_circuit", "lake_loop", "ridge_circuit", "skyline_mid",
-            "outer_loop: nagamichi>sakura_coast>east_hwy_s>kaiko_bridge>east_hwy_n>hakuren_rd>kagero_pass>shrine_rd"]
+            "outer_loop: nagamichi>sakura_coast>sakura_coast_br1>sakura_coast_2>east_hwy_s>kaiko_bridge>east_hwy_n>hakuren_rd>kagero_pass>shrine_rd"]
 def height_at_road_end(d_):
     for q in order:
         if q["id"] == d_["road"] or q["id"].startswith(d_["road"] + "_"):
@@ -1122,8 +1146,8 @@ markers = dict(
     car_spawn_note="Marker = CarSpawnPoint 8x1x16 (attrs District, RoadKind), CFrame.lookAt(pos, pos + look).",
     signals=[dict(id=k, pos=[r3(to_studs(x, y)[0]), r3(height_at_road_end(dict(road=rd, xy=(x, y)))), r3(to_studs(x, y)[1])], roads=rr)
              for k, (x, y), rd, rr in [("IC2_foot", (655.7, 740), "central_ave", ["central_ave", "ic2_n", "ic2_s"]),
-                                        ("U3_north", (479, 1080), "market_st", ["market_st", "u3_nw", "u3_ne"]),
-                                        ("U3_south", (480, 1138), "market_st_2", ["market_st_2", "u3_sw", "u3_se"])]],
+                                        ("U3_north", (479, 1066), "market_st", ["market_st", "u3_nw", "u3_ne"]),
+                                        ("U3_south", (480, 1145), "market_st_2", ["market_st_2", "u3_sw", "u3_se"])]],
     signals_note="v4.14: signal-controlled junctions (M2c): traffic-light poles on each approach, stop lines. Visual only for now.",
     junctions={k: P3(x, y) for k, (x, y) in junc.items()},
     race_starts={k: P3(x, y, 1) for k, (x, y) in race_starts.items()},

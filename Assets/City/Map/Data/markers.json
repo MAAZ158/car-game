@@ -1605,8 +1605,8 @@
    "id": "U3_north",
    "pos": [
     -957.9,
-    12.6,
-    3800.0
+    13.2,
+    3689.2
    ],
    "roads": [
     "market_st",
@@ -1618,8 +1618,8 @@
    "id": "U3_south",
    "pos": [
     -950.0,
-    9.3,
-    4259.2
+    8.8,
+    4314.6
    ],
    "roads": [
     "market_st_2",
@@ -1722,7 +1722,7 @@
   ],
   "U7": [
    237.5,
-   -8.5,
+   -8.2,
    3997.9
   ],
   "B1": [
@@ -1854,7 +1854,7 @@
   "lake_loop",
   "ridge_circuit",
   "skyline_mid",
-  "outer_loop: nagamichi>sakura_coast>east_hwy_s>kaiko_bridge>east_hwy_n>hakuren_rd>kagero_pass>shrine_rd"
+  "outer_loop: nagamichi>sakura_coast>sakura_coast_br1>sakura_coast_2>east_hwy_s>kaiko_bridge>east_hwy_n>hakuren_rd>kagero_pass>shrine_rd"
  ],
  "dead_ends": [
   {
@@ -1878,7 +1878,7 @@
    "width": 64,
    "pos": [
     -950.0,
-    8.6,
+    8.8,
     4354.2
    ],
    "look": [
