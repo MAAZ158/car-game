@@ -146,17 +146,43 @@ for nm, p in M["race_starts"].items():
 
 # ---------------------------------------------------------------- junction labels (as on the in-game signs)
 J = M["junctions"]; JPOS = {k: px(v[0], v[2]) for k, v in J.items()}
-OFF = {"SHRINE": (0, -26), "B3": (34, 10), "U2": (-30, -24), "IC3": (34, -20), "U6": (-34, 0), "RB4": (0, 26), "IC1": (0, 26), "U5": (32, 0), "U4": (34, 0), "IC2": (34, 18), "X1": (0, 26), "U7": (30, 18), "RB7": (-30, 18), "U3": (-30, 18)}
+RBD = {"RB1": 200, "RB2": 200, "RB3": 280, "RB4": 200, "RB5": 220, "RB6": 200, "RB7": 200}
+BUILT = set(RBD) | {"HC", "X1", "U1", "U6", "B3", "B4"}
+PENDING = {"IC1", "IC2", "IC3", "U3", "U7"}
+NOTNEEDED = {"U2", "U4", "U5"}
+for k, d in RBD.items():
+    X, Y = JPOS[k]; r = d / 2 * S
+    c.new_sub_path(); c.arc(X, Y, r, 0, 2 * math.pi); c.set_source_rgb(0.15, 0.15, 0.17); c.set_line_width(40 * S + 4); c.stroke()
+    c.new_sub_path(); c.arc(X, Y, r - 20 * S, 0, 2 * math.pi); c.set_source_rgb(0.35, 0.75, 0.4); c.fill()
+for k, half in (("HC", 60), ("X1", 80)):
+    X, Y = JPOS[k]; c.rectangle(X - half * S, Y - half * S, 2 * half * S, 2 * half * S); c.set_source_rgb(0.8, 0.82, 0.86); c.fill()
+for k in ("U1", "U6"):  # 200-stud covered underpasses: dark box along the ground road
+    v = J[k]; best = None
+    for r in D["roads"]:
+        if r["mode"] != "ground": continue
+        P = np.array(r["points"]); d_ = np.hypot(P[:, 0] - v[0], P[:, 2] - v[2]); i = int(d_.argmin())
+        if best is None or d_[i] < best[0]: best = (d_[i], P, i)
+    _, P, i = best; a = P[max(i - 3, 0)]; b = P[min(i + 3, len(P) - 1)]
+    ang = math.atan2(b[2] - a[2], b[0] - a[0]); X, Y = JPOS[k]
+    c.save(); c.translate(X, Y); c.rotate(ang); c.rectangle(-100 * S, -45 * S, 200 * S, 90 * S)
+    c.set_source_rgb(0.35, 0.35, 0.4); c.fill_preserve(); c.set_source_rgb(1, 1, 1); c.set_line_width(2); c.stroke(); c.restore()
+for k in PENDING:
+    X, Y = JPOS[k]; c.new_sub_path(); c.set_dash([8, 6]); c.arc(X, Y, 30, 0, 2 * math.pi)
+    c.set_source_rgb(1, 0.6, 0.15); c.set_line_width(4); c.stroke(); c.set_dash([])
+OFF = {"SHRINE": (0, -26), "B3": (34, 10), "U2": (-30, -24), "IC3": (34, -20), "U6": (-34, 0), "RB4": (-44, -22), "HC": (52, 14), "RB5": (0, -30), "IC1": (0, 26), "U5": (32, 0), "U4": (34, 0), "IC2": (34, 18), "X1": (0, 26), "U7": (30, 18), "RB7": (-30, 18), "U3": (-30, 18)}
 for k, (X, Y) in JPOS.items():
     c.new_sub_path(); c.arc(X, Y, 5, 0, 2 * math.pi); c.set_source_rgb(1, 1, 1); c.fill()
-    ox, oy = OFF.get(k, (0, -24)); boxlabel(X + ox, Y + oy, k, 20)
+    ox, oy = OFF.get(k, (0, -24))
+    if k in BUILT and k not in ("B3", "B4"): boxlabel(X + ox, Y + oy, k, 20, bgc=(0.08, 0.35, 0.16), border=(0.5, 1, 0.6))
+    elif k in PENDING: boxlabel(X + ox, Y + oy, k, 20, bgc=(0.45, 0.24, 0.02), border=(1, 0.7, 0.3))
+    elif k in NOTNEEDED: boxlabel(X + ox, Y + oy, k, 20, bgc=(0.25, 0.25, 0.28), border=(0.6, 0.6, 0.65), fg=(0.75, 0.75, 0.8))
+    else: boxlabel(X + ox, Y + oy, k, 20)
 
 # ---------------------------------------------------------------- checkpoints
-CP = [("1", "hill_climb", 3757, -3258), ("2", "K1", 2652, -3578), ("3", "K2", 1267, -4038), ("4", "K4", -1623, -3927),
-      ("5", "skyline_summit", 2814, -4402), ("6", "skyline_shrine", -4037, -4272), ("7", "kumo", -934, -3927), ("8", "kaiko", 4433, 1441),
-      ("9", "ring_ramp", 3483, -348), ("10", "kurogane", -368, -1178), ("11", "X1", 238, 3167), ("12", "marketplace", -577, -871),
-      ("13", "ridge_low", 198, -3357), ("14", "hc_entry", 4053, -2723), ("15", "ic3_foot", 4425, -159), ("16", "ryusei", -4130, -3409),
-      ("17", "ginmon_dori", -942, 1545), ("18", "U4", 310, 1940), ("19", "pier_2", 4064, 921), ("21", "hanamori", 1357, 3576)]
+CP = [("1", "RB4", -1029, -3048), ("2", "RB5", 3167, -2771), ("3", "HC", 4053, -2723), ("4", "hc_start", 4012, -2883),
+      ("5", "RB1", -4433, -792), ("6", "RB6", -2676, -792), ("7", "U1", 1979, -491), ("8", "U6", 3578, 792),
+      ("9", "RB2", -3167, 1108), ("10", "RB3", -950, 1108), ("11", "RB7", -950, 3088), ("12", "X1", 238, 3167),
+      ("13", "J1", -2138, -3048), ("14", "kagero", 1397, -2731), ("15", "K1", 2652, -3578), ("16", "marketplace", -577, -871)]
 for n, nm, x, z in CP:
     X, Y = px(x, z); X += 22; Y += 22
     c.new_sub_path(); c.arc(X, Y, 19, 0, 2 * math.pi); c.set_source_rgb(0.9, 0.12, 0.2); c.fill_preserve(); c.set_source_rgb(1, 1, 1); c.set_line_width(3); c.stroke()
@@ -164,7 +190,7 @@ for n, nm, x, z in CP:
 
 # ---------------------------------------------------------------- title, north arrow, scale, legend
 c.rectangle(0, 0, TW, 64); c.set_source_rgba(0.04, 0.05, 0.08, 0.95); c.fill()
-text(24, 32, "CAR GAME MAP v4.10 · navigation map for playtesting", 30, anchor="l", outline=None)
+text(24, 32, "CAR GAME MAP v4.12 · M2b2 (19 Dec) · navigation map for playtesting", 30, anchor="l", outline=None)
 text(TW - 24, 32, "Grid squares = 950 studs · A–J west→east, 1–10 north→south", 20, anchor="r", outline=None, rgb=(0.8, 0.83, 0.9))
 ax, ay = W - 80, 150
 c.move_to(ax, ay - 46); c.line_to(ax + 20, ay + 14); c.line_to(ax, ay + 2); c.line_to(ax - 20, ay + 14); c.close_path()
@@ -176,7 +202,8 @@ LG = [("road", (0.30, 0.33, 0.40), "Highway (80)"), ("road", (0.88, 0.55, 0.22),
       ("road", (0.96, 0.72, 0.18), "Elevated ring / ramp"), ("road", (0.80, 0.82, 0.86), "Arterial / street"),
       ("road", (0.70, 0.62, 0.86), "Alley (28)"), ("road", (0.35, 0.78, 0.45), "Race circuit"),
       ("bridge", None, "Bridge (white edge)"), ("tunnel", (0.62, 0.45, 0.95), "Tunnel (dashed)"),
-      ("box", None, "Junction sign (as in game)"), ("cp", None, "Test checkpoint (see guide)"),
+      ("box", None, "Junction sign (as in game)"), ("built", None, "Junction built (M2a/M2b)"),
+      ("pend", None, "Coming in M2c (orange ring)"), ("ring", None, "Roundabout (to scale)"), ("under", None, "Covered underpass 200 studs"), ("cp", None, "Test checkpoint (see guide)"),
       ("plot", None, "Dealership plot D01–D25"), ("home", None, "Home spawns R1–R7 (5 each)"),
       ("stub", None, "Barrier: road opens in M3"), ("turn", None, "Turnaround (cul-de-sac)"), ("flag", None, "Race start")]
 lx, ly, lw, lh = W + 20, 84, PW - 40, 34 * len(LG) + 50
@@ -191,6 +218,12 @@ for i, (kind, rgb, s_) in enumerate(LG):
     elif kind == "tunnel":
         c.set_dash([10, 7]); c.move_to(x0, y); c.line_to(x0 + 50, y); c.set_source_rgb(*rgb); c.set_line_width(7); c.stroke(); c.set_dash([])
     elif kind == "box": boxlabel(x0 + 25, y, "RB3", 16)
+    elif kind == "built": boxlabel(x0 + 25, y, "RB5", 16, bgc=(0.08, 0.35, 0.16), border=(0.5, 1, 0.6))
+    elif kind == "pend": boxlabel(x0 + 25, y, "IC1", 16, bgc=(0.45, 0.24, 0.02), border=(1, 0.7, 0.3))
+    elif kind == "ring":
+        c.new_sub_path(); c.arc(x0 + 25, y, 11, 0, 2 * math.pi); c.set_source_rgb(0.15, 0.15, 0.17); c.set_line_width(6); c.stroke()
+        c.new_sub_path(); c.arc(x0 + 25, y, 7, 0, 2 * math.pi); c.set_source_rgb(0.35, 0.75, 0.4); c.fill()
+    elif kind == "under": c.rectangle(x0 + 8, y - 7, 34, 14); c.set_source_rgb(0.35, 0.35, 0.4); c.fill_preserve(); c.set_source_rgb(1, 1, 1); c.set_line_width(2); c.stroke()
     elif kind == "cp":
         c.new_sub_path(); c.arc(x0 + 25, y, 13, 0, 2 * math.pi); c.set_source_rgb(0.9, 0.12, 0.2); c.fill(); text(x0 + 25, y, "7", 15, outline=None)
     elif kind == "plot": c.rectangle(x0 + 16, y - 9, 18, 18); c.set_source_rgb(0.55, 0.36, 0.95); c.fill()
@@ -216,18 +249,15 @@ for k, v in J.items():
     desc[k] = (cell(v[0], v[2]), round(v[1]), names[:3] or ["Docks Road (north end), next to Minato Link"])
 
 # ---------------------------------------------------------------- side panel: junction index + checkpoints
-WHAT = {"1": "Hill climb hairpins: turn without hitting rails", "2": "K1 hairpin: room to turn, no ground on road",
-        "3": "K2 hairpin on a 10% slope", "4": "K4 hairpin + Kumo Bridge end; K4 must reach Kagero Pass",
-        "5": "Summit descent: braking room before K1", "6": "Shrine descent: bottom junction is level",
-        "7": "Kumo Bridge: both ends smooth, piers", "8": "Kaiko Bridge: towers clear of the lanes",
-        "9": "Ring road + Minato ramp start", "10": "Kurogane Tunnel: covered, no hump above",
-        "11": "X1 crossroads: turn every way", "12": "Marketplace: drive in, park on a spot",
-        "13": "Ridge circuit: lap it", "14": "HC: turn into the hill climb, no rail",
-        "15": "IC3: drive up onto the Minato ramp", "16": "Ryusei Bridge + look north at the Falls",
-        "17": "Ginmon Dori: street edges, junctions", "18": "U4: tunnel entrance + overpass",
-        "19": "Pier 2: deck over the water, kerb", "21": "Hanamori grid: crossings, dealership access"}
+WHAT = {"1": "RB4: Kagero Pass through, Market St in", "2": "RB5 torii: all arms, rails on the cliff side",
+        "3": "HC: Hakuren Rd both ways, turn up the climb", "4": "Hill climb start: jolt where flat meets climb",
+        "5": "RB1: Nagamichi through, Hanazono Rd in", "6": "RB6: in from R1 Access (now further east)",
+        "7": "U1 Kirigaoka Gate: 200-stud underpass", "8": "U6 Dockside: underpass, barrier after",
+        "9": "RB2: one lap, all arms", "10": "RB3 (280 wide): one lap, all arms", "11": "RB7: one lap, all arms",
+        "12": "X1 Yotsukado: turn every way", "13": "J1: slope joints (were stepped)",
+        "14": "Kagero Pass: rails both sides, smooth", "15": "K1 hairpin: rails, no lips", "16": "Marketplace: drive in, park"}
 y0 = ly + lh + 30
-text(W + 20, y0, "TEST CHECKPOINTS (red circles)", 22, anchor="l", outline=None, rgb=(1, 0.75, 0.75))
+text(W + 20, y0, "M2 TEST CHECKPOINTS (red circles)", 22, anchor="l", outline=None, rgb=(1, 0.75, 0.75))
 for i, (n, nm, x, z) in enumerate(CP):
     y = y0 + 34 + i * 27
     text(W + 24, y, f"{n}", 17, anchor="l", outline=None, rgb=(1, 0.55, 0.55))
