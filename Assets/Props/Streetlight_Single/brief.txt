@@ -1,0 +1,9 @@
+what: single curved-arm streetlight
+which: the lamp posts in image 1 (ref_1_main); image 2 shows the same style with a box head
+where: city streets and side roads (Ginmon, Midtown, Kita, Nishi)
+size: about 8 m tall, arm reach about 1.6 m
+colours: dark grey metal, warm white light
+glows: the underside of the lamp head
+cars hit it: yes
+variants: 1
+notes: pilot prop of the factory. A Sculta version exists (16 Dec, 424 triangles); this one should look better up close (rounded oval head, base sleeve, slight pole taper).

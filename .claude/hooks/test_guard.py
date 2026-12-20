@@ -27,5 +27,6 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
     staged(True, "a.txt", b"x", "git add . && git commit -m x"); staged(True, "a.txt", b"x", "git commit -am x"); staged(True, "a.txt", b"x", "cd .. && git commit -m x"); staged(False, "a.txt", b"x", 'git -C "%s" commit -F - <<\'E\'\nhello\nE' % repo)
     write("README.md", b"keep\n"); git("add", "README.md"); expect(False, "Bash", "git commit -m 'take the name out'")
     os.remove(os.path.join(repo, ".claude", "guard-private.txt")); r = expect(False, "Bash", "git commit -m x"); bad += "missing" not in r.stdout
+    git("switch", "-c", "props"); expect(True, "Edit", "src/a.luau"); expect(False, "Bash", "git push origin props"); expect(True, "Bash", "git push origin cars"); expect(True, "Bash", "git push origin main")
     git("switch", "-c", "other"); expect(False, "Edit", "src/a.luau"); expect(False, "Bash", "git push origin other")
 sys.exit("%d FAILED" % bad if bad else print("all ok"))

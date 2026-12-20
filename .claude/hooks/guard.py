@@ -1,10 +1,10 @@
-"""Claude Code PreToolUse hook for the `cars` branch. Exit 2 blocks the call and tells Claude why.
+"""Claude Code PreToolUse hook for the `cars` and `props` branches (factory branches). Exit 2 blocks the call and tells Claude why.
 Blocks: edits to src/, pushes to other branches, and commits with src/, Source/, files over 25 MB or a private word.
 Private words: .claude/guard-private.txt, one per line, never committed. Test: python .claude/hooks/test_guard.py
 shortcut: reads the command text, so it stops slips, not a script that runs git by itself; add a git pre-push hook if that happens."""
 import json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-BRANCH, MAX_MB = "cars", 25
+BRANCHES, MAX_MB = ("cars", "props"), 25
 ARG = r"""(?:"[^"]*"|'[^']*'|[^\s;&|"']+)"""
 GIT = re.compile(r"(?:^|[;&|\n({])\s*(?:&\s*)?git(?:\.exe)?((?:\s+(?:-[Cc]\s+%s|--?[\w-]+(?:=%s)?))*)\s+(add|mv|rm|commit|push|switch|checkout)\b((?:[ \t]+%s)*)" % (ARG, ARG, ARG))
 MOVES = re.compile(r"(?:^|[;&|\n({])\s*(?:cd|pushd|chdir|sl|Set-Location|Push-Location)\b", re.I)
@@ -24,15 +24,16 @@ def edit(path, cwd):
         top = os.path.dirname(top)
     common = lambda d: os.path.normcase(git(d, "rev-parse", "--path-format=absolute", "--git-common-dir").decode().strip())
     if os.path.relpath(path, top).lower().split(os.sep)[0] == "src" and common(top) == common(ROOT):
-        stop("src/ is gameplay code and is not changed from the `cars` branch.")
+        stop("src/ is gameplay code and is not changed from the factory branches (cars, props).")
 
 def push(args, where, moved):
     flags = [a for a in args if a.startswith("-")]; refs = [a for a in args if not a.startswith("-")][1:]
-    if any(f in ("--all", "--mirror", "--branches", "--tags", "--delete", "-d", "--prune") for f in flags): stop("push only `%s`: git push origin %s" % (BRANCH, BRANCH))
+    here = branch(where) if not moved else branch(ROOT)
+    if any(f in ("--all", "--mirror", "--branches", "--tags", "--delete", "-d", "--prune") for f in flags): stop("push only `%s`: git push origin %s" % (here, here))
     for ref in refs or ["HEAD"]:
         to = ref.lstrip("+").split(":")[-1].removeprefix("refs/heads/")
-        if to == "HEAD" and not moved: to = branch(where)
-        if to != BRANCH or ref.startswith(":"): stop("only `%s` may be pushed from here. Use: git push origin %s" % (BRANCH, BRANCH))
+        if to == "HEAD" and not moved: to = here
+        if to != here or to not in BRANCHES or ref.startswith(":"): stop("only the current factory branch `%s` may be pushed from here. Use: git push origin %s" % (here, here))
 
 def private():
     try: lines = open(os.path.join(ROOT, ".claude", "guard-private.txt"), encoding="utf-8-sig").read().splitlines()
@@ -43,7 +44,7 @@ def commit(args, where, command):
     names = git(where, "diff", "--cached", "--name-only", "--no-renames", "--diff-filter=d", "-z").decode().split("\0")[:-1]
     touched = git(where, "diff", "--cached", "--name-only", "--no-renames", "-z").decode().split("\0")[:-1]
     for n in touched:
-        if n.lower().startswith("src/"): stop("%s is in src/, which is not changed from the `cars` branch." % n)
+        if n.lower().startswith("src/"): stop("%s is in src/, which is not changed from the factory branches." % n)
     for n in names:
         if "source" in n.lower().split("/")[:-1]: stop("%s is in a Source/ folder, which stays out of git." % n)
         mb = int(git(where, "cat-file", "-s", ":" + n)) / 2**20
@@ -56,7 +57,7 @@ def commit(args, where, command):
 
 def main():
     call = json.load(sys.stdin); tool, inp, cwd = call["tool_name"], call["tool_input"], call.get("cwd") or ROOT
-    if branch(ROOT) != BRANCH: return
+    if branch(ROOT) not in BRANCHES: return
     if tool in ("Edit", "Write", "NotebookEdit"): return edit(inp.get("file_path") or inp.get("notebook_path"), cwd)
     command = inp.get("command", ""); found = [(words(m[1]), m[2], words(m[3])) for m in GIT.finditer(command)]; verbs = [v for _, v, _ in found]
     moved = bool(MOVES.search(command)) or "switch" in verbs or "checkout" in verbs

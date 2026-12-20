@@ -1,0 +1,73 @@
+# Prop factory: reference images in, a Roblox-ready prop out
+
+Same shape as the car factory (`Assets/Cars/_Pipeline/`), but nothing comes from Meshy: Claude Code writes one Blender script per prop
+(`<Prop>/build.py`) that builds every part from nothing, and the pipeline checks, previews and exports it.
+
+1. The owner drops reference images and a `brief.txt` into `Assets/Props/_Inbox/<Prop>/` (see "What to drop in the inbox").
+2. **`/prop plan <Prop>`** → `prop.json`, a first `build.py`, a draft build in the Blender window and a check sheet. Nothing is exported or committed.
+3. The owner looks at the sheet and writes corrections ("arm 20 % longer", "head rounder", "darker grey").
+4. **`/prop build <Prop> <corrections>`** → that is the approval. Corrections applied, built, checked, exported, committed, pushed to `props`.
+5. Maaz's PC pulls `props` and imports `<Prop>/Export/` the same way as a car export, then applies `Export/studio.json` (see "Studio side").
+
+## What to drop in the inbox
+`Assets/Props/_Inbox/<Prop>/` (on the laptop: `D:\Claude\projects\Rblx car game\cars\Assets\Props\_Inbox\<Prop>\`):
+- **Images** (jpg/png, any size): one **main view at three-quarters** (required). Helpful extras: straight **front**, **side**, **top**, and
+  **close-ups** of details (a lamp head, a joint, a texture). Several different objects in one image are fine: say in the brief which one.
+- **`brief.txt`**: copy `_Inbox/_TEMPLATE_brief.txt`. Every line is optional except the first.
+
+## prop.json
+```json
+{
+  "name": "Streetlight_Single",
+  "notes": "single curved-arm streetlight, city streets (Ginmon, Midtown)",
+  "kind": "hard",                       // hard | organic | foliage  (foliage = textured cards with see-through gaps)
+  "size_m": [1.9, 0.4, 8.0],            // x, y, z bounding box in metres; the build must land within 5 %
+  "pivot": "foot",                      // foot = origin at the point that touches the ground (pole foot, trunk base); base_centre = centre of the footprint
+  "front": "-Y",                        // the side that faces the road / the viewer
+  "parts": [
+    {"name": "Pole",  "material": "metal_dark", "collision": "hull"},
+    {"name": "Light", "material": "lamp_warm",  "collision": "none", "neon": true, "light": {"type": "SpotLight", "face": "Bottom", "range": 45, "angle": 100, "brightness": 2}}
+  ],
+  "materials": {"metal_dark": {"colour": [0.18, 0.18, 0.2], "metal": 0.8, "rough": 0.45}, "lamp_warm": {"colour": [1, 0.94, 0.82]}},
+  "triangles": 800,                     // total budget; every part also ≤ 20,000 (Roblox)
+  "lod_triangles": null,                // or a number: also exports <Prop>_LOD.fbx (forests, repeated props)
+  "tags": ["StreetLight"],
+  "approved": false
+}
+```
+Budgets by kind of prop: small street furniture ≤ 800, signs and gates ≤ 2,500, foliage ≤ 6,000 (LOD ≤ 1,500), buildings ≤ 15,000 split into
+parts ≤ 2,048 studs on every axis.
+
+## Rules for build.py
+- Metres, Z up, real-world size. 1 stud = 0.28 m. Origin by `pivot`, the ground at z = 0.
+- One part = one mesh = one material (Roblox: one material per MeshPart). Join pieces of the same material into one part.
+- Colour comes from a **palette texture** (`lib.palette`): every material is a cell of `<Prop>_Palette.png` (FBX vertex/material colours arrive grey
+  in Roblox). Foliage and real surface detail use their own texture in `Textures/` (≤ 1024 px). See-through cards need `"alpha": true` on the material.
+- No hidden faces, nothing floating (every piece touches the part it belongs to), normals outward, UVs on everything.
+- Round things: 8 to 16 sides, decided by size. Small bevels only where they show from a car.
+- Deterministic: the same `build.py` gives the same mesh (seeded randomness).
+
+## Checks (`checks.py`, every build; `CHECK` lines are warnings, `STOP` lines fail the build)
+size within 5 % of `size_m` · pivot as declared · every part in `parts` present and nothing else · triangles within budget and ≤ 20,000 a part ·
+≤ 2,048 studs a part on every axis · one material a part · UVs on every part · no loose piece under 1 cm away from its part (hard, organic) ·
+textures ≤ 1024 px · every file ≤ 25 MB · no brand words (`.claude/guard-private.txt` and a list of car and street-furniture brands).
+
+## Outputs (`<Prop>/`)
+| File | In git | What |
+|---|---|---|
+| `References/`, `brief.txt` | yes | the owner's images (≤ 1600 px) and brief |
+| `prop.json`, `build.py`, `NOTES.md` | yes | the recipe, the model script, the notes |
+| `Export/<Prop>.fbx` (+ `_LOD.fbx`), `Export/*.png`, `Export/studio.json` | yes | what Maaz's PC imports |
+| `Blender/<Prop>.blend` | no | the finished file, to open and look around |
+| `Build/`, `Blender/*.log` | no | unchecked builds and logs |
+Previews: `Assets/Previews/<date>_<prop>/` → `<prop>_hero.jpg` (three-quarter view, with a 1.8 m person for scale) and `<prop>_sheet.jpg`
+(front, side, top, back, plus the main reference). The check sheet of a draft goes to `Build/` and is never committed.
+
+## Studio side (`Export/studio.json`, applied by Maaz's Claude Code at import)
+Per part: Material (`Neon` for `neon` parts), CollisionFidelity (`none` → CanCollide false, `box`, `hull`, `precise`), CastShadow false on parts
+under 1 stud, SurfaceAppearance with AlphaMode Transparency for `alpha` materials (FBX loses texture transparency), the `light` object, and the
+CollectionService `tags`. Everything Anchored, CanTouch false. Same FBX settings as the cars, so the import path is the one that already works.
+
+## Commands
+`python Assets/Props/_Pipeline/process_prop.py intake <Prop>` · `build <Prop> --draft` (checks + check sheet, no export) · `build <Prop>` (needs
+`"approved": true`) · add `--watch` to see each step in a Blender window that stays open on the finished prop.

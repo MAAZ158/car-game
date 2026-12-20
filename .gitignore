@@ -55,3 +55,15 @@ Assets/Cars/*/car.proposed.json
 
 # Private words the guard hook keeps out of commits (.claude/hooks/guard.py)
 .claude/guard-private.txt
+
+# Prop factory (Assets/Props/_Pipeline): exports, references and the palette go to git; inbox, builds and logs do not
+!Assets/Props/*/Export/*.fbx
+!Assets/Props/*/Export/**/*.png
+!Assets/Props/*/References/*.jpg
+!Assets/Props/*/References/*.png
+Assets/Props/_Inbox/*
+!Assets/Props/_Inbox/.gitkeep
+!Assets/Props/_Inbox/_TEMPLATE_brief.txt
+Assets/Props/*/Build/
+Assets/Props/*/Blender/*.log
+Assets/Props/_Pipeline/*.log

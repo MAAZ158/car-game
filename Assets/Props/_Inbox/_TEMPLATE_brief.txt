@@ -1,0 +1,9 @@
+what: single curved-arm streetlight            <- required: what the object is
+which: the one on the left in image 2          <- only if an image shows several objects
+where: city streets, Ginmon and Midtown        <- district or place on the map
+size: about 8 m tall                           <- leave out to use the real-world size
+colours: dark grey metal, warm white light     <- leave out to take them from the images
+glows: the lamp head                           <- parts that light up at night
+cars hit it: yes                               <- yes = solid collision
+variants: 1                                    <- more than 1 = differently shaped copies (trees, rocks)
+notes: anything else
