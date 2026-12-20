@@ -1,4 +1,4 @@
-"""One command per car (README.md).  python process_car.py propose <Car> | build <Car> [--check]
+"""One command per car (README.md).  python process_car.py propose <Car> | build <Car> [--check] [preview names]
 propose: unzips the car from _Inbox, finds seams, badges and lamps, writes car.json ("approved": false) and the check sheet. Cuts nothing.
 build:   needs "approved": true. Cuts, reduces, bakes, exports, checks; Export/ and the previews only change when every check passes.
 --check: builds and compares with the current Export/ instead of replacing it (use it after changing the pipeline)."""
@@ -31,7 +31,7 @@ def main():
     tex = glob.glob(os.path.join(glob.escape(car), "Source", "**", "*_texture.png"), recursive=True)[0]; subprocess.run(["node", os.path.join(PIPE, "keep_xmp.js"), tex]+glob.glob(os.path.join(glob.escape(car), "Textures", "*.png")), check=True, stdout=subprocess.DEVNULL)
     blender("export", car, file=B("export")); blender("checks", car, *["compare"]*check, file=B("export"))
     if check: return print("Export/ left as it was")
-    out = os.path.join(PREV, date+"_"+name.lower().replace("_", "-")); blender("previews", car, out, file=B("export"))
+    out = os.path.join(PREV, date+"_"+name.lower().replace("_", "-")); blender("previews", car, out, *[a for a in sys.argv[3:] if not a.startswith("--")], file=B("export"))
     ex = os.path.join(car, "Export"); os.makedirs(ex, exist_ok=True)
     for f in os.listdir(os.path.join(car, "Build")): shutil.copy(os.path.join(car, "Build", f), ex)
     print("Export:", ex, "\nPreviews:", out)

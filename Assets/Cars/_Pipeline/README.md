@@ -20,12 +20,13 @@ holes? lamps?), writes the car's `NOTES.md` and the entry in `PROGRESS_ASSETS.md
 ## Scripts
 | Script | Does |
 |---|---|
-| `process_car.py` | The one entry point. Also `build <Car> --check`: builds and compares with `Export/` instead of replacing it (run it on the Kaze RS after every change here), and `propose <Car> --again` for an approved car (writes `car.proposed.json`) |
+| `process_car.py` | The one entry point. Also `build <Car> --check`: builds and compares with `Export/` instead of replacing it, every vertex within 1 mm (run it on the Kaze RS after every change here), and `propose <Car> --again` for an approved car (writes `car.proposed.json`). Preview names after `build <Car>` (`front_34 rear_34`) render only those |
 | `raw.py` | Imports the FBX, finds the front and the four loose wheels |
 | `wheels.py` | Only when Meshy fused the wheels to the body: finds the four tyres, cuts them out (2 cm margin), closes the arches with a black liner. Stops when four are not clear |
 | `propose.py` | Seam finder: writes `car.json` and the check sheet |
 | `split.py`, `seams.py` | Fit, badges off, cut into parts along `car.json` |
 | `lowpoly.py`, `doors.py` | Reduce, bake, inner panels, jambs, hinges |
+| `interior.py` | Fits the shared seats, dash and steering wheel into the cabin: at most 25 % smaller, lowered, 2 cm of air. Stops when that is not enough. A piece that already has 1.5 cm is left alone |
 | `keep_xmp.js`, `export.py` | Meshy's AI identifiers back in, FBX + textures to `Build/` |
 | `checks.py`, `previews.py` | Accept checks; renders, one-sided like in Roblox |
 | `library.py` | Builds `library.blend` (our wheels, rims, interior, lamps) from the scripted car's scripts; runs by itself when the file is missing |

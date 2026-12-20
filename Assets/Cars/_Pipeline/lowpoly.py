@@ -3,7 +3,7 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
 from mathutils.kdtree import KDTree
-import bmesh, collections, doors
+import bmesh, collections, doors, interior
 scn = bpy.context.scene; D = bpy.data
 TARGET = {"Paint": 6900, "Trim": 5350, "Glass": 420, "Wing": 800, "LensL": 90, "LensR": 90, "HeadlightL": 100, "HeadlightR": 100,
           "TaillightL": 110, "TaillightR": 110, "ReverseL": 30, "ReverseR": 30, "Tailgate": 750, "Tailgate_T": 260, "Tailgate_G": 130}
@@ -108,16 +108,8 @@ save(np.dstack([t, np.ones((1024, 1024))]), "Trim_Color")
 with D.libraries.load(os.path.join(PIPE, "library.blend")) as (f, t): t.objects = [n for n in f.objects if n.split("_")[0] in ("Tyre", "Rim", "BrakeDisc", "Caliper", "Interior")]
 for o in t.objects: scn.collection.objects.link(o); o.hide_render = False
 from mathutils.bvhtree import BVHTree
-from mathutils import Vector
 hp = D.objects["HP_All"].data; bv = BVHTree.FromPolygons([v.co for v in hp.vertices], [p.vertices for p in hp.polygons])
-for nm in ("Interior", "Interior_Seats"):                             # pull the interior inside the Meshy body (rays from the cabin's middle)
-    o = D.objects[nm]; mv = 0
-    for v in o.data.vertices:
-        c = Vector((0, max(-1.3, min(.75, v.co.y)), .45)); d = v.co-c; L = d.length
-        if L < 1e-4: continue
-        h = bv.ray_cast(c, d/L, L+.03)
-        if h[0] is not None: v.co = c+d/L*max(h[3]-.03, .05); mv += 1
-    print("LP", nm, "pulled in", mv, "of", len(o.data.vertices))
+doors.cards(D.objects["Interior"]); interior.fit(D.objects["Interior"], D.objects["Interior_Seats"], bv)
 for o in [o for o in D.objects if o.name.startswith("HP_")]: D.objects.remove(o)
 doors.build(out, D.objects["Interior"])
 tot = 0

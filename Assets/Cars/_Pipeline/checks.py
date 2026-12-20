@@ -80,7 +80,7 @@ if __name__ == "__main__":
     if "compare" in ARG:
         Y = imported(os.path.join(ROOT, "Export")); ok("same part names", set(X) == set(Y), "%d / %d" % (len(X), len(Y))); ty = sum(y[2] for y in Y.values()); ok("same triangles (1 %)", abs(T-ty) <= .01*ty, "%d / %d" % (T, ty))
         both = [k for k in X if k in Y]; ok("same hinges", max(np.abs(X[k][0]-Y[k][0]).max() for k in both) < 1e-3, "largest offset %.3f mm" % (1000*max(np.abs(X[k][0]-Y[k][0]).max() for k in both)))
-        d = {k: np.abs(X[k][1]-Y[k][1]).max()*1000 if X[k][1].shape == Y[k][1].shape else 9e9 for k in both}; k = max(d, key=d.get); print("CHECK       vertices: largest difference", k, "%.3f mm" % d[k], "; parts with another vertex count:", [k for k in d if d[k] > 1e9] or "none")
+        d = {k: np.abs(X[k][1]-Y[k][1]).max()*1000 if X[k][1].shape == Y[k][1].shape else 9e9 for k in both}; k = max(d, key=d.get); print("CHECK       vertices: largest difference", k, "%.3f mm" % d[k], "; parts with another vertex count:", [k for k in d if d[k] > 1e9] or "none"); ok("same vertices (1 mm)", d[k] < 1, "largest difference %.3f mm" % d[k])
         for f in png:
             a, b = (load_tex(os.path.join(p, f)) for p in (BUILD, os.path.join(ROOT, "Export"))); print("CHECK       texture", f, "mean difference %.5f" % np.abs(a-b).mean() if a.shape == b.shape else "other size")
     print("RESULT", "ACCEPTED" if not bad else "NOT ACCEPTED: "+", ".join(bad)); sys.stdout.flush(); sys.exit(1 if bad else 0)

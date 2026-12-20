@@ -3,7 +3,7 @@
  "file": "Kuro",
  "rarity": "Stock (beginner car)",
  "source_car": "Ford Mustang 1969 (never use this name or its badges in the game)",
- "approved": false,
+ "approved": true,
  "source": {
   "triangles": 151518,
   "content_id": "01a28d6e-a795-778b-8dfc-2e3c4ed60ee3",
@@ -19,7 +19,9 @@
  "black": [0.098, 0.098, 0.102],
  "badges": [
   {"name": "rear emblem", "box": [-0.262, 0.262, -9.0, -2.19, 0.25, 0.4], "fill": "paint", "flatten": {"mode": "plate", "x": [-0.12, 0.13], "z": [0.265, 0.38], "y": -2.2, "ring": 0.03}},
-  {"name": "rear number plate, blank", "box": [-0.17, 0.17, -9.0, -2.19, 0.022, 0.135], "fill": "black"}],
+  {"name": "rear number plate, blank", "box": [-0.17, 0.17, -9.0, -2.215, 0.015, 0.138], "fill": "black"},
+  {"name": "rear blob left", "box": [-0.605, -0.485, -9.0, -2.19, 0.265, 0.385], "fill": "black"},
+  {"name": "rear blob right", "box": [0.485, 0.605, -9.0, -2.19, 0.265, 0.385], "fill": "black"}],
  "specks": [
   {"name": "pillar badge left", "box": [-1.1, -0.6, -1.15, -1.017, 0.63, 0.727]},
   {"name": "pillar badge right", "box": [0.6, 1.1, -1.15, -1.017, 0.63, 0.727]}],
@@ -84,5 +86,5 @@
  "hinges": {
   "Door_FL": [-0.9804, 0.5825, 0.3],
   "Door_FR": [0.9906, 0.5975, 0.3],
-  "Tailgate": [0, -1.785, 0.505]},
+  "Tailgate": [0, -1.785, 0.56]},
  "splitter": [1.85, -0.102]}

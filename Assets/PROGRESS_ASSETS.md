@@ -3,6 +3,22 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-20 — Kuro built and exported (branch `cars`)
+**Done**
+- Kuro approved and built: `Cars/Kuro/Export/`, notes in `Cars/Kuro/NOTES.md`. The blobs beside the taillamps are black now.
+- New shared step `_Pipeline/interior.py`: fits seats, dash and steering wheel into each cabin, and leaves out the old roof lining when it was made for another roof.
+- `doors.py` finds the old door cards by each door's name and hinge. It also joins a door outline that a folded sliver had broken (Kuro's left door).
+- `--check` now fails when any vertex moved more than 1 mm; before, that was only printed.
+
+**Tested**
+- Kaze RS `build --check`: accepted, identical to v2 (44 parts, 31,472 triangles, vertices 0.000 mm, textures the same).
+- Kuro: every check passes. 35 parts, 27,670 triangles, largest file 3.0 MB, open doors and boot lid clip nothing, Meshy identifiers kept, no branding.
+
+**Problems**
+- Looks, not checks: wavy lower door edges, bumpers in body colour (Meshy's chrome counts as paint), a see-through hood scoop, small gaps to the ground beside the boot floor.
+
+**Previews:** `Previews/2026-12-20_kuro/`. **Next:** owner's look at the previews, then upload from Maaz's PC.
+
 ## 2026-12-19 — Kuro: check sheet corrected by hand (branch `cars`)
 **Done** (`Cars/Kuro/car.json` only, still not approved)
 - Headlamps: four round ones. Taillamps: three bars per side, the innermost is the reverse light. Left and right are mirrored.

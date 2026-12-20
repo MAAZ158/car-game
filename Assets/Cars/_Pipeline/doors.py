@@ -2,6 +2,7 @@
 # One-sided on purpose (Roblox culls back faces): everything visible with a door open has its own face.
 import bpy, bmesh, numpy as np, seams
 from common import C
+from interior import pieces
 from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
@@ -20,25 +21,28 @@ def union(objs):
             f = [m[i] for i in p.vertices]
             if len(set(f)) == 3: fs.append(f); cl.append(k)
     return np.array(vs), np.array(fs), np.array(cl)
-def loops(fs):
-    """boundary loops, in face winding order"""
+def loops(fs, vs=None):
+    """boundary loops, in face winding order; with vs, pieces of a loop that a folded sliver on the border broke apart (gap under 3 cm) are joined again"""
     e = {}
     for f in fs:
         for a, b in ((f[0], f[1]), (f[1], f[2]), (f[2], f[0])): e[(a, b)] = e.get((a, b), 0)+1
     nx = {}
     for a, b in e:
         if (b, a) not in e: nx.setdefault(a, []).append(b)
-    out = []
+    out, cut = [], []
     while nx:
-        a = next(iter(nx)); lp = [a]
-        while True:
-            q = nx.get(lp[-1])
-            if not q: break
-            b = q.pop()
-            if not nx[lp[-1]]: del nx[lp[-1]]
-            if b == a: break
-            lp.append(b)
-        out.append(lp)
+        a = next(iter(nx)); lp = [a]; closed = False
+        while lp[-1] in nx and not closed:
+            q = nx[lp[-1]]; b = q.pop()
+            if not q: del nx[lp[-1]]
+            closed = b == a
+            if not closed: lp.append(b)
+        (out if closed or vs is None else cut).append(lp)
+    gap = lambda a, b: float(np.linalg.norm(vs[a[-1]]-vs[b[0]]))
+    while cut:
+        a = cut.pop(); d, k = min([(gap(a, b), k) for k, b in enumerate(cut)], default=(9, 0))
+        if d > .03 or d > gap(a, a): out.append(a)
+        else: b = cut.pop(k); cut.append(a+b[int(a[-1] == b[0]):])
     return out
 def length(vs, lp): X = vs[lp]; return np.linalg.norm(X-np.roll(X, -1, 0), axis=1).sum()
 def vnorm(vs, fs):
@@ -73,7 +77,7 @@ def snap(ev, src):
     kd = KDTree(len(src)); [kd.insert(c, i) for i, c in enumerate(src)]; kd.balance(); return [src[kd.find(v.co)[1]] for v in ev.vertices]
 def shell(objs, trim, glass, depth, skip=None, target=260, inset=.012):
     """inner side of an opening panel: a reduced, flipped copy moved inwards, plus the rim that closes its edge"""
-    vs, fs, cl = union(objs); N = vnorm(vs, fs); lp = max(loops(fs), key=lambda l: length(vs, l)); inn = inward(vs, lp, N)
+    vs, fs, cl = union(objs); N = vnorm(vs, fs); lp = max(loops(fs, vs), key=lambda l: length(vs, l)); inn = inward(vs, lp, N)
     off = vs+depth(vs, N); off[lp] += inn*inset; off[lp, 2] += inset*np.maximum(inn[:, 2], 0)
     if skip is not None: k = ~skip(vs[fs].mean(1)); fs, cl = fs[k], cl[k]
     extra, kind = [], []
@@ -106,21 +110,19 @@ def origin(objs, h):
 def box(lo, hi):
     c = [(x, y, z) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]
     q = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]; return c, [t for a, b, d, e in q for t in ((a, b, d), (a, d, e))]
+def cards(interior):
+    """removes the shared interior's door cards (our doors bring their own inner panels): for every Door_* hinge the thin upright piece beside that door"""
+    me = interior.data; co = np.array([v.co for v in me.vertices]); kill = set()
+    for name, h in C["hinges"].items():
+        if not name.startswith("Door_"): continue
+        s = -1 if name[-1] == "L" else 1; back = seams.mid(s)[0][0] if name[5] == "F" else seams.D["rear"][name[-1]][0][0]; p = np.array([(h[1]+back)/2, h[2]])     # the middle of the door, (y, z)
+        hit = [q for q in pieces(me) for lo, hi in [(co[q].min(0), co[q].max(0))] if hi[0]-lo[0] < .1 and abs((lo[0]+hi[0])/2-h[0]) < .25 and (lo[1:] < p).all() and (hi[1:] > p).all()]
+        if len(hit) != 1: raise SystemExit("STOP: %d door cards found beside %s in the shared interior, expected 1" % (len(hit), name))
+        kill |= set(hit[0])
+    bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.verts[i] for i in sorted(kill)], context='VERTS'); bm.to_mesh(me); bm.free()
 def build(out, interior):
     body = out["Trim"]; hinges = C["hinges"]; CB = C["cabin"]; b0, b1 = CB["belt"]; fw, bt, ln = CB["firewall"], CB["boot"], CB["lining"]
-    # ---- cabin closures: the old door cards (two long boxes) go; firewall and boot side walls come ----
-    bm = bmesh.new(); bm.from_mesh(interior.data); seen = set(); kill = []
-    for v in bm.verts:
-        if v in seen: continue
-        st, isl = [v], []; seen.add(v)
-        while st:
-            a = st.pop(); isl.append(a)
-            for e in a.link_edges:
-                b = e.other_vert(a)
-                if b not in seen: seen.add(b); st.append(b)
-        y = [a.co.y for a in isl]; x = [a.co.x for a in isl]
-        if max(y)-min(y) > 2.5 and max(x)-min(x) < .25: kill += isl
-    assert len(kill) == 16, len(kill); bmesh.ops.delete(bm, geom=kill, context='VERTS'); bm.to_mesh(interior.data); bm.free()
+    # ---- cabin closures: firewall and boot side walls come ----
     add(interior, *box((-.72, fw[0], -.12), (.72, fw[1], fw[2])))
     for s in (-1, 1):
         for lo, hi in (((.630, bt[0], -.07), (.640, -1.05, bt[1])), ((.630, bt[0], bt[1]-.015), (.78, -1.28, bt[1]))):
@@ -130,7 +132,7 @@ def build(out, interior):
     # ---- doors ----
     for s, n in ((-1, "L"), (1, "R")):
         names = ["DoorF"+n]+["DoorR"+n]*seams.REAR; sets = [[out[k], out[k+"_T"], out[k+"_G"]] for k in names]
-        vs, fs, _ = union(sum(sets, [])); N = vnorm(vs, fs); lp = max(loops(fs), key=lambda l: length(vs, l)); X = vs[lp]; inn = inward(vs, lp, N)
+        vs, fs, _ = union(sum(sets, [])); N = vnorm(vs, fs); lp = max(loops(fs, vs), key=lambda l: length(vs, l)); X = vs[lp]; inn = inward(vs, lp, N)
         bv = BVHTree.FromPolygons(vs.tolist(), fs.tolist())
         w = np.clip((X[:, 2]-b0)/(b1-b0), 0, 1); Y = X.copy(); Y[:, 0] = s*(CB["inner_x"]*(1-w)+(abs(X[:, 0])-.05)*w); Y -= inn*.015; add(body, *strip(X, Y, inn))          # jamb, a little wider inside so the door edge swings clear
         ring = []
