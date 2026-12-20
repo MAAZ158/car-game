@@ -61,11 +61,25 @@ def repaint(sel, colour, pad=1.5):
     n = 0
     for t in np.where(sel)[0]: yy, xx = texels(t, pad); T[yy, xx, :3] = colour; n += len(yy)
     print("repainted faces", sel.sum(), "texels", n)
+def places(ids):
+    """all texels of the faces and the point on the body that each of them colours"""
+    px, X = [], []
+    for t in ids:
+        yy, xx = texels(t, 1.5); a = uv[t]*[W, H]; w = (np.c_[xx+.5, yy+.5]-a[0])@np.linalg.pinv(np.array([a[1]-a[0], a[2]-a[0]])); px.append(np.c_[yy, xx]); X.append(P[tri[t, 0]]+w@(P[tri[t, 1:]]-P[tri[t, 0]]))
+    return np.concatenate(px), np.concatenate(X)
+def repaint_exact(b, colour):
+    """only the texels inside the box, so the edge is straight even where the triangles are big"""
+    b = np.array(b).reshape(3, 2); ids = np.where((P[tri].max(1) > b[:, 0]).all(1) & (P[tri].min(1) < b[:, 1]).all(1))[0]
+    if not len(ids): raise SystemExit("STOP: an exact box in car.json touches nothing on the body: %s" % b.tolist())
+    px, X = places(ids); k = ((X > b[:, 0]) & (X < b[:, 1])).all(1); T[px[k, 0], px[k, 1], :3] = colour; print("repainted exactly, texels", k.sum())
 box = lambda x0, x1, y0, y1, z0, z1: (c[:, 0] > x0) & (c[:, 0] < x1) & (c[:, 1] > y0) & (c[:, 1] < y1) & (c[:, 2] > z0) & (c[:, 2] < z1)
 for b in C["badges"]: print(b["name"], end=": "); repaint(box(*b["box"]), FILL[b["fill"]])
 for sy in (1, -1) if not bpy.context.scene.get("fused") else ():      # red brake smears inside the wheel wells (cut-out wheels: the wells are already black, the arch is narrower)
     repaint((np.hypot(c[:, 1]-1.4*sy, c[:, 2]) < .42) & (c[:, 2] < .37) & (abs(c[:, 0]) < .955), BLACK)
-for b in C["specks"]: print(b["name"], end=": "); repaint(box(*b["box"]), FILL[b.get("fill", "paint")])
+for b in C["specks"]:
+    print(b["name"], end=": "); colour = b.get("fill", "paint"); colour = FILL[colour] if isinstance(colour, str) else np.array(colour)
+    if b.get("exact"): repaint_exact(b["box"], colour)
+    else: repaint(box(*b["box"]), colour)
 
 # ---- refine: split triangles (conforming) where the texture changes inside them, so the colour borders are cut at about 8 mm, not 3 cm ----
 N = vnormals(P, tri); e_ = np.unique(np.sort(np.r_[tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]], 1), axis=0)
@@ -85,11 +99,9 @@ def zones(X, n):
 def clean():
     """the texture on both sides of those lines, texel by texel"""
     for i, (d, ok, band) in enumerate(zones(P[tri].mean(1), N[tri].mean(1))):
-        ids = np.where(ok & (d > -band-.04))[0]; px, X = [], []
+        ids = np.where(ok & (d > -band-.04))[0]
         if not len(ids): raise SystemExit("STOP: clean edge %d in car.json touches nothing on the body" % i)
-        for t in ids:
-            yy, xx = texels(t, 1.5); a = uv[t]*[W, H]; w = (np.c_[xx+.5, yy+.5]-a[0])@np.linalg.pinv(np.array([a[1]-a[0], a[2]-a[0]])); px.append(np.c_[yy, xx]); X.append(P[tri[t, 0]]+w@(P[tri[t, 1:]]-P[tri[t, 0]]))
-        px, X = np.concatenate(px), np.concatenate(X); d = zones(X, np.zeros_like(X))[i][0]; k = d > -band; T[px[k, 0], px[k, 1], :3] = np.where(d[k, None] > 0, BLACK, PAINT); print("clean edge", i, "faces", len(ids), "texels", k.sum())
+        px, X = places(ids); d = zones(X, np.zeros_like(X))[i][0]; k = d > -band; T[px[k, 0], px[k, 1], :3] = np.where(d[k, None] > 0, BLACK, PAINT); print("clean edge", i, "faces", len(ids), "texels", k.sum())
 clean()
 BARY = np.array([[a, b, 6-a-b] for a in range(7) for b in range(7-a)])/6
 for rnd in range(3):
@@ -159,11 +171,12 @@ def comps(mask):
 def area(): return .5*np.linalg.norm(np.cross(P[tri[:, 1]]-P[tri[:, 0]], P[tri[:, 2]]-P[tri[:, 0]]), axis=1)
 
 CHROME = [lambda X, l=l: np.minimum(seams.sdf(np.c_[abs(X[:, 0]), X[:, 2]], l["outline"]), np.minimum(X[:, 1]-l["y"][0], l["y"][1]-X[:, 1])) for l in C.get("chrome", [])]
+lamp = lambda p, o: np.max([seams.sdf(p, q) for q in (o if np.ndim(o[0]) == 2 else [o])], 0)      # one outline, or a list of them for separate lamps
 # paint field, with the wheel wells and the underside forced to black
 def paintfield():
     f = A["p"]@PW-PT
     for l in LAMP.values():                                            # lamps the paint colour can't be told from: car.json gives their outline
-        if "outline" in l: k = (P[:, 1] > l["y"][0]) & (P[:, 1] < l["y"][1]); f[k] = np.minimum(f[k], -8*seams.sdf(np.c_[abs(P[k, 0]), P[k, 2]], l["outline"]))
+        if "outline" in l: k = (P[:, 1] > l["y"][0]) & (P[:, 1] < l["y"][1]); f[k] = np.minimum(f[k], -8*lamp(np.c_[abs(P[k, 0]), P[k, 2]], l["outline"]))
     under = (P[:, 2] < -.06) & (A["N"][:, 2] < -.55); f[under] = -abs(f[under])-.05
     if "splitter" in C: lip = P[:, 1] > C["splitter"][0]; f[lip] = np.minimum(f[lip], (P[lip, 2]-C["splitter"][1])*8)          # black all the way round
     for sy in (1, -1):
@@ -197,7 +210,7 @@ if not CG: carve(lambda: np.minimum(GR["half_width"]-abs(P[:, 0]), .05), lambda:
 # lights
 for s, n in ((-1, "L"), (1, "R")):
     inbox = lambda l: (cc()[:, 0]*s > l["x"][0]) & (cc()[:, 0]*s < l["x"][1]) & (cc()[:, 1] > l["y"][0]) & (cc()[:, 1] < l["y"][1]) & (cc()[:, 2] > l["z"][0]) & (cc()[:, 2] < l["z"][1])
-    shape = lambda l: seams.sdf(np.c_[P[:, 0]*s, P[:, 2]], l["outline"])
+    shape = lambda l: lamp(np.c_[P[:, 0]*s, P[:, 2]], l["outline"])
     h, t = LAMP["head"], LAMP["tail"]; front = lambda: trim() & inbox(h) & (np.hypot(cc()[:, 1]-1.4, cc()[:, 2]) > .45)
     carve((lambda: shape(h)) if "outline" in h else lambda: np.minimum(A["c"].mean(1)-.17, .12-A["c"]@PW), front, "Lens"+n, .004)        # grey or white, not the blue fringe
     carve(lambda: P[:, 2]-np.interp(abs(P[:, 0]), *np.array(h["strip"], float).T), lambda: part == "Lens"+n, "Headlight"+n)   # light strip along the top + outer block

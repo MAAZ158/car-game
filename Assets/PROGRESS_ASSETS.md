@@ -3,6 +3,22 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-20 — Kuro polished and rebuilt (branch `cars`)
+**Done**
+- `Cars/Kuro/Export/` replaced. Clean window and sill edges, four equal round headlights, one wide grille, chrome bumpers as their own part (`Chrome`), hood scoop and boot floor closed, classic 5-spoke rims.
+- Last touches: wipers in one colour, the notch between the outer taillight bars is gone, the hood stripes end straight.
+- Pipeline, only used when a car asks for it in `car.json`: `clean_glass_edges`, `clean_sill_edge`, `chrome`, `panels`, `rim_style`, separate lamp outlines, exact repaint boxes (`_Pipeline/README.md`).
+
+**Tested**
+- Kaze RS `build --check`: accepted, identical to v2 (44 parts, 31,472 triangles, vertices 0.000 mm, textures the same).
+- Kuro: every check passes. 36 parts, 29,478 triangles, largest file 2.9 MB, open doors and boot lid clip nothing, Meshy identifiers kept, no branding. No holes left in the lamps.
+
+**Problems**
+- Looks, not checks: frayed paint edge on the rear wheel arches, dark smudges between the tail panels, a small black nick under the spoiler, tiny holes in the wipers.
+- `Chrome` has no texture: it needs a metal material in Roblox, and the shop must not paint it.
+
+**Previews:** `Previews/2026-12-20_kuro/`. **Next:** owner's look at the previews, then upload from Maaz's PC.
+
 ## 2026-12-20 — Guard hook and `/car` skill for Claude Code (branch `cars`)
 **Done**
 - `.claude/hooks/guard.py`, switched on in `.claude/settings.json`. On `cars` it blocks edits to `src/`, pushes to other branches, and commits with `src/`, `Source/`, files over 25 MB or a private word.
