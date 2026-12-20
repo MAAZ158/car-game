@@ -4,7 +4,7 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
 ## 2026-12-21 — Map M3a: data v4.16, Ginmon from OpenStreetMap (branch `map-v2`)
-- **Time:** about 30 minutes (01:09–01:38), no terrain import, no full rebuild.
+- **Time:** about 26 minutes (01:09–01:35), no terrain import, no full rebuild.
 - **Terrain patch:** 40,125 cells (IC1, Ginmon, U3), 35,117 voxel columns set; 15 random spots within 0.34. ApplyTerrainPatch now works in 512-stud tiles (the Ginmon box was too big for one terrain read).
 - **Deleted:** ginmon_x2, alley_g1, alley_g2 with their parts (302). midtown_3 was rebuilt shorter.
 - **Rebuilt (BuildRoads ONLY):**
