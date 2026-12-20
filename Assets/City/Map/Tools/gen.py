@@ -167,13 +167,13 @@ def terrain_at(x, y, T=None):
 
 # ---------------------------------------------------------------- roads
 ROADS = []
-def road(id_, name, cls, mode, d=None, pts=None, width=None, lanes=4):
+def road(id_, name, cls, mode, d=None, pts=None, width=None, lanes=4, grade=None):
     W = {"highway": 80, "pass": 64, "skyline": 64, "arterial": 64, "connector": 64, "elevated": 70,
-         "local": 48, "exit": 36, "hillclimb": 36, "circuit": 64, "alley": 28}[cls] if width is None else width
+         "local": 48, "exit": 36, "hillclimb": 36, "circuit": 64, "alley": 28, "ramp": 36}[cls] if width is None else width
     G = {"highway": .06, "pass": .08, "skyline": .10, "arterial": .06, "connector": .08, "elevated": .085,
-         "local": .10, "exit": .12, "hillclimb": .14, "circuit": .08, "alley": .12}[cls]
+         "local": .10, "exit": .12, "hillclimb": .14, "circuit": .08, "alley": .12, "ramp": .06}[cls]
     if W <= 48: lanes = 2
-    ROADS.append(dict(id=id_, name=name, cls=cls, mode=mode, d=d, pts=pts, width=W, lanes=lanes, max_grade=G))
+    ROADS.append(dict(id=id_, name=name, cls=cls, mode=mode, d=d, pts=pts, width=W, lanes=lanes, max_grade=G if grade is None else grade))
 
 RING = "M678,538 L1022,538 A30,30 0 0 1 1052,568 L1052,912 A30,30 0 0 1 1022,942 L678,942 A30,30 0 0 1 648,912 L648,568 A30,30 0 0 1 678,538 Z"
 # trunk first (order matters: later roads pin to earlier ones)
@@ -199,8 +199,8 @@ SWITCH = [
     ("k2", "Skyline exit K2", "exit", (760, 90), (778, 252), -1),
     ("k4", "Skyline exit K4", "exit", (395, 104), (423, 213.8), +1),  # v4.8: end ON kagero_pass (was 62 studs short)
 ]
-road("central_ave", "Central Avenue", "arterial", "ground", "M40,740 C120,725 160,752 200,740 S300,725 340,742 S430,752 480,740 S580,728 648,740")
-road("market_st", "Market Street", "connector", "ground", d= "M470,215 C478,260 488,300 480,330 S470,420 476,500 S488,540 480,560 S472,580 480,598 S490,700 480,740 S470,800 478,850 S490,930 480,990 S472,1060 480,1105")
+road("central_ave", "Central Avenue", "arterial", "ground", "M40,740 C120,725 160,752 200,740 S300,725 340,742 S430,752 480,740 S580,728 648,740 L668,740")  # v4.14: on under the ring to the IC2 ramps
+road("market_st", "Market Street", "connector", "ground", d= "M470,215 C478,260 488,300 480,330 S470,420 476,500 S488,540 480,560 S472,580 480,598 S490,700 480,740 S470,800 478,850 S490,930 480,990 S472,1060 480,1105 L480,1150")  # v4.14: on over the Coast Hwy (U3) to the beach
 road("hanazono_rd", "Hanazono Road", "arterial", "ground", "M40,500 C100,488 150,512 200,500 S240,492 262,500 S310,508 330,490 Q345,475 345,450")
 road("farm_rd", "Farm Road", "arterial", "ground", "M200,500 C210,540 192,575 200,598 S210,700 200,740 S190,800 200,845 S210,930 200,1000 S196,1040 200,1060")
 road("docks_rd", "Docks Road", "arterial", "ground", "M1078,566 C1086,640 1070,700 1078,800 S1086,920 1078,990 S1070,1060 1078,1105")
@@ -242,7 +242,17 @@ road("market_access", "Marketplace Access", "local", "ground", "M478,490 C500,49
 road("ring", "Elevated Ring", "elevated", "elevated", RING)
 road("ring_cross", "Ring Cross", "elevated", "elevated", "M850,538 C858,660 842,820 850,942")
 road("spur", "Elevated Spur (to IC1)", "elevated", "elevated", "M680,538 C660,420 690,320 700,228")
-road("minato_link", "Minato Link", "elevated", "elevated", "M1052,580 C1085,578 1120,576 1160,580")
+road("minato_link", "Minato Link", "elevated", "elevated", "M1052,580 C1072,579 1092,578 1110,577.6")  # v4.14: ends at the IC3 split
+# ---- v4.14 (M2c): interchange and underpass ramps. Class "ramp": 36 wide, 2 lanes, 6 pct (IC1 8 pct).
+road("ic1_ramp", "Kagero IC East Ramp", "ramp", "ground", "M696.71,254.15 L697.84,252.47 L699.14,250.93 L700.60,249.53 L702.20,248.29 L703.92,247.23 L705.74,246.37 L707.65,245.70 L709.62,245.23 L711.62,244.98 L713.64,244.95 L715.66,245.13 L717.65,245.48 L719.64,245.83 L721.63,246.18 L722.13,245.19", grade=.08)
+road("ic3_n", "Minato IC North Ramp", "ramp", "elevated", "M1109.95,575.33 L1111.96,575.12 L1113.95,574.75 L1115.90,574.23 L1117.80,573.55 L1119.65,572.72 L1121.42,571.75 L1123.17,570.74 L1124.92,569.73 L1126.67,568.72 L1128.42,567.71 L1130.17,566.70 L1131.92,565.69 L1133.67,564.68 L1135.42,563.67 L1137.17,562.66 L1138.92,561.65 L1140.67,560.64 L1142.42,559.62 L1144.17,558.61 L1145.92,557.60 L1147.67,556.59 L1149.42,555.58 L1151.17,554.57 L1152.92,553.56 L1154.67,552.55 L1156.42,551.54 L1158.17,550.53 L1159.92,549.52 L1161.67,548.51 L1163.43,547.50 L1163.37,547.25")
+road("ic3_s", "Minato IC South Ramp", "ramp", "elevated", "M1110.05,579.87 L1112.07,579.99 L1114.07,580.27 L1116.04,580.70 L1117.98,581.30 L1119.85,582.04 L1121.67,582.94 L1123.42,583.95 L1125.17,584.96 L1126.92,585.97 L1128.67,586.98 L1130.42,587.99 L1132.17,589.00 L1133.92,590.01 L1135.67,591.02 L1137.42,592.03 L1139.17,593.04 L1140.92,594.05 L1142.67,595.06 L1144.42,596.07 L1146.17,597.08 L1147.92,598.09 L1149.67,599.10 L1151.42,600.11 L1153.17,601.13 L1154.92,602.14 L1156.67,603.15 L1158.42,604.16 L1160.17,605.17 L1161.92,606.18 L1162.05,605.96")
+road("ic2_n", "Ring West IC North Ramp", "ramp", "elevated", "M655.7,740 L655.7,628 C655.7,612 648,606 648,592")
+road("ic2_s", "Ring West IC South Ramp", "ramp", "elevated", "M655.7,740 L655.7,852 C655.7,868 648,874 648,888")
+road("u3_nw", "Coast Underpass Ramp NW", "ramp", "ground", "M479,1080 C468,1082 456,1092 440,1094 C420,1095 404,1094 391,1094")
+road("u3_ne", "Coast Underpass Ramp NE", "ramp", "ground", "M479,1080 C490,1082 502,1092 518,1094 C528,1096 534,1100 540,1105")
+road("u3_sw", "Coast Underpass Ramp SW", "ramp", "ground", "M480,1138 C466,1134 456,1120 444,1117 C434,1114 428,1110 424,1105")
+road("u3_se", "Coast Underpass Ramp SE", "ramp", "ground", "M480,1138 C494,1134 504,1120 520,1117 C530,1114 535,1110 540,1105")
 # v4.3: City Street Plan v1 streets (side streets = local 48, escape alleys = alley 28). Not in the OSM zones.
 CITY_STREETS = [
     ("kita_1", "Kita Street 1", "local", "M345,470 C380,476 420,466 476,472"),
@@ -294,7 +304,7 @@ CITY_STREETS += [
     ("hm_3", "Hanamori Street 2", "local", "M900,1000 C906,1040 896,1070 902,1105"),
     ("hm_4", "Hanamori Street 3", "local", "M1040,1000 C1046,1040 1036,1070 1042,1105"),
     ("hm_5", "Hanamori Street 4", "local", "M700,1000 C706,1040 696,1070 702,1105"),
-    ("sf_1", "Sakura Forest Drive", "connector", "M630,1105 C660,1145 760,1160 880,1145 S980,1125 1000,1105"),
+    ("sf_1", "Sakura Forest Drive", "connector", "M660,1105 C672,1140 760,1160 880,1145 S980,1125 1000,1105"),  # v4.14: starts east of U7
     ("sf_2", "Kaiko View Road", "connector", "M1078,1105 C1090,1140 1120,1160 1150,1150"),
     ("h2_1", "Hanamori II Street", "local", "M1100,300 C1106,380 1096,460 1100,540"),
     ("h2_2", "Hanamori II Lane", "local", "M1070,520 C1100,516 1130,524 1160,520"),
@@ -378,6 +388,7 @@ def near_existing(x, y, mode_self, endpoint, along=0.0):
         if r["mode"] == "ground" and mode_self == "ground": ok = True
         elif endpoint and mode_self in ("elevated", "bridge", "tunnel") and r["mode"] in ("ground", "elevated", "bridge"): ok = True
         elif endpoint and mode_self == "ground" and r["mode"] in ("ground", "bridge"): ok = True
+        elif endpoint and mode_self == "ground" and r["mode"] == "elevated" and _CUR.get("cls") == "ramp": ok = True  # v4.14: IC1 ramp leaves the spur's side
         if not ok: continue
         dd = np.hypot(r["P"][:, 0] - x, r["P"][:, 1] - y)
         k = int(dd.argmin())
@@ -438,7 +449,10 @@ def level_pins(P):
         m = d < R; pin |= m; val[m] = y
     return pin, val
 
+_CUR = {}
 def profile(r):
+    global _CUR
+    _CUR = r
     P = r["P"]; N = len(P); ds = SAMPLE * SCALE
     raw = np.array([terrain_at(x, y) for x, y in P])
     if r["mode"] == "ground": raw = np.maximum(raw, 8.0)
@@ -453,6 +467,11 @@ def profile(r):
         h = gaussian_filter1d(raw, 6, mode="nearest") if N > 8 else raw.copy()
         h[pinned] = pv[pinned]
         lp, lv = level_pins(P); pinned |= lp; h[lp] = lv[lp]
+        for key, dips in DIP.items():  # v4.14: grade separations at U3 (highway cut) and U7 (Beach Rd under)
+            if r["id"] == key or r["id"].startswith(key + "_"):
+                for dx, dy, depth, half in dips:
+                    m = np.hypot(P[:, 0] - dx, P[:, 1] - dy) * SCALE < half
+                    if m.any(): h[m] = float(np.median(h[m])) - depth; pinned |= m; pv[m] = h[m]
         if r["cls"] in ("exit", "hillclimb") or r["id"].startswith("skyline_s") :
             a = pv[0] if pinned[0] else raw[0]; b = pv[-1] if pinned[-1] else raw[-1]
             h = np.linspace(a, b, N); pinned[[0, -1]] = True; h[0], h[-1] = a, b
@@ -478,16 +497,19 @@ def profile(r):
         if r["id"] in ("ring", "ring_cross"):
             h = np.full(N, 75.0) if r["id"] == "ring" else np.full(N, 75.0)
         else:
-            a = pv[0] if pinned[0] else 75.0; b = pv[-1] if pinned[-1] else raw[-1]
+            a = pv[0] if pinned[0] else 75.0; b = pv[-1] if pinned[-1] else ELEV_END.get(r["id"], raw[-1])
             h = np.linspace(a, b, N)
             gref = raw.copy()
             for q in done:
                 if q["mode"] != "ground": continue
+                if r["cls"] == "ramp" and min(np.hypot(*(q["P"] - P[0]).T).min(), np.hypot(*(q["P"] - P[-1]).T).min()) * SCALE < q["width"] / 2 + 20: continue  # v4.14: the road the ramp lands on
                 for i, (x, y) in enumerate(P):
                     dd = np.hypot(q["P"][:, 0] - x, q["P"][:, 1] - y); k = int(dd.argmin())
                     if dd[k] < 60 / SCALE: gref[i] = max(gref[i], q["h"][k])
-            need = gref + 35; need[:5] = -1e9; need[-5:] = -1e9
+            need = gref + (31 if r["id"] == "minato_link" else 35); need[:5] = -1e9; need[-5:] = -1e9
             h = np.maximum(h, need)
+            if r["cls"] == "ramp" or r["id"] == "minato_link":  # v4.14: no dip-then-climb on a deck: hold the height instead
+                h = np.maximum.accumulate(h[::-1])[::-1] if a >= b else np.maximum.accumulate(h)
             pinned[[0, -1]] = True; h[0], h[-1] = a, b
             h = grade_limit(h, pinned, r["max_grade"], ds)
     g = np.abs(np.diff(h)) / ds
@@ -500,7 +522,9 @@ for r in ROADS: r["P"] = sample_path(r["d"])
 order = []
 WATER0 = (ocean | bay | lake1 | lake2 | river).astype(np.uint8)
 WDIST = cv2.distanceTransform((1 - WATER0).astype(np.uint8), cv2.DIST_L2, 5)  # px to nearest water
-OVERPASS = {"midtown_n2": [(600, 845)]}  # v4.4: short deck over a tunnel's open portal cut
+OVERPASS = {"midtown_n2": [(600, 845)], "market_st": [(480, 1105, 58.0)], "sakura_coast": [(630, 1105, 48.0)]}  # v4.4 tunnel cut; v4.14 U3 (Market St over the highway), U7 (highway over Beach Rd)
+DIP = {"sakura_coast": [(480, 1105, 16.0, 70.0)], "market_st": [(480, 1105, -5.0, 135.0)], "beach_rd": [(630, 1105, 22.0, 45.0)]}  # U3: highway -15, Market St +5  # v4.14: (x, y, depth, flat half-length studs): U3 cut, U7 underpass
+ELEV_END = {"minato_link": 48.0}  # v4.14: free elevated end height (IC3 split)
 WATER_SPLIT = {"shrine_rd", "lake_loop", "pier_1", "pier_2", "pier_3", "pier_4"}  # Kaiko ends + quay keep v4.2 behaviour
 BRIDGE_NAMES = {"shrine_rd": "Ryusei Bridge", "lake_loop": "Lake Inlet Bridge"}
 def split_water(r):
@@ -509,7 +533,7 @@ def split_water(r):
     if r["mode"] != "ground" or N < 4 or (r["id"] not in WATER_SPLIT and r["id"] not in OVERPASS): return [r], []
     ii = np.clip((P[:, 1] * PX).astype(int), 0, RES - 1); jj = np.clip((P[:, 0] * PX).astype(int), 0, RES - 1)
     wet = (WDIST[ii, jj] < (r["width"] / 2 + 6) / 4.0) if r["id"] in WATER_SPLIT else np.zeros(N, bool)
-    for ox, oy in OVERPASS.get(r["id"], []): wet |= np.hypot(P[:, 0] - ox, P[:, 1] - oy) < 30.0 / SCALE
+    for op in OVERPASS.get(r["id"], []): wet |= np.hypot(P[:, 0] - op[0], P[:, 1] - op[1]) < (op[2] if len(op) > 2 else 30.0) / SCALE
     if not wet.any(): return [r], []
     w = wet.copy(); ext = 1 if r["id"] in OVERPASS else 3  # v4.6: overpass deck only as long as the cut
     for k in np.nonzero(wet)[0]: w[max(0, k - ext):k + ext + 1] = True
@@ -553,7 +577,7 @@ order += LATE_BRIDGES
 # nearest road if that is within 300 studs and roughly ahead (<= 70 deg). Ends that can't connect are listed
 # as dead ends: a turnaround pad, or a barrier where the road will continue into an OSM zone in M3.
 OSM_RECTS = [(770, 275, 1070, 515), (670, 560, 1030, 920)]  # Kirigaoka, Shinbaya Core (plan units)
-NO_EXTEND = {"pier_1", "pier_2", "pier_3", "pier_4", "beach_rd", "r4_access", "r5_access", "r6_access", "r7_access"}
+NO_EXTEND = {"pier_1", "pier_2", "pier_3", "pier_4", "beach_rd", "market_st", "market_st_2", "r4_access", "r5_access", "r6_access", "r7_access"}
 def _segd(pt, Q):
     if len(Q) < 2: return (np.hypot(*(Q[0] - pt)) if len(Q) else 1e9), (Q[0] if len(Q) else pt)
     a = Q[:-1]; b = Q[1:]; ab = b - a
@@ -572,7 +596,7 @@ for r in order:
         for q in order:
             qp_ = _poly(q)
             if q is r: continue
-            if q["mode"] in ("elevated", "tunnel"):  # v4.9: a deck or tunnel counts only at its own end (portal / ramp foot)
+            if q["mode"] in ("elevated", "tunnel") and not (r.get("cls") == "ramp" and q["mode"] == "elevated"):  # v4.9 (v4.14: a ramp may leave a deck's side): a deck or tunnel counts only at its own end (portal / ramp foot)
                 if min(np.hypot(*(qp_[0] - pt)), np.hypot(*(qp_[-1] - pt))) * SCALE > q["width"] / 2 + 6: continue
             dd, c = _segd(pt, qp_)
             if dd * SCALE < q["width"] / 2 + 6:
@@ -718,7 +742,7 @@ for r in order:
 # v4.4: level landings at every ground junction. Each node takes the height of the earliest road through it;
 # every ground road point within the landing radius is pinned to it, then each road is re-graded around it.
 RANKC = {"highway": 5, "pass": 4, "skyline": 4, "arterial": 3, "circuit": 3, "connector": 2, "local": 1, "exit": 1,
-         "hillclimb": 1, "alley": 0}
+         "hillclimb": 1, "alley": 0, "ramp": 1}
 gr = [r for r in order if r["mode"] == "ground"]
 nodes = []  # (x, y, h, radius)
 for r in gr:
@@ -793,6 +817,20 @@ for r in gr:
     h0 = r["h"].copy(); r["h"] = ease_vertical(h0, pin, r["max_grade"] * 1.15, SAMPLE * SCALE)
     _eased.append((r["id"], float(np.abs(r["h"] - h0).max())))
 print("EASED", len(_eased), "max shift", max(_eased, key=lambda t: t[1]))
+# v4.14: re-tie every bridge piece to its ground neighbours' final end heights (passes above may have moved them)
+for r in order:
+    if r["mode"] != "bridge" or "_br" not in r["id"]: continue
+    base = r["id"].split("_br")[0]; ends = []
+    for pt in (r["P"][0], r["P"][-1]):
+        hv = None
+        for q in gr:
+            if q["id"] == base or q["id"].startswith(base + "_"):
+                for e in (0, -1):
+                    if np.hypot(*(q["P"][e] - pt)) * SCALE < 2: hv = float(q["h"][e])
+        ends.append(hv)
+    if ends[0] is None and ends[1] is None: continue
+    a = ends[0] if ends[0] is not None else ends[1]; b = ends[1] if ends[1] is not None else ends[0]
+    t = np.linspace(0, 1, len(r["P"])); r["h"] = a + (b - a) * t + {"shrine_rd_br1": 8}.get(r["id"], 0) * np.sin(np.pi * t)
 # ---------------------------------------------------------------- flatten terrain under ground roads
 R = np.zeros((RES, RES), np.float32); M = np.zeros((RES, RES), np.uint8)
 for r in order:
@@ -829,6 +867,7 @@ for a in order:
     if a["mode"] not in ("elevated", "bridge"): continue
     for b in order:
         if b is a or b["mode"] != "ground": continue
+        if b.get("cls") == "ramp" and min(_segd(b["P"][0], a["P"])[0], _segd(b["P"][-1], a["P"])[0]) * SCALE < a["width"] / 2 + 6: continue  # v4.14: ramp joins this deck
         for i in range(0, len(a["P"]), 2):
             dd = np.hypot(b["P"][:, 0] - a["P"][i, 0], b["P"][:, 1] - a["P"][i, 1]); k = int(dd.argmin())
             if dd[k] < 25 / SCALE and 5 < i < len(a["P"]) - 6:
@@ -894,6 +933,8 @@ for i, (lx, ly) in enumerate(LOTS):
     for _, r, k0 in cands[:4]:
         for dk in (0, 6, -6, 12, -12, 20, -20, 30, -30):
             k = int(np.clip(k0 + dk, 2, len(r["P"]) - 3))
+            if any(np.hypot(*(r["P"][k] - np.array(dp[:2]))) * SCALE < dp[3] + 320 for key_, dps in DIP.items()
+                   if r["id"] == key_ or r["id"].startswith(key_ + "_") for dp in dps): continue  # v4.14: no plot beside a dip or hump
             t = r["P"][k + 2] - r["P"][k - 2]; t = t / np.hypot(*t); n = np.array([-t[1], t[0]])
             for side in ((1, -1) if np.dot(np.array([lx, ly]) - r["P"][k], n) >= 0 else (-1, 1)):
                 nn = n * side
@@ -941,7 +982,7 @@ def district_of(x, y, cls):
 jpts = np.array(list(junc.values()), float) if "junc" in globals() else None
 spawn_c = {}
 for r in order:
-    if r["mode"] != "ground" or r["cls"] in ("hillclimb",): continue
+    if r["mode"] != "ground" or r["cls"] in ("hillclimb", "ramp"): continue
     P, H = r["P"], r["h"]
     for k in range(10, len(P) - 10, 25):   # every ~400 studs
         t = P[k + 1] - P[k - 1]; t = t / np.hypot(*t); n = np.array([-t[1], t[0]])
@@ -1021,16 +1062,20 @@ for r in order:
 _URB = [(670, 560, 1030, 920), (770, 275, 1070, 515), (380, 770, 580, 920), (488, 625, 640, 950), (345, 458, 473, 593),
         (305, 715, 378, 1000), (355, 600, 470, 710), (1055, 596, 1100, 946), (0, 928, 300, 1010)]
 meta = dict(
-    version="v4.13",
+    version="v4.14",
     street_zones=dict(note="Town street grids (studs, axis-aligned boxes x0,z0,x1,z1). A road sample inside one is a 'street': no guard rails there.",
                       boxes=[[r3(a * SCALE - HALF), r3(b * SCALE - HALF), r3(c * SCALE - HALF), r3(d * SCALE - HALF)] for a, b, c, d in _URB]),
     note="Generated from Car Game Road Plan v3 / Junction Plan v1. Points are road centrelines (X, Y, Z) in studs every ~16 studs; Y is the road surface height.",
     coords=f"Studio X = x*{SCALE:.5f}-{HALF:.0f}, Z = y*{SCALE:.5f}-{HALF:.0f} from plan units; north = -Z; map spans -{HALF:.0f}..{HALF:.0f} on X and Z (9,500 x 9,500 studs).",
     modes={"ground": "on terrain (terrain already flattened to match)", "elevated": "deck on pillars; terrain untouched",
            "bridge": "deck over water/valley", "tunnel": "below terrain; needs a tunnel box + portals"},
-    grade_separations_todo=["U1 Kirigaoka Gate under ring", "U2 Docks Rd under Minato Link", "U3 Coast Hwy under Market St (data: at-grade for now)",
-                            "U4 Ginmon UG under ring", "U5 Circuit Rd under ring", "U6 Dockside under ring",
-                            "U7 Beach Rd under Coast Hwy (data: at-grade for now)", "IC1/IC2/IC3 ramps per Junction Plan"])
+    grade_separations=dict(note="v4.14 (M2c): every planned junction is in the data. U2, U4, U5 need no structure (the roads do not cross).",
+        U1="Kirigaoka Gate under the ring (built M2b2)", U6="Dockside under the ring (built M2b2)",
+        U3="Sakura Coast Hwy dips 16 into a cut; Market St crosses on a short bridge (market_st_br1, raised 5); 4 slip ramps u3_nw/ne/sw/se to Market St",
+        U7="Beach Rd dips 22 under the Sakura Coast Hwy, which crosses on a short deck (sakura_coast_br1); Sakura Forest Drive now leaves the highway 240 east of U7",
+        IC1="Kagero Pass x spur: spur meets the pass (westbound) as before; ic1_ramp leaves the spur's east side and joins the pass eastbound (no loop: the spur ends at the pass, so nothing to cross)",
+        IC2="Diamond: Central Ave extended east under the ring; ic2_n / ic2_s climb at 6% beside the ring's inner (east) side and merge onto the deck; signals at their foot",
+        IC3="Minato Link ends at a split (+48); ic3_n / ic3_s descend at 6% onto East Hwy north and south (south ramp lands 110 north of Kaiko Bridge)"))
 json.dump(dict(meta=meta, roads=roads_out), open(f"{OUT}/roads.json", "w"), separators=(",", ":"))
 
 # ---------------------------------------------------------------- markers
@@ -1075,6 +1120,11 @@ markers = dict(
     dealership_note="Marker = DealershipPlot (attrs PlotId, District), CFrame.lookAt(pos, pos + look): plot-local -Z faces the road. Ground under each plot is flattened to pos.Y - 0.05.",
     car_spawn_points=car_spawns,
     car_spawn_note="Marker = CarSpawnPoint 8x1x16 (attrs District, RoadKind), CFrame.lookAt(pos, pos + look).",
+    signals=[dict(id=k, pos=[r3(to_studs(x, y)[0]), r3(height_at_road_end(dict(road=rd, xy=(x, y)))), r3(to_studs(x, y)[1])], roads=rr)
+             for k, (x, y), rd, rr in [("IC2_foot", (655.7, 740), "central_ave", ["central_ave", "ic2_n", "ic2_s"]),
+                                        ("U3_north", (479, 1080), "market_st", ["market_st", "u3_nw", "u3_ne"]),
+                                        ("U3_south", (480, 1138), "market_st_2", ["market_st_2", "u3_sw", "u3_se"])]],
+    signals_note="v4.14: signal-controlled junctions (M2c): traffic-light poles on each approach, stop lines. Visual only for now.",
     junctions={k: P3(x, y) for k, (x, y) in junc.items()},
     race_starts={k: P3(x, y, 1) for k, (x, y) in race_starts.items()},
     race_routes=circuits,
