@@ -3,6 +3,21 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-20 — Shinobi smoothed, black seats (branch `cars`)
+**Done**
+- New opt-in step `_Pipeline/smooth.py` (`smooth_body` in `car.json`): takes bumps and waves out of the shop-coloured parts and cleans their shading. Seams, lamp and vent outlines, arch edges and creases do not move.
+- New opt-in key `interior_colour`. The Shinobi's seats are black.
+- Shinobi is a Stock beginner car. `Cars/Shinobi/Export/` replaced.
+
+**Tested**
+- Kaze RS `build --check`: accepted, identical to v2 (44 parts, 31,472 triangles, vertices 0.000 mm).
+- Shinobi: every check passes. 39 parts, 27,903 triangles, largest move 1.45 cm (limit 1.5), 95 % of the points under 0.33 cm.
+
+**Problems**
+- The crease where the front fenders meet the doors is smaller but still there: it sits on the seam, which is protected.
+
+**Previews:** `Previews/2026-12-20_shinobi/`, before and after in `smooth_compare.jpg`. **Next:** owner's look, then upload.
+
 ## 2026-12-20 — Shinobi built, and watch mode for the car pipeline (branch `cars`)
 **Done**
 - New car: `Cars/Shinobi/Export/`, notes in `Cars/Shinobi/NOTES.md`. Two doors, boot lid with the spoiler on it, fixed rear window.
