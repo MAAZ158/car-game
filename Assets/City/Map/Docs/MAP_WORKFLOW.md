@@ -238,12 +238,12 @@ Data v4.13, terrain re-imported, everything rebuilt.
 | Surface lips ≤ 0.10 | FAIL at one spot: 0.153 at torii_lane/shrine_rd_2 (−2364, −3067); 674,864 samples |
 | Junction paths (97 arm pairs) | PASS: 0 off-road, 0 props |
 | Open ends, curve joints, terrain above a road | PASS: 4 pier ends with kerbs only; widest gap 0.02; 0 of 166,640 |
-| Rail coverage ≥ 85% | PASS: 90.6%, lowest class arterial 85.1%; 7,391 parts, 267,601 studs; 0 in a lane, at a spawn or across a plot. Open stretches: `m2b3-unrailed.md` |
+| Rail coverage ≥ 85% | PASS: 90.6%, lowest class arterial 85.1%; 7,511 parts, 270,028 studs; 0 in a lane, at a spawn or across a plot. Open stretches: `m2b3-unrailed.md` |
 | Rim rail ≥ 70% | FAIL except RB5 (76%): 46–63%, because the arm openings use the rest; complete outside the openings |
 | Tunnel walls | PASS: top jump 0.04, offset 0.17, gaps behind 0 |
 | Underpasses, pillars | PASS: U1 23.7 clear; 0 pillars within 4 of a ground road |
 | Mini map | PASS: 202,911 bytes, 2 chunks |
-| Parts | Roads 6,958, Expressway 38,035, Touge 2,927, JunctionProps 1,272, TunnelShell 1,728 |
+| Parts | Roads 6,958, Expressway 38,155, Touge 2,927, JunctionProps 1,272, TunnelShell 1,728 |
 
 Playtest jolts before and after are in `Assets/PROGRESS_ASSETS.md`. Previews: `Assets/Previews/2026-12-20_map-m2b3/`.
 

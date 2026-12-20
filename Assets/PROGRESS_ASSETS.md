@@ -4,13 +4,13 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
 ## 2026-12-20 — Map M2b3: eased grades, rails on rural roads and roundabouts, smooth underpass walls (branch `map-v2`)
-- **Data v4.13, terrain re-imported by the owner.** Δ: RB3 −0.08, RB5 −0.10, K1 −0.19, SUMMIT +0.01, X1 −0.32. All six tools built in order, then BuildRoads and BuildJunctions once more with `SURFACE_ONLY = true` (a hole at farm_rd). Both are committed as `true`, the safe rerun; BuildRoads needs `false` once after each terrain import.
+- **Data v4.13, terrain re-imported by the owner.** Δ: RB3 −0.08, RB5 −0.10, K1 −0.19, SUMMIT +0.01, X1 −0.32. All six tools built in order, then BuildRoads and BuildJunctions again with `SURFACE_ONLY = true` (a hole at farm_rd; the inner edge of Central Circuit had no rail, because a closed loop counted as too short to build). Both are committed as `true`, the safe rerun; BuildRoads needs `false` once after each terrain import.
 - **The owner's shots:**
   - 1 = K4's hairpin at (−2420, −3350).
   - 2 = hm_1 at about (1286, 3575), worked out from the mini map.
   - 3 = **Route 6 tunnel A (south_tun_a) where it leaves Sakura Coast, (1267, 3998)**, not U1 or U6.
   - 4 = Hanazono West Lane (hz_w1) leaving Nagamichi at (−4397, −2369), not Lake Loop.
-- **Rails:** 7,391 parts (was 4,475), 267,601 studs: local 84,010, connector 50,037, highway 38,163, arterial 33,300, skyline 18,338, exit 13,910, pass 12,880, hill climb 8,170, junction rims 6,169, circuit 2,623.
+- **Rails:** 7,511 parts (was 4,475), 270,028 studs: local 84,010, connector 50,045, highway 38,163, arterial 33,300, skyline 18,338, exit 13,910, pass 12,880, hill climb 8,170, junction rims 6,169, circuit 5,042.
   - Coverage **90.6%**: hill climb 99.4, exit 98.0, skyline 97.4, pass 95.5, circuit 93.3, highway 92.6, local 89.5, connector 88.1, arterial 85.1.
   - J1 hairpin: both edges railed without a gap (K4 98.6%). Lake Loop 88.7% and 92.0%. RB4's rim 376 of 629, everything except its three mouths.
   - 0 in a drive corridor, at a car spawn or across a plot front. 236 stretches over 40 are open, all for a mouth, plot or turnaround: `City/Map/Docs/m2b3-unrailed.md`.
@@ -42,9 +42,9 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 | Hanazono West Lane | 0.24 / 0.16 | 0.35 / 0.20 |
 | Route 6 tunnel A (shot 3) | 3.97 / 1.00 | 1.53 / 0.41 |
 
-  All arrived, upright ≥ 0.98. * The old test path cut across the corner off the road and now hit the new corner rails (3.98 and 4.67), so these two were driven again along the lane; their "before" is the old path. Against yesterday's M2b2 table: hill climb 2.81 → 0.85, Hakuren Rd 1.90 → 0.77.
+  The inner Central Circuit rail was added after this playtest; no route uses that road. All arrived, upright ≥ 0.98. * The old test path cut across the corner off the road and now hit the new corner rails (3.98 and 4.67), so these two were driven again along the lane; their "before" is the old path. Against yesterday's M2b2 table: hill climb 2.81 → 0.85, Hakuren Rd 1.90 → 0.77.
 - **Not done as written:** deck walls stay at the deck's edge. U1 and U6's free-standing walls (33 and 60 high, under the ring) have no ground filled to their tops. Wall tops rise at most 0.12 per stud, gentler than the 0.25 asked. The rail stops round a mouth are a little wider on Nagamichi (its flare).
-- **Parts:** Roads 6,958, Expressway 38,035 (was 27,078), Touge 2,927, JunctionProps 1,272, TunnelShell 1,728.
+- **Parts:** Roads 6,958, Expressway 38,155 (was 27,078), Touge 2,927, JunctionProps 1,272, TunnelShell 1,728.
 - **For the map Claude:** the grade breaks over 4% are in v4.13 itself, mostly two samples from a road's end.
 - **Not checked:** driving by hand, and frame rate on a phone (11,000 more parts than M2b2). From about 100 studs away, Studio's low-detail terrain still shows through the tunnel walls; close up they are clean.
 - **Previews:** `Assets/Previews/2026-12-20_map-m2b3/`.
