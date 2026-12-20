@@ -7,6 +7,10 @@
 5. Paste **Build car: \<Car\>**. That is your approval. `Export/` changes only if every check passes.
 6. Maaz's PC pulls `cars` and uploads `<Car>/Export/`. The paint part list is in the Kaze RS notes, "For the integration".
 
+## Watching it work
+Add `--watch` to `propose` or `build`: a Blender window opens, shows the car after every step with the step's name above it, and stays open on the
+finished car. The steps themselves run as always, so the result is the same; the window may be closed at any time. Not for `--check` runs.
+
 ## The two prompts
 In Claude Code, `/car propose <Car>` and `/car build <Car>` do the same (`.claude/skills/car/`).
 
@@ -31,6 +35,7 @@ holes? lamps?), writes the car's `NOTES.md` and the entry in `PROGRESS_ASSETS.md
 | `interior.py` | Fits the shared seats, dash and steering wheel into the cabin: at most 25 % smaller, lowered, 2 cm of air. Stops when that is not enough. A piece that already has 1.5 cm is left alone |
 | `keep_xmp.js`, `export.py` | Meshy's AI identifiers back in, FBX + textures to `Build/` |
 | `checks.py`, `previews.py` | Accept checks; renders, one-sided like in Roblox |
+| `watch.py` | The window of `--watch` |
 | `library.py` | Builds `library.blend` (our wheels, rims, interior, lamps) from the scripted car's scripts; runs by itself when the file is missing |
 
 Accept checks: wheelbase 10, track 5.8, front −Z, width ≤ 7.2 studs, all parts there, ≤ 32,000 triangles, ≤ 25 MB per file, origins on the
