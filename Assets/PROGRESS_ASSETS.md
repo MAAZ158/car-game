@@ -3,6 +3,47 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-21 — Map M3c: data v4.18, Shinbaya Scramble at life size, M3b fixes (branch `map-v2`)
+- **Time:** about 54 min (14:19–15:13). No terrain import, no full rebuild.
+- **Terrain patch:** 2,433 columns set. 5 spots in the square all read 14.00: the 4-stud voxels round 14.49 down, and the slab hides it.
+- **Deleted:** sb_011 (52 parts); sb_033 had none. Spawn 52 moved to the v4.18 markers position (2142.3, 15.8, 1140.5). NEXT gave (2219.6, 13.2, 1152.4), which is inside the square.
+- **BuildRoads (ONLY):**
+  - the 9 listed roads, plus sb_006/007/046 and sb_001/004 for the lip fixes;
+  - `WELD` joins the sb_006/007/037/046 ends at (2588.6, 1091);
+  - the mouth "held" rule now counts only roads within 17 (sb_003 had won at sb_001/004).
+- **Square:**
+  - **Slab:** one slab 200 × 200, top 15.00, RoadId `Scramble`.
+  - **Markings:** 135 (side bands, 2 diagonals, stop lines 7 out). No kerb inside it.
+  - **Furniture:** 4 corner signal poles, each with 2 car heads and a pedestrian head. 14 street lights, all outside.
+  - **Object scan:** only the slab and the markings inside.
+  - **Supports:** a ring_cross pillar at (1982, 999) and a bent at (1976, 1218), legs 149 apart. There was no clear single spot on the south side, because sb_031 hugs the edge. Span about 219.
+  - **Headroom:** 55.9.
+- **Lips:**
+  - the sb_001/004 mouth (0.51) and the sb_006/007 pads (0.22–0.33) are both fixed;
+  - 6 older spots remain over 0.10, max 0.30 (sb_002/sb_021 at (954, 2448)).
+- **Kerbs:** every StreetKerb (Ginmon, Shinbaya, Town_Kerbs) has a 45° KerbBevel wedge on its road side, which adds about 10k parts.
+- **D19:** grade 36% → 13% (steepest 4-stud piece 14%, max step 0.16). The pad was not moved. LevelPlots was rerun for all plots and only D19 changed.
+- **Terrain above roads / square:** 0. Two spots at sb_031 (1926, 1221) were cleared by hand.
+- **Paths:** 18 pass:
+  - straight through and both turns from every arm;
+  - sb_scr_s ↔ sb_031.
+
+  Worst step 0.09.
+- **Mini map (MapService merge):**
+  - this place: 302,139 → 83,749 bytes, 2 → 1 chunk, 13,159 → 3,497 pieces;
+  - OldMap: 10,564 → 6,968 bytes;
+  - coverage check: nothing dropped.
+- **Playtest:**
+  - 20 cars parked in 4 rows: gap ≥ 27.3, ≥ 16.3 from the edges.
+  - Square arms: W–E, E–W, N–S and S–N at 30 and 50 all arrived upright, jolt ≤ 0.38.
+  - **Chase FAIL** at 30 and 50: the bot leaves the sb_108 S-bend line by 30–45 and stops (61–94 s).
+    - The car now rides over the bevelled kerb (gap 0) instead of hanging on it.
+    - No solid part was found in its way. There is a 0.92 drop off the pavement's back edge to the ground at x 1738.
+    - The likely cause is the bot's turn limit.
+- **Parts:** Roads 13,312, Expressway 68,490, Touge 2,910, JunctionProps 32,803.
+- **Previews:** `Assets/Previews/2026-12-21_map-m3c/` (7 images).
+- **Next:** the owner drives the chase by hand; decide on the pavement back-edge drop; the remaining 6 old lips.
+
 ## 2026-12-21 — Map M3b: data v4.17, Shinbaya Core from OpenStreetMap (branch `map-v2`)
 - **Time:** about 1 h 40 min (02:29–04:08), no full rebuild.
 - **Terrain patch:** 343,031 voxel columns set, in 512-stud tiles.

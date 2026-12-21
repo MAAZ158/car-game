@@ -14,6 +14,9 @@ local PLOT_W, PLOT_D, ROAD_TOP = 110, 120, 0.2 -- as BuildMarkers
 local MARGIN, GAP = 4, 0.3
 local BAY_X0, BAY_X1 = 19, 41
 local MAX_OUT = 60 -- a driveway is at most this long
+-- M3c: plots whose driveway may slide along the pad front (within the pad) to where the road is nearest the pad height, when the
+-- garage bay faces a steep stretch of road. D19: hanamori_rd climbs 10 along its front, so the bay's driveway was 36%.
+local SLIDE = { D19 = true }
 
 local d = game.ServerStorage.MapV2Data
 local t = {}
@@ -141,6 +144,35 @@ for _, p in M.dealership_plots do
 	end
 
 	-- 3. Driveway: out along the plot's front (-Z) from the bay until every one of three lines across it is over the road.
+	local function reach(X0: number, X1: number): (number, number?)
+		local o, y0 = 0, nil
+		while o < MAX_OUT do
+			local all = true
+			for _, x in { X0 + 1, (X0 + X1) / 2, X1 - 1 } do
+				local hit = workspace:Raycast((top * CFrame.new(x, 8, -PLOT_D / 2 - o)).Position, Vector3.new(0, -20, 0), onRoads)
+				all = all and hit ~= nil
+				if hit and x == (X0 + X1) / 2 then
+					y0 = hit.Position.Y
+				end
+			end
+			if all then
+				return o, y0
+			end
+			o += 0.5
+		end
+		return o, nil
+	end
+	local BAY_X0, BAY_X1 = BAY_X0, BAY_X1
+	if SLIDE[p.id] then
+		local best = math.huge
+		for x0 = -PLOT_W / 2 + 2, PLOT_W / 2 - 2 - (BAY_X1 - BAY_X0) do
+			local o, y0 = reach(x0, x0 + BAY_X1 - BAY_X0)
+			local g = if y0 then math.abs(y0 - top.Position.Y) / math.max(o, 0.5) else math.huge
+			if g < best then
+				best, BAY_X0, BAY_X1 = g, x0, x0 + 22
+			end
+		end
+	end
 	local out, roadY = 0, nil
 	while out < MAX_OUT do
 		local all, ys = true, {}
@@ -191,8 +223,9 @@ for _, p in M.dealership_plots do
 		end
 	end
 	worst = math.max(worst, after)
-	table.insert(rows, ("%s %.2f>%.2f skirts %d drive %s steps %.2f/%.2f"):format(p.id, before, after, skirts,
-		if roadY then ("%.1f"):format(out) else "NO ROAD", stepPad, stepRoad))
+	local grade = if roadY then math.abs(roadY - top.Position.Y) / math.max(out, 0.5) * 100 else 0
+	table.insert(rows, ("%s %.2f>%.2f skirts %d drive %s at x %d..%d grade %.0f%% steps %.2f/%.2f"):format(p.id, before, after, skirts,
+		if roadY then ("%.1f"):format(out) else "NO ROAD", BAY_X0, BAY_X1, grade, stepPad, stepRoad))
 end
 local msg = ("LevelPlots: %d plots, most ground left above a pad %.2f\n%s"):format(#rows, worst, table.concat(rows, "\n"))
 print(msg)

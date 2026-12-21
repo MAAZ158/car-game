@@ -77,6 +77,13 @@ local markers = readJson("Markers")
 local roadJson = readJson("Part")
 local roads, centres = roadJson.roads, markers.junctions
 local streetBoxes = roadJson.meta.street_zones.boxes
+local plaza = markers.scramble_plaza -- M3c: Shinbaya Scramble, a level axis-aligned square (data v4.18)
+local function plazaOut(p: Vector3): number -- horizontal distance outside the square (negative inside)
+	if not plaza then
+		return math.huge
+	end
+	return math.max(math.abs(p.X - plaza.center[1]) - plaza.size[1] / 2, math.abs(p.Z - plaza.center[3]) - plaza.size[2] / 2)
+end
 
 -- Clear the previous build
 local function mine(id: string): boolean -- "U3_north" belongs to U3
@@ -1188,16 +1195,19 @@ end
 local SCRAMBLE = { Ginmon_Crossing = true, Shinbaya_Scramble = true }
 local SIGNAL_ROADS = { Shinbaya_Scramble = { "sb_027", "sb_035" } } -- data v4.17 leaves this signal's road list empty
 local paved = include({ city.Roads, city.Expressway, city.Touge })
-local function roadPaint(p: Vector3, dir: Vector3, size: Vector3, id: string) -- white paint on the road surface, its length along dir
+local function roadPaint(p: Vector3, dir: Vector3, size: Vector3, id: string, parent: Instance?) -- white paint on the road surface, its length along dir
+	if id ~= "Scramble" and plazaOut(p) < 0 then
+		return -- the square has its own markings
+	end
 	local h = workspace:Raycast(p + Vector3.new(0, 6, 0), Vector3.new(0, -14, 0), paved)
 	if h then
 		local look = (dir - h.Normal * dir:Dot(h.Normal)).Unit
-		local line = make("Part", props, "Paint", size, CFrame.lookAlong(h.Position, look, h.Normal) * CFrame.new(0, 0.025, 0), C.white, Enum.Material.SmoothPlastic, id)
+		local line = make("Part", parent or props, "Paint", size, CFrame.lookAlong(h.Position, look, h.Normal) * CFrame.new(0, 0.025, 0), C.white, Enum.Material.SmoothPlastic, id)
 		line.CanCollide, line.CanTouch, line.CanQuery, line.CastShadow = false, false, false, false
 	end
 end
 for _, sg in markers.signals or {} do
-	if not mine(sg.id) then
+	if not mine(sg.id) or (plaza and sg.id == "Shinbaya_Scramble") then -- M3c: the square below builds its own
 		continue
 	end
 	if #sg.roads == 0 then
@@ -1289,6 +1299,154 @@ for _, sg in markers.signals or {} do
 		end
 	end
 	table.insert(report, ("%s: %d signal poles"):format(sg.id, poles))
+end
+
+-- M3c: Shinbaya Scramble at life size (markers.scramble_plaza): one level slab, top at the centre's height, with zebra bands on its 4
+-- sides and both diagonals, a stop line 6 outside it on every arm, a signal pole on each corner and street lights, all outside it.
+-- The road parts inside it are cut (a BuildRoads rerun brings them back; run this again after). Nothing else stands inside it.
+if plaza and mine("Scramble") then
+	local c = Vector3.new(table.unpack(plaza.center))
+	local H = plaza.size[1] / 2
+	local folder = props:FindFirstChild("Scramble") or Instance.new("Folder")
+	folder.Name = "Scramble"
+	folder.Parent = props
+	local op = OverlapParams.new()
+	op.FilterType = Enum.RaycastFilterType.Include
+	op.FilterDescendantsInstances = { city.Roads, city.Expressway, city.Touge }
+	local cut = 0
+	for _, p in workspace:GetPartBoundsInBox(CFrame.new(c), Vector3.new(2 * H + 100, 24, 2 * H + 100), op) do
+		if not CollectionService:HasTag(p, ROAD_TAG) or p.Name == "Deck" or p.Name == "Pillar" or p.Name == "RoadStrip" or p.Name == "tunnel"
+			or p.Parent == city.Roads:FindFirstChild("TunnelShell") then
+			continue
+		end
+		if p:GetAttribute("Slab") or p.Name == "GuardRail" then
+			local half = p.CFrame.RightVector * p.Size.X / 2 -- only where its whole width is inside: a skewed end leaves no gap at the edge
+			if cutLength(p, function(q)
+				return plazaOut(q + half) < 0 and plazaOut(q - half) < 0
+			end) then
+				cut += 1
+			end
+		elseif plazaOut(p.Position) < 0 then
+			p:Destroy()
+			cut += 1
+		end
+	end
+	local slab = make("Part", city.Roads, "Plaza", Vector3.new(2 * H, THICK, 2 * H), CFrame.new(c - Vector3.new(0, THICK / 2, 0)), C.road, Enum.Material.Asphalt, "Scramble")
+	slab:SetAttribute("Drive", true)
+	local stripes = 0
+	local function paint(at: Vector3, along: Vector3, size: Vector3) -- flat on the slab, size.Z along `along`
+		local p = make("Part", folder, "Paint", size, CFrame.lookAlong(Vector3.new(c.X + at.X, c.Y + 0.025, c.Z + at.Z), along), C.white, Enum.Material.SmoothPlastic, "Scramble")
+		p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = false, false, false, false
+		stripes += 1
+	end
+	local X, Z = Vector3.new(1, 0, 0), Vector3.new(0, 0, 1)
+	for _, s in { -1, 1 } do -- a band 16 deep along each side: stripes 4 wide, gaps 4, the corners left plain
+		for t = -H + 18, H - 18, 8 do
+			paint(Vector3.new(t, 0, s * (H - 8)), Z, Vector3.new(4, 0.05, 16))
+			paint(Vector3.new(s * (H - 8), 0, t), X, Vector3.new(4, 0.05, 16))
+		end
+	end
+	for k, u in { Vector3.new(1, 0, 1).Unit, Vector3.new(1, 0, -1).Unit } do -- corner to corner; the second leaves out where it crosses the first
+		local L = (H - 16) * math.sqrt(2)
+		for t = -L + 12, L - 12, 8 do
+			if k == 1 or math.abs(t) > 12 then
+				paint(u * t, u, Vector3.new(16, 0.05, 4))
+			end
+		end
+	end
+	-- Arms: where a ground road's centreline leaves the square. A stop line on the way in, 6 outside it.
+	local arms = {}
+	for _, r in roads do
+		if r.mode ~= "ground" then
+			continue
+		end
+		for i = 2, #r.points do
+			local a, b = Vector3.new(table.unpack(r.points[i - 1])), Vector3.new(table.unpack(r.points[i]))
+			local da, db = plazaOut(a), plazaOut(b)
+			if (da < 0) ~= (db < 0) then
+				local e = a:Lerp(b, da / (da - db))
+				local out = flat(if da < 0 then b - a else a - b).Unit
+				local right = Vector3.new(out.Z, 0, -out.X) -- as seen driving in
+				roadPaint(e + out * 7 - right * r.width / 4, -out, Vector3.new(r.width / 2 - 2, 0.05, 2), "Scramble", folder)
+				table.insert(arms, ("%s %.0f,%.0f"):format(r.id, e.X, e.Z))
+			end
+		end
+	end
+	-- On the ground beside the square: a spot clear of roads and pillars, and the height of the ground there.
+	local clearOp = OverlapParams.new()
+	clearOp.FilterType = Enum.RaycastFilterType.Include
+	clearOp.FilterDescendantsInstances = { city.Roads, city.Expressway, city.Touge }
+	local function spot(p: Vector3): number?
+		for _, q in workspace:GetPartBoundsInBox(CFrame.new(p.X, c.Y + 10, p.Z), Vector3.new(3, 40, 3), clearOp) do
+			if q.Name ~= "Pavement" and q.Name ~= "StreetKerb" then
+				return nil
+			end
+		end
+		local h = workspace:Raycast(Vector3.new(p.X, c.Y + 30, p.Z), Vector3.new(0, -60, 0), include({ workspace.Terrain, props }))
+		return h and h.Position.Y
+	end
+	local poles, lights = 0, 0
+	for _, sx in { -1, 1 } do
+		for _, sz in { -1, 1 } do
+			local at = c + Vector3.new(sx * (H + 4), 0, sz * (H + 4))
+			local y = spot(at) or c.Y
+			local base = CFrame.new(at.X, y, at.Z)
+			make("Part", folder, "SignalPole", Vector3.new(1, 21, 1), base * CFrame.new(0, 10.5, 0), C.steel, Enum.Material.Metal, "Scramble")
+			for _, d in { Vector3.new(sx, 0, 0), Vector3.new(0, 0, sz) } do -- car heads face the traffic coming in on the two arms beside this corner
+				local head = CFrame.lookAlong(at + Vector3.new(0, y - at.Y + 15, 0) + d * 1.5, d)
+				make("Part", folder, "SignalHead", Vector3.new(2, 6, 2), head, C.black, Enum.Material.SmoothPlastic, "Scramble")
+				for j, col in { Color3.fromRGB(255, 50, 40), Color3.fromRGB(255, 180, 30), Color3.fromRGB(50, 230, 110) } do
+					make("Part", folder, "SignalLamp", Vector3.new(0.3, 1.5, 1.5), head * CFrame.new(0, 2 - (j - 1) * 2, -1.05) * CFrame.Angles(0, math.pi / 2, 0), col, Enum.Material.Neon,
+						"Scramble").Shape = Enum.PartType.Cylinder
+				end
+			end
+			local ped = CFrame.lookAlong(at + Vector3.new(0, y - at.Y + 8, 0) - Vector3.new(sx, 0, 0) * 1, -Vector3.new(sx, 0, 0)) -- across the side
+			make("Part", folder, "PedHead", Vector3.new(1.5, 3, 1.2), ped, C.black, Enum.Material.SmoothPlastic, "Scramble")
+			make("Part", folder, "PedLamp", Vector3.new(1, 1, 0.1), ped * CFrame.new(0, 0.6, -0.62), Color3.fromRGB(255, 50, 40), Enum.Material.Neon, "Scramble")
+			make("Part", folder, "PedLamp", Vector3.new(1, 1, 0.1), ped * CFrame.new(0, -0.6, -0.62), Color3.fromRGB(50, 230, 110), Enum.Material.Neon, "Scramble")
+			poles += 1
+		end
+	end
+	for _, side in { X, -X, Z, -Z } do -- street lights, 4 studs outside each side, where the ground is clear
+		local along = Vector3.new(side.Z, 0, side.X)
+		for _, t in { -80, -50, 50, 80 } do
+			local at = c + side * (H + 4) + along * t
+			local y = spot(at)
+			if y then
+				local base = CFrame.lookAlong(Vector3.new(at.X, y, at.Z), -side)
+				make("Part", folder, "LampPost", Vector3.new(0.8, 18, 0.8), base * CFrame.new(0, 9, 0), C.steel, Enum.Material.Metal, "Scramble")
+				make("Part", folder, "LampArm", Vector3.new(0.4, 0.4, 2.5), base * CFrame.new(0, 17.8, -1.25), C.steel, Enum.Material.Metal, "Scramble")
+				local lamp = make("Part", folder, "Lamp", Vector3.new(1.2, 0.5, 2), base * CFrame.new(0, 17.4, -2.5), Color3.fromRGB(255, 240, 210), Enum.Material.Neon, "Scramble")
+				local l = Instance.new("SpotLight")
+				l.Face, l.Angle, l.Range, l.Brightness = Enum.NormalId.Bottom, 120, 45, 3
+				l.Parent = lamp
+				lights += 1
+			end
+		end
+	end
+	-- Ground over the slab: cleared from just below its top, a little deeper and wider each pass.
+	local left = 0
+	for pass = 0, 5 do
+		task.wait(0.5)
+		local spots = {}
+		for x = -H + 2, H - 2, 4 do
+			for z = -H + 2, H - 2, 4 do
+				local top = Vector3.new(c.X + x, c.Y, c.Z + z)
+				if workspace:Raycast(top + Vector3.new(0, 12, 0), Vector3.new(0, -11.97, 0), onTerrain) then
+					table.insert(spots, top)
+				end
+			end
+		end
+		left = #spots
+		if left == 0 or pass == 5 then
+			break
+		end
+		for _, top in spots do
+			workspace.Terrain:FillBlock(CFrame.new(top + Vector3.new(0, (10 - pass * 0.8) / 2, 0)), Vector3.new(4 + pass, 10 + pass * 0.8, 4 + pass), Enum.Material.Air)
+		end
+	end
+	table.insert(report, ("Scramble: slab top %.2f, road parts cut %d, %d markings, arms %s, %d signal poles, %d street lights, spots with ground over the slab %d")
+		:format(slab.Position.Y + THICK / 2, cut, stripes, table.concat(arms, "; "), poles, lights, left))
 end
 
 -- M3a: Ginmon's 28-wide streets (gm_*): a kerb and pavement on both sides, PAVEMENT wide and KERB high, open at every other road, and
@@ -1393,7 +1551,7 @@ for _, grp in STREETS do
 				local out = Vector3.new(-s.d.Z, 0, s.d.X) * side
 				local at = s.p + out * (r.width / 2)
 				local open = gap(s.p + out * (r.width / 2 + PAVEMENT / 2)) < (if r.id == "gm_akane" then PAVEMENT + 0.1 else 0.5)
-					or (grp.kerbOnly and not inStreetZone(at))
+					or (grp.kerbOnly and not inStreetZone(at)) or plazaOut(at) < 0
 				for _, x in if open then {} else { 0.5, 3, 5.5 } do
 					open = open or workspace:Raycast(at + out * x + Vector3.new(0, 4, 0), Vector3.new(0, -8, 0), if ID == "Ginmon_Streets" then paved else beside) ~= nil
 				end
@@ -1423,6 +1581,10 @@ for _, grp in STREETS do
 				local x = if cf.RightVector:Dot(Vector3.new(-S[a].d.Z, 0, S[a].d.X) * side) > 0 then 1 else -1
 				local len = (to - from).Magnitude + 0.04
 				make("Part", props, "StreetKerb", Vector3.new(1, 2, len), cf * CFrame.new(x * 0.5, KERB - 1, 0), C.concrete, Enum.Material.Concrete, ID)
+				-- M3c: a 45-degree bevel on the road side, so a car that clips the kerb rides up it instead of hanging on its edge
+				local outward = cf.RightVector * x
+				make("WedgePart", props, "KerbBevel", Vector3.new(len, KERB, KERB), CFrame.fromMatrix((cf * CFrame.new(0, KERB / 2 - 0.01, 0)).Position - outward * (KERB / 2),
+					cf.UpVector:Cross(outward), cf.UpVector, outward), C.concrete, Enum.Material.Concrete, ID)
 				if not grp.kerbOnly then
 					table.insert(pavements, make("Part", props, "Pavement", Vector3.new(PAVEMENT - 1, 2, len), cf * CFrame.new(x * (1 + (PAVEMENT - 1) / 2), KERB - 1, 0), C.pavement, Enum.Material.Pavement, ID))
 				end

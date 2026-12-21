@@ -1,7 +1,7 @@
 # Map v2: how the map is made (workflow, data, tools, status)
 
 A self-contained overview of the new map for the Roblox car game: what it is, how it is produced, how it is
-built in Roblox Studio, how it is checked, and where it stands. State as of **21 Dec 2026, data v4.17, stage M3b**
+built in Roblox Studio, how it is checked, and where it stands. State as of **21 Dec 2026, data v4.18, stage M3c**
 (branch `map-v2`; not yet driven by hand).
 
 All sizes are Roblox **studs**. Y is height, **north is −Z**. Images are in `Assets/Previews/` and are linked below
@@ -238,6 +238,34 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 | M1h | v4.9 | Road ends snap to centrelines, midtown_2 / torii_lane / r7_access fixed in the data; terrain sweep, square pads at right-angle turns | open ends PASS; junction step FAIL: 43 pairs (0.02%) at 16 places, max 1.08; all other gates pass; mini map 193,983 in 2 chunks |
 | M1i | v4.10 | Mountain spring and stream above Ryusei Falls; fold-backs fixed and OSM-bound stubs kept in the data; corner patches | junction step FAIL: 48 pairs (0.02%) at 16 places, max 1.08; stream surface 4–14 below the expected height; all other gates pass; mini map 194,720 in 2 chunks |
 
+### M3c results
+Data v4.18: Shinbaya Scramble at life size (200 × 200 square, top 15.0) for car meets, plus M3b fixes. Tool changes:
+- **BuildRoads:**
+  - `WELD` boxes join road ends the data leaves apart (sb_006/007/037/046);
+  - the mouth "held" rule only counts roads within 17;
+  - a pillar or bent is placed 9.5 outside the square where an elevated road crosses it.
+- **BuildJunctions:**
+  - a `Scramble` block: slab, zebra bands, diagonals, stop lines, 4 corner signals, street lights;
+  - every street kerb gets a 45° `KerbBevel` wedge on its road side.
+- **LevelPlots:** `SLIDE` plots (D19) search the driveway's position along the pad front.
+- **MapService (mini map):** pieces of the same road are merged when they touch end to end and run on within 2°.
+
+| Gate | Result |
+|---|---|
+| Terrain patch (2,744 cells) | 5 spots all 14.00. The 4-stud voxels can't hit 14.5 ± 0.1; the slab covers it |
+| Square | PASS: slab top 15.00, 135 markings, 4 signal poles, 14 lights; only the slab and markings inside |
+| Span over the square | about 219 (limit 220): a pillar at (1982, 999) north; a bent at (1976, 1218) south, legs 149 apart |
+| Surface lips ≤ 0.10 | M3b targets fixed (sb_001/004 mouth, sb_006/007 pads). 6 older spots remain, max 0.30 (sb_002/sb_021) |
+| Terrain above a road / the square | PASS: 0 (2 of 146,207 cleared by hand) |
+| Paths (18) | PASS: square straight and turns from every arm, sb_scr_s ↔ sb_031; worst step 0.09; headroom 55.9 |
+| D19 driveway | 13% (LevelPlots), steepest 4-stud piece 14%; was 36% |
+| Parking | PASS: 20 cars in 4 rows, ≥ 27 between cars, ≥ 16 from the edges |
+| Mini map | PASS: 302,139 → 83,749 bytes, 2 → 1 chunk; OldMap 10,564 → 6,968; every road still drawn |
+| Playtest | PASS: square arms at 30 and 50. FAIL: chase (bot leaves the sb_108 S-bend line by 30–45 and stops) |
+| Parts | Roads 13,312, Expressway 68,490, Touge 2,910, JunctionProps 32,803 (+10k from kerb bevels) |
+
+Details: `Assets/PROGRESS_ASSETS.md`. Previews: `Assets/Previews/2026-12-21_map-m3c/`.
+
 ### M3b results
 Data v4.17: Shinbaya Core from OpenStreetMap (real Shibuya). 154 sb_ streets built (152 have parts: sb_011 is a duplicate of
 sb_008 that folds back on itself, sb_033 is 33 long inside a junction), plus central_ave, circuit_rd, ring_frontage,
@@ -469,6 +497,28 @@ buildings → M5 vegetation and street furniture → M6 lighting and optimisatio
 
 All greybox: flat colours, no buildings yet except the dealerships and the Marketplace. Some shots show Studio's
 editor gizmo (coloured arrows or balls); ignore them.
+
+### M3c (data v4.18, Shinbaya Scramble)
+![Square from above](../../../Previews/2026-12-21_map-m3c/1-square_from_above_20_cars.jpg)
+*The 200 × 200 square from above, with 20 cars parked in 4 rows.*
+
+![Square at night](../../../Previews/2026-12-21_map-m3c/2-square_street_level_night_with_deck.jpg)
+*The square at street level at night, with the ring_cross deck overhead.*
+
+![Corner signal](../../../Previews/2026-12-21_map-m3c/3-corner_signal.jpg)
+*One corner signal pole: car heads for its two arms and a pedestrian head.*
+
+![Mountable kerb](../../../Previews/2026-12-21_map-m3c/4-mountable_kerb_1731_1216.jpg)
+*The bevelled (mountable) kerb at (1731, 1216).*
+
+![D19 driveway](../../../Previews/2026-12-21_map-m3c/5-D19_driveway.jpg)
+*D19's driveway, now 13%.*
+
+![Mini map Shinbaya](../../../Previews/2026-12-21_map-m3c/6-minimap_shinbaya.jpg)
+*The merged mini map in Shinbaya (bottom left).*
+
+![Mini map Ginmon](../../../Previews/2026-12-21_map-m3c/7-minimap_ginmon.jpg)
+*The merged mini map in Ginmon.*
 
 ### M3b (data v4.17, Shinbaya)
 ![Shinbaya from above](../../../Previews/2026-12-21_map-m3b/1-shinbaya_from_above.jpg)

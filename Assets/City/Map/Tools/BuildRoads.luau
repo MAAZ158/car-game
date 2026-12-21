@@ -27,6 +27,31 @@ end
 local roadData = HttpService:JSONDecode(table.concat(chunks))
 local roads = roadData.roads
 local streetBoxes = roadData.meta.street_zones.boxes -- town street grids: no guard rails inside them (M3b)
+-- M3c: road ends the data leaves a few studs apart at one junction, welded to their mean so they share one junction pad (two pads
+-- side by side at different tilts left 0.2-0.3 lips). { x, z, radius }.
+local WELD = { { 2588.6, 1091, 6 } } -- sb_006, sb_007, sb_037, sb_046 (data v4.18: ends 2-8 apart)
+for _, w in WELD do
+	local ends = {}
+	for _, rd in roads do
+		if not rd.closed then
+			for _, i in { 1, #rd.points } do
+				local q = rd.points[i]
+				if math.abs(q[1] - w[1]) < w[3] and math.abs(q[3] - w[2]) < w[3] then
+					table.insert(ends, q)
+				end
+			end
+		end
+	end
+	local m = { 0, 0, 0 }
+	for _, q in ends do
+		for k = 1, 3 do
+			m[k] += q[k] / #ends
+		end
+	end
+	for _, q in ends do
+		q[1], q[2], q[3] = m[1], m[2], m[3]
+	end
+end
 local function isStreet(p: Vector3): boolean
 	for _, b in streetBoxes do
 		if p.X >= b[1] and p.X <= b[3] and p.Z >= b[2] and p.Z <= b[4] then
@@ -40,6 +65,7 @@ while dataFolder:FindFirstChild("Markers" .. #markerChunks + 1) do
 	table.insert(markerChunks, (dataFolder["Markers" .. #markerChunks + 1] :: StringValue).Value)
 end
 local deadEnds = HttpService:JSONDecode(table.concat(markerChunks)).dead_ends or {}
+local plaza = HttpService:JSONDecode(table.concat(markerChunks)).scramble_plaza -- M3c: a level square, no pillar within 6 of it
 
 -- Settings (brief §2 / M1 step 3)
 local SURFACE_ONLY = true -- false only once, on freshly imported terrain
@@ -49,7 +75,7 @@ local KEEP = { TunnelWall = true, TunnelShoulder = true, TunnelRoof = true, Port
 -- built again; everything else stays. Terrain is then written only inside GROUND_BOXES { x0, x1, z0, z1 }, with the rules of a full run.
 -- BuildJunctions has the same switch (ONLY), run it after. Empty: the whole map.
 local ONLY: { string } = {}
-local GROUND_BOXES = { { 200, 3700, -650, 2900 }, { -2088, 200, 1072, 1224 } } -- M3b: Shinbaya, CentralAve (the boxes of the v4.17 terrain patch)
+local GROUND_BOXES = { { 1824, 3308, 968, 1740 } } -- M3c: Scramble (the box of the v4.18 terrain patch)
 -- M3b: with ONLY set, the roads in RAILS_OF get just their guard rails built again (surfaces stay), and the elevated roads in
 -- PILLARS_OF just their pillars inside GROUND_BOXES (decks stay).
 local RAILS_OF: { string } = {}
@@ -1234,9 +1260,10 @@ for _ = 1, 2 do
 						local oy, out = surfaceAt(o, q, if o == rd then arc else nil)
 						local u = math.clamp((9 - out) / 8, 0, 1)
 						-- The joint after the one that was still on the other road holds its height too: that road's edge lies between.
-						if held[c] and held[c].out < -0.3 then
+						-- M3c: only a road near enough to matter (a far one, lower, won at sb_001/sb_004: 0.51)
+						if held[c] and held[c].out < -0.3 and out < 17 then
 							u = 1
-						elseif held[c] then
+						elseif held[c] and out < 17 then
 							u = math.max(u, held[c].weight - 0.5)
 						end
 						u = if m == 1 and past < 0.5 then 1 else u
@@ -2846,6 +2873,9 @@ end
 
 -- M2b: a pillar's face stays 4 studs outside every ground road that passes under its deck.
 local function overGroundRoad(q: Vector3): boolean
+	if plaza and math.max(math.abs(q.X - plaza.center[1]) - plaza.size[1] / 2, math.abs(q.Z - plaza.center[3]) - plaza.size[2] / 2) < 6 + 3 then
+		return true -- 3: half a pillar
+	end
 	for _, o in RD do
 		if o.r.mode == "ground" then
 			local lim = o.w / 2 + 4 + 3 -- 3: half a pillar
@@ -2863,6 +2893,62 @@ local function overGroundRoad(q: Vector3): boolean
 		end
 	end
 	return false
+end
+
+-- M3c: no pillar in the scramble square or within 6 of it (overGroundRoad), so a deck over it gets a support where its centreline is
+-- 9.5 outside each side: one pillar if that spot is clear, else a bent (a column each side, clear of the ground roads, and a beam under
+-- the deck). Keeps the span over the square near 220.
+local plazaSup = {}
+if plaza then
+	local function out(q: Vector3): number
+		return math.max(math.abs(q.X - plaza.center[1]) - plaza.size[1] / 2, math.abs(q.Z - plaza.center[3]) - plaza.size[2] / 2) - 9.5
+	end
+	for _, rd in RD do
+		if rd.r.mode ~= "elevated" then
+			continue
+		end
+		for i = 2, #rd.P do
+			local a, b = rd.P[i - 1], rd.P[i]
+			local da, db = out(a), out(b)
+			if (da < 0) == (db < 0) then
+				continue
+			end
+			local q = a:Lerp(b, da / (da - db))
+			local top = q.Y - DECK_THICK
+			local function column(c: Vector3)
+				local g = groundY(c.X, c.Z, top) or -40
+				part(F.Expressway, "Pillar", Vector3.new(6, top - g + 2, 6), CFrame.new(c.X, (top + g - 2) / 2, c.Z), C.concrete, Enum.Material.Concrete, rd.r.id)
+			end
+			local g = groundY(q.X, q.Z, top) or -40
+			if not otherSlabIn(q, g - 2, top - 14, 6, rd.r.id) and not overGroundRoad(q) then
+				column(q)
+				table.insert(plazaSup, ("%s pillar (%.0f, %.0f)"):format(rd.r.id, q.X, q.Z))
+				continue
+			end
+			local side = Vector3.new(-(b - a).Z, 0, (b - a).X).Unit
+			local legs = {}
+			for _, sgn in { -1, 1 } do
+				for k = 0, rd.w / 2 + 150, 1 do -- M3c: west of the deck, sb_031 and sb_029 fill 120 studs
+					local c = q + side * sgn * k
+					if not overGroundRoad(c) and not otherSlabIn(c, (groundY(c.X, c.Z, top) or -40) - 2, top - 14, 6, rd.r.id) then
+						table.insert(legs, c)
+						break
+					end
+				end
+			end
+			if #legs < 2 then
+				table.insert(plazaSup, ("%s NO CLEAR SPOT at (%.0f, %.0f)"):format(rd.r.id, q.X, q.Z))
+				continue
+			end
+			for _, c in legs do
+				column(c)
+			end
+			local mid, across = (legs[1] + legs[2]) / 2, Vector3.new(legs[2].X - legs[1].X, 0, legs[2].Z - legs[1].Z)
+			part(F.Expressway, "Pillar", Vector3.new(6, 5, across.Magnitude + 6), CFrame.lookAt(Vector3.new(mid.X, top - 2.5, mid.Z), Vector3.new(mid.X, top - 2.5, mid.Z) + across),
+				C.concrete, Enum.Material.Concrete, rd.r.id)
+			table.insert(plazaSup, ("%s bent (%.0f, %.0f) legs %.0f apart"):format(rd.r.id, q.X, q.Z, across.Magnitude))
+		end
+	end
 end
 
 -- Pillars, towers, piers (whole road, from the JSON points).
@@ -3274,6 +3360,9 @@ local msg = string.format("BuildRoads%s: gores %d, wall rails %d; strips %d (%d 
 	if PARTIAL then " (only " .. table.concat(ONLY, " ") .. ")" elseif SURFACE_ONLY then " (surface only, no terrain writes)" else "", gores, wallRails, strips, stripWedges, unflush, unflushAt, sharp, railLen, table.concat(railBy, ", "),
 	count.Roads, count.Expressway, count.Touge, count.TunnelShell, count.merged, nCuts, sharedCount, junctionPads, flatPads, cornerPatches, table.concat(pl, ", "), slivers, jointWedges, jointGap, turnPads, stubs, table.concat(noCircle, ", "), #openEnds, if #openEnds > 0 then " [" .. table.concat(openEnds, "; ") .. "]" else "", railCount, wallCount, kerbs, portalCount, #carve, #conform, #fills, #skirts, lumpPasses, #lumps, shoulderLeft,
 	table.concat(tl, ", "), #missing == 0 and "none" or table.concat(missing, ", "))
+if #plazaSup > 0 then
+	msg ..= "; square supports: " .. table.concat(plazaSup, ", ")
+end
 print(msg)
 _G.MapV2Mouths = mouths -- for the junction step measurement
 return msg
