@@ -1388,8 +1388,21 @@ if plaza and mine("Scramble") then
 	local poles, lights = 0, 0
 	for _, sx in { -1, 1 } do
 		for _, sz in { -1, 1 } do
-			local at = c + Vector3.new(sx * (H + 4), 0, sz * (H + 4))
-			local y = spot(at) or c.Y
+			-- M3d: a corner a road runs past (sb_029 at the south-west) moves out along the square's edge to the first clear spot
+			local at, y = c + Vector3.new(sx * (H + 4), 0, sz * (H + 4)), nil
+			for k = 0, 80, 2 do
+				for _, q in { c + Vector3.new(sx * (H + 4 + k), 0, sz * (H + 4)), c + Vector3.new(sx * (H + 4), 0, sz * (H + 4 + k)) } do
+					y = y or spot(q)
+					if y then
+						at = q
+						break
+					end
+				end
+				if y then
+					break
+				end
+			end
+			y = y or c.Y
 			local base = CFrame.new(at.X, y, at.Z)
 			make("Part", folder, "SignalPole", Vector3.new(1, 21, 1), base * CFrame.new(0, 10.5, 0), C.steel, Enum.Material.Metal, "Scramble")
 			for _, d in { Vector3.new(sx, 0, 0), Vector3.new(0, 0, sz) } do -- car heads face the traffic coming in on the two arms beside this corner
@@ -1679,6 +1692,43 @@ for _, g in RAMP_SIGNS do
 		end
 		table.insert(report, ("%s: sign %s on %s %s"):format(g[1], g[2], e[3], if placed then "placed" else "HAS NO CLEAR SPOT"))
 	end
+end
+
+-- M3d: kerb bevels at a corner. Two kerb pieces that meet at an angle overlap, so each bevel's end ran past the other's sloped face
+-- into the road. Every bevel (the whole map) is trimmed at such an end by KERB * tan(angle / 2), so the pair meets like a mitre.
+do
+	local bevels = {}
+	for _, p in city.JunctionProps:GetDescendants() do
+		if p.Name == "KerbBevel" then
+			table.insert(bevels, p) -- (one already trimmed, attribute Mitred, keeps its trim)
+		end
+	end
+	local op = OverlapParams.new()
+	op.FilterType = Enum.RaycastFilterType.Include
+	op.FilterDescendantsInstances = bevels
+	local cut: { [BasePart]: { number } } = {} -- bevel -> trim at its +X end, at its -X end
+	for _, b in bevels do
+		for _, o in workspace:GetPartsInPart(b, op) do
+			local c = math.abs(o.CFrame.RightVector:Dot(b.CFrame.RightVector))
+			if o ~= b and c < 0.996 and not b:GetAttribute("Mitred") then
+				local d = KERB * math.tan(math.acos(c) / 2) + 0.02
+				local plus = (b.Position + b.CFrame.RightVector * b.Size.X / 2 - o.Position).Magnitude < (b.Position - b.CFrame.RightVector * b.Size.X / 2 - o.Position).Magnitude
+				cut[b] = cut[b] or { 0, 0 }
+				local i = if plus then 1 else 2
+				cut[b][i] = math.max(cut[b][i], d)
+			end
+		end
+	end
+	local trimmed = 0
+	for b, t in cut do
+		if b.Size.X > t[1] + t[2] + 0.1 then
+			b.CFrame = b.CFrame * CFrame.new((t[2] - t[1]) / 2, 0, 0)
+			b.Size = Vector3.new(b.Size.X - t[1] - t[2], b.Size.Y, b.Size.Z)
+			b:SetAttribute("Mitred", true)
+			trimmed += 1
+		end
+	end
+	table.insert(report, ("Kerb bevels: %d of %d trimmed at a corner"):format(trimmed, #bevels))
 end
 
 local counts = {}

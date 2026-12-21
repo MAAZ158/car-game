@@ -1,7 +1,7 @@
 # Map v2: how the map is made (workflow, data, tools, status)
 
 A self-contained overview of the new map for the Roblox car game: what it is, how it is produced, how it is
-built in Roblox Studio, how it is checked, and where it stands. State as of **21 Dec 2026, data v4.18, stage M3c**
+built in Roblox Studio, how it is checked, and where it stands. State as of **21 Dec 2026, data v4.19, stage M3d**
 (branch `map-v2`; not yet driven by hand).
 
 All sizes are Roblox **studs**. Y is height, **north is −Z**. Images are in `Assets/Previews/` and are linked below
@@ -101,6 +101,8 @@ Assets/City/Map/
     BuildJunctions.luau   M2a/M2b: roundabouts RB1–RB7, HC, X1, underpass dressing, signals, ramp signs;
                           M3a: the scramble crossing and Ginmon's kerbs, pavements and stop lines;
                           M3b: the same for Shinbaya (Shinbaya_Streets), Town_Kerbs where rails were removed
+    BuildScrambleRing.luau  M3d: the Scramble Ring over Shinbaya Scramble (deck, balcony bays, glass railings, invisible
+                          crash walls and lids, pillars, lights); BuildRoads skips scr_ring when the markers have scramble_ring
     LevelPlots.luau       M3b: run after BuildDealerships; clears ground over each plot pad, skirts under its edges,
                           paves a driveway to the road (tagged MapV2Plot, replaced on a rerun)
     ApplyTerrainPatch.luau  M2d: writes a small terrain change from the data, without a new import (in 512-stud tiles)
@@ -237,6 +239,36 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 | M1g | v4.8 | Owner's test-drive fixes: curve wedges, junction pads, turnaround pads, barriers; 55 loose road ends joined or trimmed in the data; mini map split into chunks | open ends FAIL: 12 (8 in the data, 4 pier ends with kerbs); junction step FAIL: 44 pairs (0.02%) at 14 places, max 1.08; all other gates pass; mini map 196,453 in 2 chunks |
 | M1h | v4.9 | Road ends snap to centrelines, midtown_2 / torii_lane / r7_access fixed in the data; terrain sweep, square pads at right-angle turns | open ends PASS; junction step FAIL: 43 pairs (0.02%) at 16 places, max 1.08; all other gates pass; mini map 193,983 in 2 chunks |
 | M1i | v4.10 | Mountain spring and stream above Ryusei Falls; fold-backs fixed and OSM-bound stubs kept in the data; corner patches | junction step FAIL: 48 pairs (0.02%) at 16 places, max 1.08; stream surface 4–14 below the expected height; all other gates pass; mini map 194,720 in 2 chunks |
+
+### M3d results
+Data v4.19: the Scramble Ring, an elevated roundabout over Shinbaya Scramble (deck top 75.0, open sky over the square),
+with a parking balcony on its inner side; sb_031 removed, sb_scr_sw added; sb_006/007/037/046 joined in the data.
+- **Ring:** 36 flush deck segments (named `Deck`, directly in Expressway so the mini map draws them); balcony r 165–189 with
+  92 head-in bay lines; 3 lanes r 189–239 with dashed lines and 24 arrows; glass railing (kerb, glass 0.5 transparent,
+  posts every 12, top rail) on both edges, open only at the two arms; 14 round pillars with radial cap beams; 19 street
+  lights, 24 up-lights. Everything else is in `Expressway.ScrambleRing` (2,202 parts).
+- **Crash walls:** invisible, 100 high (NEXT asked for 40), friction 0.3, no bounce, pieces ≤ 20 overlapping by 1, plus
+  invisible lids 40 above the deck (inner r 165–195, outer r 209–245) and arm walls out to r 330. The 40-high wall let a
+  car that hit a jump at 1.5× top speed bounce over it. The inner wall stands on the deck (r 165–171), so the bays are 18 deep.
+- **BuildJunctions:** the scramble signal poles move clear of a road that runs past a corner; a map-wide KerbBevel
+  mitre pass trims bevels that overlap at an angle.
+
+| Check | Result |
+|---|---|
+| Terrain patch | 18,091 columns; spot checks within 0.26 (voxel rounding) |
+| Open sky over the square | 0 of 9 rays hit |
+| Headroom under the ring | min 51.8 (sb_scr_sw under a pillar cap) |
+| Deck flatness | 75.000–75.080; max step 0.08 at the south arm |
+| Pillars | 14 on their spots; none on a street or the square; no arm pillar inside r 260 |
+| Terrain over roads | 0 (2 spots cleared by hand) |
+| Lips > 0.10 | 3 old ones left (max 0.30 at sb_021/sb_002 (954, 2448)) |
+| Paths | 17 of 17 pass, worst step 0.10 |
+| Ring drive at 50 | all 3 lanes arrived upright |
+| Ring drive at top speed | lane 3 arrived; lanes 1–2 roll (the car can't hold that radius at 158 studs/s) |
+| Parking | 30 cars head-in on the balcony; one drove out without touching another |
+| Crash tests (AurexZenith, 208 and 312 studs/s) | inner 90°, inner 30°, outer 90°, inner after a jump: car stayed on the deck in all; one 312 jump shed 9 loose parts, 5 reruns shed none |
+| Camera at the wall | no snap (Popper ignores the invisible walls) |
+| J3/U7 kerb wedge | not found from the markers; bevel scan: 10,854 bevels, 0 overhanging, 858 angled overlaps trimmed, 564 contacts left |
 
 ### M3c results
 Data v4.18: Shinbaya Scramble at life size (200 × 200 square, top 15.0) for car meets, plus M3b fixes. Tool changes:
@@ -497,6 +529,19 @@ buildings → M5 vegetation and street furniture → M6 lighting and optimisatio
 
 All greybox: flat colours, no buildings yet except the dealerships and the Marketplace. Some shots show Studio's
 editor gizmo (coloured arrows or balls); ignore them.
+
+### M3d (data v4.19, Scramble Ring)
+![Ring from above](../../../Previews/2026-12-21_map-m3d/1-square_and_ring_from_above.jpg)
+*The Scramble Ring and the square from straight above.*
+
+![Looking up at night](../../../Previews/2026-12-21_map-m3d/2-square_night_looking_up_at_ring.jpg)
+*From the middle of the square at night, looking up: open sky inside the ring.*
+
+![Balcony with 30 cars](../../../Previews/2026-12-21_map-m3d/3-balcony_30_cars_parked.jpg)
+*The parking balcony with 30 cars parked head-in.*
+
+![Crash frame](../../../Previews/2026-12-21_map-m3d/4-crash_test_frame_inner_wall.jpg)
+*After an inner 90° crash at top speed: the car stopped at the inner railing.*
 
 ### M3c (data v4.18, Shinbaya Scramble)
 ![Square from above](../../../Previews/2026-12-21_map-m3c/1-square_from_above_20_cars.jpg)

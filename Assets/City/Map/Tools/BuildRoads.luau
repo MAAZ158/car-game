@@ -27,31 +27,6 @@ end
 local roadData = HttpService:JSONDecode(table.concat(chunks))
 local roads = roadData.roads
 local streetBoxes = roadData.meta.street_zones.boxes -- town street grids: no guard rails inside them (M3b)
--- M3c: road ends the data leaves a few studs apart at one junction, welded to their mean so they share one junction pad (two pads
--- side by side at different tilts left 0.2-0.3 lips). { x, z, radius }.
-local WELD = { { 2588.6, 1091, 6 } } -- sb_006, sb_007, sb_037, sb_046 (data v4.18: ends 2-8 apart)
-for _, w in WELD do
-	local ends = {}
-	for _, rd in roads do
-		if not rd.closed then
-			for _, i in { 1, #rd.points } do
-				local q = rd.points[i]
-				if math.abs(q[1] - w[1]) < w[3] and math.abs(q[3] - w[2]) < w[3] then
-					table.insert(ends, q)
-				end
-			end
-		end
-	end
-	local m = { 0, 0, 0 }
-	for _, q in ends do
-		for k = 1, 3 do
-			m[k] += q[k] / #ends
-		end
-	end
-	for _, q in ends do
-		q[1], q[2], q[3] = m[1], m[2], m[3]
-	end
-end
 local function isStreet(p: Vector3): boolean
 	for _, b in streetBoxes do
 		if p.X >= b[1] and p.X <= b[3] and p.Z >= b[2] and p.Z <= b[4] then
@@ -66,6 +41,14 @@ while dataFolder:FindFirstChild("Markers" .. #markerChunks + 1) do
 end
 local deadEnds = HttpService:JSONDecode(table.concat(markerChunks)).dead_ends or {}
 local plaza = HttpService:JSONDecode(table.concat(markerChunks)).scramble_plaza -- M3c: a level square, no pillar within 6 of it
+-- M3d: the Scramble Ring (scr_ring) is built by BuildScrambleRing.luau: one flush deck with its balcony, railings and pillars.
+if HttpService:JSONDecode(table.concat(markerChunks)).scramble_ring then
+	for i = #roads, 1, -1 do
+		if roads[i].id == "scr_ring" then
+			table.remove(roads, i)
+		end
+	end
+end
 
 -- Settings (brief §2 / M1 step 3)
 local SURFACE_ONLY = true -- false only once, on freshly imported terrain
@@ -75,7 +58,8 @@ local KEEP = { TunnelWall = true, TunnelShoulder = true, TunnelRoof = true, Port
 -- built again; everything else stays. Terrain is then written only inside GROUND_BOXES { x0, x1, z0, z1 }, with the rules of a full run.
 -- BuildJunctions has the same switch (ONLY), run it after. Empty: the whole map.
 local ONLY: { string } = {}
-local GROUND_BOXES = { { 1824, 3308, 968, 1740 } } -- M3c: Scramble (the box of the v4.18 terrain patch)
+-- M3d: the five boxes of the v4.19 terrain patch, plus M3c's Scramble box
+local GROUND_BOXES = { { 2394, 2646, 206, 322 }, { 2418, 2706, 750, 878 }, { 1778, 3254, 826, 1654 }, { 3322, 3370, 874, 962 }, { 1850, 1886, 962, 1002 }, { 1824, 3308, 968, 1740 } }
 -- M3b: with ONLY set, the roads in RAILS_OF get just their guard rails built again (surfaces stay), and the elevated roads in
 -- PILLARS_OF just their pillars inside GROUND_BOXES (decks stay).
 local RAILS_OF: { string } = {}

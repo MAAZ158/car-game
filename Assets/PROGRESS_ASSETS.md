@@ -3,6 +3,78 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-21 — Map M3d: data v4.19, Scramble Ring, kerb wedge fix (branch `map-v2`)
+- **Time:** about 44 min (15:51–16:35). No terrain import, no full rebuild.
+- **Terrain patch v4.19:** 18,091 columns set, worst check 0.44.
+  - sb_006/sb_046: 11.78 (wanted 11.78) and 11.63 (wanted 11.66).
+  - sb_scr_sw: both 15.00 (wanted 14.74 / 14.79), from 4-stud voxel rounding.
+- **Deleted:** sb_031 (168 parts), the old ring_cross deck and rails over the square, the M3c pillar and bent.
+- **BuildRoads (ONLY, the 16 listed):** the M3c WELD block is gone (the data joins those ends now). scr_ring is skipped and built by
+  the new `BuildScrambleRing.luau` instead.
+- **Scramble Ring:**
+  - deck at 75.0 in 36 segments, flatness 75.000–75.080, max step 0.08 at the south arm merge;
+  - balcony r 165–189 with 92 bay lines; 3 lanes with dashed lines and 24 arrows;
+  - glass railing on both edges, open only at the arms;
+  - 14 pillars on their spots (ground 14–15), none on a street;
+  - 19 street lights, 24 up-lights.
+  - **Checks:** open sky 0 of 9 rays hit; headroom min 51.8.
+- **Crash walls (deviation):** invisible, **100 high** (NEXT: 40), no bounce, plus invisible lids 40 above the deck and walls along the arms.
+  - **Escalation:**
+    - At 40 high, a car hitting a jump at top speed bounced over.
+    - Still at 40, with no bounce, a 1.5×-speed jump went over.
+    - At 100 high, two of three 1.5× jumps still got out.
+    - With the lids: the car stayed on the deck in every run (table below).
+  - The inner wall stands on the deck (r 165–171), because nothing may be inside r 165, so the bays are 18 deep.
+  - Camera: no snap at the wall.
+- **Crash tests** (AurexZenith; v208 = top speed, v312 = 1.5×; max centre height):
+
+  | Run | v208 | v312 |
+  |---|---|---|
+  | inner 90° | stayed, 87.6 | stayed, 112.1 |
+  | inner 30° | stayed, 83.1 | stayed, 92.6 |
+  | outer 90° | stayed, 77.0 | stayed, 94.6 |
+  | inner after a jump | stayed, 113.1 | 3 runs: the car stayed each time. One run shed 9 loose parts; 5 reruns shed 0 |
+
+- **Ring drives (KestrelGT bot):**
+  - at 50: lanes 1–3 arrived upright, jolt ≤ 0.80;
+  - at top speed: lane 3 arrived (14.7 s); lanes 1–2 roll, because the car can't hold that radius at 158 studs/s.
+  - Lane 3 left the deck at the south merge before the arm walls were added; after them it arrived.
+- **Parking:** 30 cars head-in on the balcony, side gap ≥ 4.3. One car reversed out and drove away; none of the parked cars moved.
+- **J3/U7 kerb wedge:** **not found.**
+  - The J3/U7 markers are screen-sized labels, so they don't place the owner's camera, and the areas searched near them had no wedge.
+  - **Map-wide bevel scan:** 10,854 bevels, 0 overhanging their kerb. 858 bevels that overlapped at an angle were trimmed by a new mitre pass in BuildJunctions; 564 small contacts remain.
+  - No before/after screenshot. The owner needs to give the position.
+- **Lips:** 3 old ones are still over 0.10 and were not fixed:
+  - sb_021/sb_002 −0.30 at (954, 2448);
+  - sb_002/sb_004 −0.18 at (1955, 2034);
+  - 0.12 at (2057, 2007).
+
+  The other old ones are now within 0.10.
+- **The 0.92 drop at x 1738:** the gap behind the pavement was filled; the ground is now 15.75–16.0 against a pavement top of 15.9–16.07.
+- **Other fixes:**
+  - **Scramble signal poles:** they move off a road that runs past a corner (sb_029).
+  - **Terrain over roads:** 0 (2 spots cleared by hand).
+  - **Spawn 52:** moved by hand to (2137.9, 17.4, 1139.5).
+  - **D28:** moved by hand by (+2.3, 0, −0.5). LevelPlots gives a driveway grade of 2%.
+- **Paths:** 17 of 17 pass, worst step 0.10:
+  - ring N–S, S–N and U-turn;
+  - sb_scr_sw;
+  - the 12 ways through the sb_006/007/037/046 junction.
+- **Parts (all descendants):**
+
+  | | Before M3d | After M3d |
+  |---|---|---|
+  | Roads | 13,312 | 13,335 |
+  | Expressway | 68,490 | 70,643 (ScrambleRing 2,202) |
+  | Touge | 2,910 | 2,910 |
+  | JunctionProps | 32,803 | 32,751 |
+
+- **Previews:** `Assets/Previews/2026-12-21_map-m3d/` (ring from above, night looking up, balcony with 30 cars, crash frame).
+- **Next:**
+  - the owner gives the J3/U7 kerb position;
+  - decide on the 3 old lips;
+  - File → Save in Studio.
+
 ## 2026-12-21 — Map M3c: data v4.18, Shinbaya Scramble at life size, M3b fixes (branch `map-v2`)
 - **Time:** about 54 min (14:19–15:13). No terrain import, no full rebuild.
 - **Terrain patch:** 2,433 columns set. 5 spots in the square all read 14.00: the 4-stud voxels round 14.49 down, and the slab hides it.
