@@ -1,9 +1,9 @@
 # Preview renders of one built prop (lighting and set-up from the car previews), every material one-sided like in Roblox.
 # blender -b Blender/<Prop>[_V<n>].blend --python previews.py -- <prop folder> <out folder> <tag>
-# -> <tag>_hero.jpg (three-quarter from the front, a 1.8 m grey person beside it) and <tag>_front/side/top/back.png (orthographic, one scale,
+# -> <tag>_hero.jpg (three-quarter from the front at eye level, 1.7 m high and 13.5 m away, a 1.8 m grey person beside it) and <tag>_front/side/top/back.png (orthographic, one scale,
 #    framed by size_m so variants compare). process_prop.py puts the four views and the first reference into <prop>_sheet.jpg.
 import bpy, json, os, sys, numpy as np
-from math import radians, atan, tan
+from math import radians, atan, tan, sin, cos
 from mathutils import Vector
 ARG = sys.argv[sys.argv.index("--")+1:]; ROOT, OUT, TAG = os.path.abspath(ARG[0]), os.path.abspath(ARG[1]), ARG[2]; P = json.load(open(os.path.join(ROOT, "prop.json"), encoding="utf8"))
 D = bpy.data; S = bpy.context.scene; os.makedirs(OUT, exist_ok=True)
@@ -27,11 +27,12 @@ flat("floor", (.22, .23, .24), [floor]); flat("person", (.5, .5, .5), [body, hea
 cam = D.objects.new("cam", D.cameras.new("cam")); S.collection.objects.link(cam); S.camera = cam; cam.data.sensor_fit = 'AUTO'
 S.render.image_settings.file_format = 'JPEG'; S.render.image_settings.quality = 88
 tall = Z > 1.3*max(X, Y); S.render.resolution_x, S.render.resolution_y = (900, 1600) if tall else (1600, 900)
-half = atan(18/50)                                                     # 50 mm lens: half angle of the long side of the picture
-hv, hh = (half, atan(tan(half)*900/1600)) if tall else (atan(tan(half)*900/1600), half)
-d = Vector((-.75, -1, .45)).normalized(); w = Vector((X, Y, 0)).length+2*1.0      # the person widens the shot
-dist = 1.15*max(Z/2/tan(hv), w/2/tan(hh))+w/2; cam.data.lens = 50
-cam.location = mid+d*dist; cam.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler(); S.render.filepath = os.path.join(OUT, TAG+"_hero.jpg"); bpy.ops.render.render(write_still=True)
+D_ = 13.5; az = Vector((-.75, -1, 0)).normalized()                      # hero: a person's eye (1.7 m) on the street 13.5 m away, three-quarter from the front
+cam.location = Vector((mid.x, mid.y, 1.7))+az*D_; near = D_-max(X, Y)/2
+up, down = atan((Z-1.7)/near), atan(1.7/near)                         # the top of the tallest variant to the ground below its nearest edge
+pitch, fov = (up-down)/2, 1.12*(up+down); look = -az*cos(pitch)+Vector((0, 0, sin(pitch)))
+cam.data.lens = (36 if tall else 36*900/1600)/2/tan(fov/2)             # sensor 36 mm along the long side of the picture
+cam.rotation_euler = look.to_track_quat('-Z', 'Y').to_euler(); S.render.filepath = os.path.join(OUT, TAG+"_hero.jpg"); bpy.ops.render.render(write_still=True)
 for o in (floor, body, head): o.hide_render = True
 r = max(Y, X)/Z; tw = 300; th = int(tw/min(max(r, .4), 2.5)); S.render.resolution_x, S.render.resolution_y = tw, th; S.render.image_settings.file_format = 'PNG'
 cam.data.type = 'ORTHO'; cam.data.ortho_scale = 1.1*max(max(X, Y)*max(1, th/tw), Z*max(1, tw/th))   # the scale is the long side of the picture

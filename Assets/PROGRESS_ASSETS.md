@@ -3,6 +3,26 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-21 — Sakura_Tree v3: ragged crown, open underside, distinct variants; eye-level hero (branch `props`)
+**Done**
+- Cards 0.4-0.75 m, 25-37 a clump (about 2x), slight tilt; outer cards at most 0.25 m outside the envelope, dark inner cards >= 0.3 m inside (cards that cannot fit are left out). Blossom tile rounded (superellipse, about 85 % of the square) so square card corners no longer show.
+- Ragged outline: 6-10 lobes of 15-25 % of the radius plus 2-3x as many sub-lobes; outer clumps in the gaps between lobes use the darker tiles.
+- Crown underside concave and open (rises 0.8-1.2 m from the rim towards the trunk, no clumps on it); rim at 3.4 m so the main limbs show from the street.
+- Variants: V2 tall and narrow with upswept limbs (35-42 deg), V3 flat-topped umbrella with near-level limbs (58-70 deg), V4 trunk leaning 13 deg with its crown 1.2 m to the side.
+- Pipeline: hero camera at eye level (1.7 m high, 13.5 m away, tilted up just enough to frame the tallest variant).
+
+**Tested**
+- Every check passes: 14,794-15,660 triangles (Blossom 10,542-11,316, Branches <= 3,820), LODs 2,470-2,778. Lowest blossom 3.53-3.59 m (LOD 3.60-3.77).
+
+**Problems** (hero vs the reference's three-quarter view)
+- The crown still reads as one dense mass: the reference shows separate flower sprays with dark sky and branches between them inside the silhouette.
+- The outline is lumpier than before but still rounder and smoother than the reference's feathery edge of single flower clusters.
+- Only the lower metre or so of the limbs shows under the rim; the reference shows limbs forking up into the crown.
+- Lowest blossom is now about 3.5 m (raised from 3.0 m so the limbs show); the crown is a little shallower.
+- Not tested in Roblox.
+
+**Previews:** `Previews/2026-12-21_sakura-tree/` (replaced). **Next:** owner's look; Roblox import test.
+
 ## 2026-12-21 — Sakura_Tree v2: full crown, detailed branches; PBR maps for every prop (branch `props`)
 **Done**
 - Sakura rebuilt to the owner's corrections: lumpy closed crown (outer shell + darker inner layer, 168-182 clumps of single-sided cards), 4-6 wide limbs forking three times into ~130 kinked twigs, budget 18,000 / LOD 3,000.

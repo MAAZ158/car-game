@@ -69,7 +69,7 @@ textures ≤ 1024 px · every file ≤ 25 MB · no brand words (`.claude/guard-p
 | `Export/<Prop>.fbx` (+ `_LOD.fbx`), `Export/*.png`, `Export/studio.json` | yes | what Maaz's PC imports |
 | `Blender/<Prop>.blend` | no | the finished file, to open and look around |
 | `Build/`, `Blender/*.log` | no | unchecked builds and logs |
-Previews: `Assets/Previews/<date>_<prop>/` → `<prop>_hero.jpg` (three-quarter view, with a 1.8 m person for scale) and `<prop>_sheet.jpg`
+Previews: `Assets/Previews/<date>_<prop>/` → `<prop>_hero.jpg` (three-quarter view at eye level, 1.7 m high and 13.5 m away, with a 1.8 m person for scale) and `<prop>_sheet.jpg`
 (front, side, top, back, plus the main reference). The check sheet of a draft goes to `Build/` and is never committed.
 
 ## Studio side (`Export/studio.json`, applied by Maaz's Claude Code at import)
