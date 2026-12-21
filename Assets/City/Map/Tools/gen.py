@@ -240,7 +240,10 @@ road("drift_access", "Drift Car Park Access", "local", "ground", "M412,740 C418,
 road("market_access", "Marketplace Access", "local", "ground", "M478,490 C500,494 515,486 535,490")
 
 road("ring", "Elevated Ring", "elevated", "elevated", RING)
-road("ring_cross", "Ring Cross", "elevated", "elevated", "M850,538 C858,660 842,820 850,942")
+road("ring_cross", "Ring Cross", "elevated", "elevated", "M850.00,538.00 C853.49,591.20 852.41,651.62 850.75,712.97")  # v4.19: split at the Scramble Ring (open sky over the square)
+road("ring_cross_s", "Ring Cross South", "elevated", "elevated", "M849.25,767.03 C847.59,828.38 846.51,888.80 850.00,942.00")
+SCR_RING_R = 27.03  # plan units: centreline radius 214 studs; drive 189-239, balcony 165-189 (inner edge)
+road("scr_ring", "Scramble Ring", "elevated", "elevated", "M850,712.97 A27.03,27.03 0 1 1 850,767.03 A27.03,27.03 0 1 1 850,712.97 Z", width=50, lanes=3)
 road("spur", "Elevated Spur (to IC1)", "elevated", "elevated", "M680,538 C660,420 690,320 700,228")
 road("minato_link", "Minato Link", "elevated", "elevated", "M1052,580 C1072,579 1092,578 1110,577.6")  # v4.14: ends at the IC3 split
 # ---- v4.14 (M2c): interchange and underpass ramps. Class "ramp": 36 wide, 2 lanes, 6 pct (IC1 8 pct).
@@ -319,7 +322,7 @@ CITY_STREETS += [
     ("gm_hotaru", "Hotaru Alley", "alley", "M410.91,873.35 L557.43,873.35"),
     ("gm_akane", "Akane Street", "alley", "M531.92,777.47 L531.92,894.44"),
 ]
-STREET_WIDTH = {"ginmon_dori": 64, "ginmon_back": 64, "sb_scr_s": 48}
+STREET_WIDTH = {"ginmon_dori": 64, "ginmon_back": 64, "sb_scr_s": 48, "sb_scr_sw": 48}
 # v4.17 (M3b): Shinbaya Core from OpenStreetMap (Shibuya, Tokyo, north up, 3.57 studs/m, 798 m square centred on the scramble
 # crossing). Every real street in the crop kept (dual carriageways merged, pieces joined): avenues 64, main streets 48, side
 # streets 28. A new Ring Inner Road runs round the box just inside the elevated ring and collects every street end and gate.
@@ -328,18 +331,24 @@ CITY_STREETS += [
     ("sb_u5", "Circuit Link", "local", "M648,620 L670,620"),
     ("sb_u4", "Frontage Link", "local", "M640.5,845 L670,845"),
     ("sb_dock", "Dockside Link", "connector", "M1052,700 L1030,700"),
-    ("sb_scr_s", "Scramble South", "local", "M850,740 L848.2,759.0"),  # v4.18: the scramble's 4th arm (the data made it a T)
+    ("sb_scr_s", "Scramble South", "local", "M850,740 L848.6,754 L848,766"),  # v4.19: runs on south; sb_031 (hugged the square) replaced by sb_scr_sw
+    ("sb_scr_sw", "Scramble Southwest Link", "local", "M848,766 C844,767 839.5,767.6 835.4,767.9"),  # v4.18: the scramble's 4th arm (the data made it a T)
 ]
 _SB_AVE = ["Hikari Avenue", "Kawabe Avenue", "Sumire Avenue", "Kaede Avenue", "Hagane Avenue", "Akatsuki Avenue", "Tsubasa Avenue", "Ginga Avenue", "Kohaku Avenue", "Raiden Avenue", "Shion Avenue", "Hayate Avenue", "Mizore Avenue"]
 _SB_MAIN = ["Kitsune Slope", "Neon Street", "Tanuki Street", "Hotaru Slope", "Kagami Street", "Suzume Street", "Momiji Street", "Yuzu Street", "Sango Street", "Ibuki Street", "Hinode Street", "Kiku Street", "Fuji Street", "Nami Street", "Tsuki Street", "Kumo Street", "Sora Street", "Hana Street", "Kaze Street", "Mori Street", "Ishi Street", "Yuki Street", "Kawa Street", "Umi Street", "Hoshi Slope", "Tora Street", "Ryu Street", "Kame Street", "Tsuru Street", "Kani Street", "Ebi Street", "Tako Street", "Ika Street", "Saba Street", "Aji Street", "Tai Street"]
+SB_SNAP = [(926.4, 737.7, 2.5, 927.0, 737.7), (860.35, 741.76, 1.0, 850.0, 740.0), (850.88, 740.86, 0.5, 850.0, 740.0)]  # v4.19: sb_006/007/037/046 meet at one point; sb_037 into the square centre
 _sbd = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data_shinbaya.json")))
 _na = _nm = _ns = 0
 for _i, _d in enumerate(_sbd):
-    _path = "M" + " L".join(f"{x},{y}" for x, y in _d["plan"])
+    _pl = [list(q) for q in _d["plan"]]
+    for _e in (0, -1):  # v4.19: ends the builder had to join are snapped in the data
+        for (_sx, _sy, _tol, _tx, _ty) in SB_SNAP:
+            if abs(_pl[_e][0] - _sx) < _tol and abs(_pl[_e][1] - _sy) < _tol: _pl[_e] = [_tx, _ty]
+    _path = "M" + " L".join(f"{x},{y}" for x, y in _pl)
     if _d["group"] == "ave": _nmx = _SB_AVE[_na % len(_SB_AVE)]; _na += 1; _cl = "local"
     elif _d["group"] == "main": _nmx = _SB_MAIN[_nm % len(_SB_MAIN)]; _nm += 1; _cl = "local"
     else: _ns += 1; _nmx = f"Shinbaya Lane {_ns}"; _cl = "alley"
-    if _i in (11, 33): continue  # v4.18: sb_011 doubled sb_008 and folded back; sb_033 lay inside a junction
+    if _i in (11, 33, 31): continue  # v4.19: sb_031 hugged the square's south edge; v4.18: sb_011 doubled sb_008 and folded back; sb_033 lay inside a junction
     CITY_STREETS.append((f"sb_{_i:03d}", _nmx, _cl, _path))
     STREET_WIDTH[f"sb_{_i:03d}"] = _d["width"]  # v4.16: Ginmon's two avenues (class local: no rails in town)
 for sid, sname, scls, sd in CITY_STREETS:
@@ -525,8 +534,8 @@ def profile(r):
         h[0], h[-1] = a, b
         h = grade_limit(h, pinned, 0.08, ds)
     else:  # elevated
-        base = gaussian_filter1d(raw, 10, mode="wrap" if r["id"] == "ring" else "nearest") + 60
-        if r["id"] in ("ring", "ring_cross"):
+        base = gaussian_filter1d(raw, 10, mode="wrap" if r["id"] in ("ring", "scr_ring") else "nearest") + 60
+        if r["id"] in ("ring", "ring_cross", "ring_cross_s", "scr_ring"):
             h = np.full(N, 75.0) if r["id"] == "ring" else np.full(N, 75.0)
         else:
             a = pv[0] if pinned[0] else 75.0; b = pv[-1] if pinned[-1] else ELEV_END.get(r["id"], raw[-1])
@@ -1183,6 +1192,32 @@ def height_at_road_end(d_):
             if np.hypot(*(P[k] - np.array(d_["xy"]))) * SCALE < 20: return float(q["h"][k])
     return float(terrain_at(d_["xy"][0], d_["xy"][1], TER))
 road_height = {}
+# v4.19: Scramble Ring (owner, 21 Dec): elevated roundabout over the scramble, open sky over the square, parking balcony on the inner edge
+def _scr_ring_mark():
+    from shapely.geometry import LineString, Point, box
+    from shapely.ops import unary_union
+    cx, cz = to_studs(*SCR_C); cx, cz = float(cx), float(cz)
+    gl = []
+    for q in done:
+        if q["mode"] == "elevated" or len(q["P"]) < 2: continue
+        xs = [to_studs(x, y) for x, y in q["P"]]
+        gl.append(LineString([(float(a), float(b)) for a, b in xs]).buffer(q["width"] / 2 + 6))
+    G = unary_union(gl).union(box(cx - 110, cz - 110, cx + 110, cz + 110))
+    spots = []
+    for rad in (175.0, 229.0):
+        for a in range(0, 360, 2):
+            x, z = cx + rad * np.cos(np.radians(a)), cz + rad * np.sin(np.radians(a))
+            if Point(x, z).buffer(8).intersects(G): continue
+            if all(np.hypot(x - p[0], z - p[2]) > 70 for p in spots): spots.append([r3(x), 15.0, r3(z)])
+    return dict(center=[r3(cx), 75.0, r3(cz)], deck_top=75.0, road="scr_ring",
+                drive_radius=[189.0, 239.0], balcony_radius=[165.0, 189.0], balcony_top=75.0,
+                arms=["ring_cross (north)", "ring_cross_s (south)"],
+                pillar_spots=spots,
+                railing=dict(where=["balcony inner edge (r 165, over the square)", "drive outer edge (r 239)"],
+                             kerb=[2.5, 2.0], glass_height=8.0, glass_thickness=1.0,
+                             crash_wall=dict(height=40.0, thickness=6.0, transparency=1.0, note="invisible, CanCollide, Anchored: a car at any speed cannot clear or pass through it")),
+                note="v4.19 (owner, 21 Dec): the expressway no longer crosses the square. Ring Cross splits into a one-way elevated roundabout (3 lanes; direction matches the expressway lane arrows: clockwise from above if traffic keeps left) at deck 75 (60 over the square). Inner 24 studs = parking balcony facing the square, separated from the lanes by a painted line, head-in bays about 12 wide. Pillars only at pillar_spots (y = ground); never on the square or any street. Nothing inside r 165 above the square.")
+SCR_RING_MARK = _scr_ring_mark()
 markers = dict(
     note="Heights are terrain height after road flattening. R2/R3 sit in Kirigaoka (OSM): move them onto real streets after the OSM import.",
     spawns=[dict(area=a, home=i + 1, pos=P3(x, y, 1)) for a, L in homes.items() for i, (x, y) in enumerate(L)],
@@ -1192,6 +1227,7 @@ markers = dict(
     dealership_plots_after_osm=pending_plots,
     scramble_plaza=dict(center=[r3(to_studs(*SCR_C)[0]), SCR_Y, r3(to_studs(*SCR_C)[1])], size=[SCR_W, SCR_W],
                         note="v4.18 (owner, 21 Dec): Shinbaya Scramble at life size (about 56 m) for car meets. One level paved square, top = center.Y, axis-aligned; every road inside it is level at that height. Zebra stripes on all 4 arms and both diagonals; no pillar, pole or prop inside it."),
+    scramble_ring=SCR_RING_MARK,
     marketplace=dict(center=[r3(to_studs(*MKT_C)[0]), r3(MKT_Y), r3(to_studs(*MKT_C)[1])], size=[MKT_W, MKT_D],
                      entrance_from="market_access (west edge, from Market St)",
                      note="workspace.Marketplace is rebuilt here by tools/BuildMarketplace.luau with CENTER/LOT_TOP set to these values; ground already flattened to center.Y - 0.05"),

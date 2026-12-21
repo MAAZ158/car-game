@@ -447,9 +447,9 @@
     120
    ],
    "pos": [
-    3028.5,
+    3030.8,
     10.6,
-    1089.5
+    1089.0
    ],
    "look": [
     -0.208,
@@ -987,6 +987,119 @@
    200.0
   ],
   "note": "v4.18 (owner, 21 Dec): Shinbaya Scramble at life size (about 56 m) for car meets. One level paved square, top = center.Y, axis-aligned; every road inside it is level at that height. Zebra stripes on all 4 arms and both diagonals; no pillar, pole or prop inside it."
+ },
+ "scramble_ring": {
+  "center": [
+   1979.2,
+   75.0,
+   1108.3
+  ],
+  "deck_top": 75.0,
+  "road": "scr_ring",
+  "drive_radius": [
+   189.0,
+   239.0
+  ],
+  "balcony_radius": [
+   165.0,
+   189.0
+  ],
+  "balcony_top": 75.0,
+  "arms": [
+   "ring_cross (north)",
+   "ring_cross_s (south)"
+  ],
+  "pillar_spots": [
+   [
+    2143.6,
+    15.0,
+    1168.2
+   ],
+   [
+    2105.1,
+    15.0,
+    1229.9
+   ],
+   [
+    2044.7,
+    15.0,
+    1270.6
+   ],
+   [
+    1925.1,
+    15.0,
+    1274.8
+   ],
+   [
+    1845.1,
+    15.0,
+    1220.8
+   ],
+   [
+    1810.9,
+    15.0,
+    1156.6
+   ],
+   [
+    1814.7,
+    15.0,
+    1048.5
+   ],
+   [
+    1853.3,
+    15.0,
+    986.8
+   ],
+   [
+    1913.6,
+    15.0,
+    946.1
+   ],
+   [
+    1985.3,
+    15.0,
+    933.4
+   ],
+   [
+    2066.7,
+    15.0,
+    956.8
+   ],
+   [
+    2120.7,
+    15.0,
+    1005.5
+   ],
+   [
+    2011.0,
+    15.0,
+    1335.1
+   ],
+   [
+    2191.5,
+    15.0,
+    1022.5
+   ]
+  ],
+  "railing": {
+   "where": [
+    "balcony inner edge (r 165, over the square)",
+    "drive outer edge (r 239)"
+   ],
+   "kerb": [
+    2.5,
+    2.0
+   ],
+   "glass_height": 8.0,
+   "glass_thickness": 1.0,
+   "crash_wall": {
+    "height": 40.0,
+    "thickness": 6.0,
+    "transparency": 1.0,
+    "note": "invisible, CanCollide, Anchored: a car at any speed cannot clear or pass through it"
+   }
+  },
+  "note": "v4.19 (owner, 21 Dec): the expressway no longer crosses the square. Ring Cross splits into a one-way elevated roundabout (3 lanes; direction matches the expressway lane arrows: clockwise from above if traffic keeps left) at deck 75 (60 over the square). Inner 24 studs = parking balcony facing the square, separated from the lanes by a painted line, head-in bays about 12 wide. Pillars only at pillar_spots (y = ground); never on the square or any street. Nothing inside r 165 above the square."
  },
  "marketplace": {
   "center": [
@@ -1735,14 +1848,14 @@
    "district": "Shinbaya",
    "road_kind": "local",
    "pos": [
-    2142.3,
-    15.8,
-    1140.5
+    2137.9,
+    15.9,
+    1139.5
    ],
    "look": [
-    0.9983,
+    0.9936,
     0,
-    0.0589
+    0.1133
    ]
   },
   {

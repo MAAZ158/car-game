@@ -1,91 +1,130 @@
-# NEXT: Map M3c (data v4.18): Shinbaya Scramble at life size for car meets, plus M3b fixes. Local work, aim for 1 hour
+# NEXT: Map M3d (data v4.19): Scramble Ring (elevated roundabout over the scramble), J3/U7 kerb wedge, small fixes. Local work, aim for 45–60 minutes
 
-Written by the owner's map Claude, 21 Dec 2026, after reviewing M3b (`442f182`). The rules are the same as M3a/M3b:
+Written by the owner's map Claude, 21 Dec 2026, after reviewing M3c (`9be3bf0`). The rules are the same as M3a–M3c:
 - **no terrain import;**
 - **no full rebuild;**
 - **only the checks listed.**
 
-Report the time taken. The plan, and the owner's reference photo for the look, are at `Assets/Previews/2026-12-21_map-v418-scramble/`.
+Report the time taken. The plan, the data drawing and the owner's two screenshots are in `Assets/Previews/2026-12-21_map-v419-ring/`.
 
-## The owner's decision (21 Dec)
-**Shinbaya Scramble at real-life size, big enough for a clean car meet.** It becomes a level, paved **200 × 200 square** (about 56 m, like the real one) at the centre of downtown:
-- the zebra pattern from the photo: wide stripes across all 4 arms and both diagonals;
-- traffic lights on the 4 corners **outside** the square;
-- the cross deck overhead with **no pillar inside the square**.
+## The owner's decisions (21 Dec)
+1. **The expressway must not cross over the scramble** (the real one has open sky). Ring Cross now splits into an **elevated roundabout, the Scramble Ring**, around the square:
+   - open sky over the whole square;
+   - a **parking balcony** on the ring's inner edge, where cars park facing the square and look down on the meet.
+2. **The balcony railing:** glass, high enough that **a car that rams it at any speed cannot go over or through it.** The same barrier goes on the ring's outer edge.
+3. **The wedge on the kerb near the J3/U7 signs** (screenshot 4) gets fixed.
 
-## Data v4.18 (changes from v4.17 only)
-- **`markers.scramble_plaza`:** centre (1979.2, **15.0**, 1108.3), size 200 × 200, axis-aligned. Its top is level at Y 15.0.
-- **Every road inside a 150 radius of the centre is level at 15.0** (it uses the same mechanism as the roundabout platforms). This changes `sb_027`, `sb_035` and `sb_037` (resampled), and `sb_029`, `sb_031`, `sb_008` and `sb_010` by up to 0.2.
-- **New `sb_scr_s` "Scramble South"** (48 wide): the square's 4th arm, from its centre south to `sb_031` at (1965, 1259). The v4.17 data made the scramble a T.
-- **Removed `sb_011`** (it doubled `sb_008` and folded back) and **`sb_033`** (33 long, inside a junction). Delete their parts.
-- **`sb_ring` seam:** one height at the start and end (22.6). The same seam rule moved r1_loop by 0.2; leave r1_loop as it is.
-- Car spawn 52 moved to (2219.6, 13.2, 1152.4), still in Shinbaya.
-- **Terrain:** `Data/terrain_patch_v418.json`: 2,744 cells in box `Scramble`. The square's ground is level at 14.5. The old v4.15/v4.16 patches are deleted from the repo; they are already applied.
+## Data v4.19 (changes from v4.18 only)
+**Expressway**
+- **`ring_cross`** now runs from the big ring only as far as the Scramble Ring's north side.
+- **New `ring_cross_s`** runs from the ring's south side to the big ring. Both pieces are 70 wide, at deck 75, and their curve is unchanged.
+- **New `scr_ring`, the "Scramble Ring":**
+  - a closed loop, class elevated, **50 wide, 3 lanes, one way**, deck top **75.0** (60 above the square);
+  - centreline radius 214 around (1979.2, 1108.3), so the drive band runs from r 189 to r 239;
+  - travel direction matches the expressway's lane arrows (clockwise seen from above, if traffic keeps left).
+
+**`markers.scramble_ring`**
+- centre, radii, and the balcony (r 165–189, top 75.0);
+- **14 `pillar_spots`**: on blocks only, never on a street or the square; the largest span between them is about 157;
+- the railing spec and a note.
+
+**Streets**
+- **Removed `sb_031`**, which hugged the square's south edge and overlapped `sb_scr_s`.
+- **`sb_scr_s`** now runs on south to (1973.2, 1322.3).
+- **New `sb_scr_sw`** "Scramble Southwest Link" (48 wide) joins that point to `sb_029`.
+- **`sb_006`, `sb_007`, `sb_037`, `sb_046`** now end at the same point (2588.8, 12.3, 1090.1) in the data, so BuildRoads no longer has to join them.
+- `sb_037` starts at the square's centre.
+- Resampled as a result: `sb_027`, `sb_028`, `sb_029`, `sb_035`, `sb_112`. `sb_121` and `sb_131` moved by 0.1.
+
+**Markers**
+- Car spawn 52: (2137.9, 15.9, 1139.5).
+- D28 moved 2.3 studs to (3030.8, 10.6, 1089.0).
+
+**Terrain**
+- `Data/terrain_patch_v419.json`: 20,878 cells in 5 boxes. The biggest change is 1.15.
+- `terrain_patch_v417.json` is removed from the repo (already applied).
 
 ## Rules
 - Work only in place 101347881120570. **STOP** if `PlaceId == 118121598057756`. Work on branch `map-v2`. **Pull first.**
-- Leave `src/` untouched, **with one exception the owner approved on 21 Dec:** `src/server/Services/MapService.luau` (step 6b). No other file in `src/` changes.
-- Before the batch, save a backup to `G:\roblox games\car-game-backups\2026-12-21_M3c_before.rbxm`.
+- `src/` stays untouched (the MapService exception was for M3c step 6b only).
+- Before the batch, save a backup to `G:\roblox games\car-game-backups\2026-12-21_M3d_before.rbxm`.
 
 ## Steps
-1. **Terrain:** ApplyTerrainPatch with `terrain_patch_v418.json`. Raycast-check 5 spots inside the square (14.5 ± 0.1).
-2. **Delete** the parts of `sb_011` and `sb_033`.
-3. **BuildRoads `ONLY`:** `sb_027 sb_035 sb_037 sb_029 sb_031 sb_008 sb_010 sb_scr_s sb_ring`.
-4. **The scramble square** (BuildJunctions, new `Scramble` folder under JunctionProps). Remove the old scramble props first.
-   - **Surface:** one slab (or a few large slabs) for the whole 200 × 200, top exactly 15.0, Asphalt. Road ends meet its edges flush (lip ≤ 0.10). No kerb inside the square. Pavements end at its corners.
-   - **Markings, flat white decals or 0.05-thick parts** (smooth, no bumps for cars): one zebra band on each of the 4 sides, stripes 4 wide with gaps 4, band 16 deep, as in the photo; and two diagonal zebra bands corner to corner. Stop lines on each arm, 6 outside the square.
-   - **Signals:** 4 poles on the pavement corners **outside** the square, each with car heads facing its two arms and a pedestrian head. Plus 2–4 street lights per side, also outside.
-   - **Pillars:** the cross deck's pillars must stand at least 6 studs outside the square. Its span over the square is then about 212, under the 220 limit. Add a pillar on each side if needed. Report the span.
-   - **Nothing inside the square:** no pole, prop, pillar, kerb or sign. It is the car-meet floor.
-5. **M3b leftovers:**
-   - **Lips:** fix the `sb_001`/`sb_004` mouth at (2109, 1973) (0.51) and the overlapping `sb_006`/`sb_007` pads near (2588, 1091) (0.22–0.33). Target ≤ 0.10.
-   - **The stuck kerb** at (1731, 1216): make every 28-wide street kerb mountable. Give it a 45° bevel on the road side (a wedge), so a car that clips it rides up and down instead of hanging. Apply this to all kerbs Town_Kerbs and the M3a/M3b streets made, then rerun the chase route that failed.
-   - **D19 driveway** (36%): bring it to ≤ 15% by regrading the ground and driveway between the pad and the road. Don't move the pad. If it still can't reach 15%, report the best grade.
-6. **BuildMarkers:** car spawn 52 only.
+1. **Terrain:** ApplyTerrainPatch with `terrain_patch_v419.json`. Raycast-check 2 spots on `sb_scr_sw` and 2 at the `sb_006`/`sb_046` junction.
 
-6b. **Mini map size** (owner-approved `src/` change; it is 302,525 bytes after M3b, against a limit of 200 KB and 2 chunks).
-   - In `MapService.luau` only, before the road list is encoded, merge pieces of the same road that touch end to end and run on within 2° into one segment. Group them by the parent folder and `RoadId` (or the name, if there is no `RoadId`).
-   - Then drop any point that lies within 1 stud of the line through its neighbours.
-   - Draw widths and colours exactly as before. Keep the chunking code as it is.
-   - **It must work unchanged on the old map** (no `RoadId` attributes): same output there, or smaller.
-   - Commit it on `map-v2` only. **Don't sync or publish it to the live place.**
-   - **Report:**
-     - bytes and chunks before and after, on this place;
-     - the same on a copy of the old map (`ServerStorage.OldMap`), if you can test that without touching the live place;
-     - a screenshot of the mini map in Shinbaya and in Ginmon after the change.
+2. **Delete:**
+   - the parts of `sb_031`;
+   - all of the old `ring_cross` deck, its rails, the pillar at about (1982, 999) and the bent at about (1976, 1218);
+   - any deck, pillar or prop above the square left over from M3c.
 
-     Target ≤ 200 KB in at most 2 chunks. If it doesn't get there, report the number and stop; don't change anything else.
-7. **Checks, only on what changed:**
-   - lips on the rebuilt roads and the square (≤ 0.10);
-   - terrain above a road or the square = 0;
-   - paths:
-     - straight through the square from each of its 4 arms, both ways;
-     - a left and a right turn from each arm;
-     - `sb_scr_s` to `sb_031`;
-     - D19's driveway;
-   - headroom under the deck over the square;
-   - an object scan: nothing inside the square except the slab and markings;
-   - the mini map: bytes and chunks after step 6b, and that every road still draws.
-8. **Playtest:**
-   - park 20 cars in the square in 4 rows (script), and report that they fit with at least 4 studs between them and from the edges;
-   - drive through each arm at 30 and 50;
-   - rerun M3b's chase route west of the scramble at 30 and 50.
-9. **Screenshots** → `Assets/Previews/2026-12-21_map-m3c/`:
-   - the square from above with the 20 cars parked;
-   - the same from street level at night, with the deck overhead;
-   - one corner signal;
-   - the mountable kerb at (1731, 1216);
-   - D19's driveway.
-10. Tell the owner to save. Add a PROGRESS_ASSETS.md entry. Commit "Map M3c: data v4.18, Shinbaya Scramble at life size, M3b fixes" and push to `map-v2`.
+3. **BuildRoads `ONLY`:** `ring_cross ring_cross_s scr_ring sb_006 sb_007 sb_027 sb_028 sb_029 sb_035 sb_037 sb_046 sb_112 sb_121 sb_131 sb_scr_s sb_scr_sw`.
+
+4. **The Scramble Ring** (new `ScrambleRing` folder under Expressway):
+   - **Deck:** the drive band (r 189–239) and the balcony (r 165–189) form **one flush deck at top 75.0**, with no step between them (lip ≤ 0.10). Build it from curved segments of about 10° each.
+   - **Arms:** `ring_cross` and `ring_cross_s` join on the outer edge as smooth merges. The deck must be continuous, with no gap and no step. The outer railing opens only where an arm joins.
+   - **Pillars only at `markers.scramble_ring.pillar_spots`:**
+     - each is a round column from the ground (y in the data, or the terrain under it) to the deck underside;
+     - each carries a radial cap beam spanning r 165–239;
+     - nothing else touches the ground inside r 260, and nothing stands on a street or the square.
+   - **Balcony markings:** a solid white line at r 189 between the lanes and the balcony. Head-in parking bays, 12 wide along the arc, with their lines running radially from r 167 to r 187, all round the ring.
+   - **Lanes:** lane lines and arrows on the 3 lanes.
+   - **Lights:** street lights on the outer edge every 60–80 studs, plus soft up-lights under the inner edge that light the underside at night.
+   - **Railing on the inner edge (r 165) and the outer edge (r 239)** (the owner's requirement: no car may go over or through it):
+     - **Kerb:** concrete, 2.5 high and 2 thick, along the deck edge.
+     - **Glass:** 8 high on top of the kerb, 1 thick, Glass material, Transparency 0.5, light blue-grey tint, with a thin metal top rail and posts every 12.
+     - **Crash wall:** an invisible part (Transparency 1, CanCollide true, Anchored, CastShadow false) 40 high and **6 thick**, placed right behind the glass on the outside. Build it in arc segments of at most 20, each overlapping the next by 1, so there are no gaps. The thickness is there so a fast car can't pass through it in one physics step.
+     - **The camera must not snap in** when it touches the crash wall. Check this and fix it if needed (e.g. a collision group the camera ignores, or CanQuery false if the cars still collide).
+   - **Over the square:** nothing at all inside r 165 above the slab: no beam, cable, sign or light.
+
+5. **The J3/U7 kerb wedge** (owner screenshot `4-owner_screenshot_j3_u7_kerb_wedge.jpg`):
+   - **Find it:** near the J3 and U7 signs, at the foot of the ramp up to the deck, there's a dark wedge in the foreground on the corner of the kerb. It's probably the M3c 45° bevel running past the end of the kerb or overlapping at a corner.
+   - **Fix it:** bevels stop flush with their kerb's end and are mitred at corners, and no bevel or kerb piece sticks out into the road.
+   - **Then check everywhere:** scan every kerb bevel on the map for anything overhanging its kerb's end by more than 0.5, or overlapping another bevel. Fix them all and report how many there were.
+
+6. **Small leftovers from M3c:**
+   - the 6 older lips over 0.10 (worst 0.30 at `sb_002`/`sb_021`, (954, 2448)); target ≤ 0.10;
+   - the 0.92 drop behind the pavement at x 1738; fill it level with the pavement.
+
+7. **BuildMarkers:** car spawn 52 only. **LevelPlots:** D28 only.
+
+8. **Checks, only on what changed:**
+   - **Open sky:** raycast straight up from 9 points on the square (a 3 × 3 grid): nothing may be hit.
+   - **Headroom:** from the streets under the ring to the deck underside (report the minimum).
+   - **Lips:** on the rebuilt roads, the ring deck, the arm merges and the balcony edge (≤ 0.10).
+   - **Pillars:** each one within 1 stud of its spot; none on a street or the square.
+   - **Terrain** above a road = 0.
+   - **Paths:**
+     - Ring Cross north → ring → `ring_cross_s`, and back;
+     - north → full loop → back north (U-turn);
+     - `sb_scr_s` → `sb_scr_sw` → `sb_029`;
+     - the `sb_006`/`sb_007`/`sb_037`/`sb_046` junction, every way.
+
+9. **Playtest:**
+   - **Ring:** drive the ring at 50 and at top speed, all the way round, in each lane.
+   - **Parking:** park 30 cars on the balcony (script), head-in facing the square. Report that they fit, and that a car can drive out of a bay into the lanes.
+   - **Crash test** (the owner's requirement). Launch the fastest car at **top speed and at 1.5 × top speed** into:
+     - the inner railing at 90° and at 30°;
+     - the outer railing at 90°;
+     - the inner railing after a jump (drive it off a temporary ramp on the deck, then delete the ramp).
+
+     Every car must stay on the deck. Report each run. If any car gets over or through, raise the wall or thicken it, and rerun.
+
+10. **Screenshots** → `Assets/Previews/2026-12-21_map-m3d/`:
+    - the square and ring from straight above (the open sky should be obvious);
+    - from the middle of the square at night, looking up at the ring;
+    - the balcony with the 30 cars parked, from the deck;
+    - one crash-test frame at the railing;
+    - the J3/U7 kerb before and after.
+
+11. Tell the owner to save. Add a PROGRESS_ASSETS.md entry. Commit "Map M3d: data v4.19, Scramble Ring, kerb wedge fix" and push to `map-v2`.
 
 ## Report back with
 - Time taken.
 - Patch check.
-- The square: slab top, lips, span over it, object scan.
+- The ring: deck lips, merges, pillars, headroom, open-sky raycasts.
 - The parking test.
-- Lips fixed.
-- The kerb change and the chase rerun.
-- The D19 grade.
-- The paths and playtest tables.
-- Part counts.
-- Mini map bytes and chunks, before and after.
+- **The crash tests (each run).**
+- The J3/U7 wedge fix, and how many bevels the map-wide scan fixed.
+- The lips and drop fixed.
+- The path and playtest tables.
+- Part counts, before and after.
