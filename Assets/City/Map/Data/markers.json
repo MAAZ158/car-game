@@ -976,6 +976,18 @@
    ]
   }
  ],
+ "scramble_plaza": {
+  "center": [
+   1979.2,
+   15.0,
+   1108.3
+  ],
+  "size": [
+   200.0,
+   200.0
+  ],
+  "note": "v4.18 (owner, 21 Dec): Shinbaya Scramble at life size (about 56 m) for car meets. One level paved square, top = center.Y, axis-aligned; every road inside it is level at that height. Zebra stripes on all 4 arms and both diagonals; no pillar, pole or prop inside it."
+ },
  "marketplace": {
   "center": [
    -277.1,
@@ -1723,14 +1735,14 @@
    "district": "Shinbaya",
    "road_kind": "local",
    "pos": [
-    1871.8,
-    16.7,
-    1109.2
+    2142.3,
+    15.8,
+    1140.5
    ],
    "look": [
-    0.9877,
+    0.9983,
     0,
-    0.1562
+    0.0589
    ]
   },
   {

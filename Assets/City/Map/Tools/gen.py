@@ -319,7 +319,7 @@ CITY_STREETS += [
     ("gm_hotaru", "Hotaru Alley", "alley", "M410.91,873.35 L557.43,873.35"),
     ("gm_akane", "Akane Street", "alley", "M531.92,777.47 L531.92,894.44"),
 ]
-STREET_WIDTH = {"ginmon_dori": 64, "ginmon_back": 64}
+STREET_WIDTH = {"ginmon_dori": 64, "ginmon_back": 64, "sb_scr_s": 48}
 # v4.17 (M3b): Shinbaya Core from OpenStreetMap (Shibuya, Tokyo, north up, 3.57 studs/m, 798 m square centred on the scramble
 # crossing). Every real street in the crop kept (dual carriageways merged, pieces joined): avenues 64, main streets 48, side
 # streets 28. A new Ring Inner Road runs round the box just inside the elevated ring and collects every street end and gate.
@@ -328,6 +328,7 @@ CITY_STREETS += [
     ("sb_u5", "Circuit Link", "local", "M648,620 L670,620"),
     ("sb_u4", "Frontage Link", "local", "M640.5,845 L670,845"),
     ("sb_dock", "Dockside Link", "connector", "M1052,700 L1030,700"),
+    ("sb_scr_s", "Scramble South", "local", "M850,740 L848.2,759.0"),  # v4.18: the scramble's 4th arm (the data made it a T)
 ]
 _SB_AVE = ["Hikari Avenue", "Kawabe Avenue", "Sumire Avenue", "Kaede Avenue", "Hagane Avenue", "Akatsuki Avenue", "Tsubasa Avenue", "Ginga Avenue", "Kohaku Avenue", "Raiden Avenue", "Shion Avenue", "Hayate Avenue", "Mizore Avenue"]
 _SB_MAIN = ["Kitsune Slope", "Neon Street", "Tanuki Street", "Hotaru Slope", "Kagami Street", "Suzume Street", "Momiji Street", "Yuzu Street", "Sango Street", "Ibuki Street", "Hinode Street", "Kiku Street", "Fuji Street", "Nami Street", "Tsuki Street", "Kumo Street", "Sora Street", "Hana Street", "Kaze Street", "Mori Street", "Ishi Street", "Yuki Street", "Kawa Street", "Umi Street", "Hoshi Slope", "Tora Street", "Ryu Street", "Kame Street", "Tsuru Street", "Kani Street", "Ebi Street", "Tako Street", "Ika Street", "Saba Street", "Aji Street", "Tai Street"]
@@ -338,6 +339,7 @@ for _i, _d in enumerate(_sbd):
     if _d["group"] == "ave": _nmx = _SB_AVE[_na % len(_SB_AVE)]; _na += 1; _cl = "local"
     elif _d["group"] == "main": _nmx = _SB_MAIN[_nm % len(_SB_MAIN)]; _nm += 1; _cl = "local"
     else: _ns += 1; _nmx = f"Shinbaya Lane {_ns}"; _cl = "alley"
+    if _i in (11, 33): continue  # v4.18: sb_011 doubled sb_008 and folded back; sb_033 lay inside a junction
     CITY_STREETS.append((f"sb_{_i:03d}", _nmx, _cl, _path))
     STREET_WIDTH[f"sb_{_i:03d}"] = _d["width"]  # v4.16: Ginmon's two avenues (class local: no rails in town)
 for sid, sname, scls, sd in CITY_STREETS:
@@ -440,7 +442,8 @@ def grade_limit(h, pinned, g, ds, iters=200):
 # v4.12 (M2a review): roundabouts / T-junctions whose arms climb through them get a level platform.
 # Every ground sample within R studs of the centre is pinned to the junction height; the road is re-graded outside.
 # v4.13: platforms shrunk to the ring/box + 5 so the approaches can ease into them (owner: D2 bumps)
-LEVEL_J = {"RB4": ((470, 215), 219.1, 105.0), "RB5": ((1000, 250), 261.4, 115.0), "HC": ((1112, 256), 197.0, 66.0),
+LEVEL_J = {"SCR": ((850.0, 740.0), 15.0, 150.0),  # v4.18: Shinbaya Scramble plaza (200 x 200, level)
+           "RB4": ((470, 215), 219.1, 105.0), "RB5": ((1000, 250), 261.4, 115.0), "HC": ((1112, 256), 197.0, 66.0),
            "RB1": ((40, 500), 71.5, 105.0)}
 def ease_vertical(h, pinned, g, ds, dg=0.02, iters=None):
     """v4.13: vertical curves, solved as an LP (HiGHS). Minimise total height change subject to:
@@ -853,7 +856,10 @@ for r in gr:
             e = np.array([q["P"][0], q["P"][-1]]); de = np.min(np.hypot(P[:, None, 0] - e[None, :, 0], P[:, None, 1] - e[None, :, 1]), 1)
             pin |= de < rad
     for x, y, hn, rad in nodes: pin |= np.hypot(P[:, 0] - x, P[:, 1] - y) < rad
-    h0 = r["h"].copy(); r["h"] = ease_vertical(h0, pin, r["max_grade"] * 1.15, SAMPLE * SCALE)
+    h0 = r["h"].copy()
+    if np.hypot(*(P[0] - P[-1])) * SCALE < 2:  # v4.18: closed loop: one height at the seam
+        h0[0] = h0[-1] = 0.5 * (h0[0] + h0[-1])
+    r["h"] = ease_vertical(h0, pin, r["max_grade"] * 1.15, SAMPLE * SCALE)
     _eased.append((r["id"], float(np.abs(r["h"] - h0).max())))
 print("EASED", len(_eased), "max shift", max(_eased, key=lambda t: t[1]))
 # v4.15: elevated ramps get vertical curves too; the deck they leave is prepended (fixed) so the join is rounded as well
@@ -1027,6 +1033,10 @@ mpoly = np.array([[MKT_C[0] - mw, MKT_C[1] - md], [MKT_C[0] + mw, MKT_C[1] - md]
                   [MKT_C[0] + mw, MKT_C[1] + md], [MKT_C[0] - mw, MKT_C[1] + md]])
 cv2.fillPoly(PM, [np.round(mpoly * PX).astype(np.int32)], 1)
 cv2.fillPoly(PH, [np.round(mpoly * PX).astype(np.int32)], MKT_Y - 0.5)
+SCR_C, SCR_W, SCR_Y = np.array([850.0, 740.0]), 200.0, 15.0  # v4.18: Shinbaya Scramble plaza
+sw = SCR_W / 2 / SCALE
+cv2.fillPoly(PM, [np.round(np.array([[SCR_C[0] - sw, SCR_C[1] - sw], [SCR_C[0] + sw, SCR_C[1] - sw], [SCR_C[0] + sw, SCR_C[1] + sw], [SCR_C[0] - sw, SCR_C[1] + sw]]) * PX).astype(np.int32)], 1)
+cv2.fillPoly(PH, [np.round(np.array([[SCR_C[0] - sw, SCR_C[1] - sw], [SCR_C[0] + sw, SCR_C[1] - sw], [SCR_C[0] + sw, SCR_C[1] + sw], [SCR_C[0] - sw, SCR_C[1] + sw]]) * PX).astype(np.int32)], SCR_Y - 0.5)
 pd_, pl_ = cv2.distanceTransformWithLabels((1 - PM).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
 ys, xs = np.nonzero(PM == 1); lut2 = np.zeros(pl_.max() + 1, np.float32); lut2[pl_[ys, xs]] = PH[ys, xs]
 Pn = lut2[pl_]; s2 = np.clip(pd_ / 15.0, 0, 1); s2 = s2 * s2 * (3 - 2 * s2)
@@ -1128,7 +1138,7 @@ for r in order:
 _URB = [(670, 560, 1030, 920), (770, 275, 1070, 515), (380, 770, 580, 920), (488, 625, 640, 950), (345, 458, 473, 593),
         (305, 715, 378, 1000), (355, 600, 470, 710), (1055, 596, 1100, 946), (0, 928, 300, 1010)]
 meta = dict(
-    version="v4.17",
+    version="v4.18",
     street_zones=dict(note="Town street grids (studs, axis-aligned boxes x0,z0,x1,z1). A road sample inside one is a 'street': no guard rails there.",
                       boxes=[[r3(a * SCALE - HALF), r3(b * SCALE - HALF), r3(c * SCALE - HALF), r3(d * SCALE - HALF)] for a, b, c, d in _URB]),
     note="Generated from Car Game Road Plan v3 / Junction Plan v1. Points are road centrelines (X, Y, Z) in studs every ~16 studs; Y is the road surface height.",
@@ -1180,6 +1190,8 @@ markers = dict(
                            pos=[r3(to_studs(*p["c"])[0]), r3(p["h"]), r3(to_studs(*p["c"])[1])],
                            look=[round(float(p["look"][0]), 4), 0, round(float(p["look"][1]), 4)], road=p["road"]) for p in plots],
     dealership_plots_after_osm=pending_plots,
+    scramble_plaza=dict(center=[r3(to_studs(*SCR_C)[0]), SCR_Y, r3(to_studs(*SCR_C)[1])], size=[SCR_W, SCR_W],
+                        note="v4.18 (owner, 21 Dec): Shinbaya Scramble at life size (about 56 m) for car meets. One level paved square, top = center.Y, axis-aligned; every road inside it is level at that height. Zebra stripes on all 4 arms and both diagonals; no pillar, pole or prop inside it."),
     marketplace=dict(center=[r3(to_studs(*MKT_C)[0]), r3(MKT_Y), r3(to_studs(*MKT_C)[1])], size=[MKT_W, MKT_D],
                      entrance_from="market_access (west edge, from Market St)",
                      note="workspace.Marketplace is rebuilt here by tools/BuildMarketplace.luau with CENTER/LOT_TOP set to these values; ground already flattened to center.Y - 0.05"),
