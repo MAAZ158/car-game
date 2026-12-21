@@ -44,6 +44,10 @@ parts ≤ 2,048 studs on every axis.
 - One part = one mesh = one material (Roblox: one material per MeshPart). Join pieces of the same material into one part.
 - Colour comes from a **palette texture** (`lib.palette`): every material is a cell of `<Prop>_Palette.png` (FBX vertex/material colours arrive grey
   in Roblox). Foliage and real surface detail use their own texture in `Textures/` (≤ 1024 px). See-through cards need `"alpha": true` on the material.
+- **PBR maps** for every colour map: `<name>_Normal.png` (tangent space, OpenGL, green = +V), `<name>_Rough.png`, and `<name>_Metal.png` when the
+  material sets `"metal"`. `lib.texture`'s function may return a 5th channel, height: it drives the normal map (material `"normal"`: typical tilt,
+  0.3 soft to 1 strong) and the roughness (`"rough"`: a value or `[lo, hi]`, raised parts get lo). Without height: flat normal, even roughness.
+  Cards are single-sided (DoubleSided in Roblox, via studio.json).
 - No hidden faces, nothing floating (every piece touches the part it belongs to), normals outward, UVs on everything.
 - Round things: 8 to 16 sides, decided by size. Small bevels only where they show from a car.
 - LOD (`lod_triangles` set): when `lib.LOD` is true, build the far version yourself (fewer, bigger cards; fewer sides), checked against `lod_triangles`. No Decimate: it wrecks cards.
@@ -54,6 +58,7 @@ parts ≤ 2,048 studs on every axis.
 ## Checks (`checks.py`, every build; `CHECK` lines are warnings, `STOP` lines fail the build)
 size within 5 % of `size_m` · pivot as declared · every part in `parts` present and nothing else · triangles within budget and ≤ 20,000 a part ·
 ≤ 2,048 studs a part on every axis · one material a part · UVs on every part · no loose piece under 1 cm away from its part (hard, organic) ·
+every material's normal/roughness(/metal) maps exist, match its colour map's size, normal map RGB with mean blue > 0.7 ·
 textures ≤ 1024 px · every file ≤ 25 MB · no brand words (`.claude/guard-private.txt` and a list of car and street-furniture brands).
 
 ## Outputs (`<Prop>/`)
@@ -69,8 +74,9 @@ Previews: `Assets/Previews/<date>_<prop>/` → `<prop>_hero.jpg` (three-quarter 
 
 ## Studio side (`Export/studio.json`, applied by Maaz's Claude Code at import)
 Per part: Material (`Neon` for `neon` parts), CollisionFidelity (`none` → CanCollide false, `box`, `hull`, `precise`), CastShadow false on parts
-under 1 stud, SurfaceAppearance with AlphaMode Transparency for `alpha` materials (FBX loses texture transparency), the `light` object, and the
-CollectionService `tags`. Everything Anchored, CanTouch false. Same FBX settings as the cars, so the import path is the one that already works.
+under 1 stud, a SurfaceAppearance (ColorMap, NormalMap, RoughnessMap, MetalnessMap if any; AlphaMode Transparency and DoubleSided for `alpha`
+materials) on every part except `neon` ones (they glow in their Color), the `light` object, and the CollectionService `tags`. The FBX is
+triangulated and carries tangents. Everything Anchored, CanTouch false. Same FBX settings as the cars, so the import path is the one that already works.
 
 ## Commands
 `python Assets/Props/_Pipeline/process_prop.py intake <Prop>` · `build <Prop> --draft` (checks + check sheet, no export) · `build <Prop>` (needs

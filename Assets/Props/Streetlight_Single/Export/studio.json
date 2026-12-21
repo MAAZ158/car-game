@@ -19,10 +19,15 @@
     79,
     84
    ],
-   "TextureID": "Streetlight_Single_Palette.png",
    "CanCollide": true,
    "CollisionFidelity": "Hull",
-   "CastShadow": true
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Streetlight_Single_Palette.png",
+    "NormalMap": "Streetlight_Single_Palette_Normal.png",
+    "RoughnessMap": "Streetlight_Single_Palette_Rough.png",
+    "MetalnessMap": "Streetlight_Single_Palette_Metal.png"
+   }
   },
   "Light": {
    "Material": "Neon",
@@ -31,7 +36,6 @@
     240,
     209
    ],
-   "TextureID": "Streetlight_Single_Palette.png",
    "CanCollide": false,
    "CollisionFidelity": "Box",
    "CastShadow": true,

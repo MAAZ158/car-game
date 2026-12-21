@@ -3,6 +3,23 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-21 — Sakura_Tree v2: full crown, detailed branches; PBR maps for every prop (branch `props`)
+**Done**
+- Sakura rebuilt to the owner's corrections: lumpy closed crown (outer shell + darker inner layer, 168-182 clumps of single-sided cards), 4-6 wide limbs forking three times into ~130 kinked twigs, budget 18,000 / LOD 3,000.
+- Pipeline: `lib.texture` may return height; lib writes `_Normal` (OpenGL), `_Rough` and, when a material sets "metal", `_Metal` maps (the palette too). Export triangulated with tangents, every map in `Export/`; studio.json has a SurfaceAppearance per part (none on Neon parts, they glow in their Color) and DoubleSided on alpha parts (no more duplicated back faces). New check: maps exist, same size as the colour map, normal map RGB with mean blue > 0.7.
+- Streetlight_Single re-exported this way (flat normal, roughness, metal map for the pole).
+
+**Tested**
+- Every check passes: Sakura 8,148-8,994 triangles (Blossom <= 4,690, Branches <= 3,740), LODs 2,170-2,862; lowest blossom 2.61-3.12 m (LOD 2.54-2.80). Streetlight 496, PASS.
+
+**Problems** (hero vs the reference's three-quarter view)
+- Full dome, no see-through, no hanging clusters, bark grooves visible. Still differs: the crown is one smooth pink mass with a few flat card edges catching light on top; the reference shows many small distinct flower sprays and darker gaps inside the silhouette.
+- Under the dome the limbs are mostly hidden: from the hero's raised angle only the trunk shows; the reference shows forking limbs below the crown.
+- Crown is rounder and its edge less ragged than the reference; the variants read mostly as size/proportion changes.
+- Not tested in Roblox (SurfaceAppearance, DoubleSided, custom normals).
+
+**Previews:** `Previews/2026-12-21_sakura-tree/` and `_streetlight-single/` (replaced). **Next:** owner's look; import test on Maaz's PC.
+
 ## 2026-12-21 — Sakura_Tree built, 4 variants + LOD (branch `props`)
 **Done**
 - `Sakura_Tree`: flared S-twisting trunk, 3-5 forking limbs, 25-40 blossom clusters at the tips, petal ring. V1 dome 7.5 m, V2 tall oval 9 m, V3 umbrella 7 m / 8 m wide, V4 leaning 8 m. Generated bark, blossom (2 x 2 atlas) and petal textures.

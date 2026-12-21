@@ -52,6 +52,17 @@ if P["kind"] != "foliage":
             t = tree(rest); d = 0 if tree(a).overlap(t) else min(t.find_nearest(v)[3] for p in a for v in p)
             if d > .01: far.append("%s piece %d: %.1f cm" % (k, i+1, d*100))
     ok("no loose piece over 1 cm from its part", not far, "; ".join(far) or "every piece touches its part")
+bad_maps, TX = [], os.path.join(ROOT, "Textures")
+for m in P["materials"].values():                                      # every material: colour map + normal + roughness (+ metal) of the same size
+    c = m.get("texture") or PROP+"_Palette.png"; st = os.path.splitext(c)[0]
+    for f in [st+"_"+k+".png" for k in ("Normal", "Rough")+(("Metal",) if "metal" in m else ())]:
+        if not os.path.exists(os.path.join(TX, f)): bad_maps.append(f+" missing"); continue
+        a, b = bpy.data.images.load(os.path.join(TX, f)), bpy.data.images.load(os.path.join(TX, c))
+        if tuple(a.size) != tuple(b.size): bad_maps.append("%s %dx%d, colour map %dx%d" % (f, *a.size, *b.size))
+        if f.endswith("_Normal.png"):
+            a.colorspace_settings.name = 'Non-Color'; blue = np.array(a.pixels[:]).reshape(-1, 4)[:, 2].mean()
+            if open(os.path.join(TX, f), "rb").read(26)[25] != 2 or blue <= .7: bad_maps.append("%s: RGB %s, mean blue %.2f" % (f, open(os.path.join(TX, f), "rb").read(26)[25] == 2, blue))
+ok("PBR maps for every material", not bad_maps, "; ".join(bad_maps) or "normal, roughness (and metal) maps match their colour maps")
 files = [f for d in ("Textures", "Build") for f in glob.glob(os.path.join(glob.escape(ROOT), d, "*")) if os.path.isfile(f)]
 px = {os.path.basename(f): tuple(bpy.data.images.load(f).size) for f in files if f.endswith(".png")}
 ok("textures <= 1024 px", all(max(s) <= 1024 for s in px.values()), ", ".join("%s %dx%d" % (k, *s) for k, s in px.items()) or "none")

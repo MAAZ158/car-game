@@ -2,7 +2,7 @@
 #   blender -b --factory-startup --python <Prop>/build.py --python lib.py -- <prop folder> <variant>
 # build.py makes the parts with these helpers; lib.py, run after it as a script, sets the pivot and saves Blender/<Prop>[_V<n>].blend.
 # Metres, Z up, ground at z = 0. Every helper returns a mesh object with a UV layer; part() turns pieces into one finished part.
-import bpy, numpy as np, os, sys, json, random, zlib
+import bpy, numpy as np, os, sys, json, random, zlib, struct
 from math import cos, sin, pi, radians
 from mathutils import Vector, Matrix
 
@@ -21,32 +21,57 @@ def mesh(name, verts, faces):
     me = bpy.data.meshes.new(name); me.from_pydata([tuple(v) for v in verts], [], faces); me.uv_layers.new(name="UVMap"); me.validate()
     o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); return o
 
-def save_png(name, px):
-    """px: (height, width, 4) floats 0..1, bottom row first; written as given (sRGB), alpha kept"""
-    img = bpy.data.images.new(name, px.shape[1], px.shape[0], alpha=True); img.pixels.foreach_set(np.clip(px, 0, 1).astype(np.float32).ravel())
-    img.filepath_raw = os.path.join(TEX, name); img.file_format = 'PNG'; img.save(); bpy.data.images.remove(img)
+def write_png(path, px):
+    """px: (height, width, channels) floats 0..1, bottom row first; 1 = grey, 3 = RGB, 4 = RGBA; 8 bit, written as given (no colour management)"""
+    px = (np.clip(px, 0, 1)*255+.5).astype(np.uint8)[::-1]; h, w, c = px.shape
+    chunk = lambda t, d: struct.pack(">I", len(d))+t+d+struct.pack(">I", zlib.crc32(t+d))
+    open(path, "wb").write(b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, {1: 0, 3: 2, 4: 6}[c], 0, 0, 0))
+                           +chunk(b"IDAT", zlib.compress(b"".join(b"\0"+r.tobytes() for r in px), 9))+chunk(b"IEND", b""))
+
+def maps(name, colour, height=None, d=None, rough=None, metal=None):
+    """writes Textures/<name> and its PBR maps: <name>_Normal.png (tangent space, OpenGL: green = +v), <name>_Rough.png, and <name>_Metal.png when
+    the material sets "metal". From height (0..1, bottom row first) and the material d: "normal" = typical tilt (0.3 soft .. 1 strong),
+    "rough" = a value or [lo, hi] (high parts get lo). No height: a flat normal map and even roughness. rough, metal: ready maps (the palette)."""
+    d = d or {}; base = os.path.join(TEX, os.path.splitext(name)[0]); write_png(os.path.join(TEX, name), colour); h0, w0 = colour.shape[:2]
+    lo, hi = (d.get("rough", .5),)*2 if not isinstance(d.get("rough"), list) else d["rough"]
+    if height is None: n = np.zeros((h0, w0, 3)); n[..., 2] = 1; rough = np.full((h0, w0), (lo+hi)/2) if rough is None else rough
+    else:
+        gx, gy = (np.roll(height, -1, 1)-np.roll(height, 1, 1))/2, (np.roll(height, -1, 0)-np.roll(height, 1, 0))/2       # wraps: textures tile
+        k = d.get("normal", .5)/max(np.percentile(np.hypot(gx, gy), 95), 1e-6); n = np.dstack([-k*gx, -k*gy, np.ones_like(gx)])
+        rough = hi-(hi-lo)*height if rough is None else rough
+    write_png(base+"_Normal.png", n/np.linalg.norm(n, axis=2, keepdims=True)*.5+.5); write_png(base+"_Rough.png", rough[..., None])
+    if metal is None and "metal" in d: metal = np.full((h0, w0), d["metal"])
+    if metal is not None: write_png(base+"_Metal.png", metal[..., None])
 
 def texture(name, size, fn):
-    """writes Textures/<name> from fn(u, v) -> (size, size, 4) RGBA floats 0..1; u, v run 0..1 (v up). Foliage textures are made this way."""
-    u, v = np.meshgrid((np.arange(size)+.5)/size, (np.arange(size)+.5)/size); save_png(name, fn(u, v))
+    """writes Textures/<name> (+ PBR maps, see maps) from fn(u, v) -> (size, size, 4) RGBA or (size, size, 5) RGBA + height, floats 0..1;
+    u, v run 0..1 (v up). The material whose "texture" is <name> sets the map strengths. Foliage and bark textures are made this way."""
+    u, v = np.meshgrid((np.arange(size)+.5)/size, (np.arange(size)+.5)/size); px = fn(u, v)
+    maps(name, px[..., :4], px[..., 4] if px.shape[2] > 4 else None, next((d for d in P["materials"].values() if d.get("texture") == name), {}))
 
 def palette():
-    """Textures/<Prop>_Palette.png: one 8 px cell per untextured material of prop.json, in its colour; returns {material: cell centre uv}"""
+    """Textures/<Prop>_Palette.png (+ maps): one 8 px cell per untextured material of prop.json, in its colour, roughness and metal; returns {material: cell centre uv}"""
     if not CELLS:
-        names = [k for k, d in P["materials"].items() if not d.get("texture")]; px = np.ones((8, 8*len(names), 4))
-        for i, k in enumerate(names): px[:, 8*i:8*i+8, :3] = P["materials"][k]["colour"]; CELLS[k] = ((i+.5)/len(names), .5)
-        save_png(PALETTE, px)
+        names = [k for k, d in P["materials"].items() if not d.get("texture")]; px = np.ones((8, 8*len(names), 4)); r, m = np.zeros((8, 8*len(names))), np.zeros((8, 8*len(names)))
+        for i, k in enumerate(names):
+            d = P["materials"][k]; px[:, 8*i:8*i+8, :3] = d["colour"]; r[:, 8*i:8*i+8] = np.mean(d.get("rough", .5)); m[:, 8*i:8*i+8] = d.get("metal", 0); CELLS[k] = ((i+.5)/len(names), .5)
+        maps(PALETTE, px, rough=r, metal=m if any("metal" in P["materials"][k] for k in names) else None)
     return CELLS
 
 def material(k):
-    """the Blender material of prop.json material k: its texture, or the palette (FBX colours arrive grey in Roblox)"""
+    """the Blender material of prop.json material k: its texture (or the palette) with its normal, roughness and metal maps"""
     if k in bpy.data.materials: return bpy.data.materials[k]
     d = P["materials"][k]; m = bpy.data.materials.new(k)
-    if not d.get("texture"): palette()                                 # writes the PNG before it is loaded below
-    m.use_nodes = True; nt = m.node_tree
-    b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'); x = nt.nodes.new("ShaderNodeTexImage")
-    x.image = bpy.data.images.load(os.path.join(TEX, d.get("texture") or PALETTE), check_existing=True); x.interpolation = 'Linear' if d.get("texture") else 'Closest'
-    nt.links.new(x.outputs[0], b.inputs["Base Color"]); b.inputs["Metallic"].default_value = d.get("metal", 0); b.inputs["Roughness"].default_value = d.get("rough", .5)
+    if not d.get("texture"): palette()                                 # writes the PNGs before they are loaded below
+    m.use_nodes = True; nt = m.node_tree; b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'); name = d.get("texture") or PALETTE
+    def img(f, data):
+        x = nt.nodes.new("ShaderNodeTexImage"); x.image = bpy.data.images.load(os.path.join(TEX, f), check_existing=True); x.interpolation = 'Linear' if d.get("texture") else 'Closest'
+        if data: x.image.colorspace_settings.name = 'Non-Color'
+        return x
+    x = img(name, False); nt.links.new(x.outputs[0], b.inputs["Base Color"]); base = os.path.splitext(name)[0]
+    nm = nt.nodes.new("ShaderNodeNormalMap"); nt.links.new(img(base+"_Normal.png", True).outputs[0], nm.inputs["Color"]); nt.links.new(nm.outputs[0], b.inputs["Normal"])
+    nt.links.new(img(base+"_Rough.png", True).outputs[0], b.inputs["Roughness"])
+    if os.path.exists(os.path.join(TEX, base+"_Metal.png")): nt.links.new(img(base+"_Metal.png", True).outputs[0], b.inputs["Metallic"])
     if d.get("alpha"): nt.links.new(x.outputs[1], b.inputs["Alpha"]); m.surface_render_method = 'DITHERED'
     return m
 

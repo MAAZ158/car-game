@@ -28,10 +28,14 @@
     41,
     28
    ],
-   "TextureID": "Sakura_Bark.png",
    "CanCollide": true,
    "CollisionFidelity": "Hull",
-   "CastShadow": true
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Sakura_Bark.png",
+    "NormalMap": "Sakura_Bark_Normal.png",
+    "RoughnessMap": "Sakura_Bark_Rough.png"
+   }
   },
   "Branches": {
    "Material": "SmoothPlastic",
@@ -40,10 +44,14 @@
     41,
     28
    ],
-   "TextureID": "Sakura_Bark.png",
    "CanCollide": false,
    "CollisionFidelity": "Box",
-   "CastShadow": true
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Sakura_Bark.png",
+    "NormalMap": "Sakura_Bark_Normal.png",
+    "RoughnessMap": "Sakura_Bark_Rough.png"
+   }
   },
   "Blossom": {
    "Material": "SmoothPlastic",
@@ -52,14 +60,16 @@
     107,
     168
    ],
-   "TextureID": "Sakura_Blossom.png",
    "CanCollide": false,
    "CollisionFidelity": "Box",
    "CastShadow": true,
    "SurfaceAppearance": {
-    "AlphaMode": "Transparency",
-    "ColorMap": "Sakura_Blossom.png"
-   }
+    "ColorMap": "Sakura_Blossom.png",
+    "NormalMap": "Sakura_Blossom_Normal.png",
+    "RoughnessMap": "Sakura_Blossom_Rough.png",
+    "AlphaMode": "Transparency"
+   },
+   "DoubleSided": true
   },
   "Petals": {
    "Material": "SmoothPlastic",
@@ -68,14 +78,16 @@
     128,
     178
    ],
-   "TextureID": "Sakura_Petals.png",
    "CanCollide": false,
    "CollisionFidelity": "Box",
    "CastShadow": true,
    "SurfaceAppearance": {
-    "AlphaMode": "Transparency",
-    "ColorMap": "Sakura_Petals.png"
-   }
+    "ColorMap": "Sakura_Petals.png",
+    "NormalMap": "Sakura_Petals_Normal.png",
+    "RoughnessMap": "Sakura_Petals_Rough.png",
+    "AlphaMode": "Transparency"
+   },
+   "DoubleSided": true
   }
  }
 }
