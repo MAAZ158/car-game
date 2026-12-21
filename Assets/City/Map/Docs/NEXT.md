@@ -23,7 +23,8 @@ Report the time taken. The plan, and the owner's reference photo for the look, a
 - **Terrain:** `Data/terrain_patch_v418.json`: 2,744 cells in box `Scramble`. The square's ground is level at 14.5. The old v4.15/v4.16 patches are deleted from the repo; they are already applied.
 
 ## Rules
-- Work only in place 101347881120570. **STOP** if `PlaceId == 118121598057756`. Leave `src/` untouched. Work on branch `map-v2`. **Pull first.**
+- Work only in place 101347881120570. **STOP** if `PlaceId == 118121598057756`. Work on branch `map-v2`. **Pull first.**
+- Leave `src/` untouched, **with one exception the owner approved on 21 Dec:** `src/server/Services/MapService.luau` (step 6b). No other file in `src/` changes.
 - Before the batch, save a backup to `G:\roblox games\car-game-backups\2026-12-21_M3c_before.rbxm`.
 
 ## Steps
@@ -41,6 +42,19 @@ Report the time taken. The plan, and the owner's reference photo for the look, a
    - **The stuck kerb** at (1731, 1216): make every 28-wide street kerb mountable. Give it a 45° bevel on the road side (a wedge), so a car that clips it rides up and down instead of hanging. Apply this to all kerbs Town_Kerbs and the M3a/M3b streets made, then rerun the chase route that failed.
    - **D19 driveway** (36%): bring it to ≤ 15% by regrading the ground and driveway between the pad and the road. Don't move the pad. If it still can't reach 15%, report the best grade.
 6. **BuildMarkers:** car spawn 52 only.
+
+6b. **Mini map size** (owner-approved `src/` change; it is 302,525 bytes after M3b, against a limit of 200 KB and 2 chunks).
+   - In `MapService.luau` only, before the road list is encoded, merge pieces of the same road that touch end to end and run on within 2° into one segment. Group them by the parent folder and `RoadId` (or the name, if there is no `RoadId`).
+   - Then drop any point that lies within 1 stud of the line through its neighbours.
+   - Draw widths and colours exactly as before. Keep the chunking code as it is.
+   - **It must work unchanged on the old map** (no `RoadId` attributes): same output there, or smaller.
+   - Commit it on `map-v2` only. **Don't sync or publish it to the live place.**
+   - **Report:**
+     - bytes and chunks before and after, on this place;
+     - the same on a copy of the old map (`ServerStorage.OldMap`), if you can test that without touching the live place;
+     - a screenshot of the mini map in Shinbaya and in Ginmon after the change.
+
+     Target ≤ 200 KB in at most 2 chunks. If it doesn't get there, report the number and stop; don't change anything else.
 7. **Checks, only on what changed:**
    - lips on the rebuilt roads and the square (≤ 0.10);
    - terrain above a road or the square = 0;
@@ -51,7 +65,7 @@ Report the time taken. The plan, and the owner's reference photo for the look, a
      - D19's driveway;
    - headroom under the deck over the square;
    - an object scan: nothing inside the square except the slab and markings;
-   - the mini map is not getting worse (it is 302,525 bytes after M3b; the owner is deciding on that separately).
+   - the mini map: bytes and chunks after step 6b, and that every road still draws.
 8. **Playtest:**
    - park 20 cars in the square in 4 rows (script), and report that they fit with at least 4 studs between them and from the edges;
    - drive through each arm at 30 and 50;
@@ -74,3 +88,4 @@ Report the time taken. The plan, and the owner's reference photo for the look, a
 - The D19 grade.
 - The paths and playtest tables.
 - Part counts.
+- Mini map bytes and chunks, before and after.
