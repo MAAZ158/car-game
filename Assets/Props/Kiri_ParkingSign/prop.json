@@ -1,0 +1,49 @@
+{
+  "name": "Kiri_ParkingSign",
+  "notes": "blue parking sign with a glowing white P on both sides and a blank white plate",
+  "kind": "hard",
+  "size_m": [
+    1.06,
+    0.18,
+    3.6
+  ],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {
+      "name": "Body",
+      "material": "sheet",
+      "collision": "hull"
+    },
+    {
+      "name": "Letter",
+      "material": "letter",
+      "collision": "none",
+      "neon": true
+    }
+  ],
+  "materials": {
+    "sheet": {
+      "texture": "Kiri_Parking_Sheet.png",
+      "colour": [
+        1,
+        1,
+        1
+      ],
+      "normal": 0.6,
+      "metal": 1
+    },
+    "letter": {
+      "colour": [
+        0.95,
+        0.97,
+        1
+      ]
+    }
+  },
+  "triangles": 800,
+  "lod_triangles": null,
+  "variants": 1,
+  "tags": [],
+  "approved": true
+}

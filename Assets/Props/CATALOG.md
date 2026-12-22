@@ -38,3 +38,8 @@ One row per finished prop (`/prop build` adds it). Status: built = exported on `
 | Kiri_Pagoda | four-storey pagoda, black wood and green tiles (use Kiri_Pagoda_Sheet.png) | near the shrine; needs a level spot of about 60 x 60 studs, not chosen yet | 55.4 x 55.4 x 87.9 | 2 | 5,999 | built | 2026-12-23 |
 | Kiri_TempleWall | temple boundary wall, blue tiled roof, orange wood, cream plaster, stone base: long section, short section, pillar; every position in its `placement.json` | round three temple courts, on the line Maaz marked | 16 / 8 / 7.7 long x 6.4-7.7 x 11.8-13.8 | 1 | 612 / 444 / 454 | built | 2026-12-23 |
 | Kiri_TempleFloor | dark flagstones with moss joints, repeats without a seam; positions in `Kiri_TempleWall/placement.json` | the ground inside the temple walls | 16 x 16 and 8 x 8, 1 thick | 1 | 18 | built | 2026-12-23 |
+| Kiri_ParkingWall | low block wall with wire fence; every position of the parking set in its `placement.json` | round parking lots A to D | 16 / 8 long x 0.7 x 9.0 | 2 | 110 / 94 | built | 2026-12-23 |
+| Kiri_ParkingMachine | yellow payment machine under a small roof, lit screen, light tube | two per parking lot, at the ways in | 6.0 x 4.4 x 8.8 | 3 | 258 | built | 2026-12-23 |
+| Kiri_ParkingSign | blue sign with a glowing white P, both sides | beside each payment machine | 3.8 x 0.6 x 12.9 | 2 | 123 | built | 2026-12-23 |
+| Kiri_ParkingLamp | slim steel parking lot lamp | all round parking lots A to D | 1.3 x 3.4 x 17.3 | 2 | 90 | built | 2026-12-23 |
+| Kiri_WheelStop | two low concrete wheel stops for one space | every parking space | 6.9 x 0.6 x 0.4 | 1 | 21 | built | 2026-12-23 |

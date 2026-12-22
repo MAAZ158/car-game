@@ -1,0 +1,67 @@
+{
+  "name": "Kiri_ParkingMachine",
+  "notes": "yellow payment machine with a lit screen under a small steel roof with a light tube",
+  "kind": "hard",
+  "size_m": [
+    1.68,
+    1.24,
+    2.48
+  ],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {
+      "name": "Body",
+      "material": "sheet",
+      "collision": "hull"
+    },
+    {
+      "name": "Screen",
+      "material": "screen",
+      "collision": "none",
+      "neon": true
+    },
+    {
+      "name": "Tube",
+      "material": "tube",
+      "collision": "none",
+      "neon": true,
+      "light": {
+        "type": "PointLight",
+        "range": 10,
+        "brightness": 1
+      }
+    }
+  ],
+  "materials": {
+    "sheet": {
+      "texture": "Kiri_Parking_Sheet.png",
+      "colour": [
+        1,
+        1,
+        1
+      ],
+      "normal": 0.6,
+      "metal": 1
+    },
+    "screen": {
+      "colour": [
+        0.62,
+        0.86,
+        1
+      ]
+    },
+    "tube": {
+      "colour": [
+        1,
+        0.93,
+        0.78
+      ]
+    }
+  },
+  "triangles": 800,
+  "lod_triangles": null,
+  "variants": 1,
+  "tags": [],
+  "approved": true
+}

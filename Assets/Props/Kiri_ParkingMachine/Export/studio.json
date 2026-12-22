@@ -1,0 +1,58 @@
+{
+ "prop": "Kiri_ParkingMachine",
+ "files": [
+  "Kiri_ParkingMachine.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Kiri_Parking_Sheet.png",
+    "NormalMap": "Kiri_Parking_Sheet_Normal.png",
+    "RoughnessMap": "Kiri_Parking_Sheet_Rough.png",
+    "MetalnessMap": "Kiri_Parking_Sheet_Metal.png"
+   }
+  },
+  "Screen": {
+   "Material": "Neon",
+   "Color": [
+    158,
+    219,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Tube": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    237,
+    199
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "Light": {
+    "type": "PointLight",
+    "range": 10,
+    "brightness": 1
+   }
+  }
+ }
+}

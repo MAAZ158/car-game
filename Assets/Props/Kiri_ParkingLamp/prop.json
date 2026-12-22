@@ -1,0 +1,58 @@
+{
+  "name": "Kiri_ParkingLamp",
+  "notes": "slim steel parking lot lamp with one small head; the head points to the front",
+  "kind": "hard",
+  "size_m": [
+    0.36,
+    0.96,
+    4.86
+  ],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {
+      "name": "Pole",
+      "material": "sheet",
+      "collision": "hull"
+    },
+    {
+      "name": "Light",
+      "material": "lamp",
+      "collision": "none",
+      "neon": true,
+      "light": {
+        "type": "SpotLight",
+        "face": "Bottom",
+        "range": 45,
+        "angle": 120,
+        "brightness": 2
+      }
+    }
+  ],
+  "materials": {
+    "sheet": {
+      "texture": "Kiri_Parking_Sheet.png",
+      "colour": [
+        1,
+        1,
+        1
+      ],
+      "normal": 0.6,
+      "metal": 1
+    },
+    "lamp": {
+      "colour": [
+        1,
+        0.9,
+        0.7
+      ]
+    }
+  },
+  "triangles": 800,
+  "lod_triangles": null,
+  "variants": 1,
+  "tags": [
+    "StreetLight"
+  ],
+  "approved": true
+}

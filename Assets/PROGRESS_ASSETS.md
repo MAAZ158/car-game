@@ -3,6 +3,22 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Parking lot set: wall, payment machine, sign, lamp, wheel stops (branch `props`)
+**Done**
+- `Kiri_ParkingWall` (16 and 8 studs), `Kiri_ParkingMachine`, `Kiri_ParkingSign`, `Kiri_ParkingLamp`, `Kiri_WheelStop`: **exported, look approved by Maaz.** They are the details on top of the painted lots (step 2 of `PARKING_LOTS.md`), after Maaz's photos, on one shared texture sheet.
+- `Props/Kiri_ParkingWall/placement.json`: every piece for lots A, B, C and D in map coordinates: 138 wall sections, 8 machines, 8 signs, 75 lamps, 190 wheel stop pairs.
+- **Map Claude, to do if the owner wants them:** place them after the basic lots are in. How: `Props/Kiri_ParkingWall/NOTES.md`.
+
+**Tested**
+- Every factory check that could run passes (21 to 258 of 800 triangles each), no loose pieces. All 6 FBX files imported back into Blender with the right parts, size and ground.
+- Positions checked on data v5.2: every space has its wheel stops; walls stay 14 studs or more from the middle of every shortcut and entrance and 2.7 or more from every house.
+
+**Problems**
+- Not tested in Roblox or on a phone. The private-words check did not run (`.claude/guard-private.txt` is missing on this PC).
+- Open questions for the owner in `Props/ASK_BEFORE_IMPORT.md`: his own parking lot model, wall, wheel stops, number of real lights, the letter P.
+
+**Previews:** `Previews/2026-12-23_kiri-parkingwall/` (whole lots by day and night, with simple stand-in houses) and the folders of the other four. **Next:** the import together with the other models.
+
 ## 2026-12-22 — Kiri_Apartment: small old three-floor apartment block (branch `props`)
 **Done**
 - `Kiri_Apartment`: **exported, look approved by the owner** (taken over from Maaz's list). Beige plaster, four flats a floor, open walkways on floors 2 and 3, dark brown staircase on the right, almost flat roof over the walkways and the stairs, block wall with a low gate. 46.6 x 33.1 x 33.0 studs.

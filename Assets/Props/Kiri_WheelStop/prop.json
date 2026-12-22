@@ -1,0 +1,36 @@
+{
+  "name": "Kiri_WheelStop",
+  "notes": "the two low concrete wheel stops of one parking space",
+  "kind": "hard",
+  "size_m": [
+    1.94,
+    0.17,
+    0.12
+  ],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {
+      "name": "Body",
+      "material": "sheet",
+      "collision": "none"
+    }
+  ],
+  "materials": {
+    "sheet": {
+      "texture": "Kiri_Parking_Sheet.png",
+      "colour": [
+        1,
+        1,
+        1
+      ],
+      "normal": 0.6,
+      "metal": 1
+    }
+  },
+  "triangles": 800,
+  "lod_triangles": null,
+  "variants": 1,
+  "tags": [],
+  "approved": true
+}
