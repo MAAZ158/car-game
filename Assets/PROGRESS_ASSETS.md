@@ -3,32 +3,32 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
-## 2026-12-23 — Kiri_Lantern_Temple: lanterns and night glow for the three temples, draft (branch `props`)
+## 2026-12-23 — Kiri_Lantern_Temple: lanterns and night glow for the three temples (branch `props`)
 **Done**
-- `Kiri_Lantern_Temple`: **draft, waiting for approval, not exported.** V1 huge red lantern, V2 gold lantern, after Maaz's night photo.
+- `Kiri_Lantern_Temple`: **exported, look approved by Maaz.** V1 huge red lantern, V2 gold lantern, after Maaz's night photo.
 - `placement.json` beside it: where the lanterns and light strips go on `Kiri_GrandTemple`, `Kiri_TempleHall` and `Kiri_Pagoda`. The temple models themselves are unchanged.
 
 **Tested**
-- Every factory check that could run passes: 749 and 581 of 800 triangles, no loose pieces.
+- Every factory check that could run passes: 749 and 581 of 800 triangles, no loose pieces. The FBX imported back into Blender with the right parts, size and ground.
 
 **Problems**
 - The lighting is only tested in Blender, not in Roblox or on a phone. The private-words check was skipped (`.claude/guard-private.txt` is missing on this PC).
 
-**Previews:** `Previews/2026-12-23_temples-night-draft/`. **Next:** the final build after approval.
+**Previews:** `Previews/2026-12-23_temples-night/`. **Next:** the owner's answers, then the import together with the other models.
 
-## 2026-12-23 — Kiri_GrandTemple: big three-storey red temple, draft (branch `props`)
+## 2026-12-23 — Kiri_GrandTemple: big three-storey red temple (branch `props`)
 **Done**
-- `Kiri_GrandTemple`: **draft, waiting for approval, not exported.** Red wood, black tiled roofs, three storeys, gables, veranda and balconies, red front steps and white side stairs, after Maaz's photos. 108.9 x 82.2 x 74.6 studs.
+- `Kiri_GrandTemple`: **exported, look approved by Maaz.** Red wood, black tiled roofs, three storeys, gables, veranda and balconies, red front steps and white side stairs, after Maaz's photos. 108.9 x 82.2 x 74.6 studs.
 - **Map Claude:** Maaz picked the biggest temple court, middle at (2601.5, -1901). It fits the free circle there, but the court slopes: it needs a level terrace of about 115 x 90 studs.
 - **Owner:** do you want it there in place of the white hall? It is not on the handover's list.
 
 **Tested**
-- Every factory check that could run passes: 14,969 of 15,000 triangles, no loose pieces.
+- Every factory check that could run passes: 14,969 of 15,000 triangles, no loose pieces. The FBX imported back into Blender with the right parts, size and ground.
 
 **Problems**
 - Not tested in Roblox. `.claude/guard-private.txt` is missing on this PC, so the private-words check was skipped.
 
-**Previews:** `Previews/2026-12-23_kiri-grand-temple-draft/`. **Next:** the final build after approval.
+**Previews:** `Previews/2026-12-23_kiri-grandtemple/`. **Next:** the owner's answers, then the import together with the other models.
 
 ## 2026-12-22 — Kiri_OldHouse: old house behind a garden wall (branch `props`)
 **Done**

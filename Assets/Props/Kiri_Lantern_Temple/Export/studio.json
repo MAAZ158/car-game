@@ -1,0 +1,83 @@
+{
+ "prop": "Kiri_Lantern_Temple",
+ "files": [
+  "Kiri_Lantern_Temple_V1.fbx",
+  "Kiri_Lantern_Temple_V2.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "StreetLight"
+ ],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Kiri_Lamp_Sheet.png",
+    "NormalMap": "Kiri_Lamp_Sheet_Normal.png",
+    "RoughnessMap": "Kiri_Lamp_Sheet_Rough.png"
+   }
+  },
+  "Gold": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    212,
+    153,
+    51
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Kiri_Lantern_Temple_Palette.png",
+    "NormalMap": "Kiri_Lantern_Temple_Palette_Normal.png",
+    "RoughnessMap": "Kiri_Lantern_Temple_Palette_Rough.png"
+   }
+  },
+  "Light": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    43,
+    23
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "Light": {
+    "type": "PointLight",
+    "range": 24,
+    "brightness": 1.5
+   }
+  },
+  "Mark": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Kiri_Lantern_Temple_Mark.png",
+    "NormalMap": "Kiri_Lantern_Temple_Mark_Normal.png",
+    "RoughnessMap": "Kiri_Lantern_Temple_Mark_Rough.png",
+    "AlphaMode": "Transparency"
+   },
+   "DoubleSided": true
+  }
+ }
+}

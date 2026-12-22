@@ -1,0 +1,57 @@
+{
+ "prop": "Kiri_GrandTemple",
+ "files": [
+  "Kiri_GrandTemple.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "PreciseConvexDecomposition",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Kiri_GrandTemple_Sheet.png",
+    "NormalMap": "Kiri_GrandTemple_Sheet_Normal.png",
+    "RoughnessMap": "Kiri_GrandTemple_Sheet_Rough.png"
+   }
+  },
+  "Roofs": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Kiri_GrandTemple_Sheet.png",
+    "NormalMap": "Kiri_GrandTemple_Sheet_Normal.png",
+    "RoughnessMap": "Kiri_GrandTemple_Sheet_Rough.png"
+   }
+  },
+  "Windows": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    214,
+    148
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}

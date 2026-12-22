@@ -5,7 +5,6 @@
 ## Owner's yes needed first (drafts, not exported yet)
 - [ ] **White temple (`Kiri_TempleHall`):** is the look OK? Preview: `Assets/Previews/2026-12-22_kirigaoka-street/2_temple.jpg`. After a yes: set `"approved": true` and run the final build.
 - [ ] **Pagoda (`Kiri_Pagoda`):** is a pagoda at the shrine OK? It is not on the handover's list. Preview: `Assets/Previews/2026-12-22_kiri-pagoda-draft/both_colours.jpg`. After a yes: the same final build.
-- [ ] **Big red temple (`Kiri_GrandTemple`):** do you want it on the biggest temple court, in place of the white hall there? The other three courts would keep the white hall. It is not on the handover's list and is larger than the hall's slot (109 x 82 studs instead of 50 x 42). Preview: `Assets/Previews/2026-12-23_kiri-grand-temple-draft/night.jpg`. After a yes: the same final build.
 
 ## Ask when importing or placing
 - [ ] **Pagoda colour:** black with a green roof, or red with a black roof? Maaz keeps both: try both on the spot and use what suits best. It is one model with two colour maps.
@@ -18,5 +17,6 @@
 - [ ] **Torii name plate:** leave it blank, or put Japanese writing on it as in the photo?
 - [ ] **Petrol station (`Petrol_Station`, finished, look approved by Maaz):** do you want it in the game, with its Japanese writing? It is on no list yet, and the buildings list asks for no readable words. Preview: `Assets/Previews/2026-12-22_petrol-station/night.jpg`.
 - [ ] **Petrol station spot:** where? The map has none. It needs a level plot of about 75 x 95 studs beside a road.
+- [ ] **Big red temple (`Kiri_GrandTemple`, finished, look approved by Maaz):** do you want it on the biggest temple court, in place of the white hall there? The other three courts would keep the white hall. It is not on the handover's list and is larger than the hall's slot (109 x 82 studs instead of 50 x 42). Preview: `Assets/Previews/2026-12-23_temples-night/red_temple.jpg`.
 - [ ] **Big red temple, ground:** the court slopes, so it needs a level terrace of about 115 x 90 studs. Should the front face the lower street in the south? Position in its `NOTES.md`.
-- [ ] **Temple lanterns and night glow (`Kiri_Lantern_Temple`):** do you want them on all three temples? It adds up to 22 light strips per temple, so test it on a phone first. Preview: `Assets/Previews/2026-12-23_temples-night-draft/red_temple_and_pagoda.jpg`.
+- [ ] **Temple lanterns and night glow (`Kiri_Lantern_Temple`, finished, look approved by Maaz):** do you want them on all three temples? It adds up to 22 light strips per temple, so test it on a phone first. Preview: `Assets/Previews/2026-12-23_temples-night/red_temple_and_pagoda.jpg`.
