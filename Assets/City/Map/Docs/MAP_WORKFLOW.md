@@ -1,7 +1,7 @@
 # Map v2: how the map is made (workflow, data, tools, status)
 
 A self-contained overview of the new map for the Roblox car game: what it is, how it is produced, how it is
-built in Roblox Studio, how it is checked, and where it stands. State as of **21 Dec 2026, data v4.19, stage M3d**
+built in Roblox Studio, how it is checked, and where it stands. State as of **22 Dec 2026, data v4.20, stage M3e**
 (branch `map-v2`; not yet driven by hand).
 
 All sizes are Roblox **studs**. Y is height, **north is −Z**. Images are in `Assets/Previews/` and are linked below
@@ -103,6 +103,7 @@ Assets/City/Map/
                           M3b: the same for Shinbaya (Shinbaya_Streets), Town_Kerbs where rails were removed
     BuildScrambleRing.luau  M3d: the Scramble Ring over Shinbaya Scramble (deck, balcony bays, glass railings, invisible
                           crash walls and lids, pillars, lights); BuildRoads skips scr_ring when the markers have scramble_ring
+    BuildKirigaokaPark.luau  M3e: paints Kirigaoka's park and temple grounds, plants the park trees
     LevelPlots.luau       M3b: run after BuildDealerships; clears ground over each plot pad, skirts under its edges,
                           paves a driveway to the road (tagged MapV2Plot, replaced on a rerun)
     ApplyTerrainPatch.luau  M2d: writes a small terrain change from the data, without a new import (in 512-stud tiles)
@@ -239,6 +240,15 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 | M1g | v4.8 | Owner's test-drive fixes: curve wedges, junction pads, turnaround pads, barriers; 55 loose road ends joined or trimmed in the data; mini map split into chunks | open ends FAIL: 12 (8 in the data, 4 pier ends with kerbs); junction step FAIL: 44 pairs (0.02%) at 14 places, max 1.08; all other gates pass; mini map 196,453 in 2 chunks |
 | M1h | v4.9 | Road ends snap to centrelines, midtown_2 / torii_lane / r7_access fixed in the data; terrain sweep, square pads at right-angle turns | open ends PASS; junction step FAIL: 43 pairs (0.02%) at 16 places, max 1.08; all other gates pass; mini map 193,983 in 2 chunks |
 | M1i | v4.10 | Mountain spring and stream above Ryusei Falls; fold-backs fixed and OSM-bound stubs kept in the data; corner patches | junction step FAIL: 48 pairs (0.02%) at 16 places, max 1.08; stream surface 4–14 below the expected height; all other gates pass; mini map 194,720 in 2 chunks |
+
+### M3e results
+Data v4.20: Kirigaoka's streets, park and temple grounds, dealerships D32–D36. No houses yet. Full numbers are in
+`Assets/PROGRESS_ASSETS.md`.
+- **BuildRoads:** `INSIDE` skips 35 links that lie inside other streets; `KEEP` cuts 6 roads that run back over themselves.
+  Empty both when the data drops them.
+- **Only in the place:** ramps with the attribute `LipRamp` (kg_003 / kirigaoka_e, kg_058 and small lips). A rerun of
+  those roads removes them.
+- **Results:** 6 of 6 drives arrived; 0 terrain through roads; worst grade 23% (kg_054); 159,032 parts.
 
 ### M3d results
 Data v4.19: the Scramble Ring, an elevated roundabout over Shinbaya Scramble (deck top 75.0, open sky over the square),
@@ -529,6 +539,19 @@ buildings → M5 vegetation and street furniture → M6 lighting and optimisatio
 
 All greybox: flat colours, no buildings yet except the dealerships and the Marketplace. Some shots show Studio's
 editor gizmo (coloured arrows or balls); ignore them.
+
+### M3e (data v4.20, Kirigaoka)
+![Kirigaoka from above](../../../Previews/2026-12-22_map-M3e/1-kirigaoka_from_above.jpg)
+*Kirigaoka from straight above. Pale patches over roads are Studio's low-detail distant terrain.*
+
+![Uphill street](../../../Previews/2026-12-22_map-M3e/2-street_uphill_kg_014.jpg)
+*Looking uphill on kg_014.*
+
+![East entry ramp](../../../Previews/2026-12-22_map-M3e/3-street_kirigaoka_e_ramp.jpg)
+*The ramp from kirigaoka_e into the district.*
+
+![Dealership D34](../../../Previews/2026-12-22_map-M3e/4-dealership_D34.jpg)
+*Dealership D34, with the park behind it.*
 
 ### M3d (data v4.19, Scramble Ring)
 ![Ring from above](../../../Previews/2026-12-21_map-m3d/1-square_and_ring_from_above.jpg)

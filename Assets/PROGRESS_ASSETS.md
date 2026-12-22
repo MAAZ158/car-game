@@ -3,6 +3,53 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-22 — Map M3e: data v4.20, Kirigaoka roads, park, temples, D32–D36 (branch `map-v2`)
+- **Time:** about 47 min (10:41–11:28). No terrain import, no full rebuild. Houses are not part of this step.
+- **Terrain patch v4.20:** corner first (worst 0.46), then all 376,652 columns (worst 0.44).
+- **Deleted:** 73 OsmBarrier/OsmSign parts at the old stubs.
+- **Drives (KestrelGT bot):** all 6 arrived upright with no sudden speed loss.
+
+  | Route | Speed | Time | Worst jolt |
+  |---|---|---|---|
+  | kurogane tunnel, west to east | 100 | 34.7 s | 1.40 |
+  | in from kirigaoka_w | 40 | 16.9 s | 1.29 |
+  | in from kirigaoka_e | 40 | 19.2 s | 1.06 |
+  | uphill on kg_014 | 40 | 33.9 s | 0.35 |
+  | uphill on kg_012 | 40 | 37.1 s | 0.61 |
+  | Kirigaoka Loop, once round | 55 | 145.5 s | 1.91 |
+
+- **Checks:**
+  - **Grade, every 16 studs on kg_ roads:** 3,025 samples, 0 holes. Over 20% only on kg_054 near (3357, −2213): 21–23% (data 16%).
+  - **Terrain through kg_ roads:** 0 of 119,987.
+  - **D32–D36:** every driveway reaches its road, no holes, largest height change 0.20 per half stud; no road crosses a pad. Steepest is D34 at 17%.
+  - **Tunnel:** no terrain inside; roof cover is under 3 studs only at the portal ends.
+  - **Lips over 0.10:** about 66 of 200,704 samples, worst 0.68 at (3672, −731), kg_013. The three old sb_ lips are fixed.
+  - **Mini map:** 96 KB (limit 200 KB).
+- **kg_003 / kirigaoka_e join:** the data drops 5.4 over about 8 studs. It is now an even ramp of about 11% from x 3694 to 3756, up to 4.2 above the data height.
+- **Different from NEXT.md:**
+  - **kurogane's east end is higher** than before (up to +13.4 for x 610–1267), not lower, so the old bore under it was filled.
+  - **35 kg_ links are not built** (list `INSIDE` in BuildRoads): 34 lie inside other streets or have no length, plus kg_135. Built, they left ledges up to 15 high.
+  - **6 roads are cut short** (table `KEEP`): kg_006, 032, 061, 069, 079 and 092 run back over themselves or along another street. The folds left spikes up to 7 high.
+  - **Hand-made ramps** (parts with the attribute `LipRamp`) exist only in the place. A BuildRoads rerun of those roads removes them.
+- **Park and temples:** new `BuildKirigaokaPark.luau`; grass, cobblestone, 150 trees, nearest trunk 14.6 from a road edge.
+- **Parts:** 120,328 before, 159,032 after.
+
+  | | Before | After |
+  |---|---|---|
+  | Expressway | 70,643 | 106,256 |
+  | Roads | 13,335 | 16,099 |
+  | JunctionProps | 32,751 | 32,699 |
+  | Touge | 2,910 | 2,909 |
+  | Plots | 519 | 589 |
+  | Park | 0 | 300 |
+  | Signs / Markers / SpawnPoints | 31 / 85 / 54 | 36 / 85 / 59 |
+
+- **Previews:** `Assets/Previews/2026-12-22_map-M3e/`. In the top view, pale patches over some roads are Studio's low-detail distant terrain.
+- **Next (map Claude):**
+  - drop the 35 links and the fold-backs from the data;
+  - fix the heights at kg_003 / kirigaoka_e and the grade of kg_054;
+  - the J3/U7 kerb position is still needed from the owner.
+
 ## 2026-12-21 — Map M3d: data v4.19, Scramble Ring, kerb wedge fix (branch `map-v2`)
 - **Time:** about 44 min (15:51–16:35). No terrain import, no full rebuild.
 - **Terrain patch v4.19:** 18,091 columns set, worst check 0.44.

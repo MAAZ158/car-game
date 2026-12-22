@@ -25,7 +25,22 @@ for i = 1, #dataFolder:GetChildren() do
 	table.insert(chunks, (v :: StringValue).Value)
 end
 local roadData = HttpService:JSONDecode(table.concat(chunks))
-local roads = roadData.roads
+-- M3e: links of data v4.20 that lie inside other streets (their middle within 4.1 studs of one, kg_135 7.9; kg_128 and kg_134 have no length). Built as
+-- roads of their own they fought over the same junctions and left ledges up to 15 high. Empty this when the data drops them.
+local INSIDE = "kg_001 kg_038 kg_104 kg_105 kg_106 kg_107 kg_109 kg_110 kg_111 kg_112 kg_113 kg_114 kg_115 kg_117 kg_118 kg_119 kg_120 kg_121 kg_122 kg_123 kg_124 kg_125 kg_126 kg_127 kg_128 kg_129 kg_130 kg_131 kg_132 kg_133 kg_134 kg_135 kg_136 kg_137 kg_138"
+-- { first, last } point kept: the rest runs back over the road itself (kg_006: along on top of kg_000). A fold left spikes up to 7 high.
+local KEEP = { kg_006 = { 1, -5 }, kg_032 = { 1, 6 }, kg_061 = { 1, 13 }, kg_069 = { 1, 4 }, kg_079 = { 5, -1 }, kg_092 = { 1, 19 } }
+local roads = {}
+for _, r in roadData.roads do
+	if not INSIDE:find(r.id, 1, true) then
+		local keep = KEEP[r.id]
+		if keep then
+			local last = if keep[2] < 0 then #r.points + 1 + keep[2] else keep[2]
+			r.points = table.move(r.points, keep[1], last, 1, {})
+		end
+		table.insert(roads, r)
+	end
+end
 local streetBoxes = roadData.meta.street_zones.boxes -- town street grids: no guard rails inside them (M3b)
 local function isStreet(p: Vector3): boolean
 	for _, b in streetBoxes do
@@ -58,8 +73,8 @@ local KEEP = { TunnelWall = true, TunnelShoulder = true, TunnelRoof = true, Port
 -- built again; everything else stays. Terrain is then written only inside GROUND_BOXES { x0, x1, z0, z1 }, with the rules of a full run.
 -- BuildJunctions has the same switch (ONLY), run it after. Empty: the whole map.
 local ONLY: { string } = {}
--- M3d: the five boxes of the v4.19 terrain patch, plus M3c's Scramble box
-local GROUND_BOXES = { { 2394, 2646, 206, 322 }, { 2418, 2706, 750, 878 }, { 1778, 3254, 826, 1654 }, { 3322, 3370, 874, 962 }, { 1850, 1886, 962, 1002 }, { 1824, 3308, 968, 1740 } }
+-- M3e: Kirigaoka (around the box of the v4.20 terrain patch)
+local GROUND_BOXES = { { 500, 4500, -2800, -400 } }
 -- M3b: with ONLY set, the roads in RAILS_OF get just their guard rails built again (surfaces stay), and the elevated roads in
 -- PILLARS_OF just their pillars inside GROUND_BOXES (decks stay).
 local RAILS_OF: { string } = {}
@@ -1486,6 +1501,30 @@ local function fan(name: string, topCf: CFrame, r: number, square: boolean, on: 
 			flatPads += 1
 			return
 		end
+		-- M3e: a hillside pad isn't flat, but rarely needs all 72 steps round it: the fewest (corners kept) that stay within FLAT_PAD.
+		for _, few in { 8, 24 } do
+			local step, off = n / few, 0
+			for _, ringPts in { rim, inner, mid } do
+				for k = 1, n do
+					local a = (k - 1) // step * step -- k lies between the kept points a and a + step (0 is the last one)
+					local p, q = ringPts[if a == 0 then n else a], ringPts[a + step]
+					local d = Vector3.new(q.X - p.X, 0, q.Z - p.Z)
+					local t = (ringPts[k] - p):Dot(d) / d:Dot(d)
+					off = math.max(off, math.abs(p.Y + (q.Y - p.Y) * t - ringPts[k].Y))
+				end
+			end
+			if off < FLAT_PAD then
+				local function keep(ringPts: { Vector3 }): { Vector3 }
+					local out = {}
+					for k = step, n, step do
+						table.insert(out, ringPts[k])
+					end
+					return out
+				end
+				rim, inner, mid, n = keep(rim), keep(inner), keep(mid), few
+				break
+			end
+		end
 	end
 	for k = 1, n do
 		local j = k % n + 1
@@ -2435,7 +2474,8 @@ do
 	local PAVED = { RoadStrip = true, CurveJoint = true, CornerPatch = true, JunctionPad = true, TurnaroundPad = true }
 	local paving = {}
 	for _, p in CollectionService:GetTagged(TAG) do
-		if p:GetAttribute("Slab") or PAVED[p.Name] then
+		-- M3e: a partial run lists only the paving near it: every ray costs time per listed part
+		if (p:GetAttribute("Slab") or PAVED[p.Name]) and (not PARTIAL or #RAILS_OF > 0 or inGround(p.Position, 1000)) then
 			table.insert(paving, p)
 		end
 	end
