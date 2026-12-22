@@ -42,9 +42,9 @@ Positions are studs in CarGame_MapV2 (X, Y, Z). North is −Z.
 - **Names:** no real parking brands or logos.
 - **Phones:** reuse the same few props, and give only one or two lamps per lot a real light.
 
-## The owner's own model
-The owner made a parking lot in Blender. **It isn't on GitHub yet, and its size isn't known.** Ask him for the file before making a full parking lot model yourself, so the work isn't done twice.
-- Export it as `Kiri_ParkingLot` on the `props` branch, in metres (1 stud = 0.28 m), front towards −Y, with the pivot at ground level in the middle.
-- In Studio it goes into `ServerStorage.KiriKit` as `Kiri_ParkingLot`. On the next run the script puts a copy in the middle of **each** lot and leaves out the painted bays.
-- **The script doesn't resize it.** The lots have different sizes, so check the fit first. A lot 86 × 160 studs (24 × 44.8 m) or smaller fits in all four, but it must also leave the lanes in C and D open.
-- **With several floors, it can't tilt.** It needs level ground in one lot. Tell the map Claude, who will make the terrace.
+## Decided: Maaz's parking set (owner, 22 Dec)
+The owner chose Maaz's set (`Kiri_ParkingWall`, `Kiri_ParkingMachine`, `Kiri_ParkingSign`, `Kiri_ParkingLamp`, `Kiri_WheelStop` on `props`) instead of his own model.
+- It goes **on top of the painted lots**, after the test street. Every position is in `Kiri_ParkingWall/placement.json` on `props`; how to place them is in its `NOTES.md`.
+- **Wheel stops:** cars drive through them (`CanCollide` off).
+- **Lights:** two lamps per lot get a real light. More only after a good phone test.
+- Never put a model called `Kiri_ParkingLot` into `KiriKit`: the script would leave out the painted bays.

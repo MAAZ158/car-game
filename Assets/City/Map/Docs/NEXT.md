@@ -10,13 +10,16 @@ The owner approved the Kirigaoka building layout (`layout_map.png` in `Assets/Pr
 This step builds **one street only**, the shopping street `kg_014`, plus **four block middles with parking lots**: `M026` (lot C, beside the street), `M008` (A), `M003` (B) and `M024` (D). See `layout_map.png`. The owner drives it and tests it on a phone before the rest is built.
 
 - **72 buildings, all with finished models:** 21 shops, 15 row houses, 15 modern houses, 9 old houses, 5 apartments, 4 storehouses, 3 corner stores. The script should report **0 placeholders**.
-- **Four parking lots,** 190 bays: flat paving in the hill's own slope, so there are no walls or steps. A and B have two entrances from their shortcut; in C and D the shortcut runs through the lot. The owner is making his own parking lot model. When it's in `KiriKit` as `Kiri_ParkingLot`, it replaces the painted bays. Sizes, corners and rules: `Docs/PARKING_LOTS.md`.
+- **Four parking lots,** 190 bays: flat paving in the hill's own slope, so there are no walls or steps. A and B have two entrances from their shortcut; in C and D the shortcut runs through the lot. The painted bays stay: the owner chose Maaz's parking set, which goes on top of them later. **Don't put a `Kiri_ParkingLot` into `KiriKit`.** Sizes, corners and rules: `Docs/PARKING_LOTS.md`.
 - Lamps, lanterns and vending machines are Maaz's new props.
 
 ## New files
 - **`Data/kirigaoka_buildings.json`** (v5.2): 1,343 buildings, garden walls, middles, shortcuts, parking lots, lamps. Positions are locked.
 - **`Tools/BuildKiriBuildings.luau`**: builds it. I ran it outside Studio with a mock API, for this street and the whole district, **with placeholders only**. The part that copies real models has not run yet.
 - `Docs/BUILDINGS_HANDOVER.md`, version 2: the model list for both building agents. **Maaz's agent: the back house and car park are dropped; the temple hall and player home are new.**
+
+## Owner's answers for this step (22 Dec)
+- **Vending machine:** the Japanese writing is fine. No need to ask again.
 
 ## Rules
 - Work only in place 101347881120570. **STOP** if `PlaceId == 118121598057756`. Work on branch `map-v2`. **Pull first.**
@@ -71,7 +74,7 @@ This step builds **one street only**, the shopping street `kg_014`, plus **four 
 **Report back with:** time taken, how the 10 imports went (size, front, textures, glow), the part counts and frame rate, the check results, and anything you changed differently from this file.
 
 ## For later, not now
-- **Maaz's parking lot set** (`Kiri_ParkingWall`, machine, sign, lamp, wheel stops on `props`): checked against the map, it fits. It goes on top of the painted lots after this step, once the owner has answered the questions in `ASK_BEFORE_IMPORT.md`.
+- **Maaz's parking lot set** (`Kiri_ParkingWall`, machine, sign, lamp, wheel stops on `props`): checked against the map, it fits. It goes on top of the painted lots after this step, The owner said yes on 22 Dec; cars drive through the wheel stops.
 - The level terrace for `Kiri_GrandTemple` (map Claude, next step), then the temples, walls and pagoda.
 - `Sakura_Tree` has about 15,000 triangles. The district has about 790 trees in its middles, so the script uses simple trees. `Sakura_Tree_B` and the other new trees are lighter; the owner still has to choose (`ASK_BEFORE_IMPORT.md` on `props`).
 - The 10 player home spots need their spawn points moved in front of the houses when the whole district is built.
