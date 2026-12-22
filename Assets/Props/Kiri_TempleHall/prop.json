@@ -1,6 +1,6 @@
 {
   "name": "Kiri_TempleHall",
-  "notes": "temple hall on a stone platform with a big curved tiled roof, middle of the 4 temple courts. V1 plaster and wood with a railed veranda, V2 round pillars and wide stone stairs",
+  "notes": "temple hall on a stone platform with a big curved tiled roof, middle of the 4 temple courts. White plaster and brown wood, railed veranda, wide wooden front steps",
   "kind": "hard",
   "size_m": [14.0, 11.76, 11.0],
   "pivot": "foot",
@@ -15,7 +15,7 @@
   },
   "triangles": 6000,
   "lod_triangles": null,
-  "variants": 2,
+  "variants": 1,
   "tags": ["KiriBuilding"],
   "approved": false
 }

@@ -6,17 +6,17 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 ## 2026-12-22 — Bins, silver electric poles and black wires; temple hall draft (branch `props`)
 **Done**
 - `Kiri_Dustbin` (3 variants), `Kiri_Dustbin_Mesh`, `Kiri_PowerPole` (2 variants) and `Kiri_PowerWires`, after Maaz's photos and approved by him: silver steel poles, black wires, clean green big bin. They share one new sheet, `Kiri_Street_Sheet` (`Props/_KiriStreet/street.py`). `_Pipeline/` and the Kirigaoka sheet unchanged.
-- `Kiri_TempleHall`: **draft, waiting for the owner's yes, not exported.** Two versions of 14.00 x 11.76 x 11.00 m, Maaz likes both: V1 white plaster and brown wood with a veranda, V2 red-brown pillars on pale stone.
-- **Owner:** which temple version (or both, over the 4 courts)? V1's wooden steps are narrow like the photo, while the handover asks for wide front steps; V2's are wide.
+- `Kiri_TempleHall`: **draft, waiting for the owner's yes, not exported.** White plaster and brown wood, veranda, wooden front steps 21 studs wide, 14.00 x 11.76 x 11.00 m. Maaz chose it over a red-brown version, which is dropped.
+- **Owner:** is the temple's look OK? See `temple_draft_sheet.jpg` and `2_temple.jpg`.
 - **Map Claude:** your list has "street poles"; these are ready to use. How to place and turn them is in the `NOTES.md` of the pole and the wires.
 
 **Tested**
-- Every factory check that could run passes. Bins, poles and wires: 490-798 of 800 triangles; the 7 FBX files imported back into Blender with the right parts, size and ground. Temple drafts: 5,745 and 5,981 of 6,000 triangles, no loose pieces.
+- Every factory check that could run passes. Bins, poles and wires: 490-798 of 800 triangles; the 7 FBX files imported back into Blender with the right parts, size and ground. Temple draft: 5,729 of 6,000 triangles, no loose pieces.
 
 **Problems**
 - Not tested in Roblox (scale, facing, glow, `SurfaceAppearance`, stretching the wires). `.claude/guard-private.txt` is missing on this PC, so the private-words check was skipped.
 
-**Previews:** `Previews/2026-12-22_kirigaoka-street/` (street by day and night, temples, poles, bins, temple check sheet) and one folder per finished prop. **Next:** the temple's final build after the owner's yes; more Kirigaoka models; all imported into Studio together later.
+**Previews:** `Previews/2026-12-22_kirigaoka-street/` (street by day and night, temple, poles, bins, temple check sheet; the two street pictures still show the dropped red-brown temple and the old narrow steps) and one folder per finished prop. **Next:** the temple's final build after the owner's yes; more Kirigaoka models; all imported into Studio together later.
 
 ## 2026-12-22 — Five trees: sakura B, maple, black pine, cedar, zelkova (branch `props`)
 **Done**
