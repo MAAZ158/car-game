@@ -1,0 +1,21 @@
+{
+  "name": "Kiri_OldHouse",
+  "notes": "old two-storey wooden house set back behind a cream plaster garden wall with a small roofed gate, Kirigaoka back lanes and temple quarter. Lot 8.40 x 8.40 m; house in the back right corner, hip-and-gable roof with its ridge front to back (wooden gable to the street), short tiled roof between the floors, lit lattice door and windows, railing, lantern; front garden with a round tree, mossy ground, stepping stones, pots outside the gate. Shares the Kirigaoka sheet.",
+  "kind": "hard",
+  "size_m": [8.58, 9.0, 6.15],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {"name": "Body",    "material": "sheet", "collision": "precise"},
+    {"name": "Windows", "material": "glow",  "collision": "none", "neon": true}
+  ],
+  "materials": {
+    "sheet": {"texture": "Kirigaoka_Sheet.png", "versions": ["Kirigaoka_Sheet_B.png", "Kirigaoka_Sheet_C.png"], "colour": [1, 1, 1]},
+    "glow":  {"colour": [1.0, 0.8, 0.5]}
+  },
+  "triangles": 1400,
+  "lod_triangles": null,
+  "variants": 1,
+  "tags": ["KiriBuilding"],
+  "approved": true
+}

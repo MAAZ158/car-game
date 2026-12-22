@@ -1,0 +1,9 @@
+what: old Japanese house set back behind a plaster garden wall with a small roofed gate
+where: Kirigaoka back lanes and temple quarter
+size: whole lot 8.40 m wide, 8.40 m deep, about 6.2 m tall with the roof
+colours: cream plaster, dark wood, grey-blue roof tiles, green tree top over the wall
+glows: the windows
+cars hit it: yes
+variants: 1
+notes: see HANDOVER.md sections 5 to 7. Max 1,400 triangles, 2 parts. The wall and garden are inside the footprint.
+collider: precise, so cars can use the open space inside the wall

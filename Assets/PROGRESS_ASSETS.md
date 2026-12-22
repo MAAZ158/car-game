@@ -3,6 +3,19 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-22 — Kiri_OldHouse: old house behind a garden wall (branch `props`)
+**Done**
+- `Kiri_OldHouse`: 8.40 m lot with a cream plaster garden wall (tiled top mitred at the corners, concrete foot all round), roofed gate with lattice doors folded open, planked two-storey house in the back right corner with a hip-and-gable roof (ridge front to back), short roof between the floors, paper-screen windows, railing with balusters, lit lattice door, lantern; tree, mossy ground, stepping stones, a pot. Parts `Body` (precise collider, so players can walk into the garden) and `Windows` (neon, one connected mesh).
+- Owner's 6 fixes applied (screen windows, wall corners, gate gable, tree leaves, stone colour, balusters). Cut for the budget: back door, one pot, rolls on the short roof. Shared Kirigaoka sheet and `_Pipeline/` unchanged.
+
+**Tested**
+- Every factory check passes: 1,347 of 1,400 triangles, 30.6 x 32.1 x 22.0 studs, no loose pieces. Hero view: corners closed, gate opening 1.40 x 2.00 m.
+
+**Problems**
+- Not tested in Roblox: whether the precise collider leaves the gate walkable (fallback in NOTES.md), scale, facing, glow.
+
+**Previews:** `Previews/2026-12-22_kiri-oldhouse/`. **Next:** more Kirigaoka buildings; all imported into Studio together later.
+
 ## 2026-12-22 — Petrol_Station: four-lane petrol station with neon (branch `props`)
 **Done**
 - `Petrol_Station`: **exported, look approved by Maaz.** Japanese self-service station after Maaz's photos: two islands, four double-sided pumps, four lanes, canopy, walk-in shop, price sign, cyan neon lines and pink neon Japanese words. 71.4 x 92.9 x 24.3 studs.
