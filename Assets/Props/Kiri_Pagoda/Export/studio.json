@@ -1,0 +1,44 @@
+{
+ "prop": "Kiri_Pagoda",
+ "files": [
+  "Kiri_Pagoda.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Kiri_Pagoda_Sheet.png",
+    "NormalMap": "Kiri_Pagoda_Sheet_Normal.png",
+    "RoughnessMap": "Kiri_Pagoda_Sheet_Rough.png"
+   },
+   "ColorMapVersions": [
+    "Kiri_Pagoda_Sheet_Red.png"
+   ]
+  },
+  "Windows": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    204,
+    128
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}

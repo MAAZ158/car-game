@@ -3,6 +3,21 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Temple answers; final builds of Kiri_TempleHall and Kiri_Pagoda (branch `props`)
+**Done**
+- `Kiri_TempleHall` and `Kiri_Pagoda`: **approved and exported.**
+- Answers written into `Props/ASK_BEFORE_IMPORT.md` and the models' notes: `Kiri_GrandTemple` on the biggest court with its front to the south, `Kiri_TempleHall` on the other three courts, `Kiri_Pagoda` in black with green tiles.
+- **Map Claude, to do:** a level terrace of about 115 x 90 studs for the red temple at (2601.5, -1901), and a level spot of about 60 x 60 studs for the pagoda near the shrine.
+- **Before the lanterns go on every temple:** put them on one temple and test it on a phone.
+
+**Tested**
+- Every factory check that could run passes: 5,729 and 5,999 of 6,000 triangles, no loose pieces. Both FBX files imported back into Blender with the right parts, size and ground.
+
+**Problems**
+- Not tested in Roblox or on a phone. The smallest temple court, (3346.6, -2374.3), only just fits the hall: 33.6 studs free, 32.7 needed. The private-words check was skipped (`.claude/guard-private.txt` is missing on this PC).
+
+**Previews:** `Previews/2026-12-23_kiri-templehall/`, `Previews/2026-12-23_kiri-pagoda/`. **Next:** the remaining open questions, then the import together with the other models.
+
 ## 2026-12-23 — Kiri_Torii: new torii gate with a blue roof and stone steps (branch `props`)
 **Done**
 - `Kiri_Torii`: **exported, look approved by Maaz. Replaces the first gate of 22 December under the same name.** Blue shingle roof with a raised middle, gold trim, four pillars, painted tree on the name board, stone steps; 34.3 x 16.1 x 33.7 studs.
