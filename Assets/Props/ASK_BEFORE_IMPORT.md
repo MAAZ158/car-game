@@ -5,7 +5,6 @@
 ## Owner's yes needed first (drafts, not exported yet)
 - [ ] **White temple (`Kiri_TempleHall`):** is the look OK? Preview: `Assets/Previews/2026-12-22_kirigaoka-street/2_temple.jpg`. After a yes: set `"approved": true` and run the final build.
 - [ ] **Pagoda (`Kiri_Pagoda`):** is a pagoda at the shrine OK? It is not on the handover's list. Preview: `Assets/Previews/2026-12-22_kiri-pagoda-draft/both_colours.jpg`. After a yes: the same final build.
-- [ ] **Petrol station (`Petrol_Station`):** do you want it in the game, with Japanese writing? It is on no list yet. Preview: `Assets/Previews/2026-12-22_petrol-station-draft/night.jpg`. After a yes: the same final build.
 
 ## Ask when importing or placing
 - [ ] **Pagoda colour:** black with a green roof, or red with a black roof? Maaz keeps both: try both on the spot and use what suits best. It is one model with two colour maps.
@@ -16,4 +15,5 @@
 - [ ] **Poles and wires:** which streets get them? How to place and turn them is in the `NOTES.md` of `Kiri_PowerPole` and `Kiri_PowerWires`.
 - [ ] **Torii gate (`Kiri_Torii`, finished, look approved by Maaz):** may it replace the plain red torii on roundabout RB5, with its lanterns, lamps and spotlights? Preview: `Assets/Previews/2026-12-22_kiri-torii/night.jpg`; positions in its `NOTES.md`.
 - [ ] **Torii name plate:** leave it blank, or put Japanese writing on it as in the photo?
+- [ ] **Petrol station (`Petrol_Station`, finished, look approved by Maaz):** do you want it in the game, with its Japanese writing? It is on no list yet, and the buildings list asks for no readable words. Preview: `Assets/Previews/2026-12-22_petrol-station/night.jpg`.
 - [ ] **Petrol station spot:** where? The map has none. It needs a level plot of about 75 x 95 studs beside a road.

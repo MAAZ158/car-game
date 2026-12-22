@@ -1,0 +1,113 @@
+{
+ "prop": "Petrol_Station",
+ "files": [
+  "Petrol_Station.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "PreciseConvexDecomposition",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Petrol_Sheet.png",
+    "NormalMap": "Petrol_Sheet_Normal.png",
+    "RoughnessMap": "Petrol_Sheet_Rough.png"
+   }
+  },
+  "Ground": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Petrol_Sheet.png",
+    "NormalMap": "Petrol_Sheet_Normal.png",
+    "RoughnessMap": "Petrol_Sheet_Rough.png"
+   }
+  },
+  "Signs": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Petrol_Signs.png",
+    "NormalMap": "Petrol_Signs_Normal.png",
+    "RoughnessMap": "Petrol_Signs_Rough.png"
+   }
+  },
+  "Glass": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "PreciseConvexDecomposition",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Petrol_Glass.png",
+    "NormalMap": "Petrol_Glass_Normal.png",
+    "RoughnessMap": "Petrol_Glass_Rough.png",
+    "AlphaMode": "Transparency"
+   },
+   "DoubleSided": true
+  },
+  "NeonCyan": {
+   "Material": "Neon",
+   "Color": [
+    64,
+    235,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "NeonPink": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    56,
+    133
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "NeonWhite": {
+   "Material": "Neon",
+   "Color": [
+    235,
+    247,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}
