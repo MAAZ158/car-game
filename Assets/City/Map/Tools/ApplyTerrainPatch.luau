@@ -13,8 +13,20 @@ while data:FindFirstChild("Patch" .. #chunks + 1) do
 end
 local patch = game:GetService("HttpService"):JSONDecode(table.concat(chunks))
 local heights: { [string]: number } = {}
-for _, c in patch.cells do
+for _, c in patch.cells or {} do
 	heights[c[1] .. "," .. c[2]] = c[3]
+end
+-- v4.20: large patches come as rows { z, xStart, hex }: 4 hex digits per cell, height = value / 50 - 40
+if patch.rows then
+	patch.cells = {} -- the spot checks at the end read the cells
+	for _, row in patch.rows do
+		local z, x0, hex = row[1], row[2], row[3]
+		for i = 1, #hex, 4 do
+			local x, y = x0 + i - 1, tonumber(string.sub(hex, i, i + 3), 16) / 50 - 40
+			heights[x .. "," .. z] = y
+			table.insert(patch.cells, { x, z, y })
+		end
+	end
 end
 
 local SOLID = 0.02

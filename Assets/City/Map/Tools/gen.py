@@ -158,6 +158,32 @@ H = cv2.GaussianBlur(H, (0, 0), 1.2)
 H = np.where(ocean | bay, -30.0, H)
 H = np.where(lake1, hs(42.0), H)
 H = np.where(lake2, hs(450.0), H)
+# v4.20: Kirigaoka (Yanaka). Hillside reshaped so no ground slope in the district exceeds KG_SLOPE, before any road is laid.
+KG_SLOPE = 0.11
+def _regrade(H, rect, slope, fade):
+    x0, y0, x1, y1 = [int(round(v * PX)) for v in rect]
+    X0, Y0, X1, Y1 = x0 - fade, y0 - fade, x1 + fade, y1 + fade
+    A = H[Y0:Y1, X0:X1].astype(np.float32)
+    step = slope * 4.0
+    k = np.array([[1.4142, 1, 1.4142], [1, 0, 1], [1.4142, 1, 1.4142]], np.float32) * step
+    def envelope(F):  # largest step-Lipschitz surface below F
+        F = F.copy()
+        for _ in range(2000):
+            P = np.pad(F, 1, mode="edge"); G = F
+            for di in range(3):
+                for dj in range(3):
+                    if di == 1 and dj == 1: continue
+                    G = np.minimum(G, P[di:di + F.shape[0], dj:dj + F.shape[1]] + k[di, dj])
+            if np.abs(G - F).max() < 0.01: return G
+            F = G
+        return F
+    L = (envelope(A) - envelope(-A)) / 2.0
+    yy_, xx_ = np.mgrid[Y0:Y1, X0:X1]
+    dd = np.hypot(np.maximum(np.maximum(x0 - xx_, xx_ - x1), 0), np.maximum(np.maximum(y0 - yy_, yy_ - y1), 0))
+    w = np.clip(1 - dd / fade, 0, 1); w = w * w * (3 - 2 * w)
+    H = H.copy(); H[Y0:Y1, X0:X1] = A * (1 - w) + L * w
+    return H
+H = _regrade(H, (770, 275, 1070, 515), KG_SLOPE, 40).astype(H.dtype)
 TERRAIN_RAW = H.copy()
 
 def terrain_at(x, y, T=None):
@@ -351,6 +377,20 @@ for _i, _d in enumerate(_sbd):
     if _i in (11, 33, 31): continue  # v4.19: sb_031 hugged the square's south edge; v4.18: sb_011 doubled sb_008 and folded back; sb_033 lay inside a junction
     CITY_STREETS.append((f"sb_{_i:03d}", _nmx, _cl, _path))
     STREET_WIDTH[f"sb_{_i:03d}"] = _d["width"]  # v4.16: Ginmon's two avenues (class local: no rails in town)
+# v4.20 (M3e): Kirigaoka from OpenStreetMap (Yanaka, Tokyo, 3.57 studs/m). Real streets and back lanes; names are placeholders.
+_kgd = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data_kirigaoka.json")))
+_KG_BIG = ["Ume Avenue", "Kirigaoka Avenue", "Tsubaki Avenue", "Fujimi Avenue", "Shirakaba Avenue", "Akebono Avenue"]
+_KG_A = ["Cedar", "Lantern", "Plum", "Moss", "Heron", "Persimmon", "Camellia", "Bellflower", "Chestnut", "Willow", "Maple", "Swallow", "Ginkgo", "Iris", "Wisteria", "Bamboo", "Peony", "Cicada", "Firefly", "Quince"]
+_KG_B = ["Lane", "Slope", "Walk", "Alley", "Steps Road", "Row", "Way"]
+_kb = _ks = 0
+_kgd["roads"].sort(key=lambda d_: ({"R": 0, "L": 1}.get(d_["kind"], 2), -d_["width"]))  # loop and links first: others pin to them
+for _i, _d in enumerate(_kgd["roads"]):
+    _path = "M" + " L".join(f"{x},{y}" for x, y in _d["plan"])
+    if _d["width"] >= 36: _nmx = _KG_BIG[_kb % len(_KG_BIG)]; _kb += 1; _cl = "local"
+    else: _nmx = f"{_KG_A[_ks % 20]} {_KG_B[(_ks // 20 + _ks) % 7]}"; _ks += 1; _cl = "alley"
+    if _d["kind"] == "R": _nmx = "Kirigaoka Loop"
+    CITY_STREETS.append((f"kg_{_i:03d}", _nmx, _cl, _path))
+    STREET_WIDTH[f"kg_{_i:03d}"] = _d["width"]
 for sid, sname, scls, sd in CITY_STREETS:
     road(sid, sname, scls, "ground", sd, width=STREET_WIDTH.get(sid))
 
@@ -625,7 +665,7 @@ order += LATE_BRIDGES
 # v4.8: connect dead ends. Every ground road end that doesn't touch another road is extended straight to the
 # nearest road if that is within 300 studs and roughly ahead (<= 70 deg). Ends that can't connect are listed
 # as dead ends: a turnaround pad, or a barrier where the road will continue into an OSM zone in M3.
-OSM_RECTS = [(770, 275, 1070, 515)]  # Kirigaoka (plan units); v4.17: Shinbaya Core is built
+OSM_RECTS = []  # v4.20: Kirigaoka is built too
 NO_EXTEND = {"pier_1", "pier_2", "pier_3", "pier_4", "beach_rd", "market_st", "market_st_2", "r4_access", "r5_access", "r6_access", "r7_access"}
 def _segd(pt, Q):
     if len(Q) < 2: return (np.hypot(*(Q[0] - pt)) if len(Q) else 1e9), (Q[0] if len(Q) else pt)
@@ -908,6 +948,57 @@ for r in order:
     if ends[0] is None and ends[1] is None: continue
     a = ends[0] if ends[0] is not None else ends[1]; b = ends[1] if ends[1] is not None else ends[0]
     t = np.linspace(0, 1, len(r["P"])); r["h"] = a + (b - a) * t + {"shrine_rd_br1": 8}.get(r["id"], 0) * np.sin(np.pi * t)
+# v4.20: Kirigaoka heights come from the reshaped hillside itself (smoothed), so every junction agrees by construction.
+# Where a street meets an older road, the difference is taken up at KG_K grade.
+KG_K = 0.07  # extra grade used to take up the difference
+_kgT = cv2.GaussianBlur(TERRAIN_RAW.astype(np.float32), (0, 0), 6)
+def _kgh(P):
+    mx = (P[:, 0] * PX - 0.5).astype(np.float32).reshape(1, -1); my = (P[:, 1] * PX - 0.5).astype(np.float32).reshape(1, -1)
+    return cv2.remap(_kgT, mx, my, cv2.INTER_LINEAR)[0].astype(float)
+_kg = [r for r in order if r["id"].startswith("kg_")]
+_old = [q for q in order if q["mode"] == "ground" and not q["id"].startswith("kg_")]
+for q in _old:  # an older road that ENDS in a Kirigaoka street moves its end to the hillside, eased over up to 700 studs
+    for e in (0, -1):
+        p = q["P"][e]
+        near = [r for r in _kg if np.hypot(*(r["P"] - p).T).min() * SCALE < r["width"] / 2 + q["width"] / 2 + 8]
+        if not near: continue
+        d_ = float(_kgh(q["P"][[e]])[0] - q["h"][e])
+        arc = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(q["P"], axis=0).T))]) * SCALE
+        if e == -1: arc = arc[-1] - arc
+        L_ = min(700.0, 0.85 * arc.max())
+        if abs(d_) < 0.5 or L_ < 32: continue
+        t_ = np.clip(1 - arc / L_, 0, 1)
+        old_h = q["h"].copy(); q["h"] = q["h"] + d_ * t_
+        for o_ in _old:  # roads that end on the moved stretch follow it
+            if o_ is q: continue
+            for e2 in (0, -1):
+                dd = np.hypot(*(q["P"] - o_["P"][e2]).T); k = int(dd.argmin()); d2 = float(q["h"][k] - old_h[k])
+                if dd[k] * SCALE > q["width"] / 2 + 8 or abs(d2) < 0.5 or abs(o_["h"][e2] - old_h[k]) > 2: continue
+                a2 = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(o_["P"], axis=0).T))]) * SCALE
+                if e2 == -1: a2 = a2[-1] - a2
+                o_["h"] = o_["h"] + d2 * np.clip(1 - a2 / min(500.0, 0.85 * a2.max()), 0, 1)
+                print("KG FOLLOW", o_["id"], "on", q["id"], round(d2, 1))
+        g_ = np.abs(np.diff(q["h"])) / np.maximum(np.hypot(*np.diff(q["P"], axis=0).T) * SCALE, 1.0)
+        print("KG END", q["id"], e, round(d_, 1), "over", round(L_), "max grade", round(float(g_.max()), 3))
+_anch = []  # (point, height difference) where Kirigaoka streets meet older roads
+for r in _kg:
+    base = _kgh(r["P"])
+    for i, p in enumerate(r["P"]):
+        for q in _old:
+            dd = np.hypot(*(q["P"] - p).T); k = int(dd.argmin())
+            if dd[k] * SCALE < q["width"] / 2 + 8: _anch.append((p, float(q["h"][k]) - base[i]))
+_AP = np.array([a_[0] for a_ in _anch]); _AD = np.array([a_[1] for a_ in _anch])
+for r in _kg:
+    h = _kgh(r["P"])
+    for i, p in enumerate(r["P"]):
+        dd = np.hypot(*(_AP - p).T) * SCALE
+        k = int(dd.argmin())
+        if dd[k] < 6: h[i] += float(_AD[k]); continue
+        h[i] += max(0.0, float((_AD - KG_K * dd).max())) + min(0.0, float((_AD + KG_K * dd).min()))
+    r["h"] = h
+    g_ = np.abs(np.diff(h)) / np.maximum(np.hypot(*np.diff(r["P"], axis=0).T) * SCALE, 1.0)
+    r["achieved_grade"] = float(g_.max()) if len(g_) else 0.0
+print("KG ANCHORS", len(_anch), "max diff", round(float(np.abs(_AD).max()), 1))
 # ---------------------------------------------------------------- flatten terrain under ground roads
 R = np.zeros((RES, RES), np.float32); M = np.zeros((RES, RES), np.uint8)
 for r in order:
@@ -997,17 +1088,26 @@ def rect_hits(c, look, placed):
     if water[min(ci, RES - 1), min(cj, RES - 1)]: return True
     return False
 plots = []; pending_plots = []
-OSM_ZONES = [(770, 275, 1070, 515, "Kirigaoka")]  # v4.17: Shinbaya is built, its plots are placed now
+def _plan_poly(P): return np.array(P, np.float32)
+KG_GREEN = [_plan_poly(p) for p in _kgd["parks"] + _kgd["temples"]]
+def in_green(c, look):
+    pr = plot_rect(c, look)
+    pts_ = [c] + list(pr) + [(pr[i] + pr[(i + 1) % 4]) / 2 for i in range(4)]
+    return not (782 <= c[0] <= 1058 and 287 <= c[1] <= 503) or any(cv2.pointPolygonTest(g, (float(p[0]), float(p[1])), False) >= 0 for g in KG_GREEN for p in pts_)
+kg_roads = [r for r in order if r["id"].startswith("kg_")]
+OSM_ZONES = []  # v4.17: Shinbaya is built, its plots are placed now
 for i, (lx, ly) in enumerate(LOTS):
     oz = [z for z in OSM_ZONES if z[0] <= lx < z[2] and z[1] <= ly < z[3]]
     if oz:
         X, Z = to_studs(lx, ly); pending_plots.append(dict(district=oz[0][4], approx_pos=[r3(X), r3(Z)])); continue
     cands = []
-    for r in city_roads:
+    is_kg = 770 <= lx < 1070 and 262 <= ly < 515
+    for r in (kg_roads if is_kg else [q for q in city_roads if not q["id"].startswith("kg_")]):
+        if len(r["P"]) < 5: continue
         dd = np.hypot(r["P"][:, 0] - lx, r["P"][:, 1] - ly); k = int(dd.argmin()); cands.append((dd[k], r, k))
     cands.sort(key=lambda t: t[0])
     ok = None
-    for _, r, k0 in cands[:4]:
+    for _, r, k0 in cands[:(25 if is_kg else 4)]:
         for dk in (0, 6, -6, 12, -12, 20, -20, 30, -30):
             k = int(np.clip(k0 + dk, 2, len(r["P"]) - 3))
             if any(np.hypot(*(r["P"][k] - np.array(dp[:2]))) * SCALE < dp[3] + 320 for key_, dps in DIP.items()
@@ -1017,7 +1117,7 @@ for i, (lx, ly) in enumerate(LOTS):
                 nn = n * side
                 c = r["P"][k] + nn * (r["width"] / 2 + 8 + PLOT_D / 2) / SCALE
                 look = -nn
-                if not rect_hits(c, look, plots):
+                if not rect_hits(c, look, plots) and not (is_kg and in_green(c, look)):
                     ok = dict(c=c, look=look, h=float(r["h"][k]) + 0.05, road=r["id"]); break
             if ok: break
         if ok: break
@@ -1025,8 +1125,10 @@ for i, (lx, ly) in enumerate(LOTS):
         print("PLOT FAIL", i, lx, ly); continue
     if 670 <= lx < 1030 and 560 <= ly < 920:  # v4.17: Shinbaya Core plots (were pending) get new ids after D25; existing ids never change
         _nsb = sum(1 for q in plots if q.get("sb")); ok["id"] = f"D{26 + _nsb:02d}"; ok["sb"] = True
+    elif is_kg:
+        _nkg = sum(1 for q in plots if q.get("kg")); ok["id"] = f"D{32 + _nkg:02d}"; ok["kg"] = True
     else:
-        ok["id"] = f"D{sum(1 for q in plots if not q.get('sb')) + 1:02d}"
+        ok["id"] = f"D{sum(1 for q in plots if not q.get('sb') and not q.get('kg')) + 1:02d}"
     plots.append(ok)
 # flatten terrain under plots (keep roads untouched)
 PM = np.zeros((RES, RES), np.uint8); PH = np.zeros((RES, RES), np.float32)
@@ -1081,7 +1183,7 @@ def fps(L, n):
     while len(ch) < min(n, len(L)):
         ch.append(max(L, key=lambda c: min(np.hypot(*(c["q"] - p["q"])) for p in ch)))
     return ch
-N_PER = {"Shinbaya": 6, "Mountains": 6, "Highway": 5, "Ginmon": 4, "Midtown": 4, "Docks": 4}
+N_PER = {"Kirigaoka": 6, "Shinbaya": 6, "Mountains": 6, "Highway": 5, "Ginmon": 4, "Midtown": 4, "Docks": 4}
 car_spawns = []
 for d, L in spawn_c.items():
     JX = [(470,215,170),(1000,250,180),(1112,256,150),(40,500,160),(200,740,160),(480,740,200),(262,500,160),(480,990,160),(630,1000,140)]
@@ -1147,7 +1249,7 @@ for r in order:
 _URB = [(670, 560, 1030, 920), (770, 275, 1070, 515), (380, 770, 580, 920), (488, 625, 640, 950), (345, 458, 473, 593),
         (305, 715, 378, 1000), (355, 600, 470, 710), (1055, 596, 1100, 946), (0, 928, 300, 1010)]
 meta = dict(
-    version="v4.18",
+    version="v4.20",
     street_zones=dict(note="Town street grids (studs, axis-aligned boxes x0,z0,x1,z1). A road sample inside one is a 'street': no guard rails there.",
                       boxes=[[r3(a * SCALE - HALF), r3(b * SCALE - HALF), r3(c * SCALE - HALF), r3(d * SCALE - HALF)] for a, b, c, d in _URB]),
     note="Generated from Car Game Road Plan v3 / Junction Plan v1. Points are road centrelines (X, Y, Z) in studs every ~16 studs; Y is the road surface height.",
@@ -1218,8 +1320,29 @@ def _scr_ring_mark():
                              crash_wall=dict(height=40.0, thickness=6.0, transparency=1.0, note="invisible, CanCollide, Anchored: a car at any speed cannot clear or pass through it")),
                 note="v4.19 (owner, 21 Dec): the expressway no longer crosses the square. Ring Cross splits into a one-way elevated roundabout (3 lanes; direction matches the expressway lane arrows: clockwise from above if traffic keeps left) at deck 75 (60 over the square). Inner 24 studs = parking balcony facing the square, separated from the lanes by a painted line, head-in bays about 12 wide. Pillars only at pillar_spots (y = ground); never on the square or any street. Nothing inside r 165 above the square.")
 SCR_RING_MARK = _scr_ring_mark()
+# v4.20: R2 / R3 homes move onto real Kirigaoka streets (beside the road, clear of every other road, plot and green)
+def _beside(x, y, taken):
+    best = None
+    for r in kg_roads:
+        for k in range(2, len(r["P"]) - 2):
+            t = r["P"][k + 1] - r["P"][k - 1]; t = t / max(np.hypot(*t), 1e-9); n = np.array([-t[1], t[0]])
+            for sd_ in (1, -1):
+                q = r["P"][k] + n * sd_ * (r["width"] / 2 + 14) / SCALE
+                d0 = np.hypot(*(q - (x, y)))
+                if best is not None and d0 >= best[0]: continue
+                if any(np.hypot(*(q - p)) * SCALE < 40 for p in taken): continue
+                if any(np.hypot(*(o["P"] - q).T).min() * SCALE < o["width"] / 2 + 8 for o in order if o["mode"] != "tunnel"): continue
+                if any(np.hypot(*(q - p["c"])) * SCALE < 95 for p in plots): continue
+                if any(cv2.pointPolygonTest(g, (float(q[0]), float(q[1])), False) >= 0 for g in KG_GREEN): continue
+                best = (d0, q)
+    return best[1]
+_taken = []
+for _a in ("R2", "R3"):
+    for _i, (x, y) in enumerate(homes[_a]):
+        q = _beside(x, y, _taken); _taken.append(q); homes[_a][_i] = (float(q[0]), float(q[1]))
+def _green(P): return [[r3(to_studs(x, y)[0]), r3(terrain_at(x, y, TER)), r3(to_studs(x, y)[1])] for x, y in P]
 markers = dict(
-    note="Heights are terrain height after road flattening. R2/R3 sit in Kirigaoka (OSM): move them onto real streets after the OSM import.",
+    note="Heights are terrain height after road flattening. v4.20: R2/R3 are on real Kirigaoka streets.",
     spawns=[dict(area=a, home=i + 1, pos=P3(x, y, 1)) for a, L in homes.items() for i, (x, y) in enumerate(L)],
     dealership_plots=[dict(id=p["id"], district=district_of(p["c"][0], p["c"][1], "local"), size=[PLOT_W, 1, PLOT_D],
                            pos=[r3(to_studs(*p["c"])[0]), r3(p["h"]), r3(to_studs(*p["c"])[1])],
@@ -1228,6 +1351,9 @@ markers = dict(
     scramble_plaza=dict(center=[r3(to_studs(*SCR_C)[0]), SCR_Y, r3(to_studs(*SCR_C)[1])], size=[SCR_W, SCR_W],
                         note="v4.18 (owner, 21 Dec): Shinbaya Scramble at life size (about 56 m) for car meets. One level paved square, top = center.Y, axis-aligned; every road inside it is level at that height. Zebra stripes on all 4 arms and both diagonals; no pillar, pole or prop inside it."),
     scramble_ring=SCR_RING_MARK,
+    kirigaoka=dict(park=dict(name="Sakura Park", polygons=[_green(p) for p in _kgd["parks"]]),
+                   temples=[_green(p) for p in _kgd["temples"]],
+                   note="v4.20: open green spaces, points are ground-level corners (studs) in order. Cars do not drive into them."),
     marketplace=dict(center=[r3(to_studs(*MKT_C)[0]), r3(MKT_Y), r3(to_studs(*MKT_C)[1])], size=[MKT_W, MKT_D],
                      entrance_from="market_access (west edge, from Market St)",
                      note="workspace.Marketplace is rebuilt here by tools/BuildMarketplace.luau with CENTER/LOT_TOP set to these values; ground already flattened to center.Y - 0.05"),
