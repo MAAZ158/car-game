@@ -4,7 +4,7 @@ Two-storey wooden row house (machiya) for the Kirigaoka back lanes and shopping 
 pivot at the foot (centre of the wall footprint, ground z = 0). Dark plank walls on a concrete foot with corner posts. Tiled roof with its
 ridge along the street, small wooden side gables, round tile rolls on the front slope, low ridge cap with round end tiles. A 0.40 m pent roof
 between the floors (rolls, tile ends, rafter ends). Upstairs: a 3.6 m lit window with two lowered bamboo blinds and a railing, lattice panels
-either side. Ground floor: a 2.4 m lattice sliding door (solid wood panels in the bottom third, lit bars above), a 1.1 m lattice window, a navy
+either side. Ground floor: a 2.4 m lattice sliding door (solid wood panels in the bottom third, flat lit bars above, half wood, half light), a 1.1 m lattice window, a navy
 door curtain in 5 panels with a round emblem, a wall lantern and a 1.2 m standing lantern, two plants, a bench, a dark brown drainpipe.
 Back: a simple door and a small window.
 

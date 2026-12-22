@@ -3,6 +3,15 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-22 — Kiri_RowHouse: lit door and window bars (branch `props`)
+**Done**
+- Door and right-window bars made nearly flat (2 cm deep, glow 1 cm behind, about 50 % wood and 50 % light). Recesses and the solid lower door panels unchanged.
+
+**Tested**
+- Every factory check passes: 1,160 of 1,200 triangles. Hero view: warm light shows between the bars of the door and the window.
+
+**Previews:** `Previews/2026-12-22_kiri-rowhouse/` (updated). **Next:** more Kirigaoka buildings.
+
 ## 2026-12-22 — Kiri_RowHouse: two-storey machiya (branch `props`)
 **Done**
 - `Kiri_RowHouse`: dark plank row house, roof ridge along the street with front tile rolls, pent roof between floors, lit upstairs window with lowered blinds, railing and lattice panels beside it, lattice sliding door (wood panels below, lit bars above) and window, navy 5-panel curtain, two lanterns, plants, bench, drainpipe; simple back door and window. Parts `Body` (box collider) and `Windows` (neon, one connected mesh).

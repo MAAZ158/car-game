@@ -76,12 +76,12 @@ for sx in (-1, 1):                                                     # dark co
 B.box(-1.0, 1.4, YF+.02, YF+.12, .02, .85, fw, "yZ", front=lambda a, b: sheet_uv("dark_planks", a*2.4, b))   # solid wooden panels, bottom third
 B.box(-1.0, 1.4, YF+.02, YF+.09, .85, .91, fw, "yzZ")                   # rail on top of them
 W.add([(-1.0, YF+.115, .91), (1.4, YF+.115, .91), (1.4, YF+.115, 2.5), (-1.0, YF+.115, 2.5)], [(0, 0)]*4, -Y)   # door glow, above the panels only
-for k in range(1, 32):                                                 # bars 4.5 cm wide every 7.5 cm: about 60 % wood, 40 % light
+for k in range(1, 32):                                                 # flat bars 3.75 cm wide every 7.5 cm
     x = -1.0+.075*k
-    if abs(x-.2) > .05: B.box(x-.0225, x+.0225, YF+.03, YF+.08, .91, 2.5, fw, "yx")
+    if abs(x-.2) > .05: B.box(x-.01875, x+.01875, YF+.085, YF+.105, .91, 2.5, fw, "yx")   # 2 cm deep, glow 1 cm behind, 50 % wood
 B.box(.17, .23, YF+.02, YF+.09, .91, 2.5, fw, "yxX")                    # meeting stile of the two doors
-for k in range(1, 15): x = 1.55+1.1*k/15; B.box(x-.0225, x+.0225, YF+.03, YF+.08, .8, 2.4, fw, "yx")
-B.box(1.55, 2.65, YF+.03, YF+.08, 1.58, 1.62, fw, "yzZ")
+for k in range(1, 15): x = 1.55+1.1*k/15; B.box(x-.0183, x+.0183, YF+.09, YF+.11, .8, 2.4, fw, "yx")
+B.box(1.55, 2.65, YF+.09, YF+.11, 1.58, 1.62, fw, "yzZ")
 CB = (.45-1/3, .45+1/3)                                                # door curtain: navy cloth, round emblem (the cell's crest at its own aspect) on the middle panel
 for i in range(5):                                                     # 5 panels edge to edge, the splits as thin dark lines
     x0 = -1.0+i*.48; a0, a1 = (0, 1) if i == 2 else (.03, .2)
