@@ -79,7 +79,7 @@ for _, b in tiles do
 		for iy = 1, ny do
 			local full = math.clamp((c.y - (y0 + (iy - 1) * 4)) / 4, 0, 1)
 			if full <= 0 then
-				if iy <= old then
+				if mats[ix][iy][iz] ~= Enum.Material.Water then -- M3g: also the crumbs under SOLID, or they hang over the lowered ground as cones
 					mats[ix][iy][iz], occ[ix][iy][iz] = Enum.Material.Air, 0
 				end
 			elseif full < 1 or iy >= old then

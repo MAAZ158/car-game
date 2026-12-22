@@ -5,7 +5,7 @@
 -- a ribbon: thin triangles whose surface turns smoothly from the plane into the road's own slope.
 -- BuildRoads leaves every road with builder = "kirigaoka" to this script.
 -- STEP 1: only clears what earlier versions built here (run it before the terrain patch and BuildRoads).
--- STEP 2: clears and builds, then opens the older roads' guard rails where a street or ribbon passes.
+-- STEP 2: clears and builds, opens the older roads' guard rails where a street or ribbon passes, then lowers ground that shows over its parts.
 local STEP = 1
 assert(game.PlaceId == 101347881120570, "BuildKirigaoka: wrong place, only CarGame_MapV2 (101347881120570)")
 local CS, H = game:GetService("CollectionService"), game:GetService("HttpService")
@@ -111,6 +111,90 @@ for i, r in K.roads do
 	end
 end
 
+-- A ribbon that leaves an older road at a flat angle runs beside or under its slab for a while: there it takes the older road's height, up to
+-- the section where its centre is clear of the slab; from there one smooth curve goes down to the last section that touches a street.
+local FOLLOW = { kgc_hakuren_link = "hakuren_rd" }
+local roadText = {}
+while data:FindFirstChild("Part" .. #roadText + 1) do
+	table.insert(roadText, data["Part" .. #roadText + 1].Value)
+end
+local oldRoads = {}
+for _, r in H:JSONDecode(table.concat(roadText)).roads do
+	oldRoads[r.id] = r
+end
+local function nearLine(P, x: number, z: number): (number, number) -- distance to a line of { x, y, z } points and its height there
+	local bd, by = math.huge, 0
+	for i = 2, #P do
+		local a, b = P[i - 1], P[i]
+		local dx, dz = b[1] - a[1], b[3] - a[3]
+		local t = math.clamp(((x - a[1]) * dx + (z - a[3]) * dz) / math.max(dx * dx + dz * dz, 0.01), 0, 1)
+		local d = math.sqrt((a[1] + dx * t - x) ^ 2 + (a[3] + dz * t - z) ^ 2)
+		if d < bd then
+			bd, by = d, a[2] + (b[2] - a[2]) * t
+		end
+	end
+	return bd, by
+end
+for _, r in K.ribbons do
+	local old = oldRoads[FOLLOW[r.id] or ""]
+	if old then
+		local S, n = r.secs, #r.secs
+		local first, last = 1, n -- last section with a corner on a street; first one whose centre is on the older road
+		for k = 1, n do
+			for i = 1, 7, 3 do
+				for _, st in K.roads do
+					for j = 2, #st.pts do
+						local a, b = st.pts[j - 1], st.pts[j]
+						local d = nearLine({ { a[1], 0, a[2] }, { b[1], 0, b[2] } }, S[k][i], S[k][i + 2])
+						if d < st.w / 2 + 1 then
+							first = math.max(first, k)
+						end
+					end
+				end
+			end
+			if last == n and nearLine(old.points, S[k][4], S[k][6]) < old.width / 2 + 2 then
+				last = k
+			end
+		end
+		local arc = { 0 }
+		for k = 2, n do
+			arc[k] = arc[k - 1] + math.sqrt((S[k][4] - S[k - 1][4]) ^ 2 + (S[k][6] - S[k - 1][6]) ^ 2)
+		end
+		local along = {}
+		for k = last, n do
+			local _, y = nearLine(old.points, S[k][4], S[k][6])
+			along[k] = y
+		end
+		local L = arc[last] - arc[first]
+		local y0, y1 = S[first][5], along[last]
+		local m0, m1 = (y0 - S[first - 1][5]) / (arc[first] - arc[first - 1]), (along[last + 1] - y1) / (arc[last + 1] - arc[last])
+		for k = first + 1, n do
+			if k >= last then
+				for i = 1, 7, 3 do
+					local _, y = nearLine(old.points, S[k][i], S[k][i + 2])
+					S[k][i + 1] = math.max(S[k][i + 1], y - 0.02)
+				end
+			else
+				local t = (arc[k] - arc[first]) / L
+				local y = y0 * (1 + 2 * t) * (1 - t) ^ 2 + y1 * t * t * (3 - 2 * t) + m0 * L * t * (1 - t) ^ 2 - m1 * L * t * t * (1 - t)
+				local c = S[k][5]
+				S[k][2], S[k][5], S[k][8] = y + (S[k][2] - c) * (1 - t), y, y + (S[k][8] - c) * (1 - t)
+			end
+		end
+	end
+end
+
+for _, r in K.ribbons do -- each ribbon runs 4 on into the older road, 0.06 under it: no wedge gap where their ends are not quite parallel
+	local S, q = r.secs, {}
+	for i = 1, 9 do
+		local a, b = S[#S - 1], S[#S]
+		local c = (i - 1) // 3 * 3
+		local len = math.sqrt((b[c + 1] - a[c + 1]) ^ 2 + (b[c + 3] - a[c + 3]) ^ 2)
+		q[i] = b[i] + (b[i] - a[i]) / math.max(len, 1) * 4 - (if i % 3 == 2 then 0.06 else 0)
+	end
+	table.insert(S, q)
+end
+
 -- Ribbons: secs[k] = left, centre, right (x, y, z each). The mini map draws only Roads, so each gets thin hidden slabs there too.
 for _, r in K.ribbons do
 	local S = {}
@@ -151,19 +235,21 @@ end
 local lines = {}
 for _, r in K.roads do
 	for k = 2, #r.pts do
-		table.insert(lines, { r.pts[k - 1][1], r.pts[k - 1][2], r.pts[k][1], r.pts[k][2], r.w / 2 })
+		local a, b = r.pts[k - 1], r.pts[k]
+		table.insert(lines, { a[1], a[2], b[1], b[2], r.w / 2, at(a[1], a[2], 0).Y, at(b[1], b[2], 0).Y })
 	end
 end
 for _, r in K.ribbons do
 	for k = 2, #r.secs do
-		table.insert(lines, { r.secs[k - 1][4], r.secs[k - 1][6], r.secs[k][4], r.secs[k][6], r.w / 2 })
+		local a, b = r.secs[k - 1], r.secs[k]
+		table.insert(lines, { a[4], a[6], b[4], b[6], r.w / 2, a[5], b[5] })
 	end
 end
-local function onStreet(p: Vector3): boolean
+local function onStreet(p: Vector3): boolean -- p: the rail's foot; a street more than 2 below it runs past the older road's edge, the rail stays
 	for _, l in lines do
 		local dx, dz = l[3] - l[1], l[4] - l[2]
 		local t = math.clamp(((p.X - l[1]) * dx + (p.Z - l[2]) * dz) / math.max(dx * dx + dz * dz, 0.01), 0, 1)
-		if (l[1] + dx * t - p.X) ^ 2 + (l[2] + dz * t - p.Z) ^ 2 < (l[5] - 0.5) ^ 2 then
+		if (l[1] + dx * t - p.X) ^ 2 + (l[2] + dz * t - p.Z) ^ 2 < (l[5] - 0.5) ^ 2 and p.Y - (l[6] + (l[7] - l[6]) * t) < 2 then
 			return true
 		end
 	end
@@ -179,7 +265,7 @@ for _, f in { "Expressway", "Touge", "JunctionProps" } do
 			local keep, hit, from = {}, false, nil
 			for k = 1, n do
 				local o = (k - 0.5) * len / n - len / 2
-				if onStreet((p.CFrame * (if alongX then CFrame.new(o, 0, 0) else CFrame.new(0, 0, o))).Position) then
+				if onStreet((p.CFrame * (if alongX then CFrame.new(o, -p.Size.Y / 2, 0) else CFrame.new(0, -p.Size.Y / 2, o))).Position) then
 					hit = true
 					if from then
 						table.insert(keep, { from, (k - 1) * len / n - len / 2 })
@@ -205,5 +291,118 @@ for _, f in { "Expressway", "Touge", "JunctionProps" } do
 		end
 	end
 end
-return ("BuildKirigaoka: %d street slabs, %d discs, %d ribbon wedges, %d ground tiles, %d green wedges, %d rail/kerb pieces opened (%d old parts removed)"):format(
-	made.slabs, made.discs, made.ribbon, made.tiles, made.green, made.rails, cleared)
+-- Ground over these parts: BuildRoads banks the older roads without knowing the ribbons (Hakuren Road's bank lay up to 15 over its link).
+-- Every voxel column that shows over a part made here goes below it; beside a ribbon the bank keeps at most a 45 degree slope.
+local terrain, SHOULDER, LIFT = workspace.Terrain, 16, 2 -- LIFT: Studio draws a column's surface 2 over its filled height
+local partRay, groundRay = RaycastParams.new(), RaycastParams.new()
+partRay.FilterType, groundRay.FilterType = Enum.RaycastFilterType.Include, Enum.RaycastFilterType.Include
+local solid = {}
+for _, name in { "Kirigaoka", "Roads", "Expressway", "Touge", "Plots" } do
+	table.insert(solid, city:FindFirstChild(name))
+end
+partRay.FilterDescendantsInstances, groundRay.FilterDescendantsInstances, groundRay.IgnoreWater = solid, { terrain }, true
+local BX0, BZ0, BX1, BZ1 = K.box[1], K.box[2], K.box[3], K.box[4]
+local spans = {} -- ribbon centre pieces: a, b, half width
+for _, r in K.ribbons do
+	for k = 2, #r.secs do
+		local a, b = r.secs[k - 1], r.secs[k]
+		table.insert(spans, { Vector3.new(a[4], a[5], a[6]), Vector3.new(b[4], b[5], b[6]), r.w / 2 })
+		for _, q in { a, b } do
+			for i = 1, 7, 3 do
+				BX0, BX1 = math.min(BX0, q[i] - SHOULDER), math.max(BX1, q[i] + SHOULDER)
+				BZ0, BZ1 = math.min(BZ0, q[i + 2] - SHOULDER), math.max(BZ1, q[i + 2] + SHOULDER)
+			end
+		end
+	end
+end
+local TILE = 256
+local lowered, showing, clock = 0, 0, os.clock()
+local left = {}
+local function bankTop(x: number, z: number): number? -- the highest ground allowed beside a ribbon
+	local best
+	for _, s in spans do
+		local d = (s[2] - s[1]) * Vector3.new(1, 0, 1)
+		local t = math.clamp((Vector3.new(x, 0, z) - s[1] * Vector3.new(1, 0, 1)):Dot(d) / d:Dot(d), 0, 1)
+		local p = s[1]:Lerp(s[2], t)
+		local off = math.max(0, math.sqrt((p.X - x) ^ 2 + (p.Z - z) ^ 2) - s[3])
+		if off < SHOULDER then
+			best = math.min(best or math.huge, p.Y + off - 1)
+		end
+	end
+	return best
+end
+for pass = 1, 6 do
+	showing = 0
+	table.clear(left)
+	for tx = math.floor(BX0 / 4) * 4, BX1, TILE do
+		for tz = math.floor(BZ0 / 4) * 4, BZ1, TILE do
+			local todo, lo, hi = {}, math.huge, -math.huge
+			local near = false
+			for _, s in spans do
+				near = near or (s[1].X > tx - 60 and s[1].X < tx + TILE + 60 and s[1].Z > tz - 60 and s[1].Z < tz + TILE + 60)
+			end
+			for x = tx + 2, tx + TILE - 2, 4 do
+				if os.clock() - clock > 0.1 then
+					task.wait()
+					clock = os.clock()
+				end
+				for z = tz + 2, tz + TILE - 2, 4 do
+					local cap, top, older, plot = math.huge, -math.huge, false, false
+					local over = false
+					for _, o in { { 0, 0 }, { -1.9, -1.9 }, { 1.9, -1.9 }, { -1.9, 1.9 }, { 1.9, 1.9 } } do
+						local from = Vector3.new(x + o[1], 400, z + o[2])
+						local part, ground = workspace:Raycast(from, Vector3.new(0, -500, 0), partRay), workspace:Raycast(from, Vector3.new(0, -500, 0), groundRay)
+						local g = if ground then ground.Position.Y else -math.huge
+						top = math.max(top, g)
+						if part and CS:HasTag(part.Instance, TAG) then
+							cap = math.min(cap, part.Position.Y - 1)
+							over = over or g > part.Position.Y - 0.1
+							if g < part.Position.Y - 1.6 then
+								break -- well under it: no need for the corners
+							end
+						elseif part then
+							older = true
+							plot = plot or part.Instance:IsDescendantOf(city.Plots)
+						end
+					end
+					if cap == math.huge and near and not plot and (not older or pass > 2) then -- ground under an older road can hold up its neighbours
+						cap = bankTop(x, z) or cap
+						over = top > cap + 1
+					end
+					if over and not plot then -- half under an older road: still lowered, its slab hides the rest
+						showing += 1
+						table.insert(left, ("%d,%d +%.1f"):format(x, z, top - cap))
+						local y = cap - LIFT - (pass - 1) * 0.5
+						table.insert(todo, { x, z, y })
+						lo, hi = math.min(lo, y), math.max(hi, top)
+					end
+				end
+			end
+			if #todo > 0 then
+				local y0, y1 = math.floor(lo / 4) * 4 - 4, math.ceil(hi / 4) * 4 + 8
+				local region = Region3.new(Vector3.new(tx, y0, tz), Vector3.new(tx + TILE, y1, tz + TILE))
+				local mats, occ = terrain:ReadVoxels(region, 4)
+				for _, c in todo do
+					local ix, iz = (c[1] - tx + 2) / 4, (c[2] - tz + 2) / 4
+					for iy = 1, (y1 - y0) / 4 do
+						local full = math.clamp((c[3] - (y0 + (iy - 1) * 4)) / 4, 0, 1)
+						if full < occ[ix][iy][iz] and mats[ix][iy][iz] ~= Enum.Material.Water then
+							occ[ix][iy][iz] = full
+							if full == 0 then
+								mats[ix][iy][iz] = Enum.Material.Air
+							end
+						end
+					end
+				end
+				terrain:WriteVoxels(region, 4, mats, occ)
+				lowered += #todo
+			end
+		end
+	end
+	if showing == 0 then
+		break
+	end
+	task.wait(0.3) -- terrain rays see an edit only after a frame
+end
+return ("BuildKirigaoka: %d street slabs, %d discs, %d ribbon wedges, %d ground tiles, %d green wedges, %d rail/kerb pieces opened (%d old parts removed); ground lowered at %d columns, %d still showing [%s]"):format(
+	made.slabs, made.discs, made.ribbon, made.tiles, made.green, made.rails, cleared, lowered, showing, table.concat(left, "; ", 1, math.min(#left, 30)))

@@ -1,7 +1,7 @@
 # Map v2: how the map is made (workflow, data, tools, status)
 
 A self-contained overview of the new map for the Roblox car game: what it is, how it is produced, how it is
-built in Roblox Studio, how it is checked, and where it stands. State as of **22 Dec 2026, data v4.21, stage M3f**
+built in Roblox Studio, how it is checked, and where it stands. State as of **22 Dec 2026, data v4.22, stage M3g**
 (branch `map-v2`; not yet driven by hand).
 
 All sizes are Roblox **studs**. Y is height, **north is −Z**. Images are in `Assets/Previews/` and are linked below
@@ -103,6 +103,7 @@ Assets/City/Map/
                           M3b: the same for Shinbaya (Shinbaya_Streets), Town_Kerbs where rails were removed
     BuildScrambleRing.luau  M3d: the Scramble Ring over Shinbaya Scramble (deck, balcony bays, glass railings, invisible
                           crash walls and lids, pillars, lights); BuildRoads skips scr_ring when the markers have scramble_ring
+    BuildKirigaoka.luau      M3g: Kirigaoka's streets, discs, ribbons and ground tiles, all in one sloping plane
     BuildKirigaokaPark.luau  M3e: paints Kirigaoka's park and temple grounds, plants the park trees
     LevelPlots.luau       M3b: run after BuildDealerships; clears ground over each plot pad, skirts under its edges,
                           paves a driveway to the road (tagged MapV2Plot, replaced on a rerun)
@@ -240,6 +241,10 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 | M1g | v4.8 | Owner's test-drive fixes: curve wedges, junction pads, turnaround pads, barriers; 55 loose road ends joined or trimmed in the data; mini map split into chunks | open ends FAIL: 12 (8 in the data, 4 pier ends with kerbs); junction step FAIL: 44 pairs (0.02%) at 14 places, max 1.08; all other gates pass; mini map 196,453 in 2 chunks |
 | M1h | v4.9 | Road ends snap to centrelines, midtown_2 / torii_lane / r7_access fixed in the data; terrain sweep, square pads at right-angle turns | open ends PASS; junction step FAIL: 43 pairs (0.02%) at 16 places, max 1.08; all other gates pass; mini map 193,983 in 2 chunks |
 | M1i | v4.10 | Mountain spring and stream above Ryusei Falls; fold-backs fixed and OSM-bound stubs kept in the data; corner patches | junction step FAIL: 48 pairs (0.02%) at 16 places, max 1.08; stream surface 4–14 below the expected height; all other gates pass; mini map 194,720 in 2 chunks |
+
+### M3g results
+Data v4.22: Kirigaoka is one plane with an 8.3% grade. Streets are flat slabs in that plane with a round disc at each bend, and ribbons of
+wedges join the nine older roads. Parts went from 159,507 to 124,136. Full numbers and what is left are in `Assets/PROGRESS_ASSETS.md`.
 
 ### M3f results
 Data v4.21: Kirigaoka cleanup. Full numbers and the lips that are left are in `Assets/PROGRESS_ASSETS.md`.
@@ -547,6 +552,14 @@ buildings → M5 vegetation and street furniture → M6 lighting and optimisatio
 
 All greybox: flat colours, no buildings yet except the dealerships and the Marketplace. Some shots show Studio's
 editor gizmo (coloured arrows or balls); ignore them.
+
+### M3g (data v4.22, Kirigaoka as one hillside)
+![Kirigaoka from above](../../../Previews/2026-12-22_map-M3g/01_top_view.jpg)
+The pale streaks are Roblox's low-detail distant terrain; they are not there up close.
+
+![West side of the loop](../../../Previews/2026-12-22_map-M3g/04_owner_spot_3.jpg)
+![North side of the loop](../../../Previews/2026-12-22_map-M3g/05_owner_spot_4.jpg)
+![D32](../../../Previews/2026-12-22_map-M3g/06_D32_side.jpg)
 
 ### M3f (data v4.21, Kirigaoka cleanup)
 ![Kirigaoka from above](../../../Previews/2026-12-22_map-M3f/1-kirigaoka_from_above.jpg)

@@ -3,6 +3,63 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-22 — Map M3g: data v4.22, Kirigaoka as one even hillside (branch `map-v2`)
+- **Time:** about 33 min (12:42–13:14). No terrain import, no full rebuild. Not saved in Studio yet when this was written.
+- **Built:** 498 street slabs, 404 discs, 1,808 ribbon wedges, 451 ground tiles, 130 green wedges. Then markers, D32–D36, LevelPlots,
+  150 park trees, and invisible map slabs under all nine ribbons.
+- **Terrain patch v4.22:** 389,654 columns, worst check 0.36.
+- **Parts: 159,507 → 124,136** (35,371 fewer).
+
+  | | Expressway | JunctionProps | Roads | Touge | Kirigaoka | Plots | Park | Markers | SpawnPoints | Signs |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | Before | 106,473 | 32,697 | 16,361 | 2,909 | – | 587 | 300 | 85 | 59 | 36 |
+  | After | 70,748 | 32,514 | 13,944 | 2,905 | 2,865 | 680 | 300 | 85 | 59 | 36 |
+
+  Compared with the backup: outside the district no kind of part changed by more than 10.
+- **Checks:**
+  - **Flatness, every 8 studs, centre and both edges:** 17,139 samples, 0 holes, 0 terrain. Under 0.1 off the plane except 6 samples:
+    3 where D36's driveway lies over kg_027 near (3206, −2106), up to 1.27; and 3 at bend corners, 0.30 low
+    (kg_004 (1739, −1003), kg_015 (1866, −2037), kg_059 (2510, −2125)).
+  - **Joins:** eight ribbons have steps up to 0.19 and are at most 15.1% steep. One centre sample on `kgc_h2_2` steps 0.42 at (3778, −639).
+    A few single rays fell through hairline seams.
+  - **`kgc_hakuren_link`:** centre and right lanes step 0.08 at most, 14.9% steep. **The left edge still meets Hakuren's kerb and slab:**
+    5.3 at (3678, −2483), 1.2 halfway to the left at (3708, −2486). The link leaves Hakuren at too flat an angle.
+  - **Terrain or grass through streets, ribbons and tiles:** 0.
+  - **Driveways D32–D36:** all reach their road, 0 holes, steps up to 0.39. Grades 11, 10, **24 (D34)**, 7 and 9%.
+  - **Pads against the hill:** D32's back edge stands about 12.5 above the ground, D35's back edge lies about 10.7 below it.
+- **Drives (KestrelGT bot):** no car rolled.
+
+  | Route | Speed (studs/s) | Worst jolt | Least upright |
+  |---|---|---|---|
+  | Loop, bends at 90 | 158 top | **9.91, ran off the road** | 0.73 |
+  | Loop, bends at 50 | 158 top | 0.74 | 0.99 |
+  | kirigaoka_e, bamboo_lane, kn_1, hanamori_rd, h2_2 | 45 | 0.48–0.86 | 0.99 |
+  | kirigaoka_gate | 45 | 1.12 | 0.96 |
+  | hakuren_link | 35 | 0.49 | 0.99 |
+  | th_1 | 45, then 25 | **5.22**, then 0.23 | 0.97, then 0.99 |
+  | kirigaoka_w | 45, then 25 | **9.13**, then 0.39 | 0.92, then 0.99 |
+  | kg_012 and kg_014 uphill | 45 | 0.25 and 0.18 | 1.00 |
+
+  In the three bad runs the bot took the bend too fast and slid off the loop's outer edge, where the ground is 0.7–1.5 lower. With slower
+  bends it stayed on the paving. The loop has no kerb or rail on that side.
+- **Changed from the task file, all in the scripts:**
+  - **ApplyTerrainPatch:** also clears voxels that are 2% full or less. They were left hanging as cones through the tiles. (1,260 of them were
+    cleared in the place directly, because the patch had already run.)
+  - **BuildKirigaoka:** lowers ground that still shows after the build (Hakuren's bank buried its link by up to 15). The Hakuren link follows
+    Hakuren's height until it is clear of its slab. Rails and kerbs open only where the street is less than 2 below them. Ribbons run 4 studs
+    on into the older road.
+  - **BuildScrambleRing:** trims the arms' DeckWalls at radius 261; it used to delete them whole, which is why they were missing. **This change
+    has not been run.** The four walls of `ring_cross` and `ring_cross_s` were put back in the place directly.
+- **Seen, not fixed:**
+  - From roughly 700 studs away, pale streaks of ground show across the streets. Up close they are gone and the scan finds nothing: it is
+    Roblox's low-detail distant terrain. The ground lies only 1–2 studs under the paving; lower ground would probably hide it.
+  - Small terrain spikes up to 3.2 high on the banks outside the loop, for example (2734, −2558). None on paving.
+- **Not measured:** the mini map data size (99 KB in M3f, limit 200 KB).
+- **For the map Claude:** steeper angle for `kgc_hakuren_link` at Hakuren, D36's driveway over kg_027, D34's 24% driveway, D32 and D35 pad
+  heights, a lower ground under the paving, a kerb or level verge outside the loop.
+- **Previews:** `Assets/Previews/2026-12-22_map-M3g/`. The owner's four spots are matched by eye, because the photos have no coordinates.
+- **Next:** the owner saves the place (File → Save) and drives it.
+
 ## 2026-12-22 — Map M3f: data v4.21, Kirigaoka cleanup (branch `map-v2`)
 - **Time:** about 23 min (11:33–11:56). No terrain import, no full rebuild.
 - **Terrain patch v4.21:** 65,973 columns, worst check 0.44.

@@ -51,6 +51,7 @@ end
 local function rOf(p: Vector3): number
 	return Vector3.new(p.X - C0.X, 0, p.Z - C0.Z).Magnitude
 end
+local ARM_GLASS = 261
 local ARM = { ring_cross = true, ring_cross_s = true }
 local EDGE_PARTS = { GuardRail = true, DeckWall = true, Kerb = true, Pillar = true, OsmBarrier = true, WallRail = true }
 for _, p in X:GetChildren() do
@@ -62,6 +63,26 @@ for _, p in X:GetChildren() do
 			local long = p.Size.Z >= p.Size.X and p.CFrame.LookVector * p.Size.Z / 2 or p.CFrame.RightVector * p.Size.X / 2
 			local r = math.min(rOf(p.Position + long), rOf(p.Position - long), rOf(p.Position))
 			if (p.Name == "Pillar" and r < 260) or r < R_OUT + 2 then
+				-- M3g: a wall can be 300 long (one per deck slab): keep it from ARM_GLASS outwards, where the ring's own arm railing ends
+				local a, b = p.Position - long, p.Position + long -- a: the end at the ring
+				if rOf(a) > rOf(b) then
+					a, b = b, a
+				end
+				if p.Name == "DeckWall" and rOf(b) > ARM_GLASS + 4 and p.Size.Z >= p.Size.X then
+					local lo, hi = 0, 1
+					for _ = 1, 20 do
+						local m = (lo + hi) / 2
+						if rOf(a:Lerp(b, m)) < ARM_GLASS then
+							lo = m
+						else
+							hi = m
+						end
+					end
+					local q = p:Clone()
+					q.Size = Vector3.new(p.Size.X, p.Size.Y, (b - a).Magnitude * (1 - hi))
+					q.CFrame = p.CFrame.Rotation + a:Lerp(b, (1 + hi) / 2)
+					q.Parent = X
+				end
 				p:Destroy()
 				removed += 1
 			end
