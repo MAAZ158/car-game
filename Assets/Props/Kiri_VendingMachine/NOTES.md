@@ -9,3 +9,4 @@ Snack vending machine with a lit sign, in yellow, light blue and pink. Plain sid
 - **Writing:** the sign says "vending machine" in Japanese, a general word, not a brand (Maaz's request). It comes from `lettering.png`. The snacks are made up.
 - `*_Palette*.png` is not needed in Roblox. Uses the `Faces` helpers in `../_KiriLamps/kit.py`.
 - Not tested in Roblox yet (scale, facing, glow, SurfaceAppearance).
+- **Before importing:** ask the open questions in `Assets/Props/ASK_BEFORE_IMPORT.md`.

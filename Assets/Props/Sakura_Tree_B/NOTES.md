@@ -5,3 +5,4 @@ Shared code: `../_Trees/kit.py`. Crown = separate foliage masses on branches; ev
 Only `Trunk` (the straight lower part) collides; roots, limbs and leaves do not. Leaf cards are one-sided: set DoubleSided in Studio (studio.json).
 LOD files (`_LOD.fbx`) are for trees far from the road. Textures are painted by build.py; nothing is taken from the photos.
 Not tested in Roblox yet.
+- **Before importing:** ask the open questions in `Assets/Props/ASK_BEFORE_IMPORT.md`.

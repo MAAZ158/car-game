@@ -8,3 +8,4 @@ Temple hall for the middle of the 4 temple courts, after Maaz's photos.
 - No name board. Offering box and bell rope added as the handover asks.
 - The box collider covers the steps and veranda: players can't walk up. Set `precise` on `Body` if they should.
 - Not tested in Roblox yet (scale, facing, SurfaceAppearance, glow).
+- **Before importing:** ask the open questions in `Assets/Props/ASK_BEFORE_IMPORT.md`.

@@ -8,3 +8,4 @@ Silver steel electric pole, after Maaz's photos (his colours: silver steel, blac
 - **Same turn for all:** the insulators are not mirror-symmetric. Every pole in a line and the wires between them need the same rotation; a pole turned 180 degrees misses the wires.
 - **Wires:** `Kiri_PowerWires` goes between two poles. Upper wires meet the insulators, lower cables the small rack at the side.
 - Not tested in Roblox yet (scale, facing, SurfaceAppearance).
+- **Before importing:** ask the open questions in `Assets/Props/ASK_BEFORE_IMPORT.md`.

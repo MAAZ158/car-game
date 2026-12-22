@@ -7,3 +7,4 @@ Tall four-storey pagoda for the shrine spot, after Maaz's photos.
 - **Placing:** the `SHRINE` marker (-3681, 130, -3341) is on a road junction, so the pagoda needs its own level spot beside it, at least 60 x 60 studs. The map has no plot there yet: the map Claude has to choose it.
 - The hull collider fills in the stairs and the space under the lowest roof: players can't walk up. Set `precise` on `Body` if they should.
 - Not tested in Roblox yet (scale, SurfaceAppearance, glow).
+- **Before importing:** ask the open questions in `Assets/Props/ASK_BEFORE_IMPORT.md`.

@@ -1,0 +1,15 @@
+# Ask before importing into Roblox
+
+**For any Claude that imports or places these props:** before you start, ask the person you work for every open question below that is about the models you are importing. Ask in simple words, show the preview, and wait for the answer. Don't choose for them. Write the answer and the date behind the question, then change `[ ]` to `[x]`.
+
+## Owner's yes needed first (drafts, not exported yet)
+- [ ] **White temple (`Kiri_TempleHall`):** is the look OK? Preview: `Assets/Previews/2026-12-22_kirigaoka-street/2_temple.jpg`. After a yes: set `"approved": true` and run the final build.
+- [ ] **Pagoda (`Kiri_Pagoda`):** is a pagoda at the shrine OK? It is not on the handover's list. Preview: `Assets/Previews/2026-12-22_kiri-pagoda-draft/both_colours.jpg`. After a yes: the same final build.
+
+## Ask when importing or placing
+- [ ] **Pagoda colour:** black with a green roof, or red with a black roof? Maaz keeps both: try both on the spot and use what suits best. It is one model with two colour maps.
+- [ ] **Pagoda spot:** where exactly? The `SHRINE` marker is on a road junction and the map has no plot there. It needs level ground of at least 60 x 60 studs.
+- [ ] **Stairs:** should players be able to walk up the temple's and the pagoda's stairs? Now they can't. If yes: `CollisionFidelity` of `Body` to `PreciseConvexDecomposition`.
+- [ ] **Cherry trees:** the old `Sakura_Tree` or the new, lighter `Sakura_Tree_B`? Preview: `Assets/Previews/2026-12-22_trees/sakura_old_vs_new.jpg`.
+- [ ] **Vending machine:** is the Japanese writing on its sign OK? It only says "vending machine", but the buildings list asks for no readable words.
+- [ ] **Poles and wires:** which streets get them? How to place and turn them is in the `NOTES.md` of `Kiri_PowerPole` and `Kiri_PowerWires`.

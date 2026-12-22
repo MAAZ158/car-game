@@ -3,6 +3,15 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-22 — Questions to ask before the Roblox import (branch `props`)
+**Done**
+- `Props/ASK_BEFORE_IMPORT.md`: every open question about Maaz's models in one list. **Whoever imports or places them: ask these first**, then write the answers in the file. Linked from `CATALOG.md` and the notes of the models concerned.
+
+**Tested**
+- Text only, no model changed.
+
+**Next:** the owner's yes for the temple and the pagoda, then their final builds.
+
 ## 2026-12-22 — Kiri_Pagoda: tall pagoda in two colours, draft (branch `props`)
 **Done**
 - `Kiri_Pagoda`: **draft, waiting for approval, not exported.** Four-storey pagoda after Maaz's photos: 55.4 x 55.4 x 87.9 studs, stone platform with stairs on all four sides, glowing lattice doors and windows. Two colour maps for the same mesh, Maaz keeps both: black wood with green tiles (main), red wood with black tiles.
