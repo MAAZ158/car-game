@@ -3,6 +3,20 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Kiri_GrandTemple: big three-storey red temple, draft (branch `props`)
+**Done**
+- `Kiri_GrandTemple`: **draft, waiting for approval, not exported.** Red wood, black tiled roofs, three storeys, gables, veranda and balconies, red front steps and white side stairs, after Maaz's photos. 108.9 x 82.2 x 74.6 studs.
+- **Map Claude:** Maaz picked the biggest temple court, middle at (2601.5, -1901). It fits the free circle there, but the court slopes: it needs a level terrace of about 115 x 90 studs.
+- **Owner:** do you want it there in place of the white hall? It is not on the handover's list.
+
+**Tested**
+- Every factory check that could run passes: 14,969 of 15,000 triangles, no loose pieces.
+
+**Problems**
+- Not tested in Roblox. `.claude/guard-private.txt` is missing on this PC, so the private-words check was skipped.
+
+**Previews:** `Previews/2026-12-23_kiri-grand-temple-draft/`. **Next:** the final build after approval.
+
 ## 2026-12-22 — Kiri_OldHouse: old house behind a garden wall (branch `props`)
 **Done**
 - `Kiri_OldHouse`: 8.40 m lot with a cream plaster garden wall (tiled top mitred at the corners, concrete foot all round), roofed gate with lattice doors folded open, planked two-storey house in the back right corner with a hip-and-gable roof (ridge front to back), short roof between the floors, paper-screen windows, railing with balusters, lit lattice door, lantern; tree, mossy ground, stepping stones, a pot. Parts `Body` (precise collider, so players can walk into the garden) and `Windows` (neon, one connected mesh).

@@ -1,0 +1,22 @@
+{
+  "name": "Kiri_GrandTemple",
+  "notes": "large three-storey red temple with black tiled roofs, for the biggest temple court of Kirigaoka. Red front steps under a gable, white stone stairs on both sides, veranda and balconies with railings",
+  "kind": "hard",
+  "size_m": [30.7, 23.0, 20.8],
+  "pivot": "base_centre",
+  "front": "-Y",
+  "parts": [
+    {"name": "Body", "material": "sheet", "collision": "precise"},
+    {"name": "Roofs", "material": "sheet", "collision": "hull"},
+    {"name": "Windows", "material": "glow", "collision": "none", "neon": true}
+  ],
+  "materials": {
+    "sheet": {"texture": "Kiri_GrandTemple_Sheet.png", "colour": [1, 1, 1], "normal": 0.6},
+    "glow": {"colour": [1.0, 0.84, 0.58]}
+  },
+  "triangles": 15000,
+  "lod_triangles": null,
+  "variants": 1,
+  "tags": [],
+  "approved": false
+}
