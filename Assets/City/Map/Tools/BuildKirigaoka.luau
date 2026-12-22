@@ -421,5 +421,30 @@ for pass = 1, 6 do
 	end
 	task.wait(0.3) -- terrain rays see an edit only after a frame
 end
-return ("BuildKirigaoka: %d corner wedges, %d ground edge wedges, %d lot walls, %d street slabs, %d discs, %d ribbon wedges, %d ground tiles, %d green wedges, %d rail/kerb pieces opened (%d old parts removed); ground lowered at %d columns, %d still showing [%s]"):format(
-	made.corners, made.edge, made.walls, made.slabs, made.discs, made.ribbon, made.tiles, made.green, made.rails, cleared, lowered, showing, table.concat(left, "; ", 1, math.min(#left, 30)))
+-- M3h: crumbs (voxels at most 2% full, drawn as cones) up to 400 round the district: this runs last, so also those BuildRoads left.
+local crumbs = 0
+for tx = math.floor((K.box[1] - 400) / 4) * 4, K.box[3] + 400, TILE do
+	for tz = math.floor((K.box[2] - 400) / 4) * 4, K.box[4] + 400, TILE do
+		local region = Region3.new(Vector3.new(tx, -60, tz), Vector3.new(tx + TILE, 440, tz + TILE))
+		local mats, occ = terrain:ReadVoxels(region, 4)
+		local n = 0
+		for ix = 1, #occ do
+			for iy = 1, #occ[1] do
+				for iz = 1, #occ[1][1] do
+					local m = mats[ix][iy][iz]
+					if occ[ix][iy][iz] <= 0.02 and m ~= Enum.Material.Air and m ~= Enum.Material.Water then
+						mats[ix][iy][iz], occ[ix][iy][iz] = Enum.Material.Air, 0
+						n += 1
+					end
+				end
+			end
+		end
+		if n > 0 then
+			terrain:WriteVoxels(region, 4, mats, occ)
+			crumbs += n
+		end
+		task.wait()
+	end
+end
+return ("BuildKirigaoka: %d corner wedges, %d ground edge wedges, %d lot walls, %d street slabs, %d discs, %d ribbon wedges, %d ground tiles, %d green wedges, %d rail/kerb pieces opened (%d old parts removed); ground lowered at %d columns, %d still showing [%s]; %d crumbs removed"):format(
+	made.corners, made.edge, made.walls, made.slabs, made.discs, made.ribbon, made.tiles, made.green, made.rails, cleared, lowered, showing, table.concat(left, "; ", 1, math.min(#left, 30)), crumbs)

@@ -1840,7 +1840,9 @@ do
 					for s = 0, L do
 						table.insert(spots, a:Lerp(b, s / L) + r * x)
 					end
-					for z = 0, rd.w / 2 - 1 do -- round b too: the outside of a bend lies beside neither segment
+					-- Round b too: the outside of a bend lies beside neither segment. Not round the road's last point (M3h): no bend there, and the
+					-- half disc stuck out past the far edge of the road it meets (h2_1 into h2_2), so the rail stepped round it.
+					for z = 0, if k == #rd.P then -1 else rd.w / 2 - 1 do
 						if x * x + z * z < (rd.w / 2 - 1) ^ 2 then
 							table.insert(spots, b + r * x + f * z)
 						end
@@ -2529,6 +2531,10 @@ do
 			end
 		end
 	end
+	local function pastEnd(other: any, h: any, q: Vector3): boolean -- past the road's own end there is no corridor
+		local P = other.P
+		return not other.r.closed and ((h.s < 0.5 and (q - P[1]):Dot(outDir(other, 1)) < 0) or (h.s > other.L - 0.5 and (q - P[#P]):Dot(outDir(other, #P)) < 0))
+	end
 	-- A mouth: in another road's corridor, and 14 studs further out still in it (so that road leaves on this side: the far edge
 	-- of a T and the outside of a hairpin stay railed).
 	local function inMouth(p: Vector3, out: Vector3, skip: { [any]: boolean }, rd: any): boolean
@@ -2537,16 +2543,8 @@ do
 			local lim = other.w / 2 + (if other.r.mode == "tunnel" then TUNNEL_GAP elseif other.r.cls == "ramp" or rd.r.cls == "ramp" then RAMP_GAP else RAIL_GAP)
 			if not skip[other] and h.d < lim and math.abs(p.Y - h.y) < RAIL_DROP then
 				local hq = near(q, 40 + RAIL_GAP)[other]
-				local P = other.P
-				if hq and hq.d < lim then
-					local beyond = false -- past the road's own end there is no corridor
-					if not other.r.closed then
-						local v0, v1 = q - P[1], q - P[#P]
-						beyond = (hq.s < 0.5 and v0:Dot(outDir(other, 1)) < 0) or (hq.s > other.L - 0.5 and v1:Dot(outDir(other, #P)) < 0)
-					end
-					if not beyond then
-						return true
-					end
+				if hq and hq.d < lim and not pastEnd(other, hq, q) then
+					return true
 				end
 			end
 		end
@@ -2730,7 +2728,7 @@ do
 					end
 					if not reason then -- never inside a road's own width, whatever its slabs look like there
 						for o, h in near(S[k], 41) do
-							if h.d < o.w / 2 + 0.5 and math.abs(S[k].Y - h.y) < RAIL_DROP then
+							if h.d < o.w / 2 + 0.5 and math.abs(S[k].Y - h.y) < RAIL_DROP and not pastEnd(o, h, S[k]) then -- M3h: pastEnd, or a T's far edge stays open
 								reason = "paved"
 							end
 						end

@@ -3,6 +3,57 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-22 — Map M3h: data v4.23, Kirigaoka finished (branch `map-v2`)
+- **Time:** about 21 min (13:44–14:05). No terrain import, no full rebuild. Not saved in Studio yet when this was written.
+- **Built:** 2,093 corner wedges, 1,299 verge and ground-edge wedges, 121 lot walls, 498 street slabs, 427 discs, 1,856 ribbon wedges,
+  189 ground tiles, 130 green wedges. Then markers, D32–D36, LevelPlots and 150 park trees.
+- **Terrain patch v4.23:** 421,301 columns, worst check 0.44, **3,019 crumbs removed**. A second sweep in BuildKirigaoka removed 1,858 more.
+- **Parts: 124,136 → 127,428** (about 128,000 expected).
+
+  | | Expressway | JunctionProps | Roads | Kirigaoka | Touge | Plots | Park | Markers | SpawnPoints | Signs |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | Before | 70,748 | 32,514 | 13,944 | 2,865 | 2,905 | 680 | 300 | 85 | 59 | 36 |
+  | After | 70,671 | 32,521 | 13,943 | 6,115 | 2,908 | 790 | 300 | 85 | 59 | 36 |
+
+- **Checks:**
+  - **Streets, every 8 studs, centre and both edges:** 17,139 samples, 0 holes, 0 terrain, at most 0.044 off the plane (kg_017).
+    D36's driveway no longer sticks up over kg_027.
+  - **Corner fills:** 22,029 sections, 0 gaps over 0.5. Possible flicker at 8 of 89,306 points: 4 where D36's driveway lies level with a
+    bend disc near (3205–3219, −2108..−2115), and 4 single points at (1567, −2003), (1637, −1198), (1854, −1737), (3429, −1079).
+  - **Spikes: 6 left, expected 0** (22 before the second sweep). They are 1.7–2.3 high, on steep banks and ridges, none on paving: (2582, −2678),
+    (2602, −2750), (2882, −2742), (3134, −2730), (3478, −2590), (4094, −2862).
+  - **Hakuren link onto Hakuren Road:** steps 0.13 at the centre, 0.04 at the right edge, **0.90 at the left edge** (3798, −2502). About 8% steep.
+  - **Driveways D32–D36:** all reach their road, 0 holes. Steps 0.25, 0.33, 0.10, 0.33, 0.23; grades 2, 0, 8, 1, 1%.
+  - **RB5:** 0 rays hit ground above the slabs on the ring and arms (907–944 before). One ray 0.07 high on an old road strip at (3288, −2642).
+  - **Mini map data:** 96,939 characters (limit 200,000).
+  - The streets and spikes were measured before the last rerun, which only touched h2_1 and h2_2.
+- **Drives (KestrelGT bot):** both arrived.
+
+  | Route | Time | Worst jolt | Least upright |
+  |---|---|---|---|
+  | Loop, bends at 90 (158 top) | 65 s | **9.75** at (3588, −2435) | 0.92 |
+  | RB5 once round, Hakuren, link, streets, loop, h2_2 | 168 s | 1.01 | 0.99 |
+
+  On the loop the car slid onto the verge and drove back, as intended. In the north-east corner it went 46 off its line, briefly past the verge
+  onto the ground, which gave the hard jolt.
+- **Causes found, and changed in the scripts (not in the task file):**
+  - **RB5 (BuildJunctions):** the brown ground also came back from BuildRoads, which banks earth along `hakuren_rd` right up to the ring's centre.
+    After it cuts a road again, BuildJunctions now lowers ground that shows over its own slabs (352 columns here).
+  - **Rails at h2_1 / h2_2 (BuildRoads):** the crooked rail was at about (3952, −616), not (3780, −620). BuildRoads rounded off h2_1's end past h2_2's far
+    edge, and the rail stepped round it. It is one straight line now. A 12-stud opening at x 3938–3950 stays, because a car spawn point is there.
+  - **Crumbs (BuildKirigaoka):** a last sweep up to 400 round the district, because BuildRoads leaves new crumbs after the patch.
+  - Because of these fixes, steps 3, 4 and 6 (for h2_1, h2_2 and hakuren_rd) and LevelPlots were run again after step 7.
+- **Seen, not fixed (for the map Claude):**
+  - **h2_2 mouth on the loop, about (3675, −740):** the verge stops just short of the ribbon on both sides, so a narrow wedge of lower ground shows
+    beside the road (`09_h2_2_mouth.jpg`).
+  - **Hakuren link at the loop, about (3536, −2422):** a notch a few studs wide and 6 deep between the verge and the link's left edge, beside the road.
+  - The link's left edge is 0.90 off Hakuren Road.
+  - 22 ground columns up to 2.9 above the bank limit beside the link and the loop's north side, not on paving.
+  - One 0.42 step at the centre of h2_2 at (3778, −639), as in M3g.
+- **Pale streaks:** gone in the shot from about 1,000 studs.
+- **Previews:** `Assets/Previews/2026-12-22_map-M3h/`. Owner photos 1 and 2 have no coordinates; those shots show similar corners, maybe not the same ones.
+- **Next:** the owner saves the place (File → Save) and drives it.
+
 ## 2026-12-22 — Map M3g: data v4.22, Kirigaoka as one even hillside (branch `map-v2`)
 - **Time:** about 33 min (12:42–13:14). No terrain import, no full rebuild. Not saved in Studio yet when this was written.
 - **Built:** 498 street slabs, 404 discs, 1,808 ribbon wedges, 451 ground tiles, 130 green wedges. Then markers, D32–D36, LevelPlots,

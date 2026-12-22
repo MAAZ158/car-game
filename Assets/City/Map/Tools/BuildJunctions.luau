@@ -412,7 +412,67 @@ for _, id in ORDER do
 	end
 
 	if PARTIAL then
-		table.insert(report, ("%s: cut again: destroyed %d, shortened %d"):format(id, destroyed, shortened))
+		-- M3h: BuildRoads also banked earth along the road that came back, up to the centre. Its slabs go above; here the ground that
+		-- shows over this junction's own surface goes below it again.
+		local showing, lowered = 0, 0
+		if destroyed + shortened > 0 then -- also with SURFACE_ONLY: a partial BuildRoads run always writes terrain
+			local own = {}
+			local propOp = OverlapParams.new()
+			propOp.FilterType = Enum.RaycastFilterType.Include
+			propOp.FilterDescendantsInstances = { city.Roads, city.Expressway, city.JunctionProps }
+			local FLAT = { arterial = true, Island = true, IslandKerb = true, EntryFlare = true }
+			for _, p in workspace:GetPartBoundsInBox(CFrame.new(centre), Vector3.new(2 * R, 60, 2 * R), propOp) do
+				if FLAT[p.Name] and p:GetAttribute("RoadId") == ringId then
+					table.insert(own, p)
+				end
+			end
+			local onOwn = include(own)
+			local x0, z0, y0 = math.floor((centre.X - R) / 4) * 4, math.floor((centre.Z - R) / 4) * 4, math.floor((Y - 16) / 4) * 4
+			local n, ny = math.ceil(2 * R / 4) + 1, 10
+			local region = Region3.new(Vector3.new(x0, y0, z0), Vector3.new(x0 + n * 4, y0 + ny * 4, z0 + n * 4))
+			for pass = 1, 6 do
+				showing = 0
+				local mats, occ = workspace.Terrain:ReadVoxels(region, 4)
+				for ix = 1, n do
+					if ix % 8 == 0 then
+						task.wait()
+					end
+					for iz = 1, n do
+						local cap, over, inside = math.huge, false, true
+						for _, o in { { 0, 0 }, { -1.9, -1.9 }, { 1.9, -1.9 }, { -1.9, 1.9 }, { 1.9, 1.9 } } do
+							local from = Vector3.new(x0 + ix * 4 - 2 + o[1], Y + 30, z0 + iz * 4 - 2 + o[2])
+							local top = workspace:Raycast(from, Vector3.new(0, -60, 0), onOwn)
+							local ground = top and workspace:Raycast(from, Vector3.new(0, -60, 0), onTerrain)
+							inside = inside and top ~= nil
+							if top then
+								cap = math.min(cap, top.Position.Y)
+								over = over or (ground ~= nil and ground.Position.Y > top.Position.Y - 0.1)
+							end
+						end
+						if over then
+							showing += 1
+							cap -= (if inside then 3 else 2) + pass * 0.5
+							for iy = 1, ny do
+								local full = math.clamp((cap - (y0 + (iy - 1) * 4)) / 4, 0, 1)
+								if full < occ[ix][iy][iz] and mats[ix][iy][iz] ~= Enum.Material.Water then
+									occ[ix][iy][iz] = full
+									if full <= 0.02 then -- a voxel this empty is drawn as a cone
+										mats[ix][iy][iz], occ[ix][iy][iz] = Enum.Material.Air, 0
+									end
+								end
+							end
+						end
+					end
+				end
+				if showing == 0 then
+					break
+				end
+				lowered += showing
+				workspace.Terrain:WriteVoxels(region, 4, mats, occ)
+				task.wait(0.5) -- terrain raycasts see an edit only after a frame
+			end
+		end
+		table.insert(report, ("%s: cut again: destroyed %d, shortened %d, ground lowered at %d columns, %d still showing"):format(id, destroyed, shortened, lowered, showing))
 		continue
 	end
 
