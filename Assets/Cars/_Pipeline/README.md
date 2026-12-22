@@ -50,9 +50,10 @@ It looks at the fitted body from five sides on a 5 mm grid and marks thin dark l
 between two known places (window frame to sill, lamp to the middle of the tail, along the rear window), where walking on a drawn line costs almost
 nothing. The percentage on the sheet is the share of the path on a drawn line; under 45 % it also prints `CHECK`.
 
-Two hints when it guesses wrong, after `propose <Car>` (without them nothing changes):
+Three hints when it guesses wrong, after `propose <Car>` (without them nothing changes):
 - `--doors 2`: one long door a side. Skips the door count and follows a back edge that curves into the sill.
-- `--tail-colour brown-orange`: taillights that are not red. They also get an `outline`, because the build only knows red lamps by colour. More colours: `TINT` in `propose.py`.
+- `--tail-colour brown-orange`: taillights that are not red. They also get an `outline`, because the build only knows red lamps by colour. More colours: `TINT` in `propose.py`. `smoked`: dark grey lamp panels at the very back.
+- `--glass-hatch`: the rear window opens together with the lid, hinged at the roof. For cars whose wing draws a stronger line behind the window than the hatch has at the roof.
 
 `build --check` does not run `propose.py`: after a change there, compare the `car.json` it proposes for the Kaze RS and the Kuro before and after.
 

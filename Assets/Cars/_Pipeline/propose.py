@@ -5,9 +5,9 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
 import heapq
 from mathutils.bvhtree import BVHTree
-opt = lambda n: (ARG[ARG.index(n)+1:]+[""])[0] if n in ARG else None; DOORS, TAIL = opt("--doors"), opt("--tail-colour")          # the owner's hints; without them nothing changes
-TINT = {"brown-orange": lambda c: (c[..., 0]-c[..., 1] > .04) & (c[..., 0]-c[..., 2] > .07)}                                             # lamp colours that are not red
-if DOORS not in (None, "2") or TAIL not in (None, *TINT) or {a for a in ARG if a.startswith("--")}-{"--doors", "--tail-colour"}: raise SystemExit("STOP: the switches are --doors and --tail-colour; --doors takes 2, --tail-colour takes "+" or ".join(TINT))
+opt = lambda n: (ARG[ARG.index(n)+1:]+[""])[0] if n in ARG else None; DOORS, TAIL, GLASS_HATCH = opt("--doors"), opt("--tail-colour"), "--glass-hatch" in ARG          # the owner's hints; without them nothing changes
+TINT = {"brown-orange": lambda c: (c[..., 0]-c[..., 1] > .04) & (c[..., 0]-c[..., 2] > .07), "smoked": lambda c: np.ptp(c, axis=2) < .15}                                             # lamp colours that are not red
+if DOORS not in (None, "2") or TAIL not in (None, *TINT) or {a for a in ARG if a.startswith("--")}-{"--doors", "--tail-colour", "--glass-hatch"}: raise SystemExit("STOP: the switches are --doors, --tail-colour and --glass-hatch; --doors takes 2, --tail-colour takes "+" or ".join(TINT))
 H, ST, S = .005, .28, bpy.context.scene; NOTE = []; SURE = {}
 def note(t): NOTE.append(t); print("SEAM", t)
 r3 = lambda p: [[round(float(a), 3), round(float(b), 3)] for a, b in p]
@@ -174,6 +174,7 @@ for nm, v, sg, hidden in (("head", "front", 1, NEUTRAL), ("tail", "rear", -1, RE
             q = O[w]; c = q.im; m = q.hit & (abs(q.X[..., 0]) > (.3 if sg > 0 else .22)) & (q.X[..., 1]*sg > 1.5) & (q.X[..., 2] > (.1 if sg > 0 else .3)) & (q.X[..., 2] < .95)
             if hidden: m &= q.paint & ~q.main                             # same colour as the paint: look for islands inside a dark frame
             else: m &= (~q.paint & q.solid & (c.mean(2) > .17) & (c@PW < .12)) if sg > 0 else (~q.paint & (TINT[TAIL](c) if TAIL else c[..., 0]-c[..., 1] > .28))
+            if TAIL == "smoked" and sg < 0: m &= q.solid & (q.X[..., 1] < Y0+.35)      # grey like the window and the shadows: only solid panels at the very back
             l = label(m)
             if hidden:
                 for a in l: c_ = cells(q, a); g_ = (grow(c_.astype(float), 3) > 0) & ~(grow(c_.astype(float), 1) > 0); m[tuple(a.T)] &= (q.solid | ~q.paint)[g_].mean() > .8
@@ -224,7 +225,7 @@ t = O["top"]; ft_ = lambda a, f=np.maximum: f(a[:, NX:], a[:, :NX][:, ::-1]); ts
 win = next(c for c in label(ts & (t.A < -.6)[:, None]) if c[:, 1].min() < 5 and len(c) > 1500); wm = np.zeros_like(ts); wm[tuple(win.T)] = True; wy = np.array([t.A[np.where(wm[:, j])[0].max()] if wm[:, j].any() else -9 for j in range(NX)]); wy0 = float(np.median(wy[:20])); hw = float(FA[(wy > wy0-.12)].max())
 def edge(ya, yb, keep=None):
     c = path(np.where(((t.A > ya) & (t.A < yb))[:, None] & (True if keep is None else keep), toll(tL, th & ~ts), np.inf), np.broadcast_to((FA < .006)[None], ts.shape), np.broadcast_to(((FA > hw-.02) & (FA < hw+.02))[None], ts.shape)); return (0, None) if c is None else (float((grow(tL, 1)[tuple(c.T)] > .10).mean()), c)
-ahead, behind = edge(wy0-.1, wy0+.15, t.A[:, None] > np.maximum(wy, wy0-.1)[None]+.011), edge(Y0+.03, t.A[win[:, 0].min()]); boot = behind[0] > ahead[0]+.15 and t.A[win[:, 0].min()]-Y0 > .35; SURE["tailgate, upper edge"], c = behind if boot else ahead; note("rear: "+("boot lid below the window" if boot else "hatch with the window"))
+ahead, behind = edge(wy0-.1, wy0+.15, t.A[:, None] > np.maximum(wy, wy0-.1)[None]+.011), edge(Y0+.03, t.A[win[:, 0].min()]); boot = not GLASS_HATCH and behind[0] > ahead[0]+.15 and t.A[win[:, 0].min()]-Y0 > .35; SURE["tailgate, upper edge"], c = behind if boot else ahead; note("rear: "+("boot lid below the window" if boot else "hatch with the window"))
 if c is None: raise SystemExit("STOP: no upper edge of the tailgate found")
 if SURE["tailgate, upper edge"] < .45: note("CHECK tailgate, upper edge: hardly a drawn line there")
 tp = simple(np.stack([t.A[c[:, 0]], FA[c[:, 1]]], 1))[:, ::-1]; tp = tp[np.r_[True, np.diff(np.maximum.accumulate(tp[:, 0])) > 1e-4]]; tp[0, 0] = 0; TOP = np.r_[tp, [[tp[-1, 0]+.05, tp[-1, 1]+.03]]]
