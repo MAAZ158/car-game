@@ -106,6 +106,9 @@ Assets/City/Map/
     BuildKirigaoka.luau      M3g/M3h: Kirigaoka's streets, corner fills, ribbons, ground tiles, verge and lot walls, all in
                           one sloping plane; ends with a sweep of nearly empty terrain voxels
     BuildKirigaokaPark.luau  M3e: paints Kirigaoka's park and temple grounds, plants the park trees
+    ImportKiriKit.luau    M4a: makes ServerStorage.KiriKit (10 finished models) from the uploads; run before BuildKiriBuildings
+    BuildKiriBuildings.luau  M4a: Kirigaoka's buildings, garden walls, lamps, middles, shortcuts and parking lots; STREETS and
+                          MIDDLES choose which (now only kg_014 and four middles)
     LevelPlots.luau       M3b: run after BuildDealerships; clears ground over each plot pad, skirts under its edges,
                           paves a driveway to the road (tagged MapV2Plot, replaced on a rerun)
     ApplyTerrainPatch.luau  M2d: writes a small terrain change from the data, without a new import (in 512-stud tiles)
@@ -242,6 +245,12 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 | M1g | v4.8 | Owner's test-drive fixes: curve wedges, junction pads, turnaround pads, barriers; 55 loose road ends joined or trimmed in the data; mini map split into chunks | open ends FAIL: 12 (8 in the data, 4 pier ends with kerbs); junction step FAIL: 44 pairs (0.02%) at 14 places, max 1.08; all other gates pass; mini map 196,453 in 2 chunks |
 | M1h | v4.9 | Road ends snap to centrelines, midtown_2 / torii_lane / r7_access fixed in the data; terrain sweep, square pads at right-angle turns | open ends PASS; junction step FAIL: 43 pairs (0.02%) at 16 places, max 1.08; all other gates pass; mini map 193,983 in 2 chunks |
 | M1i | v4.10 | Mountain spring and stream above Ryusei Falls; fold-backs fixed and OSM-bound stubs kept in the data; corner patches | junction step FAIL: 48 pairs (0.02%) at 16 places, max 1.08; stream surface 4–14 below the expected height; all other gates pass; mini map 194,720 in 2 chunks |
+
+### M4a results
+Data v5.2: the test street `kg_014` with 72 finished buildings, and four block middles with parking lots. 129,651 parts. Open: `M008`'s shortcut
+runs into dealership D36's pad. Full numbers are in `Assets/PROGRESS_ASSETS.md`.
+- **Texture packs:** new SurfaceAppearances can hit Roblox's upload limit ("Failed to upload TexturePack" in the log). They look right in Studio but
+  may be untextured in the live game. Copy a finished surface instead of making new ones.
 
 ### M3h results
 Data v4.23: filled street corners, a verge outside the loop, walls round the lots, a new Hakuren link. 127,952 parts. Full numbers and what is

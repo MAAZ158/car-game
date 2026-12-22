@@ -3,6 +3,46 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Map M4a: Kirigaoka test street and four parking lots, data v5.2 (branch `map-v2`)
+- **Time:** about 25 min. No terrain import, no full rebuild. Not saved in Studio yet when this was written.
+- **Built with `BuildKiriBuildings` as it is:** 72 finished buildings, **0 placeholders**, 43 garden walls, 20 lamps, 60 lanterns, 5 vending machines,
+  4 middles, 53 trees, 4 parking lots (190 bays). **Parts 127,952 → 129,651** (+1,699).
+- **The 10 imports:** all sizes match NEXT.md to 0.1 stud; textures, glow, awning colours and the vending sign arrive. New script
+  `Tools/ImportKiriKit.luau` makes `ServerStorage.KiriKit` from the uploads. Different from what NEXT.md says:
+  - **The front arrives at −Z, not +Z,** so no model is turned.
+  - `CollisionFidelity` can't be changed on an imported MeshPart (ignored without an error); the script makes each part anew with the right one.
+  - The `StreetLight` tag sits on the `Light` part, not on the model as in `studio.json`: `LightingController` switches the tagged part itself.
+- **Texture packs (would have shown only in the live game):** Studio uploads one "texture pack" per SurfaceAppearance and hit Roblox's rate limit.
+  65 of 261 surfaces (sheet A: 26 buildings, awnings, siding) had none and could have been untextured outside Studio. Fixed by copying one finished surface to
+  all others: now 261 of 261 in the city and 29 of 29 in the kit. Rerunning `BuildKiriBuildings` is safe; after `ImportKiriKit` check again.
+- **Checks:**
+  - **On a street, shortcut or lot:** 0 of 16,268 points under buildings, walls, poles, lamps, machines and trunks.
+  - **Foundations:** no gap; each goes at least 1.95 below the lowest ground. The floor is level with the highest ground corner, so on the steep parts
+    **shop floors are up to 1.83 above the pavement in front** (K1304); the most is 2.93 (row house K0898).
+  - **Shortcuts:** `M003` worst step 0.29, `M024` 0.18, `M026` 0.29, nothing in the way.
+    **`M008` FAILS: its lane runs under the raised pad of dealership D36** (z −2031 to −2102, a wall up to 7.3 high), then meets lot walls near
+    (3102–3126, −2124..−2145). Not changed, because the positions are locked. Lot A and both its entrances are south of it and work. Picture 08.
+  - **Lots:** 9,801 rays each: no ground, grass or tree. Entrance steps at most 0.08. No flicker seen in two moving-camera series (A and C).
+  - **Lanterns:** at least 16.3 clear.
+  - **Mini map:** unchanged; it reads only the road folders.
+- **Frame rate in Studio on this PC** (playtest, on the street): day 58.7, night 60.2 fps (Studio's limit is 60). GPU 3.3 ms, 250 draw calls, 224,000 triangles.
+  Not tested on a phone.
+- **Drives (KestrelGT bot), all arrived:**
+
+  | Route | Time | Worst jolt |
+  |---|---|---|
+  | `kg_014` up / down at 45 | 31 / 30 s | 0.18 / 0.20 |
+  | `kg_014` up / down at top speed (131 / 122, 50 in bends) | 26 / 26 s | 0.34 / 0.34 |
+  | `M026` and lot C at 65, both ways | 7 / 7 s | 0.49 / 0.41 |
+  | Into lot A and a bay / out again | 10 / 13 s | 0.16 / 0.20 |
+
+- **Hits at about 30–40, then reverse:** storehouse stops the car 0.07 from its wall (not at the door roof); lamp, garden wall and vending machine
+  stop it too. It never got stuck: reversed 16–19 studs in 2 s each time, upright 0.99 or better.
+- **For the map Claude:** `M008`'s lane; some lantern poles stand right in front of a shop door (K0908, picture 03); windows glow by day too
+  (`studio.json` has no day/night switch for them).
+- **Previews:** `Assets/Previews/2026-12-22_map-M4a/` 01–11. Backups: `2026-12-22_M4a_before.rbxm`, `2026-12-23_KiriKit_with_texture_packs.rbxm`.
+- **Next:** the owner saves (File → Save), drives the street and tries it on a phone.
+
 ## 2026-12-22 — Map M3h fixes: the "seen, not fixed" list (branch `map-v2`)
 The owner asked for the leftovers of M3h to be fixed. All of it is in `BuildKirigaoka`; the data files are unchanged. Not saved in Studio yet when
 this was written.
