@@ -1,0 +1,40 @@
+{
+  "notes": "one 28 m span of black wires between two Kiri_PowerPole; stretch along y to fit",
+  "size_m": [
+    2.23,
+    28.0,
+    3.91
+  ],
+  "pivot": "base_centre",
+  "parts": [
+    {
+      "name": "Wires",
+      "material": "street",
+      "collision": "none"
+    },
+    {
+      "name": "Cables",
+      "material": "street",
+      "collision": "none"
+    }
+  ],
+  "materials": {
+    "street": {
+      "texture": "Kiri_Street_Sheet.png",
+      "colour": [
+        1,
+        1,
+        1
+      ],
+      "metal": 1
+    }
+  },
+  "triangles": 800,
+  "variants": 1,
+  "kind": "hard",
+  "front": "-Y",
+  "lod_triangles": null,
+  "tags": [],
+  "approved": true,
+  "name": "Kiri_PowerWires"
+}

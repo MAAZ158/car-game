@@ -1,0 +1,42 @@
+{
+  "notes": "silver steel electric pole with a cross arm and insulators; V1 one transformer, V2 two transformers and a switch box. Wires: Kiri_PowerWires",
+  "size_m": [
+    [
+      2.4,
+      0.94,
+      10.8
+    ],
+    [
+      2.4,
+      0.62,
+      10.8
+    ]
+  ],
+  "pivot": "foot",
+  "parts": [
+    {
+      "name": "Body",
+      "material": "street",
+      "collision": "hull"
+    }
+  ],
+  "materials": {
+    "street": {
+      "texture": "Kiri_Street_Sheet.png",
+      "colour": [
+        1,
+        1,
+        1
+      ],
+      "metal": 1
+    }
+  },
+  "triangles": 800,
+  "variants": 2,
+  "kind": "hard",
+  "front": "-Y",
+  "lod_triangles": null,
+  "tags": [],
+  "approved": true,
+  "name": "Kiri_PowerPole"
+}

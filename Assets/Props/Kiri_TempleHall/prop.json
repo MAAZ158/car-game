@@ -1,0 +1,21 @@
+{
+  "name": "Kiri_TempleHall",
+  "notes": "temple hall on a stone platform with a big curved tiled roof, middle of the 4 temple courts. V1 plaster and wood with a railed veranda, V2 round pillars and wide stone stairs",
+  "kind": "hard",
+  "size_m": [14.0, 11.76, 11.0],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {"name": "Body", "material": "sheet", "collision": "box"},
+    {"name": "Windows", "material": "glow", "collision": "none", "neon": true}
+  ],
+  "materials": {
+    "sheet": {"texture": "Kirigaoka_Sheet.png", "versions": ["Kirigaoka_Sheet_B.png", "Kirigaoka_Sheet_C.png"], "colour": [1, 1, 1]},
+    "glow": {"colour": [1.0, 0.8, 0.5]}
+  },
+  "triangles": 6000,
+  "lod_triangles": null,
+  "variants": 2,
+  "tags": ["KiriBuilding"],
+  "approved": false
+}

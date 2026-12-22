@@ -19,3 +19,7 @@ One row per finished prop (`/prop build` adds it). Status: built = exported on `
 | Pine_Tree | Japanese black pine, 3 variants + LOD, PBR | temples, old town, viewpoints | 25.7-27.9 wide x 26.4-36.4 | 3 | 4,438-4,852 (LOD 1,264-1,378) | built | 2026-12-22 |
 | Cedar_Tree | Japanese cedar, V1 broad, V2 slim for forests, + LOD, PBR | forest along the mountain road | 27.9-35.0 wide x 54.3-61.4 | 3 | 5,602-5,844 (LOD 1,428-1,486) | built | 2026-12-22 |
 | Zelkova_Tree | Japanese zelkova, V1 oval, V2 vase, V3 slim, + LOD, PBR | city streets, parks | 24.3-33.6 wide x 38.6-42.1 | 3 | 5,176-5,884 (LOD 1,148-1,282) | built | 2026-12-22 |
+| Kiri_Dustbin | three clean street bins: V1 slatted park bin, V2 big green wheeled bin, V3 ribbed metal can | Kirigaoka streets, back lanes, park | 2.8 x 2.8 x 3.7 / 6.5 x 4.0 x 4.8 / 2.0 x 1.9 x 3.1 | 1 | 794 / 622 / 760 | built | 2026-12-22 |
+| Kiri_Dustbin_Mesh | see-through wire mesh bin with rubbish and a picture sign | Kirigaoka streets, park | 2.1 x 2.0 x 2.8 | 2 | 594 | built | 2026-12-22 |
+| Kiri_PowerPole | silver steel electric pole, V1 one transformer, V2 two and a switch box | along Kirigaoka streets | 8.6 wide x 38.6 | 1 | 629 / 798 | built | 2026-12-22 |
+| Kiri_PowerWires | one 100-stud span of black wires between two poles | between Kiri_PowerPoles | 7.9 x 100.0 x 14.0 | 2 | 490 | built | 2026-12-22 |

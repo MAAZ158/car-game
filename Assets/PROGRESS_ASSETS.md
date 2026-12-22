@@ -3,6 +3,21 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-22 — Bins, silver electric poles and black wires; temple hall draft (branch `props`)
+**Done**
+- `Kiri_Dustbin` (3 variants), `Kiri_Dustbin_Mesh`, `Kiri_PowerPole` (2 variants) and `Kiri_PowerWires`, after Maaz's photos and approved by him: silver steel poles, black wires, clean green big bin. They share one new sheet, `Kiri_Street_Sheet` (`Props/_KiriStreet/street.py`). `_Pipeline/` and the Kirigaoka sheet unchanged.
+- `Kiri_TempleHall`: **draft, waiting for the owner's yes, not exported.** Two versions of 14.00 x 11.76 x 11.00 m, Maaz likes both: V1 white plaster and brown wood with a veranda, V2 red-brown pillars on pale stone.
+- **Owner:** which temple version (or both, over the 4 courts)? V1's wooden steps are narrow like the photo, while the handover asks for wide front steps; V2's are wide.
+- **Map Claude:** your list has "street poles"; these are ready to use. How to place and turn them is in the `NOTES.md` of the pole and the wires.
+
+**Tested**
+- Every factory check that could run passes. Bins, poles and wires: 490-798 of 800 triangles; the 7 FBX files imported back into Blender with the right parts, size and ground. Temple drafts: 5,745 and 5,981 of 6,000 triangles, no loose pieces.
+
+**Problems**
+- Not tested in Roblox (scale, facing, glow, `SurfaceAppearance`, stretching the wires). `.claude/guard-private.txt` is missing on this PC, so the private-words check was skipped.
+
+**Previews:** `Previews/2026-12-22_kirigaoka-street/` (street by day and night, temples, poles, bins, temple check sheet) and one folder per finished prop. **Next:** the temple's final build after the owner's yes; more Kirigaoka models; all imported into Studio together later.
+
 ## 2026-12-22 — Five trees: sakura B, maple, black pine, cedar, zelkova (branch `props`)
 **Done**
 - `Maple_Tree`, `Pine_Tree`, `Zelkova_Tree` (3 variants each), `Cedar_Tree` (2) and `Sakura_Tree_B` (3), after Maaz's photos and approved by him. Crowns are separate foliage masses on real branches; every card is a whole painted twig. Maple has orange and green colour maps (`ColorMapVersions`).

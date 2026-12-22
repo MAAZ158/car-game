@@ -1,0 +1,47 @@
+{
+  "notes": "street bins: V1 tall slatted park bin (dark green), V2 big wheeled bin with two lids (clean green), V3 ribbed metal can with a lid",
+  "size_m": [
+    [
+      0.776,
+      0.776,
+      1.05
+    ],
+    [
+      1.82,
+      1.13,
+      1.38
+    ],
+    [
+      0.56,
+      0.55,
+      0.864
+    ]
+  ],
+  "pivot": "base_centre",
+  "parts": [
+    {
+      "name": "Body",
+      "material": "street",
+      "collision": "hull"
+    }
+  ],
+  "materials": {
+    "street": {
+      "texture": "Kiri_Street_Sheet.png",
+      "colour": [
+        1,
+        1,
+        1
+      ],
+      "metal": 1
+    }
+  },
+  "triangles": 800,
+  "variants": 3,
+  "kind": "hard",
+  "front": "-Y",
+  "lod_triangles": null,
+  "tags": [],
+  "approved": true,
+  "name": "Kiri_Dustbin"
+}

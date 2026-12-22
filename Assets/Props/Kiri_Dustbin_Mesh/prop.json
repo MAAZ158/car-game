@@ -1,0 +1,51 @@
+{
+  "notes": "small open wire mesh street bin with rubbish and a picture sign",
+  "size_m": [
+    0.576,
+    0.576,
+    0.785
+  ],
+  "pivot": "base_centre",
+  "parts": [
+    {
+      "name": "Body",
+      "material": "street",
+      "collision": "hull"
+    },
+    {
+      "name": "Mesh",
+      "material": "mesh",
+      "collision": "none"
+    }
+  ],
+  "materials": {
+    "street": {
+      "texture": "Kiri_Street_Sheet.png",
+      "colour": [
+        1,
+        1,
+        1
+      ],
+      "metal": 1
+    },
+    "mesh": {
+      "texture": "Kiri_Wire_Mesh.png",
+      "colour": [
+        1,
+        1,
+        1
+      ],
+      "alpha": true,
+      "rough": 0.5,
+      "normal": 0.5
+    }
+  },
+  "triangles": 800,
+  "variants": 1,
+  "kind": "hard",
+  "front": "-Y",
+  "lod_triangles": null,
+  "tags": [],
+  "approved": true,
+  "name": "Kiri_Dustbin_Mesh"
+}
