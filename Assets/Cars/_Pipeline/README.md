@@ -76,11 +76,17 @@ Three hints when it guesses wrong, after `propose <Car>` (without them nothing c
   - `interior_colour`: the seats, `"black"` or `[r, g, b]`. Without it they are red.
   - `rim_colour`: the rims' default colour as bright metal, `"chrome"` or `[r, g, b]`. Without it they are dark. The shop can still colour them.
   - `lamps.head.inner`, `lamps.tail.inner`: outlines in (|x|, z) of what becomes `Headlight` or `Reverse`, instead of `strip` and `reverse_x`. Round lamps in a dark housing: give `lamps.tail.outline` a list of circles and paint the housing with an exact speck.
-  - `side_lamps`: small lamps on both flanks, `outline` in (y, z) and `colour`. They stay in the trim part and do not glow.
+  - `side_lamps`: small lamps on both flanks, `outline` in (y, z) and `colour`. They stay in the trim part and do not glow. `x` (default 0.55): only trim farther out than this gets the colour; raise it when the wheel arch behind the lamp turns that colour too.
   - `exhaust`: round tips, each with `x`, `z`, `radius` and `y` (rear end, front end): bright metal (part `Chrome`), black inside.
   - `swing_gap`: metres, like 0.002. Takes the edges of the doors and the lid back by that much and moves the last points that still touch, so they touch nothing from closed to open.
   - `mirrors.paint`: `true` makes the mirrors body colour: `Door_FL_Mirror` and `Door_FR_Mirror` then get an overlay each and the shop must colour them like the doors.
-  - `glass.calm`: `true` shades the windscreen as one smooth surface, so its bumps do not glint. The shape stays.
+  - `glass.calm`: `true` shades the windscreen as one smooth surface, so its bumps do not glint. The shape stays. Only the glass ahead of the doors' back edge.
+  - `paint.clean_trim`: for white cars, a brightness like 0.2: anything brighter in the trim texture is paint that bled in and turns black.
+  - `clean_normals`: true shades the reduced painted parts from the dense surface around each point, so folded edges cannot leave dark or bright wedges on the big triangles next to them. Try this before `smooth_body`.
+  - `bonnet_edge` and `flat_panels` (`reshape.py`) replace Meshy's own shape. **Only with the owner's word for that car.**
+    - `bonnet_edge`: the bonnet drops evenly from `from_y` back to the line `edge` [[|x|, y], ...] at the height `z` [[|x|, z], ...]. Its last `depth` metres are rebuilt, and a black strip runs from under the edge to the glass, which starts at `glass` [[|x|, y], ...].
+    - `flat_panels`: list of `{"name", "outline": [[|x|, z], ...], "y": [from, to]}`: the black points inside become one even surface. `"new": true` replaces the faces instead (honeycomb holes, a raised plate); the new face reaches `grow` metres past the outline and lies `recess` metres deeper (negative: farther out).
+  - `arch_lip` (fused wheels only): metres, like 0.8. The fender's edge is black from where it turns inwards, with a smooth border; everything closer to the middle than this |x| is black too, and the new liner stays whole.
   - `flatten` with `"open_below": true`: for a plate that stands proud right above an opening: the new skin follows only the paint beside and above it.
   - `painted_wing`: a wing in the body colour that opens with the lid, as part of `Tailgate`. A list of `x` (from this |x| outwards) and `above` ([[y, z], ...], just over the deck): what lies above gets no inner panel. Raise `triangles.Tailgate` for it.
   - `cabin.back_wall`: top height of the boot's back wall, for a deck lower than the shared interior.

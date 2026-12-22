@@ -61,11 +61,20 @@ for keys in [PAINT]+[[k] for k in TARGET if k not in PAINT]:
             me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), bool)); me.normals_split_custom_set(cor); me.update(); continue
         me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), bool)); me.normals_split_custom_set_from_vertices(nrm); me.update()
 if C["glass"].get("calm"):                                             # windscreen: normals of one smooth curved surface through the glass, so its bumps cannot glint
-    me = D.objects["HP_Glass"].data; X = np.array([p.center for p in me.polygons]); w = np.sqrt([p.area for p in me.polygons]); k = np.ones(len(X), bool)
+    me = D.objects["HP_Glass"].data; back = seams.mid(-1)[0][0]; f = [p for p in me.polygons if p.center.y > back]; X = np.array([p.center for p in f]); w = np.sqrt([p.area for p in f]); k = np.ones(len(X), bool)      # only the glass ahead of the doors' back edge, not fixed rear and quarter windows
     F = lambda x, z: np.stack([0*x+1, z, z*z, x*x, x*x*z, x**4], 1)
     for _ in range(4): f = np.linalg.lstsq(F(X[k, 0], X[k, 2])*w[k, None], X[k, 1]*w[k], rcond=None)[0]; k = abs(F(X[:, 0], X[:, 2])@f-X[:, 1]) < .02
     if (w[k]**2).sum() < .7*(w**2).sum(): raise SystemExit("STOP: glass.calm: the glass is not one smooth windscreen")
-    me = out["Glass"].data; x, _, z = np.array([v.co for v in me.vertices]).T; n = np.stack([-(2*f[3]*x+2*f[4]*x*z+4*f[5]*x**3), 0*x+1, -(f[1]+2*f[2]*z+f[4]*x*x)], 1); me.normals_split_custom_set_from_vertices((n/np.linalg.norm(n, axis=1)[:, None]).tolist()); me.update()
+    me = out["Glass"].data; x, y, z = np.array([v.co for v in me.vertices]).T; n = np.stack([-(2*f[3]*x+2*f[4]*x*z+4*f[5]*x**3), 0*x+1, -(f[1]+2*f[2]*z+f[4]*x*x)], 1); n /= np.linalg.norm(n, axis=1)[:, None]
+    for l, q in zip(me.loops, me.corner_normals):
+        if y[l.vertex_index] <= back: n[l.vertex_index] = q.vector
+    me.normals_split_custom_set_from_vertices(n.tolist()); me.update()
+if C.get("clean_normals"):                                             # painted parts: a folded edge must not shade the big triangles next to it
+    import reshape
+    reshape.clean([out[k].data for k in PAINT], [D.objects["HP_"+k].data for k in PAINT])
+if "flat_panels" in C:
+    import reshape
+    for k in ("Trim", "Tailgate_T"): reshape.shade(out[k].data, json.loads(scn["flat_panels"]))
 # one shared atlas for trim + housings + lights
 grp = [out[k] for k in TARGET if k not in PAINT and k not in ("Glass", "Chrome") and not k.endswith("_G")]
 bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in grp]; bpy.context.view_layer.objects.active = grp[0]
@@ -113,12 +122,12 @@ for k in PAINT:
             if shut: ln[gy, gx] = np.maximum(ln[gy, gx], .85*np.clip(hw+.5-dist, 0, 1))
             else: fr[gy, gx] = np.minimum(fr[gy, gx], np.clip(dist-hw+.5, 0, 1))                          # Meshy's ragged dark fringe next to glass, lamps and trim
     ov[..., :3] = .02; ov[..., 3] = np.maximum(al*fr, ln); save(ov, NAME.get(k, k).replace("_Paint", "")+"_Overlay")
-t = px(it)[..., :3]; k = np.clip((t@PW-.06)/.1, 0, 1)[..., None]*(abs(PW.sum()) < 1e-6); t = t*(1-k)+np.array(C["black"])*k     # no paint colour left in the trim
+t = px(it)[..., :3]; k = np.clip((t@PW-C["paint"].get("clean_trim", .06))/.1, 0, 1)[..., None]*(abs(PW.sum()) < 1e-6 or "clean_trim" in C["paint"]); t = t*(1-k)+np.array(C["black"])*k     # no paint colour left in the trim
 t[..., 1:] = np.minimum(t[..., 1:], t[..., :1]+.012)                   # and no bluish cast (edge fringes, the panel in the lower grille)
 hs = px(ih)[..., :3].sum(2) > .05; t[hs] = .50+.5*t[hs]                  # headlight housings: light silver by day, Meshy's detail kept
 t[1012:] = .045                                                        # doors.SWATCH
 for l in C.get("side_lamps", []):                                      # their own colour, which the clean-up above takes for paint
-    me = out["Trim"].data; uvl = me.uv_layers[0].data; p = [p for p in me.polygons if abs(p.center.x) > .55]; q = seams.sdf(np.array([p_.center[1:] for p_ in p]), seams.rounded(l["outline"])) > 0
+    me = out["Trim"].data; uvl = me.uv_layers[0].data; p = [p for p in me.polygons if abs(p.center.x) > l.get("x", .55)]; q = seams.sdf(np.array([p_.center[1:] for p_ in p]), seams.rounded(l["outline"])) > 0
     if not q.any(): raise SystemExit("STOP: side lamp %r in car.json is not on the body" % l["name"])
     for p_ in [a for a, b in zip(p, q) if b]:
         a = np.array([uvl[i].uv for i in p_.loop_indices])*1024; lo, hi = np.floor(a.min(0)-3).astype(int).clip(0), np.ceil(a.max(0)+3).astype(int).clip(0, 1024); gx, gy = np.meshgrid(np.arange(lo[0], hi[0]), np.arange(lo[1], hi[1]))

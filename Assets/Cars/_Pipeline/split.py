@@ -24,7 +24,7 @@ def vote(vis):
     for q in range(3): np.add.at(cnt, tri[:, q], 1); np.add.at(s, tri[:, q], vis)
     return (s/cnt)[tri].mean(1) > .5
 for _ in range(4): vis = vote(vis)
-if "clean_arch" in C: vis |= (uv == uv[:, :1]).all((1, 2))             # the new arch liner (one texture point per face) stays whole
+if "clean_arch" in C or "arch_lip" in C: vis |= (uv == uv[:, :1]).all((1, 2))             # the new arch liner (one texture point per face) stays whole
 print("visible faces", vis.sum(), "of", len(tri)); tri, uv = tri[vis], uv[vis]
 used = np.unique(tri); re_ = -np.ones(len(P), int); re_[used] = np.arange(len(used)); P, tri = P[used], re_[tri]
 
@@ -195,6 +195,7 @@ def paintfield():
     if "splitter" in C: lip = P[:, 1] > C["splitter"][0]; f[lip] = np.minimum(f[lip], (P[lip, 2]-C["splitter"][1])*8)          # black all the way round
     for sy in (1, -1):
         r = np.hypot(P[:, 1]-1.4*sy, P[:, 2]); ax = -(A["N"][:, 1]*(P[:, 1]-1.4*sy)+A["N"][:, 2]*P[:, 2])/(r+1e-9)
+        if "arch_lip" in C: k = r < .43; f[k] = np.minimum(f[k], np.minimum(.5-ax[k], 8*(abs(P[k, 0])-C["arch_lip"]))); continue          # no steps in the field: a smooth edge where the fender turns inwards
         w = (r < .43) & (abs(P[:, 0]) < .985) & ((ax > .5) | ((abs(P[:, 0]) < .9) & (ax > .1)) | (abs(P[:, 0]) < .72)); f[w] = -abs(f[w])-.05
     for d, ok, band in zones(P, A["N"]): k = ok & (d > -band); f[k] = -8*d[k]
     for q in CHROME: k = q(P) > -.004; f[k] = abs(f[k])+.05                # cut out of the paint below
@@ -269,6 +270,17 @@ for a in np.unique(part):                                              # crumbs 
             if cr[i] and part[j] != a: votes.setdefault(lab[i], []).append(part[j])
         for l, v in votes.items(): part[(lab == l) & cr] = max(sorted(set(v)), key=v.count)          # sorted: Python shuffles sets of names on every start, so a tie was decided by chance
 
+# ---- single spots with a new shape (opt-in, car.json, reshape.py) ----
+NEW = len(P)
+if "bonnet_edge" in C or "flat_panels" in C: import reshape
+if "bonnet_edge" in C:
+    q = C["bonnet_edge"]; part = part[cut(reshape.tail(P, q), np.isin(part, ("Paint", "Trim")) & (abs(cc()[:, 0]) < q["edge"][-1][0]) & (cc()[:, 2] > .55) & (cc()[:, 1] > .6))]; NEW = len(P)
+    P, tri, uv, A, part = reshape.bonnet((P, tri, uv, A, part), q)
+EDGE = np.unique(tri[(tri >= NEW).any(1)]) if "bonnet_edge" in C else []; LOOK = []
+if len(EDGE): EDGE = EDGE[P[EDGE, 1] < reshape.soft(P[EDGE, 0], q["edge"])+.021]          # the edge, its underside and the strip behind it: not reduced
+for q in C.get("flat_panels", []): (P, tri, uv, A, part), look = reshape.panel((P, tri, uv, A, part), q); LOOK.append(look)
+bpy.context.scene["flat_panels"] = json.dumps(LOOK)
+
 # ---- border lines between the parts ----
 e = np.sort(np.r_[tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]], 1); o3 = np.tile(np.arange(len(tri)), 3); od = np.lexsort((e[:, 1], e[:, 0])); e, o3 = e[od], o3[od]
 same = np.where((e[1:] == e[:-1]).all(1))[0]; bd = e[same[part[o3[same]] != part[o3[same+1]]]]
@@ -301,7 +313,7 @@ for _ in range(30):
 P = P+Dm
 if "smooth_body" in C:                                                 # fewer bumps on the shop-coloured parts (smooth.py)
     import smooth
-    body = tri[np.isin(part, ("Paint", "DoorFL", "DoorFR", "DoorRL", "DoorRR", "Tailgate"))]; fixed = isb.copy()
+    body = tri[np.isin(part, ("Paint", "DoorFL", "DoorFR", "DoorRL", "DoorRR", "Tailgate"))]; fixed = isb.copy(); fixed[NEW:] = True
     for q in ARCH: fixed |= (abs(q(P)) < .002) & (abs(P[:, 0]) > .7)
     P, A["N"], bpy.context.scene["smooth_max_cm"] = smooth.smooth(P, body, A["N"], fixed, **C["smooth_body"])
 
@@ -328,6 +340,7 @@ for ch in CH:
 tri = remap[tri]; ok = (tri[:, 0] != tri[:, 1]) & (tri[:, 1] != tri[:, 2]) & (tri[:, 2] != tri[:, 0]); tri, uv, part = tri[ok], uv[ok], part[ok]
 lock = np.zeros(len(P), bool); lock[remap[np.unique(bd)]] = True
 for q in ARCH: lock |= (abs(q(P)) < .002) & (abs(P[:, 0]) > .7)
+if len(EDGE): lock[EDGE] = True
 fn = np.cross(P[tri[:, 1]]-P[tri[:, 0]], P[tri[:, 2]]-P[tri[:, 0]]); print("border vertices", len(np.unique(bd)), "->", lock.sum(), "flipped faces", ((fn*A["N"][tri].mean(1)).sum(1) < -1e-7).sum())
 
 # ---- write the parts ----

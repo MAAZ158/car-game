@@ -3,6 +3,23 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-22 — Kaminari GT: additional Street car (branch `cars`)
+**Done**
+- `Cars/Kaminari_GT/`: a new Street car that replaces nothing. Two doors, boot lid with the wing on it, three red bars a side, three projectors a side, body-coloured mirrors, plates blank.
+- **For the integration:** the shop must also paint `Door_FL_Mirror` and `Door_FR_Mirror` on this car (`Cars/Kaminari_GT/NOTES.md`).
+- After the owner's first look: bonnet edge lowered into one even curve, bumpers without facets, lower intake and rear panels flat.
+- Pipeline, only used when a car asks for it in `car.json`: `bonnet_edge`, `flat_panels` and `clean_normals` (new `reshape.py`), `arch_lip`, `paint.clean_trim`, `side_lamps.x` (`_Pipeline/README.md`). `glass.calm` now leaves fixed rear windows alone, and `propose` no longer crashes on this body.
+
+**Tested**
+- Every check passes: 40 parts, 31,906 triangles, 6.97 studs wide (7.58 with mirrors), largest file 2.5 MB, Meshy identifiers kept, no branding.
+- Doors and boot lid swept from closed to fully open at about 30 angles each: they touch nothing.
+- `build --check` of Kaze RS, Kuro, Shinobi and Kuro Ryū with the final pipeline: accepted, 0.000 mm.
+
+**Problems**
+- `smooth_body` made the reflections worse on this car, so it is off. Small flaws are listed in its `NOTES.md`. Not tested in Roblox.
+
+**Previews:** `Previews/2026-12-22_kaminari-gt/`. **Next:** upload, a new Street entry, and the mirrors in the shop's paint list.
+
 ## 2026-12-22 — Kuro Ryū: new Street car (branch `cars`)
 **Done**
 - `Cars/Kuro_Ryu/`: two doors, glass hatch with the wing on it, three round lamps a side in smoked housings, twin exhaust, body-coloured mirrors, logos and front plate gone, rear plate blank.
