@@ -10,7 +10,7 @@ The owner approved the Kirigaoka building layout (`layout_map.png` in `Assets/Pr
 This step builds **one street only**, the shopping street `kg_014`, plus **four block middles with parking lots**: `M026` (lot C, beside the street), `M008` (A), `M003` (B) and `M024` (D). See `layout_map.png`. The owner drives it and tests it on a phone before the rest is built.
 
 - **72 buildings:** 63 use finished models: 21 shops, 15 row houses, 15 modern houses, 9 old houses, 3 corner stores. The other 9 (5 apartments, 4 storehouses) are **plain placeholder boxes** in the right size. A rerun of the script swaps them in later.
-- **Four parking lots,** 190 bays: flat paving in the hill's own slope, so there are no walls or steps. A and B have two entrances from their shortcut; in C and D the shortcut runs through the lot. The owner is making his own parking lot model. When it's in `KiriKit` as `Kiri_ParkingLot`, it replaces the painted bays.
+- **Four parking lots,** 190 bays: flat paving in the hill's own slope, so there are no walls or steps. A and B have two entrances from their shortcut; in C and D the shortcut runs through the lot. The owner is making his own parking lot model. When it's in `KiriKit` as `Kiri_ParkingLot`, it replaces the painted bays. Sizes, corners and rules: `Docs/PARKING_LOTS.md`.
 - Lamps, lanterns and vending machines are Maaz's new props.
 
 ## New files
