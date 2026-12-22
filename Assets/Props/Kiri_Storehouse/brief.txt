@@ -1,0 +1,12 @@
+what: white plaster storehouse (kura), two storeys, gable roof with the ridge running front to back
+where: Kirigaoka back lanes and temple quarter
+size: walls exactly 5.04 m wide, 6.72 m deep, about 6.2 m tall with the roof
+colours: white plaster, grey stone foot, dark base with white diagonal tile joints, dark brown wooden double door, grey-blue roof tiles
+glows: two small front windows behind dark bars, faintly, and one small lamp on each side of the door (all in one Windows part)
+cars hit it: yes
+variants: 1
+notes: Follow the picture: tiled roof over the door, small roofs over the two front windows, thick white gable edge, round ridge end tile, thin tiled band between the floors.
+Limits: sides at most 0.10 m past the walls, including eaves and drainpipe, so side windows are flat with no roofs. Front steps at most 0.40 m deep, starting at z = 0.02. The door roof stays above 2.3 m and at most 1.0 m out. Back at most 0.40 m.
+Max 800 triangles (map Claude raised it from 600), 2 parts: Body (box collision) and Windows (neon, no collision). Front -Y, pivot foot, only the walls touch z = 0.
+Use the shared Kirigaoka_Sheet unchanged, with its B and C versions. Use the "storehouse" strip for the diagonal tiles.
+Leave out the tree, bushes, wires, pavement and road. No crest or readable words.

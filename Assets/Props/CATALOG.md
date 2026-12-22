@@ -13,6 +13,7 @@ One row per finished prop (`/prop build` adds it). Status: built = exported on `
 | Kiri_OldHouse | old two-storey wooden house behind a garden wall with a roofed gate, tree, shared Kirigaoka sheet | Kirigaoka back lanes, temple quarter | 30.6 x 32.1 x 22.0 | 2 | 1,347 | built | 2026-12-22 |
 | Kiri_ModernHouse | modern two-storey house, charcoal siding and plaster, low block wall with planters, shared Kirigaoka sheet | Kirigaoka avenues, lanes | 24.7 x 30.2 x 26.0 | 3 | 809 | built | 2026-12-22 |
 | Kiri_Apartment | small old three-floor apartment block, open walkways, outside staircase, block wall with a gate, shared Kirigaoka sheet | Kirigaoka wide avenues | 46.6 x 33.1 x 33.0 | 2 | 1,717 | built | 2026-12-22 |
+| Kiri_Storehouse | white plaster storehouse (kura), diagonal tile base, tiled door roof, barred windows, shared Kirigaoka sheet | Kirigaoka back lanes, temple quarter | 18.7 x 28.6 x 22.1 | 2 | 512 | built | 2026-12-22 |
 | Kiri_Lamp_DoubleArm | wooden double-arm lamp, lattice lanterns | Kirigaoka streets | 4.6 x 1.4 x 17.1 | 2 | 498 | built | 2026-12-22 |
 | Kiri_Lamp_FourArm | wooden four-arm lamp, hanging iron lanterns | Kirigaoka squares, corners, park | 8.6 x 8.6 x 16.1 | 2 | 570 | built | 2026-12-22 |
 | Kiri_Lamp_Shrine | red post lamp with a small gable roof; brown version | temple quarter, park paths | 5.1 x 4.4 x 10.4 | 2 | 545 | built | 2026-12-22 |

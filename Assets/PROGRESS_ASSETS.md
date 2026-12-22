@@ -3,6 +3,18 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-22 — Kiri_Storehouse: white plaster storehouse (kura) (branch `props`)
+**Done**
+- `Kiri_Storehouse`: **exported, look approved by the owner.** Two storeys, gable roof with the ridge front to back, stone foot, diagonal tile base on all four walls, white plaster, tiled band between the floors, dark double door under a tiled roof with 3D tile rolls and brackets, stone steps and blocks, two door lamps, two barred windows in heavy white surrounds with small tiled roofs, two-step ridge with a round end tile. 18.7 x 28.6 x 22.1 studs.
+
+**Tested**
+- Every factory check passes: 512 of 800 triangles (Body 488, Windows 24), no loose pieces. Day and night views at eye level from 13 m checked by the owner before the build: window slits and both lamps glow at night.
+
+**Problems**
+- Not tested in Roblox. By day the window slits look whitish in the Blender render.
+
+**Previews:** `Previews/2026-12-22_kiri-storehouse/`. **Next:** the import together with the other models.
+
 ## 2026-12-23 — Parking lot set: wall, payment machine, sign, lamp, wheel stops (branch `props`)
 **Done**
 - `Kiri_ParkingWall` (16 and 8 studs), `Kiri_ParkingMachine`, `Kiri_ParkingSign`, `Kiri_ParkingLamp`, `Kiri_WheelStop`: **exported, look approved by Maaz.** They are the details on top of the painted lots (step 2 of `PARKING_LOTS.md`), after Maaz's photos, on one shared texture sheet.

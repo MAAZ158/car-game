@@ -1,0 +1,21 @@
+{
+  "name": "Kiri_Storehouse",
+  "notes": "white plaster storehouse (kura), two storeys, gable roof with the ridge front to back, for the Kirigaoka back lanes and temple quarter. Walls exactly 5.04 x 6.72 m, about 6.2 m tall. Grey stone foot, dark base with white diagonal tile joints, dark wooden double door under a small tiled roof, two barred front windows with small roofs, thick white gable edges, round ridge end tiles, a thin tiled band between the floors. Shares the Kirigaoka sheet.",
+  "kind": "hard",
+  "size_m": [5.24, 8.0, 6.2],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {"name": "Body",    "material": "sheet", "collision": "box"},
+    {"name": "Windows", "material": "glow",  "collision": "none", "neon": true}
+  ],
+  "materials": {
+    "sheet": {"texture": "Kirigaoka_Sheet.png", "versions": ["Kirigaoka_Sheet_B.png", "Kirigaoka_Sheet_C.png"], "colour": [1, 1, 1]},
+    "glow":  {"colour": [1.0, 0.8, 0.5]}
+  },
+  "triangles": 800,
+  "lod_triangles": null,
+  "variants": 1,
+  "tags": ["KiriBuilding"],
+  "approved": true
+}
