@@ -1,8 +1,8 @@
 {
   "name": "Kiri_Torii",
-  "notes": "red torii gate with a curved tiled roof, for the island of roundabout RB5; same width, height and leg positions as the map's placeholder",
+  "notes": "red torii gate with a blue shingle roof, gold trim, four pillars and stone steps, for the island of roundabout RB5; as wide as the map's placeholder",
   "kind": "hard",
-  "size_m": [9.52, 2.29, 6.86],
+  "size_m": [9.52, 4.50, 9.55],
   "pivot": "foot",
   "front": "-Y",
   "parts": [
@@ -15,5 +15,5 @@
   "lod_triangles": null,
   "variants": 1,
   "tags": [],
-  "approved": true
+  "approved": false
 }
