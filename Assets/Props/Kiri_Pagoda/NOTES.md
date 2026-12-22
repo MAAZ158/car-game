@@ -1,0 +1,9 @@
+# Kiri_Pagoda
+
+Tall red four-storey pagoda for the shrine spot, after Maaz's photos (his colour: red).
+
+- 55.4 x 55.4 x 87.9 studs, four equal sides, each with stairs. **Parts:** `Body` (hull collider), `Windows` (neon lattice doors and windows).
+- **Roof colour:** `Kiri_Pagoda_Sheet.png` has green tiles as in the photo, `Kiri_Pagoda_Sheet_RedRoof.png` has red tiles. Same mesh.
+- **Placing:** the `SHRINE` marker (-3681, 130, -3341) is on a road junction, so the pagoda needs its own level spot beside it, at least 60 x 60 studs. The map has no plot there yet: the map Claude has to choose it.
+- The hull collider fills in the stairs and the space under the lowest roof: players can't walk up. Set `precise` on `Body` if they should.
+- Not tested in Roblox yet (scale, SurfaceAppearance, glow).

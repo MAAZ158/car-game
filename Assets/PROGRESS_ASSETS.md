@@ -3,6 +3,20 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-22 — Kiri_Pagoda: tall red pagoda, draft (branch `props`)
+**Done**
+- `Kiri_Pagoda`: **draft, waiting for approval, not exported.** Four-storey pagoda after Maaz's photos, in red as he asked: 55.4 x 55.4 x 87.9 studs, stone platform with stairs on all four sides, glowing lattice doors and windows. Own sheet with green roof tiles (as in the photo) or red ones; same mesh.
+- **Map Claude:** Maaz wants it at the shrine. The `SHRINE` marker is on a road junction and there is no plot, so please choose a level spot of at least 60 x 60 studs nearby.
+- **Owner:** is a pagoda at the shrine OK? It is not on the handover's list.
+
+**Tested**
+- Every factory check that could run passes: 5,999 of 6,000 triangles, no loose pieces.
+
+**Problems**
+- Not tested in Roblox. `.claude/guard-private.txt` is missing on this PC, so the private-words check was skipped.
+
+**Previews:** `Previews/2026-12-22_kiri-pagoda-draft/`. **Next:** roof colour, then the final build after approval.
+
 ## 2026-12-22 — Bins, silver electric poles and black wires; temple hall draft (branch `props`)
 **Done**
 - `Kiri_Dustbin` (3 variants), `Kiri_Dustbin_Mesh`, `Kiri_PowerPole` (2 variants) and `Kiri_PowerWires`, after Maaz's photos and approved by him: silver steel poles, black wires, clean green big bin. They share one new sheet, `Kiri_Street_Sheet` (`Props/_KiriStreet/street.py`). `_Pipeline/` and the Kirigaoka sheet unchanged.
