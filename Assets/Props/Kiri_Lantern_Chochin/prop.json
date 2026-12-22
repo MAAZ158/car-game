@@ -1,0 +1,81 @@
+{
+  "name": "Kiri_Lantern_Chochin",
+  "notes": "round paper lantern, V1 tall, V2 large round; recolour Light: cream [1, 0.8, 0.52], white [1, 0.95, 0.86], red [0.85, 0.1, 0.06]; hang from the top of the handle",
+  "kind": "hard",
+  "size_m": [
+    [
+      0.5,
+      0.5,
+      0.95
+    ],
+    [
+      0.8,
+      0.8,
+      1.15
+    ]
+  ],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {
+      "name": "Body",
+      "material": "lamp_sheet",
+      "collision": "hull"
+    },
+    {
+      "name": "Light",
+      "material": "paper",
+      "collision": "none",
+      "neon": true,
+      "light": {
+        "type": "PointLight",
+        "range": 16,
+        "brightness": 1
+      }
+    },
+    {
+      "name": "Mark",
+      "material": "skin",
+      "collision": "none"
+    }
+  ],
+  "materials": {
+    "lamp_sheet": {
+      "texture": "Kiri_Lamp_Sheet.png",
+      "colour": [
+        1,
+        1,
+        1
+      ],
+      "normal": 0.45,
+      "rough": [
+        0.55,
+        0.85
+      ]
+    },
+    "paper": {
+      "colour": [
+        1.0,
+        0.8,
+        0.52
+      ]
+    },
+    "skin": {
+      "texture": "Kiri_Lantern_Mark.png",
+      "colour": [
+        1,
+        1,
+        1
+      ],
+      "alpha": true,
+      "rough": 0.8
+    }
+  },
+  "triangles": 300,
+  "lod_triangles": null,
+  "variants": 2,
+  "tags": [
+    "StreetLight"
+  ],
+  "approved": true
+}

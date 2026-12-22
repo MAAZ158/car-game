@@ -1,0 +1,59 @@
+{
+  "name": "Kiri_Lamp_FourArm",
+  "notes": "wooden four-arm lamp with hanging iron lanterns, small squares, corners and the park",
+  "kind": "hard",
+  "size_m": [
+    2.4,
+    2.4,
+    4.5
+  ],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {
+      "name": "Body",
+      "material": "lamp_sheet",
+      "collision": "precise"
+    },
+    {
+      "name": "Light",
+      "material": "paper",
+      "collision": "none",
+      "neon": true,
+      "light": {
+        "type": "PointLight",
+        "range": 36,
+        "brightness": 1.8
+      }
+    }
+  ],
+  "materials": {
+    "lamp_sheet": {
+      "texture": "Kiri_Lamp_Sheet.png",
+      "colour": [
+        1,
+        1,
+        1
+      ],
+      "normal": 0.45,
+      "rough": [
+        0.55,
+        0.85
+      ]
+    },
+    "paper": {
+      "colour": [
+        1.0,
+        0.8,
+        0.52
+      ]
+    }
+  },
+  "triangles": 800,
+  "lod_triangles": null,
+  "variants": 1,
+  "tags": [
+    "StreetLight"
+  ],
+  "approved": true
+}

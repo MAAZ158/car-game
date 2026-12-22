@@ -1,0 +1,51 @@
+{
+ "prop": "Kiri_Lamp_Shrine",
+ "files": [
+  "Kiri_Lamp_Shrine.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "StreetLight"
+ ],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Kiri_Lamp_Sheet.png",
+    "NormalMap": "Kiri_Lamp_Sheet_Normal.png",
+    "RoughnessMap": "Kiri_Lamp_Sheet_Rough.png"
+   },
+   "ColorMapVersions": [
+    "Kiri_Lamp_Sheet_Brown.png"
+   ]
+  },
+  "Light": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    204,
+    133
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "Light": {
+    "type": "PointLight",
+    "range": 26,
+    "brightness": 1.4
+   }
+  }
+ }
+}

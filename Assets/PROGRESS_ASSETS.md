@@ -3,6 +3,20 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-22 — Six Japanese lamps and lanterns for Kirigaoka (branch `props`)
+**Done**
+- `Kiri_Lamp_DoubleArm`, `Kiri_Lamp_FourArm`, `Kiri_Lamp_Shrine` (red, plus a brown sheet), `Kiri_Lamp_Festival`, `Kiri_Lantern_Square`, `Kiri_Lantern_Chochin` (V1 tall, V2 large round; paper recoloured cream, white or red). Parts `Body` and `Light` (neon); the chochin also has `Mark`, a see-through skin with rib lines and simple pictures. No lettering.
+- `Props/_KiriLamps/kit.py`: helpers shared by these six, and one 512 px `Kiri_Lamp_Sheet.png` (+ normal, roughness), byte-identical for all of them. `_Pipeline/` and the Kirigaoka sheet are unchanged.
+
+**Tested**
+- Every factory check passes: 253-753 triangles, each within its limit. All 7 FBX files re-imported into Blender with the right parts, sizes and triangle counts.
+
+**Problems**
+- Not tested in Roblox (scale, facing, glow, `SurfaceAppearance`). `.claude/guard-private.txt` is missing on this PC, so the private-word check was skipped.
+- The festival lanterns are plain and a little blocky up close. The night glow in Roblox needs the `NeonColor` attribute on `Light` (see each `NOTES.md`).
+
+**Previews:** `Previews/2026-12-22_kiri-lamp-*/` and `_kiri-lantern-*/`. **Next:** more models first; all imported into Studio together later.
+
 ## 2026-12-22 — Kiri_Shop built; shared Kirigaoka sheet (branch `props`)
 **Done**
 - `Kiri_Shop`: walls 5.60 x 8.40 m, hip-and-gable roof with its ridge along the street and round tile rolls in front, framed lattice windows, timber band and sign, lit displays with shelves of goods, 1.2 m deep entrance with a door curtain, counters, banner, standing sign, two glowing lanterns, pots, navy awning. Parts Body (box collider), Windows (neon, one connected mesh), Awning.

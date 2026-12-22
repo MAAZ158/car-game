@@ -1,0 +1,59 @@
+{
+  "name": "Kiri_Lantern_Square",
+  "notes": "square wooden lantern with paper panes and a rope handle, shop fronts and gates; hangs or stands",
+  "kind": "hard",
+  "size_m": [
+    0.55,
+    0.55,
+    0.8
+  ],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {
+      "name": "Body",
+      "material": "lamp_sheet",
+      "collision": "hull"
+    },
+    {
+      "name": "Light",
+      "material": "paper",
+      "collision": "none",
+      "neon": true,
+      "light": {
+        "type": "PointLight",
+        "range": 16,
+        "brightness": 1
+      }
+    }
+  ],
+  "materials": {
+    "lamp_sheet": {
+      "texture": "Kiri_Lamp_Sheet.png",
+      "colour": [
+        1,
+        1,
+        1
+      ],
+      "normal": 0.45,
+      "rough": [
+        0.55,
+        0.85
+      ]
+    },
+    "paper": {
+      "colour": [
+        1.0,
+        0.8,
+        0.52
+      ]
+    }
+  },
+  "triangles": 300,
+  "lod_triangles": null,
+  "variants": 1,
+  "tags": [
+    "StreetLight"
+  ],
+  "approved": true
+}
