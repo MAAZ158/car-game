@@ -28,7 +28,8 @@ One row per finished prop (`/prop build` adds it). Status: built = exported on `
 | Kiri_Dustbin_Mesh | see-through wire mesh bin with rubbish and a picture sign | Kirigaoka streets, park | 2.1 x 2.0 x 2.8 | 2 | 594 | built | 2026-12-22 |
 | Kiri_PowerPole | silver steel electric pole, V1 one transformer, V2 two and a switch box | along Kirigaoka streets | 8.6 wide x 38.6 | 1 | 629 / 798 | built | 2026-12-22 |
 | Kiri_PowerWires | one 100-stud span of black wires between two poles | between Kiri_PowerPoles | 7.9 x 100.0 x 14.0 | 2 | 490 | built | 2026-12-22 |
-| Kiri_Torii | red torii gate with a curved tiled roof; night lighting layout in its notes | roundabout RB5, in place of the plain torii | 34.0 x 8.2 x 24.5 | 1 | 2,056 | built | 2026-12-22 |
+| Kiri_Torii | red torii gate with a blue shingle roof, gold trim, four pillars and stone steps; lantern and night light positions in its notes | roundabout RB5, in place of the plain torii | 34.3 x 16.1 x 33.7 | 1 | 2,472 | built | 2026-12-23 |
 | Petrol_Station | Japanese petrol station: four lanes, four pumps, walk-in shop, price sign, neon lines and words | no spot on the map yet: level plot of about 75 x 95 studs beside a road | 71.4 x 92.9 x 24.3 | 7 | 11,641 | built | 2026-12-22 |
 | Kiri_GrandTemple | big three-storey red temple, black tiled roofs, veranda, stairs on three sides | biggest temple court, middle at (2601.5, -1901); needs a level terrace of about 115 x 90 studs | 108.9 x 82.2 x 74.6 | 3 | 14,969 | built | 2026-12-23 |
 | Kiri_Lantern_Temple | huge red temple lantern (V1), gold lantern (V2); placement.json places them and the night lights | Kiri_GrandTemple, Kiri_TempleHall, Kiri_Pagoda | 5.3 x 5.3 x 6.8 / 3.3 x 3.3 x 5.4 | 4 | 749 / 581 | built | 2026-12-23 |
+| Kiri_Lamp_Torii | red shrine lantern on a stone block, blue shingle roof, gold finial | the two plinths of Kiri_Torii | 8.3 x 7.8 x 12.9 | 2 | 537 | built | 2026-12-23 |

@@ -3,6 +3,20 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Kiri_Torii: new torii gate with a blue roof and stone steps (branch `props`)
+**Done**
+- `Kiri_Torii`: **exported, look approved by Maaz. Replaces the first gate of 22 December under the same name.** Blue shingle roof with a raised middle, gold trim, four pillars, painted tree on the name board, stone steps; 34.3 x 16.1 x 33.7 studs.
+- `Kiri_Lamp_Torii`: **exported, look approved by Maaz.** The lantern for the gate's two plinths, a separate prop so it switches on at night.
+- **Map Claude:** same spot on roundabout RB5 and same direction as before. The two lanterns and the night lights are in a table in `Props/Kiri_Torii/NOTES.md`; it replaces the first gate's table.
+
+**Tested**
+- Every factory check that could run passes: 2,472 of 2,500 and 537 of 800 triangles, no loose pieces. Both FBX files imported back into Blender with the right parts, size and ground.
+
+**Problems**
+- Not tested in Roblox: walking up the steps, scale, facing, night lights. The private-words check was skipped (`.claude/guard-private.txt` is missing on this PC).
+
+**Previews:** `Previews/2026-12-23_kiri-torii/`, `Previews/2026-12-23_kiri-lamp-torii/`. **Next:** the owner's answers, then the import together with the other models.
+
 ## 2026-12-23 — Kiri_Lantern_Temple: lanterns and night glow for the three temples (branch `props`)
 **Done**
 - `Kiri_Lantern_Temple`: **exported, look approved by Maaz.** V1 huge red lantern, V2 gold lantern, after Maaz's night photo.
