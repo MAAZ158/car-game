@@ -27,6 +27,7 @@ holes? lamps?), writes the car's `NOTES.md` and the entry in `PROGRESS_ASSETS.md
 | Script | Does |
 |---|---|
 | `process_car.py` | The one entry point. Also `build <Car> --check`: builds and compares with `Export/` instead of replacing it, every vertex within 1 mm (run it on the Kaze RS after every change here), and `propose <Car> --again` for an approved car (writes `car.proposed.json`). Preview names after `build <Car>` (`front_34 rear_34`) render only those |
+| `glb_to_source.py` | Only for a Meshy GLB instead of the zip, before `propose`: `python glb_to_source.py <file.glb> <Car>` fills `<Car>/Source/`: one mesh reduced to about 200,000 triangles, the textures with Meshy's AI identifiers unchanged |
 | `raw.py` | Imports the FBX, finds the front and the four loose wheels |
 | `wheels.py` | Only when Meshy fused the wheels to the body: finds the four tyres, cuts them out (2 cm margin), closes the arches with a black liner. Stops when four are not clear |
 | `propose.py` | Seam finder: writes `car.json` and the check sheet |
