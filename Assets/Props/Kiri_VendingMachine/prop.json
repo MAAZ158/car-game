@@ -1,0 +1,23 @@
+{
+  "name": "Kiri_VendingMachine",
+  "notes": "snack vending machine with a lit sign; one mesh, three colour maps: yellow, light blue, pink",
+  "kind": "hard",
+  "size_m": [1.25, 0.72, 2.18],
+  "pivot": "base_centre",
+  "front": "-Y",
+  "parts": [
+    {"name": "Body", "material": "cabinet", "collision": "box"},
+    {"name": "Light", "material": "glow", "collision": "none", "neon": true, "light": {"type": "PointLight", "range": 14, "brightness": 1}},
+    {"name": "Mark", "material": "sign", "collision": "none"}
+  ],
+  "materials": {
+    "cabinet": {"texture": "Kiri_Vending.png", "versions": ["Kiri_Vending_Blue.png", "Kiri_Vending_Pink.png"], "colour": [1, 1, 1], "normal": 0.6, "rough": [0.35, 0.6]},
+    "glow": {"colour": [1.0, 0.9, 0.72]},
+    "sign": {"texture": "Kiri_Vending_Sign.png", "colour": [1, 1, 1], "alpha": true, "rough": 0.7}
+  },
+  "triangles": 800,
+  "lod_triangles": null,
+  "variants": 1,
+  "tags": [],
+  "approved": true
+}

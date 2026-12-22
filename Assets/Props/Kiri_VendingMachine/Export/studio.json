@@ -1,0 +1,68 @@
+{
+ "prop": "Kiri_VendingMachine",
+ "files": [
+  "Kiri_VendingMachine.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Kiri_Vending.png",
+    "NormalMap": "Kiri_Vending_Normal.png",
+    "RoughnessMap": "Kiri_Vending_Rough.png"
+   },
+   "ColorMapVersions": [
+    "Kiri_Vending_Blue.png",
+    "Kiri_Vending_Pink.png"
+   ]
+  },
+  "Light": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    230,
+    184
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "Light": {
+    "type": "PointLight",
+    "range": 14,
+    "brightness": 1
+   }
+  },
+  "Mark": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Kiri_Vending_Sign.png",
+    "NormalMap": "Kiri_Vending_Sign_Normal.png",
+    "RoughnessMap": "Kiri_Vending_Sign_Rough.png",
+    "AlphaMode": "Transparency"
+   },
+   "DoubleSided": true
+  }
+ }
+}

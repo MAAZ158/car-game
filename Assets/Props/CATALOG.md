@@ -12,3 +12,4 @@ One row per finished prop (`/prop build` adds it). Status: built = exported on `
 | Kiri_Lamp_Festival | red festival pole with paper lantern strings | a few special spots | 5.6 x 1.6 x 17.8 | 2 | 753 | built | 2026-12-22 |
 | Kiri_Lantern_Square | square wooden lantern, rope handle | shop fronts, gates | 2.0 x 2.0 x 2.9 | 2 | 253 | built | 2026-12-22 |
 | Kiri_Lantern_Chochin | round paper lantern, V1 tall, V2 large | shops, entrances, across streets | 1.8 x 1.8 x 3.4 / 2.9 x 2.9 x 4.1 | 3 | 300 each | built | 2026-12-22 |
+| Kiri_VendingMachine | snack vending machine with a lit sign; yellow, light blue and pink sheets | Kirigaoka shop fronts, street corners | 4.5 x 2.6 x 7.8 | 3 | 496 | built | 2026-12-22 |

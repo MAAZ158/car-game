@@ -3,6 +3,19 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-22 — Kiri_VendingMachine: snack machine in three colours (branch `props`)
+**Done**
+- `Kiri_VendingMachine`: one mesh, three colour maps (yellow, light blue, pink; `ColorMapVersions`). Three shelves with 18 made-up snacks, coin section, tray, stickers; plain sides and back. Parts `Body`, `Light` (neon sign face and window strip, PointLight, on day and night), `Mark` (the sign's writing).
+- The sign says "vending machine" in Japanese, asked for by Maaz: a general word, no brand. **Owner: say if signs should stay without readable words** (the Kirigaoka buildings list asks for that).
+
+**Tested**
+- Every factory check that could run passes: 496 of 800 triangles, 4.5 x 2.6 x 7.8 studs. The FBX re-imported into Blender with the right parts, size and triangle count.
+
+**Problems**
+- Not tested in Roblox (scale, facing, glow, `SurfaceAppearance`). `.claude/guard-private.txt` is missing on this PC, so the private-word check was skipped.
+
+**Previews:** `Previews/2026-12-22_kiri-vendingmachine/`. **Next:** more models; all imported into Studio together later.
+
 ## 2026-12-22 — Six Japanese lamps and lanterns for Kirigaoka (branch `props`)
 **Done**
 - `Kiri_Lamp_DoubleArm`, `Kiri_Lamp_FourArm`, `Kiri_Lamp_Shrine` (red, plus a brown sheet), `Kiri_Lamp_Festival`, `Kiri_Lantern_Square`, `Kiri_Lantern_Chochin` (V1 tall, V2 large round; paper recoloured cream, white or red). Parts `Body` and `Light` (neon); the chochin also has `Mark`, a see-through skin with rib lines and simple pictures. No lettering.
