@@ -1,0 +1,21 @@
+{
+  "name": "Kiri_RowHouse",
+  "notes": "two-storey wooden row house (machiya), Kirigaoka back lanes and shopping street. Dark planks all round with corner posts and a concrete foot; tiled hip-and-gable roof with its ridge along the street; a short tiled roof across the front between the floors; upstairs a wide glowing window behind two bamboo blinds and a low railing; ground floor a double lattice sliding door under a navy curtain and a lattice window; two lanterns, plants, bench, drainpipe. Shares the Kirigaoka sheet.",
+  "kind": "hard",
+  "size_m": [5.8, 10.32, 6.7],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {"name": "Body",    "material": "sheet", "collision": "box"},
+    {"name": "Windows", "material": "glow",  "collision": "none", "neon": true}
+  ],
+  "materials": {
+    "sheet": {"texture": "Kirigaoka_Sheet.png", "versions": ["Kirigaoka_Sheet_B.png", "Kirigaoka_Sheet_C.png"], "colour": [1, 1, 1]},
+    "glow":  {"colour": [1.0, 0.8, 0.5]}
+  },
+  "triangles": 1200,
+  "lod_triangles": null,
+  "variants": 1,
+  "tags": ["KiriBuilding"],
+  "approved": true
+}

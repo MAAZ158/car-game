@@ -3,6 +3,20 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-22 — Kiri_RowHouse: two-storey machiya (branch `props`)
+**Done**
+- `Kiri_RowHouse`: dark plank row house, roof ridge along the street with front tile rolls, pent roof between floors, lit upstairs window with lowered blinds, railing and lattice panels beside it, lattice sliding door (wood panels below, lit bars above) and window, navy 5-panel curtain, two lanterns, plants, bench, drainpipe; simple back door and window. Parts `Body` (box collider) and `Windows` (neon, one connected mesh).
+- Owner's 7 fixes applied: panelled door base, wider bars (about 60 % wood), no glow below the panels, curtain without gaps, blinds lowered, lattice panels, dark brown drainpipe, framed wall lantern.
+- Uses the shared Kirigaoka sheet unchanged (B and C tones). `_Pipeline/` unchanged.
+
+**Tested**
+- Every factory check passes: 1,160 of 1,200 triangles, 20.7 x 36.9 x 23.9 studs, no loose pieces.
+
+**Problems**
+- Not tested in Roblox (scale, facing, glow, `SurfaceAppearance`). The sheet has no bamboo strip, so the blinds are flat beige.
+
+**Previews:** `Previews/2026-12-22_kiri-rowhouse/`. **Next:** more Kirigaoka buildings; all imported into Studio together later.
+
 ## 2026-12-22 — Kiri_VendingMachine: snack machine in three colours (branch `props`)
 **Done**
 - `Kiri_VendingMachine`: one mesh, three colour maps (yellow, light blue, pink; `ColorMapVersions`). Three shelves with 18 made-up snacks, coin section, tray, stickers; plain sides and back. Parts `Body`, `Light` (neon sign face and window strip, PointLight, on day and night), `Mark` (the sign's writing).

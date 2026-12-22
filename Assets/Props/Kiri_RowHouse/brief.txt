@@ -1,0 +1,9 @@
+what: two-storey wooden row house (machiya) with lattice windows
+where: Kirigaoka back lanes and shopping street
+size: walls 5.60 m wide, 9.52 m deep, about 6.7 m tall with the roof
+colours: dark brown wood, cream plaster, grey-blue roof tiles, one bright door curtain
+glows: the windows behind the lattice
+cars hit it: yes
+variants: 1
+notes: see HANDOVER.md sections 5 to 7. Max 1,200 triangles, 2 parts. Used 420 times, so keep it light.
+collider: box, so no body piece above the street reaches further out than the steps and pots (0.40 m), or cars hit an invisible wall
