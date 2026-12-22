@@ -3,6 +3,19 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Kiri_Lantern_Temple: lanterns and night glow for the three temples, draft (branch `props`)
+**Done**
+- `Kiri_Lantern_Temple`: **draft, waiting for approval, not exported.** V1 huge red lantern, V2 gold lantern, after Maaz's night photo.
+- `placement.json` beside it: where the lanterns and light strips go on `Kiri_GrandTemple`, `Kiri_TempleHall` and `Kiri_Pagoda`. The temple models themselves are unchanged.
+
+**Tested**
+- Every factory check that could run passes: 749 and 581 of 800 triangles, no loose pieces.
+
+**Problems**
+- The lighting is only tested in Blender, not in Roblox or on a phone. The private-words check was skipped (`.claude/guard-private.txt` is missing on this PC).
+
+**Previews:** `Previews/2026-12-23_temples-night-draft/`. **Next:** the final build after approval.
+
 ## 2026-12-23 — Kiri_GrandTemple: big three-storey red temple, draft (branch `props`)
 **Done**
 - `Kiri_GrandTemple`: **draft, waiting for approval, not exported.** Red wood, black tiled roofs, three storeys, gables, veranda and balconies, red front steps and white side stairs, after Maaz's photos. 108.9 x 82.2 x 74.6 studs.

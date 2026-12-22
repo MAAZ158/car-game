@@ -1,0 +1,25 @@
+{
+  "name": "Kiri_Lantern_Temple",
+  "notes": "big temple lanterns: V1 huge red paper lantern, V2 gold lantern; hang from the top. Colour of Light: V1 red [1, 0.17, 0.09], V2 amber [1, 0.72, 0.34]",
+  "kind": "hard",
+  "size_m": [[1.52, 1.52, 1.9], [0.96, 0.96, 1.5]],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {"name": "Body", "material": "lamp_sheet", "collision": "none"},
+    {"name": "Gold", "material": "gold", "collision": "none"},
+    {"name": "Light", "material": "paper", "collision": "none", "neon": true, "light": {"type": "PointLight", "range": 24, "brightness": 1.5}},
+    {"name": "Mark", "material": "skin", "collision": "none"}
+  ],
+  "materials": {
+    "lamp_sheet": {"texture": "Kiri_Lamp_Sheet.png", "colour": [1, 1, 1], "normal": 0.45, "rough": [0.55, 0.85]},
+    "gold": {"colour": [0.83, 0.6, 0.2], "rough": 0.35},
+    "paper": {"colour": [1.0, 0.17, 0.09]},
+    "skin": {"texture": "Kiri_Lantern_Temple_Mark.png", "colour": [1, 1, 1], "alpha": true, "rough": 0.6}
+  },
+  "triangles": 800,
+  "lod_triangles": null,
+  "variants": 2,
+  "tags": ["StreetLight"],
+  "approved": false
+}

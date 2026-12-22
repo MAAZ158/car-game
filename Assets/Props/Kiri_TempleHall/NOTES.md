@@ -7,5 +7,6 @@ Temple hall for the middle of the 4 temple courts, after Maaz's photos.
 - **Sheet:** use `Kirigaoka_Sheet_B.png` (warmer wood); the previews of the draft show it. The default sheet and C also fit.
 - No name board. Offering box and bell rope added as the handover asks.
 - The box collider covers the steps and veranda: players can't walk up. Set `precise` on `Body` if they should.
+- **Night:** lanterns and the glow under the roofs: `../Kiri_Lantern_Temple/NOTES.md`.
 - Not tested in Roblox yet (scale, facing, SurfaceAppearance, glow).
 - **Before importing:** ask the open questions in `Assets/Props/ASK_BEFORE_IMPORT.md`.

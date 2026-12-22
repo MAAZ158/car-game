@@ -19,3 +19,4 @@
 - [ ] **Petrol station (`Petrol_Station`, finished, look approved by Maaz):** do you want it in the game, with its Japanese writing? It is on no list yet, and the buildings list asks for no readable words. Preview: `Assets/Previews/2026-12-22_petrol-station/night.jpg`.
 - [ ] **Petrol station spot:** where? The map has none. It needs a level plot of about 75 x 95 studs beside a road.
 - [ ] **Big red temple, ground:** the court slopes, so it needs a level terrace of about 115 x 90 studs. Should the front face the lower street in the south? Position in its `NOTES.md`.
+- [ ] **Temple lanterns and night glow (`Kiri_Lantern_Temple`):** do you want them on all three temples? It adds up to 22 light strips per temple, so test it on a phone first. Preview: `Assets/Previews/2026-12-23_temples-night-draft/red_temple_and_pagoda.jpg`.
