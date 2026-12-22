@@ -4,7 +4,7 @@
 -- A model that isn't in KiriKit yet gets a plain placeholder of the right size (attribute Placeholder = true), so a rerun swaps it in.
 -- KiriKit.<Name>: a Model whose WorldPivot is at the foot (middle of the walls at ground level, Y up) with its front towards -Z.
 local STREETS = { "kg_014" } -- the test street; {} = the whole district
-local MIDDLES = { "M026" } -- ids of the middles to build; {} = all of them
+local MIDDLES = { "M026", "M008", "M003", "M024" } -- ids of the middles to build, each with its parking lot; {} = all of them
 assert(game.PlaceId == 101347881120570, "BuildKiriBuildings: wrong place, only CarGame_MapV2 (101347881120570)")
 local CS, H = game:GetService("CollectionService"), game:GetService("HttpService")
 local TAG = "MapV2KiriBuildings"
@@ -239,9 +239,37 @@ for _, m in D.middles do
 		end
 	end
 end
+-- Parking lots (owner, 22 Dec): flat paving in the hill's plane, so cars roll on from the shortcut without a step. Marked bays until the
+-- owner's own model is in KiriKit as Kiri_ParkingLot; then each lot gets a copy instead of the bays, tilted with the hill.
+local lots, bays = 0, 0
+for _, q in D.parking or {} do
+	if wanted(MIDDLES, q.middle) then
+		lots += 1
+		local c = at(q.x, q.z, 0.07)
+		local a = at(q.x + q.uz * 10, q.z - q.ux * 10, 0.07) -- a point further along the lot's length
+		local back = (c - a).Unit
+		local right = UP:Cross(back)
+		local pad = part("ParkingLot", Vector3.new(q.w, 1, q.l), CFrame.fromMatrix(c - UP * 0.5, right, UP, back), Color3.fromRGB(70, 73, 79), Enum.Material.Asphalt, root)
+		pad:SetAttribute("LotId", q.id)
+		CS:AddTag(pad, "KiriParking")
+		for _, l in q.links do
+			local x, y = at(l[1], l[2], 0.08), at(l[3], l[4], 0.08)
+			local b = (x - y).Unit
+			part("ParkingEntrance", Vector3.new(24, 1, (x - y).Magnitude), CFrame.fromMatrix((x + y) / 2 - UP * 0.5, UP:Cross(b), UP, b), Color3.fromRGB(70, 73, 79), Enum.Material.Asphalt, root)
+		end
+		if not place("Kiri_ParkingLot", CFrame.fromMatrix(c, right, UP, back), root) then
+			bays += q.bays
+			for _, l in q.lines do
+				local x, y = at(l[1], l[2], 0.04), at(l[3], l[4], 0.04)
+				local b = (x - y).Unit
+				part("BayLine", Vector3.new(0.5, 0.2, (x - y).Magnitude), CFrame.fromMatrix((x + y) / 2 - UP * 0.1, UP:Cross(b), UP, b), Color3.fromRGB(235, 235, 230), Enum.Material.SmoothPlastic, root, false)
+			end
+		end
+	end
+end
 local waiting = {}
 for name, n in missing do
 	table.insert(waiting, name .. " x" .. n)
 end
-return ("BuildKiriBuildings: %d finished buildings, %d placeholders (%s), %d walls, %d lamps, %d lanterns, %d vending machines, %d middles, %d trees, %d parts"):format(
-	made.real, made.placeholder, table.concat(waiting, ", "), made.walls, made.lamps, made.lanterns, made.vending, made.middles, made.trees, made.parts)
+return ("BuildKiriBuildings: %d finished buildings, %d placeholders (%s), %d walls, %d lamps, %d lanterns, %d vending machines, %d middles, %d trees, %d parking lots (%d bays), %d parts"):format(
+	made.real, made.placeholder, table.concat(waiting, ", "), made.walls, made.lamps, made.lanterns, made.vending, made.middles, made.trees, lots, bays, made.parts)
