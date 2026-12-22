@@ -40,7 +40,7 @@ for _, b in patch.boxes do
 		end
 	end
 end
-local changed, report = 0, {}
+local changed, report, crumbs = 0, {}, 0
 for _, b in tiles do
 	local columns, lo, hi = {}, math.huge, -math.huge
 	for x = math.floor(b[1] / 4) * 4, b[2], 4 do
@@ -78,7 +78,7 @@ for _, b in tiles do
 		end
 		for iy = 1, ny do
 			local full = math.clamp((c.y - (y0 + (iy - 1) * 4)) / 4, 0, 1)
-			if full <= 0 then
+			if full <= SOLID then -- M3h: not only 0: a top voxel under 2% full is stored as nearly empty ground and drawn as a cone
 				if mats[ix][iy][iz] ~= Enum.Material.Water then -- M3g: also the crumbs under SOLID, or they hang over the lowered ground as cones
 					mats[ix][iy][iz], occ[ix][iy][iz] = Enum.Material.Air, 0
 				end
@@ -88,7 +88,20 @@ for _, b in tiles do
 		end
 		changed += 1
 	end
+	-- M3h: the crumbs earlier patches left anywhere in this tile
+	for ix = 1, #mats do
+		for iy = 1, ny do
+			for iz = 1, #mats[1][1] do
+				local m = mats[ix][iy][iz]
+				if occ[ix][iy][iz] <= SOLID and m ~= Enum.Material.Air and m ~= Enum.Material.Water then
+					mats[ix][iy][iz], occ[ix][iy][iz] = Enum.Material.Air, 0
+					crumbs += 1
+				end
+			end
+		end
+	end
 	workspace.Terrain:WriteVoxels(region, 4, mats, occ)
+	task.wait()
 end
 
 -- Check: 5 random cells in every box, not on a step (the side of a cut): those lie within 0.5 of all their neighbours.
@@ -121,6 +134,6 @@ for name, b in patch.boxes do
 		table.insert(report, ("%s (%d, %d) %.2f"):format(name, c[1], c[2], off))
 	end
 end
-local msg = ("ApplyTerrainPatch %s: %d cells in the file, %d voxel columns set, worst of the checks %.2f; %s"):format(patch.version, #patch.cells, changed, worst, table.concat(report, "; "))
+local msg = ("ApplyTerrainPatch %s: %d cells in the file, %d voxel columns set, %d crumbs removed, worst of the checks %.2f; %s"):format(patch.version, #patch.cells, changed, crumbs, worst, table.concat(report, "; "))
 print(msg)
 return msg

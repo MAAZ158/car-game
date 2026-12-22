@@ -1,4 +1,4 @@
-# Car Game Map: Claude Code Brief (v4.22, 22 Dec 2026)
+# Car Game Map: Claude Code Brief (v4.23, 22 Dec 2026)
 
 You build the new map. Before acting, read this file, `Assets/PIPELINE.md`, `Assets/City/Shibuya/NOTES.md`, `Assets/City/Map/Docs/map-streets.md` and `CLAUDE.md`. Work one stage at a time, report back after each, and log it at the top of `Assets/PROGRESS_ASSETS.md`.
 
@@ -175,3 +175,4 @@ Columns A–D run west→east (X −4750, −2375, 0, 2375). Rows 1–4 run nort
 - **v4.20:** Kirigaoka is built from OpenStreetMap (Yanaka): 139 streets `kg_*`, park and temple grounds, dealership plots D32–D36, homes R2/R3 on real streets. The hillside is reshaped to about 11% at most; 11 older roads moved with it. `Tools/data_kirigaoka.json` holds the street layout. This replaces the earlier notes that Kirigaoka has no plots or spawns.
 - **v4.21:** Kirigaoka cleanup: 35 redundant links dropped, 6 fold-backs cut (104 `kg_` roads), street heights solved in one pass with level junction landings.
 - **v4.22:** Kirigaoka lies in one plane (8.3%). Streets, ground tiles and the ribbons that join older roads are built by `BuildKirigaoka.luau` from `Data/kirigaoka.json`; BuildRoads skips them.
+- **v4.23:** Kirigaoka finished: street corners rounded and filled, verge outside the loop, lot walls, new Hakuren link, RB5's ground level again, terrain crumbs (spikes) removed.

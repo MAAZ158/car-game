@@ -113,7 +113,7 @@ end
 
 -- A ribbon that leaves an older road at a flat angle runs beside or under its slab for a while: there it takes the older road's height, up to
 -- the section where its centre is clear of the slab; from there one smooth curve goes down to the last section that touches a street.
-local FOLLOW = { kgc_hakuren_link = "hakuren_rd" }
+local FOLLOW = {} :: { [string]: string } -- emptied (M3h): data v4.23 brings the Hakuren link in at a steep angle and level with the road
 local roadText = {}
 while data:FindFirstChild("Part" .. #roadText + 1) do
 	table.insert(roadText, data["Part" .. #roadText + 1].Value)
@@ -223,12 +223,29 @@ for _, t in K.tiles do
 		CFrame.fromMatrix(at(t[1], t[2], GROUND_DROP) - UP * (TILE_THICK / 2), rightX, UP, rightX:Cross(UP)), Color3.fromRGB(150, 150, 148), Enum.Material.Pavement, Extra)
 	made.tiles += 1
 end
+-- LOOK: material -> { name, how far under the plane, thickness, colour }. "Street" (M3h) rounds the corners where streets meet and fills the
+-- slivers of ground between two streets; "Pavement" is the ground beside the lots and the verge outside the loop.
+local LOOK = {
+	Street = { "StreetCorner", 0.045, THICK, ROAD_COLOR },
+	Pavement = { "GroundEdge", GROUND_DROP, TILE_THICK, Color3.fromRGB(150, 150, 148) },
+	Grass = { "ParkGround", GREEN_DROP, 1, Color3.fromRGB(98, 128, 66) },
+	Cobblestone = { "TempleGround", GREEN_DROP, 1, Color3.fromRGB(150, 140, 122) },
+}
+made.corners, made.edge, made.walls = 0, 0, 0
 for _, o in K.overlays do
-	local grass = o.mat == "Grass"
+	local l = LOOK[o.mat]
+	local key = if o.mat == "Street" then "corners" elseif o.mat == "Pavement" then "edge" else "green"
 	for _, t in o.tris do
-		made.green += triangle(at(t[1], t[2], GREEN_DROP), at(t[3], t[4], GREEN_DROP), at(t[5], t[6], GREEN_DROP), 1, if grass then "ParkGround" else "TempleGround",
-			if grass then Color3.fromRGB(98, 128, 66) else Color3.fromRGB(150, 140, 122), Enum.Material[o.mat], nil)
+		made[key] += triangle(at(t[1], t[2], l[2]), at(t[3], t[4], l[2]), at(t[5], t[6], l[2]), l[3], l[1], l[4],
+			if o.mat == "Street" then ROAD_MAT else Enum.Material[o.mat], nil)
 	end
+end
+-- Walls { x, z, x, z, bottom, top } along the edges of the dealership lots that lie below the hill.
+for _, w in K.walls or {} do
+	local a, b, h = Vector3.new(w[1], 0, w[2]), Vector3.new(w[3], 0, w[4]), w[6] - w[5]
+	local mid = (a + b) / 2 + Vector3.new(0, w[5] + h / 2, 0)
+	put(Instance.new("Part"), "LotWall", Vector3.new(1.2, h, (b - a).Magnitude + 0.6), CFrame.lookAt(mid, mid + (b - a)), Color3.fromRGB(120, 122, 126), Enum.Material.Concrete, Extra)
+	made.walls += 1
 end
 
 -- Guard rails and kerbs of the older roads: whatever stands on a street or ribbon goes; a long piece keeps the parts outside it.
@@ -388,8 +405,8 @@ for pass = 1, 6 do
 						local full = math.clamp((c[3] - (y0 + (iy - 1) * 4)) / 4, 0, 1)
 						if full < occ[ix][iy][iz] and mats[ix][iy][iz] ~= Enum.Material.Water then
 							occ[ix][iy][iz] = full
-							if full == 0 then
-								mats[ix][iy][iz] = Enum.Material.Air
+							if full <= 0.02 then -- a voxel this empty is drawn as a cone
+								mats[ix][iy][iz], occ[ix][iy][iz] = Enum.Material.Air, 0
 							end
 						end
 					end
@@ -404,5 +421,5 @@ for pass = 1, 6 do
 	end
 	task.wait(0.3) -- terrain rays see an edit only after a frame
 end
-return ("BuildKirigaoka: %d street slabs, %d discs, %d ribbon wedges, %d ground tiles, %d green wedges, %d rail/kerb pieces opened (%d old parts removed); ground lowered at %d columns, %d still showing [%s]"):format(
-	made.slabs, made.discs, made.ribbon, made.tiles, made.green, made.rails, cleared, lowered, showing, table.concat(left, "; ", 1, math.min(#left, 30)))
+return ("BuildKirigaoka: %d corner wedges, %d ground edge wedges, %d lot walls, %d street slabs, %d discs, %d ribbon wedges, %d ground tiles, %d green wedges, %d rail/kerb pieces opened (%d old parts removed); ground lowered at %d columns, %d still showing [%s]"):format(
+	made.corners, made.edge, made.walls, made.slabs, made.discs, made.ribbon, made.tiles, made.green, made.rails, cleared, lowered, showing, table.concat(left, "; ", 1, math.min(#left, 30)))
