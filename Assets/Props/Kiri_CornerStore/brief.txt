@@ -1,0 +1,9 @@
+what: small Japanese corner store with wide lit windows and 2 vending machines
+where: Kirigaoka street corners and avenues
+size: walls 7.84 m wide, 7.84 m deep, about 6.2 m tall
+colours: cream or grey walls, one coloured band above the windows, red and white vending machines
+glows: shop windows, vending machine fronts, the box sign
+cars hit it: yes
+variants: 1
+notes: see HANDOVER.md sections 5 to 7. Max 2,000 triangles, 3 parts. No real brands or logos.
+collider: box, so keep the body within 0.40 m of the walls; all glowing parts share one flat colour (Neon shows no texture)

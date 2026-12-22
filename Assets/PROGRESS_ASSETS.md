@@ -3,6 +3,19 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-22 — Kiri_CornerStore: two-storey corner store (branch `props`)
+**Done**
+- `Kiri_CornerStore`: cream plaster on a concrete foot, flat roof with a raised edge and metal cap, deep green band (part `Awning`, tint for recolouring), open shopfront with a double door, clear aisle and four rows of goods on shelves, light grey ceiling with two glowing strips, red and white vending machines in a niche, upstairs windows with paper curtains, roof box sign with a green stripe, AC units, bin, drainpipe; side and back windows, back door. Parts `Body` (box collider), `Windows` (neon, one connected mesh), `Awning`.
+- Owner's 7 fixes applied (shelves, door, plaster bands, band colour, side-window bars, curtains, sign). Uses the shared Kirigaoka sheet unchanged. `_Pipeline/` unchanged.
+
+**Tested**
+- Every factory check passes: 1,294 of 2,000 triangles, 28.6 x 30.4 x 22.1 studs, no loose pieces. Hero view approved by the owner.
+
+**Problems**
+- Not tested in Roblox (scale, facing, glow, `SurfaceAppearance`). Faint vertical streaks on the plaster are kept as weathering.
+
+**Previews:** `Previews/2026-12-22_kiri-cornerstore/`. **Next:** more Kirigaoka buildings; all imported into Studio together later.
+
 ## 2026-12-22 — Kiri_Torii: torii gate for roundabout RB5, with night lighting (branch `props`)
 **Done**
 - `Kiri_Torii`: **exported, look approved by Maaz.** Red torii with a curved tiled roof after his photos, 34.0 x 8.2 x 24.5 studs: same width, height and leg positions as the plain torii `BuildJunctions.luau` builds on RB5.

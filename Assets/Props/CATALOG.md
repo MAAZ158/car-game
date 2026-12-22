@@ -9,6 +9,7 @@ One row per finished prop (`/prop build` adds it). Status: built = exported on `
 | Sakura_Tree | cherry blossom tree, 4 variants + LOD, PBR | streets, parks, verges | 20.7-28.6 wide x 25.0-32.1 | 4 | 14,794-15,660 (LOD 2,470-2,778) | built | 2026-12-21 |
 | Kiri_Shop | old Japanese shop with a home above, shared Kirigaoka sheet, PBR | Kirigaoka shopping street | 20.7 x 36.8 x 25.0 | 3 | 1,627 | built | 2026-12-22 |
 | Kiri_RowHouse | two-storey wooden row house (machiya), lattice door and windows, shared Kirigaoka sheet | Kirigaoka back lanes, shopping street | 20.7 x 36.9 x 23.9 | 2 | 1,160 | built | 2026-12-22 |
+| Kiri_CornerStore | two-storey corner store, lit shopfront, red and white vending machines, roof sign, shared Kirigaoka sheet | Kirigaoka street corners, avenues | 28.6 x 30.4 x 22.1 | 3 | 1,294 | built | 2026-12-22 |
 | Kiri_Lamp_DoubleArm | wooden double-arm lamp, lattice lanterns | Kirigaoka streets | 4.6 x 1.4 x 17.1 | 2 | 498 | built | 2026-12-22 |
 | Kiri_Lamp_FourArm | wooden four-arm lamp, hanging iron lanterns | Kirigaoka squares, corners, park | 8.6 x 8.6 x 16.1 | 2 | 570 | built | 2026-12-22 |
 | Kiri_Lamp_Shrine | red post lamp with a small gable roof; brown version | temple quarter, park paths | 5.1 x 4.4 x 10.4 | 2 | 545 | built | 2026-12-22 |

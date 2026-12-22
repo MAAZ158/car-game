@@ -1,0 +1,23 @@
+{
+  "name": "Kiri_CornerStore",
+  "notes": "small two-storey Japanese corner store, Kirigaoka street corners and avenues. Cream plaster on a concrete foot, flat concrete roof with a raised edge and metal cap, a coloured band between the floors, wide lit shopfront with grey metal frames and stocked shelves, two vending machines (red, white) in a niche, two upstairs windows with curtains, roof box sign with a green stripe, AC units, bin, drainpipe. Shares the Kirigaoka sheet.",
+  "kind": "hard",
+  "size_m": [8.0, 8.54, 6.2],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {"name": "Body",    "material": "sheet", "collision": "box"},
+    {"name": "Windows", "material": "glow",  "collision": "none", "neon": true},
+    {"name": "Awning",  "material": "cloth", "collision": "none"}
+  ],
+  "materials": {
+    "sheet": {"texture": "Kirigaoka_Sheet.png", "versions": ["Kirigaoka_Sheet_B.png", "Kirigaoka_Sheet_C.png"], "colour": [1, 1, 1]},
+    "glow":  {"colour": [1.0, 0.88, 0.66]},
+    "cloth": {"texture": "Kirigaoka_Sheet.png", "colour": [1, 1, 1], "tint": [0.05, 0.34, 0.16]}
+  },
+  "triangles": 2000,
+  "lod_triangles": null,
+  "variants": 1,
+  "tags": ["KiriBuilding"],
+  "approved": true
+}
