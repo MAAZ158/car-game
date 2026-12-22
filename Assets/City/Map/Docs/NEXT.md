@@ -1,56 +1,63 @@
-# NEXT: Map M3h (data v4.23): finish Kirigaoka (street corners, spikes, RB5, verge, lots, pass link). Local work, aim for 35–50 minutes
+# NEXT: Map M4a: the Kirigaoka test street (first finished buildings). Aim for 45–60 minutes
 
-Written by the owner's map Claude, 22 Dec 2026, after M3g (`ac8b512`). M3g was good work: the streets are flat and the parts dropped to 124,136. Same rules: **no terrain import, no full rebuild, only the checks listed, no patching by hand.** Report the time taken.
+Written by the owner's map Claude, 22 Dec 2026, after the M3h fixes (`b93e53c`). Those were good: the slots, the link and the grass are all solved. Same rules as before: **no terrain import, no full rebuild, only the checks listed.** Report the time taken.
 
-## What the owner saw (`owner_1..5.jpg` in `Assets/Previews/2026-12-22_map-v423-kirigaoka/`)
-| Photo | Problem | Cause | Fix |
-|---|---|---|---|
-| 1, 2 | Jagged corners where streets meet | Square slab ends with nothing between them | Corners are filled and rounded in the data (`corners_closeup.png`) |
-| 3 | Spikes all over the grass near h2_2; crooked rails at the junction below it | Voxels under 2% full are drawn as cones | `ApplyTerrainPatch` no longer writes them and removes old ones. Rails: step 8 |
-| 4 | Brown ground across RB5 | My v4.22 patch cut into the ground under half the roundabout | RB5's ground is level again, 3.3 under its slabs |
-| 5 | A hole between two streets, blocky bank along the loop | Slivers between streets; stepped terrain | Slivers are paved; a flat verge now runs outside the loop |
+## What it is
+The owner approved the Kirigaoka building layout (`layout_map.png` in `Assets/Previews/2026-12-22_map-kirigaoka-buildings/`): **buildings line every street, and the middles of the blocks are parks, yards and temple courts with drive-through shortcuts.**
 
-## Data v4.23 and script changes
-- **`kirigaoka.json`:** new overlay material `Street` (corner fills), `Pavement` (the ground beside the lots, and a verge 26 wide outside the loop, level with the district), and `walls`. 189 ground tiles instead of 451.
-- **Lots D32–D36:** same positions. Each lot's height now matches the street in front of its garage bay, so the driveway is close to level. The ground reaches right up to the lots, with walls where the hill is higher. No more ditch around them.
-- **`kgc_hakuren_link`** now meets Hakuren Road at about 50 degrees, near (3830, −2545), 8% at most. I emptied your `FOLLOW` table because the data now matches the pass itself. The code is still there.
-- **Ground under the paving is 6 lower than the streets** instead of 1.4, against the pale streaks seen from far away.
-- **`terrain_patch_v423.json`:** about 424,000 cells. It rewrites the whole surroundings, also where nothing changed, to clear old crumbs. It leaves out the Kurogane tunnel, U1 and strips along roads that aren't rebuilt.
-- No older road changed.
-- I ran BuildKirigaoka outside Studio with a mock API, except its terrain pass: 11,571 street samples, 0 holes, all within 0.05 of the plane.
+This step builds **one street only**, the shopping street `kg_014`, plus one park with its shortcut (`M026`). The owner drives it and tests it on a phone before the rest is built.
+
+- **72 buildings:** 21 use the finished `Kiri_Shop`. The other 51 are **plain placeholder boxes** in the right size, because those models aren't finished. A rerun of the script swaps them in later.
+- Lamps, lanterns and vending machines are Maaz's new props.
+
+## New files
+- **`Data/kirigaoka_buildings.json`** (376 KB): 1,343 buildings, garden walls, middles, shortcuts, lamps. Positions are locked.
+- **`Tools/BuildKiriBuildings.luau`**: builds it. I ran it outside Studio with a mock API, for this street and the whole district, **with placeholders only**. The part that copies real models has not run yet.
+- `Docs/BUILDINGS_HANDOVER.md`, version 2: the model list for both building agents. **Maaz's agent: the back house and car park are dropped; the temple hall and player home are new.**
 
 ## Rules
 - Work only in place 101347881120570. **STOP** if `PlaceId == 118121598057756`. Work on branch `map-v2`. **Pull first.**
 - `src/` stays untouched. Never delete `ServerStorage.OldMap`. Don't publish.
-- Before the batch, save a backup to `G:\roblox games\car-game-backups\2026-12-22_M3h_before.rbxm`.
-- Load `roads.json`, `markers.json`, `kirigaoka.json` and the patch with a script, as before.
+- **Before anything: ask Maaz whether the M3h fixes were saved (File → Save).** Then save a backup to `G:\roblox games\car-game-backups\2026-12-22_M4a_before.rbxm`.
+- Take the models from branch `props` without switching branches, e.g. `git show origin/props:<path> > <file>` or a separate worktree. Don't commit FBX files to `map-v2`.
 
-## Steps (the order matters)
-1. **BuildKirigaoka `STEP = 1`.**
-2. **ApplyTerrainPatch** with `terrain_patch_v423.json`. Report how many crumbs it removed.
-3. **BuildRoads `ONLY`:** `kirigaoka_e kirigaoka_w kirigaoka_gate bamboo_lane hanamori_rd kn_1 th_1 h2_1 h2_2 hakuren_rd`. Same `GROUND_BOXES`.
-4. **BuildJunctions `ONLY { "Town" }`.**
-5. **BuildMarkers, BuildDealerships.**
-6. **BuildKirigaoka `STEP = 2`.** Look at one corner fill, one lot wall and the verge before going on.
-7. **LevelPlots, BuildKirigaokaPark**, then the mini map data (report its size).
-8. **RB5:** no ground above the ring, its arms or the island. If BuildRoads cut `hakuren_rd` back into the ring, let BuildJunctions cut it again.
-   **Rails at the h2_1 / h2_2 junction** (photo 3, about (3780, −620)): they should follow the road edge in one clean line, with the junction mouth open. Fix it in the script if the cause is there.
+## Steps
+1. **Import 4 models** into a new folder `ServerStorage.KiriKit`, the way the cars were imported, and apply each one's `Export/studio.json`:
+
+   | Name in `KiriKit` | From | Size in studs (W × D × H) |
+   |---|---|---|
+   | `Kiri_Shop` | `Kiri_Shop` | 20.7 × 36.8 × 25.0 |
+   | `Kiri_Lamp_DoubleArm` | `Kiri_Lamp_DoubleArm` | 4.6 × 1.4 × 17.1 |
+   | `Kiri_Lantern_Chochin` | version 1 (tall) | 1.8 × 1.8 × 3.4 |
+   | `Kiri_VendingMachine` | any one colour | 4.5 × 2.6 × 7.8 |
+
+   - Each is a `Model` whose **WorldPivot is at the foot**: the middle of the walls at ground level, not the middle of the bounding box. The shop's awning sticks out 6 at the front, so for the shop these differ. **The front faces −Z.**
+   - `Kiri_Shop.Body` holds three SurfaceAppearances named `SheetA`, `SheetB`, `SheetC` (the three sheets, same normal and roughness maps). The script keeps one per building.
+   - Upload each shared texture **once** and reuse its id.
+   - If an import or upload needs a click in Studio, tell Maaz exactly what to click, and wait.
+2. **Check one shop** next to a car before going on: size, front side, texture, glow, awning colour. Same for one lamp and one lantern. This is the first import of these props, so report anything that arrived differently.
+3. **Load the data** into `ServerStorage.MapV2Data` as `KiriBuildings1..n`, with a script, as before.
+4. **Run `BuildKiriBuildings`** as it is (`STREETS = { "kg_014" }`, `MIDDLES = { "M026" }`).
+5. **Mini map:** the buildings don't belong on it yet. Check that it still looks the same.
 
 ## Checks (only these)
-- Streets, as in M3g: every 8 studs at the centre and both edges, largest distance from the plane.
-- Corner fills: no gap over 0.5 wide between a fill and its streets, and no flicker.
-- Spikes: scan the grass within 400 of the loop for single columns over 1.5 higher than all their neighbours. Expected 0.
-- `kgc_hakuren_link`: largest step onto Hakuren at the centre and both edges.
-- D32–D36: driveway grade and step. No street covered by a driveway (D36 / kg_027).
-- RB5: 0 rays hit ground above the slabs.
-- Parts before and after, by folder (I expect about 128,000).
+- No building, wall, pole or lamp stands on a street or in the shortcut.
+- Shops: doors at ground level, and no gap under the foundation on the low side.
+- The shortcut: both ends reach the street with no step over 0.3, and nothing blocks it.
+- Lantern strings: at least 15 clear above the street.
+- Parts before and after. Frame rate in Studio on the street, at day and at night.
 
 ## Playtest
-- The Kirigaoka Loop at the speed that ran off the road in M3g (bends at 90): the car should be able to slide onto the verge and drive back.
-- Once round RB5, down the Hakuren link into the district, and out through `h2_2`.
+- Up and down `kg_014` at normal speed and at top speed.
+- Through the `M026` shortcut in both directions at chase speed.
+- Hit a lamp, a garden wall and a vending machine: does the car get stuck? They're solid for now. The owner hasn't decided yet whether they should break.
 
 ## Finish
-- Screenshots in `Assets/Previews/2026-12-22_map-M3h/`: the five owner photos again, D32, D35, and Kirigaoka from about 1,000 studs away (streaks).
+- Screenshots in `Assets/Previews/2026-12-22_map-M4a/`: the street by day and by night at car height, one shop close up, the shortcut, and the street from above.
 - File → Save. Add the entry to `Assets/PROGRESS_ASSETS.md`, then commit and push to `map-v2`.
 
-**Report back with:** time taken, the part counts, the check results, and anything you changed differently from this file.
+**Report back with:** time taken, how the 4 imports went (size, front, textures, glow), the part counts and frame rate, the check results, and anything you changed differently from this file.
+
+## For later, not now
+- `Sakura_Tree` has about 15,000 triangles. The district has about 790 trees in its middles, so the script uses simple trees until there is a much lighter version.
+- The 10 player home spots need their spawn points moved in front of the houses when the whole district is built.

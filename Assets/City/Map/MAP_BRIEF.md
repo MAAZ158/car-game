@@ -176,3 +176,4 @@ Columns A–D run west→east (X −4750, −2375, 0, 2375). Rows 1–4 run nort
 - **v4.21:** Kirigaoka cleanup: 35 redundant links dropped, 6 fold-backs cut (104 `kg_` roads), street heights solved in one pass with level junction landings.
 - **v4.22:** Kirigaoka lies in one plane (8.3%). Streets, ground tiles and the ribbons that join older roads are built by `BuildKirigaoka.luau` from `Data/kirigaoka.json`; BuildRoads skips them.
 - **v4.23:** Kirigaoka finished: street corners rounded and filled, verge outside the loop, lot walls, new Hakuren link, RB5's ground level again, terrain crumbs (spikes) removed.
+- **M4a (22 Dec):** Kirigaoka building layout approved. Positions in `Data/kirigaoka_buildings.json`, built by `BuildKiriBuildings.luau` from models in `ServerStorage.KiriKit`. Layout made by `Tools/kirigaoka_layout.py` (run in chat, paths there are the chat workspace's).
