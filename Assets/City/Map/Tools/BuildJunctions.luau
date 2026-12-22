@@ -1496,7 +1496,7 @@ local STREETS = {
 		return r.id:match("^sb_") ~= nil
 	end },
 	{ id = "Town_Kerbs", kerbOnly = true, pick = function(r: any): boolean
-		if r.mode ~= "ground" or r.id:match("^gm_") or r.id:match("^sb_") or r.cls == "local" or r.cls == "alley" or r.cls == "ramp" or r.cls == "highway" then
+		if r.mode ~= "ground" or r.builder or r.id:match("^gm_") or r.id:match("^sb_") or r.cls == "local" or r.cls == "alley" or r.cls == "ramp" or r.cls == "highway" then
 			return false
 		end
 		for _, q in r.points do

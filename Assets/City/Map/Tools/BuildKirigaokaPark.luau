@@ -1,7 +1,7 @@
 --!nocheck
--- M3e: Kirigaoka's park and temple grounds. Run in EDIT mode in CarGame_MapV2 after BuildRoads. From markers.kirigaoka: the top ground voxels
--- inside the park polygons become Grass, inside the temple polygons Cobblestone (heights stay), and the park gets at most MAX_TREES simple
--- trees (anchored, only the trunk collides), at least ROAD_GAP from every road's edge. A rerun replaces the trees.
+-- M3e: Kirigaoka's park trees. Run in EDIT mode in CarGame_MapV2 after BuildKirigaoka (M3g: it makes the grass and temple ground, as parts).
+-- At most MAX_TREES simple trees inside the park polygons of markers.kirigaoka (anchored, only the trunk collides), at least ROAD_GAP from
+-- every road's edge. A rerun replaces the trees.
 assert(game.PlaceId == 101347881120570, "BuildKirigaokaPark: wrong place, only CarGame_MapV2 (101347881120570)")
 local MAX_TREES, ROAD_GAP, SPACING = 150, 8, 34
 local CROWN = 6.5 -- crown radius: kept off the road too
@@ -16,13 +16,13 @@ local function read(name: string)
 end
 local K, roads = read("Markers").kirigaoka, {}
 for _, r in read("Part").roads do
-	if r.id:match("^kg_") or r.id:match("^kirigaoka") then
+	if r.id:match("^kg") or r.id:match("^kirigaoka") then
 		table.insert(roads, r)
 	end
 end
 local rp = RaycastParams.new()
 rp.FilterType = Enum.RaycastFilterType.Include
-rp.FilterDescendantsInstances = { workspace.Terrain }
+rp.FilterDescendantsInstances = { workspace.City.Kirigaoka } -- the ground tiles
 rp.IgnoreWater = true
 
 local function inside(poly, x: number, z: number): boolean
@@ -57,53 +57,6 @@ local function roadGap(x: number, z: number): number -- to the nearest road's ed
 		end
 	end
 	return g
-end
-
-local PAINT_GAP = 4 -- grass voxels nearer to a road grow blades up through it
-local function paint(poly, mat: Enum.Material): number
-	local x0, x1, z0, z1 = box(poly)
-	local n = 0
-	for tx = math.floor(x0 / 4) * 4, x1, 256 do
-		for tz = math.floor(z0 / 4) * 4, z1, 256 do
-			local lo, hi = math.huge, -math.huge
-			for _, p in poly do
-				lo, hi = math.min(lo, p[2]), math.max(hi, p[2])
-			end
-			local base = Vector3.new(tx, math.floor(lo / 4) * 4 - 40, tz)
-			local region = Region3.new(base, Vector3.new(tx + 256, math.ceil(hi / 4) * 4 + 40, tz + 256))
-			local mats, occ = workspace.Terrain:ReadVoxels(region, 4)
-			local ny = #mats[1]
-			for ix = 1, 64 do
-				for iz = 1, 64 do
-					local wx, wz = tx + ix * 4 - 2, tz + iz * 4 - 2
-					if inside(poly, wx, wz) and roadGap(wx, wz) >= PAINT_GAP then
-						local done = 0
-						for iy = ny, 1, -1 do -- the top two voxels with ground in them
-							local m = mats[ix][iy][iz]
-							if m ~= Enum.Material.Air and m ~= Enum.Material.Water and occ[ix][iy][iz] > 0 then
-								mats[ix][iy][iz] = mat
-								done += 1
-								if done == 2 then
-									break
-								end
-							end
-						end
-						n += math.min(done, 1)
-					end
-				end
-			end
-			workspace.Terrain:WriteVoxels(region, 4, mats, occ)
-			task.wait()
-		end
-	end
-	return n
-end
-local parkCells, templeCells = 0, 0
-for _, poly in K.park.polygons do
-	parkCells += paint(poly, Enum.Material.Grass)
-end
-for _, poly in K.temples do
-	templeCells += paint(poly, Enum.Material.Cobblestone)
 end
 
 local old = workspace.City:FindFirstChild("Park")
@@ -148,4 +101,4 @@ for i = 1, math.min(#spots, MAX_TREES) do
 		nearest = math.min(nearest, roadGap(x, z))
 	end
 end
-return ("Kirigaoka park: %d park cells Grass, %d temple cells Cobblestone, %d trees (%d spots), nearest trunk %.1f from a road's edge"):format(parkCells, templeCells, trees, #spots, nearest)
+return ("Kirigaoka park: %d trees (%d spots), nearest trunk %.1f from a road's edge"):format(trees, #spots, nearest)

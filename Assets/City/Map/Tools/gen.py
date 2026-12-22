@@ -1006,85 +1006,135 @@ order = [r for r in order if r["id"] not in KG_DROP]
 for r in order:
     if r["id"] in KG_CUT:
         a_, b_ = KG_CUT[r["id"]]; r["P"] = r["P"][a_:b_]; r["h"] = r["h"][a_:b_]
-# (2) one solve for every Kirigaoka street height: level landings at junctions (fewer builder wedges, no lips), grade <= KG_G.
-from scipy.optimize import linprog
-from scipy import sparse
-KG_G = 0.13
-_rs = [r for r in order if r["id"].startswith("kg_")]
-_ke = next(r for r in order if r["id"] == "kirigaoka_e")
-_oth = [q for q in order if q["mode"] == "ground" and not q["id"].startswith("kg_") and q["id"] != "kirigaoka_e"]
-_kn = min(len(_ke["P"]) - 2, 20)
-_parts = [(r, len(r["P"])) for r in _rs] + [(_ke, _kn)]
-_X = np.vstack([r["P"][:n] for r, n in _parts]) * SCALE
-_T = np.concatenate([r["h"][:n] for r, n in _parts]).astype(float)
-_W = np.concatenate([[r["width"]] * n for r, n in _parts]).astype(float)
-_RI = np.concatenate([[k] * n for k, (r, n) in enumerate(_parts)])
-N = len(_T); par = list(range(N))
-def _f(i):
-    while par[i] != i: par[i] = par[par[i]]; i = par[i]
-    return i
-def _u(i, j): par[_f(i)] = _f(j)
-for i in range(N):  # streets lying on each other share a height
-    d = np.hypot(*(_X - _X[i]).T)
-    for j in np.nonzero((d < 9) & (_RI != _RI[i]))[0]: _u(i, int(j))
-starts = np.cumsum([0] + [n for _, n in _parts])
-for k, (r, n) in enumerate(_parts):  # level landing where a street ends on another
-    for e in (int(starts[k]), int(starts[k + 1]) - 1):
-        d = np.hypot(*(_X - _X[e]).T)
-        touch = np.nonzero((_RI != k) & (d < _W / 2 + 8))[0]
-        if not len(touch): continue
-        R = max(_W[e], _W[touch].max()) / 2 + 2
-        near = np.nonzero(d < R)[0]
-        for j in near: _u(e, int(j))
-        _u(e, int(touch[d[touch].argmin()]))
-fix = {}
-for i in range(N):
-    for q in _oth:
-        dd = np.hypot(*(q["P"] * SCALE - _X[i]).T); k = int(dd.argmin())
-        if dd[k] < q["width"] / 2 + 4: fix[_f(i)] = float(q["h"][k])
-e_last = N - 1; fix[_f(e_last)] = float(_T[e_last])
-roots = sorted({_f(i) for i in range(N)}); vid = {v: n for n, v in enumerate(roots)}; V = len(roots)
-edges = []
-for k, (r, n) in enumerate(_parts):
-    for i in range(int(starts[k]), int(starts[k + 1]) - 1):
-        a_, b_ = vid[_f(i)], vid[_f(i + 1)]
-        if a_ != b_: edges.append((a_, b_, max(float(np.hypot(*(_X[i + 1] - _X[i]))), 1.0)))
-trip = []
-for k, (r, n) in enumerate(_parts):
-    for i in range(int(starts[k]) + 1, int(starts[k + 1]) - 1):
-        t_ = (vid[_f(i - 1)], vid[_f(i)], vid[_f(i + 1)])
-        trip.append(t_)
-E, C3 = len(edges), len(trip)
-nv = V + N + E + C3; ot, os_, oc = V, V + N, V + N + E
-cost = np.zeros(nv); cost[ot:os_] = 1.0; cost[os_:oc] = 400.0; cost[oc:] = 3.0
-rows, cols, vals, ub = [], [], [], []
-def add(ent, b):
-    r_ = len(ub)
-    for c_, v_ in ent: rows.append(r_); cols.append(c_); vals.append(v_)
-    ub.append(b)
-for i in range(N):
-    v = vid[_f(i)]; add([(v, 1), (ot + i, -1)], _T[i]); add([(v, -1), (ot + i, -1)], -_T[i])
-for n_, (a_, b_, ds_) in enumerate(edges):
-    add([(b_, 1), (a_, -1), (os_ + n_, -1)], KG_G * ds_); add([(a_, 1), (b_, -1), (os_ + n_, -1)], KG_G * ds_)
-for n_, (a_, b_, c_) in enumerate(trip):
-    add([(a_, 1), (b_, -2), (c_, 1), (oc + n_, -1)], 0.3); add([(a_, -1), (b_, 2), (c_, -1), (oc + n_, -1)], 0.3)
-A = sparse.csr_matrix((vals, (rows, cols)), shape=(len(ub), nv))
-bounds = [(None, None)] * V + [(0, None)] * (nv - V)
-for root, h_ in fix.items(): bounds[vid[root]] = (h_, h_)
-res = linprog(cost, A_ub=A, b_ub=np.array(ub), bounds=bounds, method="highs")
-assert res.status == 0, res.message
-sol = res.x[:V]
-for k, (r, n) in enumerate(_parts):
-    h = r["h"].copy(); h[:n] = [sol[vid[_f(i)]] for i in range(int(starts[k]), int(starts[k + 1]))]
-    r["h"] = h
-    g_ = np.abs(np.diff(h)) / np.maximum(np.hypot(*np.diff(r["P"], axis=0).T) * SCALE, 1.0)
-    r["achieved_grade"] = float(g_.max()) if len(g_) else 0.0
-sl = res.x[os_:oc]
-print("KG LP points", N, "vars", V, "fixed", len(fix), "edges over grade", int((sl > 0.05).sum()), "worst excess", round(float(sl.max()), 2), "moved max", round(float(np.abs(np.concatenate([r["h"][:n] for r, n in _parts]) - _T).max()), 1))
+# v4.22 (owner, 22 Dec: "all the roads in the hillside are uneven, have broken parts or are lumpy"): the whole district lies in ONE plane.
+# Streets are flat slabs in that plane (BuildKirigaoka.luau), the ground is flat tiles, and each older road joins over a smooth ribbon.
+from shapely.geometry import LineString, Point, Polygon, box as sbox
+from shapely.ops import unary_union
+import shapely, shapely.ops
+order = [r for r in order if r["id"] not in ("kg_002", "kg_003")]
+_S = lambda P: np.asarray(P, float) * SCALE - HALF   # plan -> studs
+_U = lambda P: (np.asarray(P, float) + HALF) / SCALE
+_byid = {r["id"]: r for r in order}
+KG_IN = ["kirigaoka_e", "bamboo_lane", "kn_1", "th_1", "kirigaoka_w", "hanamori_rd", "h2_2", "kirigaoka_gate"]
+_loop0 = Polygon(_S(_byid["kg_000"]["P"])).buffer(0)
+_hk = LineString(_S(_byid["hakuren_rd"]["P"]))
+_lp = _loop0.difference(_hk.buffer(125))   # the loop used to overlap Hakuren Road at the north-east corner
+if _lp.geom_type != "Polygon": _lp = max(_lp.geoms, key=lambda g: g.area)
+KG_POLY = _lp.buffer(-60).buffer(60)
+_ring = np.array(KG_POLY.exterior.simplify(0.5).coords)
+_r0 = _byid["kg_000"]; _r0["P"] = resample(_U(_ring)); _r0["d"] = "Z"
+# plane: least squares through the heights the older roads arrive at
+_an = []
+for k_ in KG_IN:
+    q = _byid[k_]; Q = _S(q["P"]); e = min((0, -1), key=lambda e_: Point(Q[e_]).distance(KG_POLY.exterior)) if k_ != "kirigaoka_w" else None
+    if e is None: k = int(np.abs(Q[:, 0] - 1381).argmin())
+    else: k = 0 if e == 0 else len(Q) - 1
+    _an.append((k_, Q[k, 0], Q[k, 1], float(q["h"][k]), {"h2_2": .6, "kirigaoka_e": 2.0}.get(k_, 1.0)))
+_A = np.array([[a[1] - 2533, a[2] + 1623, 1] for a in _an]); _w = np.sqrt([a[4] for a in _an])
+KG_C = np.linalg.lstsq(_A * _w[:, None], np.array([a[3] for a in _an]) * _w, rcond=None)[0]
+def kg_plane(X, Z): return KG_C[0] * (np.asarray(X) - 2533) + KG_C[1] * (np.asarray(Z) + 1623) + KG_C[2]
+print("KG PLANE", KG_C.round(4), "grade", round(float(np.hypot(*KG_C[:2])), 4))
+# streets: inside the loop only, in the plane
+_new = []
+for r in order:
+    if not r["id"].startswith("kg_") or r["id"] in ("kg_000", "kg_028"): _new.append(r); continue
+    c = LineString(_S(r["P"])).intersection(KG_POLY.buffer(1))
+    if c.is_empty: continue
+    if c.geom_type != "LineString": c = max(c.geoms, key=lambda g: g.length)
+    if c.length < 12: continue
+    r["_c"] = c; _new.append(r)
+order = _new
+_lanes = [r for r in order if "_c" in r]; _lring = KG_POLY.exterior.buffer(14)
+for r in list(_lanes):
+    c = r["_c"]; oth = unary_union([o["_c"].buffer(o["width"] / 2) for o in _lanes if o is not r] + [_lring])
+    free = [not oth.intersects(Point(c.coords[e])) for e in (0, -1)]
+    if any(free) and c.length < 70: order.remove(r); _lanes.remove(r); print("KG STUB dropped", r["id"], round(c.length)); continue
+    for e in (0, -1):  # a wide street that ends on the loop at a shallow angle stops before its corners show on the far side
+        for _ in range(20):
+            Q = np.array(c.coords); a_, b_ = (Q[0], Q[1]) if e == 0 else (Q[-1], Q[-2]); t_ = (b_ - a_) / np.hypot(*(b_ - a_)); n_ = np.array([-t_[1], t_[0]]) * r["width"] / 2
+            if all(KG_POLY.buffer(13).contains(Point(a_ + n_ * f_)) for f_ in (1, -1)) or c.length < 60: break
+            c = shapely.ops.substring(c, 4, c.length) if e == 0 else shapely.ops.substring(c, 0, c.length - 4)
+    r["P"] = resample(_U(np.array(c.coords)))
+
+KG_RIB = []; KG_LINK_X = 3880.0
+def _ease(q, e, target, L_):
+    arc = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(q["P"], axis=0).T))]) * SCALE
+    if e == -1: arc = arc[-1] - arc
+    L_ = min(L_, 0.85 * arc.max()); d_ = float(target - q["h"][e]); old_h = q["h"].copy()
+    t_ = np.clip(1 - arc / L_, 0, 1); t_ = t_ * t_ * (3 - 2 * t_) if abs(d_) < 6 else t_
+    q["h"] = q["h"] + d_ * t_
+    for o_ in order:  # roads that end on the moved stretch follow it
+        if o_ is q or o_["mode"] != "ground" or o_["id"].startswith("kg_"): continue
+        for e2 in (0, -1):
+            dd = np.hypot(*(q["P"] - o_["P"][e2]).T); k = int(dd.argmin()); d2 = float(q["h"][k] - old_h[k])
+            if dd[k] * SCALE > q["width"] / 2 + 8 or abs(d2) < 0.3 or abs(o_["h"][e2] - old_h[k]) > 2: continue
+            a2 = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(o_["P"], axis=0).T))]) * SCALE
+            if e2 == -1: a2 = a2[-1] - a2
+            o_["h"] = o_["h"] + d2 * np.clip(1 - a2 / min(500.0, 0.85 * a2.max()), 0, 1)
+            print("KG FOLLOW", o_["id"], "on", q["id"], round(d2, 1))
+def ribbon(name, w, path, hB):
+    """path: from the loop's centreline outward (studs). Surface = plane*(1-u) + hB*u, u smooth from the loop's edge to the far end."""
+    ln = LineString(path); D_ = np.arange(0, ln.length + 2, 4.0); pp = np.array([ln.interpolate(min(d, ln.length)).coords[0] for d in D_])
+    sm = gaussian_filter1d(np.vstack([2 * pp[0] - pp[:0:-1], pp, 2 * pp[-1] - pp[-2::-1]]), 9, axis=0)[len(pp) - 1:2 * len(pp) - 1]; sm[0], sm[-1] = pp[0], pp[-1]
+    ln = LineString(sm); s0 = 14 + 4.0; L = ln.length; n = int(np.ceil(L / 8)); secs = []; C = []
+    for k in range(n + 1):
+        s_ = L * k / n; p = np.array(ln.interpolate(s_).coords[0]); a = np.array(ln.interpolate(max(s_ - 4, 0)).coords[0]); b = np.array(ln.interpolate(min(s_ + 4, L)).coords[0])
+        t = (b - a) / np.hypot(*(b - a)); nr = np.array([-t[1], t[0]])
+        row = []
+        for o in (-w / 2, 0, w / 2):
+            q = p + nr * o; d_o = max(Point(q).distance(KG_POLY) - 17.0, 0.0); u = 1.0 if k == n else d_o / (d_o + max(L - s_, 0.0) + 1e-6); u = u * u * (3 - 2 * u); row.append((q[0], float(kg_plane(*q)) * (1 - u) + hB(*q) * u, q[1]))
+        secs.append(row); C.append(row[1])
+    KG_RIB.append(dict(id=name, width=w, secs=secs))
+    return np.array(C)
+_TRIM = {"kirigaoka_w": 82.0, "kirigaoka_gate": 125.0}
+for k_ in KG_IN:
+    q = _byid[k_]; Q = _S(q["P"])
+    if k_ == "kirigaoka_w":  # comes from the Kurogane tunnel and runs on inside the district
+        ins = LineString(Q).intersection(KG_POLY); ins = ins if ins.geom_type == "LineString" else max(ins.geoms, key=lambda g: g.length)
+        order.append(dict(q, id="kg_139", name="Tunnel Street", cls="local", width=48, d=None, P=resample(_U(np.array(ins.coords))), h=None, max_grade=.1))
+        k = int(np.argmin(np.hypot(*(Q - np.array(ins.coords)[0]).T))); q["P"] = np.vstack([q["P"][:k], _U([ins.coords[0]])]); q["h"] = q["h"][:k + 1]; e = -1
+    else:
+        e = min((0, -1), key=lambda e_: Point(Q[e_]).distance(KG_POLY.exterior))
+        c = np.array(KG_POLY.exterior.interpolate(KG_POLY.exterior.project(Point(Q[e]))).coords[0])
+        if np.hypot(*(Q[e] - c)) > 3:
+            q["P"] = np.vstack([_U([c]), q["P"]]) if e == 0 else np.vstack([q["P"], _U([c])]); q["h"] = np.r_[q["h"][0], q["h"]] if e == 0 else np.r_[q["h"], q["h"][-1]]
+    end = _S(q["P"][[e]])[0]
+    if k_ != "kirigaoka_w": _ease(q, e, float(kg_plane(*end)), {"kirigaoka_gate": 330.0}.get(k_, 700.0))
+    P = _S(q["P"]); h = np.asarray(q["h"], float)
+    if e == -1: P = P[::-1]; h = h[::-1]
+    arc = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; T = _TRIM.get(k_, 190.0); k = int(np.searchsorted(arc, T)); k = min(max(k, 2), len(P) - 3)
+    d_ = P[k + 1] - P[k]; ds_ = np.hypot(*d_); d_ = d_ / ds_; g_ = float((h[k + 1] - h[k]) / ds_); p0, h0 = P[k].copy(), float(h[k])
+    rk = {"highway": 4, "pass": 3, "arterial": 2, "connector": 1}.get(q["cls"], 0) * 0.02
+    C = ribbon("kgc_" + k_, q["width"], P[:k + 1], lambda x, z, p0=p0, h0=h0, d_=d_, g_=g_, rk=rk: h0 + rk + g_ * ((x - p0[0]) * d_[0] + (z - p0[1]) * d_[1]))
+    order.append(dict(q, id="kgc_" + k_, name=q["name"], d=None, P=_U(C[:, [0, 2]]), h=C[:, 1]))
+    P, h = P[k:], h[k:]
+    if e == -1: P = P[::-1]; h = h[::-1]
+    q["P"] = _U(P); q["h"] = h.copy()
+    gg = np.abs(np.diff(h)) / np.maximum(np.hypot(*np.diff(P, axis=0).T), 1); q["achieved_grade"] = float(gg.max())
+    print("KG JOIN", k_, "plane", round(float(kg_plane(*end)), 1), "ribbon", round(float(arc[k])), "rest max grade", round(float(gg.max()), 3))
+# Hakuren Road link: from the loop's north-east corner up to the pass further east, where the pass has come down to the hill's height
+_l = _byid["kg_028"]; c = LineString(_S(_l["P"])).intersection(KG_POLY.buffer(1)); _l["P"] = resample(_U(np.array((c if c.geom_type == "LineString" else max(c.geoms, key=lambda g: g.length)).coords)))
+H_ = _S(_byid["hakuren_rd"]["P"]); hh = np.asarray(_byid["hakuren_rd"]["h"], float)
+k = int(np.abs(H_[:, 0] - KG_LINK_X).argmin()); d_ = H_[k + 1] - H_[k - 1]; ds_ = np.hypot(*d_); d_ = d_ / ds_; g_ = float((hh[k + 1] - hh[k - 1]) / ds_); p0, h0 = H_[k], float(hh[k]) + 0.03
+st = np.array(KG_POLY.exterior.interpolate(KG_POLY.exterior.project(Point(3545, -2430))).coords[0])
+t_ = np.linspace(0, 1, 40)[:, None]; m1, m2 = st + np.array([75., -55.]), p0 - d_ * 110 + np.array([0., 34.])
+bz = (1 - t_) ** 3 * st + 3 * (1 - t_) ** 2 * t_ * m1 + 3 * (1 - t_) * t_ ** 2 * m2 + t_ ** 3 * p0
+C = ribbon("kgc_hakuren_link", 36, [tuple(p) for p in bz], lambda x, z: h0 + g_ * ((x - p0[0]) * d_[0] + (z - p0[1]) * d_[1]))
+order.append(dict(_l, id="kgc_hakuren_link", name="Hakuren Link", cls="local", width=36, d=None, P=_U(C[:, [0, 2]]), h=C[:, 1]))
+print("KG LINK", st.round(), "->", p0.round(), "plane", round(float(kg_plane(*st)), 1), "pass", round(h0, 1))
+for r in order:
+    if r["id"].startswith("kg_"):
+        X_ = _S(r["P"]); r["h"] = kg_plane(X_[:, 0], X_[:, 1])
+    if r["id"].startswith("kg"):
+        gg = np.abs(np.diff(r["h"])) / np.maximum(np.hypot(*np.diff(r["P"], axis=0).T) * SCALE, 1); r["achieved_grade"] = float(gg.max()); r.setdefault("clearance_min", 0.0)
+for rb in KG_RIB:
+    S_ = np.array(rb["secs"]); g3 = [np.abs(np.diff(S_[:, i, 1])) / np.maximum(np.hypot(np.diff(S_[:, i, 0]), np.diff(S_[:, i, 2])), .5) for i in range(3)]
+    print("KG RIBBON", rb["id"], "sections", len(S_), "max grade left/centre/right", [round(float(g.max()), 3) for g in g3])
+gr = [r for r in order if r["mode"] == "ground"]
 # ---------------------------------------------------------------- flatten terrain under ground roads
 R = np.zeros((RES, RES), np.float32); M = np.zeros((RES, RES), np.uint8)
 for r in order:
-    if r["mode"] != "ground": continue
+    if r["mode"] != "ground" or r["id"].startswith("kg"): continue
     th = max(2, int(round((r["width"] + 16) / 4)))
     P = np.round(r["P"] * PX).astype(np.int32)
     for k in range(len(P) - 1):
@@ -1105,6 +1155,27 @@ s = np.clip(dist / BLEND, 0, 1); s = s * s * (3 - 2 * s)
 TER = (Rnear * (1 - s) + TERRAIN_RAW * s).astype(np.float32)
 TER[water] = TERRAIN_RAW[water]
 TER[M == 1] = R[M == 1] - 0.5  # terrain just under the road parts
+# v4.22: Kirigaoka's plane, the ribbons, and a blend back to the hillside outside
+_jj, _ii = np.meshgrid(np.arange(RES), np.arange(RES)); _gx = _jj * 4.0 - 4748; _gz = _ii * 4.0 - 4748
+def _mask(g):
+    m = np.zeros((RES, RES), np.uint8)
+    for p_ in (g.geoms if hasattr(g, "geoms") else [g]): cv2.fillPoly(m, [np.round((np.array(p_.exterior.coords) + 4748) / 4).astype(np.int32)], 1)
+    return m == 1
+_PL = kg_plane(_gx, _gz).astype(np.float32); KG_MASK = _mask(KG_POLY.buffer(16))
+_tm = _mask(KG_POLY.buffer(24)); _tv = np.where(_tm, np.where(KG_MASK, _PL - 0.3, _PL - 0.6), 0).astype(np.float32)
+for rb in KG_RIB:
+    S_ = np.array(rb["secs"]); g_ = Polygon(np.vstack([S_[:, 0][:, [0, 2]], S_[::-1, 2][:, [0, 2]]])).buffer(0).buffer(8); m_ = _mask(g_) & ~KG_MASK
+    ys_, xs_ = np.nonzero(m_); c_ = S_[:, 1]
+    for y_, x_ in zip(ys_, xs_):
+        p_ = np.array([_gx[y_, x_], _gz[y_, x_]]); a_ = c_[:-1][:, [0, 2]]; b_ = c_[1:][:, [0, 2]]; ab = b_ - a_
+        t_ = np.clip(((p_ - a_) * ab).sum(1) / (ab * ab).sum(1), 0, 1); q_ = a_ + ab * t_[:, None]; k = int(np.hypot(*(q_ - p_).T).argmin()); t = t_[k]
+        l_, r_ = S_[k, 0] * (1 - t) + S_[k + 1, 0] * t, S_[k, 2] * (1 - t) + S_[k + 1, 2] * t
+        w_ = r_[[0, 2]] - l_[[0, 2]]; o_ = float(np.clip((p_ - l_[[0, 2]]) @ w_ / (w_ @ w_), -.15, 1.15)); _tv[y_, x_] = l_[1] * (1 - o_) + r_[1] * o_ - 1.0; _tm[y_, x_] = True
+_d2, _l2 = cv2.distanceTransformWithLabels((~_tm).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+_lu = np.zeros(_l2.max() + 1, np.float32); _lu[_l2[_tm]] = _tv[_tm]; _s2 = np.clip(_d2 / np.where((_gz < -2540) & (_gx < 3450), 62.0, 34.0), 0, 1); _s2 = _s2 * _s2 * (3 - 2 * _s2)
+_keep = (M == 1) & ~_tm
+_tq = next(r for r in order if r["id"] == "kurogane"); _keep |= _mask(LineString(_S(_tq["P"])).buffer(60)) & ~_tm   # tunnel cover as built
+TER = np.where(_tm, _tv, np.where(_keep, TER, _lu[_l2] * (1 - _s2) + TER * _s2)).astype(np.float32); M[_tm] = 1
 
 # re-measure clearance for elevated/bridges/tunnels against final terrain
 for r in order:
@@ -1212,6 +1283,12 @@ for i, (lx, ly) in enumerate(LOTS):
     else:
         ok["id"] = f"D{sum(1 for q in plots if not q.get('sb') and not q.get('kg')) + 1:02d}"
     plots.append(ok)
+# v4.22: Kirigaoka's five plots stay exactly where v4.21 had them; height = the plane at the road's centre in front
+_KGP = {'D32': (1936.9, -2450.9, -0.0, -1.0, 'kg_000'), 'D33': (2409.9, -2286.8, -0.0752, 0.9972, 'kg_034'), 'D34': (3225.4, -1531.6, 0.9664, -0.257, 'kg_036'), 'D35': (2729.4, -794.9, -0.0, 1.0, 'kg_000'), 'D36': (3134.4, -2079.7, 0.7671, -0.6416, 'kg_027')}
+for p in plots:
+    if p.get("kg"):
+        x_, z_, lx_, lz_, rd_ = _KGP[p["id"]]; p["c"] = _U([x_, z_]); p["look"] = np.array([lx_, lz_]); p["road"] = rd_
+        w_ = next(r["width"] for r in order if r["id"] == rd_); f_ = PLOT_D / 2 + 8 + w_ / 2; p["h"] = float(kg_plane(x_ + lx_ * f_, z_ + lz_ * f_)) + 0.05
 # flatten terrain under plots (keep roads untouched)
 PM = np.zeros((RES, RES), np.uint8); PH = np.zeros((RES, RES), np.float32)
 for p in plots:
@@ -1311,11 +1388,14 @@ C[C_PLOT] = MAT["Pavement"]
 C[water] = MAT["Water"]
 
 # ---------------------------------------------------------------- write images
-norm = np.clip((TER - Y_MIN) / (Y_MAX - Y_MIN), 0, 1)
+TER_T = np.where(KG_MASK, _PL - 1.4, TER).astype(np.float32)  # hidden under the tiles (top: plane - 0.3)
+for p in plots:
+    if p.get("kg"): TER_T = np.where(_mask(Polygon(_S(plot_rect(p["c"], p["look"]))).buffer(-7)), p["h"] - 1.2, TER_T).astype(np.float32)
+norm = np.clip((TER_T - Y_MIN) / (Y_MAX - Y_MIN), 0, 1)
 cv2.imwrite(f"{OUT}/heightmap_16bit.png", (norm * 65535).astype(np.uint16))
 cv2.imwrite(f"{OUT}/heightmap_8bit.png", (norm * 255).round().astype(np.uint8))
 cv2.imwrite(f"{OUT}/colormap.png", cv2.cvtColor(C, cv2.COLOR_RGB2BGR))
-np.save(f"{OUT}/_ter.npy", TER)
+np.save(f"{OUT}/_ter.npy", TER_T)
 
 # ---------------------------------------------------------------- roads.json + preview data
 def r3(v): return round(float(v), 1)
@@ -1326,12 +1406,13 @@ for r in order:
                           lanes=r["lanes"], max_grade=r["max_grade"],
                           achieved_grade=round(r["achieved_grade"], 3),
                           length_studs=round(plen(r["P"]) * SCALE),
+                          **({"builder": "kirigaoka"} if r["id"].startswith("kg") else {}),
                           closed=bool(r["d"] and r["d"].strip().endswith("Z")),
                           points=pts))
 _URB = [(670, 560, 1030, 920), (770, 275, 1070, 515), (380, 770, 580, 920), (488, 625, 640, 950), (345, 458, 473, 593),
         (305, 715, 378, 1000), (355, 600, 470, 710), (1055, 596, 1100, 946), (0, 928, 300, 1010)]
 meta = dict(
-    version="v4.21",
+    version="v4.22",
     street_zones=dict(note="Town street grids (studs, axis-aligned boxes x0,z0,x1,z1). A road sample inside one is a 'street': no guard rails there.",
                       boxes=[[r3(a * SCALE - HALF), r3(b * SCALE - HALF), r3(c * SCALE - HALF), r3(d * SCALE - HALF)] for a, b, c, d in _URB]),
     note="Generated from Car Game Road Plan v3 / Junction Plan v1. Points are road centrelines (X, Y, Z) in studs every ~16 studs; Y is the road surface height.",
@@ -1476,3 +1557,35 @@ json.dump(rep, open(f"{OUT}/_report.json", "w"))
 for row in rep: print(row)
 print("terrain min/max", float(TER.min()), float(TER.max()))
 print("total road length studs", sum(x[3] for x in rep))
+
+# ---------------------------------------------------------------- v4.22: kirigaoka.json for BuildKirigaoka.luau
+import shapely
+_roadz = [r for r in order if r["id"].startswith("kg_")]
+_area = unary_union([LineString(_S(r["P"])).buffer(r["width"] / 2) for r in _roadz])
+_plotp = [Polygon(_S(plot_rect(p["c"], p["look"]))) for p in plots if p.get("kg")]
+_hole = unary_union(_plotp); _in = KG_POLY.buffer(12)
+tiles = []
+def _tile(x0, z0, x1, z1):
+    b = sbox(x0, z0, x1, z1); need = b.intersection(KG_POLY)
+    if need.is_empty or need.area < 1: return
+    if _in.contains(b) and not b.intersects(_hole) and max(x1 - x0, z1 - z0) <= 480: tiles.append([round(v, 2) for v in ((x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0)]); return
+    if max(x1 - x0, z1 - z0) <= 9: return
+    if x1 - x0 > z1 - z0: m = (x0 + x1) / 2; _tile(x0, z0, m, z1); _tile(m, z0, x1, z1)
+    else: m = (z0 + z1) / 2; _tile(x0, z0, x1, m); _tile(x0, m, x1, z1)
+_tile(*KG_POLY.bounds)
+over = []
+for mat, polys in (("Grass", _kgd["parks"]), ("Cobblestone", _kgd["temples"])):
+    for p in polys:
+        g = Polygon(_S(p)).buffer(0).intersection(KG_POLY).difference(_hole.buffer(6)).simplify(2)
+        for q in (g.geoms if hasattr(g, "geoms") else [g]):
+            if q.geom_type != "Polygon" or q.area < 400: continue
+            over.append(dict(mat=mat, tris=[[round(v, 2) for c_ in list(t.exterior.coords)[:3] for v in c_] for t in shapely.constrained_delaunay_triangles(q).geoms]))
+_ln = {r["id"]: LineString(_S(r["P"])).simplify(0.4) for r in _roadz}
+def _caps(r):
+    oth = unary_union([_ln[o["id"]].buffer(o["width"] / 2 - 1) for o in _roadz if o is not r]); return [int(not oth.contains(Point(_ln[r["id"]].coords[e]))) for e in (0, -1)]
+kj = dict(version="v4.22", plane=dict(gx=float(KG_C[0]), gz=float(KG_C[1]), y=float(KG_C[2]), x0=2533, z0=-1623),
+          roads=[dict(id=r["id"], name=r["name"], cls=r["cls"], w=r["width"], caps=_caps(r), pts=[[round(v, 2) for v in c_] for c_ in LineString(_S(r["P"])).simplify(0.4).coords]) for r in _roadz],
+          ribbons=[dict(id=rb["id"], w=rb["width"], secs=[[round(v, 3) for q in row for v in q] for row in rb["secs"]]) for rb in KG_RIB],
+          tiles=tiles, overlays=over, box=[round(v, 1) for v in KG_POLY.buffer(40).bounds])
+json.dump(kj, open(f"{OUT}/kirigaoka.json", "w"), separators=(",", ":"))
+print("KG JSON roads", len(kj["roads"]), "segments", sum(len(r["pts"]) - 1 for r in kj["roads"]), "tiles", len(tiles), "tris", sum(len(o["tris"]) for o in over), "ribbon sections", sum(len(r["secs"]) for r in kj["ribbons"]))

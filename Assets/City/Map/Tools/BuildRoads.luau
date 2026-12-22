@@ -32,7 +32,7 @@ local INSIDE = "" -- emptied: data v4.21 no longer has these links
 local KEEP = {} :: { [string]: { number } } -- emptied: data v4.21 has the roads already cut
 local roads = {}
 for _, r in roadData.roads do
-	if not INSIDE:find(r.id, 1, true) then
+	if r.builder ~= "kirigaoka" and not INSIDE:find(r.id, 1, true) then -- M3g: those are BuildKirigaoka.luau's
 		local keep = KEEP[r.id]
 		if keep then
 			local last = if keep[2] < 0 then #r.points + 1 + keep[2] else keep[2]
