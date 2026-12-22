@@ -1,6 +1,6 @@
 # NEXT: Map M4a: the Kirigaoka test street and four parking lots. Aim for 60–75 minutes
 
-**Updated 22 Dec, 23:15** (data v5.1): four more finished houses, and four parking lots the owner chose. **If you already started from the older version of this file:** pull, import the four extra models, load the new data and rerun the script. It replaces everything it made.
+**Updated 22 Dec, 23:15** (data v5.2): four more finished houses, and four parking lots the owner chose. **If you already started from the older version of this file:** pull, import the four extra models, load the new data and rerun the script. It replaces everything it made.
 
 Written by the owner's map Claude, 22 Dec 2026, after the M3h fixes (`b93e53c`). Those were good: the slots, the link and the grass are all solved. Same rules as before: **no terrain import, no full rebuild, only the checks listed.** Report the time taken.
 
@@ -10,11 +10,11 @@ The owner approved the Kirigaoka building layout (`layout_map.png` in `Assets/Pr
 This step builds **one street only**, the shopping street `kg_014`, plus **four block middles with parking lots**: `M026` (lot C, beside the street), `M008` (A), `M003` (B) and `M024` (D). See `layout_map.png`. The owner drives it and tests it on a phone before the rest is built.
 
 - **72 buildings:** 63 use finished models: 21 shops, 15 row houses, 15 modern houses, 9 old houses, 3 corner stores. The other 9 (5 apartments, 4 storehouses) are **plain placeholder boxes** in the right size. A rerun of the script swaps them in later.
-- **Four parking lots,** 193 bays: flat paving in the hill's own slope, so there are no walls or steps. A and B have two entrances from their shortcut; in C and D the shortcut runs through the lot. The owner is making his own parking lot model. When it's in `KiriKit` as `Kiri_ParkingLot`, it replaces the painted bays.
+- **Four parking lots,** 190 bays: flat paving in the hill's own slope, so there are no walls or steps. A and B have two entrances from their shortcut; in C and D the shortcut runs through the lot. The owner is making his own parking lot model. When it's in `KiriKit` as `Kiri_ParkingLot`, it replaces the painted bays.
 - Lamps, lanterns and vending machines are Maaz's new props.
 
 ## New files
-- **`Data/kirigaoka_buildings.json`** (v5.1): 1,343 buildings, garden walls, middles, shortcuts, parking lots, lamps. Positions are locked.
+- **`Data/kirigaoka_buildings.json`** (v5.2): 1,343 buildings, garden walls, middles, shortcuts, parking lots, lamps. Positions are locked.
 - **`Tools/BuildKiriBuildings.luau`**: builds it. I ran it outside Studio with a mock API, for this street and the whole district, **with placeholders only**. The part that copies real models has not run yet.
 - `Docs/BUILDINGS_HANDOVER.md`, version 2: the model list for both building agents. **Maaz's agent: the back house and car park are dropped; the temple hall and player home are new.**
 

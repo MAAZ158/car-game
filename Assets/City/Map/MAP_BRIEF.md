@@ -177,4 +177,4 @@ Columns A–D run west→east (X −4750, −2375, 0, 2375). Rows 1–4 run nort
 - **v4.22:** Kirigaoka lies in one plane (8.3%). Streets, ground tiles and the ribbons that join older roads are built by `BuildKirigaoka.luau` from `Data/kirigaoka.json`; BuildRoads skips them.
 - **v4.23:** Kirigaoka finished: street corners rounded and filled, verge outside the loop, lot walls, new Hakuren link, RB5's ground level again, terrain crumbs (spikes) removed.
 - **M4a (22 Dec):** Kirigaoka building layout approved. Positions in `Data/kirigaoka_buildings.json`, built by `BuildKiriBuildings.luau` from models in `ServerStorage.KiriKit`. Layout made by `Tools/kirigaoka_layout.py` (run in chat, paths there are the chat workspace's).
-- **M4a, data v5.1 (22 Dec, late):** four parking lots (owner): A in M008, B in M003, C in M026, D in M024, in the hill's plane.
+- **M4a, data v5.2 (22 Dec, late):** four parking lots (owner): A in M008, B in M003, C in M026, D in M024, in the hill's plane.
