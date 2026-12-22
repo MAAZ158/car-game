@@ -1,0 +1,8 @@
+what: small Japanese apartment block, three floors, outdoor walkways with railings, outside staircase, low block wall in front
+where: Kirigaoka wide avenues
+size: lot 12.88 m wide, 8.96 m deep, about 9.3 m tall
+colours: aged beige plaster, dark brown metal railings, doors and roof edge, grey block wall
+glows: the windows and small wall lamps on the walkways
+cars hit it: yes
+variants: 1
+notes: Max 1,600 triangles, 2 parts. The walkways, staircase and block wall are inside the lot. Follows the owner's picture, with one more floor of the same design.

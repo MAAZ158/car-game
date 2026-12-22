@@ -3,6 +3,20 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-22 — Kiri_Apartment: small old three-floor apartment block (branch `props`)
+**Done**
+- `Kiri_Apartment`: **exported, look approved by the owner** (taken over from Maaz's list). Beige plaster, four flats a floor, open walkways on floors 2 and 3, dark brown staircase on the right, almost flat roof over the walkways and the stairs, block wall with a low gate. 46.6 x 33.1 x 33.0 studs.
+- Owner's fixes: roof over the staircase strip, posts reach the roof, stronger railings (0.045 bars, 0.08 top and 0.06 bottom rails, gate too), floor-3 bars back, joint lines on the right block wall, letterboxes back.
+- **Triangle limit raised to 1,850 by the owner** (noted in NOTES.md).
+
+**Tested**
+- Every factory check passes: 1,717 of 1,850 triangles (Body 1,606, Windows 111), no loose pieces. Extra front-right view at eye level, 18 m: no post ends in the air, the roof covers the stairs, the railings read clearly.
+
+**Problems**
+- Not tested in Roblox. Blender crashed rendering the previews while 8 old watch windows were open (GPU memory); closing them fixed it.
+
+**Previews:** `Previews/2026-12-22_kiri-apartment/` (hero, check sheet, front right). **Next:** the import together with the other models.
+
 ## 2026-12-23 — Kiri_TempleWall, Kiri_TempleFloor: walls and stone floor for the temple courts (branch `props`)
 **Done**
 - `Kiri_TempleWall`: **exported, look approved by Maaz.** Long section, short section and pillar; blue tiled roof, orange wood, cream plaster, stone base. The sections step down the slope; part of the stone goes into the ground.

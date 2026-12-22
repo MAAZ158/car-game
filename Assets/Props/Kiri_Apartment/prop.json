@@ -1,0 +1,21 @@
+{
+  "name": "Kiri_Apartment",
+  "notes": "small old Japanese apartment block, three floors, Kirigaoka wide avenues. Lot 12.88 x 8.96 m; aged beige plaster, four flats a floor with doors and windows on open walkways (concrete slabs, dark brown edges, railings, slim posts), outside staircase with landings on the right, almost flat roof with a thick dark edge, block wall with a low metal gate, AC units, wall lamps, meter boxes, letterboxes, drainpipe, a bush. Shares the Kirigaoka sheet.",
+  "kind": "hard",
+  "size_m": [13.04, 9.26, 9.25],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {"name": "Body",    "material": "sheet", "collision": "box"},
+    {"name": "Windows", "material": "glow",  "collision": "none", "neon": true}
+  ],
+  "materials": {
+    "sheet": {"texture": "Kirigaoka_Sheet.png", "versions": ["Kirigaoka_Sheet_B.png", "Kirigaoka_Sheet_C.png"], "colour": [1, 1, 1]},
+    "glow":  {"colour": [1.0, 0.8, 0.5]}
+  },
+  "triangles": 1850,
+  "lod_triangles": null,
+  "variants": 1,
+  "tags": ["KiriBuilding"],
+  "approved": true
+}
