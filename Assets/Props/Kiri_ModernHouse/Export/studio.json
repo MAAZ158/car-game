@@ -1,0 +1,68 @@
+{
+ "prop": "Kiri_ModernHouse",
+ "files": [
+  "Kiri_ModernHouse.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "KiriBuilding"
+ ],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Kirigaoka_Sheet.png",
+    "NormalMap": "Kirigaoka_Sheet_Normal.png",
+    "RoughnessMap": "Kirigaoka_Sheet_Rough.png"
+   },
+   "ColorMapVersions": [
+    "Kirigaoka_Sheet_B.png",
+    "Kirigaoka_Sheet_C.png"
+   ]
+  },
+  "Windows": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    204,
+    128
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Siding": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Kirigaoka_Sheet.png",
+    "NormalMap": "Kirigaoka_Sheet_Normal.png",
+    "RoughnessMap": "Kirigaoka_Sheet_Rough.png",
+    "Color": [
+     79,
+     74,
+     71
+    ]
+   }
+  }
+ }
+}

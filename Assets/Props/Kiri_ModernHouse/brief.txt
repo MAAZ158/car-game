@@ -1,0 +1,8 @@
+what: modern two-storey Japanese house behind a low block wall with planters
+where: Kirigaoka avenues and lanes
+size: lot 6.72 m wide, 7.84 m deep, about 6.8 m tall with the roof
+colours: charcoal siding below, off-white plaster above, warm brown wood door and slats, dark grey roof
+glows: the windows, the slits in the door, one wall lantern
+cars hit it: yes
+variants: 1
+notes: Max 900 triangles, 3 parts. Two storeys and the planter wall follow the owner's picture; this replaces the handover's three floors with a garage.

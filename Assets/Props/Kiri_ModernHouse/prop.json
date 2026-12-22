@@ -1,0 +1,23 @@
+{
+  "name": "Kiri_ModernHouse",
+  "notes": "modern two-storey Japanese house behind a low block wall with planters, Kirigaoka avenues and lanes. Lot 6.72 x 7.84 m; charcoal siding below, off-white plaster above, low hip roof with flat rows, lower roof across the front with a wood underside, wood slat panel, wooden door with glowing slits, lantern, low wall with posts, mailbox, fence, steps, slim tree and shrubs. Shares the Kirigaoka sheet.",
+  "kind": "hard",
+  "size_m": [6.92, 8.47, 7.28],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {"name": "Body",    "material": "sheet",  "collision": "box"},
+    {"name": "Windows", "material": "glow",   "collision": "none", "neon": true},
+    {"name": "Siding",  "material": "siding", "collision": "none"}
+  ],
+  "materials": {
+    "sheet":  {"texture": "Kirigaoka_Sheet.png", "versions": ["Kirigaoka_Sheet_B.png", "Kirigaoka_Sheet_C.png"], "colour": [1, 1, 1]},
+    "glow":   {"colour": [1.0, 0.8, 0.5]},
+    "siding": {"texture": "Kirigaoka_Sheet.png", "colour": [1, 1, 1], "tint": [0.31, 0.29, 0.28]}
+  },
+  "triangles": 900,
+  "lod_triangles": null,
+  "variants": 1,
+  "tags": ["KiriBuilding"],
+  "approved": true
+}

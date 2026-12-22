@@ -30,6 +30,19 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 
 **Previews:** `Previews/2026-12-23_kiri-grandtemple/`. **Next:** the owner's answers, then the import together with the other models.
 
+## 2026-12-22 — Kiri_ModernHouse: modern two-storey house (branch `props`)
+**Done**
+- `Kiri_ModernHouse`: charcoal siding below and off-white plaster above, 26 deg hip roof with flat rows, lower roof across the front with a wood underside, framed windows with paper curtains, wood slat panel, wooden door with glowing slits, framed lantern; low block wall with posts, mailbox, fence, steps, planters with a slim tree and shrubs. Parts `Body` (box collider), `Windows` (neon, one connected mesh), `Siding` (shutter strip, tint for recolouring per house).
+- Replaces the handover's three-floor design with a garage, at the owner's request. Owner's 7 fixes applied (siding bands, tint, pitch, window frames, tree, lantern, steps). Shared Kirigaoka sheet and `_Pipeline/` unchanged.
+
+**Tested**
+- Every factory check passes: 809 of 900 triangles, 24.7 x 30.2 x 26.0 studs, no loose pieces. Hero view approved.
+
+**Problems**
+- Not tested in Roblox (scale, facing, glow, siding tint). From eye level the roof shows only as a thin strip (accepted).
+
+**Previews:** `Previews/2026-12-22_kiri-modernhouse/`. **Next:** more Kirigaoka buildings; all imported into Studio together later.
+
 ## 2026-12-22 — Kiri_OldHouse: old house behind a garden wall (branch `props`)
 **Done**
 - `Kiri_OldHouse`: 8.40 m lot with a cream plaster garden wall (tiled top mitred at the corners, concrete foot all round), roofed gate with lattice doors folded open, planked two-storey house in the back right corner with a hip-and-gable roof (ridge front to back), short roof between the floors, paper-screen windows, railing with balusters, lit lattice door, lantern; tree, mossy ground, stepping stones, a pot. Parts `Body` (precise collider, so players can walk into the garden) and `Windows` (neon, one connected mesh).
