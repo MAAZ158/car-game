@@ -52,8 +52,13 @@ def vnorm(vs, fs):
 def inward(vs, lp, N):
     """per loop vertex: unit vector along the surface, into the panel (the faces lie left of the winding)"""
     X = vs[lp]; t = np.roll(X, -1, 0)-np.roll(X, 1, 0); t /= np.linalg.norm(t, axis=1)[:, None]+1e-12; i = np.cross(N[lp], t); i /= np.linalg.norm(i, axis=1)[:, None]+1e-12
-    g = np.linalg.norm(np.roll(X, -1, 0)-X, axis=1); a = np.cumsum(g)-g; d = abs(a[:, None]-a); d = np.minimum(d, g.sum()-d); i = np.exp(-(d/.03)**2)*(g+np.roll(g, 1))@i   # averaged along 3 cm: small nicks must not turn the rim outwards
+    g = np.linalg.norm(np.roll(X, -1, 0)-X, axis=1); a = np.cumsum(g)-g; d = abs(a[:, None]-a); d = np.minimum(d, g.sum()-d); wide = np.exp(-(d/.1)**2)*(g+np.roll(g, 1))@i; i = np.exp(-(d/.03)**2)*(g+np.roll(g, 1))@i   # averaged along 3 cm: small nicks must not turn the rim outwards
+    if "swing_gap" in C: bad = (i*wide).sum(1) < .5*np.linalg.norm(i, axis=1)*np.linalg.norm(wide, axis=1); i[bad] = wide[bad]          # a folded spot longer than that: what the edge does over 10 cm
     return i/(np.linalg.norm(i, axis=1)[:, None]+1e-12)
+def edge_pull(vs, lp, inn, R=.04):
+    """`inn` for every vertex: whole on the edge, fading to nothing R metres away from it, so points close to the edge do not stay behind outside it"""
+    A, d = vs[lp], np.roll(vs[lp], -1, 0)-vs[lp]; w = vs[:, None]-A; t = np.clip((w*d).sum(2)/((d*d).sum(1)+1e-12), 0, 1); q = np.linalg.norm(w-t[..., None]*d, axis=2); k = q.argmin(1); r = np.arange(len(vs)); t = t[r, k][:, None]
+    o = (inn[k]*(1-t)+np.roll(inn, -1, 0)[k]*t)*np.clip(1-q[r, k]/R, 0, 1)[:, None]; o[lp] = inn; return o
 def add(o, vs, fs, uv=SWATCH):
     """appends flat faces to a part (its own custom normals stay)"""
     bm = bmesh.new(); bm.from_mesh(o.data); ul = bm.loops.layers.uv.verify(); nv = [bm.verts.new(v) for v in vs]
@@ -78,7 +83,9 @@ def snap(ev, src):
 def shell(objs, trim, glass, depth, skip=None, target=260, inset=.012):
     """inner side of an opening panel: a reduced, flipped copy moved inwards, plus the rim that closes its edge"""
     vs, fs, cl = union(objs); N = vnorm(vs, fs); lp = max(loops(fs, vs), key=lambda l: length(vs, l)); inn = inward(vs, lp, N)
-    off = vs+depth(vs, N); off[lp] += inn*inset; off[lp, 2] += inset*np.maximum(inn[:, 2], 0)
+    off = vs+depth(vs, N)
+    if "swing_gap" in C: pull = edge_pull(vs, lp, inn)*inset; pull[lp] = 0; off += pull
+    off[lp] += inn*inset; off[lp, 2] += inset*np.maximum(inn[:, 2], 0)
     if skip is not None: k = ~skip(vs[fs].mean(1)); fs, cl = fs[k], cl[k]
     extra, kind = [], []
     for h in loops(fs):                                                # where the mirror or the wing stands sit on the panel
@@ -94,6 +101,29 @@ def shell(objs, trim, glass, depth, skip=None, target=260, inset=.012):
     pol = [(tuple(p.vertices), p.material_index) for p in ev.polygons]; bpy.data.objects.remove(o)
     add(trim, W, [p for p, k in pol if k == 0]); add(glass, W, [p for p, k in pol if k == 1]); add(trim, *strip(vs[lp], off[lp], -inn))
     return vs, lp, inn
+def gap(objs):
+    """swing_gap (car.json): takes the panel's edge back by that much, so it stands clear of the body from the first degree -> the old edge, inward directions"""
+    vs, fs, _ = union(objs); lp = max(loops(fs, vs), key=lambda l: length(vs, l)); inn = inward(vs, lp, vnorm(vs, fs)); new = vs+edge_pull(vs, lp, inn)*C["swing_gap"]; to = {tuple(round(c, 5) for c in a): b for a, b in zip(vs, new)}
+    for o in objs:
+        for v in o.data.vertices: v.co = to[tuple(round(c, 5) for c in v.co)]
+        o.data.update()
+    return vs[lp], inn
+def settle():
+    """swing_gap: the last corners that still touch in the first degrees give way, 2 mm at a time towards the middle of their panel"""
+    from checks import OPEN, group, pose, tree
+    bpy.context.view_layer.update(); mv = {o for k in OPEN for o in group(k)}; fixed = tree([o for o in bpy.data.objects if o.type == 'MESH' and o not in mv])[0]
+    for k in OPEN:
+        objs = group(k); mid = sum((v.co for v in objs[0].data.vertices), Vector())/len(objs[0].data.vertices)
+        for n in range(16):
+            hit = set()
+            for deg in (0, .1, .25, .5, 1, 1.5, 2, 3):
+                a, _, v, f = tree(objs, pose(k, deg/abs(OPEN[k][1]))); rest = tree(objs)[2] if deg else v; hit |= {tuple(round(c, 5) for c in rest[i]-objs[0].location) for q, _ in a.overlap(fixed) for i in f[q]}
+            if not hit: break
+            for o in objs:
+                for v in o.data.vertices:
+                    if tuple(round(c, 5) for c in v.co) in hit: v.co += (mid-v.co).normalized()*.002
+                o.data.update()
+        print("SETTLED", k, "after", n, "rounds,", len(hit), "points still touch")
 def face_out(o):
     """turns the few slivers that the border smoothing folded over, else they are holes in Roblox"""
     me = o.data; c = np.array([n.vector for n in me.corner_normals]).reshape(-1, 3, 3); g = np.array([p.normal for p in me.polygons]); bad = np.where((c.mean(1)*g).sum(1) < 0)[0]
@@ -120,9 +150,20 @@ def cards(interior):
         if len(hit) != 1: raise SystemExit("STOP: %d door cards found beside %s in the shared interior, expected 1" % (len(hit), name))
         kill |= set(hit[0])
     bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.verts[i] for i in sorted(kill)], context='VERTS'); bm.to_mesh(me); bm.free()
+def exhaust(out):
+    """round tips (car.json): bright metal (part Chrome), black inside"""
+    n = 24; a = np.arange(n)*2*np.pi/n
+    if "Chrome" not in out:
+        me = bpy.data.meshes.new("Chrome"); me.uv_layers.new(name="UVMap"); o = out["Chrome"] = bpy.data.objects.new("Chrome", me); bpy.context.scene.collection.objects.link(o)
+    for q in C["exhaust"]:
+        ring = lambda r, y: np.c_[q["x"]+r*np.cos(a), np.full(n, y), q["z"]+r*np.sin(a)]; axis = V([q["x"], 0, q["z"]]); r = q["radius"]; y0, y1 = q["y"]; rad = np.c_[np.cos(a), 0*a, np.sin(a)]; back = np.tile([0, -1., 0], (n, 1))
+        for A, B, want in ((ring(r, y1), ring(r, y0), rad), (ring(r, y0), ring(r-.006, y0), back)): add(out["Chrome"], *strip(A, B, want))
+        add(out["Trim"], *strip(ring(r-.006, y0), ring(r-.006, y0+.05), -rad)); add(out["Trim"], np.r_[ring(r-.006, y0+.05), [axis+[0, y0+.05, 0]]], [(i, (i+1) % n, n) for i in range(n)])
 def build(out, interior):
     body = out["Trim"]; hinges = C["hinges"]; CB = C["cabin"]; b0, b1 = CB["belt"]; fw, bt, ln = CB["firewall"], CB["boot"], CB["lining"]
     # ---- cabin closures: firewall and boot side walls come ----
+    for v in interior.data.vertices if "back_wall" in CB else ():      # the shared boot's back wall is too tall for a low deck
+        if v.co.y < bt[0] and v.co.z > CB["back_wall"]: v.co.z = CB["back_wall"]
     add(interior, *box((-.72, fw[0], -.12), (.72, fw[1], fw[2])))
     for s in (-1, 1):
         for lo, hi in (((.630, bt[0], -.07), (.640, -1.05, bt[1])), ((.630, bt[0], bt[1]-.015), (.78, -1.28, bt[1]))):
@@ -155,17 +196,21 @@ def build(out, interior):
             if mirror:
                 tri_T = {tuple(np.round(c, 4)) for c in (np.mean([objs[1].data.vertices[i].co for i in p.vertices], 0) for p in objs[1].data.polygons)}
                 base = mirror; mirror = lambda c, base=base, tri_T=tri_T: base(c) & np.array([tuple(np.round(q, 4)) in tri_T for q in c])
+            if "swing_gap" in C: gap(objs)
             shell(objs, objs[1], objs[2], dp, mirror, 250); origin(objs+[out[k] for k in ("Mirror"+n,) if nm[4] == "F" and k in out], hinges["Door_"+nm[4:]])
     # ---- tailgate ----
     T = seams.T; d0, d1 = b0+.02, b1+.02
     if "Tailgate_T" not in out:                                        # a plain boot lid: its inner panel still needs a trim part
         me = bpy.data.meshes.new("Tailgate_Trim"); me.uv_layers.new(name="UVMap"); out["Tailgate_T"] = bpy.data.objects.new("Tailgate_Trim", me); bpy.context.scene.collection.objects.link(out["Tailgate_T"])
     objs = [out[k] for k in ("Tailgate", "Tailgate_T", "Tailgate_G") if k in out]
-    vs, lp, inn = shell(objs, objs[1], objs[-1], lambda v, N: np.stack([0*v[:, 0], np.interp(v[:, 2], [d0, d1], [.026, 0]), np.interp(v[:, 2], [d0, d1], [0, -.025])], 1), None, 420, .014); N = vnorm(*union(objs[:1])[:2])
-    X = vs[lp]; c = np.array(T["centre"]); lz, ly, lx = T["ledge"]; d = c-X; d /= np.linalg.norm(d, axis=1)[:, None]; Y = X+d*.07; low = (X[:, 2] < lz) & (X[:, 1] < ly); Y[low] = np.c_[np.clip(X[low, 0], -lx, lx), np.full(low.sum(), ly), X[low, 2]-.004]; Y -= inn*.015
+    pw = C.get("painted_wing"); wing_ = pw and (lambda c: np.any([(abs(c[:, 0]) > w["x"]) & (c[:, 1] < w["above"][-1][0]) & (c[:, 2] > np.interp(c[:, 1], *V(w["above"]).T)) for w in pw], 0))      # a wing in the body colour is part of the lid's skin: it gets no inner side
+    edge = gap(objs) if "swing_gap" in C else None
+    vs, lp, inn = shell(objs, objs[1], objs[-1], lambda v, N: np.stack([0*v[:, 0], np.interp(v[:, 2], [d0, d1], [.026, 0]), np.interp(v[:, 2], [d0, d1], [0, -.025])], 1), wing_, 420, .014); N = vnorm(*union(objs[:1])[:2])
+    X, inn = edge or (vs[lp], inn); c = np.array(T["centre"]); lz, ly, lx = T["ledge"]; d = c-X; d /= np.linalg.norm(d, axis=1)[:, None]; Y = X+d*.07; low = (X[:, 2] < lz) & (X[:, 1] < ly); Y[low] = np.c_[np.clip(X[low, 0], -lx, lx), np.full(low.sum(), ly), X[low, 2]-.004]; Y[:, 2] -= .02*(edge is not None); Y -= inn*.015
     add(body, *strip(X, Y, inn))
     wing, t = out.pop("Wing", None), objs[1]
     if wing: bpy.ops.object.select_all(action='DESELECT'); wing.select_set(True); t.select_set(True); bpy.context.view_layer.objects.active = t; bpy.ops.object.join()
     origin(objs, hinges["Tailgate"])
+    if "swing_gap" in C: settle()
     print("TURNED", {o.name: face_out(o) for o in out.values()})
     for k, h in hinges.items(): print("HINGE", k, [round(float(c), 4) for c in h])

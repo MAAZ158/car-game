@@ -33,15 +33,17 @@ def vnormals(P, tri):
     n = np.cross(P[tri[:, 1]]-P[tri[:, 0]], P[tri[:, 2]]-P[tri[:, 0]]); v = np.zeros_like(P)
     for k in range(3): np.add.at(v, tri[:, k], n)
     return v/(np.linalg.norm(v, axis=1)[:, None]+1e-12)
+SKIN = []                                                              # open_below: points on the new skin and its normals
 def plate(f):
     side, ymin, pad = np.sign(f["y"]), abs(f["y"]), f["ring"]; (x0, x1), (z0, z1) = f["x"], f["z"]; hx, ax = (x1-x0)/2, abs(P[:, 0]-(x0+x1)/2)
     q = (P[:, 1]*side > ymin) & (ax < hx+pad) & (P[:, 2] > z0-pad) & (P[:, 2] < z1+pad)
-    inner = q & (ax < hx) & (P[:, 2] > z0) & (P[:, 2] < z1); ring = np.where(q & ~inner)[0]
+    inner = q & (ax < hx) & (P[:, 2] > z0) & (P[:, 2] < z1); ring = np.where(q & ~inner & ((P[:, 2] > z0) | (not f.get("open_below"))))[0]          # open_below: an opening right under the plate says nothing about the skin
     ring = ring[::max(1, len(ring)//700)]; X = P[ring][:, [0, 2]]; Y = P[ring, 1]
     phi = lambda a, b: (lambda r2: .5*r2*np.log(r2+1e-12))(((a[:, None]-b[None])**2).sum(2))
     n = len(X); L = np.zeros((n+3, n+3)); L[:n, :n] = phi(X, X)+np.eye(n)*1e-5; L[:n, n] = 1; L[:n, n+1:] = X; L[n, :n] = 1; L[n+1:, :n] = X.T
     w = np.linalg.solve(L, np.r_[Y, 0, 0, 0]); Q = P[inner][:, [0, 2]]
     new = phi(Q, X)@w[:n]+w[n]+Q@w[n+1:]; print("flatten plate", inner.sum(), "max move", abs(new-P[inner, 1]).max().round(4)); P[inner, 1] = new
+    if f.get("open_below"): S = lambda d: phi(Q+d, X)@w[:n]+(Q+d)@w[n+1:]; g = [(S(d)-S(-d))/.004 for d in np.array([[.002, 0], [0, .002]])]; q = np.stack([-g[0], 0*g[0]+1, -g[1]], 1)*side; SKIN.append((inner, q/np.linalg.norm(q, axis=1)[:, None]))
 def grille(f):                                                          # badge over a grille: smooth parabola from both sides
     hx = f["x"][1]; q = (P[:, 1] > f["y"]) & (abs(P[:, 0]) < hx+f["ring"]) & (P[:, 2] > f["z"][0]) & (P[:, 2] < f["z"][1]); inner = q & (abs(P[:, 0]) < hx)
     F = lambda p: np.stack([np.ones(len(p)), p[:, 0]**2, p[:, 2], p[:, 2]**2], 1)
@@ -68,28 +70,34 @@ def places(ids):
     for t in ids:
         yy, xx = texels(t, 1.5); a = uv[t]*[W, H]; w = (np.c_[xx+.5, yy+.5]-a[0])@np.linalg.pinv(np.array([a[1]-a[0], a[2]-a[0]])); px.append(np.c_[yy, xx]); X.append(P[tri[t, 0]]+w@(P[tri[t, 1:]]-P[tri[t, 0]]))
     return np.concatenate(px), np.concatenate(X)
-def repaint_exact(b, colour):
-    """only the texels inside the box, so the edge is straight even where the triangles are big"""
+def repaint_exact(b, colour, outline=None, across=0):
+    """only the texels inside the box, so the edge is straight even where the triangles are big; with an outline only inside that too: (|x|, z), or (y, z) with across=1"""
     b = np.array(b).reshape(3, 2); ids = np.where((P[tri].max(1) > b[:, 0]).all(1) & (P[tri].min(1) < b[:, 1]).all(1))[0]
     if not len(ids): raise SystemExit("STOP: an exact box in car.json touches nothing on the body: %s" % b.tolist())
-    px, X = places(ids); k = ((X > b[:, 0]) & (X < b[:, 1])).all(1); T[px[k, 0], px[k, 1], :3] = colour; print("repainted exactly, texels", k.sum())
+    px, X = places(ids); k = ((X > b[:, 0]) & (X < b[:, 1])).all(1)
+    if outline: k &= seams.sdf(np.c_[X[:, 1] if across else abs(X[:, 0]), X[:, 2]], seams.rounded(outline)) > 0
+    T[px[k, 0], px[k, 1], :3] = colour; print("repainted exactly, texels", k.sum())
 box = lambda x0, x1, y0, y1, z0, z1: (c[:, 0] > x0) & (c[:, 0] < x1) & (c[:, 1] > y0) & (c[:, 1] < y1) & (c[:, 2] > z0) & (c[:, 2] < z1)
 def mirror(X):
     """+ inside the mirrors: farther out than the line x over z, in the box y, z"""
     m = C["mirrors"]; return np.minimum.reduce([abs(X[:, 0])-np.interp(X[:, 2], *np.array(m["x"], float).T), X[:, 1]-m["y"][0], m["y"][1]-X[:, 1], X[:, 2]-m["z"][0], m["z"][1]-X[:, 2]])
-if "mirrors" in C: print("mirrors", end=": "); repaint(mirror(c) > 0, BLACK)
+if "mirrors" in C and not MIRRORS: print("mirrors", end=": "); repaint(mirror(c) > 0, BLACK)
 for b in C["badges"]: print(b["name"], end=": "); repaint(box(*b["box"]), FILL[b["fill"]])
 for sy in (1, -1) if not bpy.context.scene.get("fused") else ():      # red brake smears inside the wheel wells (cut-out wheels: the wells are already black, the arch is narrower)
     repaint((np.hypot(c[:, 1]-1.4*sy, c[:, 2]) < .42) & (c[:, 2] < .37) & (abs(c[:, 0]) < .955), BLACK)
 for b in C["specks"]:
     print(b["name"], end=": "); colour = b.get("fill", "paint"); colour = FILL[colour] if isinstance(colour, str) else np.array(colour)
-    if b.get("exact"): repaint_exact(b["box"], colour)
+    if b.get("exact"): repaint_exact(b["box"], colour, b.get("outline") or b.get("side"), "side" in b)
     else: repaint(box(*b["box"]), colour)
+SIDE = C.get("side_lamps", [])                                         # small lamps on both flanks: trim with a colour of its own (lowpoly.py)
+for l in SIDE:
+    for s in (-1, 1): print(l["name"], end=": "); repaint_exact([*sorted((.55*s, 9*s)), -9, 9, -9, 9], l["colour"], l["outline"], 1)
 
 # ---- refine: split triangles (conforming) where the texture changes inside them, so the colour borders are cut at about 8 mm, not 3 cm ----
 N = vnormals(P, tri); e_ = np.unique(np.sort(np.r_[tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]], 1), axis=0)
 for _ in range(4):                                                     # calm Meshy's small surface wobbles (shading only)
     q = N.copy(); np.add.at(q, e_[:, 0], N[e_[:, 1]]); np.add.at(q, e_[:, 1], N[e_[:, 0]]); N = q/(np.linalg.norm(q, axis=1)[:, None]+1e-9)
+for i, n in SKIN: N[i] = n                                            # the plate's own sides, now folded flat into the skin, must not shade it
 # ---- clean edges (opt-in, car.json): the colour border follows a smooth line instead of Meshy's ragged texture ----
 CG, CS = C.get("clean_glass_edges"), C.get("clean_sill_edge")
 def zones(X, n):
@@ -182,6 +190,7 @@ def paintfield():
     f = A["p"]@PW-PT
     for l in LAMP.values():                                            # lamps the paint colour can't be told from: car.json gives their outline
         if "outline" in l: k = (P[:, 1] > l["y"][0]) & (P[:, 1] < l["y"][1]); f[k] = np.minimum(f[k], -8*lamp(np.c_[abs(P[k, 0]), P[k, 2]], l["outline"]))
+    for l in SIDE: k = abs(P[:, 0]) > .55; f[k] = np.minimum(f[k], -8*seams.sdf(P[k, 1:], seams.rounded(l["outline"])))
     under = (P[:, 2] < -.06) & (A["N"][:, 2] < -.55); f[under] = -abs(f[under])-.05
     if "splitter" in C: lip = P[:, 1] > C["splitter"][0]; f[lip] = np.minimum(f[lip], (P[lip, 2]-C["splitter"][1])*8)          # black all the way round
     for sy in (1, -1):
@@ -224,10 +233,10 @@ for s, n in ((-1, "L"), (1, "R")):
     shape = lambda l: lamp(np.c_[P[:, 0]*s, P[:, 2]], l["outline"])
     h, t = LAMP["head"], LAMP["tail"]; front = lambda: trim() & inbox(h) & (np.hypot(cc()[:, 1]-1.4, cc()[:, 2]) > .45)
     carve((lambda: shape(h)) if "outline" in h else lambda: np.minimum(A["c"].mean(1)-.17, .12-A["c"]@PW), front, "Lens"+n, .004)        # grey or white, not the blue fringe
-    carve(lambda: P[:, 2]-np.interp(abs(P[:, 0]), *np.array(h["strip"], float).T), lambda: part == "Lens"+n, "Headlight"+n)   # light strip along the top + outer block
+    carve((lambda: lamp(np.c_[P[:, 0]*s, P[:, 2]], h["inner"])) if "inner" in h else lambda: P[:, 2]-np.interp(abs(P[:, 0]), *np.array(h["strip"], float).T), lambda: part == "Lens"+n, "Headlight"+n)   # light strip along the top + outer block
     rear = lambda: trim() & inbox(t)
     carve((lambda: shape(t)) if "outline" in t else lambda: A["c"][:, 0]-A["c"][:, 1]-.28, rear, "Taillight"+n, .002)
-    carve(lambda: t["reverse_x"]-abs(P[:, 0]), lambda: part == "Taillight"+n, "Reverse"+n)
+    carve((lambda: lamp(np.c_[P[:, 0]*s, P[:, 2]], t["inner"])) if "inner" in t else lambda: t["reverse_x"]-abs(P[:, 0]), lambda: part == "Taillight"+n, "Reverse"+n)
 
 for q in CHROME: carve(lambda: q(P), lambda: (part == "Paint") & (q(cc()) > -.1), "Chrome")      # bumpers: bright metal, a part of its own, never in the shop's colour
 

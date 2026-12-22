@@ -3,7 +3,7 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
 from mathutils.kdtree import KDTree
-import bmesh, collections, doors, interior
+import bmesh, collections, doors, interior, seams
 scn = bpy.context.scene; D = bpy.data
 TARGET = {"Paint": 6900, "Trim": 5350, "Glass": 420, "Wing": 800, "LensL": 90, "LensR": 90, "HeadlightL": 100, "HeadlightR": 100,
           "TaillightL": 110, "TaillightR": 110, "ReverseL": 30, "ReverseR": 30, "Chrome": 900, "Tailgate": 750, "Tailgate_T": 260, "Tailgate_G": 130, "MirrorL": 220, "MirrorR": 220}
@@ -11,7 +11,7 @@ NAME = {"Paint": "Body_Paint", "Trim": "Trim_Black", "LensL": "Light_HousingL", 
 for w in ("FL", "FR", "RL", "RR"):
     TARGET.update({"Door"+w: 480, "Door"+w+"_T": 330 if w[0] == "F" else 130, "Door"+w+"_G": 90}); NAME.update({"Door"+w: "Door_"+w, "Door"+w+"_T": "Door_"+w+"_Trim", "Door"+w+"_G": "Door_"+w+"_Glass"})
 TARGET.update(C.get("triangles", {})); TARGET = {k: v for k, v in TARGET.items() if "HP_"+k in D.objects}          # car.json can change a budget; a part the car does not have is skipped
-PAINT = [k for k in ("Paint", "DoorFL", "DoorFR", "DoorRL", "DoorRR", "Tailgate") if k in TARGET]                                             # every part the shop colours
+PAINT = [k for k in ("Paint", "DoorFL", "DoorFR", "DoorRL", "DoorRR", "Tailgate")+("MirrorL", "MirrorR")*bool(MIRRORS) if k in TARGET]                                             # every part the shop colours
 def active(o):
     bpy.ops.object.select_all(action='DESELECT'); o.hide_set(False); o.select_set(True); bpy.context.view_layer.objects.active = o
 # nearest high-poly normal, so decimated parts keep the original shading across the part borders
@@ -60,6 +60,12 @@ for keys in [PAINT]+[[k] for k in TARGET if k not in PAINT]:
                     else: cor.append(ref[c])
             me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), bool)); me.normals_split_custom_set(cor); me.update(); continue
         me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), bool)); me.normals_split_custom_set_from_vertices(nrm); me.update()
+if C["glass"].get("calm"):                                             # windscreen: normals of one smooth curved surface through the glass, so its bumps cannot glint
+    me = D.objects["HP_Glass"].data; X = np.array([p.center for p in me.polygons]); w = np.sqrt([p.area for p in me.polygons]); k = np.ones(len(X), bool)
+    F = lambda x, z: np.stack([0*x+1, z, z*z, x*x, x*x*z, x**4], 1)
+    for _ in range(4): f = np.linalg.lstsq(F(X[k, 0], X[k, 2])*w[k, None], X[k, 1]*w[k], rcond=None)[0]; k = abs(F(X[:, 0], X[:, 2])@f-X[:, 1]) < .02
+    if (w[k]**2).sum() < .7*(w**2).sum(): raise SystemExit("STOP: glass.calm: the glass is not one smooth windscreen")
+    me = out["Glass"].data; x, _, z = np.array([v.co for v in me.vertices]).T; n = np.stack([-(2*f[3]*x+2*f[4]*x*z+4*f[5]*x**3), 0*x+1, -(f[1]+2*f[2]*z+f[4]*x*x)], 1); me.normals_split_custom_set_from_vertices((n/np.linalg.norm(n, axis=1)[:, None]).tolist()); me.update()
 # one shared atlas for trim + housings + lights
 grp = [out[k] for k in TARGET if k not in PAINT and k not in ("Glass", "Chrome") and not k.endswith("_G")]
 bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in grp]; bpy.context.view_layer.objects.active = grp[0]
@@ -111,6 +117,12 @@ t = px(it)[..., :3]; k = np.clip((t@PW-.06)/.1, 0, 1)[..., None]*(abs(PW.sum()) 
 t[..., 1:] = np.minimum(t[..., 1:], t[..., :1]+.012)                   # and no bluish cast (edge fringes, the panel in the lower grille)
 hs = px(ih)[..., :3].sum(2) > .05; t[hs] = .50+.5*t[hs]                  # headlight housings: light silver by day, Meshy's detail kept
 t[1012:] = .045                                                        # doors.SWATCH
+for l in C.get("side_lamps", []):                                      # their own colour, which the clean-up above takes for paint
+    me = out["Trim"].data; uvl = me.uv_layers[0].data; p = [p for p in me.polygons if abs(p.center.x) > .55]; q = seams.sdf(np.array([p_.center[1:] for p_ in p]), seams.rounded(l["outline"])) > 0
+    if not q.any(): raise SystemExit("STOP: side lamp %r in car.json is not on the body" % l["name"])
+    for p_ in [a for a, b in zip(p, q) if b]:
+        a = np.array([uvl[i].uv for i in p_.loop_indices])*1024; lo, hi = np.floor(a.min(0)-3).astype(int).clip(0), np.ceil(a.max(0)+3).astype(int).clip(0, 1024); gx, gy = np.meshgrid(np.arange(lo[0], hi[0]), np.arange(lo[1], hi[1]))
+        k = seams.sdf(np.stack([gx.ravel()+.5, gy.ravel()+.5], 1), a) > -2; t[gy.ravel()[k], gx.ravel()[k]] = l["colour"]
 save(np.dstack([t, np.ones((1024, 1024))]), "Trim_Color")
 
 # ---- shared wheels + interior (library.py) ----
@@ -131,6 +143,7 @@ from mathutils.bvhtree import BVHTree
 hp = D.objects["HP_All"].data; bv = BVHTree.FromPolygons([v.co for v in hp.vertices], [p.vertices for p in hp.polygons])
 doors.cards(D.objects["Interior"]); interior.fit(D.objects["Interior"], D.objects["Interior_Seats"], bv)
 for o in [o for o in D.objects if o.name.startswith("HP_")]: D.objects.remove(o)
+if "exhaust" in C: doors.exhaust(out)
 doors.build(out, D.objects["Interior"])
 tot = 0
 for o in D.objects:

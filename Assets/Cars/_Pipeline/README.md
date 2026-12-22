@@ -59,7 +59,7 @@ Three hints when it guesses wrong, after `propose <Car>` (without them nothing c
 
 ## Fixing car.json by hand
 - Two doors (one long door is found by itself; otherwise): delete `rear`, `belt_rear`, `window_rear` under `doors` and the hinges `Door_RL`, `Door_RR`. `mid` is then the door's back edge.
-- A badge it missed: add a box to `badges` (`x0, x1, y0, y1, z0, z1`, `fill` = `paint` or `black`; `flatten` only if it is raised). Plain repaints go in `specks`; `"exact": true` cuts them off at the box edge instead of at the nearest triangle, and their `fill` may also be a colour, like `[0.01, 0.01, 0.01]`.
+- A badge it missed: add a box to `badges` (`x0, x1, y0, y1, z0, z1`, `fill` = `paint` or `black`; `flatten` only if it is raised). Plain repaints go in `specks`; `"exact": true` cuts them off at the box edge instead of at the nearest triangle, and their `fill` may also be a colour, like `[0.01, 0.01, 0.01]`. With `outline` (|x|, z) or `side` (y, z) an exact speck fills that polygon inside its box.
 - Lamps in the colour of the paint: correct `outline` (points `|x|, z`; separate lamps: a list of outlines).
 - Opt-in extras (a car without the key is built exactly as before; examples in the Kuro's `car.json`):
   - `clean_glass_edges`: smooth window outlines (corners are rounded) with a black `frame` in metres. `side` in (y, z), both sides alike; `top` in (|x|, y) for windscreen and rear window, from the middle outwards and back.
@@ -75,4 +75,13 @@ Three hints when it guesses wrong, after `propose <Car>` (without them nothing c
   - `smooth_body`: `{"strength": 0.6, "max_move_cm": 1.5}` takes small bumps and waves out of the shop-coloured parts and cleans their shading (`smooth.py`). `strength` 0 to 1 is how far a point goes towards the smooth surface. Part borders (seams, lamps, vents), arch edges and creases do not move. The check prints the largest move. `"crease_deg"` (default 25): how sharp a bend must be to count as a crease. Use 8 for a car with long soft edges or a bonnet vent, else those turn lumpy.
   - `interior_colour`: the seats, `"black"` or `[r, g, b]`. Without it they are red.
   - `rim_colour`: the rims' default colour as bright metal, `"chrome"` or `[r, g, b]`. Without it they are dark. The shop can still colour them.
+  - `lamps.head.inner`, `lamps.tail.inner`: outlines in (|x|, z) of what becomes `Headlight` or `Reverse`, instead of `strip` and `reverse_x`. Round lamps in a dark housing: give `lamps.tail.outline` a list of circles and paint the housing with an exact speck.
+  - `side_lamps`: small lamps on both flanks, `outline` in (y, z) and `colour`. They stay in the trim part and do not glow.
+  - `exhaust`: round tips, each with `x`, `z`, `radius` and `y` (rear end, front end): bright metal (part `Chrome`), black inside.
+  - `swing_gap`: metres, like 0.002. Takes the edges of the doors and the lid back by that much and moves the last points that still touch, so they touch nothing from closed to open.
+  - `mirrors.paint`: `true` makes the mirrors body colour: `Door_FL_Mirror` and `Door_FR_Mirror` then get an overlay each and the shop must colour them like the doors.
+  - `glass.calm`: `true` shades the windscreen as one smooth surface, so its bumps do not glint. The shape stays.
+  - `flatten` with `"open_below": true`: for a plate that stands proud right above an opening: the new skin follows only the paint beside and above it.
+  - `painted_wing`: a wing in the body colour that opens with the lid, as part of `Tailgate`. A list of `x` (from this |x| outwards) and `above` ([[y, z], ...], just over the deck): what lies above gets no inner panel. Raise `triangles.Tailgate` for it.
+  - `cabin.back_wall`: top height of the boot's back wall, for a deck lower than the shared interior.
 - Too many triangles: add `"triangles": {"Trim": 5000}` (names and defaults: `TARGET` in `lowpoly.py`).

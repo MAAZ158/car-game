@@ -3,6 +3,22 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-22 — Kuro Ryū: new Street car (branch `cars`)
+**Done**
+- `Cars/Kuro_Ryu/`: two doors, glass hatch with the wing on it, three round lamps a side in smoked housings, twin exhaust, body-coloured mirrors, logos and front plate gone, rear plate blank.
+- **For the integration:** the shop must also paint `Door_FL_Mirror` and `Door_FR_Mirror` on this car (`Cars/Kuro_Ryu/NOTES.md`).
+- Pipeline, only used when a car asks for it in `car.json`: `side_lamps`, `lamps.*.inner`, outlines for exact `specks`, `exhaust`, `painted_wing`, `cabin.back_wall`, `swing_gap`, `mirrors.paint`, `glass.calm`, `flatten.open_below` (`_Pipeline/README.md`).
+
+**Tested**
+- Every check passes: 41 parts, 31,752 triangles, 6.95 studs wide (7.59 with mirrors), largest file 2.3 MB, Meshy identifiers kept, no branding.
+- Doors and hatch swept from closed to fully open at about 30 angles each: they touch nothing.
+- `build --check` of Kuro Ryū, Kaze RS, Kuro and Shinobi with the final pipeline: accepted, 0.000 mm.
+
+**Problems**
+- Small flaws are listed in its `NOTES.md`. Not tested in Roblox.
+
+**Previews:** `Previews/2026-12-22_kuro-ryu/`. **Next:** upload and add the mirrors to the shop's paint list.
+
 ## 2026-12-20 — Kaze RS back to v2, smoothing off (branch `cars`)
 **Done**
 - `smooth_body` removed from the Kaze RS's `car.json` (it made the hood scoop worse) and the car rebuilt. `Cars/Kaze_RS_Meshy/Export/` is v2 again and is the `--check` baseline. The deterministic fix in the pipeline stays.
