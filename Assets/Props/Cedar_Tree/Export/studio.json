@@ -1,0 +1,71 @@
+{
+ "prop": "Cedar_Tree",
+ "files": [
+  "Cedar_Tree_V1.fbx",
+  "Cedar_Tree_V2.fbx"
+ ],
+ "lod_files": [
+  "Cedar_Tree_V1_LOD.fbx",
+  "Cedar_Tree_V2_LOD.fbx"
+ ],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "Tree",
+  "Cedar"
+ ],
+ "parts": {
+  "Trunk": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    115,
+    76,
+    51
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Cedar_Bark.png",
+    "NormalMap": "Cedar_Bark_Normal.png",
+    "RoughnessMap": "Cedar_Bark_Rough.png"
+   }
+  },
+  "Branches": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    115,
+    76,
+    51
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Cedar_Bark.png",
+    "NormalMap": "Cedar_Bark_Normal.png",
+    "RoughnessMap": "Cedar_Bark_Rough.png"
+   }
+  },
+  "Leaves": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    69,
+    94,
+    33
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Cedar_Leaves.png",
+    "NormalMap": "Cedar_Leaves_Normal.png",
+    "RoughnessMap": "Cedar_Leaves_Rough.png",
+    "AlphaMode": "Transparency"
+   },
+   "DoubleSided": true
+  }
+ }
+}

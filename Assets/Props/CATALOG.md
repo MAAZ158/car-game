@@ -14,3 +14,8 @@ One row per finished prop (`/prop build` adds it). Status: built = exported on `
 | Kiri_Lantern_Square | square wooden lantern, rope handle | shop fronts, gates | 2.0 x 2.0 x 2.9 | 2 | 253 | built | 2026-12-22 |
 | Kiri_Lantern_Chochin | round paper lantern, V1 tall, V2 large | shops, entrances, across streets | 1.8 x 1.8 x 3.4 / 2.9 x 2.9 x 4.1 | 3 | 300 each | built | 2026-12-22 |
 | Kiri_VendingMachine | snack vending machine with a lit sign; yellow, light blue and pink sheets | Kirigaoka shop fronts, street corners | 4.5 x 2.6 x 7.8 | 3 | 496 | built | 2026-12-22 |
+| Sakura_Tree_B | cherry tree after Maaz's photos, 3 variants + LOD, PBR; lighter alternative to Sakura_Tree | streets, parks, verges | 28.6-35.0 wide x 26.4-32.9 | 3 | 5,370-5,738 (LOD 1,160-1,240) | built | 2026-12-22 |
+| Maple_Tree | Japanese maple, 3 variants + LOD, red with orange and green colour maps, PBR | temples, gardens, mountain road | 25.0-30.7 wide x 22.9-30.0 | 3 | 5,124-5,996 (LOD 1,168-1,280) | built | 2026-12-22 |
+| Pine_Tree | Japanese black pine, 3 variants + LOD, PBR | temples, old town, viewpoints | 25.7-27.9 wide x 26.4-36.4 | 3 | 4,438-4,852 (LOD 1,264-1,378) | built | 2026-12-22 |
+| Cedar_Tree | Japanese cedar, V1 broad, V2 slim for forests, + LOD, PBR | forest along the mountain road | 27.9-35.0 wide x 54.3-61.4 | 3 | 5,602-5,844 (LOD 1,428-1,486) | built | 2026-12-22 |
+| Zelkova_Tree | Japanese zelkova, V1 oval, V2 vase, V3 slim, + LOD, PBR | city streets, parks | 24.3-33.6 wide x 38.6-42.1 | 3 | 5,176-5,884 (LOD 1,148-1,282) | built | 2026-12-22 |

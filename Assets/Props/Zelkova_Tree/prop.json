@@ -1,0 +1,78 @@
+{
+  "name": "Zelkova_Tree",
+  "notes": "Japanese zelkova after Maaz's photos: slim pale trunk, steep limbs, airy upright crown. V1 oval, V2 vase, V3 slim.",
+  "kind": "foliage",
+  "size_m": [
+    [
+      7.8,
+      7.8,
+      11.2
+    ],
+    [
+      9.4,
+      9.4,
+      10.8
+    ],
+    [
+      6.8,
+      6.8,
+      11.8
+    ]
+  ],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {
+      "name": "Trunk",
+      "material": "bark",
+      "collision": "hull"
+    },
+    {
+      "name": "Branches",
+      "material": "bark",
+      "collision": "none"
+    },
+    {
+      "name": "Leaves",
+      "material": "leaves",
+      "collision": "none"
+    }
+  ],
+  "materials": {
+    "bark": {
+      "texture": "Zelkova_Bark.png",
+      "colour": [
+        0.5,
+        0.45,
+        0.37
+      ],
+      "rough": [
+        0.8,
+        0.95
+      ],
+      "normal": 0.9
+    },
+    "leaves": {
+      "texture": "Zelkova_Leaves.png",
+      "alpha": true,
+      "colour": [
+        0.46,
+        0.58,
+        0.19
+      ],
+      "rough": [
+        0.9,
+        1.0
+      ],
+      "normal": 0.25
+    }
+  },
+  "triangles": 6000,
+  "lod_triangles": 1500,
+  "variants": 3,
+  "tags": [
+    "Tree",
+    "Zelkova"
+  ],
+  "approved": true
+}

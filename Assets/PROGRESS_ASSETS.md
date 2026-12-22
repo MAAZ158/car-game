@@ -3,6 +3,21 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-22 — Five trees: sakura B, maple, black pine, cedar, zelkova (branch `props`)
+**Done**
+- `Maple_Tree`, `Pine_Tree`, `Zelkova_Tree` (3 variants each), `Cedar_Tree` (2) and `Sakura_Tree_B` (3), after Maaz's photos and approved by him. Crowns are separate foliage masses on real branches; every card is a whole painted twig. Maple has orange and green colour maps (`ColorMapVersions`).
+- Parts `Trunk` (hull collider, straight lower part only), `Branches`, and the leaves (`Blossom`, `Leaves` or `Needles`). Shared code in `Props/_Trees/kit.py`; `_Pipeline/` and `Sakura_Tree` unchanged.
+- **Owner: `Sakura_Tree_B` is an alternative to your `Sakura_Tree`** (about a third of the triangles, no fallen petals). Maaz wants to compare them; say which one goes in the game.
+
+**Tested**
+- Every factory check passes for all 14 trees and their 14 LODs: 4,438-5,996 of 6,000 triangles, LOD 1,148-1,486 of 1,500. All 28 FBX files imported back into Blender: 3 parts, 1 UV map, right size, ground at 0.
+
+**Problems**
+- Not tested in Roblox (scale, `SurfaceAppearance`, how the leaf cards look and perform with many trees). Very close up, some sakura cards look like thin strips. Lowest leaves 2.1 m (maple).
+- `.claude/guard-private.txt` is missing on this PC, so the private-words check was skipped.
+
+**Previews:** `Previews/2026-12-22_trees/` (all together, old and new sakura, test roads, colours, LOD) and one folder per tree. **Next:** more models; all imported into Studio together later.
+
 ## 2026-12-22 — Kiri_RowHouse: lit door and window bars (branch `props`)
 **Done**
 - Door and right-window bars made nearly flat (2 cm deep, glow 1 cm behind, about 50 % wood and 50 % light). Recesses and the solid lower door panels unchanged.

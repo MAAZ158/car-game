@@ -1,0 +1,73 @@
+{
+  "name": "Cedar_Tree",
+  "notes": "Japanese cedar after Maaz's photos: tall straight trunk, loose tiers of dark drooping foliage. V1 broad, V2 slimmer and taller for forests.",
+  "kind": "foliage",
+  "size_m": [
+    [
+      9.8,
+      9.8,
+      15.2
+    ],
+    [
+      7.8,
+      7.8,
+      17.2
+    ]
+  ],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {
+      "name": "Trunk",
+      "material": "bark",
+      "collision": "hull"
+    },
+    {
+      "name": "Branches",
+      "material": "bark",
+      "collision": "none"
+    },
+    {
+      "name": "Leaves",
+      "material": "leaves",
+      "collision": "none"
+    }
+  ],
+  "materials": {
+    "bark": {
+      "texture": "Cedar_Bark.png",
+      "colour": [
+        0.45,
+        0.3,
+        0.2
+      ],
+      "rough": [
+        0.8,
+        0.95
+      ],
+      "normal": 0.9
+    },
+    "leaves": {
+      "texture": "Cedar_Leaves.png",
+      "alpha": true,
+      "colour": [
+        0.27,
+        0.37,
+        0.13
+      ],
+      "rough": [
+        0.9,
+        1.0
+      ],
+      "normal": 0.25
+    }
+  },
+  "triangles": 6000,
+  "lod_triangles": 1500,
+  "variants": 2,
+  "tags": [
+    "Tree",
+    "Cedar"
+  ],
+  "approved": true
+}

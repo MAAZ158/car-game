@@ -1,0 +1,77 @@
+{
+ "prop": "Maple_Tree",
+ "files": [
+  "Maple_Tree_V1.fbx",
+  "Maple_Tree_V2.fbx",
+  "Maple_Tree_V3.fbx"
+ ],
+ "lod_files": [
+  "Maple_Tree_V1_LOD.fbx",
+  "Maple_Tree_V2_LOD.fbx",
+  "Maple_Tree_V3_LOD.fbx"
+ ],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "Tree",
+  "Maple"
+ ],
+ "parts": {
+  "Trunk": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    115,
+    102,
+    79
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Maple_Bark.png",
+    "NormalMap": "Maple_Bark_Normal.png",
+    "RoughnessMap": "Maple_Bark_Rough.png"
+   }
+  },
+  "Branches": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    115,
+    102,
+    79
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Maple_Bark.png",
+    "NormalMap": "Maple_Bark_Normal.png",
+    "RoughnessMap": "Maple_Bark_Rough.png"
+   }
+  },
+  "Leaves": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    219,
+    38,
+    33
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Maple_Leaves.png",
+    "NormalMap": "Maple_Leaves_Normal.png",
+    "RoughnessMap": "Maple_Leaves_Rough.png",
+    "AlphaMode": "Transparency"
+   },
+   "DoubleSided": true,
+   "ColorMapVersions": [
+    "Maple_Leaves_Orange.png",
+    "Maple_Leaves_Green.png"
+   ]
+  }
+ }
+}

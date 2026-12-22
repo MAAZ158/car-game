@@ -1,0 +1,73 @@
+{
+ "prop": "Sakura_Tree_B",
+ "files": [
+  "Sakura_Tree_B_V1.fbx",
+  "Sakura_Tree_B_V2.fbx",
+  "Sakura_Tree_B_V3.fbx"
+ ],
+ "lod_files": [
+  "Sakura_Tree_B_V1_LOD.fbx",
+  "Sakura_Tree_B_V2_LOD.fbx",
+  "Sakura_Tree_B_V3_LOD.fbx"
+ ],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "Tree",
+  "Sakura"
+ ],
+ "parts": {
+  "Trunk": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    76,
+    54,
+    41
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Sakura_B_Bark.png",
+    "NormalMap": "Sakura_B_Bark_Normal.png",
+    "RoughnessMap": "Sakura_B_Bark_Rough.png"
+   }
+  },
+  "Branches": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    76,
+    54,
+    41
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Sakura_B_Bark.png",
+    "NormalMap": "Sakura_B_Bark_Normal.png",
+    "RoughnessMap": "Sakura_B_Bark_Rough.png"
+   }
+  },
+  "Blossom": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    245,
+    178,
+    204
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Sakura_B_Leaves.png",
+    "NormalMap": "Sakura_B_Leaves_Normal.png",
+    "RoughnessMap": "Sakura_B_Leaves_Rough.png",
+    "AlphaMode": "Transparency"
+   },
+   "DoubleSided": true
+  }
+ }
+}

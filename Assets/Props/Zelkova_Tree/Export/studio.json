@@ -1,0 +1,73 @@
+{
+ "prop": "Zelkova_Tree",
+ "files": [
+  "Zelkova_Tree_V1.fbx",
+  "Zelkova_Tree_V2.fbx",
+  "Zelkova_Tree_V3.fbx"
+ ],
+ "lod_files": [
+  "Zelkova_Tree_V1_LOD.fbx",
+  "Zelkova_Tree_V2_LOD.fbx",
+  "Zelkova_Tree_V3_LOD.fbx"
+ ],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "Tree",
+  "Zelkova"
+ ],
+ "parts": {
+  "Trunk": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    128,
+    115,
+    94
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Zelkova_Bark.png",
+    "NormalMap": "Zelkova_Bark_Normal.png",
+    "RoughnessMap": "Zelkova_Bark_Rough.png"
+   }
+  },
+  "Branches": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    128,
+    115,
+    94
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Zelkova_Bark.png",
+    "NormalMap": "Zelkova_Bark_Normal.png",
+    "RoughnessMap": "Zelkova_Bark_Rough.png"
+   }
+  },
+  "Leaves": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    117,
+    148,
+    48
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Zelkova_Leaves.png",
+    "NormalMap": "Zelkova_Leaves_Normal.png",
+    "RoughnessMap": "Zelkova_Leaves_Rough.png",
+    "AlphaMode": "Transparency"
+   },
+   "DoubleSided": true
+  }
+ }
+}

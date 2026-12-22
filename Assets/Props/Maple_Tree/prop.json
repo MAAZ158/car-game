@@ -1,0 +1,82 @@
+{
+  "name": "Maple_Tree",
+  "notes": "Japanese maple after Maaz's photos: twisting trunk that forks low, flat drooping tiers. V1 broad cone, V2 low and wide, V3 taller. Colour maps red (default), orange and green.",
+  "kind": "foliage",
+  "size_m": [
+    [
+      7.4,
+      7.4,
+      7.0
+    ],
+    [
+      8.6,
+      8.6,
+      6.4
+    ],
+    [
+      7.0,
+      7.0,
+      8.4
+    ]
+  ],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {
+      "name": "Trunk",
+      "material": "bark",
+      "collision": "hull"
+    },
+    {
+      "name": "Branches",
+      "material": "bark",
+      "collision": "none"
+    },
+    {
+      "name": "Leaves",
+      "material": "leaves",
+      "collision": "none"
+    }
+  ],
+  "materials": {
+    "bark": {
+      "texture": "Maple_Bark.png",
+      "colour": [
+        0.45,
+        0.4,
+        0.31
+      ],
+      "rough": [
+        0.8,
+        0.95
+      ],
+      "normal": 0.9
+    },
+    "leaves": {
+      "texture": "Maple_Leaves.png",
+      "alpha": true,
+      "colour": [
+        0.86,
+        0.15,
+        0.13
+      ],
+      "rough": [
+        0.9,
+        1.0
+      ],
+      "normal": 0.25,
+      "versions": [
+        "Maple_Leaves_Orange.png",
+        "Maple_Leaves_Green.png"
+      ]
+    }
+  },
+  "triangles": 6000,
+  "lod_triangles": 1500,
+  "variants": 3,
+  "tags": [
+    "Tree",
+    "Maple"
+  ],
+  "approved": true
+}

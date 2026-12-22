@@ -1,0 +1,78 @@
+{
+  "name": "Pine_Tree",
+  "notes": "Japanese black pine after Maaz's photos: S-bent plated trunk, separate flat needle pads. V1 S bend, V2 leaning, V3 taller and straighter.",
+  "kind": "foliage",
+  "size_m": [
+    [
+      7.8,
+      5.4,
+      8.6
+    ],
+    [
+      7.8,
+      6.6,
+      7.4
+    ],
+    [
+      7.2,
+      6.2,
+      10.2
+    ]
+  ],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {
+      "name": "Trunk",
+      "material": "bark",
+      "collision": "hull"
+    },
+    {
+      "name": "Branches",
+      "material": "bark",
+      "collision": "none"
+    },
+    {
+      "name": "Needles",
+      "material": "leaves",
+      "collision": "none"
+    }
+  ],
+  "materials": {
+    "bark": {
+      "texture": "Pine_Bark.png",
+      "colour": [
+        0.45,
+        0.3,
+        0.2
+      ],
+      "rough": [
+        0.8,
+        0.95
+      ],
+      "normal": 0.9
+    },
+    "leaves": {
+      "texture": "Pine_Needles.png",
+      "alpha": true,
+      "colour": [
+        0.3,
+        0.45,
+        0.15
+      ],
+      "rough": [
+        0.9,
+        1.0
+      ],
+      "normal": 0.25
+    }
+  },
+  "triangles": 6000,
+  "lod_triangles": 1500,
+  "variants": 3,
+  "tags": [
+    "Tree",
+    "Pine"
+  ],
+  "approved": true
+}

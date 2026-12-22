@@ -1,0 +1,78 @@
+{
+  "name": "Sakura_Tree_B",
+  "notes": "cherry blossom tree after Maaz's photos, light enough to line streets. Thick trunk with surface roots, dark limbs seen from below, wide dome of separate blossom masses. V1 wide dome, V2 taller, V3 low and spreading. Compare with Sakura_Tree.",
+  "kind": "foliage",
+  "size_m": [
+    [
+      8.4,
+      8.4,
+      8.0
+    ],
+    [
+      8.0,
+      8.0,
+      9.2
+    ],
+    [
+      9.8,
+      9.8,
+      7.4
+    ]
+  ],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {
+      "name": "Trunk",
+      "material": "bark",
+      "collision": "hull"
+    },
+    {
+      "name": "Branches",
+      "material": "bark",
+      "collision": "none"
+    },
+    {
+      "name": "Blossom",
+      "material": "blossom",
+      "collision": "none"
+    }
+  ],
+  "materials": {
+    "bark": {
+      "texture": "Sakura_B_Bark.png",
+      "colour": [
+        0.3,
+        0.21,
+        0.16
+      ],
+      "rough": [
+        0.8,
+        0.95
+      ],
+      "normal": 0.8
+    },
+    "blossom": {
+      "texture": "Sakura_B_Leaves.png",
+      "alpha": true,
+      "colour": [
+        0.96,
+        0.7,
+        0.8
+      ],
+      "rough": [
+        0.9,
+        1.0
+      ],
+      "normal": 0.25
+    }
+  },
+  "triangles": 6000,
+  "lod_triangles": 1500,
+  "variants": 3,
+  "tags": [
+    "Tree",
+    "Sakura"
+  ],
+  "approved": true
+}
