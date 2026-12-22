@@ -1,6 +1,6 @@
 {
   "name": "Kiri_Pagoda",
-  "notes": "tall red four-storey pagoda on a stone platform, for the shrine spot; four equal sides with stairs. Green roof tiles, or red ones with the second colour map",
+  "notes": "tall four-storey pagoda on a stone platform, for the shrine spot; four equal sides with stairs. Black wood and green tiles, or red wood and black tiles with the second colour map",
   "kind": "hard",
   "size_m": [15.5, 15.5, 24.6],
   "pivot": "foot",
@@ -10,7 +10,7 @@
     {"name": "Windows", "material": "glow", "collision": "none", "neon": true}
   ],
   "materials": {
-    "sheet": {"texture": "Kiri_Pagoda_Sheet.png", "versions": ["Kiri_Pagoda_Sheet_RedRoof.png"], "colour": [1, 1, 1], "normal": 0.6},
+    "sheet": {"texture": "Kiri_Pagoda_Sheet.png", "versions": ["Kiri_Pagoda_Sheet_Red.png"], "colour": [1, 1, 1], "normal": 0.6},
     "glow": {"colour": [1.0, 0.8, 0.5]}
   },
   "triangles": 6000,

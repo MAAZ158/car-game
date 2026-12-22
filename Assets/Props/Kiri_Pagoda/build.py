@@ -1,11 +1,11 @@
-# Kiri_Pagoda: tall red four-storey pagoda after Maaz's photos (his colour: red). Platform with stairs on all four sides, 15.5 x 15.5 x 24.6 m.
+# Kiri_Pagoda: tall four-storey pagoda after Maaz's photos, black with a green roof or red with a black roof. Platform with stairs on all four sides, 15.5 x 15.5 x 24.6 m.
 # One side is built facing -Y and repeated four times. Body (sheet), Windows (neon lattice panels, joined by slivers hidden inside). No lettering, no crest.
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_KiriLamps"))
 import kit
 from kit import *
 SHEET = "Kiri_Pagoda_Sheet.png"; STRIP = ["red", "planks", "bracket", "tile", "pan", "stone", "blocks", "bars"]      # 128 px each, 2 m across (blocks: 4 m), repeating sideways
-COL = {"red": (.56, .085, .055), "planks": (.36, .055, .04), "bracket": (.54, .08, .05), "tile": (.10, .40, .30), "pan": (.045, .20, .155), "stone": (.56, .55, .52), "blocks": (.50, .49, .47), "bars": (.20, .035, .025)}
-RED_ROOF = {"tile": (.42, .10, .07), "pan": (.20, .045, .035)}
+COL = {"red": (.075, .066, .062), "planks": (.048, .041, .038), "bracket": (.075, .066, .062), "tile": (.10, .40, .30), "pan": (.045, .20, .155), "stone": (.56, .55, .52), "blocks": (.50, .49, .47), "bars": (.03, .027, .025)}      # black wood ("red" is the painted wood's strip), green tiles
+OTHER = {"Red": {"red": (.56, .085, .055), "planks": (.36, .055, .04), "bracket": (.54, .08, .05), "bars": (.20, .035, .025), "tile": (.085, .088, .098), "pan": (.036, .037, .042)}}      # second colour map for the same mesh: red wood, black tiles
 def pagoda_sheet():
     N, H = 1024, 128; u, y = np.meshgrid((np.arange(N)+.5)/N, (np.arange(H)+.5)/H); hgt, rgh = np.zeros((N, N)), np.zeros((N, N)); tone = np.zeros((N, N, 1)); base = {}
     for k, s in enumerate(STRIP):
@@ -27,7 +27,7 @@ def pagoda_sheet():
         c = np.ones((N, N, 4))
         for s, r in base.items(): c[r, :, :3] = np.array(col[s])*tone[r]
         return c
-    maps(SHEET, px(COL), hgt, P["materials"]["sheet"], rough=rgh); write_png(os.path.join(TEX, "Kiri_Pagoda_Sheet_RedRoof.png"), px({**COL, **RED_ROOF})[..., :4])
+    maps(SHEET, px(COL), hgt, P["materials"]["sheet"], rough=rgh); [write_png(os.path.join(TEX, "Kiri_Pagoda_Sheet_%s.png" % n), px({**COL, **c})) for n, c in OTHER.items()]
 def S(strip, a, b): k = STRIP.index(strip); e = 2/1024; return (a/(4 if strip == "blocks" else 2), 1-(k+1)/8+e+min(max(b, 0), 1)*(1/8-2*e))
 kit.S = S; pagoda_sheet(); B, W = Faces(), Faces()                      # one side; copied round at the end
 V = lambda x, out, z: Vector((x, -out, z))                             # a point of the side: x along it, out from the middle, height
