@@ -3,6 +3,27 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-22 — Map M3h fixes: the "seen, not fixed" list (branch `map-v2`)
+The owner asked for the leftovers of M3h to be fixed. All of it is in `BuildKirigaoka`; the data files are unchanged. Not saved in Studio yet when
+this was written.
+- **Open slot beside every ribbon (was: h2_2 mouth, link notch):** the data keeps the ground 2.5–3 away from all nine ribbons, on both sides.
+  524 strip wedges close it. Now 0 open cells round the 18 ribbon corners, and 0 of 17,840 points have verge over a ribbon. What is left are
+  the uneven tips where the verge ends (5 of 540 cross-sections).
+- **Hakuren link, left edge:** 0.90 → **0.09**. The link's edges and centre now take the height of Hakuren's real slabs (`MEET`), faded in over 60.
+  Largest step anywhere across it 0.19, at (3810, −2505); steepest 8.2%.
+- **0.42 step on h2_2 at (3778, −639):** not real. The ray went into the seam between the ribbon's two halves. Finer rays: at most 0.03.
+- **Grass through the link (new):** blades grew through the road from the ground close under it. Ground under Kirigaoka's parts is now painted
+  from grass to earth (16,264 columns).
+- **High ground beside ribbons:** the script skipped columns with one corner under paving; it now lowers those too. **32 columns still count as high,
+  up to 2.9, left on purpose:** most are the slope that carries Hakuren Road, about 15 from the link. None is on paving.
+- **Checks on the final build:** streets 17,139 samples, 0 holes, 0 terrain, at most 0.044 off. RB5: 0 of 4,212 rays hit ground above the slabs.
+  **Parts 127,428 → 127,952** (Kirigaoka 6,115 → 6,639, the rest unchanged).
+- **Drives (before the grass was painted, which changes no shape):** loop with bends at 90 arrived in 66 s, worst jolt **4.87** at (3588, −2435)
+  (9.75 before), upright 0.96, still 46 off its line there. RB5–link–streets–h2_2 arrived in 168 s, worst jolt 1.01, upright 0.99.
+- **Not done:** the 6 terrain spikes from M3h, and the 8 possible flicker points, were not on this list.
+- **Previews:** 10–12 in `Assets/Previews/2026-12-22_map-M3h/` (09 is the mouth before the fix).
+- **Next:** the owner saves the place (File → Save) and drives it.
+
 ## 2026-12-22 — Map M3h: data v4.23, Kirigaoka finished (branch `map-v2`)
 - **Time:** about 21 min (13:44–14:05). No terrain import, no full rebuild. Not saved in Studio yet when this was written.
 - **Built:** 2,093 corner wedges, 1,299 verge and ground-edge wedges, 121 lot walls, 498 street slabs, 427 discs, 1,856 ribbon wedges,

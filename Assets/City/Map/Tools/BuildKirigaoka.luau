@@ -184,6 +184,54 @@ for _, r in K.ribbons do
 	end
 end
 
+-- MEET: a ribbon that comes in from the side meets the older road's real slabs: where each edge (and the centre) reaches them it takes their
+-- height, faded in over the 60 before, and stays 0.06 under them from there on. The data's own heights left a lip of 0.9 on one side.
+local MEET = { kgc_hakuren_link = "hakuren_rd" }
+local FADE = 60
+local slabRay = RaycastParams.new()
+slabRay.FilterType = Enum.RaycastFilterType.Include
+for _, r in K.ribbons do
+	local slabs = {}
+	for _, f in if MEET[r.id] then { "Roads", "Touge", "Expressway" } else {} do
+		for _, p in city[f]:GetChildren() do
+			if p:IsA("BasePart") and p:GetAttribute("RoadId") == MEET[r.id] and p.Name ~= "GuardRail" and p.Name ~= "KerbBevel" and p.Name ~= "StreetKerb" and p.Size.Y < 6 then
+				table.insert(slabs, p)
+			end
+		end
+	end
+	slabRay.FilterDescendantsInstances = slabs
+	for i = 1, if #slabs > 0 then 7 else 0, 3 do
+		local S, lift, arc = r.secs, nil, { 0 }
+		local function slabY(x: number, y: number, z: number): number?
+			local hit = workspace:Raycast(Vector3.new(x, y + 5, z), Vector3.new(0, -10, 0), slabRay)
+			return hit and hit.Position.Y
+		end
+		for k = 2, #S do
+			arc[k] = arc[k - 1] + math.sqrt((S[k][i] - S[k - 1][i]) ^ 2 + (S[k][i + 2] - S[k - 1][i + 2]) ^ 2)
+		end
+		local enter
+		for k = 2, #S do
+			for t = 0.1, 1, 0.1 do
+				local a, b = S[k - 1], S[k]
+				local y = a[i + 1] + (b[i + 1] - a[i + 1]) * t
+				local over = slabY(a[i] + (b[i] - a[i]) * t, y, a[i + 2] + (b[i + 2] - a[i + 2]) * t)
+				if over then
+					lift, enter = over - 0.03 - y, arc[k - 1] + (arc[k] - arc[k - 1]) * t
+					break
+				end
+			end
+			if lift then
+				break
+			end
+		end
+		for k = 2, if lift then #S else 0 do
+			local over = if arc[k] >= enter then slabY(S[k][i], S[k][i + 1], S[k][i + 2]) else nil
+			local t = math.clamp(1 - (enter - arc[k]) / FADE, 0, 1)
+			S[k][i + 1] = if over then over - 0.06 else S[k][i + 1] + lift * t * t * (3 - 2 * t)
+		end
+	end
+end
+
 for _, r in K.ribbons do -- each ribbon runs 4 on into the older road, 0.06 under it: no wedge gap where their ends are not quite parallel
 	local S, q = r.secs, {}
 	for i = 1, 9 do
@@ -238,6 +286,61 @@ for _, o in K.overlays do
 	for _, t in o.tris do
 		made[key] += triangle(at(t[1], t[2], l[2]), at(t[3], t[4], l[2]), at(t[5], t[6], l[2]), l[3], l[1], l[4],
 			if o.mat == "Street" then ROAD_MAT else Enum.Material[o.mat], nil)
+	end
+end
+-- The data keeps the ground 2.5 to 3 away from every ribbon, which left an open slot along both edges. A strip closes it wherever there is
+-- ground on its other side, from 6 before the ribbon's first section (under the street) on; it lies just under the paving it touches.
+local SLOT, REACH = 3.6, 6
+local paved = {}
+for _, o in K.overlays do
+	if o.mat == "Pavement" then
+		table.move(o.tris, 1, #o.tris, #paved + 1, paved)
+	end
+end
+local function onGround(x: number, z: number): boolean
+	for _, t in K.tiles do
+		if math.abs(x - t[1]) <= t[3] / 2 and math.abs(z - t[2]) <= t[4] / 2 then
+			return true
+		end
+	end
+	for _, t in paved do
+		local a = (t[3] - t[1]) * (z - t[2]) - (t[4] - t[2]) * (x - t[1])
+		local b = (t[5] - t[3]) * (z - t[4]) - (t[6] - t[4]) * (x - t[3])
+		local c = (t[1] - t[5]) * (z - t[6]) - (t[2] - t[6]) * (x - t[5])
+		if (a >= 0 and b >= 0 and c >= 0) or (a <= 0 and b <= 0 and c <= 0) then
+			return true
+		end
+	end
+	return false
+end
+made.strips = 0
+for _, r in K.ribbons do
+	for i = 1, 7, 6 do
+		local E = {} -- the edge and the way out from it, per section
+		for k, q in r.secs do
+			E[k] = { Vector3.new(q[i], q[i + 1], q[i + 2]), (Vector3.new(q[i] - q[4], 0, q[i + 2] - q[6])).Unit }
+		end
+		table.insert(E, 1, { E[1][1] - (E[2][1] - E[1][1]).Unit * REACH, E[1][2] })
+		for k = 2, #E do
+			local a, b, from, to = E[k - 1], E[k], nil, nil
+			for t = 0, 1, 0.125 do
+				local p = a[1]:Lerp(b[1], t) + a[2]:Lerp(b[2], t) * (SLOT + 0.4)
+				if onGround(p.X, p.Z) then
+					from, to = from or t, t
+				end
+			end
+			if from and to > from then
+				local function corner(t: number, out: number): Vector3
+					local e = a[1]:Lerp(b[1], t)
+					local p = e + a[2]:Lerp(b[2], t) * out
+					return if out > 0 or k == 2 then at(p.X, p.Z, GROUND_DROP + 0.02) else p - Vector3.new(0, GROUND_DROP + 0.02, 0)
+				end
+				local inner = if k == 2 then -5 else -0.3 -- the lead-in reaches under the street: its corner with the ribbon was open too
+				local p, q, u, v = corner(from, inner), corner(from, SLOT), corner(to, inner), corner(to, SLOT)
+				made.strips += triangle(p, q, v, TILE_THICK, "GroundEdge", Color3.fromRGB(150, 150, 148), Enum.Material.Pavement, nil)
+				made.strips += triangle(p, v, u, TILE_THICK, "GroundEdge", Color3.fromRGB(150, 150, 148), Enum.Material.Pavement, nil)
+			end
+		end
 	end
 end
 -- Walls { x, z, x, z, bottom, top } along the edges of the dealership lots that lie below the hill.
@@ -333,7 +436,7 @@ for _, r in K.ribbons do
 	end
 end
 local TILE = 256
-local lowered, showing, clock = 0, 0, os.clock()
+local lowered, showing, painted, clock = 0, 0, 0, os.clock()
 local left = {}
 local function bankTop(x: number, z: number): number? -- the highest ground allowed beside a ribbon
 	local best
@@ -353,7 +456,7 @@ for pass = 1, 6 do
 	table.clear(left)
 	for tx = math.floor(BX0 / 4) * 4, BX1, TILE do
 		for tz = math.floor(BZ0 / 4) * 4, BZ1, TILE do
-			local todo, lo, hi = {}, math.huge, -math.huge
+			local todo, paint, lo, hi = {}, {}, math.huge, -math.huge
 			local near = false
 			for _, s in spans do
 				near = near or (s[1].X > tx - 60 and s[1].X < tx + TILE + 60 and s[1].Z > tz - 60 and s[1].Z < tz + TILE + 60)
@@ -364,16 +467,21 @@ for pass = 1, 6 do
 					clock = os.clock()
 				end
 				for z = tz + 2, tz + TILE - 2, 4 do
-					local cap, top, older, plot = math.huge, -math.huge, false, false
+					local cap, top, older, plot, open = math.huge, -math.huge, false, false, false -- open: no part over its middle
+					local grass: number? = nil -- grass close under a part: its blades would grow through the road
 					local over = false
 					for _, o in { { 0, 0 }, { -1.9, -1.9 }, { 1.9, -1.9 }, { -1.9, 1.9 }, { 1.9, 1.9 } } do
 						local from = Vector3.new(x + o[1], 400, z + o[2])
 						local part, ground = workspace:Raycast(from, Vector3.new(0, -500, 0), partRay), workspace:Raycast(from, Vector3.new(0, -500, 0), groundRay)
 						local g = if ground then ground.Position.Y else -math.huge
 						top = math.max(top, g)
+						open = open or (o[1] == 0 and part == nil)
 						if part and CS:HasTag(part.Instance, TAG) then
 							cap = math.min(cap, part.Position.Y - 1)
 							over = over or g > part.Position.Y - 0.1
+							if pass == 1 and ground and ground.Material == Enum.Material.Grass and g > part.Position.Y - 8 then
+								grass = g
+							end
 							if g < part.Position.Y - 1.6 then
 								break -- well under it: no need for the corners
 							end
@@ -386,6 +494,12 @@ for pass = 1, 6 do
 						cap = bankTop(x, z) or cap
 						over = top > cap + 1
 					end
+					if open and not over and near and not plot and cap < math.huge then -- a corner under paving, the rest a bank beside it
+						local bank = bankTop(x, z)
+						if bank and top > bank + 1 then
+							cap, over = bank, true
+						end
+					end
 					if over and not plot then -- half under an older road: still lowered, its slab hides the rest
 						showing += 1
 						table.insert(left, ("%d,%d +%.1f"):format(x, z, top - cap))
@@ -393,9 +507,13 @@ for pass = 1, 6 do
 						table.insert(todo, { x, z, y })
 						lo, hi = math.min(lo, y), math.max(hi, top)
 					end
+					if grass then
+						table.insert(paint, { x, z })
+						lo, hi = math.min(lo, grass - 8), math.max(hi, grass)
+					end
 				end
 			end
-			if #todo > 0 then
+			if #todo + #paint > 0 then
 				local y0, y1 = math.floor(lo / 4) * 4 - 4, math.ceil(hi / 4) * 4 + 8
 				local region = Region3.new(Vector3.new(tx, y0, tz), Vector3.new(tx + TILE, y1, tz + TILE))
 				local mats, occ = terrain:ReadVoxels(region, 4)
@@ -411,6 +529,16 @@ for pass = 1, 6 do
 						end
 					end
 				end
+				for _, c in paint do
+					local col = mats[(c[1] - tx + 2) / 4]
+					for iy = 1, (y1 - y0) / 4 do
+						local iz = (c[2] - tz + 2) / 4
+						if col[iy][iz] == Enum.Material.Grass then
+							col[iy][iz] = Enum.Material.Ground
+						end
+					end
+				end
+				painted += #paint
 				terrain:WriteVoxels(region, 4, mats, occ)
 				lowered += #todo
 			end
@@ -446,5 +574,5 @@ for tx = math.floor((K.box[1] - 400) / 4) * 4, K.box[3] + 400, TILE do
 		task.wait()
 	end
 end
-return ("BuildKirigaoka: %d corner wedges, %d ground edge wedges, %d lot walls, %d street slabs, %d discs, %d ribbon wedges, %d ground tiles, %d green wedges, %d rail/kerb pieces opened (%d old parts removed); ground lowered at %d columns, %d still showing [%s]; %d crumbs removed"):format(
-	made.corners, made.edge, made.walls, made.slabs, made.discs, made.ribbon, made.tiles, made.green, made.rails, cleared, lowered, showing, table.concat(left, "; ", 1, math.min(#left, 30)), crumbs)
+return ("BuildKirigaoka: %d corner wedges, %d ground edge wedges, %d strip wedges beside ribbons, %d lot walls, %d street slabs, %d discs, %d ribbon wedges, %d ground tiles, %d green wedges, %d rail/kerb pieces opened (%d old parts removed); ground lowered at %d columns, %d still showing [%s]; grass painted over at %d columns, %d crumbs removed"):format(
+	made.corners, made.edge, made.strips, made.walls, made.slabs, made.discs, made.ribbon, made.tiles, made.green, made.rails, cleared, lowered, showing, table.concat(left, "; ", 1, math.min(#left, 30)), painted, crumbs)
