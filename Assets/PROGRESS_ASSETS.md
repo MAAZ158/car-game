@@ -3,6 +3,20 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-22 — Petrol_Station: four-lane petrol station with neon, draft (branch `props`)
+**Done**
+- `Petrol_Station`: **draft, waiting for approval, not exported.** Japanese self-service station after Maaz's photos: two islands, four double-sided pumps, four lanes, canopy, walk-in shop, price sign, cyan neon lines and pink neon Japanese words. 71.4 x 92.9 x 24.3 studs.
+- **Map Claude:** there is no spot for it on the map. It needs a level plot of about 75 x 95 studs beside a road.
+- **Owner:** do you want it, and is the Japanese writing OK? It is on no list yet.
+
+**Tested**
+- Every factory check that could run passes: 11,641 of 15,000 triangles, no loose pieces.
+
+**Problems**
+- Not tested in Roblox. `.claude/guard-private.txt` is missing on this PC, so the private-words check was skipped.
+
+**Previews:** `Previews/2026-12-22_petrol-station-draft/`. **Next:** the final build after approval.
+
 ## 2026-12-22 — Kiri_CornerStore: two-storey corner store (branch `props`)
 **Done**
 - `Kiri_CornerStore`: cream plaster on a concrete foot, flat roof with a raised edge and metal cap, deep green band (part `Awning`, tint for recolouring), open shopfront with a double door, clear aisle and four rows of goods on shelves, light grey ceiling with two glowing strips, red and white vending machines in a niche, upstairs windows with paper curtains, roof box sign with a green stripe, AC units, bin, drainpipe; side and back windows, back door. Parts `Body` (box collider), `Windows` (neon, one connected mesh), `Awning`.

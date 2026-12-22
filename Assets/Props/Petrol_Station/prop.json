@@ -1,0 +1,30 @@
+{
+  "name": "Petrol_Station",
+  "notes": "Japanese self-service petrol station: two islands with four double-sided pumps, four lanes, big canopy, walk-in shop, price sign, neon lines and neon Japanese words",
+  "kind": "hard",
+  "size_m": [20.0, 26.0, 6.8],
+  "pivot": "base_centre",
+  "front": "-Y",
+  "parts": [
+    {"name": "Body", "material": "sheet", "collision": "precise"},
+    {"name": "Ground", "material": "sheet", "collision": "hull"},
+    {"name": "Signs", "material": "signs", "collision": "none"},
+    {"name": "Glass", "material": "glass", "collision": "precise"},
+    {"name": "NeonCyan", "material": "cyan", "collision": "none", "neon": true},
+    {"name": "NeonPink", "material": "pink", "collision": "none", "neon": true},
+    {"name": "NeonWhite", "material": "white", "collision": "none", "neon": true}
+  ],
+  "materials": {
+    "sheet": {"texture": "Petrol_Sheet.png", "colour": [1, 1, 1], "normal": 0.4},
+    "signs": {"texture": "Petrol_Signs.png", "colour": [1, 1, 1], "rough": 0.45},
+    "glass": {"texture": "Petrol_Glass.png", "colour": [1, 1, 1], "alpha": true, "rough": 0.1},
+    "cyan": {"colour": [0.25, 0.92, 1.0]},
+    "pink": {"colour": [1.0, 0.22, 0.52]},
+    "white": {"colour": [0.92, 0.97, 1.0]}
+  },
+  "triangles": 15000,
+  "lod_triangles": null,
+  "variants": 1,
+  "tags": [],
+  "approved": false
+}
