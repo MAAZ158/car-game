@@ -4,7 +4,7 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
 ## 2026-12-22 — Map M3e: data v4.20, Kirigaoka roads, park, temples, D32–D36 (branch `map-v2`)
-- **Time:** about 47 min (10:41–11:28). No terrain import, no full rebuild. Houses are not part of this step.
+- **Time:** about 43 min (10:41–11:24). No terrain import, no full rebuild. Houses are not part of this step.
 - **Terrain patch v4.20:** corner first (worst 0.46), then all 376,652 columns (worst 0.44).
 - **Deleted:** 73 OsmBarrier/OsmSign parts at the old stubs.
 - **Drives (KestrelGT bot):** all 6 arrived upright with no sudden speed loss.
