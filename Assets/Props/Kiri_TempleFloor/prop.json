@@ -1,0 +1,19 @@
+{
+  "name": "Kiri_TempleFloor",
+  "notes": "stone floor tile for the temple courts: dark flagstones with moss in the joints; tiles in every direction. V1 16 x 16 studs, V2 8 x 8 studs (smaller stones, for the rim)",
+  "kind": "hard",
+  "size_m": [[4.48, 4.48, 0.28], [2.24, 2.24, 0.28]],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {"name": "Body", "material": "stone", "collision": "box"}
+  ],
+  "materials": {
+    "stone": {"texture": "Kiri_TempleFloor_Stone.png", "colour": [1, 1, 1], "normal": 0.7}
+  },
+  "triangles": 50,
+  "lod_triangles": null,
+  "variants": 2,
+  "tags": [],
+  "approved": true
+}

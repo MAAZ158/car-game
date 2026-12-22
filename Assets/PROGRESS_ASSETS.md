@@ -3,6 +3,22 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Kiri_TempleWall, Kiri_TempleFloor: walls and stone floor for the temple courts (branch `props`)
+**Done**
+- `Kiri_TempleWall`: **exported, look approved by Maaz.** Long section, short section and pillar; blue tiled roof, orange wood, cream plaster, stone base. The sections step down the slope; part of the stone goes into the ground.
+- `Kiri_TempleFloor`: **exported, look approved by Maaz.** Flagstones with moss joints in two sizes that repeat without a seam.
+- `Props/Kiri_TempleWall/placement.json`: every wall piece (145 sections, 31 pillars) and floor slab (657) for the three courts Maaz marked, in map coordinates, with one entrance per court.
+- **Map Claude, to do if the owner wants them:** level ground for each temple at the height of its front edge (sizes in the file), then place the pieces. How: `Props/Kiri_TempleWall/NOTES.md`.
+
+**Tested**
+- Every factory check that could run passes: 612, 444 and 454 of 800 triangles, floor 18 of 50, no loose pieces. All FBX files imported back into Blender with the right parts, size and ground.
+- Positions checked on the `map-v2` data: 15 studs or more from every house, 33 or more from every road; no gap under a wall on the slope.
+
+**Problems**
+- Not tested in Roblox or on a phone. Not on the handover's list, so the owner has to agree (questions in `Props/ASK_BEFORE_IMPORT.md`). The line was traced from a picture, good to about 8 studs. The fourth, smallest court has no wall. The private-words check was skipped (`.claude/guard-private.txt` is missing on this PC).
+
+**Previews:** `Previews/2026-12-23_kiri-templewall/`, `Previews/2026-12-23_kiri-templefloor/`. **Next:** the owner's answers, then the import together with the other models.
+
 ## 2026-12-23 — Temple answers; final builds of Kiri_TempleHall and Kiri_Pagoda (branch `props`)
 **Done**
 - `Kiri_TempleHall` and `Kiri_Pagoda`: **approved and exported.**

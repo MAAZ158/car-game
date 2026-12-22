@@ -1,0 +1,31 @@
+{
+ "prop": "Kiri_TempleFloor",
+ "files": [
+  "Kiri_TempleFloor_V1.fbx",
+  "Kiri_TempleFloor_V2.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Kiri_TempleFloor_Stone.png",
+    "NormalMap": "Kiri_TempleFloor_Stone_Normal.png",
+    "RoughnessMap": "Kiri_TempleFloor_Stone_Rough.png"
+   }
+  }
+ }
+}

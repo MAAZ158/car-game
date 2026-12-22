@@ -1,0 +1,19 @@
+{
+  "name": "Kiri_TempleWall",
+  "notes": "boundary wall round the temple courts: blue tiled roof, orange wood frame, cream plaster, grey stone base. V1 long section (16 studs), V2 short section (8 studs), V3 pillar for corners and both sides of an entrance",
+  "kind": "hard",
+  "size_m": [[4.48, 1.80, 3.32], [2.24, 1.80, 3.32], [2.12, 2.12, 3.86]],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {"name": "Body", "material": "sheet", "collision": "box"}
+  ],
+  "materials": {
+    "sheet": {"texture": "Kiri_TempleWall_Sheet.png", "colour": [1, 1, 1], "normal": 0.6}
+  },
+  "triangles": 800,
+  "lod_triangles": null,
+  "variants": 3,
+  "tags": [],
+  "approved": true
+}
