@@ -1,0 +1,30 @@
+{
+ "prop": "Kiri_Torii",
+ "files": [
+  "Kiri_Torii.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "PreciseConvexDecomposition",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Kiri_Torii_Sheet.png",
+    "NormalMap": "Kiri_Torii_Sheet_Normal.png",
+    "RoughnessMap": "Kiri_Torii_Sheet_Rough.png"
+   }
+  }
+ }
+}

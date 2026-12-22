@@ -3,19 +3,19 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
-## 2026-12-22 — Kiri_Torii: torii gate for roundabout RB5, draft (branch `props`)
+## 2026-12-22 — Kiri_Torii: torii gate for roundabout RB5, with night lighting (branch `props`)
 **Done**
-- `Kiri_Torii`: **draft, waiting for approval, not exported.** Red torii with a curved tiled roof after Maaz's photos, 34.0 x 8.2 x 24.5 studs: same width, height and leg positions as the plain torii `BuildJunctions.luau` builds on RB5.
-- **Map Claude:** it is meant to replace those four `Torii` parts, same spot and direction (`NOTES.md`).
-- **Owner:** is the look OK? The name plate is blank (no readable words).
+- `Kiri_Torii`: **exported, look approved by Maaz.** Red torii with a curved tiled roof after his photos, 34.0 x 8.2 x 24.5 studs: same width, height and leg positions as the plain torii `BuildJunctions.luau` builds on RB5.
+- **Night lighting, chosen by Maaz:** two hanging `Kiri_Lantern_Chochin`, two `Kiri_Lamp_Shrine` and four hidden spotlights. Exact positions and settings in `Props/Kiri_Torii/NOTES.md`.
+- **Map Claude:** it is meant to replace the four plain `Torii` parts, same spot and direction. **Owner:** OK to swap it? Both questions are in `Props/ASK_BEFORE_IMPORT.md`.
 
 **Tested**
-- Every factory check that could run passes: 1,620 of 2,500 triangles, no loose pieces.
+- Every factory check that could run passes: 2,056 of 2,500 triangles, no loose pieces. The FBX imported back into Blender with the right part, size and ground.
 
 **Problems**
-- Not tested in Roblox. `.claude/guard-private.txt` is missing on this PC, so the private-words check was skipped.
+- Not tested in Roblox: walking through, facing, and the light brightness (the night pictures are Blender renders). `.claude/guard-private.txt` is missing on this PC, so the private-words check was skipped.
 
-**Previews:** `Previews/2026-12-22_kiri-torii-draft/`. **Next:** the final build after approval.
+**Previews:** `Previews/2026-12-22_kiri-torii/`. **Next:** the import together with the other models.
 
 ## 2026-12-22 — Questions to ask before the Roblox import (branch `props`)
 **Done**

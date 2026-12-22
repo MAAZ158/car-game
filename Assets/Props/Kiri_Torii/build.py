@@ -20,7 +20,7 @@ def S(strip, a, b): k = STRIP.index(strip); e = 2/1024; return (a/2, 1-(k+1)/8+e
 kit.S = S; torii_sheet(); B = Faces()
 LEG, W = 3.08, 4.76; lift = lambda x: .60*(x/W)**2                     # the roof and the beams under it curve up to the ends
 
-def sweep(prof, half, strips, n=10, lean=0):
+def sweep(prof, half, strips, n=16, lean=0):
     """closed outline [(y, z)] carried along the curve from -half to half; one strip per edge; the ends lean outward by `lean` per metre of height"""
     z0 = min(z for _, z in prof); m = Vector((0, sum(y for y, _ in prof)/len(prof), sum(z for _, z in prof)/len(prof)))
     R = [[Vector((x+(lean*(z-z0)*x/half), y, z+lift(x))) for y, z in prof] for x in (half*(2*i/n-1) for i in range(n+1))]
@@ -36,8 +36,8 @@ box = lambda w, a, b: [(-w/2, a), (w/2, a), (w/2, b), (-w/2, b)]       # outline
 for s in (-1, 1):
     c = (s*LEG, 0)
     B.beam((*c, 0), (*c, .56), (1.14, 1.14), (1.08, 1.08), strip="stone", caps=""); B.beam((*c, .56), (*c, .64), (1.08, 1.08), (.96, .96), strip="stone", caps="1")
-    B.rev([(.42, .62), (.335, 5.12)], 16, c, "red", uv=lambda a, z: S("red", z, 1-abs(2*a-1)))
-    B.rev([(.335, 5.08), (.45, 5.08), (.45, 5.30), (.30, 5.30), (.30, 5.46)], 16, c, "red", uv=lambda a, z: S("red", a*2, .2+(z-5.08)*1.5))
+    B.rev([(.42, .62), (.335, 5.12)], 24, c, "red", uv=lambda a, z: S("red", z, 1-abs(2*a-1)))
+    B.rev([(.335, 5.08), (.45, 5.08), (.45, 5.30), (.30, 5.30), (.30, 5.46)], 24, c, "red", uv=lambda a, z: S("red", a*2, .2+(z-5.08)*1.5))
     for t in (-1, 1): x = s*LEG+t*.33; B.beam((x, 0, 5.03), (x+t*.34, 0, 4.99), (.26, .12), (.26, .08), strip="red", caps="1"); B.beam((x+t*.30, 0, 4.965), (x+t*.30, 0, 5.10), (.10, .30), (.16, .34), strip="red", caps="1")      # wedges on the crossbar
 B.beam((-3.92, 0, 4.76), (3.92, 0, 4.76), (.32, .42), strip="red")     # crossbar right through both legs
 # ---- curved beams, stepped out to the roof
@@ -46,7 +46,7 @@ end(sweep(box(.60, 5.15, 5.40), 4.02, ["red", "red", None, "red"], lean=.4), "re
 E, SL = 1.12, [(1.12, 5.70), (.60, 5.86), (.07, 6.10)]; RH = 4.60
 prof = [(-E, 5.57), (E, 5.57), SL[0], SL[1], SL[2], (-.07, 6.10), (-SL[1][0], SL[1][1]), (-E, 5.70)]
 ends = sweep(prof, RH, ["black", "black", None, None, None, None, None, "black"], lean=.15); end(ends, "black", .8)
-XS = [RH*(2*i/10-1) for i in range(11)]
+XS = [RH*(2*i/16-1) for i in range(17)]
 for s in (-1, 1):
     run = 0
     for (y0, z0), (y1, z1) in zip(SL, SL[1:]):
@@ -73,4 +73,4 @@ B.beam(b, t, (.60, .07), strip="board", caps="01", up=-n)
 for x in (-.30, .30): B.beam(b+X*x-u*.035, t+X*x+u*.035, (.07, .12), strip="gold", caps="01", up=-n)
 for p in (b, t): B.beam(p-X*.265, p+X*.265, (.12, .07), strip="gold", caps="", up=u)
 B.beam(t+u*.02-n*.02, Vector((0, -.27, 5.36)), (.34, .10), strip="gold", caps="")
-part("Body", [B.obj("Body")])
+o = B.obj("Body"); bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); bm.to_mesh(o.data); bm.free(); part("Body", [o])      # corners joined, so round legs and the curved roof shade smoothly

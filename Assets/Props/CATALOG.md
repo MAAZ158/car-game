@@ -25,3 +25,4 @@ One row per finished prop (`/prop build` adds it). Status: built = exported on `
 | Kiri_Dustbin_Mesh | see-through wire mesh bin with rubbish and a picture sign | Kirigaoka streets, park | 2.1 x 2.0 x 2.8 | 2 | 594 | built | 2026-12-22 |
 | Kiri_PowerPole | silver steel electric pole, V1 one transformer, V2 two and a switch box | along Kirigaoka streets | 8.6 wide x 38.6 | 1 | 629 / 798 | built | 2026-12-22 |
 | Kiri_PowerWires | one 100-stud span of black wires between two poles | between Kiri_PowerPoles | 7.9 x 100.0 x 14.0 | 2 | 490 | built | 2026-12-22 |
+| Kiri_Torii | red torii gate with a curved tiled roof; night lighting layout in its notes | roundabout RB5, in place of the plain torii | 34.0 x 8.2 x 24.5 | 1 | 2,056 | built | 2026-12-22 |
