@@ -1,61 +1,51 @@
-# NEXT: Map M3e (data v4.20): build Kirigaoka (roads, park, temple grounds, 5 dealerships). Local work, aim for 60–90 minutes
+# NEXT: Map M3f (data v4.21): Kirigaoka cleanup (flat junctions, smooth east entry, fewer parts). Local work, aim for 30–45 minutes
 
-Written by the owner's map Claude, 22 Dec 2026, after M3d (`d25a083`). Same rules as before:
+Written by the owner's map Claude, 22 Dec 2026, after M3e (`dcebeaf`). Same rules as before:
 - **no terrain import;**
 - **no full rebuild;**
 - **only the checks listed.**
 
-Report the time taken. Plan view: `Assets/Previews/2026-12-22_map-v420-kirigaoka/kirigaoka_top.png`.
+Report the time taken. The street layout does not change.
 
-**Houses are not part of this step.** They come with the building stage.
-
-## What it is
-Kirigaoka is a hillside old town based on Yanaka (Tokyo): narrow twisting lanes for chases, with a park and temple grounds. All names are our own.
-
-## Data v4.20 (changes from v4.19)
-- **139 new ground roads `kg_000`–`kg_138`** (about 45,000 studs). `kg_000` is the "Kirigaoka Loop" round the district. Widths are 28, 36 or 48; classes are `alley` and `local`.
-- **11 older roads changed**, mostly in height, because the hill was reshaped: `hakuren_rd kirigaoka_e kirigaoka_w kirigaoka_gate kurogane bamboo_lane hanamori_rd kn_1 th_1 h2_1 h2_2`.
-- Both lists are in `Data/rebuild_v420.json`.
-- **Terrain:** `Data/terrain_patch_v420.json`, about 380,000 cells. The hill is now at most about 11% steep. The file uses a new compact `rows` format, and `Tools/ApplyTerrainPatch.luau` already reads it.
-- **Markers:**
-  - new dealership plots **D32–D36** (existing ids unchanged);
-  - homes R2 and R3 moved onto real streets;
-  - 59 car spawns;
-  - new `kirigaoka.park` and `kirigaoka.temples` polygons;
-  - no `osm_stub` dead ends are left.
+## Data v4.21 (changes from v4.20)
+- **The 35 links** you skipped are gone from the data, and **the 6 fold-backs** are cut there. 104 `kg_` roads remain.
+- **Kirigaoka heights solved again in one pass:** street landings are level at junctions (201 of 204 in the data), `kg_054` is 13% at most, and the `kirigaoka_e` entry is smooth. Heights moved by 11 studs at most, mostly by 1–2.
+- Only one older road changed: `kirigaoka_e`.
+- Lists are in `Data/rebuild_v421.json` (`changed`, `kg`, `removed`).
+- **Terrain:** `Data/terrain_patch_v421.json`, about 74,000 cells (same `rows` format).
+- **BuildRoads.luau (changed by me, not yet run):**
+  - a flat round junction pad is now one cylinder part instead of 48 wedges;
+  - `INSIDE` and `KEEP` (M3e) are emptied.
 
 ## Rules
 - Work only in place 101347881120570. **STOP** if `PlaceId == 118121598057756`. Work on branch `map-v2`. **Pull first.**
 - `src/` stays untouched.
-- Before the batch, save a backup to `G:\roblox games\car-game-backups\2026-12-22_M3e_before.rbxm`.
-- Load the new `roads.json` and `markers.json` into `ServerStorage.MapV2Data` (Part and Markers values), and the patch into the Patch values. Do this with a script from the files; don't read the file contents into the chat.
-- Never delete `ServerStorage.OldMap`. Don't publish.
+- Before the batch, save a backup to `G:\roblox games\car-game-backups\2026-12-22_M3f_before.rbxm`.
+- Load `roads.json`, `markers.json` and the patch into `ServerStorage.MapV2Data` with a script, as before.
 
 ## Steps
-1. **Test one corner first.** Check that the patch loads and that ApplyTerrainPatch reports the worst check under 1.0. Then run it in full.
-2. **Delete** the `OsmBarrier` and `OsmSign` parts left at the old Kirigaoka stubs.
-3. **BuildRoads `ONLY`:** every id in `rebuild_v420.json` (both lists), with `GROUND_BOXES = { { 500, 4500, -2800, -400 } }`.
-   - If 150 roads is too much for one run, do it in batches of about 40, with the older roads first.
-   - No guard rails inside the district (the street zone already covers it).
-4. **Tunnel `kurogane`** is now lower, and more of it is open cut near its Kirigaoka end. Check that it is clear to drive through, with no terrain inside it and no thin ground over the roof.
-5. **BuildJunctions `ONLY { "U1" }`.** Then rebuild `Town_Kerbs` for the changed older roads, so no old kerb blocks the mouth of a new street.
-6. **Park and temple grounds** (`markers.kirigaoka`): terrain material only, no parts except trees.
-   - Park: Grass, with some simple trees (at most 150, anchored, CanCollide on the trunk only, at least 8 from any road edge).
-   - Temple grounds: a different ground material (e.g. Cobblestone), no buildings yet.
-7. **BuildMarkers**, then **BuildDealerships**, then **LevelPlots**, as in M3b. Then update the road data the mini map uses, the same way as before.
-8. **Three old lips** still over 0.10: `sb_021`/`sb_002` at (954, 2448), `sb_002`/`sb_004` at (1955, 2034), and the 0.12 one at (2057, 2007). Fix them by hand.
+1. **ApplyTerrainPatch** with `terrain_patch_v421.json`.
+2. **BuildRoads `ONLY`:** `kirigaoka_e` and every id in `kg`. Same `GROUND_BOXES` as M3e.
+   - Check one flat cylinder pad first (position, top flush with the road, mini map still fine). If it looks wrong, fix the orientation or size.
+3. **LipRamps:** none should be left on the rebuilt roads. Add new ones only where a lip is over 0.3.
+4. Rebuild `Town_Kerbs` for `kirigaoka_e`, then **BuildMarkers**, **BuildDealerships**, **LevelPlots**, **BuildKirigaokaPark** and the mini map data.
+5. **East entry** (`kirigaoka_e` into the loop, x 3650–3760, z −2375): no dark gaps in the road, and no lumps of terrain standing above either road edge.
+
+## Parts (important: the owner plays on phones)
+M3e went from 120,328 to 159,032 parts.
+- Report the total after this step, and **the 8 most common part names in `City`, with counts**.
+- The aim is under 145,000. Don't start other reductions yourself: report where the parts are, and I'll plan the next step.
 
 ## Checks (only these)
-- Drive-surface raycasts every 16 studs along all `kg_` roads: report the worst step and any spot steeper than 20%. A 4-stud segment at the `kg_003`/`kirigaoka_e` join reads steep in the data; say what it looks like in the place.
-- No terrain poking through any `kg_` road.
-- D32–D36: the driveway reaches the road and no road crosses the pad.
-- Part count (all folders) before and after.
+- Drive-surface raycasts every 16 studs on `kg_` roads and `kirigaoka_e`: holes, lips over 0.3, anything steeper than 20%.
+- No terrain through any rebuilt road.
+- D32–D36 driveways still reach their roads.
 
 ## Playtest
-Drive the Kirigaoka Loop once, two lanes crossing the district uphill, and into the district from `kirigaoka_w` and `kirigaoka_e`. Drive through the `kurogane` tunnel.
+Drive in from `kirigaoka_e`, once round the Kirigaoka Loop, and up `kg_014`.
 
 ## Finish
-- Screenshots (top view, two street level, one dealership) in `Assets/Previews/2026-12-22_map-M3e/`.
+- Screenshots (top view, east entry, one junction close up) in `Assets/Previews/2026-12-22_map-M3f/`.
 - File → Save. Add the entry to `Assets/PROGRESS_ASSETS.md`, then commit and push to `map-v2`.
 
-**Report back with:** time taken, part count, the check results, and anything you changed differently from this file.
+**Report back with:** time taken, the part counts, the check results, and anything you changed differently from this file.

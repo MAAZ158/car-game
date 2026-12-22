@@ -999,6 +999,88 @@ for r in _kg:
     g_ = np.abs(np.diff(h)) / np.maximum(np.hypot(*np.diff(r["P"], axis=0).T) * SCALE, 1.0)
     r["achieved_grade"] = float(g_.max()) if len(g_) else 0.0
 print("KG ANCHORS", len(_anch), "max diff", round(float(np.abs(_AD).max()), 1))
+# v4.21: (1) pieces the builder found to lie inside other streets, or to fold back on themselves, are dropped from the data.
+KG_DROP = {f"kg_{i:03d}" for i in [1, 38] + list(range(104, 108)) + list(range(109, 116)) + list(range(117, 139))}
+KG_CUT = {"kg_006": (0, -4), "kg_032": (0, 6), "kg_061": (0, 13), "kg_069": (0, 4), "kg_079": (4, None), "kg_092": (0, 19)}
+order = [r for r in order if r["id"] not in KG_DROP]
+for r in order:
+    if r["id"] in KG_CUT:
+        a_, b_ = KG_CUT[r["id"]]; r["P"] = r["P"][a_:b_]; r["h"] = r["h"][a_:b_]
+# (2) one solve for every Kirigaoka street height: level landings at junctions (fewer builder wedges, no lips), grade <= KG_G.
+from scipy.optimize import linprog
+from scipy import sparse
+KG_G = 0.13
+_rs = [r for r in order if r["id"].startswith("kg_")]
+_ke = next(r for r in order if r["id"] == "kirigaoka_e")
+_oth = [q for q in order if q["mode"] == "ground" and not q["id"].startswith("kg_") and q["id"] != "kirigaoka_e"]
+_kn = min(len(_ke["P"]) - 2, 20)
+_parts = [(r, len(r["P"])) for r in _rs] + [(_ke, _kn)]
+_X = np.vstack([r["P"][:n] for r, n in _parts]) * SCALE
+_T = np.concatenate([r["h"][:n] for r, n in _parts]).astype(float)
+_W = np.concatenate([[r["width"]] * n for r, n in _parts]).astype(float)
+_RI = np.concatenate([[k] * n for k, (r, n) in enumerate(_parts)])
+N = len(_T); par = list(range(N))
+def _f(i):
+    while par[i] != i: par[i] = par[par[i]]; i = par[i]
+    return i
+def _u(i, j): par[_f(i)] = _f(j)
+for i in range(N):  # streets lying on each other share a height
+    d = np.hypot(*(_X - _X[i]).T)
+    for j in np.nonzero((d < 9) & (_RI != _RI[i]))[0]: _u(i, int(j))
+starts = np.cumsum([0] + [n for _, n in _parts])
+for k, (r, n) in enumerate(_parts):  # level landing where a street ends on another
+    for e in (int(starts[k]), int(starts[k + 1]) - 1):
+        d = np.hypot(*(_X - _X[e]).T)
+        touch = np.nonzero((_RI != k) & (d < _W / 2 + 8))[0]
+        if not len(touch): continue
+        R = max(_W[e], _W[touch].max()) / 2 + 2
+        near = np.nonzero(d < R)[0]
+        for j in near: _u(e, int(j))
+        _u(e, int(touch[d[touch].argmin()]))
+fix = {}
+for i in range(N):
+    for q in _oth:
+        dd = np.hypot(*(q["P"] * SCALE - _X[i]).T); k = int(dd.argmin())
+        if dd[k] < q["width"] / 2 + 4: fix[_f(i)] = float(q["h"][k])
+e_last = N - 1; fix[_f(e_last)] = float(_T[e_last])
+roots = sorted({_f(i) for i in range(N)}); vid = {v: n for n, v in enumerate(roots)}; V = len(roots)
+edges = []
+for k, (r, n) in enumerate(_parts):
+    for i in range(int(starts[k]), int(starts[k + 1]) - 1):
+        a_, b_ = vid[_f(i)], vid[_f(i + 1)]
+        if a_ != b_: edges.append((a_, b_, max(float(np.hypot(*(_X[i + 1] - _X[i]))), 1.0)))
+trip = []
+for k, (r, n) in enumerate(_parts):
+    for i in range(int(starts[k]) + 1, int(starts[k + 1]) - 1):
+        t_ = (vid[_f(i - 1)], vid[_f(i)], vid[_f(i + 1)])
+        trip.append(t_)
+E, C3 = len(edges), len(trip)
+nv = V + N + E + C3; ot, os_, oc = V, V + N, V + N + E
+cost = np.zeros(nv); cost[ot:os_] = 1.0; cost[os_:oc] = 400.0; cost[oc:] = 3.0
+rows, cols, vals, ub = [], [], [], []
+def add(ent, b):
+    r_ = len(ub)
+    for c_, v_ in ent: rows.append(r_); cols.append(c_); vals.append(v_)
+    ub.append(b)
+for i in range(N):
+    v = vid[_f(i)]; add([(v, 1), (ot + i, -1)], _T[i]); add([(v, -1), (ot + i, -1)], -_T[i])
+for n_, (a_, b_, ds_) in enumerate(edges):
+    add([(b_, 1), (a_, -1), (os_ + n_, -1)], KG_G * ds_); add([(a_, 1), (b_, -1), (os_ + n_, -1)], KG_G * ds_)
+for n_, (a_, b_, c_) in enumerate(trip):
+    add([(a_, 1), (b_, -2), (c_, 1), (oc + n_, -1)], 0.3); add([(a_, -1), (b_, 2), (c_, -1), (oc + n_, -1)], 0.3)
+A = sparse.csr_matrix((vals, (rows, cols)), shape=(len(ub), nv))
+bounds = [(None, None)] * V + [(0, None)] * (nv - V)
+for root, h_ in fix.items(): bounds[vid[root]] = (h_, h_)
+res = linprog(cost, A_ub=A, b_ub=np.array(ub), bounds=bounds, method="highs")
+assert res.status == 0, res.message
+sol = res.x[:V]
+for k, (r, n) in enumerate(_parts):
+    h = r["h"].copy(); h[:n] = [sol[vid[_f(i)]] for i in range(int(starts[k]), int(starts[k + 1]))]
+    r["h"] = h
+    g_ = np.abs(np.diff(h)) / np.maximum(np.hypot(*np.diff(r["P"], axis=0).T) * SCALE, 1.0)
+    r["achieved_grade"] = float(g_.max()) if len(g_) else 0.0
+sl = res.x[os_:oc]
+print("KG LP points", N, "vars", V, "fixed", len(fix), "edges over grade", int((sl > 0.05).sum()), "worst excess", round(float(sl.max()), 2), "moved max", round(float(np.abs(np.concatenate([r["h"][:n] for r, n in _parts]) - _T).max()), 1))
 # ---------------------------------------------------------------- flatten terrain under ground roads
 R = np.zeros((RES, RES), np.float32); M = np.zeros((RES, RES), np.uint8)
 for r in order:
@@ -1249,7 +1331,7 @@ for r in order:
 _URB = [(670, 560, 1030, 920), (770, 275, 1070, 515), (380, 770, 580, 920), (488, 625, 640, 950), (345, 458, 473, 593),
         (305, 715, 378, 1000), (355, 600, 470, 710), (1055, 596, 1100, 946), (0, 928, 300, 1010)]
 meta = dict(
-    version="v4.20",
+    version="v4.21",
     street_zones=dict(note="Town street grids (studs, axis-aligned boxes x0,z0,x1,z1). A road sample inside one is a 'street': no guard rails there.",
                       boxes=[[r3(a * SCALE - HALF), r3(b * SCALE - HALF), r3(c * SCALE - HALF), r3(d * SCALE - HALF)] for a, b, c, d in _URB]),
     note="Generated from Car Game Road Plan v3 / Junction Plan v1. Points are road centrelines (X, Y, Z) in studs every ~16 studs; Y is the road surface height.",

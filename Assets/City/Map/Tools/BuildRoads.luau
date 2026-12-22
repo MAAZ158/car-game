@@ -27,9 +27,9 @@ end
 local roadData = HttpService:JSONDecode(table.concat(chunks))
 -- M3e: links of data v4.20 that lie inside other streets (their middle within 4.1 studs of one, kg_135 7.9; kg_128 and kg_134 have no length). Built as
 -- roads of their own they fought over the same junctions and left ledges up to 15 high. Empty this when the data drops them.
-local INSIDE = "kg_001 kg_038 kg_104 kg_105 kg_106 kg_107 kg_109 kg_110 kg_111 kg_112 kg_113 kg_114 kg_115 kg_117 kg_118 kg_119 kg_120 kg_121 kg_122 kg_123 kg_124 kg_125 kg_126 kg_127 kg_128 kg_129 kg_130 kg_131 kg_132 kg_133 kg_134 kg_135 kg_136 kg_137 kg_138"
+local INSIDE = "" -- emptied: data v4.21 no longer has these links
 -- { first, last } point kept: the rest runs back over the road itself (kg_006: along on top of kg_000). A fold left spikes up to 7 high.
-local KEEP = { kg_006 = { 1, -5 }, kg_032 = { 1, 6 }, kg_061 = { 1, 13 }, kg_069 = { 1, 4 }, kg_079 = { 5, -1 }, kg_092 = { 1, 19 } }
+local KEEP = {} :: { [string]: { number } } -- emptied: data v4.21 has the roads already cut
 local roads = {}
 for _, r in roadData.roads do
 	if not INSIDE:find(r.id, 1, true) then
@@ -1470,6 +1470,21 @@ local function fan(name: string, topCf: CFrame, r: number, square: boolean, on: 
 	local inner, mid = rim, rim
 	if square then -- its corners reach far enough for the roads under it to bend away
 		inner, mid = ring(0.7), ring(0.8)
+	end
+	-- M3f: a flat round pad is one cylinder instead of 48 wedges (data v4.21 levels Kirigaoka's junctions).
+	if not square then
+		local up, right = topCf.UpVector, topCf.RightVector
+		local worst = 0
+		for _, q in rim do
+			worst = math.max(worst, math.abs(topCf:PointToObjectSpace(q).Y))
+		end
+		if worst < 0.05 then
+			-- the cylinder's axis is its X, here the pad's up
+			local pad = part(F.Expressway, name, Vector3.new(THICK, 2 * r, 2 * r), CFrame.fromMatrix(topCf.Position - up * (THICK / 2), up, right), C.road, Enum.Material.Asphalt, rd.r.id)
+			pad.Shape = Enum.PartType.Cylinder
+			flatPads += 1
+			return
+		end
 	end
 	-- M3b: a square pad whose rings and centre all lie within FLAT_PAD of one plane (least squares; the rings are symmetric about the
 	-- centre, so the terms separate) is one slab instead of 720 wedges. Shinbaya has dozens of square pads.
