@@ -1,7 +1,7 @@
 # Map v2: how the map is made (workflow, data, tools, status)
 
 A self-contained overview of the new map for the Roblox car game: what it is, how it is produced, how it is
-built in Roblox Studio, how it is checked, and where it stands. State as of **22 Dec 2026, data v4.20, stage M3e**
+built in Roblox Studio, how it is checked, and where it stands. State as of **22 Dec 2026, data v4.21, stage M3f**
 (branch `map-v2`; not yet driven by hand).
 
 All sizes are Roblox **studs**. Y is height, **north is −Z**. Images are in `Assets/Previews/` and are linked below
@@ -240,6 +240,14 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 | M1g | v4.8 | Owner's test-drive fixes: curve wedges, junction pads, turnaround pads, barriers; 55 loose road ends joined or trimmed in the data; mini map split into chunks | open ends FAIL: 12 (8 in the data, 4 pier ends with kerbs); junction step FAIL: 44 pairs (0.02%) at 14 places, max 1.08; all other gates pass; mini map 196,453 in 2 chunks |
 | M1h | v4.9 | Road ends snap to centrelines, midtown_2 / torii_lane / r7_access fixed in the data; terrain sweep, square pads at right-angle turns | open ends PASS; junction step FAIL: 43 pairs (0.02%) at 16 places, max 1.08; all other gates pass; mini map 193,983 in 2 chunks |
 | M1i | v4.10 | Mountain spring and stream above Ryusei Falls; fold-backs fixed and OSM-bound stubs kept in the data; corner patches | junction step FAIL: 48 pairs (0.02%) at 16 places, max 1.08; stream surface 4–14 below the expected height; all other gates pass; mini map 194,720 in 2 chunks |
+
+### M3f results
+Data v4.21: Kirigaoka cleanup. Full numbers and the lips that are left are in `Assets/PROGRESS_ASSETS.md`.
+- **Parts:** 159,507 (aim 145,000 not met). No junction in the data is level enough for a one-part cylinder pad.
+- **BuildRoads:** the terrain sweep reads cylinder pads as flat; a pad over 3 studs off its own plane is skipped.
+- **Only in the place:** the paved corners at the east entry and more `LipRamp` ramps. A hand ramp also needs the attribute
+  `Strip = 0`, or BuildJunctions stops with "table index is nil".
+- **Results:** 0 terrain through roads, 0 holes, worst grade 24% (kg_068); all drives arrived, one of them on its side.
 
 ### M3e results
 Data v4.20: Kirigaoka's streets, park and temple grounds, dealerships D32–D36. No houses yet. Full numbers are in
@@ -539,6 +547,16 @@ buildings → M5 vegetation and street furniture → M6 lighting and optimisatio
 
 All greybox: flat colours, no buildings yet except the dealerships and the Marketplace. Some shots show Studio's
 editor gizmo (coloured arrows or balls); ignore them.
+
+### M3f (data v4.21, Kirigaoka cleanup)
+![Kirigaoka from above](../../../Previews/2026-12-22_map-M3f/1-kirigaoka_from_above.jpg)
+*Kirigaoka from straight above. Pale patches over roads are Studio's low-detail distant terrain.*
+
+![East entry](../../../Previews/2026-12-22_map-M3f/2-east_entry.jpg)
+*The east entry, looking into the district.*
+
+![Junction](../../../Previews/2026-12-22_map-M3f/3-junction_kg_093.jpg)
+*The kg_082 / kg_093 / kg_108 junction close up.*
 
 ### M3e (data v4.20, Kirigaoka)
 ![Kirigaoka from above](../../../Previews/2026-12-22_map-M3e/1-kirigaoka_from_above.jpg)

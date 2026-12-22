@@ -3,6 +3,66 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-22 — Map M3f: data v4.21, Kirigaoka cleanup (branch `map-v2`)
+- **Time:** about 23 min (11:33–11:56). No terrain import, no full rebuild.
+- **Terrain patch v4.21:** 65,973 columns, worst check 0.44.
+- **Rebuilt:** `kirigaoka_e` and all `kg_` roads (92 s), Town_Kerbs, markers, dealerships, LevelPlots, park, mini map (99 KB, limit 200 KB).
+- **Parts: 159,507. The aim of 145,000 was not met** (159,032 before M3f).
+
+  | Expressway | JunctionProps | Roads | Touge | Plots | Park | Markers | SpawnPoints | Signs |
+  |---|---|---|---|---|---|---|---|---|
+  | 106,473 | 32,697 | 16,361 | 2,909 | 587 | 300 | 85 | 59 | 36 |
+
+  8 most common names:
+
+  | RoadStrip | JunctionPad | KerbBevel | StreetKerb | CornerPatch | Pavement | GuardRail | local |
+  |---|---|---|---|---|---|---|---|
+  | 60,301 | 23,203 | 10,811 | 10,811 | 9,244 | 9,197 | 7,519 | 5,673 |
+
+  - `kg_` roads hold about 21,350 of the RoadStrip and 10,100 of the JunctionPad parts.
+- **No cylinder pads were made.** None of the 7 round pads near Kirigaoka is flat: the streets still slope through the junctions
+  (0.34–1.9 off level). About 15 sloping square pads of 720 wedges each make most of the `kg_` pad parts, and some junctions
+  have two pads on top of each other (kg_005 + kg_006 at (1515, −1876)).
+- **Checks:**
+  - **Grade, every 16 studs:** 2,901 samples, 0 holes. Over 20% at two places: kg_000 (1386, −1261) 22% and kg_068 (1406, −1555) 24%.
+  - **Terrain through rebuilt roads:** 0 of 129,669.
+  - **D32–D36:** every driveway reaches its road, 0 holes, largest height change 0.22 per half stud (D34).
+  - **Lips over 0.3:** 23 of 136,004 samples still read over 0.3; one is a false reading (kg_085 (3665, −2285)). Largest real ones:
+
+    | Road | Where | Lip |
+    |---|---|---|
+    | kg_017, outer edge of the hairpin | (2727, −2179) | 3.28 |
+    | kg_078 / kg_087 | (2563, −1374) | 1.32 |
+    | kg_068 | (1414, −1564) | 1.16 |
+    | kg_068 / kg_116 | (1410, −1523) | 1.04 |
+    | kg_034 | (2221, −2222) | 0.80 |
+    | kg_089 | (3451, −1690) | 0.79 |
+    | kg_000 / th_1 | (1376, −1332) | 0.77 |
+
+- **East entry:** no gaps, no terrain over the paving, worst step 0.27 per half stud.
+- **Drives (KestrelGT bot), made before the last small fixes (5 spike parts, corner ground) and not repeated:**
+
+  | Route | Time | Worst jolt | Result |
+  |---|---|---|---|
+  | in from kirigaoka_e, run 1 | 29.6 s | 4.40 | arrived, but **on its side** |
+  | in from kirigaoka_e, runs 2 and 3 | 19.0 / 19.1 s | 1.15 / 1.33 | upright |
+  | uphill on kg_014 | 33.5 s | 0.79 | upright |
+  | Kirigaoka Loop, once round | 144.6 s | **4.81** | upright |
+
+  - Run 1: the client saw no road or ground near (4186, −2349) just after the start, so map streaming is the likely cause. Not proven.
+  - The loop's jolt is at (3673, −2386): kg_000 comes down at 13.4% and goes flat at 211.0 with no transition. There is no step.
+- **Different from NEXT.md:**
+  - **BuildRoads, terrain sweep:** it now reads a cylinder pad as flat. Before, it would have cut sideways slots.
+  - **BuildRoads, tilted pads:** a pad whose rim is over 3 studs off its own plane is skipped (kg_093 / kg_108 stood 3 up).
+  - **By hand, only in the place** (a rerun of those roads undoes it): both corners and a gap at the east entry paved, 48 bank
+    columns lowered and 19 filled there, ramps at the larger lips, 55 steep kg_093 sliver parts removed near (3425, −1320).
+- **Previews:** `Assets/Previews/2026-12-22_map-M3f/`.
+- **Next (map Claude):**
+  - level the streets through the junctions, so flat pads apply, and keep one pad per junction;
+  - ease the end of the kg_000 slope at z −2388;
+  - fix the heights behind the lips above;
+  - the J3/U7 kerb position is still needed from the owner.
+
 ## 2026-12-22 — Map M3e: data v4.20, Kirigaoka roads, park, temples, D32–D36 (branch `map-v2`)
 - **Time:** about 43 min (10:41–11:24). No terrain import, no full rebuild. Houses are not part of this step.
 - **Terrain patch v4.20:** corner first (worst 0.46), then all 376,652 columns (worst 0.44).

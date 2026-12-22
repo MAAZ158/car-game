@@ -1467,6 +1467,14 @@ local function fan(name: string, topCf: CFrame, r: number, square: boolean, on: 
 		return rim
 	end
 	local rim = ring(1)
+	-- M3f: a pad tilted this far off its own roads stands over them (kg_093/kg_108: 3 studs up); those roads already meet without it.
+	if name == "JunctionPad" then
+		for _, q in rim do
+			if topCf:PointToObjectSpace(q).Y > 3 then
+				return
+			end
+		end
+	end
 	local inner, mid = rim, rim
 	if square then -- its corners reach far enough for the roads under it to bend away
 		inner, mid = ring(0.7), ring(0.8)
@@ -3303,8 +3311,12 @@ if not SURFACE_ONLY or PARTIAL then
 			if not inGround(p.Position, 80) then
 				continue
 			end
-			local sz = p.Size
-			if p:GetAttribute("Slab") or (p.Name == "JunctionPad" and p.ClassName == "Part") then -- M3b: a flat square pad sweeps like a slab
+			local sz, slabCf = p.Size, p.CFrame
+			local round = p:IsA("Part") and p.Shape == Enum.PartType.Cylinder
+			if round then -- M3f: a round pad stands on its X axis: read it as a flat square, Y up
+				sz, slabCf = Vector3.new(sz.Y, sz.X, sz.Z), CFrame.fromMatrix(p.Position, slabCf.UpVector, slabCf.RightVector)
+			end
+			if p:GetAttribute("Slab") or round or (p.Name == "JunctionPad" and p.ClassName == "Part") then -- M3b: a flat square pad sweeps like a slab
 				local cut = CUTS[p:GetAttribute("RoadId")]
 				local walled = cut and math.max(math.abs(p.Position[cut.axis] - cut.from), math.abs(p.Position[cut.axis] - cut.to)) < cut.to - cut.from
 				local w = if p.Name == "tunnel" then sz.X + 2 * WALL_FACE - 1 elseif walled then sz.X else sz.X + 4 -- a tunnel's or cut's edge is its wall
@@ -3315,7 +3327,7 @@ if not SURFACE_ONLY or PARTIAL then
 					-- keep the 6-wide clear on the road (in a tunnel it may reach into the wall)
 					local inward = if beside or p.Name == "tunnel" then 0 else math.clamp(x, 3 - sz.X / 2, sz.X / 2 - 3) - x
 					for iz = 0, nz do
-						sweep(p.CFrame * CFrame.new(x, sz.Y / 2, (iz / nz - 0.5) * sz.Z), beside, inward)
+						sweep(slabCf * CFrame.new(x, sz.Y / 2, (iz / nz - 0.5) * sz.Z), beside, inward)
 					end
 				end
 			elseif p:IsA("WedgePart") and p.Name ~= "RoadStrip" and p.Name ~= "TunnelWall" then
