@@ -3,6 +3,20 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-22 — Kiri_Shop built; shared Kirigaoka sheet (branch `props`)
+**Done**
+- `Kiri_Shop`: walls 5.60 x 8.40 m, hip-and-gable roof with its ridge along the street and round tile rolls in front, framed lattice windows, timber band and sign, lit displays with shelves of goods, 1.2 m deep entrance with a door curtain, counters, banner, standing sign, two glowing lanterns, pots, navy awning. Parts Body (box collider), Windows (neon, one connected mesh), Awning.
+- Pipeline: `lib.kirigaoka_sheet()` writes the shared 1024 px Kirigaoka sheet (strips that repeat sideways + cells; signs carry pictures, no lettering) with normal and roughness maps, plus `_B` / `_C` tones, byte-identical for every building; `lib.sheet_uv` for its uvs. Material options `"versions"` (export copies them, studio.json `ColorMapVersions`) and `"tint"` (studio.json `SurfaceAppearance.Color`, shown in the previews). README updated.
+
+**Tested**
+- Every check passes: 1,627 of 2,000 triangles (Body 1,566, Windows 43, Awning 18), 20.7 x 36.8 x 25.0 studs. Sheet files identical across two builds. studio.json lists the B and C sheets and the awning's SurfaceAppearance.Color.
+
+**Problems**
+- Lit displays are flat warm panels behind the goods, not a lit room; the side roof overhang is small (0.10 m limit); from eye level the deep entrance mostly reads dark.
+- Not tested in Roblox (scale, facing, SurfaceAppearance.Color, ColorMapVersions).
+
+**Previews:** `Previews/2026-12-22_kiri-shop/`. **Next:** import test; the other Kirigaoka buildings on the same sheet.
+
 ## 2026-12-21 — Sakura_Tree v3: ragged crown, open underside, distinct variants; eye-level hero (branch `props`)
 **Done**
 - Cards 0.4-0.75 m, 25-37 a clump (about 2x), slight tilt; outer cards at most 0.25 m outside the envelope, dark inner cards >= 0.3 m inside (cards that cannot fit are left out). Blossom tile rounded (superellipse, about 85 % of the square) so square card corners no longer show.

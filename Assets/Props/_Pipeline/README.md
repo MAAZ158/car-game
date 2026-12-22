@@ -39,6 +39,20 @@ Same shape as the car factory (`Assets/Cars/_Pipeline/`), but nothing comes from
 Budgets by kind of prop: small street furniture ≤ 800, signs and gates ≤ 2,500, foliage ≤ 6,000 (LOD ≤ 1,500), buildings ≤ 15,000 split into
 parts ≤ 2,048 studs on every axis.
 
+**Material `"versions"`** (opt-in): a list of other colour maps that fit the same UVs, e.g. `"versions": ["Kirigaoka_Sheet_B.png", "Kirigaoka_Sheet_C.png"]`.
+export.py copies them to `Export/` and studio.json lists them per part as `ColorMapVersions`: swap one in for `ColorMap`; the normal and roughness
+maps stay the same.
+
+**Material `"tint"`** (opt-in): `[r, g, b]` multiplied over the colour map, written to studio.json as `SurfaceAppearance.Color` (the part's
+Color is hidden behind a SurfaceAppearance) and shown the same way in the Blender material and previews. For light textures the game recolours.
+
+**Kirigaoka sheet** (`lib.kirigaoka_sheet()`, all Kirigaoka buildings): one 1024 px trim sheet, `Kirigaoka_Sheet.png` with `_Normal` and `_Rough`,
+plus `Kirigaoka_Sheet_B.png` and `_C.png` (other wood, plaster and roof tones, same normal and roughness). Byte-identical for every building
+(fixed seeds, nothing from prop.json). Strips repeat sideways (roof tiles, tile ends, dark and light planks, cream and white plaster, concrete,
+lattice, sliding doors, shutter, metal, railing, storehouse tiles, asphalt with a white line); a row of cells below (sign, banner, standing sign,
+goods, light cloth, door curtain, vending machine front, leaves, 27 flat colours). `lib.sheet_uv(region, a, b)` gives the uv: strips take metres
+sideways, cells 0..1. No lettering: signs carry simple pictures (hill, waves, sun, leaf). **Upload each sheet file to Roblox once and reuse its asset id for every building.**
+
 ## Rules for build.py
 - Metres, Z up, real-world size. 1 stud = 0.28 m. Origin by `pivot`, the ground at z = 0.
 - One part = one mesh = one material (Roblox: one material per MeshPart). Join pieces of the same material into one part.

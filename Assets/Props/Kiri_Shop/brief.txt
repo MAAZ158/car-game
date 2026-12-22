@@ -1,0 +1,9 @@
+what: small old Japanese shop with a home above it, open front, fabric awning
+where: Kirigaoka shopping street
+size: walls 5.60 m wide, 8.40 m deep, about 7.0 m tall with the roof
+colours: dark brown wood, cream plaster upstairs, grey-blue roof tiles; awning plain and light so it can be tinted
+glows: the shop interior, the upstairs windows, one lantern
+cars hit it: yes
+variants: 1
+notes: see HANDOVER.md sections 5 to 7. Max 2,000 triangles, 3 parts. Blank or invented signs only.
+collider: box, so no body piece (eaves, sign) reaches further out than the counters (0.75 m); only the awning does, it has no collision

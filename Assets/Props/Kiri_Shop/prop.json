@@ -1,0 +1,23 @@
+{
+  "name": "Kiri_Shop",
+  "notes": "small old Japanese shop with a home above, Kirigaoka shopping street. Hip-and-gable tiled roof with its ridge along the street, cream plaster upstairs with a wide lattice window, dark timber band with a big cream sign, open shopfront (lit displays either side of a dark entrance with a door curtain), wooden counters with goods, red banner, standing sign, two wall lanterns, pots. Shares the Kirigaoka sheet with every Kirigaoka building.",
+  "kind": "hard",
+  "size_m": [5.8, 10.3, 7.0],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {"name": "Body",    "material": "sheet", "collision": "box"},
+    {"name": "Windows", "material": "glow",  "collision": "none", "neon": true},
+    {"name": "Awning",  "material": "cloth", "collision": "none"}
+  ],
+  "materials": {
+    "sheet": {"texture": "Kirigaoka_Sheet.png", "versions": ["Kirigaoka_Sheet_B.png", "Kirigaoka_Sheet_C.png"], "colour": [1, 1, 1]},
+    "glow":  {"colour": [1.0, 0.8, 0.5]},
+    "cloth": {"texture": "Kirigaoka_Sheet.png", "colour": [1, 1, 1], "tint": [0.13, 0.16, 0.27]}
+  },
+  "triangles": 2000,
+  "lod_triangles": null,
+  "variants": 1,
+  "tags": ["KiriBuilding"],
+  "approved": true
+}

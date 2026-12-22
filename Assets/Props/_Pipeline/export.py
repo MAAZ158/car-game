@@ -17,8 +17,8 @@ for o in M: o.modifiers.new("tri", 'TRIANGULATE'); o.data.calc_loop_triangles() 
 f = name(V, "_LOD"*(ARG[2:3] == ["lod"])); fbx(f); print("EXPORTED", f, len(M), "parts", sum(len(o.data.loop_triangles) for o in M), "triangles")
 colour = lambda m: m.get("texture") or PROP+"_Palette.png"; stem = lambda m: os.path.splitext(colour(m))[0]
 mapped = lambda m, k: stem(m)+"_"+k+".png" if os.path.exists(os.path.join(ROOT, "Textures", stem(m)+"_"+k+".png")) else None
-for m in P["materials"].values():
-    for f in filter(None, [colour(m)]+[mapped(m, k) for k in ("Normal", "Rough", "Metal")]): shutil.copy(os.path.join(ROOT, "Textures", f), OUT)
+for m in P["materials"].values():                                      # versions: other colour maps for the same uvs (opt-in, e.g. the Kirigaoka sheet tones)
+    for f in filter(None, [colour(m)]+[mapped(m, k) for k in ("Normal", "Rough", "Metal")]+m.get("versions", [])): shutil.copy(os.path.join(ROOT, "Textures", f), OUT)
 def setup(p):
     o = bpy.context.scene.objects[p["name"]]; m = P["materials"][p["material"]]; c = p.get("collision", "hull"); big = max(o.dimensions)/ST
     s = {"Material": "Neon" if p.get("neon") else "SmoothPlastic", "Color": [round(255*x) for x in m.get("colour", (1, 1, 1))],
@@ -26,7 +26,9 @@ def setup(p):
     if not p.get("neon"):                                              # Neon glows in its Color; a SurfaceAppearance would hide that
         a = {"ColorMap": colour(m), "NormalMap": mapped(m, "Normal"), "RoughnessMap": mapped(m, "Rough"), "MetalnessMap": mapped(m, "Metal")}
         s["SurfaceAppearance"] = {k: v for k, v in a.items() if v}
+        if m.get("tint"): s["SurfaceAppearance"]["Color"] = [round(255*x) for x in m["tint"]]      # tints the colour map (the part Color would be hidden)
         if m.get("alpha"): s["SurfaceAppearance"]["AlphaMode"] = "Transparency"; s["DoubleSided"] = True       # cards: one face, drawn from both sides
+    if m.get("versions"): s["ColorMapVersions"] = m["versions"]       # swap in for ColorMap; NormalMap and RoughnessMap stay
     if p.get("light"): s["Light"] = p["light"]
     return s
 json.dump({"prop": PROP, "files": [name(v) for v in range(1, n+1)], "lod_files": [name(v, "_LOD") for v in range(1, n+1)] if P.get("lod_triangles") else [],
