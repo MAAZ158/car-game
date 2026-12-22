@@ -3,6 +3,20 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-22 — Kiri_Torii: torii gate for roundabout RB5, draft (branch `props`)
+**Done**
+- `Kiri_Torii`: **draft, waiting for approval, not exported.** Red torii with a curved tiled roof after Maaz's photos, 34.0 x 8.2 x 24.5 studs: same width, height and leg positions as the plain torii `BuildJunctions.luau` builds on RB5.
+- **Map Claude:** it is meant to replace those four `Torii` parts, same spot and direction (`NOTES.md`).
+- **Owner:** is the look OK? The name plate is blank (no readable words).
+
+**Tested**
+- Every factory check that could run passes: 1,620 of 2,500 triangles, no loose pieces.
+
+**Problems**
+- Not tested in Roblox. `.claude/guard-private.txt` is missing on this PC, so the private-words check was skipped.
+
+**Previews:** `Previews/2026-12-22_kiri-torii-draft/`. **Next:** the final build after approval.
+
 ## 2026-12-22 — Questions to ask before the Roblox import (branch `props`)
 **Done**
 - `Props/ASK_BEFORE_IMPORT.md`: every open question about Maaz's models in one list. **Whoever imports or places them: ask these first**, then write the answers in the file. Linked from `CATALOG.md` and the notes of the models concerned.

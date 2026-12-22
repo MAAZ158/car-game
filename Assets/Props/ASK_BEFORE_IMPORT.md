@@ -5,6 +5,7 @@
 ## Owner's yes needed first (drafts, not exported yet)
 - [ ] **White temple (`Kiri_TempleHall`):** is the look OK? Preview: `Assets/Previews/2026-12-22_kirigaoka-street/2_temple.jpg`. After a yes: set `"approved": true` and run the final build.
 - [ ] **Pagoda (`Kiri_Pagoda`):** is a pagoda at the shrine OK? It is not on the handover's list. Preview: `Assets/Previews/2026-12-22_kiri-pagoda-draft/both_colours.jpg`. After a yes: the same final build.
+- [ ] **Torii gate (`Kiri_Torii`):** is the look OK, and may it replace the plain red torii on roundabout RB5? Preview: `Assets/Previews/2026-12-22_kiri-torii-draft/on_the_roundabout.jpg`. After a yes: the same final build.
 
 ## Ask when importing or placing
 - [ ] **Pagoda colour:** black with a green roof, or red with a black roof? Maaz keeps both: try both on the spot and use what suits best. It is one model with two colour maps.
@@ -13,3 +14,4 @@
 - [ ] **Cherry trees:** the old `Sakura_Tree` or the new, lighter `Sakura_Tree_B`? Preview: `Assets/Previews/2026-12-22_trees/sakura_old_vs_new.jpg`.
 - [ ] **Vending machine:** is the Japanese writing on its sign OK? It only says "vending machine", but the buildings list asks for no readable words.
 - [ ] **Poles and wires:** which streets get them? How to place and turn them is in the `NOTES.md` of `Kiri_PowerPole` and `Kiri_PowerWires`.
+- [ ] **Torii name plate:** leave it blank, or put Japanese writing on it as in the photo?
