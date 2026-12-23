@@ -3,6 +3,19 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Map M5b part 1: lamps moved, back fences in area A, data v5.8 (branch `map-v2`)
+- **Built:** `BuildKiriBuildings` with `AREAS = { "A" }` (changed only in the run): 493 finished buildings, 0 placeholders, 498 fence pieces (11,236 studs),
+  198 lamps, 14 vending machines. Parts 137,302 → 139,436. Texture packs: 1,474 of 1,474.
+- **Lamps (162), lantern poles (36), vending machines (14) of area A: PASS.** None on asphalt, before a door, in a house, on a shortcut or temple path.
+- **Fences: PASS except one spot.** None in a house, on asphalt or on a parking bay; no gap (the stone foot is at least 0.96 in the ground everywhere);
+  no tree or lamp in one, the nearest trunk 3.1 studs away.
+  - **FAIL: one fence end stands on `M011`'s western way in.** The pieces (2594.6, −2250.6) to (2587.4, −2261.9) to (2586.2, −2261.5) reach about 2 studs over
+    the northern edge of the 20 wide path; 18 studs stay free.
+- **Shortcut drives at 45: PASS.** `M016` and `M026` from end to end, nothing touched. Closest: 2.75 studs to a fence foot at `M016`'s end (2645, −1322).
+- **For the map Claude:** end that fence about 3 studs earlier. Nothing was changed in the script or the data.
+- **Previews:** `Assets/Previews/2026-12-23_map-M5b/` 01. Backup: `2026-12-23_M5b_part1_before.rbxm`.
+- **Next:** part 2 (areas B and C) only after the owner's clear yes that area A runs well on a phone, by day and at night.
+
 ## 2026-12-23 — Map M5a part 2: area A, the middle of Kirigaoka, data v5.6 (branch `map-v2`)
 - **Before:** the owner confirmed that the test street and both courts run well on a phone. Parts 131,727; `StreamingEnabled` true, `StreamingMinRadius` 512,
   `StreamingTargetRadius` 2048 (not changed).
