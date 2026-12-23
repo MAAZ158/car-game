@@ -112,6 +112,8 @@ for i = 2, #Y do
 	end
 end
 
+part("Paving", Vector3.new(16, 1, 10), CFrame.new(QX - 8, TOP - 0.65, Z1 + 4.5), TONES[1], Enum.Material.Concrete) -- closes the ditch between the yard, Quay Road and Pier 4; lies under both
+
 -- The same along the other side of Docks Road, for the warehouses: 6 thick, because the ground lies up to 4 lower there
 local W, BACK = D.west, D.west_back
 for i = 2, #W do
@@ -146,7 +148,7 @@ slope(Vector3.new(BACK, TOP, wz1), Vector3.new(W[#W][1], TOP, wz1), Vector3.new(
 local gz0, gz1 = math.ceil(Z0 / 4) * 4, math.floor(Z1 / 4) * 4
 for z = gz0, gz1 - 4, 64 do
 	local len = math.min(64, gz1 - z)
-	terrain:FillBlock(CFrame.new(3978, 10, z + len / 2), Vector3.new(44, 20, len), Enum.Material.Air)
+	terrain:FillBlock(CFrame.new(3976, -6, z + len / 2), Vector3.new(48, 52, len), Enum.Material.Air) -- down to -32 first (water only fills air), and 4 behind the wall's face, or earth bulges through it
 	terrain:FillBlock(CFrame.new(3978, -16, z + len / 2), Vector3.new(44, 32, len), Enum.Material.Water)
 end
 for k = 0, 1 do
@@ -163,7 +165,7 @@ local function edge(a: Vector3, b: Vector3, visible: boolean)
 		part("QuayEdge", Vector3.new(1.6, 4, len), cf * CFrame.new(0, 1, 0), EDGE, Enum.Material.Concrete)
 		part("QuayEdgeStripe", Vector3.new(1.7, 0.5, len), cf * CFrame.new(0, 2.9, 0), STRIPE, Enum.Material.SmoothPlastic)
 	end
-	local p = part("QuaySafety", Vector3.new(1, 18, len), cf * CFrame.new(0, 8, 0), EDGE, Enum.Material.SmoothPlastic)
+	local p = part("QuaySafety", Vector3.new(1, 80, len), cf * CFrame.new(0, 39, 0), EDGE, Enum.Material.SmoothPlastic)
 	p.Transparency, p.CastShadow, p.CanQuery = 1, false, false
 end
 local function mouth(z: number): boolean -- a pier starts here

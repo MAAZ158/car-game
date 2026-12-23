@@ -3,6 +3,49 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Map M6b: Minato Docks (branch `map-v2`)
+- **Before:** the owner confirmed that M6a2 was saved. Parts 155,148. The warehouse strip held only Docks Road's own pieces and one car spawn point, no building. About 40 minutes in all.
+- **Built (`BuildDocks.luau`):** yard with quay wall, 305 containers, 8 warehouses (3 to drive through), 2 cranes, 1 cargo ship, 27 lamps; 4 old rails or walls removed, 1 trimmed. Nothing missing.
+  **Parts 155,148 → 155,887.** Kit sizes as expected, texture packs 16 of 16.
+- **Changed in `BuildDocks.luau`, please keep:**
+  1. The bank is cleared down to −32 and 4 studs behind the wall's face before the water goes in. Water only fills air, so earth stayed in front of the quay and a strip bulged through the wall.
+  2. One more paving plate at x 3940–3956, z 1992–2002: there was a ditch up to 2.4 deep between the yard, Quay Road and Pier 4.
+  3. The invisible wall at the edge is 80 high, not 18: one top-speed crash at an angle threw the car 28 up and over it into the bay.
+
+| Check | Result |
+|---|---|
+| Paving | PASS: no ground through it at 25,038 points; the slopes reach the ground. No flicker seen, not filmed |
+| Steps | PASS at Quay Road, Pier 3 and the north end (0.07 at most). **FAIL at Docks Road:** its old kerbs stand 0.39 to 0.48 high along both sides (limit 0.15). Cars cross them without trouble; not changed |
+| Quay | PASS: no earth in front, no upright water, ship touches nothing |
+| Containers, cranes, warehouses | PASS: none floating, none inside another |
+| Halls at top speed (208) | PASS: all three, both ways, middle and both sides, nothing touched; the turn into the gap and back onto Docks Road at 45 too |
+| Cranes at 45 | PASS through both, both ways; lowest beam 48.6 up |
+| Lanes from Pier 2 to Pier 4 at 45 | PASS, with two tight spots below |
+| Zigzag, Docks Road in and out, Pier 3 and back | PASS (zigzag at 30, about 13 in the turns) |
+| Falling in | PASS with the higher wall: 21 of 21 crashes at top speed stay dry (highest car 42 up). The 11 at 45 were driven with the lower wall, all dry |
+| Night | PASS: all windows, lamps and beacons on at night, all off by day |
+| Mini map | PASS: Docks Road, Quay Road and the piers show (picture 11) |
+
+- **Tight spots:** in the lane along the water, only about 10 studs are free between a container (x 3935) and the leg (x 3945) of the crane at z 1600. The Aurex is 7.4 wide; southbound it brushed both.
+  The west lane (x 3841) is closed by a lamp near z 1872 (5.7 free), so cars leave onto Docks Road there.
+- **Frame rate** (PC, playtest, Studio in front, 5 s each; the draw calls changed between readings in the same place):
+
+  | Place | fps | Draw calls | Triangles |
+  |---|---|---|---|
+  | Lane, day | 60 | 212 | 205,383 |
+  | Lane, night | 60 | 146 | 126,574 |
+  | First hall, day | 60 | 249 to 261 | 184,477 to 191,133 |
+  | First hall, night | 59 | 91 | 67,076 |
+
+- **For the map Claude:** lower Docks Road's kerbs along the docks? Move the container at the crane, and the lamp at z 1872? The air pockets along the quay (M6a2) weren't measured again; the ones at the bridge ends are unchanged.
+- **Private uploads:** models Cargo_Container 102989269048892, Dock_Warehouse 128382503171723, Dock_Warehouse_Drive 131691271984323, Cargo_Ship 124882444997054, Quay_Crane 86951045516764, Streetlight_Single 131075243763411.
+  Images (colour / normal / rough): container Red 132488754230679, Blue 70745407235698, Yellow 119111035393838, Green 122475270686107, all with 139217329106783 / 100889675555118;
+  Cargo_Sheet 110707252910138 / 100075529505186 / 97102977408919; Dock_Brick 126167178027861 / 80817017590242 / 122961128447360; Dock_Sheet 101380189028110 / 102622246895214 / 76743411506369;
+  Dock_Warehouse_Sheet 79172923679022 / 122763144697460 / 81377111637143; Quay_Crane_Sheet 110095112930841 / 110931058336030 / 125451775343367;
+  Streetlight palette 87530035172083, metal 93327272793296 / 121241702585839 / 114917249192855.
+- **Previews:** `Assets/Previews/2026-12-23_map-M6b/` (01, 08 and 09 were taken in edit mode, where windows always glow). Backups: `2026-12-23_M6b_before.rbxm`, `2026-12-23_M6b_before_terrain.rbxm`.
+- **Next:** the owner saves (File → Save), then tests docks and bridge on a phone.
+
 ## 2026-12-23 — Map M6a2: bars on the bridge's shore stretches, water at height 0 (branch `map-v2`)
 - **Before:** the owner confirmed that M6a was saved. The place was closed and reopened just before the water script ran; it came back in the saved M6a state (155,096 parts), so nothing was lost.
   About 15 minutes in all.

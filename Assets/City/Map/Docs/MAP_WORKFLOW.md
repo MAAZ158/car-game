@@ -112,6 +112,8 @@ Assets/City/Map/
                           MIDDLES choose which (now only kg_014 and six middles)
     RaiseSea.luau         M6a2: fills the bay and the sea up to Y 0; run after every terrain import
     BuildKaikoBridge.luau  M6a: the Kaiko Bridge model from ServerStorage.MapKit, its lights, the map's deck hidden; run after every BuildRoads run
+    BuildDocks.luau       M6b: Minato Docks (yard, containers, warehouses, cranes, ship, quay wall) from Data/docks.json and ServerStorage.MapKit;
+                          clears the bank at the quay, so run it after RaiseSea and after every BuildRoads run
     LevelPlots.luau       M3b: run after BuildDealerships; clears ground over each plot pad, skirts under its edges,
                           paves a driveway to the road (tagged MapV2Plot, replaced on a rerun)
     ApplyTerrainPatch.luau  M2d: writes a small terrain change from the data, without a new import (in 512-stud tiles)
@@ -251,7 +253,7 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 
 ### M4b results
 Data v5.4: two temple courts (`M001`, `M011`) on level terraces, and `M008`'s shortcut now clear of D36's pad. 131,706 parts. The court wall stood
-on the paths at two places; M4c (data v5.5) moved the paths. M5a part 1 (data v5.6) made the path in front of the pagoda one smooth curve; a car now takes it at 45 both ways without touching anything. Part 2 built area A (493 buildings in all); M5b part 1 (data v5.8) moved the lamps off the corners and doors and put fences behind the houses; part 2 built the west and east: all 1,333 buildings stand. Open: one fence end reaches 2 studs onto `M011`'s western way in, one lantern pole on a corner's edge, one lamp on a dealership driveway, a 2 to 4 stud gap to `M050`'s front steps. M6a (data v5.9) removed the first three, made the house windows glow only at night and put in the Kaiko Bridge model. M6a2 raised the bay and the sea to Y 0 and added 52 bars to the bridge's shore stretches. Open: air pockets under the ground along the quay and at both bridge ends, seen only by a diver. Full numbers are in `Assets/PROGRESS_ASSETS.md`.
+on the paths at two places; M4c (data v5.5) moved the paths. M5a part 1 (data v5.6) made the path in front of the pagoda one smooth curve; a car now takes it at 45 both ways without touching anything. Part 2 built area A (493 buildings in all); M5b part 1 (data v5.8) moved the lamps off the corners and doors and put fences behind the houses; part 2 built the west and east: all 1,333 buildings stand. Open: one fence end reaches 2 studs onto `M011`'s western way in, one lantern pole on a corner's edge, one lamp on a dealership driveway, a 2 to 4 stud gap to `M050`'s front steps. M6a (data v5.9) removed the first three, made the house windows glow only at night and put in the Kaiko Bridge model. M6a2 raised the bay and the sea to Y 0 and added 52 bars to the bridge's shore stretches. M6b built Minato Docks. Open: Docks Road's kerbs stand 0.4 high along the docks, two tight spots in the yard's lanes, and air pockets under the ground at both bridge ends (along the quay not measured again), seen only by a diver. Full numbers are in `Assets/PROGRESS_ASSETS.md`.
 - **Checks from above:** start rays higher than the walls (over 14 studs). A ray that starts inside a part doesn't see it.
 - **Frame rate:** Studio drops to 15 fps when its window isn't in front.
 
