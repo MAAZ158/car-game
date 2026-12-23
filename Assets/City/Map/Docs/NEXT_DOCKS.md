@@ -49,5 +49,5 @@ Only place 101347881120570; **STOP** if `PlaceId == 118121598057756`. Branch `ma
 - File → Save. Entry in `Assets/PROGRESS_ASSETS.md`, commit, push to `map-v2`. Report time, counts, checks and drives.
 
 ## For later, not now
-- Warehouses west of Docks Road and two quay cranes: models still to be made.
+- Warehouses west of Docks Road and two quay cranes: **the owner makes both models himself** (`DOCKS_DIMENSIONS.md`). Don't build stand-ins.
 - Fish market at Pier 4, harbour office, second ship: after the owner's phone test.
