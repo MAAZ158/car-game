@@ -1,0 +1,178 @@
+--!nocheck
+-- M6b: the container yard at Minato Docks. Run in EDIT mode in CarGame_MapV2, and again after every BuildRoads run.
+-- Reads ServerStorage.MapV2Data.Docks (Data/docks.json as text) and copies models from ServerStorage.MapKit:
+-- Cargo_Container_Red, _Blue, _Yellow, _Green, Cargo_Ship, Streetlight_Single (scaled to studs, WorldPivot at the foot, front towards -Z).
+-- A rerun replaces everything it made. The map's roads aren't changed: the paving lies 0.05 over Quay Road and Pier 3's land end.
+assert(game.PlaceId == 101347881120570, "BuildDocks: wrong place, only CarGame_MapV2 (101347881120570)")
+local CS, H, store = game:GetService("CollectionService"), game:GetService("HttpService"), game:GetService("ServerStorage")
+local D = H:JSONDecode(store:WaitForChild("MapV2Data"):WaitForChild("Docks").Value)
+local kit = assert(store:FindFirstChild("MapKit"), "ServerStorage.MapKit is missing")
+local TAG = "MapV2Docks"
+for _, p in CS:GetTagged(TAG) do
+	p:Destroy()
+end
+local root = Instance.new("Folder")
+root.Name = "Docks"
+CS:AddTag(root, TAG)
+root.Parent = workspace.City
+local made = { parts = 0, containers = 0, lamps = 0, rails = 0, trimmed = 0 }
+local missing = {}
+local function part(name: string, size: Vector3, cf: CFrame, color: Color3, mat: Enum.Material, class: string?)
+	local p = Instance.new(class or "Part")
+	p.Name, p.Anchored, p.Size, p.CFrame, p.Color, p.Material = name, true, size, cf, color, mat
+	p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+	p.CanTouch = false
+	p.Parent = root
+	made.parts += 1
+	return p
+end
+local function place(name: string, cf: CFrame): Model?
+	local src = kit:FindFirstChild(name)
+	if not src then
+		missing[name] = (missing[name] or 0) + 1
+		return nil
+	end
+	local m = src:Clone()
+	m:PivotTo(cf)
+	m.Parent = root
+	for _, p in m:GetDescendants() do
+		if p:IsA("BasePart") then
+			p.Anchored, p.CanTouch = true, false
+			made.parts += 1
+		end
+	end
+	return m
+end
+
+-- Old rails inside the yard, and the walls of Pier 3 (and the ends of piers 2 and 4) as far as they stand on land
+local TOP, QX, Y = D.ground, D.quay_x, D.yard
+local Z0, Z1 = Y[1][2], Y[#Y][2]
+for _, p in workspace.City:GetDescendants() do
+	if p:IsA("BasePart") and not p:IsDescendantOf(root) then
+		local c = p.Position
+		if p.Name == "GuardRail" and c.Z > Z0 - 4 and c.Z < Z1 + 4 and c.X > 3794 and c.X < QX + 6 then
+			p:Destroy()
+			made.rails += 1
+		elseif p.Name == "DeckWall" and tostring(p:GetAttribute("RoadId")):match("^pier_") and c.Z > Z0 - 8 and c.Z < Z1 + 8 then
+			local dir, half = p.CFrame.LookVector, p.Size.Z / 2 -- walls run along their Z
+			local a, b = c + dir * half, c - dir * half
+			if a.X > b.X then
+				a, b = b, a
+			end
+			if b.X <= QX + 1 then
+				p:Destroy()
+				made.rails += 1
+			elseif a.X < QX then
+				a = a:Lerp(b, (QX - a.X) / (b.X - a.X))
+				p.Size, p.CFrame = Vector3.new(p.Size.X, p.Size.Y, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b)
+				made.trimmed += 1
+			end
+		end
+	end
+end
+
+-- Paving: concrete panels, flush with Docks Road, a wedge along its slanting edge
+local TONES = { Color3.fromRGB(158, 157, 151), Color3.fromRGB(151, 150, 145), Color3.fromRGB(163, 161, 154) }
+for i = 2, #Y do
+	local x0, z0, x1, z1 = Y[i - 1][1], Y[i - 1][2], Y[i][1], Y[i][2]
+	local from, len = math.max(x0, x1), z1 - z0
+	local n = 3
+	local w = (QX - from) / n
+	for k = 1, n do
+		part("Paving", Vector3.new(w, 1, len), CFrame.new(from + w * (k - 0.5), TOP - 0.5, (z0 + z1) / 2), TONES[(i + k * 2) % 3 + 1], Enum.Material.Concrete)
+	end
+	local gap = math.abs(x1 - x0)
+	if gap > 0.05 then -- right triangle: its square corner lies at (from, the end where the road is nearer the yard's far side)
+		local wide = if x0 < x1 then z0 else z1 -- the end where the yard reaches further towards the road
+		local toWide = Vector3.new(0, 0, if wide == z0 then -1 else 1)
+		-- wedge: Y axis along -X (tall side), Z axis along the road, X axis up
+		local y, z = Vector3.new(-1, 0, 0), toWide
+		local x = y:Cross(z)
+		part("Paving", Vector3.new(1, gap, len), CFrame.fromMatrix(Vector3.new(from - gap / 2, TOP - 0.5, (z0 + z1) / 2), x, y, z), TONES[1], Enum.Material.Concrete, "WedgePart")
+	end
+end
+
+-- Edge: a low wall you can see, and an invisible one above it, so no car falls into the bay (owner, 23 Dec)
+local EDGE, STRIPE = Color3.fromRGB(134, 132, 126), Color3.fromRGB(222, 178, 48)
+local function edge(a: Vector3, b: Vector3, visible: boolean)
+	local mid, len = (a + b) / 2, (b - a).Magnitude
+	local cf = CFrame.lookAt(mid, b)
+	if visible then
+		part("QuayEdge", Vector3.new(1.6, 4, len), cf * CFrame.new(0, 1, 0), EDGE, Enum.Material.Concrete)
+		part("QuayEdgeStripe", Vector3.new(1.7, 0.5, len), cf * CFrame.new(0, 2.9, 0), STRIPE, Enum.Material.SmoothPlastic)
+	end
+	local p = part("QuaySafety", Vector3.new(1, 18, len), cf * CFrame.new(0, 8, 0), EDGE, Enum.Material.SmoothPlastic)
+	p.Transparency, p.CastShadow, p.CanQuery = 1, false, false
+end
+local function mouth(z: number): boolean -- a pier starts here
+	for _, q in D.piers do
+		local t = (QX - q[1]) / (q[4] - q[1])
+		if math.abs(z - (q[3] + (q[6] - q[3]) * t)) < 25 then
+			return true
+		end
+	end
+	return false
+end
+local function height(z: number): number
+	for i = 2, #D.quay do
+		local a, b = D.quay[i - 1], D.quay[i]
+		if z >= a[1] and z <= b[1] then
+			return a[2] + (b[2] - a[2]) * (z - a[1]) / (b[1] - a[1])
+		end
+	end
+	return if z < D.quay[1][1] then D.quay[1][2] else D.quay[#D.quay][2]
+end
+local start: number? = nil
+for z = 204, 2692, 2 do -- the whole quay; the visible wall only along the yard, Quay Road has its rails elsewhere
+	local stop = mouth(z) or z == 2692 or (start and z - start >= 48) or z == math.floor(Z0 / 2) * 2 or z == math.floor(Z1 / 2) * 2
+	if start and stop then
+		if z - start >= 2 then
+			edge(Vector3.new(QX, height(start), start), Vector3.new(QX, height(z), z), start >= Z0 - 2 and z <= Z1 + 1)
+		end
+		start = nil
+	end
+	if not start and not mouth(z) then
+		start = z
+	end
+end
+for _, q in D.piers do
+	local a, b = Vector3.new(q[1], q[2], q[3]), Vector3.new(q[4], q[5], q[6])
+	local dir = (b - a).Unit
+	local side = dir:Cross(Vector3.yAxis)
+	a = a:Lerp(b, (QX + 1 - a.X) / (b.X - a.X))
+	for _, s in { -1, 1 } do
+		edge(a + side * s * 24.6, b + side * s * 24.6, false)
+	end
+	edge(b + side * 24.6 - dir * 1.2, b - side * 24.6 - dir * 1.2, true)
+end
+
+-- Containers, ship and lamps
+local COLOURS = { "Red", "Blue", "Yellow", "Green" }
+for _, c in D.containers do
+	local cf = CFrame.new(c[1], TOP + c[2] * 9.25, c[3]) * CFrame.Angles(0, math.pi * c[4], 0)
+	if place("Cargo_Container_" .. COLOURS[c[5]], cf) then
+		made.containers += 1
+	end
+end
+place("Cargo_Ship", CFrame.new(D.ship[1], D.ship[2], D.ship[3])) -- bow to the north
+for _, l in D.lamps do -- x, z, where the arm points along X
+	local p = Vector3.new(l[1], TOP, l[2])
+	if place("Streetlight_Single", CFrame.lookAt(p, p + Vector3.new(l[3], 0, 0))) then
+		made.lamps += 1
+	end
+end
+
+-- The car spawn that stood in a lane between two rows
+local s = D.car_spawn
+for _, m in CS:GetTagged("CarSpawnPoint") do
+	if (m.Position - Vector3.new(s.old[1], m.Position.Y, s.old[2])).Magnitude < 6 then
+		local p = Vector3.new(s.new[1], m.Position.Y, s.new[2])
+		m.CFrame = CFrame.lookAt(p, p + Vector3.new(s.look[1], s.look[2], s.look[3]))
+	end
+end
+local waiting = {}
+for name, n in missing do
+	table.insert(waiting, name .. " x" .. n)
+end
+return ("BuildDocks: %d containers, %d lamps, %d old rails and walls removed, %d trimmed, %d parts, missing: %s"):format(made.containers, made.lamps, made.rails, made.trimmed,
+	made.parts, if #waiting > 0 then table.concat(waiting, ", ") else "nothing")

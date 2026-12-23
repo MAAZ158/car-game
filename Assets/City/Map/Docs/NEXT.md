@@ -33,5 +33,5 @@ The model may be used, with its 234-stud towers. Start with about half the real 
 - File → Save. Entry in `Assets/PROGRESS_ASSETS.md`, commit, push to `map-v2`. Report time, counts, checks and drives.
 
 ## For later, not now
-- **The docks** are next; the owner is choosing the plan.
+- **The docks** are next: `Docs/NEXT_DOCKS.md` is ready. Start it when this step is saved and pushed.
 - The parking set, real trees in the parks, player homes.
