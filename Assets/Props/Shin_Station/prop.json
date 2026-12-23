@@ -1,0 +1,111 @@
+{
+ "name": "Shin_Station",
+ "notes": "Shinbaya no. 11, train station: long hall with a curved roof, see-through glass front with a clock, both short ends open for cars. Rules in SHINBAYA_BUILDINGS.md. Trim and Glass are extra parts, the owner has to agree. The map script colours Neon_A and Neon_B",
+ "kind": "hard",
+ "size_m": [
+  73.04,
+  28.46,
+  18.18
+ ],
+ "pivot": "foot",
+ "front": "-Y",
+ "parts": [
+  {
+   "name": "Body",
+   "material": "sheet",
+   "collision": "precise"
+  },
+  {
+   "name": "Trim",
+   "material": "sheet",
+   "collision": "none"
+  },
+  {
+   "name": "Glass",
+   "material": "glass",
+   "collision": "precise"
+  },
+  {
+   "name": "Windows",
+   "material": "warm",
+   "collision": "none",
+   "neon": true
+  },
+  {
+   "name": "Shops",
+   "material": "shop",
+   "collision": "none",
+   "neon": true
+  },
+  {
+   "name": "Neon_A",
+   "material": "neon_a",
+   "collision": "none",
+   "neon": true
+  },
+  {
+   "name": "Neon_B",
+   "material": "neon_b",
+   "collision": "none",
+   "neon": true
+  }
+ ],
+ "materials": {
+  "sheet": {
+   "texture": "Shinbaya_Sheet.png",
+   "versions": [
+    "Shinbaya_Sheet_B.png",
+    "Shinbaya_Sheet_C.png"
+   ],
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "normal": 0.5
+  },
+  "warm": {
+   "colour": [
+    1,
+    0.8392,
+    0.6275
+   ]
+  },
+  "shop": {
+   "colour": [
+    0.5882,
+    0.3843,
+    0.2196
+   ]
+  },
+  "neon_a": {
+   "colour": [
+    1,
+    1,
+    1
+   ]
+  },
+  "neon_b": {
+   "colour": [
+    1,
+    1,
+    1
+   ]
+  },
+  "glass": {
+   "texture": "Shin_Station_Glass.png",
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "alpha": true,
+   "rough": 0.12
+  }
+ },
+ "triangles": 6000,
+ "lod_triangles": null,
+ "variants": 1,
+ "tags": [],
+ "approved": false
+}

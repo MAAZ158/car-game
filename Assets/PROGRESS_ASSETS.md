@@ -3,6 +3,20 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — Shinbaya: train station as an approved draft (branch `props`)
+**Done**
+- `Shin_Station` (number 11 of the Shinbaya list) after Maaz's picture: hall with a curved roof, clear glass front with a clock, both ends open for cars, shops, ticket gates and machines inside.
+- Maaz approved the look. Not exported: it waits for the owner's answers (four new questions in `ASK_BEFORE_IMPORT.md`).
+
+**Tested**
+- Factory draft build: RESULT PASS, 4,652 of 6,000 triangles. The build also checks the owner's limits past the walls and that the car lane is empty.
+
+**Problems**
+- It needs two parts that are not on the list (`Glass`, `Trim`), some lights in the hall, and flat ground or ramps.
+- Not tested in Roblox or on a phone. The private words check was skipped: `.claude/guard-private.txt` is missing on this PC.
+
+**Previews:** `Previews/2026-12-24_shin-station/`. **Next:** the final build after the owner's yes.
+
 ## 2026-12-23 — Shin_NeonCorner (branch `props`)
 **Done**
 - New `Shin_NeonCorner` after the owner's photo and text, started from Shin_NeonShops: 12.32 x 12.32 x 35.00 m, front and right side both street sides (signs, window bands, ledge line), neon bar up the street corner (B lower, A upper) and along the roof edge, shop round the corner with a slim post and a glass door, shutters, small windows and pipes on the left and back, roof tank, AC boxes, railing. Shared Shinbaya sheet, unchanged.

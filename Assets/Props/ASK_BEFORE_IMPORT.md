@@ -64,3 +64,7 @@
 - [ ] **Diamond glass building (`Shin_DiamondGlass`, finished, look approved by Maaz):** do you want it, and where? It is not on the Shinbaya list. It is 70 x 62 x 110 studs, so it fits a glass tower lot (80 x 80) but is much lower. Preview: `Assets/Previews/2026-12-23_shin-glass/`.
 - [ ] **Diamond glass building, real store:** a well-known store in Tokyo also has a diamond glass front. The shape, roof and lights here are our own. Is it different enough for the rule "no landmark copies"?
 - [ ] **Diamond glass building, collision:** may `Body` use `hull` instead of a box, so nobody hits an invisible wall at the cut corners? Same question as for the screen building.
+- [ ] **Train station (`Shin_Station`, draft, look approved by Maaz):** is the look OK for you, and may it be finished now? The list puts it in wave 2, after the phone test. Preview: `Assets/Previews/2026-12-24_shin-station/`.
+- [ ] **Train station, parts:** may it have two parts more than the list: `Glass` (see-through front) and `Trim` (posts, bars and beams without collision, so cars don't catch on them)?
+- [ ] **Train station, lights:** the list allows no real lights in the models, and the hall is dark at night without any. May it have about four, or will the map script add them? See `with_and_without_lights.jpg` in the preview folder.
+- [ ] **Train station, ground:** cars should drive through from end to end, but the map data has a slope of 1.4 m (5 studs) under it. Can the ground be made flat, or get ramps at both ends? Is there room to drive in and out next to the sky tower?
