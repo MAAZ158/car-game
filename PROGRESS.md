@@ -27,6 +27,36 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-24 — Changing lights for the two towers (branch `tower-lights`, not merged)
+**What's built** (game code only, no map, model or place edits):
+- **`Config.TowerLights`:** `ChangeEvery = { 120, 180 }` s, `FadeTime = 3` s, and the colour sets of Shin_SkyTower (6 + day) and
+  Shin_LatticeTower (7 + day), copied from their NOTES.md on branch `props`.
+- **`TowerLightService`** (server): stores each tower's current set name in the workspace attributes `SkyTowerLights` and
+  `LatticeTowerLights`. Day set by day. At nightfall a random set at once, then a new one after each random wait, never the same twice in a row.
+- **`TowerLightController`** (client): fades the parts to the new set. Parts that load later, and players who join later, get the current colours at once.
+
+**Import step: what the tower parts need.** Set the attributes first, then add the tag. (Also in both towers' NOTES.md on `props`.)
+
+| Parts | Tag | Attribute `Tower` | Attribute `Zone` |
+|---|---|---|---|
+| Shin_SkyTower `Neon_A`, `Neon_B` | `TowerLight` | `SkyTower` | `A`, `B` |
+| Shin_LatticeTower `Neon_A`, `Neon_B`, `Neon_C` | `TowerLight` | `LatticeTower` | `A`, `B`, `C` |
+
+No `NeonSign` or `StreetLight` tag and no `NeonColor` on these parts. `Windows`, `Shops` and `Beacon` get nothing.
+
+**Tested** in a throwaway place with tagged blocks and two players (the towers aren't imported yet). All passed:
+- **Day and night:** the day set by day; at nightfall and dawn both towers fade in 3 s. Untagged Windows and Beacon blocks never changed, and a normal `NeonSign` part still switched as before.
+- **Real waits:** the first changes came after 130 s and 153 s.
+- **Never twice in a row:** 610 picks with a shortened wait, over 4 nights: 0 repeats, every set used, no night set by day.
+- **Late join:** a second player who joined at night had the right colours on all 5 parts.
+- **Streaming:** towers 3,000 studs away had the current colours when they loaded. A tower that changed while unloaded came back in the new set.
+
+**Not tested:** the real tower models, a phone, and the whole game running together. The throwaway place had only the lighting and tower
+modules, because `LeaderboardService` needs a published place (DataStores).
+
+**Found, not changed:** `Main.client.luau` looks for its `Controllers` folder once. In the freshly built place it ran before the folder was
+there and started nothing, without an error. `WaitForChild("Controllers")` instead of `FindFirstChild` fixed it in the test copy.
+
 ## 2026-12-14 — Phase 9 — APPROVED and merged
 The owner approved Phase 9 after the final playtest. `phase9-draft` merged into main with a merge commit (`d04ff58`).
 - **Guide fix before the merge:** the Dealership page had 9 steps ("[Guides] Dealership: needs 3-5 steps"). Split
