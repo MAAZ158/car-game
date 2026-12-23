@@ -17,6 +17,6 @@ Number 9 of `SHINBAYA_BUILDINGS.md`, the department store, after the owner's pic
 
 Total 2,115 of 2,500. Past the walls: sides 0.12, back 0.32 (pipe clamps), front 1.20 (above 5 m), up 2.80; checked in every build.
 
-- **`Plants`:** the brief asks for green bushes, but the shared sheet has no green. If the owner wants no extra part, leave it out when importing: nothing else changes.
+- **`Plants`:** the brief asks for green bushes, but the shared sheet has no green. The owner agreed to the extra part and to the 8 lit windows on 2026-12-24.
 - **Studio:** apply `Export/studio.json`; colour `Neon_A` and `Neon_B` per building (pink and gold in the previews). `Screen` must glow at night the same way as on `Shin_ScreenBlock`.
 - **Code:** `build.py`; the pictures are drawn there. Wall helpers from `_ShinTowers/walls.py`. Not tested in Roblox.

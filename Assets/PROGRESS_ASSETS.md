@@ -3,6 +3,21 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — Shin_Station built (branch `props`)
+**Done**
+- The owner answered the open questions, so `Shin_Station` (number 11 of the Shinbaya list) is finished and exported. The extra parts `Glass` and `Trim` stay.
+- Four warm lights for the hall: places and settings in its `NOTES.md`. They are added when the station is placed, not in the FBX.
+- Department store: the owner is fine with the roof bushes and the 8 lit windows. Nothing changes there.
+
+**Tested**
+- Factory build: RESULT PASS, 4,652 of 6,000 triangles. The FBX was imported again: parts, size and UVs are right. The shared sheet files are the same as those of `Shin_SlimShops`.
+
+**Problems**
+- **For the map Claude:** flat ground under the station, gentle ramps at both ends if needed. First check that there is enough room to drive in and out at speed next to the sky tower; if not, show the owner the options before placing it.
+- Not tested in Roblox or on a phone: the four lights and the see-through glass need the phone test. The private words check was skipped: `.claude/guard-private.txt` is missing on this PC.
+
+**Previews:** `Previews/2026-12-24_shin-station/`. **Next:** the open questions about the sky tower.
+
 ## 2026-12-23 — Shin_Office built (branch `props`)
 **Done**
 - `Shin_Office` (number 8 of the Shinbaya list): plain dark office block, two window bands a floor on three sides (27 of 78 lit with bars), slim ribs, glass lobby with desk, shutter, canopy with a small Neon_B sign, back pipes and vents, roof machine room and AC blocks.
