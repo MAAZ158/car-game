@@ -3,6 +3,19 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Shin_NeonCorner (branch `props`)
+**Done**
+- New `Shin_NeonCorner` after the owner's photo and text, started from Shin_NeonShops: 12.32 x 12.32 x 35.00 m, front and right side both street sides (signs, window bands, ledge line), neon bar up the street corner (B lower, A upper) and along the roof edge, shop round the corner with a slim post and a glass door, shutters, small windows and pipes on the left and back, roof tank, AC boxes, railing. Shared Shinbaya sheet, unchanged.
+- Owner's fixes: shelves and dim glow along the full 6.5 m of both shop sides; a thin dark bar between all window panes, also over joined lit panes.
+
+**Tested**
+- Factory: RESULT PASS, 1,377 of 1,600 triangles (Body 1,102, Windows 101, Shops 26, Neon_A 88, Neon_B 60). Size 12.44 x 12.73 x 37.30 m. The owner's limits past the walls are asserted in `build.py`.
+
+**Problems**
+- Not tested in Roblox. The right side is a street side but keeps the 0.12 side limit, so its signs are only 0.10 deep.
+
+**Previews:** `Previews/2026-12-23_shin-neoncorner/`. **Next:** the owner's check.
+
 ## 2026-12-23 — Shin_NeonShops (branch `props`)
 **Done**
 - New `Shin_NeonShops` after the owner's photo, started from Shin_SlimShops: 9.52 x 12.88 x 28.00 m, seven stacked neon signs, window bands on floors 2-7, picture board with dots, neon along the roof edge and down the front right corner, shop, open stair entrance, shutter, side and back windows, back pipes and fire stair, roof tank, AC boxes, railing. Shared Shinbaya sheet, unchanged.

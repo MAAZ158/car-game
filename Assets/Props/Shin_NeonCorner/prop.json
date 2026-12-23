@@ -1,0 +1,91 @@
+{
+  "name": "Shin_NeonCorner",
+  "notes": "square nine-storey corner building, Shinbaya downtown. Walls 12.32 x 12.32, 35.00 tall; front (-Y) and right side (+X) face streets: stacked glowing square signs, window bands on floors 2-9, a lit shop around the street corner with a slim corner post, shutters, a ledge with neon lines, a two-colour neon bar up the corner and along the roof edge. Left and back: small windows and pipes. Roof tank, AC boxes, railing. Uses the shared Shinbaya_Sheet.",
+  "kind": "hard",
+  "size_m": [
+    12.44,
+    12.72,
+    37.3
+  ],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {
+      "name": "Body",
+      "material": "sheet",
+      "collision": "box"
+    },
+    {
+      "name": "Windows",
+      "material": "windows",
+      "collision": "none",
+      "neon": true
+    },
+    {
+      "name": "Shops",
+      "material": "shops",
+      "collision": "none",
+      "neon": true
+    },
+    {
+      "name": "Neon_A",
+      "material": "neon_a",
+      "collision": "none",
+      "neon": true
+    },
+    {
+      "name": "Neon_B",
+      "material": "neon_b",
+      "collision": "none",
+      "neon": true
+    }
+  ],
+  "materials": {
+    "sheet": {
+      "texture": "Shinbaya_Sheet.png",
+      "versions": [
+        "Shinbaya_Sheet_B.png",
+        "Shinbaya_Sheet_C.png"
+      ],
+      "colour": [
+        1,
+        1,
+        1
+      ],
+      "normal": 0.5
+    },
+    "windows": {
+      "colour": [
+        1.0,
+        0.839,
+        0.627
+      ]
+    },
+    "shops": {
+      "colour": [
+        0.588,
+        0.384,
+        0.22
+      ]
+    },
+    "neon_a": {
+      "colour": [
+        1,
+        1,
+        1
+      ]
+    },
+    "neon_b": {
+      "colour": [
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "triangles": 1600,
+  "lod_triangles": null,
+  "variants": 1,
+  "tags": [],
+  "approved": true
+}

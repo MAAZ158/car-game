@@ -1,0 +1,8 @@
+what: dark square corner building, 9 storeys, neon signs and windows on front and right side, neon line up the corner, shop around the corner below
+where: Shinbaya downtown street corners, number 3 of the building list, used about 129 times
+size: walls 12.32 m wide, 12.32 m deep, 35.00 m tall
+colours: dark grey panels, black window frames, grey shutters; no colour in the neon parts
+glows: some upstairs windows, the shop softly, signs on two sides, corner and roof lines
+cars hit it: yes
+variants: 1
+notes: Max 1,600 triangles. Rules in Assets/Props/SHINBAYA_BUILDINGS.md. Uses the shared Shinbaya sheet unchanged.
