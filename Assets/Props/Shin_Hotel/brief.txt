@@ -1,0 +1,8 @@
+what: slim dark city hotel, 11 storeys, small regular windows, one tall upright neon sign, warm lobby below
+where: Shinbaya downtown, number 7 of the building list, used about 101 times
+size: walls 12.88 m wide, 12.88 m deep, 42.00 m tall
+colours: dark grey panels, black window frames; no colour in the neon parts
+glows: some windows, the lobby softly, the tall sign, one line round the roof and one above the entrance
+cars hit it: yes
+variants: 1
+notes: Max 1,300 triangles. Rules in Assets/Props/SHINBAYA_BUILDINGS.md. Uses the shared Shinbaya sheet unchanged.

@@ -44,6 +44,18 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 - Not tested in Roblox or on a phone. The private words check was skipped: `.claude/guard-private.txt` is missing on this PC.
 
 **Previews:** `Previews/2026-12-24_shin-station/`. **Next:** the final build after the owner's yes.
+## 2026-12-23 — Shin_Hotel (branch `props`)
+**Done**
+- New `Shin_Hotel` (number 7 of the Shinbaya list) after the owner's photo and text, started from Shin_NeonShops: 12.88 x 12.88 x 42.00 m, calm stone walls, three separate windows a floor, one tall upright sign with five glowing panels, lobby with desk and plants, canopy, neon round the roof edge. Shared Shinbaya sheet, unchanged.
+- Owner's fixes: the fire stair is one connected zigzag of solid slanted boards; sign symbols 1.25 times bigger; all railing posts are back.
+
+**Tested**
+- Factory: RESULT PASS, 1,278 of 1,300 triangles (Body 1,094, Windows 67, Shops 19, Neon_A 71, Neon_B 27). Size 13.08 x 13.56 x 44.30 m. The owner's limits past the walls are asserted in `build.py`.
+
+**Problems**
+- Not tested in Roblox.
+
+**Previews:** `Previews/2026-12-23_shin-hotel/`. **Next:** the owner's check.
 
 ## 2026-12-23 — Shin_NeonCorner (branch `props`)
 **Done**
