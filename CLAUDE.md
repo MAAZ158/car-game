@@ -12,6 +12,13 @@
     DataStores / live data.
   - Remind the owner to save / publish at the end.
 
+## Rojo
+- Always start Rojo with `servePlaceIds` set to the one place you are working in, so no other place can connect by
+  itself (owner, 2026-12-24). Studio connects on its own when a place is opened: on that day the normal place was
+  overwritten with the `map-v2` scripts this way.
+- Set it in a separate copy of `default.project.json` and serve that copy; never commit the copy.
+  Normal place: 118121598057756. CarGame_MapV2: 101347881120570.
+
 ## Asset pipeline (branch `asset-pipeline`)
 The owner's other Claude follows this work on GitHub, so every step must be visible there.
 - All Blender, map and asset work happens on `asset-pipeline` (made from `main`). No gameplay code (`src/`), place
