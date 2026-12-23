@@ -3,6 +3,19 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Shin_NeonShops (branch `props`)
+**Done**
+- New `Shin_NeonShops` after the owner's photo, started from Shin_SlimShops: 9.52 x 12.88 x 28.00 m, seven stacked neon signs, window bands on floors 2-7, picture board with dots, neon along the roof edge and down the front right corner, shop, open stair entrance, shutter, side and back windows, back pipes and fire stair, roof tank, AC boxes, railing. Shared Shinbaya sheet, unchanged.
+- Owner's fixes: the corner neon is one 0.12 square bar on the corner; the stair entrance is 0.8 m deep with the dim glow over its whole back wall above the steps.
+
+**Tested**
+- Factory: RESULT PASS, 1,169 of 1,300 triangles (Body 964, Windows 66, Shops 18, Neon_A 81, Neon_B 40). Size 9.63 x 13.56 x 30.30 m. The owner's limits past the walls are asserted in `build.py`.
+
+**Problems**
+- Not tested in Roblox.
+
+**Previews:** `Previews/2026-12-23_shin-neonshops/`. **Next:** the owner's check.
+
 ## 2026-12-23 — Shinbaya: Maaz's buildings finished on the shared sheet (branch `props`)
 **Done**
 - `Shin_GlassTower` (number 6 of the Shinbaya list) after Maaz's picture: wide base with fins, glass shaft with a light line, smaller storeys on top.

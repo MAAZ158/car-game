@@ -73,3 +73,4 @@ One row per finished prop (`/prop build` adds it). Status: built = exported on `
 | Shin_SlimShops | narrow dark five-storey shop building, window bands, four neon signs, shop with shutter, back fire stair, roof tank; brings the shared Shinbaya sheet | Shinbaya downtown | 26.2 x 40.4 x 80.4 | 5 | 805 | built | 2026-12-23 |
 | Shin_GlassTower | Shinbaya no. 6: glass tower on a wide base, light line up the middle and round the top | Shinbaya, 28 spots | 80 x 80 x 380 | 5 | 2,232 | built | 2026-12-23 |
 | Shin_DiamondGlass | extra glass building with six walls, a diamond grid and a slanting roof | no spot yet: ask the owner | 70 x 62 x 110 | 5 | 2,100 | built; place it only after the owner's yes | 2026-12-23 |
+| Shin_NeonShops | dark eight-storey shop building, seven stacked neon signs, picture board, roof and corner neon, shop, stair entrance, shutter, back fire stair; shared Shinbaya sheet | Shinbaya downtown | 34.4 x 48.4 x 108.2 | 5 | 1,169 | built | 2026-12-23 |

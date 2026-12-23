@@ -1,0 +1,8 @@
+what: dark entertainment building, 7 storeys, a neon sign for every floor, picture board near the top, neon line on the edges, shop below
+where: Shinbaya downtown, number 2 of the building list, used about 329 times
+size: walls 9.52 m wide, 12.88 m deep, 28.00 m tall
+colours: dark grey panels, black window frames, grey shutter; no colour in the neon parts
+glows: some upstairs windows, the shop softly, seven signs, picture board, edge lines
+cars hit it: yes
+variants: 1
+notes: Max 1,300 triangles. Rules in Assets/Props/SHINBAYA_BUILDINGS.md. Uses the shared Shinbaya sheet unchanged.
