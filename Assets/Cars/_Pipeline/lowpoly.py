@@ -159,6 +159,14 @@ if RIMS:                                                               # one bri
     m = D.materials.new("Rim"); m.use_nodes = True; i = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs; i["Base Color"].default_value = (*RIMS, 1); i["Metallic"].default_value = 1; i["Roughness"].default_value = .15
     for o in t.objects:
         if o.name.startswith("Rim_"): o.data.materials.clear(); o.data.materials.append(m)
+if BEHIND:                                                             # what shows between the spokes is dark, so they stand out
+    import bmesh
+    for m in {o.data.materials[0] for o in t.objects if o.name.startswith(("BrakeDisc_", "Caliper_"))}: next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = (*BEHIND, 1)
+    for r in [o for o in t.objects if o.name.startswith("Rim_")]:      # the barrel, not the outer lip: it still turns with the wheel, but has the tyre's colour
+        w = D.objects["Tyre_"+r.name[-2:]]; X = lambda p: abs((r.matrix_world@p).x); lim = max(X(v.co) for v in r.data.vertices)-.1; R = lambda p: (p.y**2+p.z**2)**.5
+        rb, wb = bmesh.new(), bmesh.new(); rb.from_mesh(r.data); wb.from_mesh(w.data); f = [q for q in rb.faces if X(q.calc_center_median()) < lim and R(q.calc_center_median()) > .2]; M = w.matrix_world.inverted()@r.matrix_world
+        for q in f: wb.faces.new([wb.verts.new(M@v.co) for v in q.verts]).smooth = q.smooth
+        print("LP behind the spokes", r.name, len(f), "faces to the tyre"); bmesh.ops.delete(rb, geom=f, context='FACES'); rb.to_mesh(r.data); wb.to_mesh(w.data)
 from mathutils.bvhtree import BVHTree
 hp = D.objects["HP_All"].data; bv = BVHTree.FromPolygons([v.co for v in hp.vertices], [p.vertices for p in hp.polygons])
 doors.cards(D.objects["Interior"]); interior.fit(D.objects["Interior"], D.objects["Interior_Seats"], bv)

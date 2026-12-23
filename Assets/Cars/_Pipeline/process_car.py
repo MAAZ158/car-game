@@ -1,6 +1,7 @@
-"""One command per car (README.md).  python process_car.py propose <Car> [--doors 2] [--tail-colour brown-orange|smoked] [--glass-hatch] [--engine-cover] | build <Car> [--check] [preview names]          both: [--watch]
+"""One command per car (README.md).  python process_car.py propose <Car> [--doors 2] [--tail-colour brown-orange|smoked] [--glass-hatch] [--engine-cover] [--mirror-lines] | build <Car> [--check] [preview names]          both: [--watch]
 propose: unzips the car from _Inbox, finds seams, badges and lamps, writes car.json ("approved": false) and the check sheet. Cuts nothing.
-         --doors 2: one long door a side, its back edge may curve; --tail-colour: taillights that are not red; --glass-hatch: the rear window opens with the lid, whatever the lines behind it say; --engine-cover: only a black panel on the rear deck opens (mid-engine).
+         --doors 2: one long door a side, its back edge may curve; --tail-colour: taillights that are not red; --glass-hatch: the rear window opens with the lid, whatever the lines behind it say; --engine-cover: only a black panel on the rear deck opens (mid-engine);
+         --mirror-lines: the right side takes the window and door lines of the left side (its own are badly drawn).
 build:   needs "approved": true. Cuts, reduces, bakes, exports, checks; Export/ and the previews only change when every check passes.
 --check: builds and compares with the current Export/ instead of replacing it (only for a finished car that is itself rebuilt).
 --watch: opens a Blender window that shows the car after every step and stays open at the end. The result is the same without it."""

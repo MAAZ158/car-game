@@ -5,9 +5,9 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
 import heapq
 from mathutils.bvhtree import BVHTree
-opt = lambda n: (ARG[ARG.index(n)+1:]+[""])[0] if n in ARG else None; DOORS, TAIL, GLASS_HATCH, COVER = opt("--doors"), opt("--tail-colour"), "--glass-hatch" in ARG, "--engine-cover" in ARG          # the owner's hints; without them nothing changes
+opt = lambda n: (ARG[ARG.index(n)+1:]+[""])[0] if n in ARG else None; DOORS, TAIL, GLASS_HATCH, COVER, LEFT = opt("--doors"), opt("--tail-colour"), "--glass-hatch" in ARG, "--engine-cover" in ARG, "--mirror-lines" in ARG          # the owner's hints; without them nothing changes
 TINT = {"brown-orange": lambda c: (c[..., 0]-c[..., 1] > .04) & (c[..., 0]-c[..., 2] > .07), "smoked": lambda c: np.ptp(c, axis=2) < .15}                                             # lamp colours that are not red
-if DOORS not in (None, "2") or TAIL not in (None, *TINT) or {a for a in ARG if a.startswith("--")}-{"--doors", "--tail-colour", "--glass-hatch", "--engine-cover"}: raise SystemExit("STOP: the switches are --doors, --tail-colour, --glass-hatch and --engine-cover; --doors takes 2, --tail-colour takes "+" or ".join(TINT))
+if DOORS not in (None, "2") or TAIL not in (None, *TINT) or {a for a in ARG if a.startswith("--")}-{"--doors", "--tail-colour", "--glass-hatch", "--engine-cover", "--mirror-lines"}: raise SystemExit("STOP: the switches are --doors, --tail-colour, --glass-hatch, --engine-cover and --mirror-lines; --doors takes 2, --tail-colour takes "+" or ".join(TINT))
 H, ST, S = .005, .28, bpy.context.scene; NOTE = []; SURE = {}
 def note(t): NOTE.append(t); print("SEAM", t)
 r3 = lambda p: [[round(float(a), 3), round(float(b), 3)] for a, b in p]
@@ -118,7 +118,8 @@ def coupe(o, zb):
     return (f[1], b[1]) if min(f[0], b[0]) > .75 and m[0] < .6 else None
 DOOR = {"front": {}, "mid": {}, "rear": {}}; EX = {}; ONE = []
 for n, s in (("left", "L"), ("right", "R")):
-    o = O[n]; reg = [c for c in label(o.solid & (abs(o.N[..., 0]) > .4) & o.box(-1.9, 1.3, .35, ZT)) if o.B[c[:, 1]].mean() > .45]
+    o = O["left" if LEFT else n]                                       # --mirror-lines: the right side takes the lines of the left one (both views have the same grid)
+    reg = [c for c in label(o.solid & (abs(o.N[..., 0]) > .4) & o.box(-1.9, 1.3, .35, ZT)) if o.B[c[:, 1]].mean() > .45]
     if not reg: raise SystemExit("STOP: no side windows found ("+n+")")
     dlo = cells(o, reg[0]); ys = np.where(dlo.any(1))[0]; belt = np.array([o.B[np.argmax(dlo[i])] for i in ys]); BELT = lambda y, a=o.A[ys], b=belt: np.interp(y, a, b); zb = float(np.median(belt[(o.A[ys] > -.9) & (o.A[ys] < .3)])); rim = grow(dlo.astype(float), 3) > 0
     rim &= ~o.solid & o.hit & (o.B < zb+.06)[None]
@@ -133,10 +134,11 @@ for n, s in (("left", "L"), ("right", "R")):
         F = follow("front door, front edge "+s, o, o.hit & ~o.solid & o.box(one[0]-.2, one[0]+.12, zb-.03, zb+.01), cells(o, sill[:1]))
         if DOORS: M = follow("between the doors "+s, o, rim & o.box(-1.2, one[0]-.9, -1, 2), cells(o, sill[:1]), np.where(o.box(-9, y1_+.01, z-.03, z+.04) | o.box(-9, y1_-.1, z, 9), o.cost, np.inf))[:-1]      # down the curve and along the sill to the front edge, but not along that edge
         else: M = follow("between the doors "+s, o, rim & o.box(one[1]-.15, one[1]+.15, -1, 2), cells(o, sill[-1:]))
-        DOOR["front"][s], DOOR["mid"][s] = simple(o.xy(F)), simple(o.xy(M)); EX[s] = (o, dlo, BELT, zb, M, None); continue
+        DOOR["front"][s], DOOR["mid"][s] = simple(o.xy(F)), simple(o.xy(M)); EX[s] = (O[n], dlo, BELT, zb, M, None); continue
     M = follow("between the doors "+s, o, rim & o.box(-.7, .1, -1, 2), cells(o, sill) & o.box(-.7, .1, -1, 2)); my = o.A[M[:, 0]]; shut = lambda m: np.where((m[:, None] & (o.B > z_[:, 1].max()+.02)[None]) | (o.B[None] < zs_[:, None]-.012), np.inf, o.cost)         # the other door lines may not use this one
     F = follow("front door, front edge "+s, o, rim & o.box(.4, 1.2, -1, 2), cells(o, sill[:1]), shut(o.A < my.max()+.2)); R = follow("rear door, back edge "+s, o, rim & o.box(-1.6, -.8, -1, 2), cells(o, sill[-1:]), shut(o.A > my.min()-.15))
-    DOOR["front"][s], DOOR["mid"][s], DOOR["rear"][s] = simple(o.xy(F)), simple(o.xy(M)), simple(o.xy(R))[::-1]; EX[s] = (o, dlo, BELT, zb, M, R)
+    DOOR["front"][s], DOOR["mid"][s], DOOR["rear"][s] = simple(o.xy(F)), simple(o.xy(M)), simple(o.xy(R))[::-1]; EX[s] = (O[n], dlo, BELT, zb, M, R)
+if LEFT: note("the right side's windows and door lines are the left side's, mirrored")
 if ONE[0] != ONE[1]: raise SystemExit("STOP: one side looks like a two-door car, the other does not")
 four = not ONE[0] and SURE["rear door, back edge L"]+SURE["rear door, back edge R"] > .9; note("doors: %d (change \"doors\" if that is wrong: no \"rear\" = two doors)" % (4 if four else 2))
 o, dlo, BELT, zb, M, R = EX["L"]; mt, rt, ft = DOOR["mid"]["L"][0], None if ONE[0] else DOOR["rear"]["L"][-1], DOOR["front"]["L"][0]

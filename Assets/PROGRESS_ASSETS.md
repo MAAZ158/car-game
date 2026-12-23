@@ -3,6 +3,20 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Shogin: additional Street car (branch `cars`)
+**Done**
+- `Cars/Shogin/`: a new Street car that replaces nothing. Two doors, a normal boot lid, mirrors as part of the doors, four exhaust tips, plate blank.
+- After the owner's first look: cleaner boot-lid edges along the taillights, the dents where the logos were smoothed out, darker rims with dark brakes behind them.
+- Pipeline, only used when a car asks for it: `propose --mirror-lines` (the right side takes the left side's door and window lines) and `behind_rim` (dark brakes, the inside of the rim goes to the tyre).
+
+**Tested**
+- Every check passes: 38 parts, 31,881 triangles, 6.85 studs wide (7.59 with mirrors), Meshy identifiers kept, no branding. The other cars were not checked (owner rule).
+
+**Problems**
+- Left for Phase 12: light patches in the fog lamp openings, rough wheel arch edges, blue specks by the wipers, small notches at the boot lid's lower corners, wavy door sill line (`Cars/Shogin/NOTES.md`). Doors and boot lid brush the body slightly while opening. Not tested in Roblox.
+
+**Previews:** `Previews/2026-12-23_shogin/`. **Next:** upload and a new Street entry.
+
 ## 2026-12-23 — Oni R: additional Street car (branch `cars`)
 **Done**
 - `Cars/Oni_R/`: a new Street car that replaces nothing. Two doors, an engine cover on the rear deck with the wing on it, mirrors as part of the doors, plates blank.

@@ -50,11 +50,12 @@ It looks at the fitted body from five sides on a 5 mm grid and marks thin dark l
 between two known places (window frame to sill, lamp to the middle of the tail, along the rear window), where walking on a drawn line costs almost
 nothing. The percentage on the sheet is the share of the path on a drawn line; under 45 % it also prints `CHECK`.
 
-Four hints when it guesses wrong, after `propose <Car>` (without them nothing changes):
+Five hints when it guesses wrong, after `propose <Car>` (without them nothing changes):
 - `--doors 2`: one long door a side. Skips the door count and follows a back edge that curves into the sill.
 - `--tail-colour brown-orange`: taillights that are not red. They also get an `outline`, because the build only knows red lamps by colour. More colours: `TINT` in `propose.py`. `smoked`: dark grey lamp panels at the very back.
 - `--glass-hatch`: the rear window opens together with the lid, hinged at the roof. For cars whose wing draws a stronger line behind the window than the hatch has at the roof.
 - `--engine-cover`: only a black panel on the rear deck opens, hinged at the roof end (mid-engine cars). Check that the wing's feet stand on it.
+- `--mirror-lines`: the right side takes the window and door lines of the left side, for a car whose right side is badly drawn (`STOP: no way found for front door, front edge R`). Example: Shogin.
 
 `build --check` does not run `propose.py`.
 
@@ -76,6 +77,7 @@ Four hints when it guesses wrong, after `propose <Car>` (without them nothing ch
   - `smooth_body`: `{"strength": 0.6, "max_move_cm": 1.5}` takes small bumps and waves out of the shop-coloured parts and cleans their shading (`smooth.py`). `strength` 0 to 1 is how far a point goes towards the smooth surface. Part borders (seams, lamps, vents), arch edges and creases do not move. The check prints the largest move. `"crease_deg"` (default 25): how sharp a bend must be to count as a crease. Use 8 for a car with long soft edges or a bonnet vent, else those turn lumpy.
   - `interior_colour`: the seats, `"black"` or `[r, g, b]`. Without it they are red.
   - `rim_colour`: the rims' default colour as bright metal, `"chrome"` or `[r, g, b]`. Without it they are dark. The shop can still colour them.
+  - `behind_rim`: one dark colour `[r, g, b]` for brake discs and calipers, and the inside of the rim becomes part of the tyre, so the spokes stand out. The shop then colours only the spokes and the outer lip.
   - `lamps.head.inner`, `lamps.tail.inner`: outlines in (|x|, z) of what becomes `Headlight` or `Reverse`, instead of `strip` and `reverse_x`. Round lamps in a dark housing: give `lamps.tail.outline` a list of circles and paint the housing with an exact speck.
   - `side_lamps`: small lamps on both flanks, `outline` in (y, z) and `colour`. They stay in the trim part and do not glow. `x` (default 0.55): only trim farther out than this gets the colour; raise it when the wheel arch behind the lamp turns that colour too.
   - `exhaust`: round tips, each with `x`, `z`, `radius` (oval: `[across, up]`) and `y` (rear end, front end): bright metal (part `Chrome`), black inside.
