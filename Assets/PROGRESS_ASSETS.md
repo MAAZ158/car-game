@@ -3,6 +3,23 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Side mirrors are part of the doors (branch `cars`)
+**Done**
+- Owner rule, now the default for every new car: side mirrors are body colour and part of `Door_FL` / `Door_FR`, never separate parts. Applied to Kaminari GT, Kuro Ryū and Shinobi (its mirrors were black).
+- **For the integration:** there are no `Door_F*_Mirror` parts or overlays any more. Take them off the shop's paint list; this replaces the notes in the two entries below. All three cars must be uploaded from the new `Export/` files.
+- Pipeline: the mirrors join the door mesh, the body width is measured without them (limits unchanged at 7.2 and 7.6 studs), and `propose` writes the `mirrors` line itself.
+
+**Tested**
+- Every check passes. Parts: Kaminari GT 40 → 38, Kuro Ryū 41 → 39, Shinobi 39 → 37. At most 31,894 triangles and 7.59 studs with mirrors.
+- `build --check` of Kaze RS and Kuro: accepted, 0.000 mm.
+- Doors and boot lids clip nothing when open. Kaminari GT and Kuro Ryū also touch nothing on the way.
+
+**Problems**
+- Shinobi still grazes its trim while opening, as before: doors up to 16°, boot lid up to 6°.
+- Kaminari GT has two tiny dark specks at the mirror foot. No new car has been built from a proposed `mirrors` line yet. Not tested in Roblox.
+
+**Previews:** `Previews/2026-12-23_kaminari-gt/`, `2026-12-23_kuro-ryu/`, `2026-12-23_shinobi/`. **Next:** upload the three cars again.
+
 ## 2026-12-22 — Kaminari GT: additional Street car (branch `cars`)
 **Done**
 - `Cars/Kaminari_GT/`: a new Street car that replaces nothing. Two doors, boot lid with the wing on it, three red bars a side, three projectors a side, body-coloured mirrors, plates blank.

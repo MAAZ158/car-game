@@ -81,7 +81,7 @@ box = lambda x0, x1, y0, y1, z0, z1: (c[:, 0] > x0) & (c[:, 0] < x1) & (c[:, 1] 
 def mirror(X):
     """+ inside the mirrors: farther out than the line x over z, in the box y, z"""
     m = C["mirrors"]; return np.minimum.reduce([abs(X[:, 0])-np.interp(X[:, 2], *np.array(m["x"], float).T), X[:, 1]-m["y"][0], m["y"][1]-X[:, 1], X[:, 2]-m["z"][0], m["z"][1]-X[:, 2]])
-if "mirrors" in C and not MIRRORS: print("mirrors", end=": "); repaint(mirror(c) > 0, BLACK)
+if "mirrors" in C: print("mirrors", end=": "); repaint(mirror(c) > 0, PAINT)      # owner rule: always the body colour, whatever Meshy painted there
 for b in C["badges"]: print(b["name"], end=": "); repaint(box(*b["box"]), FILL[b["fill"]])
 for sy in (1, -1) if not bpy.context.scene.get("fused") else ():      # red brake smears inside the wheel wells (cut-out wheels: the wells are already black, the arch is narrower)
     repaint((np.hypot(c[:, 1]-1.4*sy, c[:, 2]) < .42) & (c[:, 2] < .37) & (abs(c[:, 0]) < .955), BLACK)
@@ -216,7 +216,7 @@ def carve(fn, fsel, yes, minarea=0):
     part[m] = yes; print(yes, m.sum(), "area", area()[m].sum().round(3))
 cc = lambda: P[tri].mean(1)
 trim = lambda: part == "Trim"
-if "mirrors" in C:                                                     # a part of their own on each front door, in the trim colour
+if "mirrors" in C:                                                     # body colour; lowpoly.py reduces them on their own and joins them to the doors' paint
     for s, n in ((-1, "L"), (1, "R")): carve(lambda: mirror(P)*(P[:, 0]*s > 0), lambda: np.isin(part, ("Paint", "Trim")) & (cc()[:, 0]*s > .7), "Mirror"+n, .002)
 # wing: everything black above the hatch surface
 W_ = C.get("wing")

@@ -61,12 +61,12 @@ Three hints when it guesses wrong, after `propose <Car>` (without them nothing c
 - Two doors (one long door is found by itself; otherwise): delete `rear`, `belt_rear`, `window_rear` under `doors` and the hinges `Door_RL`, `Door_RR`. `mid` is then the door's back edge.
 - A badge it missed: add a box to `badges` (`x0, x1, y0, y1, z0, z1`, `fill` = `paint` or `black`; `flatten` only if it is raised). Plain repaints go in `specks`; `"exact": true` cuts them off at the box edge instead of at the nearest triangle, and their `fill` may also be a colour, like `[0.01, 0.01, 0.01]`. With `outline` (|x|, z) or `side` (y, z) an exact speck fills that polygon inside its box.
 - Lamps in the colour of the paint: correct `outline` (points `|x|, z`; separate lamps: a list of outlines).
+- `mirrors` (owner rule, `propose` writes it for every new car): side mirrors are never separate pieces. They are body colour, glass included, and part of the paint of `Door_FL` / `Door_FR`, whose overlay covers them. Everything in the box `y`, `z` that is farther out than the line `x` [[z, |x|], ...] is mirror: reduced on its own (`triangles.MirrorL`, `MirrorR`, 220 each) and then welded to the door. The 7.2-stud limit counts the body without the mirrors, 7.6 studs counts them too. Dark remains at a mirror's foot: an exact speck. Only the Kaze RS and the Kuro have no `mirrors`; theirs are still black, in `Door_F*_Trim`.
 - Opt-in extras (a car without the key is built exactly as before; examples in the Kuro's `car.json`):
   - `clean_glass_edges`: smooth window outlines (corners are rounded) with a black `frame` in metres. `side` in (y, z), both sides alike; `top` in (|x|, y) for windscreen and rear window, from the middle outwards and back.
   - `clean_sill_edge`: a straight paint/black line at height `z` between the wheels, with clean paint up to `paint` metres above it.
   - `clean_glass_edges.bars`: polygons inside those outlines that stay black, such as the bar between two side windows. `side` in (y, z), `top` in (|x|, y). Make a bar about 8 cm wide, thinner ones get pinched.
   - `glass.rear.outline`: the rear window as one outline in (|x|, y), when the lid starts below it.
-  - `mirrors`: cuts the mirrors off as `Door_FL_Mirror` and `Door_FR_Mirror` (trim colour, they swing with the doors). Everything in the box `y`, `z` that is farther out than the line `x` [[z, |x|], ...]. The 7.2-stud limit then counts the body alone, and 7.6 studs counts the mirrors too.
   - `clean_arch` (fused wheels only): per axle, `F` or `R`, the fender ends in a circle of `radius` metres around the wheel with a new black liner behind it. `x` is how far out the old wheel is cut away.
   - `wheel_cut_margin` (fused wheels only): metres per axle, for loose tyre bits the normal cut leaves behind, such as with steered front wheels.
   - `chrome`: bumper outlines in (|x|, z) between two `y`. They become the part `Chrome`: bright metal, never in the shop's colour.
@@ -79,7 +79,6 @@ Three hints when it guesses wrong, after `propose <Car>` (without them nothing c
   - `side_lamps`: small lamps on both flanks, `outline` in (y, z) and `colour`. They stay in the trim part and do not glow. `x` (default 0.55): only trim farther out than this gets the colour; raise it when the wheel arch behind the lamp turns that colour too.
   - `exhaust`: round tips, each with `x`, `z`, `radius` and `y` (rear end, front end): bright metal (part `Chrome`), black inside.
   - `swing_gap`: metres, like 0.002. Takes the edges of the doors and the lid back by that much and moves the last points that still touch, so they touch nothing from closed to open.
-  - `mirrors.paint`: `true` makes the mirrors body colour: `Door_FL_Mirror` and `Door_FR_Mirror` then get an overlay each and the shop must colour them like the doors.
   - `glass.calm`: `true` shades the windscreen as one smooth surface, so its bumps do not glint. The shape stays. Only the glass ahead of the doors' back edge.
   - `paint.clean_trim`: for white cars, a brightness like 0.2: anything brighter in the trim texture is paint that bled in and turns black.
   - `clean_normals`: true shades the reduced painted parts from the dense surface around each point, so folded edges cannot leave dark or bright wedges on the big triangles next to them. Try this before `smooth_body`.

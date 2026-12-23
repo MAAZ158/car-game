@@ -21,6 +21,8 @@
   {"name": "mark on the boot lid", "box": [-0.0684, 0.0781, -9, -2.1, 0.6, 0.655], "fill": "paint"},
   {"name": "rear number plate, blank", "box": [-0.1465, 0.1465, -9, -2.18, 0.165, 0.325], "fill": "black"}],
  "specks": [
+  {"name": "left mirror foot", "box": [-9, -0.82, 0.36, 0.5, 0.57, 0.655], "exact": true},
+  {"name": "right mirror foot", "box": [0.82, 9, 0.36, 0.5, 0.57, 0.655], "exact": true},
   {"name": "mark on the bonnet, rear left", "box": [-0.4005, -0.2832, 0.88, 1.0, 0.6, 0.75], "exact": true},
   {"name": "mark on the bonnet, middle left", "box": [-0.4298, -0.3321, 1.4, 1.7, 0.58, 0.72], "exact": true},
   {"name": "mark on the bonnet, front left", "box": [-0.7228, -0.6251, 1.75, 2.1, 0.47, 0.515], "exact": true},
@@ -152,7 +154,6 @@
   {"x": 0.6446, "above": [[-2.3, 0.662], [-2.05, 0.667], [-1.935, 0.683]]},
   {"x": 0.7228, "above": [[-2.3, 0.65], [-1.935, 0.657]]}],
  "mirrors": {
-  "paint": true,
   "y": [0.17, 0.52],
   "z": [0.59, 0.8],
   "x": [[0.59, 0.879], [0.6, 0.8673], [0.62, 0.8419], [0.64, 0.8263], [0.66, 0.8107], [0.68, 0.8038], [0.74, 0.7843], [0.76, 0.7765], [0.8, 0.7618]]},

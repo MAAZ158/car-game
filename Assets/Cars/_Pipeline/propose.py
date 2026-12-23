@@ -154,6 +154,15 @@ if four: DOOR["window_rear"] = pillar(rt[0]+.03, -.05, .35); DOOR["belt_rear"] =
 else: del DOOR["rear"]
 fo = O["front"]; half = np.nanmax(np.where(o.paint & (abs(o.B-zb+.03) < .02)[None] & o.box(-.3, .6, -1, 9), abs(o.X[..., 0]), np.nan)); mir = P[(abs(P[:, 0]) > half+.04) & (P[:, 2] > zb-.07) & (P[:, 1] > 0) & (P[:, 1] < 1.2)]
 if len(mir): DOOR["mirror"] = {"y": [round(float(np.percentile(mir[:, 1], 1)-.04), 3), round(float(mir[:, 1].max()+.02), 3)], "z": [round(float(mir[:, 2].min()-.02), 3), round(float(mir[:, 2].max()+.02), 3)], "x": round(float(half-.01), 3)}
+# owner rule: mirrors are body colour and part of the doors' paint (README: mirrors). Inner limit = the body's side just behind the mirror, a little farther out
+MIRROR = {}
+if len(mir):
+    (y0, y1), (z0, z1) = DOOR["mirror"]["y"], DOOR["mirror"]["z"]; behind = (o.A > y0-.06) & (o.A < y0+.02); line_ = []
+    for z in np.arange(z0, z1+.02, .02):
+        x = np.where(o.hit & behind[:, None] & (abs(o.B-z) < .012)[None], abs(o.X[..., 0]), 0).max()
+        if x: line_.append([round(float(z), 3), round(float(min(x+.012, line_[-1][1] if line_ else 9)), 3)])
+    if line_: MIRROR = {"mirrors": {"y": [round(y0-.01, 3), round(y1+.02, 3)], "z": [z0, round(z1+.02, 3)], "x": line_}}
+if not MIRROR: note("CHECK no side mirrors found: add \"mirrors\" to car.json by hand, they must be part of the doors' paint")
 # ---- lamps ----
 LAMPS = {}; OUT3 = {}
 def outline(p):
@@ -281,6 +290,7 @@ car = {"name": CAR.replace("_", " "), "file": CAR, "rarity": "to be decided by t
        "glass": {"tone": round(tone, 3), "z": round(zb-.1, 3), "y": round(float(o.A[ys.min()]-.1), 3), "mirror": [DOOR["mirror"]["x"]-.02 if "mirror" in DOOR else 9, .55], "rear": {"half_width": round(hw-.035, 3), "x": round(hw+.06, 3), "y": [round(tail, 3), round(wy0+.25, 3)], "z": round(split_z+.014, 3), "islands": [round(tail+.1, 3), round(wy0-.05, 3), round(split_z+.055, 3)]}},
        "doors": {k: side_(v) if k in ("front", "mid", "rear") else v if k == "mirror" else r3(v) for k, v in DOOR.items()}, "tailgate": TG,
        "cabin": {"belt": [round(zb-.047, 3), round(zb+.073, 3)], "inner_x": .62, "firewall": [round(fy-.08, 3), round(fy, 3), round(zb-.017, 3)], "boot": [round(tail+.33, 3), round(split_z-.04, 3)], "lining": [round(zb+.013, 3), -2.1, .95], "pillar_z": num([-.03, .2, .42, zb-.047, zb+.053, (zb+roof)/2, roof-.02])}, "hinges": HG}
+car.update(MIRROR)
 if gg < gt: car["glass"]["darker"] = True
 if len(low_black) > 100 and np.percentile(low_black, 70) > -.2: car["splitter"] = [round(float(Y1-.46), 3), round(float(np.percentile(low_black, 70)), 3)]
 xm = re_.group(1).decode() if (re_ := __import__("re").search(rb'ContentID[="> ]+([0-9a-f-]{36})', open(source("*_texture.png"), "rb").read())) else ""; car["source"]["content_id"] = xm

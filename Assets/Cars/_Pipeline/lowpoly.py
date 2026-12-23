@@ -7,11 +7,18 @@ import bmesh, collections, doors, interior, seams
 scn = bpy.context.scene; D = bpy.data
 TARGET = {"Paint": 6900, "Trim": 5350, "Glass": 420, "Wing": 800, "LensL": 90, "LensR": 90, "HeadlightL": 100, "HeadlightR": 100,
           "TaillightL": 110, "TaillightR": 110, "ReverseL": 30, "ReverseR": 30, "Chrome": 900, "Tailgate": 750, "Tailgate_T": 260, "Tailgate_G": 130, "MirrorL": 220, "MirrorR": 220}
-NAME = {"Paint": "Body_Paint", "Trim": "Trim_Black", "LensL": "Light_HousingL", "LensR": "Light_HousingR", "Tailgate_T": "Tailgate_Trim", "Tailgate_G": "Tailgate_Glass", "MirrorL": "Door_FL_Mirror", "MirrorR": "Door_FR_Mirror"}
+NAME = {"Paint": "Body_Paint", "Trim": "Trim_Black", "LensL": "Light_HousingL", "LensR": "Light_HousingR", "Tailgate_T": "Tailgate_Trim", "Tailgate_G": "Tailgate_Glass"}
 for w in ("FL", "FR", "RL", "RR"):
     TARGET.update({"Door"+w: 480, "Door"+w+"_T": 330 if w[0] == "F" else 130, "Door"+w+"_G": 90}); NAME.update({"Door"+w: "Door_"+w, "Door"+w+"_T": "Door_"+w+"_Trim", "Door"+w+"_G": "Door_"+w+"_Glass"})
 TARGET.update(C.get("triangles", {})); TARGET = {k: v for k, v in TARGET.items() if "HP_"+k in D.objects}          # car.json can change a budget; a part the car does not have is skipped
-PAINT = [k for k in ("Paint", "DoorFL", "DoorFR", "DoorRL", "DoorRR", "Tailgate")+("MirrorL", "MirrorR")*bool(MIRRORS) if k in TARGET]                                             # every part the shop colours
+PAINT = [k for k in ("Paint", "DoorFL", "DoorFR", "DoorRL", "DoorRR", "Tailgate") if k in TARGET]                                             # every part the shop colours
+def add_mirror(o, w):
+    """a side mirror becomes part of its door's paint: joined and welded; the face attribute "mirror" tells doors.py and checks.py which faces it is"""
+    for m, v in ((o.data, False), (w.data, True)): m.attributes.new("mirror", 'BOOLEAN', 'FACE').data.foreach_set("value", np.full(len(m.polygons), v))
+    active(o); w.select_set(True); bpy.ops.object.join(); bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5); bm.to_mesh(o.data); bm.free()
+def texels(uv, H, pad):
+    """rows and columns of the texels in and around one triangle of an H x H texture"""
+    a = np.array(uv)*H; lo, hi = np.floor(a.min(0)-pad-1).astype(int).clip(0), np.ceil(a.max(0)+pad+1).astype(int).clip(0, H); gx, gy = np.meshgrid(np.arange(lo[0], hi[0]), np.arange(lo[1], hi[1])); k = seams.sdf(np.stack([gx.ravel()+.5, gy.ravel()+.5], 1), a) > -pad; return gy.ravel()[k], gx.ravel()[k]
 def active(o):
     bpy.ops.object.select_all(action='DESELECT'); o.hide_set(False); o.select_set(True); bpy.context.view_layer.objects.active = o
 # nearest high-poly normal, so decimated parts keep the original shading across the part borders
@@ -19,7 +26,7 @@ hp = D.objects["HP_All"].data; n = len(hp.vertices); hc = np.empty(n*3); hp.vert
 hn = np.empty(n*3); hp.attributes["hpn"].data.foreach_get('vector', hn); hn = hn.reshape(-1, 3)
 kd = KDTree(n); [kd.insert(c, i) for i, c in enumerate(hc)]; kd.balance()
 out = {}
-for key, tgt in TARGET.items():
+for key, tgt in list(TARGET.items()):
     s = D.objects["HP_"+key]; o = s.copy(); o.data = s.data.copy(); o.name = NAME.get(key, key); o.data.name = o.name; scn.collection.objects.link(o); active(o)
     if key == "Trim":                                                  # the flat underside and wheel wells need almost no triangles
         bm = bmesh.new(); bm.from_mesh(o.data)
@@ -30,6 +37,7 @@ for key, tgt in TARGET.items():
     vg.add(np.where(lk < .5)[0].tolist(), 1, 'REPLACE'); vg.add(np.where(lk >= .5)[0].tolist(), 0, 'REPLACE'); m.vertex_group = "free"
     bpy.ops.object.modifier_apply(modifier="d")
     for a in [a.name for a in o.data.attributes if a.name in ("hpn", "lock")]: o.data.attributes.remove(o.data.attributes[a])
+    if key[:5] == "DoorF" and "Mirror"+key[5:] in out: del TARGET["Mirror"+key[5:]]; add_mirror(o, out.pop("Mirror"+key[5:]))
     o.vertex_groups.clear(); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=.004, area_weight=.3); bpy.ops.object.mode_set(mode='OBJECT')
     out[key] = o; print("LP", o.name, len(o.data.polygons))
@@ -71,7 +79,7 @@ if C["glass"].get("calm"):                                             # windscr
     me.normals_split_custom_set_from_vertices(n.tolist()); me.update()
 if C.get("clean_normals"):                                             # painted parts: a folded edge must not shade the big triangles next to it
     import reshape
-    reshape.clean([out[k].data for k in PAINT], [D.objects["HP_"+k].data for k in PAINT])
+    reshape.clean([out[k].data for k in PAINT], [D.objects["HP_"+k].data for k in PAINT+["MirrorL", "MirrorR"] if "HP_"+k in D.objects])
 if "flat_panels" in C:
     import reshape
     for k in ("Trim", "Tailgate_T"): reshape.shade(out[k].data, json.loads(scn["flat_panels"]))
@@ -121,6 +129,9 @@ for k in PAINT:
             gx, gy = np.meshgrid(np.arange(lo[0], hi[0]), np.arange(lo[1], hi[1])); g = np.stack([gx+.5, gy+.5], -1)-A; tt = np.clip(g@d/(d@d+1e-9), 0, 1); dist = np.linalg.norm(g-tt[..., None]*d, axis=-1)
             if shut: ln[gy, gx] = np.maximum(ln[gy, gx], .85*np.clip(hw+.5-dist, 0, 1))
             else: fr[gy, gx] = np.minimum(fr[gy, gx], np.clip(dist-hw+.5, 0, 1))                          # Meshy's ragged dark fringe next to glass, lamps and trim
+    if "mirror" in me.attributes:                                      # owner rule: side mirrors are all body colour, so nothing dark on them
+        for p, m in zip(me.polygons, me.attributes["mirror"].data):
+            if m.value: al[texels([uvl[i].uv for i in p.loop_indices], H, 1)] = 0
     ov[..., :3] = .02; ov[..., 3] = np.maximum(al*fr, ln); save(ov, NAME.get(k, k).replace("_Paint", "")+"_Overlay")
 t = px(it)[..., :3]; k = np.clip((t@PW-C["paint"].get("clean_trim", .06))/.1, 0, 1)[..., None]*(abs(PW.sum()) < 1e-6 or "clean_trim" in C["paint"]); t = t*(1-k)+np.array(C["black"])*k     # no paint colour left in the trim
 t[..., 1:] = np.minimum(t[..., 1:], t[..., :1]+.012)                   # and no bluish cast (edge fringes, the panel in the lower grille)
@@ -130,8 +141,7 @@ for l in C.get("side_lamps", []):                                      # their o
     me = out["Trim"].data; uvl = me.uv_layers[0].data; p = [p for p in me.polygons if abs(p.center.x) > l.get("x", .55)]; q = seams.sdf(np.array([p_.center[1:] for p_ in p]), seams.rounded(l["outline"])) > 0
     if not q.any(): raise SystemExit("STOP: side lamp %r in car.json is not on the body" % l["name"])
     for p_ in [a for a, b in zip(p, q) if b]:
-        a = np.array([uvl[i].uv for i in p_.loop_indices])*1024; lo, hi = np.floor(a.min(0)-3).astype(int).clip(0), np.ceil(a.max(0)+3).astype(int).clip(0, 1024); gx, gy = np.meshgrid(np.arange(lo[0], hi[0]), np.arange(lo[1], hi[1]))
-        k = seams.sdf(np.stack([gx.ravel()+.5, gy.ravel()+.5], 1), a) > -2; t[gy.ravel()[k], gx.ravel()[k]] = l["colour"]
+        t[texels([uvl[i].uv for i in p_.loop_indices], 1024, 2)] = l["colour"]
 save(np.dstack([t, np.ones((1024, 1024))]), "Trim_Color")
 
 # ---- shared wheels + interior (library.py) ----
