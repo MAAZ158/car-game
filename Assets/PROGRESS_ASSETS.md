@@ -3,6 +3,27 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Map M4c: temple paths moved off the court walls, data v5.5 (branch `map-v2`)
+- **Time:** about 10 min. `BuildKiriBuildings` run as it is: 72 finished buildings, 0 placeholders, 3 terraces, 2 temple courts, 52 lamps.
+  Parts 131,706 → 131,743. Texture packs: 488 of 488.
+- **Check 1, walls, lamps and path edges:**
+  - **Walls: PASS.** None on a path in `M001` or `M011`; nearest 9.5 studs from a path's middle line.
+  - **Lamps: PASS.** One lamp's collision box reaches 0.23 over the edge of a path at (2604, −2266), its foot doesn't.
+  - **Path edges: small FAIL.** At `M011`'s eastern way in both edges still end on the round end of the street (`BendDisc`), near (2866..2871, −2352..−2356)
+    and (2878..2883, −2367..−2370). They are at most 0.3 high. All other edges stay off the streets.
+- **Check 2, pagoda: PASS.** It stands fully on the shorter terrace (1.3 studs left in front), the steps reach the ground, the last one 0.3 high.
+- **Check 3, drives:**
+  - **On the exact middle line: PASS.** A car-sized box (8 x 17) moved along all four routes touches nothing; at least 4 studs of side room in `M011`, 6 in `M001`.
+  - **`M011` west to east at 45: FAIL.** The KestrelGT bot slides wide in the S-bend in front of the pagoda and hits the pillar at (2690, −2245), as the path points
+    at the pillar and then turns away within about 40 studs. By speed: **45 hits it, 40 scrapes it, 35 and 30 are clean** (worst jolt 0.55).
+  - **`M011` east to west at 45,** braking to 22 for sharp bends: arrived, worst jolt 1.03; brushed the pillar at (2592, −2294) and a lamp near (2803, −2275).
+    Without braking it hit that lamp hard.
+  - **`M001` once round at 45,** braking for sharp corners: arrived; the new south-east corner is clean. It touched the wall only in the near U-turn from the ring
+    to the northern way out (2681, −2001), and one lamp at a ring corner (2535, −1976).
+- **For the map Claude:** a straighter line in front of the pagoda (or no pillar there) would make 45 work; the two edge ends above need about 6 studs more.
+- **Previews:** `Assets/Previews/2026-12-23_map-M4c/` 01–02. Backup: `2026-12-23_M4c_before.rbxm`.
+- **Next:** the owner saves (File → Save) and tries the test street and both courts on a phone.
+
 ## 2026-12-23 — Map M4b: two temple courts, M008's new end, data v5.4 (branch `map-v2`)
 - **Time:** about 35 min. No terrain import, no full rebuild. M4a was saved: it was still there after a Studio restart.
 - **Built:** 72 finished buildings (temples aren't counted), **0 placeholders**, 3 terraces, 2 temple courts, 73 trees, 39 lamps, 6 middles.

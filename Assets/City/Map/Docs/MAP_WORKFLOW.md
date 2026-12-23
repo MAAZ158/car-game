@@ -248,8 +248,8 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 | M1i | v4.10 | Mountain spring and stream above Ryusei Falls; fold-backs fixed and OSM-bound stubs kept in the data; corner patches | junction step FAIL: 48 pairs (0.02%) at 16 places, max 1.08; stream surface 4–14 below the expected height; all other gates pass; mini map 194,720 in 2 chunks |
 
 ### M4b results
-Data v5.4: two temple courts (`M001`, `M011`) on level terraces, and `M008`'s shortcut now clear of D36's pad. 131,706 parts. Open: the court wall stands
-on the paths at two places. Full numbers are in `Assets/PROGRESS_ASSETS.md`.
+Data v5.4: two temple courts (`M001`, `M011`) on level terraces, and `M008`'s shortcut now clear of D36's pad. 131,706 parts. The court wall stood
+on the paths at two places; M4c (data v5.5) moved the paths. Open: at 45 a car still slides into the pillar in front of the pagoda (35 is clean). Full numbers are in `Assets/PROGRESS_ASSETS.md`.
 - **Checks from above:** start rays higher than the walls (over 14 studs). A ray that starts inside a part doesn't see it.
 - **Frame rate:** Studio drops to 15 fps when its window isn't in front.
 
