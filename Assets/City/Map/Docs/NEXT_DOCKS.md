@@ -1,6 +1,6 @@
-# NEXT AFTER M6a: Map M6b: the container yard at Minato Docks. About 30–40 minutes
+# NEXT AFTER M6a2: Map M6b: the container yard at Minato Docks. About 30–40 minutes
 
-Written by the owner's map Claude, 23 Dec 2026. **Do this after `NEXT.md` (M6a, the Kaiko Bridge) is finished, saved and pushed.** No terrain, no BuildRoads run, only the checks listed.
+Written by the owner's map Claude, 23 Dec 2026. **Do this after `NEXT.md` (M6a2, bridge bars and the water at 0) is finished, saved and pushed.** The ship needs the water at 0: if its surface isn't between −2.5 and 0.5, stop and report. No terrain, no BuildRoads run, only the checks listed.
 
 ## What it is
 The owner approved this on 23 Dec. Pictures: `Assets/Previews/2026-12-23_map-docks-plan/` (cranes, warehouses and cars in them are stand-ins, **not part of this step**).

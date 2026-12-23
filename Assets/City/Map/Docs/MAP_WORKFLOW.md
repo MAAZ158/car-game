@@ -110,6 +110,7 @@ Assets/City/Map/
                           material; run before BuildKiriBuildings
     BuildKiriBuildings.luau  M4a/M4b: Kirigaoka's buildings, garden walls, lamps, middles, shortcuts, parking lots, temple courts; STREETS and
                           MIDDLES choose which (now only kg_014 and six middles)
+    RaiseSea.luau         M6a2: fills the bay and the sea up to Y 0; run after every terrain import
     BuildKaikoBridge.luau  M6a: the Kaiko Bridge model from ServerStorage.MapKit, its lights, the map's deck hidden; run after every BuildRoads run
     LevelPlots.luau       M3b: run after BuildDealerships; clears ground over each plot pad, skirts under its edges,
                           paves a driveway to the road (tagged MapV2Plot, replaced on a rerun)

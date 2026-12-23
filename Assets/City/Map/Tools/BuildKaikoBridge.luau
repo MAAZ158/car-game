@@ -11,7 +11,7 @@ local src = assert(kit and kit:FindFirstChild("Kaiko_Bridge"), "MapKit.Kaiko_Bri
 for _, p in CS:GetTagged(TAG) do
 	p:Destroy()
 end
-local CENTRE = Vector3.new(4433.3, -30, 1425) -- seabed under the middle
+local CENTRE = Vector3.new(4433.3, -30, 1425) -- the model's foot, 30 under the water (surface at 0, see RaiseSea.luau)
 local SOUTH, NORTH, TOWERS = 2691.7, 158.3, { 2058.4, 791.7 }
 
 -- The old towers, abutments and side walls go; BuildRoads no longer makes them.
@@ -57,6 +57,33 @@ for _, e in { { SOUTH, 8.1, 1 }, { NORTH, 14.2, -1 } } do -- end, road top there
 	p.Parent = root
 end
 
+-- Bars between the shore cables and the deck, like the ones in the middle of the bridge (owner, 23 Dec): 13 per cable, 52 in all.
+-- They sit at the model's own joints (every 42.2 studs). The cable is straight, from the tower top (226 high, X 39) to its anchor block at the shore.
+local PANEL = (SOUTH - NORTH) / 60
+local SHORES = { -- road top at joints 2 to 14, counted from the shore; road top at joint 1; the shore; the tower; direction
+	{ { 11.46, 13.13, 14.72, 16.40, 17.98, 19.56, 21.13, 22.62, 24.10, 25.58, 26.96, 28.32, 29.63 }, 9.78, SOUTH, TOWERS[1], -1 },
+	{ { 17.13, 18.55, 20.02, 21.48, 22.88, 24.22, 25.63, 26.95, 28.17, 29.39, 30.60, 31.79, 32.85 }, 15.68, NORTH, TOWERS[2], 1 },
+}
+local bars = 0
+for _, q in SHORES do
+	local anchorZ, anchorY = q[3] + q[5] * 36, q[2] + 5
+	for i, road in q[1] do
+		local z = q[3] + q[5] * PANEL * (i + 1)
+		local t = (z - q[4]) / (anchorZ - q[4]) -- 0 at the tower, 1 at the anchor
+		local cable = 226 + (anchorY - 226) * t
+		for _, s in { -1, 1 } do
+			local a, b = Vector3.new(CENTRE.X + s * 47, road - 0.5, z), Vector3.new(CENTRE.X + s * (39 + 8 * t), cable, z)
+			local p = Instance.new("Part")
+			p.Name, p.Size, p.Color, p.Material = "SideBar", Vector3.new(1.5, 1.5, (b - a).Magnitude), Color3.fromRGB(184, 186, 187), Enum.Material.SmoothPlastic
+			p.Anchored, p.CanTouch = true, false
+			p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+			p.CFrame = CFrame.lookAt((a + b) / 2, b, Vector3.zAxis)
+			p.Parent = root
+			bars += 1
+		end
+	end
+end
+
 -- Real lights: every second pair over the road and the two lower ones at each tower side (38 of the 74 in the model's notes).
 local lights = 0
 local function light(x: number, y: number, z: number)
@@ -86,4 +113,4 @@ for _, t in TOWERS do
 		light(CENTRE.X, 125, t + s)
 	end
 end
-return ("BuildKaikoBridge: %d old parts removed, %d deck parts hidden, %d lights"):format(removed, hidden, lights)
+return ("BuildKaikoBridge: %d old parts removed, %d deck parts hidden, %d side bars, %d lights"):format(removed, hidden, bars, lights)
