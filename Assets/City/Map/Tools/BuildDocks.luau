@@ -1,8 +1,8 @@
 --!nocheck
--- M6b: Minato Docks: container yard, eight warehouses, two cranes, ship, quay wall. Run in EDIT mode in CarGame_MapV2, and again after every BuildRoads run.
+-- M6b/M6c: Minato Docks, the whole waterfront from z 206 to 2724: container yards, warehouses, petrol station, cranes, ships, quay wall. Run in EDIT mode in CarGame_MapV2, and again after every BuildRoads run.
 -- Reads ServerStorage.MapV2Data.Docks (Data/docks.json as text) and copies models from ServerStorage.MapKit:
 -- Cargo_Container_Red, _Blue, _Yellow, _Green, Cargo_Ship, Streetlight_Single,
--- Dock_Warehouse, Dock_Warehouse_Drive, Quay_Crane (scaled to studs, WorldPivot at the foot, front towards -Z).
+-- Dock_Warehouse, Dock_Warehouse_Drive, Quay_Crane, Petrol_Station, and Sakura_Tree_B from ServerStorage.KiriKit (scaled to studs, WorldPivot at the foot, front towards -Z).
 -- A rerun replaces everything it made. The map's roads aren't changed: the paving lies 0.05 over Quay Road and Pier 3's land end.
 assert(game.PlaceId == 101347881120570, "BuildDocks: wrong place, only CarGame_MapV2 (101347881120570)")
 local CS, H, store = game:GetService("CollectionService"), game:GetService("HttpService"), game:GetService("ServerStorage")
@@ -28,7 +28,7 @@ local function part(name: string, size: Vector3, cf: CFrame, color: Color3, mat:
 	return p
 end
 local function place(name: string, cf: CFrame): Model?
-	local src = kit:FindFirstChild(name)
+	local src = kit:FindFirstChild(name) or (store:FindFirstChild("KiriKit") and store.KiriKit:FindFirstChild(name))
 	if not src then
 		missing[name] = (missing[name] or 0) + 1
 		return nil
@@ -62,17 +62,29 @@ end
 
 -- Old rails inside the yard and along the warehouses, and the walls of Pier 3 (and the ends of piers 2 and 4) as far as they stand on land
 local TOP, QX, Y = D.ground, D.quay_x, D.yard
+local MORE = D.more -- both ends of the waterfront, on sloping ground (docks_ends.py)
+local function onStrip(z: number): boolean
+	for _, q in MORE.west_rails do
+		if z > q[1] and z < q[2] then
+			return true
+		end
+	end
+	return false
+end
 local Z0, Z1 = Y[1][2], Y[#Y][2]
 for _, p in workspace.City:GetDescendants() do
 	if p:IsA("BasePart") and not p:IsDescendantOf(root) then
 		local c = p.Position
-		if p.Name == "GuardRail" and c.Z > Z0 - 4 and c.Z < Z1 + 4 and c.X > 3794 and c.X < QX + 6 then
+		if p.Name == "GuardRail" and c.Z > MORE.rails[1] and c.Z < MORE.rails[2] and c.X > 3794 and c.X < QX + 6 then
 			p:Destroy()
 			made.rails += 1
 		elseif p.Name == "GuardRail" and p:GetAttribute("RoadId") == "docks_rd" and c.Z > D.west[1][2] and c.Z < D.west[#D.west][2] and c.X < westEdge(c.Z) + 20 then
 			p:Destroy()
 			made.rails += 1
-		elseif p.Name == "DeckWall" and tostring(p:GetAttribute("RoadId")):match("^pier_") and c.Z > Z0 - 8 and c.Z < Z1 + 8 then
+		elseif p.Name == "GuardRail" and p:GetAttribute("RoadId") == "docks_rd" and onStrip(c.Z) and c.X < 3794 + 14 then
+			p:Destroy()
+			made.rails += 1
+		elseif p.Name == "DeckWall" and tostring(p:GetAttribute("RoadId")):match("^pier_") then
 			local dir, half = p.CFrame.LookVector, p.Size.Z / 2 -- walls run along their Z
 			local a, b = c + dir * half, c - dir * half
 			if a.X > b.X then
@@ -145,15 +157,40 @@ slope(Vector3.new(BACK, TOP, wz1), Vector3.new(W[#W][1], TOP, wz1), Vector3.new(
 
 -- The quay: the rough bank in front of the yard goes, a straight concrete wall with rubber fenders stands there instead.
 -- It also closes the air pockets under the ground behind it. Blocks on the 4-stud terrain grid.
-local gz0, gz1 = math.ceil(Z0 / 4) * 4, math.floor(Z1 / 4) * 4
-for z = gz0, gz1 - 4, 64 do
-	local len = math.min(64, gz1 - z)
-	terrain:FillBlock(CFrame.new(3976, -6, z + len / 2), Vector3.new(48, 52, len), Enum.Material.Air) -- down to -32 first (water only fills air), and 4 behind the wall's face, or earth bulges through it
+local function height(z: number): number -- top of the quay
+	for i = 2, #D.quay do
+		local a, b = D.quay[i - 1], D.quay[i]
+		if z >= a[1] and z <= b[1] then
+			return a[2] + (b[2] - a[2]) * (z - a[1]) / (b[1] - a[1])
+		end
+	end
+	return if z < D.quay[1][1] then D.quay[1][2] else D.quay[#D.quay][2]
+end
+local WALL0, WALL1 = MORE.wall[1], MORE.wall[2]
+for z = math.ceil(WALL0 / 4) * 4, WALL1 - 4, 64 do
+	local len = math.min(64, math.floor(WALL1 / 4) * 4 - z)
+	terrain:FillBlock(CFrame.new(3976, 4, z + len / 2), Vector3.new(48, 72, len), Enum.Material.Air) -- from -32 up to 40 first (water only fills air), and 4 behind the wall's face, or earth bulges through it
 	terrain:FillBlock(CFrame.new(3978, -16, z + len / 2), Vector3.new(44, 32, len), Enum.Material.Water)
 end
-for k = 0, 1 do
-	local len = (Z1 - Z0) / 2
-	part("QuayWall", Vector3.new(3, 41, len), CFrame.new(QX - 1, TOP - 1.05 - 20.5, Z0 + len * (k + 0.5)), Color3.fromRGB(122, 121, 116), Enum.Material.Concrete)
+for z = WALL0, WALL1 - 1, 48 do
+	local z1 = math.min(z + 48, WALL1)
+	local a, b = Vector3.new(QX - 1, height(z) - 1, z), Vector3.new(QX - 1, height(z1) - 1, z1)
+	local tall = math.max(a.Y, b.Y) + 34
+	part("QuayWall", Vector3.new(3, tall, (b - a).Magnitude + 0.1), CFrame.lookAt((a + b) / 2, b) * CFrame.new(0, -tall / 2, 0), Color3.fromRGB(122, 121, 116), Enum.Material.Concrete)
+end
+
+-- Paving on sloping ground: [x0, x1, z0, z1, height at (x0,z0), (x1,z0), (x0,z1), (x1,z1), thickness]
+for i, t in MORE.tiles do
+	local x0, x1, z0, z1 = t[1], t[2], t[3], t[4]
+	local mid = Vector3.new((x0 + x1) / 2, (t[5] + t[6] + t[7] + t[8]) / 4, (z0 + z1) / 2)
+	local right = Vector3.new(x1 - x0, (t[6] + t[8] - t[5] - t[7]) / 2, 0)
+	local back = Vector3.new(0, (t[7] + t[8] - t[5] - t[6]) / 2, z1 - z0)
+	local up = back:Cross(right).Unit
+	local cf = CFrame.fromMatrix(mid, right.Unit, up, right.Unit:Cross(up))
+	part("Paving", Vector3.new(right.Magnitude + 0.04, t[9], back.Magnitude + 0.04), cf * CFrame.new(0, -t[9] / 2, 0), TONES[(i + i // 3) % 3 + 1], Enum.Material.Concrete)
+	-- keep 4 off the back edge of the strips, so no ditch opens beside them
+	local cut = if x0 <= D.west_back + 1 then 4 else 0
+	terrain:FillBlock(cf * CFrame.new(cut / 2, 2.5, 0), Vector3.new(right.Magnitude - cut, 11, back.Magnitude), Enum.Material.Air)
 end
 
 -- Edge: a low wall you can see, and an invisible one above it, so no car falls into the bay (owner, 23 Dec)
@@ -177,21 +214,12 @@ local function mouth(z: number): boolean -- a pier starts here
 	end
 	return false
 end
-local function height(z: number): number
-	for i = 2, #D.quay do
-		local a, b = D.quay[i - 1], D.quay[i]
-		if z >= a[1] and z <= b[1] then
-			return a[2] + (b[2] - a[2]) * (z - a[1]) / (b[1] - a[1])
-		end
-	end
-	return if z < D.quay[1][1] then D.quay[1][2] else D.quay[#D.quay][2]
-end
 local start: number? = nil
-for z = 204, 2692, 2 do -- the whole quay; the visible wall only along the yard, Quay Road has its rails elsewhere
-	local stop = mouth(z) or z == 2692 or (start and z - start >= 48) or z == math.floor(Z0 / 2) * 2 or z == math.floor(Z1 / 2) * 2
+for z = 206, 2692, 2 do -- the whole quay
+	local stop = mouth(z) or z == 2692 or (start and z - start >= 48)
 	if start and stop then
 		if z - start >= 2 then
-			edge(Vector3.new(QX, height(start), start), Vector3.new(QX, height(z), z), start >= Z0 - 2 and z <= Z1 + 1)
+			edge(Vector3.new(QX, height(start), start), Vector3.new(QX, height(z), z), true)
 		end
 		start = nil
 	end
@@ -199,7 +227,7 @@ for z = 204, 2692, 2 do -- the whole quay; the visible wall only along the yard,
 		start = z
 	end
 end
-for z = Z0 + 24, Z1 - 24, 48 do
+for z = 240, 2680, 48 do
 	if not mouth(z) then
 		part("Fender", Vector3.new(1.6, 9, 3), CFrame.new(QX + 0.6, 2, z), Color3.fromRGB(28, 28, 30), Enum.Material.SmoothPlastic)
 	end
@@ -234,6 +262,63 @@ for _, z in D.cranes do -- front, the long arm, towards the water
 	local p = Vector3.new(D.crane_x, TOP, z)
 	if place("Quay_Crane", CFrame.lookAt(p, p + Vector3.xAxis)) then
 		made.cranes += 1
+	end
+end
+-- The same at both ends, on the slope. "tilt" leans a model with the ground: rise per stud along X and Z.
+local function tilt(x: number, y: number, z: number, sx: number, sz: number): CFrame
+	local right, back = Vector3.new(1, sx, 0).Unit, Vector3.new(0, sz, 1).Unit
+	local up = back:Cross(right).Unit
+	return CFrame.fromMatrix(Vector3.new(x, y, z), right, up, right:Cross(up))
+end
+for _, c in MORE.containers do -- x, ground, z, level, turned, colour, slope X, slope Z
+	local cf = tilt(c[1], c[2], c[3], c[7], c[8]) * CFrame.new(0, c[4] * 9.25, 0) * CFrame.Angles(0, math.pi * c[5], 0)
+	if place("Cargo_Container_" .. COLOURS[c[6]], cf) then
+		made.containers += 1
+	end
+end
+for _, b in MORE.bases do -- x, top, z, look x, look z, width, depth, height: level concrete under a warehouse, like a loading dock
+	local p = Vector3.new(b[1], b[2], b[3])
+	local cf = CFrame.lookAt(p, p + Vector3.new(b[4], 0, b[5]))
+	part("WarehouseBase", Vector3.new(b[6], b[8], b[7]), cf * CFrame.new(0, -b[8] / 2 - 0.02, 0), EDGE, Enum.Material.Concrete)
+	part("WarehouseBaseStripe", Vector3.new(b[6] + 0.1, 0.5, 0.2), cf * CFrame.new(0, -0.5, -b[7] / 2), STRIPE, Enum.Material.SmoothPlastic)
+end
+for _, w in MORE.items do -- model, x, y, z, look x, look z, (slope X, slope Z)
+	local p = Vector3.new(w[2], w[3], w[4])
+	local look = Vector3.new(w[5], 0, w[6])
+	local cf = CFrame.lookAt(p, p + look)
+	if w[7] then
+		cf = tilt(p.X, p.Y, p.Z, w[7], w[8]) * CFrame.lookAt(Vector3.zero, look)
+	end
+	if place(w[1], cf) and w[1] ~= "Petrol_Station" then
+		made.warehouses += 1
+	end
+end
+for _, q in MORE.cranes do
+	local p = Vector3.new(q[1], q[2], q[3])
+	if place("Quay_Crane", CFrame.lookAt(p, p + Vector3.xAxis)) then
+		made.cranes += 1
+	end
+end
+for _, q in MORE.ships do
+	place("Cargo_Ship", CFrame.new(q[1], q[2], q[3]))
+end
+for i, t in MORE.trees do
+	local bed = part("TreeBed", Vector3.new(7, 1, 7), CFrame.new(t[1], t[2] + 0.1, t[3]), Color3.fromRGB(74, 60, 48), Enum.Material.Ground)
+	bed.CanCollide = false
+	place("Sakura_Tree_B", CFrame.new(t[1], t[2], t[3]) * CFrame.Angles(0, i * 2.4, 0))
+end
+local grass = RaycastParams.new()
+grass.FilterType, grass.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { terrain }
+for i, t in MORE.grass_trees do
+	local hit = workspace:Raycast(Vector3.new(t[1], 60, t[2]), Vector3.new(0, -70, 0), grass)
+	if hit then
+		place("Sakura_Tree_B", CFrame.new(hit.Position) * CFrame.Angles(0, i * 2.4, 0))
+	end
+end
+for _, l in MORE.lamps do -- x, ground, z, where the arm points along X
+	local p = Vector3.new(l[1], l[2], l[3])
+	if place("Streetlight_Single", CFrame.lookAt(p, p + Vector3.new(l[4], 0, 0))) then
+		made.lamps += 1
 	end
 end
 local lamps = table.clone(D.lamps)

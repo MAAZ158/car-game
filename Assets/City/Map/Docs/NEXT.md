@@ -1,59 +1,48 @@
-# NEXT: Map M6b: Minato Docks. About 50–60 minutes
+# NEXT: Map M6c: the rest of Minato Docks. About 50–60 minutes
 
-Written by the owner's map Claude, 23 Dec 2026, after M6a2 (`8f78d03`): water and bars are exactly right, thank you. This replaces `NEXT_DOCKS.md`. **No BuildRoads run. A little terrain (in the script, below). Only the checks listed.**
+Written by the owner's map Claude, 23 Dec 2026, after M6b (`47b82ec`). Excellent work on the docks, and your three changes to `BuildDocks.luau` are kept. **No BuildRoads run. One new model. Only the checks listed.**
+
+## Why
+The owner saw that the docks stand empty north of Pier 2, on both sides of Docks Road. My plan had left that out, and the ground south of Pier 4 too. He wants the whole waterfront finished in the same design.
 
 ## What it is
-Pictures: `Assets/Previews/2026-12-23_map-docks-final/`.
-- **Container yard** between Docks Road and the water, Pier 2 to Pier 4: concrete 0.05 over Quay Road, 305 containers in four rows (one or two high, 14 spots three high), 20 street lamps.
-- **One cargo ship** between Pier 2 and 3, scenery.
-- **Two cranes** at the water, z 1600 and 1840. Cars drive between their legs.
-- **Eight warehouses** on a paved strip along the other side of Docks Road: three `Dock_Warehouse_Drive` in a row at the north end, so cars race through all three in one straight line, then 86 studs of room to turn, then five closed `Dock_Warehouse`. Seven more lamps.
-- **Quay wall:** the rough bank of earth in front of the yard goes (it would stick into the ship), a straight concrete wall with rubber fenders stands there instead. It also closes the air pockets you found there. The pockets at the bridge ends stay: nobody sees them.
-- **No car may fall into the bay:** a low wall along the yard, an invisible one above it along the whole quay and round all four piers.
+Pictures, rendered from the script's own output: `Assets/Previews/2026-12-23_map-docks-complete/`.
+- **North, Pier 1 to Pier 2 (z 382 to 892):** a second container yard and a second cargo ship at z 640.
+- **North of Pier 1 (z 206 to 338):** an open paved lookout with six cherry trees and a view of the bridge; seven more trees on the triangle between the roads.
+- **South, Pier 4 to z 2540:** container yard, cranes at z 2160 and 2420, seven cherry trees at the end.
+- **West side of Docks Road:** six more closed warehouses and the petrol station (z 2372).
+- **Quay wall, fenders, low yellow wall and the invisible one** along the whole quay, z 206 to 2692.
+- **Your two tight spots:** three containers beside the crane at z 1600 are gone, the lamp at z 1872 stands at the edge of Docks Road.
+
+**The ground slopes here**, from 25 down to 8. So the new paving is made of tilted plates that follow it, containers lean with the ground (6 % at most), and warehouses stand on level concrete bases like loading docks, up to 6 high at the lower end.
 
 ## Files
-`Data/docks.json` v2 and `Tools/BuildDocks.luau`. I ran it outside Studio with a mock API; copying the models and the terrain part haven't run in Studio yet. **Run it again after every BuildRoads run.** A rerun replaces everything it made.
+`Data/docks.json` **v3** (33 KB, new part `more`) and `Tools/BuildDocks.luau`. The script ran in my mock: 480 containers, 14 warehouses, 4 cranes, 49 lamps, 743 own parts, nothing missing. The terrain part and the tilted plates haven't run in Studio yet.
 
 ## Rules
-Only place 101347881120570; **STOP** if `PlaceId == 118121598057756`. Branch `map-v2`, **pull first**. `src/` untouched, never delete `ServerStorage.OldMap`, don't publish. Ask whether M6a2 was saved, then back up, **with the terrain** as you did last time: `G:\roblox games\car-game-backups\2026-12-23_M6b_before.rbxm`. Take the models from `props` without switching branches; no FBX on `map-v2`.
-
-## Decided
-- Closed warehouse: the owner's own `Dock_Warehouse`. Drive-through: `Dock_Warehouse_Drive`, its two real lights are fine. `Dock_Warehouse_B` isn't used now; to swap, change the names in `docks.json`.
-- Ship: scenery, no real lights. Containers: all four colours.
+Only place 101347881120570; **STOP** if `PlaceId == 118121598057756`. Branch `map-v2`, **pull first**. `src/` untouched, never delete `ServerStorage.OldMap`, don't publish. Ask whether M6b was saved, then back up **with the terrain**: `G:\roblox games\car-game-backups\2026-12-23_M6c_before.rbxm`.
 
 ## Steps
-1. **Add to `ServerStorage.MapKit`** (values: each `Export/studio.json`), scaled to studs, `WorldPivot` at the foot, front towards −Z:
-
-   | Name in `MapKit` | Size in studs (W × D × H) | Note |
-   |---|---|---|
-   | `Cargo_Container_Red`, `_Blue`, `_Yellow`, `_Green` | 8.7 × 21.7 × 9.2 | one mesh, four `ColorMap`s; collision `Box` |
-   | `Cargo_Ship` | 109 × 420 × 184 | body **and** containers use `Cargo_Sheet.png` |
-   | `Streetlight_Single` | 1.2 × 7.5 × 28.5 | SpotLight as in its `studio.json` |
-   | `Dock_Warehouse` | 130.8 × 78.4 × 50 | collision `Box` |
-   | `Dock_Warehouse_Drive` | 132.1 × 82.4 × 49.2 | `Walls` precise, `Roof` **no collision** if it blocks the hall |
-   | `Quay_Crane` | 31.4 × 199 × 142.3 | pivot in the middle of the four **legs**, not of the box; the long arm is the front |
-
-   Every `Windows`, `Lights`, `HallLights`, `Lamps`, `Beacons` and the lamp's `Light` part: `StreetLight` tag and `NeonColor`, dark by day like the houses.
-2. **Load `docks.json`** as text into the StringValue `ServerStorage.MapV2Data.Docks` (about 11 KB).
-3. **Look first:** list every part under `workspace.City` (not terrain, not Docks Road itself) that stands in the warehouse strip, x 3600 to 3800, z 888 to 2308, between Y 3 and 60. Expected: at most rails, signs and lamps of Docks Road. If a building or wall stands there, stop and report.
-4. **Run `BuildDocks.luau`** as it is. Expected: 305 containers, 8 warehouses, 2 cranes, 27 lamps, missing: nothing. Terrain it changes: air just above and 3 studs into the ground under the new paving; in front of the yard (x 3956 to 4000, z 940 to 1992) the bank becomes water up to 0 and air above.
-5. Texture packs: all present, copy finished surfaces over any that are missing.
+1. **Add `Petrol_Station` to `ServerStorage.MapKit`** from branch `props` (values: its `Export/studio.json` and `NOTES.md`): scaled to studs, 71.4 × 92.9 × 24.3, `WorldPivot` at the foot, front −Z. Three neon parts with the `StreetLight` tag and `NeonColor`; the lights from the table in its notes.
+2. `Sakura_Tree_B` comes from `ServerStorage.KiriKit`; check that it is there under this name.
+3. **Look first:** list every part under `workspace.City` (not terrain, roads or our `Docks` folder) between Y 3 and 60 in: x 3620 to 3775, z 90 to 745 and 840 to 912; x 3620 to 3805, z 2284 to 2730; x 3800 to 3956, z 206 to 892 and 2046 to 2692. Expected: rails, kerbs, signs, lamps, car spawn points. If a building or wall stands there, stop and report.
+4. **Load `docks.json`** into `ServerStorage.MapV2Data.Docks`, then run `BuildDocks.luau` as it is. Expected: the counts above plus 2 ships, 20 cherry trees, 1 petrol station; missing: nothing.
 
 ## Checks (only these)
-- **Paving:** no grass, ground or asphalt through it, no flicker; step to Docks Road, Quay Road and the piers at most 0.15. The slopes at the back and the ends of the strip reach the ground.
-- **Quay:** straight wall, no earth left in front of it, ship free of wall, piers and ground. No upright water.
-- **Containers, cranes, warehouses:** none floating or inside another; nothing old left standing in the lanes.
-- **Halls:** straight through all three from north to south and back **at top speed**, in the middle and once along each side of the opening. No invisible wall. Then turn into the 86-stud gap and back onto Docks Road.
-- **Cranes:** through the legs of both, both ways, at 45.
-- **Yard:** all lanes from Pier 2 to Pier 4 at 45; one zigzag through six cross gaps at 30; from Docks Road in and out; onto Pier 3 and back.
-- **Falling in:** at the edge at 45 and at top speed, straight and at an angle, at three spots of the yard, once on Quay Road north of Pier 2, once south of Pier 4, and off the end and side of Pier 3. The car stays out of the water every time.
-- **Night:** windows, hall lamps, crane lamps and red beacons glow; all dark by day.
-- The mini map still shows the roads.
-- **Frame rate,** draw calls and triangles in the middle of the yard along a lane, and inside the first hall, day and night.
+- **Paving:** no ground, grass or Quay Road through it, no flicker, no gap between plates wider than 0.2. Steps: at most 0.2 to Quay Road and 0.5 to Docks Road; at Pier 1 up to 1.0 is expected, because the pier road is level and the hill isn't.
+- **Back edge of the west strips:** no ditch, no step over 1.
+- **Quay:** wall straight along its whole length, no earth in front, no upright water, both ships free of wall and piers.
+- **Standing right:** no container floating or sunk more than 0.3; warehouse bases reach into the ground all round; petrol station flat on the paving.
+- **Drive at 45:** the north yard's lanes from Pier 1 to Pier 2 and back; the south yard's; through both new cranes; the lookout; into the petrol station, past the pumps on all four lanes and out; the lane at the crane at z 1600.
+- **Falling in:** top speed at an angle at four spots: lookout, north yard, south yard, southern end. The car stays dry.
+- **Night:** new windows, lamps and the petrol station glow; dark by day.
+- **Car spawn point** at (3909, 2502) stands free on the paving.
+- **Frame rate,** draw calls and triangles: north yard and south yard, day and night, and one look along the whole dock from Pier 1.
 
 ## Finish
-- Screenshots in `Assets/Previews/2026-12-23_map-M6b/`: docks from above, a lane between containers by day and night, inside the halls, a crane from below, the quay wall with the ship, Docks Road.
+- Screenshots in `Assets/Previews/2026-12-23_map-M6c/`: from above the north end (the owner's view from Pier 1), from above the south end, both new yards, the petrol station by night, a warehouse base, the quay wall in the north.
 - File → Save. Entry in `Assets/PROGRESS_ASSETS.md`, commit, push to `map-v2`. Report time, counts, checks and drives.
 
 ## For later, not now
-- The owner's phone test of docks and bridge. After it: second ship, fish market at Pier 4, harbour office, food carts.
+- The strip of grass under the elevated ring stays as it is.
+- The owner's phone test of docks and bridge, then the Shinbaya test block.
