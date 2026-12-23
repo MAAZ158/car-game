@@ -1,0 +1,8 @@
+what: open steel lattice tower on four legs with two round decks and a mast; its lights can take any colour by script
+where: a second landmark, 1 spot, place still to be chosen by the owner; cars drive through between the legs
+size: 36.40 m wide, 36.40 m deep, 114.80 m tall (130 x 130 x 410 studs)
+colours: grey steel, concrete feet with yellow and black stripes; all coloured light is white in the model
+glows: three colour zones, deck windows warm, small red lights at the top
+cars hit it: only the four feet
+variants: 1
+notes: Max 5,500 triangles. The owner asked for this extra tower himself. Our own shape: round decks as in his picture, no real name, no words. The Sky Tower stays the highest.

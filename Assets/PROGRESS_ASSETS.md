@@ -3,6 +3,21 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Shin_LatticeTower built (branch `props`)
+**Done**
+- `Shin_LatticeTower`, the owner's extra landmark: four lattice legs on round feet, truss, two round decks, middle and top tower, stepped mast. Our own shape, no name or words.
+- Three white light zones (`Neon_A` legs and truss, `Neon_B` upper towers and mast, `Neon_C` lines and rings) for a colour script; the main corner beams glow too. Eight colour sets in its `NOTES.md`.
+- Feet are four separate parts `Foot_1`..`Foot_4` with hull collision; nothing else below z 14.50, so cars drive between the legs.
+
+**Tested**
+- Factory build: RESULT PASS, 5,179 of 5,500 triangles, size 130 x 130 x 410 studs. "Nothing between the legs below z 14.50" is asserted in the build.
+
+**Problems**
+- Where it stands is open: question in `ASK_BEFORE_IMPORT.md` (needs flat ground of 130 x 130 studs).
+- Not tested in Roblox or on a phone.
+
+**Previews:** `Previews/2026-12-23_shin-latticetower/`. **Next:** the owner's answer on the place.
+
 ## 2026-12-24 — Shin_SkyTower built (branch `props`)
 **Done**
 - `Shin_SkyTower` (number 10 of the Shinbaya list) after Maaz's pictures: foot with shops, lit shaft behind a steel net, two round decks, lit mast. Look approved by Maaz, exported.

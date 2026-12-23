@@ -1,0 +1,124 @@
+{
+  "name": "Shin_LatticeTower",
+  "notes": "open steel lattice tower, a second Shinbaya landmark. Four tapering lattice legs on four round concrete feet (separate parts Foot_1-4, hull) (middles at x, y +-15.40), nothing else below z 14.50 so cars drive through; level truss at z 14.6-17.2, big round deck z 38.5-48.0, middle tower with X bars and a lift shaft, small round deck z 74.5-81.0, top tower and a stepped mast to 114.8. Three white light zones (Neon_A leg beams, bars and truss, Neon_B upper tower beams, bars and mast, Neon_C lines and rings) for colouring by script, warm deck windows, red beacons. Own 256 px sheet Shin_LatticeTower_Sheet.png.",
+  "kind": "hard",
+  "size_m": [
+    36.4,
+    36.4,
+    114.8
+  ],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {
+      "name": "Foot_1",
+      "material": "sheet",
+      "collision": "hull"
+    },
+    {
+      "name": "Foot_2",
+      "material": "sheet",
+      "collision": "hull"
+    },
+    {
+      "name": "Foot_3",
+      "material": "sheet",
+      "collision": "hull"
+    },
+    {
+      "name": "Foot_4",
+      "material": "sheet",
+      "collision": "hull"
+    },
+    {
+      "name": "Body",
+      "material": "sheet",
+      "collision": "none"
+    },
+    {
+      "name": "Windows",
+      "material": "windows",
+      "collision": "none",
+      "neon": true
+    },
+    {
+      "name": "Beacon",
+      "material": "beacon",
+      "collision": "none",
+      "neon": true
+    },
+    {
+      "name": "Neon_A",
+      "material": "neon_a",
+      "collision": "none",
+      "neon": true
+    },
+    {
+      "name": "Neon_B",
+      "material": "neon_b",
+      "collision": "none",
+      "neon": true
+    },
+    {
+      "name": "Neon_C",
+      "material": "neon_c",
+      "collision": "none",
+      "neon": true
+    }
+  ],
+  "materials": {
+    "sheet": {
+      "texture": "Shin_LatticeTower_Sheet.png",
+      "colour": [
+        1,
+        1,
+        1
+      ],
+      "normal": 0.6,
+      "rough": [
+        0.45,
+        0.85
+      ]
+    },
+    "windows": {
+      "colour": [
+        1.0,
+        0.839,
+        0.627
+      ]
+    },
+    "beacon": {
+      "colour": [
+        1.0,
+        0.157,
+        0.157
+      ]
+    },
+    "neon_a": {
+      "colour": [
+        1,
+        1,
+        1
+      ]
+    },
+    "neon_b": {
+      "colour": [
+        1,
+        1,
+        1
+      ]
+    },
+    "neon_c": {
+      "colour": [
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "triangles": 5500,
+  "lod_triangles": null,
+  "variants": 1,
+  "tags": [],
+  "approved": true
+}

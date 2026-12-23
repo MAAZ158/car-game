@@ -1,0 +1,149 @@
+{
+ "prop": "Shin_LatticeTower",
+ "files": [
+  "Shin_LatticeTower.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Foot_1": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shin_LatticeTower_Sheet.png",
+    "NormalMap": "Shin_LatticeTower_Sheet_Normal.png",
+    "RoughnessMap": "Shin_LatticeTower_Sheet_Rough.png"
+   }
+  },
+  "Foot_2": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shin_LatticeTower_Sheet.png",
+    "NormalMap": "Shin_LatticeTower_Sheet_Normal.png",
+    "RoughnessMap": "Shin_LatticeTower_Sheet_Rough.png"
+   }
+  },
+  "Foot_3": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shin_LatticeTower_Sheet.png",
+    "NormalMap": "Shin_LatticeTower_Sheet_Normal.png",
+    "RoughnessMap": "Shin_LatticeTower_Sheet_Rough.png"
+   }
+  },
+  "Foot_4": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shin_LatticeTower_Sheet.png",
+    "NormalMap": "Shin_LatticeTower_Sheet_Normal.png",
+    "RoughnessMap": "Shin_LatticeTower_Sheet_Rough.png"
+   }
+  },
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shin_LatticeTower_Sheet.png",
+    "NormalMap": "Shin_LatticeTower_Sheet_Normal.png",
+    "RoughnessMap": "Shin_LatticeTower_Sheet_Rough.png"
+   }
+  },
+  "Windows": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    214,
+    160
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Beacon": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    40,
+    40
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Neon_A": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Neon_B": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Neon_C": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}
