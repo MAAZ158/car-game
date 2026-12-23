@@ -282,6 +282,15 @@ for _, b in MORE.bases do -- x, top, z, look x, look z, width, depth, height: le
 	part("WarehouseBase", Vector3.new(b[6], b[8], b[7]), cf * CFrame.new(0, -b[8] / 2 - 0.02, 0), EDGE, Enum.Material.Concrete)
 	part("WarehouseBaseStripe", Vector3.new(b[6] + 0.1, 0.5, 0.2), cf * CFrame.new(0, -0.5, -b[7] / 2), STRIPE, Enum.Material.SmoothPlastic)
 end
+for _, f in MORE.forecourts do -- x, top, z, slope X, slope Z, size X, size Z: clean ground under a petrol station, one smooth slab with a white line round it
+	local cf = tilt(f[1], f[2], f[3], f[4], f[5])
+	part("Forecourt", Vector3.new(f[6], 1, f[7]), cf * CFrame.new(0, -0.5, 0), Color3.fromRGB(96, 100, 106), Enum.Material.SmoothPlastic)
+	for _, s in { -1, 1 } do
+		local a = part("ForecourtLine", Vector3.new(f[6] - 4, 0.1, 0.6), cf * CFrame.new(0, -0.02, s * (f[7] / 2 - 2.3)), Color3.fromRGB(236, 238, 240), Enum.Material.SmoothPlastic)
+		local b = part("ForecourtLine", Vector3.new(0.6, 0.1, f[7] - 5.2), cf * CFrame.new(s * (f[6] / 2 - 2.3), -0.02, 0), Color3.fromRGB(236, 238, 240), Enum.Material.SmoothPlastic)
+		a.CanCollide, b.CanCollide = false, false
+	end
+end
 for _, w in MORE.items do -- model, x, y, z, look x, look z, (slope X, slope Z)
 	local p = Vector3.new(w[2], w[3], w[4])
 	local look = Vector3.new(w[5], 0, w[6])

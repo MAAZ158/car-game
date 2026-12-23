@@ -69,9 +69,12 @@ for z in (178, 344, 510, 664): F.append((z, *stand('Dock_Warehouse', z, 132, 80,
 F.append((2350, *stand('Dock_Warehouse', 2350, 132, 80, 16, ws)))
 for z in (2497, 2652): F.append((z, *stand('Dock_Warehouse', z, 132, 80, 16, ws)))
 # petrol station: in the open beside the containers, at Pier 2, across from the road into the city; it lies on the paving (1 % slope), cars roll on from every side
-SX, SZ = 3870, 828; g = [(a, b, north.y(SX + a, SZ + b)) for a in (-46, -23, 0, 23, 46) for b in (-36, -18, 0, 18, 36)]
+SX, SZ, FX, FZ = 3870, 828, 59, 52     # FX, FZ: half size of its clean forecourt, one smooth slab (owner: clean paved ground under every petrol station)
+g = [(a, b, north.y(SX + a, SZ + b)) for a in np.linspace(-FX, FX, 9) for b in np.linspace(-FZ, FZ, 9)]
 A = np.array([[1, a, b] for a, b, _ in g]); k0, kx, kz = np.linalg.lstsq(A, np.array([h for *_, h in g]), rcond=None)[0]; off = np.array([h for *_, h in g]) - A @ [k0, kx, kz]
-items.append(['Petrol_Station', SX, round(k0 + max(off.max(), 0) + .03, 3), SZ, -1, 0, round(kx, 5), round(kz, 5)]); station = box(SX - 46.5, SZ - 36, SX + 46.5, SZ + 36)
+top = k0 + max(off.max(), 0) + .04; forecourt = [SX, round(top, 3), SZ, round(kx, 5), round(kz, 5), FX * 2, FZ * 2]
+items.append(['Petrol_Station', SX, round(top + .02, 3), SZ, -1, 0, round(kx, 5), round(kz, 5)]); station = box(SX - 46.5, SZ - 36, SX + 46.5, SZ + 36)
+print('forecourt: over the paving at most', round(top - k0 - off.min(), 2), 'to Docks Road', round(SX - FX - max(east(SZ - FZ), east(SZ + FZ)), 1))
 print('station: paving off its plane', off.min().round(2), off.max().round(2), 'slope', round(kx, 3), round(kz, 3), 'to Docks Road', round(SX - 46.5 - east(SZ), 1), 'to the quay', QX - SX - 46.5, 'to Pier 2', round(LineString([(p[0], p[2]) for p in R['pier_2']['points']] + [(q[0], q[2]) for q in R['pier_2_br1']['points']]).buffer(24).distance(station), 1))
 # ---- containers: the same rows as in the approved yard
 cont, blocks = [], []
@@ -112,7 +115,7 @@ for k, zs in ((look, (214, 330)), (north, range(400, 890, 96)), (south, range(20
 for z in range(448, 880, 96): lamps.append([round(east(z) + 5, 1), round(north.y(east(z) + 5, z), 2), z, 1])
 for (a, _, _), (b, _, _) in zip(F[:3], F[1:4]): z = (a + b) / 2; lamps.append([round(west(z) - 5, 1), round(wn.y(west(z) - 5, z), 2), z, -1])
 for z in (2275, 2574): lamps.append([round(west(z) - 5, 1), round(ws.y(west(z) - 5, z), 2), z, -1])
-d.update(version='v3', more=dict(tiles=[[round(float(v), 3) for v in t] for t in tiles], containers=cont, items=items, bases=bases, cranes=cranes, ships=[[4012, -9, 640]], lamps=lamps, wall=[206, 2692], rails=[206, 2540], west_rails=[[96, 738], [846, 912], [2284, 2724]]))
+d.update(version='v3', more=dict(tiles=[[round(float(v), 3) for v in t] for t in tiles], containers=cont, items=items, bases=bases, forecourts=[forecourt], cranes=cranes, ships=[[4012, -9, 640]], lamps=lamps, wall=[206, 2692], rails=[206, 2540], west_rails=[[96, 738], [846, 912], [2284, 2724]]))
 # two tight spots found in M6b
 old = len(d['containers']); d['containers'] = [c for c in d['containers'] if not (c[0] > 3930 and 1550 < c[2] < 1640)]
 for l in d['lamps']:
@@ -135,3 +138,4 @@ for i, r in R.items():
     for t0, t1 in ((96, 738), (846, 912), (2284, 2724)):
         a = l.intersection(box(BACK, t0, 3730, t1)).area
         if a > 1 and r['mode'] != 'elevated': print('road on strip', i, round(a), t0)
+print('containers to forecourt', round(unary_union(blocks).distance(box(SX - FX, SZ - FZ, SX + FX, SZ + FZ)), 1), 'lamps in it', [l for l in lamps if abs(l[0] - SX) < FX + 1 and abs(l[2] - SZ) < FZ + 1])

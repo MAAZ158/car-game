@@ -7,7 +7,7 @@ The owner saw that the docks stand empty north of Pier 2, on both sides of Docks
 
 ## What it is
 Pictures, rendered from the script's own output: `Assets/Previews/2026-12-23_map-docks-complete/`.
-- **North, Pier 1 to Pier 2 (z 382 to 892):** a second container yard, a second cargo ship at z 640, and the **petrol station** at (3870, 828): in the open beside the containers, across from the road into the city, front to Docks Road.
+- **North, Pier 1 to Pier 2 (z 382 to 892):** a second container yard, a second cargo ship at z 640, and the **petrol station** at (3870, 828): in the open beside the containers, across from the road into the city, front to Docks Road. It stands on its own clean forecourt: one smooth dark grey slab, 118 × 104 studs, with a white line round it.
 - **North of Pier 1 (z 70 to 338):** paved, a few containers, room for car meets.
 - **South, Pier 4 to z 2664:** container yard, cranes at z 2160 and 2420.
 - **West side of Docks Road:** seven more closed warehouses.
@@ -18,7 +18,7 @@ Pictures, rendered from the script's own output: `Assets/Previews/2026-12-23_map
 **The ground slopes here**, from 25 down to 8. So the new paving is made of tilted plates that follow it, containers lean with the ground (6 % at most), and warehouses stand on level concrete bases like loading docks, up to 6 high at the lower end.
 
 ## Files
-`Data/docks.json` **v3** (35 KB, new part `more`) and `Tools/BuildDocks.luau`. The script ran in my mock: 474 containers, 15 warehouses, 4 cranes, 49 lamps, 771 own parts, nothing missing. The terrain part and the tilted plates haven't run in Studio yet.
+`Data/docks.json` **v3** (35 KB, new part `more`) and `Tools/BuildDocks.luau`. The script ran in my mock: 474 containers, 15 warehouses, 4 cranes, 49 lamps, 776 own parts, nothing missing. The terrain part and the tilted plates haven't run in Studio yet.
 
 ## Rules
 Only place 101347881120570; **STOP** if `PlaceId == 118121598057756`. Branch `map-v2`, **pull first**. `src/` untouched, never delete `ServerStorage.OldMap`, don't publish. Ask whether M6b was saved, then back up **with the terrain**: `G:\roblox games\car-game-backups\2026-12-23_M6c_before.rbxm`.
@@ -30,9 +30,10 @@ Only place 101347881120570; **STOP** if `PlaceId == 118121598057756`. Branch `ma
 
 ## Checks (only these)
 - **Paving:** no ground, grass or Quay Road through it, no flicker, no gap between plates wider than 0.2. Steps: at most 0.2 to Quay Road and 0.5 to Docks Road; at Pier 1 up to 1.0 is expected, because the pier road is level and the hill isn't.
+- **Petrol station ground (important to the owner):** under and around the pumps it must look really clean and paved: no grass, no concrete plates showing through, no flicker, no gap under the station, step at the edge at most 0.4. Take one screenshot at car height between the pumps.
 - **Back edge of the west strips:** no ditch, no step over 1.
 - **Quay:** wall straight along its whole length, no earth in front, no upright water, both ships free of wall and piers.
-- **Standing right:** no container floating or sunk more than 0.3; warehouse bases reach into the ground all round; petrol station flat on the paving, all four sides reachable by car.
+- **Standing right:** no container floating or sunk more than 0.3; warehouse bases reach into the ground all round; petrol station flat on its forecourt, all four sides reachable by car.
 - **Drive at 45:** the north yard's lanes from Pier 1 to Pier 2 and back; the south yard's; through both new cranes; the paved place north of Pier 1; from Docks Road into the petrol station, past the pumps on all four lanes and out; the lane at the crane at z 1600.
 - **Falling in:** top speed at an angle at four spots: north of Pier 1, north yard, south yard, southern end. The car stays dry.
 - **Night:** new windows, lamps and the petrol station glow; dark by day.
