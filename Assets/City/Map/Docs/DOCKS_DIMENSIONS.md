@@ -4,7 +4,7 @@ The owner makes both models himself. Scale: **1 stud = 0.28 m**. Model in metres
 **Fixed** = the spot on the map allows no more. **Suggested** = free to match the owner's pictures.
 
 ## 1. Warehouse (`Dock_Warehouse`)
-Spot: a row of up to 9 along the west side of Docks Road, 172 studs (48.16 m) from middle to middle.
+Placed 23 Dec: 8 (3 drive-through + 5 closed). Spot: a row along the west side of Docks Road, 172 studs (48.16 m) from middle to middle.
 **Front (-Y) faces Docks Road and the containers.** X = along the road. Pivot: middle of the walls at ground level.
 
 | Fixed | Metres | Studs |

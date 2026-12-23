@@ -1,7 +1,8 @@
 --!nocheck
--- M6b: the container yard at Minato Docks. Run in EDIT mode in CarGame_MapV2, and again after every BuildRoads run.
+-- M6b: Minato Docks: container yard, eight warehouses, two cranes, ship, quay wall. Run in EDIT mode in CarGame_MapV2, and again after every BuildRoads run.
 -- Reads ServerStorage.MapV2Data.Docks (Data/docks.json as text) and copies models from ServerStorage.MapKit:
--- Cargo_Container_Red, _Blue, _Yellow, _Green, Cargo_Ship, Streetlight_Single (scaled to studs, WorldPivot at the foot, front towards -Z).
+-- Cargo_Container_Red, _Blue, _Yellow, _Green, Cargo_Ship, Streetlight_Single,
+-- Dock_Warehouse, Dock_Warehouse_Drive, Quay_Crane (scaled to studs, WorldPivot at the foot, front towards -Z).
 -- A rerun replaces everything it made. The map's roads aren't changed: the paving lies 0.05 over Quay Road and Pier 3's land end.
 assert(game.PlaceId == 101347881120570, "BuildDocks: wrong place, only CarGame_MapV2 (101347881120570)")
 local CS, H, store = game:GetService("CollectionService"), game:GetService("HttpService"), game:GetService("ServerStorage")
@@ -15,7 +16,7 @@ local root = Instance.new("Folder")
 root.Name = "Docks"
 CS:AddTag(root, TAG)
 root.Parent = workspace.City
-local made = { parts = 0, containers = 0, lamps = 0, rails = 0, trimmed = 0 }
+local made = { parts = 0, containers = 0, warehouses = 0, cranes = 0, lamps = 0, rails = 0, trimmed = 0 }
 local missing = {}
 local function part(name: string, size: Vector3, cf: CFrame, color: Color3, mat: Enum.Material, class: string?)
 	local p = Instance.new(class or "Part")
@@ -44,13 +45,31 @@ local function place(name: string, cf: CFrame): Model?
 	return m
 end
 
--- Old rails inside the yard, and the walls of Pier 3 (and the ends of piers 2 and 4) as far as they stand on land
+local terrain = workspace.Terrain
+local function westEdge(z: number): number -- where Docks Road's asphalt begins, seen from the west
+	for i = 2, #D.west do
+		local a, b = D.west[i - 1], D.west[i]
+		if z <= b[2] then
+			return a[1] + (b[1] - a[1]) * (z - a[2]) / (b[2] - a[2])
+		end
+	end
+	return D.west[#D.west][1]
+end
+-- No ground or grass may show through the paving (as BuildRoads does under its slabs)
+local function clear(x0: number, x1: number, z0: number, z1: number)
+	terrain:FillBlock(CFrame.new((x0 + x1) / 2, D.ground + 2.5, (z0 + z1) / 2), Vector3.new(x1 - x0, 11, z1 - z0), Enum.Material.Air)
+end
+
+-- Old rails inside the yard and along the warehouses, and the walls of Pier 3 (and the ends of piers 2 and 4) as far as they stand on land
 local TOP, QX, Y = D.ground, D.quay_x, D.yard
 local Z0, Z1 = Y[1][2], Y[#Y][2]
 for _, p in workspace.City:GetDescendants() do
 	if p:IsA("BasePart") and not p:IsDescendantOf(root) then
 		local c = p.Position
 		if p.Name == "GuardRail" and c.Z > Z0 - 4 and c.Z < Z1 + 4 and c.X > 3794 and c.X < QX + 6 then
+			p:Destroy()
+			made.rails += 1
+		elseif p.Name == "GuardRail" and p:GetAttribute("RoadId") == "docks_rd" and c.Z > D.west[1][2] and c.Z < D.west[#D.west][2] and c.X < westEdge(c.Z) + 20 then
 			p:Destroy()
 			made.rails += 1
 		elseif p.Name == "DeckWall" and tostring(p:GetAttribute("RoadId")):match("^pier_") and c.Z > Z0 - 8 and c.Z < Z1 + 8 then
@@ -81,6 +100,7 @@ for i = 2, #Y do
 	for k = 1, n do
 		part("Paving", Vector3.new(w, 1, len), CFrame.new(from + w * (k - 0.5), TOP - 0.5, (z0 + z1) / 2), TONES[(i + k * 2) % 3 + 1], Enum.Material.Concrete)
 	end
+	clear(from, QX, z0, z1)
 	local gap = math.abs(x1 - x0)
 	if gap > 0.05 then -- right triangle: its square corner lies at (from, the end where the road is nearer the yard's far side)
 		local wide = if x0 < x1 then z0 else z1 -- the end where the yard reaches further towards the road
@@ -90,6 +110,48 @@ for i = 2, #Y do
 		local x = y:Cross(z)
 		part("Paving", Vector3.new(1, gap, len), CFrame.fromMatrix(Vector3.new(from - gap / 2, TOP - 0.5, (z0 + z1) / 2), x, y, z), TONES[1], Enum.Material.Concrete, "WedgePart")
 	end
+end
+
+-- The same along the other side of Docks Road, for the warehouses: 6 thick, because the ground lies up to 4 lower there
+local W, BACK = D.west, D.west_back
+for i = 2, #W do
+	local x0, z0, x1, z1 = W[i - 1][1], W[i - 1][2], W[i][1], W[i][2]
+	local to, len = math.min(x0, x1), z1 - z0
+	local w = (to - BACK) / 3
+	for k = 1, 3 do
+		part("Paving", Vector3.new(w, 6, len), CFrame.new(BACK + w * (k - 0.5), TOP - 3, (z0 + z1) / 2), TONES[(i + k * 2) % 3 + 1], Enum.Material.Concrete)
+	end
+	clear(BACK, to, z0, z1)
+	local gap = math.abs(x1 - x0)
+	if gap > 0.05 then
+		local toWide = Vector3.new(0, 0, if x0 > x1 then -1 else 1)
+		local y, z = Vector3.new(1, 0, 0), toWide
+		part("Paving", Vector3.new(1, gap, len), CFrame.fromMatrix(Vector3.new(to + gap / 2, TOP - 0.5, (z0 + z1) / 2), y:Cross(z), y, z), TONES[1], Enum.Material.Concrete, "WedgePart")
+	end
+end
+-- Slopes down to the ground at the back and at both ends, so cars get on and off everywhere
+local function slope(a: Vector3, b: Vector3, out: Vector3) -- a to b: the paving's edge
+	local mid = (a + b) / 2
+	local top, low = mid, mid + out * 24 - Vector3.new(0, 5.2, 0)
+	local cf = CFrame.lookAt((top + low) / 2, low)
+	part("PavingSlope", Vector3.new((b - a).Magnitude, 1, (low - top).Magnitude), cf * CFrame.new(0, -0.5, 0), TONES[2], Enum.Material.Concrete)
+end
+local wz0, wz1 = W[1][2], W[#W][2]
+slope(Vector3.new(BACK, TOP, wz0), Vector3.new(BACK, TOP, wz1), Vector3.new(-1, 0, 0))
+slope(Vector3.new(BACK, TOP, wz0), Vector3.new(W[1][1], TOP, wz0), Vector3.new(0, 0, -1))
+slope(Vector3.new(BACK, TOP, wz1), Vector3.new(W[#W][1], TOP, wz1), Vector3.new(0, 0, 1))
+
+-- The quay: the rough bank in front of the yard goes, a straight concrete wall with rubber fenders stands there instead.
+-- It also closes the air pockets under the ground behind it. Blocks on the 4-stud terrain grid.
+local gz0, gz1 = math.ceil(Z0 / 4) * 4, math.floor(Z1 / 4) * 4
+for z = gz0, gz1 - 4, 64 do
+	local len = math.min(64, gz1 - z)
+	terrain:FillBlock(CFrame.new(3978, 10, z + len / 2), Vector3.new(44, 20, len), Enum.Material.Air)
+	terrain:FillBlock(CFrame.new(3978, -16, z + len / 2), Vector3.new(44, 32, len), Enum.Material.Water)
+end
+for k = 0, 1 do
+	local len = (Z1 - Z0) / 2
+	part("QuayWall", Vector3.new(3, 41, len), CFrame.new(QX - 1, TOP - 1.05 - 20.5, Z0 + len * (k + 0.5)), Color3.fromRGB(122, 121, 116), Enum.Material.Concrete)
 end
 
 -- Edge: a low wall you can see, and an invisible one above it, so no car falls into the bay (owner, 23 Dec)
@@ -135,6 +197,11 @@ for z = 204, 2692, 2 do -- the whole quay; the visible wall only along the yard,
 		start = z
 	end
 end
+for z = Z0 + 24, Z1 - 24, 48 do
+	if not mouth(z) then
+		part("Fender", Vector3.new(1.6, 9, 3), CFrame.new(QX + 0.6, 2, z), Color3.fromRGB(28, 28, 30), Enum.Material.SmoothPlastic)
+	end
+end
 for _, q in D.piers do
 	local a, b = Vector3.new(q[1], q[2], q[3]), Vector3.new(q[4], q[5], q[6])
 	local dir = (b - a).Unit
@@ -155,7 +222,21 @@ for _, c in D.containers do
 	end
 end
 place("Cargo_Ship", CFrame.new(D.ship[1], D.ship[2], D.ship[3])) -- bow to the north
-for _, l in D.lamps do -- x, z, where the arm points along X
+for _, w in D.warehouses do -- x, z, where the front looks, model
+	local p = Vector3.new(w[1], TOP, w[2])
+	if place(w[5], CFrame.lookAt(p, p + Vector3.new(w[3], 0, w[4]))) then
+		made.warehouses += 1
+	end
+end
+for _, z in D.cranes do -- front, the long arm, towards the water
+	local p = Vector3.new(D.crane_x, TOP, z)
+	if place("Quay_Crane", CFrame.lookAt(p, p + Vector3.xAxis)) then
+		made.cranes += 1
+	end
+end
+local lamps = table.clone(D.lamps)
+table.move(D.west_lamps, 1, #D.west_lamps, #lamps + 1, lamps)
+for _, l in lamps do -- x, z, where the arm points along X
 	local p = Vector3.new(l[1], TOP, l[2])
 	if place("Streetlight_Single", CFrame.lookAt(p, p + Vector3.new(l[3], 0, 0))) then
 		made.lamps += 1
@@ -174,5 +255,5 @@ local waiting = {}
 for name, n in missing do
 	table.insert(waiting, name .. " x" .. n)
 end
-return ("BuildDocks: %d containers, %d lamps, %d old rails and walls removed, %d trimmed, %d parts, missing: %s"):format(made.containers, made.lamps, made.rails, made.trimmed,
+return ("BuildDocks: %d containers, %d warehouses, %d cranes, %d lamps, %d old rails and walls removed, %d trimmed, %d parts, missing: %s"):format(made.containers, made.warehouses, made.cranes, made.lamps, made.rails, made.trimmed,
 	made.parts, if #waiting > 0 then table.concat(waiting, ", ") else "nothing")
