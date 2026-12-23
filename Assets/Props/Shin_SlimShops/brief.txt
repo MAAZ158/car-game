@@ -1,0 +1,8 @@
+what: narrow dark shop building, 5 storeys, neon signs stacked up one side, shop with a shutter below
+where: Shinbaya downtown, number 1 of the building list, used about 578 times
+size: walls 7.28 m wide, 10.64 m deep, 20.16 m tall
+colours: dark grey panels, black window frames, grey shutter; no colour in the neon parts
+glows: some upstairs windows, the shop window softly, four signs and the line above the shop
+cars hit it: yes
+variants: 1
+notes: Max 900 triangles. Rules in Assets/Props/SHINBAYA_BUILDINGS.md. Brings the shared Shinbaya_Sheet.

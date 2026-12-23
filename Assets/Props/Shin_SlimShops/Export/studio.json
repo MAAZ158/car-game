@@ -1,0 +1,78 @@
+{
+ "prop": "Shin_SlimShops",
+ "files": [
+  "Shin_SlimShops.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shinbaya_Sheet.png",
+    "NormalMap": "Shinbaya_Sheet_Normal.png",
+    "RoughnessMap": "Shinbaya_Sheet_Rough.png"
+   },
+   "ColorMapVersions": [
+    "Shinbaya_Sheet_B.png",
+    "Shinbaya_Sheet_C.png"
+   ]
+  },
+  "Windows": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    214,
+    160
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Shops": {
+   "Material": "Neon",
+   "Color": [
+    150,
+    98,
+    56
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Neon_A": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Neon_B": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}

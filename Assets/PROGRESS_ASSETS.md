@@ -3,6 +3,20 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Shin_SlimShops and the shared Shinbaya sheet (branch `props`)
+**Done**
+- New `Shin_SlimShops` after the owner's photo: 7.28 x 10.64 x 20.16 m, window bands, four glowing signs, neon line over the shop, shop with shelves and dim glow, shutter, side and back windows, back fire stair, roof tank, AC boxes, railing.
+- Owner's fixes: upper walls in the big stone panels (stone made lighter), tiles only on the ground floor; shelves in the lower 40 % of the shop window with the dim glow above; symbols 1.2 times larger (about 75 % of a sign); tank top in the roof cell.
+- **For the towers:** the shared sheet is `_Pipeline/shinbaya.py`, with the cell notes (metres, windows, floors) at the top. It writes `Shinbaya_Sheet.png` (+ `_Normal`, `_Rough`) and the versions `_B` (warm brown) and `_C` (dark blue). The normal strength is fixed at 0.5 (not read from prop.json), so the sheet is byte-identical for every building. "stone", "metal" and "shop" are half as wide as in the `_ShinTowers` draft, with the same pattern size in metres; the new cells are "brick", "tile" and "inside". To change over, import `CELL`, `cell()` and `sheet()` from it.
+
+**Tested**
+- Factory: RESULT PASS, 805 of 900 triangles (Body 707, Windows 43, Shops 13, Neon_A 21, Neon_B 21). Size 7.33 x 11.31 x 22.50 m. The owner's limits past the walls are asserted in `build.py`.
+
+**Problems**
+- In the B and C versions the whole "wall" cell is tinted, its baked-in window glass too. Not tested in Roblox.
+
+**Previews:** `Previews/2026-12-23_shin-slimshops/`. **Next:** the owner's check; the towers change over to the shared sheet.
+
 ## 2026-12-23 — Shinbaya: screen building as approved draft (branch `props`)
 **Done**
 - `Shin_ScreenBlock` (number 5 of the Shinbaya list) after Maaz's picture: curved front, giant curved screen, louvre band. Maaz approved the look. Not exported: it waits for the shared texture sheet.
