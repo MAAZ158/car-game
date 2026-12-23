@@ -96,7 +96,7 @@ for z in range(448, 880, 96): lamps.append([round(east(z) + 5, 1), round(north.y
 for (a, _, _), (b, _, _) in zip(F[:3], F[1:4]): z = (a + b) / 2; lamps.append([round(west(z) - 5, 1), round(wn.y(west(z) - 5, z), 2), z, -1])
 for z in (2322, 2574): lamps.append([round(west(z) - 5, 1), round(ws.y(west(z) - 5, z), 2), z, -1])
 for z in (226, 254, 282): trees += [[3946, round(look.y(3946, z), 2), z], [round(east(z) + 10, 1), round(look.y(east(z) + 10, z), 2), z]]
-grass = [[3940, 2572], [3916, 2620], [3944, 2608], [3930, 2650], [3946, 2646], [3904, 2660], [3940, 2684],
+grass = [[3946, 2568], [3946, 2594], [3938, 2618], [3946, 2644], [3926, 2654], [3922, 2682], [3944, 2676],
          [3858, 92], [3850, 120], [3868, 134], [3850, 158], [3876, 166], [3856, 188], [3884, 192]]   # the triangle between the two roads in the north
 d.update(version='v3', more=dict(tiles=[[round(float(v), 3) for v in t] for t in tiles], containers=cont, items=items, bases=bases, cranes=cranes, ships=[[4012, -9, 640]], lamps=lamps, trees=trees, grass_trees=grass, wall=[206, 2692], rails=[206, 2540], west_rails=[[96, 738], [846, 912], [2284, 2724]]))
 # two tight spots found in M6b
