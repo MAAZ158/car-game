@@ -3,8 +3,10 @@
 -- (Data/kirigaoka_buildings.json) and copies the finished models from ServerStorage.KiriKit. A rerun replaces everything it made.
 -- A model that isn't in KiriKit yet gets a plain placeholder of the right size (attribute Placeholder = true), so a rerun swaps it in.
 -- KiriKit.<Name>: a Model whose WorldPivot is at the foot (middle of the walls at ground level, Y up) with its front towards -Z.
-local STREETS = { "kg_014" } -- the test street; {} = the whole district
-local MIDDLES = { "M026", "M008", "M003", "M024", "M001", "M011" } -- ids of the middles to build, each with its parking lot or temples; {} = all of them
+local STREETS = { "kg_014" } -- the test street
+local AREAS = { "A" } -- areas to build as well: "A" middle (421 more buildings), "B" west (542), "C" east (298); {} = only the street and the middles
+local SKIP = { Kiri_PlayerHome = true } -- the owner hasn't designed them yet; their lots stay empty
+local MIDDLES = { "M026", "M008", "M003", "M024", "M001", "M011" } -- ids of the middles to build, each with its parking lot or temples
 assert(game.PlaceId == 101347881120570, "BuildKiriBuildings: wrong place, only CarGame_MapV2 (101347881120570)")
 local CS, H = game:GetService("CollectionService"), game:GetService("HttpService")
 local TAG = "MapV2KiriBuildings"
@@ -31,7 +33,23 @@ local function at(x: number, z: number, drop: number): Vector3
 	return Vector3.new(x, P.gx * (x - P.x0) + P.gz * (z - P.z0) + P.y - drop, z)
 end
 local function wanted(list: { string }, id: string): boolean
-	return #list == 0 or table.find(list, id) ~= nil
+	return table.find(list, id) ~= nil
+end
+local function inArea(x: number): boolean
+	for _, name in AREAS do
+		local a = D.areas[name]
+		if x >= a[1] and x < a[2] then
+			return true
+		end
+	end
+	return false
+end
+local middleX = {}
+for _, m in D.middles do
+	middleX[m.id] = m.x
+end
+local function middle(id: string): boolean
+	return wanted(MIDDLES, id) or inArea(middleX[id])
 end
 local made = { real = 0, placeholder = 0, parts = 0, walls = 0, lamps = 0, lanterns = 0, vending = 0, trees = 0, middles = 0 }
 local function part(name: string, size: Vector3, cf: CFrame, color: Color3, mat: Enum.Material, parent: Instance, solid: boolean?, class: string?)
@@ -83,7 +101,7 @@ end
 local TINTS = { Color3.fromRGB(33, 41, 69), Color3.fromRGB(122, 40, 34), Color3.fromRGB(38, 78, 58) } -- awning cloth
 local missing = {}
 for _, b in D.buildings do
-	if wanted(STREETS, b[9]) then
+	if not SKIP[b[2]] and (wanted(STREETS, b[9]) or inArea(b[3])) then
 		local size = D.kit[b[2]]
 		local w, d, h = size[1], size[2], size[3]
 		local foot = Vector3.new(b[3], b[7] - GROUND + 0.05, b[4])
@@ -116,7 +134,7 @@ end
 
 -- Garden walls: x, z, x, z, street
 for _, w in D.walls do
-	if wanted(STREETS, w[5]) then
+	if wanted(STREETS, w[5]) or inArea((w[1] + w[3]) / 2) then
 		local a, b = at(w[1], w[2], GROUND), at(w[3], w[4], GROUND)
 		local flat = Vector3.new(b.X - a.X, 0, b.Z - a.Z)
 		local low, high = math.min(a.Y, b.Y) - 1, math.max(a.Y, b.Y) + 5
@@ -130,8 +148,8 @@ end
 
 -- Lamps, lantern strings and vending machines
 for street, list in D.lamps do
-	if wanted(STREETS, street) then
-		for _, l in list do
+	for _, l in list do
+		if wanted(STREETS, street) or inArea(l[1]) then
 			local p = at(l[1], l[2], GROUND)
 			if place("Kiri_Lamp_DoubleArm", CFrame.lookAt(p, p + Vector3.new(l[3], 0, l[4])), root) then
 				made.lamps += 1
@@ -141,8 +159,8 @@ for street, list in D.lamps do
 end
 local HANG = 20 -- height of the cord over the street; the lowest lantern stays 15 above it
 for street, list in D.lanterns do
-	if wanted(STREETS, street) then
-		for _, s in list do
+	for _, s in list do
+		if wanted(STREETS, street) or inArea(s[1]) then
 			local dir = Vector3.new(s[3], 0, s[4])
 			local c, right, half = at(s[1], s[2], 0) + Vector3.new(0, HANG, 0), dir:Cross(Vector3.yAxis), s[5] / 2 + 3
 			for _, side in { -1, 1 } do -- its own two poles, so it needs no house to hold it
@@ -172,8 +190,8 @@ for street, list in D.lanterns do
 	end
 end
 for street, list in D.vending do
-	if wanted(STREETS, street) then
-		for _, v in list do
+	for _, v in list do
+		if wanted(STREETS, street) or inArea(v[1]) then
 			local p = at(v[1], v[2], GROUND)
 			if place("Kiri_VendingMachine", CFrame.lookAt(p, p + Vector3.new(v[3], 0, v[4])), root) then
 				made.vending += 1
@@ -216,7 +234,7 @@ for _, c in D.courts or {} do
 	court[c.middle] = true
 end
 for _, m in D.middles do
-	if wanted(MIDDLES, m.id) then
+	if middle(m.id) then
 		made.middles += 1
 		local f = if court[m.id] then { Color3.fromRGB(196, 188, 170), Enum.Material.Pebble } else FLOOR[m.kind]
 		for _, t in m.tris do
@@ -248,7 +266,7 @@ end
 -- owner's own model is in KiriKit as Kiri_ParkingLot; then each lot gets a copy instead of the bays, tilted with the hill.
 local lots, bays = 0, 0
 for _, q in D.parking or {} do
-	if wanted(MIDDLES, q.middle) then
+	if middle(q.middle) then
 		lots += 1
 		local c = at(q.x, q.z, 0.07)
 		local a = at(q.x + q.uz * 10, q.z - q.ux * 10, 0.07) -- a point further along the lot's length
@@ -277,7 +295,7 @@ end
 local STONE, PAVING, STEP = Color3.fromRGB(132, 130, 124), Color3.fromRGB(170, 166, 156), 1.6
 local terraces = 0
 for _, t in D.terraces or {} do
-	if wanted(MIDDLES, t.middle) then
+	if middle(t.middle) then
 		terraces += 1
 		local w, d = t.w, t.d
 		local back, front = t.zc - d / 2, t.zc + d / 2
@@ -289,6 +307,13 @@ for _, t in D.terraces or {} do
 			local z = front + STEP * (i - 0.5)
 			local top, foot = y - i, at(t.x - t.stairs / 2, z, 0.17).Y - 1.5
 			part("TerraceStep", Vector3.new(t.stairs, top - foot, STEP), CFrame.new(t.x, (top + foot) / 2, z), PAVING, Enum.Material.Slate, root)
+		end
+		if t.west then -- steps on the west side: middle z, width, count
+			for i = 1, t.west[3] do
+				local x = t.x - w / 2 - STEP * (i - 0.5)
+				local top, foot = y - i, at(x, t.west[1] + t.west[2] / 2, 0.17).Y - 1.5
+				part("TerraceStep", Vector3.new(STEP, top - foot, t.west[2]), CFrame.new(x, (top + foot) / 2, t.west[1]), PAVING, Enum.Material.Slate, root)
+			end
 		end
 		local a, b = Vector3.new(t.x - w / 2, y, back), Vector3.new(t.x + w / 2, y, back)
 		local e, f = at(t.x - w / 2, back - t.apron, 0.12), at(t.x + w / 2, back - t.apron, 0.12)
@@ -321,7 +346,7 @@ local function blob(name: string, p: Vector3, size: Vector3, turn: number, color
 end
 local courts = 0
 for _, c in D.courts or {} do
-	if wanted(MIDDLES, c.middle) then
+	if middle(c.middle) then
 		courts += 1
 		local flags = {}
 		for i, p in c.paths do -- x, z, x, z, width, drop; the bit extra keeps crossing pieces with the same drop from flickering
