@@ -11,22 +11,22 @@ Suspension bridge at the docks after Maaz's five pictures, made to replace the s
   | Road | 360 | 360 |
   | Lights | 1,041 | 995 |
   | Beacons | 20 | 20 |
-- **What cars hit:** `Steel` (barriers, towers, trusses, cables, anchor blocks) and `Road` (they drive on it), both with precise collision. `Lights` and `Beacons` have no collision.
+- **What cars hit:** `Steel` (barriers, towers, trusses, cables, anchor blocks) with precise collision. `Lights` and `Beacons` have no collision. `Road` is solid in `studio.json`, but the owner wants it only seen (see Road below): turn its collision off.
 - **From the map, exact (`KAIKO_BRIDGE_DIMENSIONS.md`, `roads.json` on `map-v2`):** length, 80 clear studs of road, road heights at 61 points, towers at 1/4 and 3/4, seabed.
 - **Different from that document:** the full list is at the end of this file.
 - **Spot:** middle at X 4433.3, Z 1425. The pivot is on the **seabed**, not on the water: Y **-30**. If the import puts the pivot at a part's middle, line the parts up by these edges instead.
 - **Direction:** a bridge has no front. -Y in Blender is the **south** end, which is lower (road at 8.1; north end 14.2). Turned round, both ends have a step of 6 studs. South end at Z 2691.7, north end at Z 158.3.
 - **Parts:** two halves, `_S` and `_N`, because Roblox allows 2,048 studs a part: `Steel` (steel and concrete, precise), `Road` (4 thick with white lines, precise), `Lights` (warm Neon), `Beacons` (red Neon). The halves meet at the middle of the bridge.
-- **Road:** use either `Road_S`/`Road_N` or the map's own road slabs (80 wide, 4 thick, same heights), never both: they fill the same space and would flicker. The map's slabs are the safe choice for driving; the model's road has the lines.
+- **Road (owner, 2026-12-23):** cars drive on the map's own road slabs (80 wide, 4 thick, same heights), which stay for driving and the mini map but turn invisible. The model's `Road_S`/`Road_N` is only seen. Never show both: they fill the same space and would flicker.
 - **Take away when it goes in:** the `kaiko_bridge` parts named `Tower`, `Abutment` and `DeckWall` (the model has its own barriers). `BuildRoads.luau` makes them again on every run, so it has to skip them.
 - **Night:** for the day/night switch tag `Lights_*` and `Beacons_*` `StreetLight` and set the Color3 attribute `NeonColor` (255, 219, 158 and 255, 31, 20).
-- **Real lights:** not in the model. The night previews show all 74: PointLight, colour 255, 209, 140, Range 60, shadows off, in small invisible parts without collision, tagged `StreetLight` without `NeonColor`.
+- **Real lights:** not in the model. **Owner, 2026-12-23: start with 38, more only after a good phone test.** The night previews show all 74: PointLight, colour 255, 209, 140, Range 60, shadows off, in small invisible parts without collision, tagged `StreetLight` without `NeonColor`.
   - 58 over the road: for n = 2, 4, 6 ... 58: Z = 2691.7 - 42.223 x n, X = 4403.3 and 4463.3, 17 studs above the road.
   - 16 at the towers: X 4433.3, 16 studs in front of and behind each tower (tower Z 2058.4 and 791.7), at Y 75, 125, 166 and 212 (north tower 78 instead of 75).
 - **For phones:** test it first. If it is heavy, take out every second pair over the road, then the tower lights.
 - Checked in Blender: nothing sticks into the 80 studs of road up to 30 studs high, the lowest thing above the road is 47 studs up, no holes in the road.
 - Not tested in Roblox yet (scale, driving on it, collision, glow, real lights).
-- **Before importing:** ask the open questions in `Assets/Props/ASK_BEFORE_IMPORT.md`.
+- **Owner's answers (2026-12-23):** use this model, towers stay 234 high; all four are in `Assets/Props/ASK_BEFORE_IMPORT.md`.
 
 ## Every difference from `KAIKO_BRIDGE_DIMENSIONS.md`
 

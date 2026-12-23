@@ -25,7 +25,7 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 **Problems**
 - Biggest differences from the document: towers 234 instead of 175, 58 hangers instead of 114, middle crossbeam about 20 studs lower. Still not tested in Roblox.
 
-**Previews:** `Previews/2026-12-23_kaiko-bridge/` (unchanged). **Next:** the owner's answers in `Props/ASK_BEFORE_IMPORT.md` (suspension bridge questions).
+**Previews:** `Previews/2026-12-23_kaiko-bridge/` (unchanged). **Next:** the import; the owner has answered the four bridge questions (map slabs for driving, 38 real lights to start).
 
 ## 2026-12-23 — Bamboo: tall bamboo that closes over Bamboo Lane (branch `props`)
 **Done**
