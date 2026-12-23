@@ -3,6 +3,15 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Map M5a part 1: smooth pagoda path, data v5.6 (branch `map-v2`)
+- **Built:** `BuildKiriBuildings` with `AREAS = {}` (changed only in the run): 72 finished buildings, 0 placeholders, 3 terraces, 2 temple courts,
+  45 lamps, 73 trees. Parts 131,743 → 131,727. Texture packs: 481 of 481.
+- **`M011` at 45, both ways: PASS.** The KestrelGT bot arrived west to east and east to west without touching anything on the whole route. It never fell below
+  44 in front of the pagoda; at least 6 studs free beside the terrace, worst jolt 0.86. It didn't brake in front of the pagoda, only for the sharp bends further east.
+- **West steps: PASS.** Walked up, down and up again without a jump.
+- **Previews:** `Assets/Previews/2026-12-23_map-M5a/` 01–02. Backup: `2026-12-23_M5a_part1_before.rbxm`.
+- **Next:** part 2 (area A, 421 more buildings) only after the owner's clear yes that the street and both courts run well on a phone.
+
 ## 2026-12-23 — Map M4c: temple paths moved off the court walls, data v5.5 (branch `map-v2`)
 - **Time:** about 10 min. `BuildKiriBuildings` run as it is: 72 finished buildings, 0 placeholders, 3 terraces, 2 temple courts, 52 lamps.
   Parts 131,706 → 131,743. Texture packs: 488 of 488.
