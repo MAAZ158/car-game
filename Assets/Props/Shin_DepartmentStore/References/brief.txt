@@ -1,0 +1,25 @@
+what: Shinbaya no. 9, a broad department store with four tall lit picture panels
+where: Shinbaya, 3 spots (SHINBAYA_BUILDINGS.md, sections 4 and 5 apply)
+size: walls exactly 36.40 m wide (X), 23.52 m deep (Y), 33.60 m high (130 x 84 x 120 studs)
+colours: as in the picture: grey stone panels, dark metal, pink line on the roof edge, gold line under the canopy
+glows: Windows, Shops, Neon_A (roof line), Neon_B (canopy line), Screen (the four picture panels)
+cars hit it: yes
+variants: 1
+notes:
+Look approved by the owner, 23 Dec 2026. Picture: department_store_sheet.jpg, 7 views.
+WHERE THE PICTURE IS WRONG, these numbers win:
+- Depth: panel 3 shows the side too thin. It is 23.52 m deep, about two thirds of the width, as in panels 1 and 6.
+- Width: the front is a little wider than high, 36.40 to 33.60.
+- Canopy: ends flush with the side walls (at most 0.12 m past them), because neighbours stand 0.33 m apart. To the front at most 1.20 m, underside at least 5.0 m above the ground.
+FRONT, metres from the ground:
+- Shop floor 0 to 5.6: main entrance in the middle with 4 glass doors, one large display window on each side with shelves and boxes. Recessed or flat, at most 0.30 past the wall.
+- Canopy about 5.8 to 7.4, Neon_B line along its front.
+- Four picture panels, each about 5.6 wide and 16.9 high, from 8.7 to 25.6, equal gaps, thin dark frames.
+- One band of windows across the front, about 28.0 to 31.0.
+- Neon_A line round the whole roof edge.
+SIDES: plain stone, one tall narrow glass strip from bottom to top, some panes lit.
+BACK: plain stone, about 7 small windows, a closed delivery shutter in the middle, three pipes. At most 0.40 past the wall.
+ROOF: low edge with a thin railing, a few simple green bushes, a stair house, two cooling units, all under 4.0 m. Nothing fine: it is seen from the elevated ring only.
+SCREEN: the four panels are one part, Screen, sharing one picture, one quarter each from left to right: violet and pink circles, pink flowers, blue waves, orange circles. Draw them new by code in clean flat shapes; the ones in the picture are too small to cut out.
+SHEET: use _Pipeline/shinbaya.py as it is: stone for the walls, metal, roof, shutter, shop, inside. The pink and gold in the picture are only a guide: Neon_A and Neon_B stay without colour, the map script colours them.
+At most 2,500 triangles. No readable words, letters or logos.
