@@ -2,11 +2,7 @@
  "name": "Shin_ScreenBlock",
  "notes": "Shinbaya no. 5, screen building: curved front with one giant curved screen. Rules in SHINBAYA_BUILDINGS.md. The map script colours Neon_A and Neon_B",
  "kind": "hard",
- "size_m": [
-  31.04,
-  23.4,
-  50.6
- ],
+ "size_m": [31.04, 23.84, 50.5],
  "pivot": "foot",
  "front": "-Y",
  "parts": [
@@ -47,7 +43,11 @@
  ],
  "materials": {
   "sheet": {
-   "texture": "Shin_Tower_Draft.png",
+   "texture": "Shinbaya_Sheet.png",
+   "versions": [
+    "Shinbaya_Sheet_B.png",
+    "Shinbaya_Sheet_C.png"
+   ],
    "colour": [
     1,
     1,
@@ -97,5 +97,5 @@
  "lod_triangles": null,
  "variants": 1,
  "tags": [],
- "approved": false
+ "approved": true
 }

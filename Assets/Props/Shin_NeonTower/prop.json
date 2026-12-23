@@ -54,7 +54,11 @@
  ],
  "materials": {
   "sheet": {
-   "texture": "Shin_Tower_Draft.png",
+   "texture": "Shinbaya_Sheet.png",
+   "versions": [
+    "Shinbaya_Sheet_B.png",
+    "Shinbaya_Sheet_C.png"
+   ],
    "colour": [
     1,
     1,
@@ -107,5 +111,5 @@
  "lod_triangles": null,
  "variants": 2,
  "tags": [],
- "approved": false
+ "approved": true
 }

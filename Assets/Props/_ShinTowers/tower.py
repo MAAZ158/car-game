@@ -1,44 +1,17 @@
-# Shinbaya towers (rules and sizes: SHINBAYA_BUILDINGS.md). sheet(), cell(), Hub and check() are shared with Shin_ScreenBlock; build() is Shin_NeonTower: V1 glass front, V2 single windows, after Maaz's two pictures. Metres, front -Y.
-# DRAFT sheet: the shared Shinbaya_Sheet.png comes with the owner's Shin_SlimShops. Until then sheet() makes a stand-in; to change over, only CELL and cell() change.
+# Shinbaya towers (rules and sizes: SHINBAYA_BUILDINGS.md). quad helpers, Hub and check() are shared with the other Shinbaya buildings; build() is Shin_NeonTower: V1 glass front, V2 single windows, after Maaz's two pictures. Metres, front -Y.
+# Textures: the owner's shared sheet, _Pipeline/shinbaya.py.
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_KiriLamps"))
 from kit import *
+from shinbaya import CELL, cell, sheet
 import bmesh, random
-DRAFT, N = "Shin_Tower_Draft.png", 1024
-CELL = {"glass": (0, 512, 512, 512), "wall": (512, 512, 512, 512), "stone": (0, 256, 512, 256), "roof": (512, 256, 256, 256), "fan": (768, 256, 256, 256),      # x, y from the bottom left, width, height in pixels
-        "metal": (0, 128, 512, 128), "shutter": (512, 128, 256, 128), "door": (768, 128, 128, 128), "vent": (896, 128, 128, 128), "dark": (0, 0, 256, 128), "louvre": (256, 0, 256, 128), "shop": (512, 0, 512, 128)}
-def cell(name, a, b): x, y, w, h = CELL[name]; return ((x+1+min(max(a, 0), 1)*(w-2))/N, (y+1+min(max(b, 0), 1)*(h-2))/N)
-import kit; kit.S = lambda s, a, b: cell(s, abs(a)*.12 % 1, .2+.6*b)      # the kit's bars take their pattern from this sheet too
+import kit; kit.S = lambda s, a, b: cell(s, abs(a)*.24 % 1, .2+.6*b)      # the kit's bars take their pattern from this sheet too
+def spans(name, a, b): n = max(1, round((b-a)/8.76)) if name in ("stone", "metal", "shop") else 1; return [(a+i*(b-a)/n, a+(i+1)*(b-a)/n) for i in range(n)]      # these cells are 8.76 m wide: a longer wall repeats them
 Q4 = ((0, 0), (1, 0), (1, 1), (0, 1))
 W, H, FLOOR, SHOP = 8.96, 78.40, 3.50, 4.20                            # half width and height of the walls, floors
 R = 8.76                                                               # half width of the shaft: a little inside the walls, so its neon stays inside the limits
 LIMIT = {"side": .12, "back": .40, "low": .30, "front": 1.20, "up": 4.00}
 
-def sheet():
-    g = np.random.RandomState(4); px, hgt, rgh = np.ones((N, N, 4)), np.full((N, N), .5), np.full((N, N), .7)
-    def c(name): x, y, w, h = CELL[name]; return (slice(y, y+h), slice(x, x+w)), *np.meshgrid((np.arange(w)+.5)/w, (np.arange(h)+.5)/h)
-    def put(q, col, h, r): px[q][..., :3] = col; hgt[q] = h; rgh[q] = r
-    def grain(shape, a): return (1-a+2*a*g.rand(*shape))[..., None]
-    q, x, y = c("glass"); i, k = (x*12).astype(int), (y*5).astype(int); fx, fz = x*12 % 1, y*5 % 1*FLOOR      # 12 panes by 5 floors: spandrel below, window above
-    tone = g.uniform(.8, 1.25, (5, 12))[k, i][..., None]; pane = np.array((.085, .135, .175))*tone*(.8+.45*(fz/FLOOR))[..., None]; pane = np.where((g.rand(5, 12) < .16)[k, i][..., None], pane*np.array((.8, 1.5, 1.45)), pane)
-    span = fz < .95; line = (fx < .035) | (fx > .965) | (np.abs(fz-.95) < .05) | (fz < .05) | (fz > FLOOR-.05); col = np.where(span[..., None], np.array((.095, .115, .14))*(.9+.2*tone), pane); col = np.where(line[..., None], np.array((.20, .22, .25)), col)
-    put(q, col*grain(x.shape, .02), .4+.3*line+.1*span, np.where(line, .5, np.where(span, .4, .2)))
-    q, x, y = c("wall"); i, k = (x*6).astype(int), (y*5).astype(int); fx, fz = (x*6 % 1-.5)*2.92, y*5 % 1*FLOOR      # 6 windows by 5 floors, each 1.3 x 2.05 with frame and sill
-    win = (np.abs(fx) < .65) & (fz > .9) & (fz < 2.95); fr = (np.abs(fx) < .77) & (fz > .78) & (fz < 3.07) & ~win; sill = (np.abs(fx) < .88) & (fz > .62) & (fz <= .78); sash = win & (np.abs(fz-1.925) < .05)
-    joint = (np.abs(np.abs(fx)-1.46) < .025) | (fz < .035) | (fz > FLOOR-.035); tone = g.uniform(.75, 1.3, (5, 6))[k, i]; col = np.array((.165, .178, .205))*grain(x.shape, .05)*(1-.35*joint)[..., None]
-    gl = np.array((.075, .105, .135))*(tone*(.75+.25*fz))[..., None]; col = np.where(win[..., None], gl, col); col = np.where((fr | sash)[..., None], np.array((.095, .10, .115)), col); col = np.where(sill[..., None], np.array((.27, .285, .31)), col)
-    put(q, col, .5-.35*win+.12*fr+.4*sill-.25*joint+.1*sash, np.where(win & ~sash, .22, .85))
-    q, x, y = c("stone"); j = (np.abs(x*8 % 1-.5) > .485) | (np.abs(y*4 % 1-.5) > .48); t = g.uniform(.88, 1.12, (4, 8))[(y*4).astype(int), (x*8).astype(int)]; put(q, np.array((.205, .215, .235))*(t*(1-.4*j))[..., None]*grain(x.shape, .04), .6-.4*j, .75)
-    q, x, y = c("roof"); j = (np.abs(x*4 % 1-.5) > .485) | (np.abs(y*4 % 1-.5) > .485); put(q, np.array((.225, .23, .24))*(1-.25*j)[..., None]*grain(x.shape, .08), .5-.2*j, .92)
-    q, x, y = c("fan"); a, b = x*2 % 1-.5, y*2 % 1-.5; d = np.hypot(a, b); bl = np.sin(5*np.arctan2(b, a)+6*d) > .1; col = np.where((d < .38)[..., None], np.where(bl[..., None], np.array((.16, .165, .17)), np.array((.05, .05, .055))), np.array((.46, .475, .49)))
-    col = np.where((d < .08)[..., None] | ((np.abs(d-.38) < .02)[..., None]), np.array((.30, .31, .32)), col); put(q, col, .5+.3*(d > .38), .6)
-    q, x, y = c("metal"); put(q, np.array((.42, .435, .45))*grain(x.shape, .03)*(1-.3*(np.abs(x*6 % 1-.5) > .485))[..., None], .5, .5)
-    q, x, y = c("shutter"); s = np.sin(2*pi*y*14); put(q, np.array((.30, .315, .33))*(1+.22*s)[..., None], .5+.4*s, .55)
-    q, x, y = c("door"); e = (x < .06) | (x > .94) | (y > .95) | (np.abs(x-.5) < .015); kn = (np.abs(np.abs(x-.5)-.07) < .02) & (np.abs(y-.48) < .07); col = np.where(e[..., None], .09, np.array((.24, .26, .285))); put(q, np.where(kn[..., None], .6, col), .5-.3*e+.3*kn, .5)
-    q, x, y = c("vent"); s = np.sin(2*pi*y*9); e = (np.minimum(x, 1-x) < .08) | (np.minimum(y, 1-y) < .08); put(q, np.where(e[..., None], .33, (.17+.13*s)[..., None])*np.ones(3), .5+.4*s*~e, .5)
-    q, x, y = c("dark"); put(q, np.array((.075, .08, .092))*grain(x.shape, .03), .5, .45)
-    q, x, y = c("louvre"); s = np.sin(2*pi*y*16); e = np.abs(x*4 % 1-.5) > .485; put(q, (np.array((.115, .122, .135))*(1+.5*s)[..., None])*(1-.4*e)[..., None], .5+.4*s, .55)
-    q, x, y = c("shop"); e = (np.abs(x*6 % 1-.5) > .47) | (y > .95) | (y < .05); put(q, np.where(e[..., None], np.array((.19, .20, .215)), np.array((.07, .095, .115))*(.7+.6*y)[..., None]), .4+.3*e, np.where(e, .5, .2))
-    maps(DRAFT, px, hgt, P["materials"]["sheet"], rough=rgh)
+def screens():
     # screen pictures, invented: _A light beams from the middle, _B soft colour clouds
     x, y = np.meshgrid((np.arange(1024)+.5)/512-1, (np.arange(512)+.5)/256-1); y *= .56; d = np.hypot(x, y); a = np.arctan2(y, x); r = np.random.RandomState(3); col = np.zeros(x.shape+(3,))
     C = np.array(((1, .25, .75), (.25, .5, 1), (.75, .3, 1), (.3, .85, 1), (1, .55, .9)))
@@ -57,10 +30,11 @@ class Hub(Faces):
     def chain(s): s.wire(*[(0, 0, z) for z in s.LEVELS])
 
 def build(v):
-    sheet(); rnd = random.Random(40+v); B, L, SH, A, C, SC = Faces(), Hub(), Hub(), Hub(), Hub(), Faces()      # Body, Windows, Shops, Neon_A, Neon_B, Screen
+    sheet(); screens(); rnd = random.Random(40+v); B, L, SH, A, C, SC = Faces(), Hub(), Hub(), Hub(), Hub(), Faces()      # Body, Windows, Shops, Neon_A, Neon_B, Screen
     side = [(Matrix.Rotation(k*pi/2, 3, 'Z')@-Y, Matrix.Rotation(k*pi/2, 3, 'Z')@X) for k in range(4)]      # outward and right-hand direction: 0 front, 1 right, 2 back, 3 left
     pt = lambda k, x, z, d: side[k][0]*d+side[k][1]*x+Z*z             # x to the right seen from outside, d from the middle axis
     def quad(F, k, x0, x1, z0, z1, d, name=None, uv=(0, 0, 1, 1)):
+        if uv[0] == 0 and uv[2] == 1 and len(spans(name, x0, x1)) > 1: return [quad(F, k, a, b, z0, z1, d, name, uv) for a, b in spans(name, x0, x1)][0]
         q = [pt(k, x0, z0, d), pt(k, x1, z0, d), pt(k, x1, z1, d), pt(k, x0, z1, d)]
         F.add(q, [cell(name, uv[0]+(uv[2]-uv[0])*a, uv[1]+(uv[3]-uv[1])*b) for a, b in Q4] if name else Q4, side[k][0]); return q
     def glow(F, k, x0, x1, z0, z1, d): q = quad(F, k, x0, x1, z0, z1, d); F.hub(q[0], q[0]+Z*.006)
@@ -118,7 +92,7 @@ def build(v):
     # roof with a low wall round it
     if v == 2: ring(77.75, H, R, W, "stone")
     B.add([pt(k, -(R-.3), 77.6, R-.3) for k in range(4)], [cell("roof", *a) for a in Q4], Z)
-    for k in range(4): quad(B, k, -(R-.3), R-.3, 77.6, H, R-.3, "stone", (0, 0, 1, .15)); f = B.f.pop(); u = B.uv[-4:]; B.f.append(f[::-1]); B.uv[-4:] = u[::-1]      # faces inwards
+    for k in range(4): r = R-.3; B.add([pt(k, -r, 77.6, r), pt(k, r, 77.6, r), pt(k, r, H, r), pt(k, -r, H, r)], [cell("stone", a, b*.15) for a, b in Q4], -side[k][0])      # faces inwards
     for k in range(4): B.add([pt(k, -(R-.3), H, R-.3), pt(k, R-.3, H, R-.3), pt(k, R, H, R), pt(k, -R, H, R)], [cell("stone", a, .1*b) for a, b in Q4], Z)
     def kit_(x0, x1, y0, y1, h, top_="metal"):
         box(B, 0, x0, x1, 77.6, 77.6+h, -y1, -y0, "metal", "bt"); B.add([(x0, y0, 77.6+h), (x1, y0, 77.6+h), (x1, y1, 77.6+h), (x0, y1, 77.6+h)], [cell(top_, *a) for a in Q4], Z)

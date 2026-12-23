@@ -1,4 +1,4 @@
-# Shinbaya no. 6, the glass tower, after Maaz's picture: wide base with pale fins, glass shaft with a light line up the middle, smaller glass storeys on top. Metres, front -Y. DRAFT sheet: see _ShinTowers/tower.py.
+# Shinbaya no. 6, the glass tower, after Maaz's picture: wide base with pale fins, glass shaft with a light line up the middle, smaller glass storeys on top. Metres, front -Y.
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_ShinTowers"))
 from walls import *
 BASE, SHAFT, CROWN = 11.20, 8.55, 6.60                                 # half widths

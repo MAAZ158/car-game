@@ -5,6 +5,7 @@ class Wall:
     def __call__(s, u, z, d=0): return s.m+s.r*u+s.n*d+Z*z
 def square(h): return [Wall(n*h, n) for n in (-Y, X, Y, -X)]           # 0 front, 1 right, 2 back, 3 left
 def quad(F, w, u0, u1, z0, z1, d=0, name=None, uv=(0, 0, 1, 1)):
+    if uv[0] == 0 and uv[2] == 1 and len(spans(name, u0, u1)) > 1: return [quad(F, w, a, b, z0, z1, d, name, uv) for a, b in spans(name, u0, u1)][0]
     q = [w(u0, z0, d), w(u1, z0, d), w(u1, z1, d), w(u0, z1, d)]
     F.add(q, [cell(name, uv[0]+(uv[2]-uv[0])*a, uv[1]+(uv[3]-uv[1])*b) for a, b in Q4] if name else Q4, w.n); return q
 def glow(F, *a): q = quad(F, *a); F.hub(q[0], q[0]+Z*.006)

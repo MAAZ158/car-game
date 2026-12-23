@@ -1,4 +1,4 @@
-# Shinbaya no. 5, the screen building, after Maaz's picture: curved front, giant curved screen, louvre band on top. Metres, front -Y. DRAFT sheet: see _ShinTowers/tower.py.
+# Shinbaya no. 5, the screen building, after Maaz's picture: curved front, giant curved screen, louvre band on top. Metres, front -Y.
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_ShinTowers"))
 from tower import *
 from math import asin
@@ -16,6 +16,7 @@ def cuts(k, u0, u1, n=12):                                             # the cur
 def out(k, u): return P3(k, u, 0, 1)-P3(k, u, 0)
 B, L, SH, A, C, SC = Faces(), Hub(), Hub(), Hub(), Hub(), Faces()
 def quad(F, k, u0, u1, z0, z1, d, name=None, uv=(0, 0, 1, 1)):
+    if k and uv[0] == 0 and uv[2] == 1 and len(spans(name, u0, u1)) > 1: return [quad(F, k, a, b, z0, z1, d, name, uv) for a, b in spans(name, u0, u1)][0]
     q0 = None; f = lambda u: uv[0]+(uv[2]-uv[0])*(u-u0)/(u1-u0); c = cuts(k, u0, u1)
     for a, b in zip(c, c[1:]):
         q = [P3(k, a, z0, d), P3(k, b, z0, d), P3(k, b, z1, d), P3(k, a, z1, d)]; q0 = q0 or q; t = [(f(a), uv[1]), (f(b), uv[1]), (f(b), uv[3]), (f(a), uv[3])]

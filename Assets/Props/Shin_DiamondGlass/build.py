@@ -1,4 +1,4 @@
-# Glass building with a diamond grid, after Maaz's picture: six walls, slanting glass roof, light line round the roof edge. Extra building, not on the Shinbaya list. Metres, front -Y. DRAFT sheet: see _ShinTowers/tower.py.
+# Glass building with a diamond grid, after Maaz's picture: six walls, slanting glass roof, light line round the roof edge. Extra building, not on the Shinbaya list. Metres, front -Y.
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_ShinTowers"))
 from walls import *
 from math import ceil, hypot

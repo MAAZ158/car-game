@@ -2,11 +2,7 @@
  "name": "Shin_DiamondGlass",
  "notes": "Extra Shinbaya building, not on the list: six walls, diamond glass grid, slanting glass roof, 70 studs wide, 110 high. The map script colours Neon_A and Neon_B",
  "kind": "hard",
- "size_m": [
-  19.8,
-  17.8,
-  31.0
- ],
+ "size_m": [19.84, 17.89, 31.0],
  "pivot": "foot",
  "front": "-Y",
  "parts": [
@@ -42,7 +38,11 @@
  ],
  "materials": {
   "sheet": {
-   "texture": "Shin_Tower_Draft.png",
+   "texture": "Shinbaya_Sheet.png",
+   "versions": [
+    "Shinbaya_Sheet_B.png",
+    "Shinbaya_Sheet_C.png"
+   ],
    "colour": [
     1,
     1,
@@ -83,5 +83,5 @@
  "lod_triangles": null,
  "variants": 1,
  "tags": [],
- "approved": false
+ "approved": true
 }

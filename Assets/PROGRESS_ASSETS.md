@@ -3,20 +3,23 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
-## 2026-12-23 — Shinbaya: glass tower and diamond glass building as approved drafts (branch `props`)
+## 2026-12-23 — Shinbaya: Maaz's buildings finished on the shared sheet (branch `props`)
 **Done**
 - `Shin_GlassTower` (number 6 of the Shinbaya list) after Maaz's picture: wide base with fins, glass shaft with a light line, smaller storeys on top.
 - `Shin_DiamondGlass`, an extra building after Maaz's second picture: six walls, diamond grid, slanting glass roof. Not on the list; needs the owner's yes and a spot.
-- Maaz approved both looks. Not exported: they wait for the shared texture sheet. The owner's answers for the signs, neon towers and curved screen are in `ASK_BEFORE_IMPORT.md`.
+- `Shin_NeonTower` (2 versions), `Shin_ScreenBlock`, `Shin_GlassTower` and `Shin_DiamondGlass` changed over from the stand-in to the owner's `Shinbaya_Sheet.png` and exported. Maaz approved all looks as drafts; on the new sheet only the stone is a little lighter.
+- `_ShinTowers/tower.py` no longer draws a sheet of its own; it takes it from `_Pipeline/shinbaya.py`. `Hub` and `finish_`, which `Shin_SlimShops` uses, are unchanged.
 
 **Tested**
-- Factory draft build: RESULT PASS for both (2,224 and 2,100 of 2,500 triangles). The owner's limits past the walls are checked in the build.
+- Factory build: RESULT PASS for all five files. Triangles: 1,591 and 1,975 of 2,200; 2,425, 2,232 and 2,100 of 2,500. The owner's limits past the walls are checked in the build.
+- The five exported FBX files read back into Blender: parts, sizes, triangles right. The sheet files are byte-identical to those of `Shin_SlimShops`, which still builds with RESULT PASS.
 
 **Problems**
-- A real store in Tokyo also has diamond glass: the owner should say if ours is different enough. Box collision leaves invisible corners at its cut corners.
+- A real store in Tokyo also has diamond glass: the owner should say if ours is different enough. Box collision leaves invisible corners at the curved and cut corners. Questions in `ASK_BEFORE_IMPORT.md`.
 - Not tested in Roblox or on a phone. The private words check was skipped: `.claude/guard-private.txt` is missing on this PC.
 
-**Previews:** `Previews/2026-12-23_shin-glass/`. **Next:** the final builds of all Shinbaya drafts when `Shinbaya_Sheet.png` is on `props`.
+**Previews:** `Previews/2026-12-23_shin-glass/`, `_shin-neontower/`, `_shin-screenblock/`, `_shin-glasstower/`, `_shin-diamondglass/`. **Next:** the owner's `NeonShops` and `NeonCorner`, then the test block and the phone test; wave 2 after that.
+
 ## 2026-12-23 — Shin_SlimShops and the shared Shinbaya sheet (branch `props`)
 **Done**
 - New `Shin_SlimShops` after the owner's photo: 7.28 x 10.64 x 20.16 m, window bands, four glowing signs, neon line over the shop, shop with shelves and dim glow, shutter, side and back windows, back fire stair, roof tank, AC boxes, railing.
