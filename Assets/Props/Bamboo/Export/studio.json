@@ -1,0 +1,88 @@
+{
+ "prop": "Bamboo",
+ "files": [
+  "Bamboo_V1.fbx",
+  "Bamboo_V2.fbx",
+  "Bamboo_V3.fbx",
+  "Bamboo_V4.fbx",
+  "Bamboo_V5.fbx",
+  "Bamboo_V6.fbx"
+ ],
+ "lod_files": [
+  "Bamboo_V1_LOD.fbx",
+  "Bamboo_V2_LOD.fbx",
+  "Bamboo_V3_LOD.fbx",
+  "Bamboo_V4_LOD.fbx",
+  "Bamboo_V5_LOD.fbx",
+  "Bamboo_V6_LOD.fbx"
+ ],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "Tree",
+  "Bamboo"
+ ],
+ "parts": {
+  "Trunk": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    92,
+    128,
+    51
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Bamboo_Stalk.png",
+    "NormalMap": "Bamboo_Stalk_Normal.png",
+    "RoughnessMap": "Bamboo_Stalk_Rough.png"
+   },
+   "ColorMapVersions": [
+    "Bamboo_Stalk_Dry.png"
+   ]
+  },
+  "Branches": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    92,
+    128,
+    51
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Bamboo_Stalk.png",
+    "NormalMap": "Bamboo_Stalk_Normal.png",
+    "RoughnessMap": "Bamboo_Stalk_Rough.png"
+   },
+   "ColorMapVersions": [
+    "Bamboo_Stalk_Dry.png"
+   ]
+  },
+  "Leaves": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    102,
+    143,
+    46
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Bamboo_Leaves.png",
+    "NormalMap": "Bamboo_Leaves_Normal.png",
+    "RoughnessMap": "Bamboo_Leaves_Rough.png",
+    "AlphaMode": "Transparency"
+   },
+   "DoubleSided": true,
+   "ColorMapVersions": [
+    "Bamboo_Leaves_Dry.png"
+   ]
+  }
+ }
+}

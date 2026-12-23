@@ -53,3 +53,4 @@ One row per finished prop (`/prop build` adds it). Status: built = exported on `
 | Cargo_Container | 20-foot container, stackable; colour maps red, blue, yellow, green | docks | 8.7 x 21.7 x 9.2 | 1 | 404 | built | 2026-12-23 |
 | Kaiko_Bridge | suspension bridge with truss sides, cable lights and lit towers, in two halves | docks, in place of the simple Kaiko bridge | 124 x 2,533 x 267 (road 80) | 8 | 9,632 | built | 2026-12-23 |
 | Phone_Booth | classic phone booth with clear glass, a pay phone and lit signs; colour maps red, black, brown | streets, no spots chosen yet | 3.6 x 3.6 x 8.9 | 3 | 607 | built | 2026-12-23 |
+| Bamboo | tall bamboo: single stalks, clump, two clumps that arch over the road, tall straight clump; dry yellow colour maps | Bamboo Lane, gardens, temples | 45 high; clump 23 x 23 x 45; road clumps 36 x 61 x 80; straight 34 x 34 x 80 | 3 | 2,354 (LOD 504) | built | 2026-12-23 |

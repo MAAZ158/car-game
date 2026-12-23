@@ -3,6 +3,19 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Bamboo: tall bamboo that closes over Bamboo Lane (branch `props`)
+**Done**
+- `Bamboo`: **exported, look approved by Maaz.** After Maaz's sheet and photo: two single stalks, a 45-stud clump, two 80-stud clumps that arch over the road, and an 80-stud straight clump. Dry yellow colour maps for old stalks. A light far version (LOD) of each.
+- The sheet's 45 studs cannot close over the 64-stud lane, so the road clumps are 80 high.
+
+**Tested**
+- Every factory check that could run passes: at most 2,354 of 3,000 triangles, LOD 504 of 700. All 12 FBX files re-imported in Blender with the right size, parts and UVs. Lowest leaves over the road: 29 studs up. The tunnel was checked in Blender on a straight road of the lane's real width, not on the map's own curves.
+
+**Problems**
+- Many copies are heavy: test one stretch on a phone first. Not tested in Roblox. The private-words check was skipped (`.claude/guard-private.txt` is missing on Maaz's PC).
+
+**Previews:** `Previews/2026-12-23_bamboo/`. **Next:** the owner's answers in `Props/ASK_BEFORE_IMPORT.md` (bamboo questions), then the import together with the other models.
+
 ## 2026-12-23 — Phone_Booth: phone booth in red, black and brown (branch `props`)
 **Done**
 - `Phone_Booth`: **exported, look approved by Maaz.** After Maaz's five pictures: clear glass on three sides, pay phone inside, lit signs and ceiling lamp. One mesh, three colour maps. A cherry blossom replaces the royal crown of the pictures.

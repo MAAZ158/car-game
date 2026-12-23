@@ -1,0 +1,22 @@
+{
+  "name": "Bamboo",
+  "notes": "tall bamboo after Maaz's sheet: V1 straight stalk, V2 leaning stalk, V3 clump (12 studs wide at the ground, 45 high), V4 and V5 roadside clumps (80 high) that arch over the 64-stud Bamboo Lane, -Y towards the road, V6 the same height but straight. The dry yellow stalk is the _Dry colour version.",
+  "kind": "foliage",
+  "size_m": [[3.4, 3.4, 12.6], [4.2, 3.4, 12.6], [6.4, 6.4, 12.6], [10.2, 17.2, 22.4], [10.2, 17.2, 22.4], [9.4, 9.4, 22.4]],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {"name": "Trunk", "material": "stalk", "collision": "hull"},
+    {"name": "Branches", "material": "stalk", "collision": "none"},
+    {"name": "Leaves", "material": "leaves", "collision": "none"}
+  ],
+  "materials": {
+    "stalk": {"texture": "Bamboo_Stalk.png", "colour": [0.36, 0.5, 0.2], "rough": [0.4, 0.65], "normal": 0.5, "versions": ["Bamboo_Stalk_Dry.png"]},
+    "leaves": {"texture": "Bamboo_Leaves.png", "alpha": true, "colour": [0.4, 0.56, 0.18], "rough": [0.8, 0.95], "normal": 0.25, "versions": ["Bamboo_Leaves_Dry.png"]}
+  },
+  "triangles": 3000,
+  "lod_triangles": 700,
+  "variants": 6,
+  "tags": ["Tree", "Bamboo"],
+  "approved": true
+}
