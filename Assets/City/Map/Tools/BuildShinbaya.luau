@@ -158,13 +158,15 @@ for _, b in D.buildings do -- model, x, y, z, look x, look z, drop, version, pai
 			end
 		end
 		if name == "Shin_Station" then
-			-- A level pad under the hall and 14 in front of both openings (60 wide), then ramps of 40: cars drive in and out at speed
+			-- A level pad under the hall and 14 in front of both openings (60 wide), then ramps of 80: cars drive in and out at speed.
+			-- The pads outside are flush with the hall floor and cover its sloped edge: at 207 that edge threw cars 5 studs up
+			local floor, edge = 0.178, w / 2 - 0.75
 			local deep = hi - lo + 3
 			part("StationPad", Vector3.new(w, deep, d + 8), cf * CFrame.new(0, -deep / 2, 0), STONE, Enum.Material.Concrete, root)
 			for _, s in { -1, 1 } do
-				part("StationPad", Vector3.new(14, deep, 68), cf * CFrame.new(s * (w / 2 + 7), -deep / 2, 0), STONE, Enum.Material.Concrete, root)
-				local a = (cf * CFrame.new(s * (w / 2 + 14), 0, 0)).Position
-				local e = (cf * CFrame.new(s * (w / 2 + 54), 0, 0)).Position
+				part("StationPad", Vector3.new(14.75, deep, 68), cf * CFrame.new(s * (edge + 7.375), floor - deep / 2, 0), STONE, Enum.Material.Concrete, root)
+				local a = (cf * CFrame.new(s * (w / 2 + 14), floor, 0)).Position
+				local e = (cf * CFrame.new(s * (w / 2 + 94), 0, 0)).Position
 				local hit = workspace:Raycast(e + Vector3.new(0, 40, 0), Vector3.new(0, -80, 0), ray)
 				e = Vector3.new(e.X, (if hit then hit.Position.Y else lo) - 0.1, e.Z)
 				part("StationRamp", Vector3.new(68, 2, (e - a).Magnitude + 0.1), CFrame.lookAt((a + e) / 2, e) * CFrame.new(0, -1, 0), STONE, Enum.Material.Concrete, root)
@@ -183,9 +185,11 @@ for _, b in D.buildings do -- model, x, y, z, look x, look z, drop, version, pai
 		end
 	end
 end
+local paved = RaycastParams.new() -- lamps stand on the pavement, up to 1.9 above the terrain
+paved.FilterDescendantsInstances, paved.IgnoreWater = { root }, true
 for _, l in D.lamps do -- x, y, z, where the arm points
 	if near(l[1], l[3]) then
-		local hit = workspace:Raycast(Vector3.new(l[1], l[2] + 40, l[3]), Vector3.new(0, -80, 0), ray)
+		local hit = workspace:Raycast(Vector3.new(l[1], l[2] + 6, l[3]), Vector3.new(0, -20, 0), paved)
 		local p = Vector3.new(l[1], if hit then hit.Position.Y else l[2], l[3])
 		if place(mapKit, "Streetlight_Single", CFrame.lookAt(p, p + Vector3.new(l[4], 0, l[5])), root) then
 			made.lamps += 1

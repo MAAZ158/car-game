@@ -3,6 +3,44 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Map M4d: Shinbaya test block (branch `map-v2`)
+- **Before:** M6c was saved (Studio had been restarted and came back with all 156,615 parts). About 30 minutes in all (24 Dec, 01:55 to 02:25).
+- **Look first:** no building or visible wall in the 103 footprints, only pavement edges about 1 high. One invisible wall of the ring (1757, 67, 1391) now sits inside the neon tower at (1783, 1388); nobody can reach it.
+- **Kit (`ImportShinKit.luau`, new):** 26 models in `ServerStorage.ShinKit`: all 13 buildings, including `Shin_DepartmentStore` and `Shin_LatticeTower`, and the 13 signs. The screens glow through an emissive mask, strength 0.5 (at 0.9 and 1.5 the pictures looked washed out), day and night; no script switches them.
+- **Built (`BuildShinbaya.luau`):** 103 buildings, 125 signs, 29 lamps, 1,204 parts; missing: nothing; ground not as planned: nowhere; station ramps drop 2.4 at most.
+  **Parts 156,615 → 157,819.** Texture packs 152 of 152.
+- **`TowerLight` tags:** the change of 24 Dec was pulled after the first build, so the block was built a second time with it: same positions and sizes, only the sky tower's two neon parts changed their tags. Checks and drives below are from the first build, lights and frame rates from the second.
+- **Changed in `BuildShinbaya.luau`, please keep:**
+  1. Lamps stand on the pavement. They stood on the terrain under it, 0.7 to 1.9 too low.
+  2. Station: the pads outside are flush with the hall floor and cover its sloped edge, and the ramps are 80 long instead of 40. At 207 cars jumped up to 5.5 high there; now they rise about 1 at most.
+
+| Check | Result |
+|---|---|
+| Standing right | PASS: no street, pillar or car spawn point touched (nearest spawn point 17 from a lamp), all bases reach the ground, lamps exactly on the pavement |
+| Buildings against each other | **FAIL, small:** the glass tower (2238, 858) and the slim shops (2198, 908) overlap by about 3.7 at one corner; the screen building (1834, 857) and the neon tower (1912, 793) by 0.3. Not moved |
+| Crossing | PASS: nearest building 248 from the middle |
+| Station at 207 | PASS after change 2: middle and 23 to each side, both ways, nothing touched, no speed lost, clear of the sky tower |
+| Lights | PASS: windows, shops, neon, signs, 29 lamps and the hall's 4 lights on at night, off by day. The sky tower glows turquoise day and night, as planned until `tower-lights` is merged |
+| Shop light in the street | PASS: soft and warm |
+| Windows | **Too white:** at night the lit windows come out nearly pure white instead of warm (pictures 01, 06, 11). Models not changed |
+
+- **Drives at 45: PASS, nothing touched.** Round the crossing; three wide streets (sb_037, sb_018, sb_035) and four narrow ones (sb_106, sb_117, sb_102, sb_098) out and back; the ring one lap each way (radius 216 and 228).
+  The first lap back at radius 233 brushed the ring's rail and a lamp, because my line ran too close to the edge.
+- **Frame rate** (PC, playtest, 1.5 s each, graphics level set by hand; triangles include shadows and the city behind):
+
+  | View | Level 3, day | Level 3, night | Level 21, day | Level 21, night |
+  |---|---|---|---|---|
+  | Middle of the crossing | 61 fps, 225 draw calls, 187,608 triangles | 61, 223, 186,270 | 60, 570, 1,398,247 | 61, 570, 1,398,247 |
+  | On the ring | 61, 174, 144,133 | 61, 174, 144,349 | 58, 551, 1,744,079 | 59, 551, 1,744,079 |
+  | Narrow street | 61, 77, 40,326 | 61, 77, 40,326 | 61, 179, 184,102 | 61, 179, 184,102 |
+
+  At level 21 Studio reports about 16 ms of processor time a frame at the crossing and on the ring, and 60 fps allows 16.7. So there is little left there, with 103 of the 1,293 buildings standing.
+- **For the map Claude:** a darker or more orange window colour in `BuildShinbaya`/the kit? Move the slim shops at (2198, 908)? Small spots of terrain exactly level with the crossing's plaza show through, e.g. (2026, 1058), (2032, 1086), (2030, 1174); they were there before.
+  `Shin_LatticeTower` in the kit has no texture pack for its 5 surfaces yet (rate limit, two retries failed); repair it before it is used.
+- **Private uploads:** all ids are in `ImportShinKit.luau`.
+- **Previews:** `Assets/Previews/2026-12-23_map-M4d/`. Backups: `2026-12-23_M4d_before.rbxm`, `2026-12-24_M4d_towertags_before.rbxm` (the block before the second build).
+- **Next:** the owner saves (File → Save), then drives the block on a phone, before the other 1,190 buildings.
+
 ## 2026-12-23 — Map M6c: the rest of Minato Docks, petrol station (branch `map-v2`)
 - **Before:** M6b was saved (Studio had been restarted and came back with all 155,887 parts). About 30 minutes in all, about 7 of them lost: a check with far too many rays blocked Studio.
 - **Look first:** only roads, kerbs, piers and rails in the strips. The walls of underpass U6 stand at the edge of the west strip from z 741; the paving ends at 738, the nearest warehouse at about 725, so nothing touches them.
