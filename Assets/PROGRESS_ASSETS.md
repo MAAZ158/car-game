@@ -3,6 +3,20 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Shinbaya: screen building as approved draft (branch `props`)
+**Done**
+- `Shin_ScreenBlock` (number 5 of the Shinbaya list) after Maaz's picture: curved front, giant curved screen, louvre band. Maaz approved the look. Not exported: it waits for the shared texture sheet.
+- `Shin_NeonTower`: thin connecting slivers no longer lie on the roof (now 1,567 and 1,959 triangles).
+
+**Tested**
+- Factory draft build: RESULT PASS for the screen building (2,399 of 2,500 triangles) and both neon towers. The owner's limits past the walls are checked in the build.
+
+**Problems**
+- The screen is curved, the list says flat; box collision leaves an invisible corner at the curved front. Both are questions for the owner.
+- Not tested in Roblox or on a phone. The private words check was skipped: `.claude/guard-private.txt` is missing on this PC.
+
+**Previews:** `Previews/2026-12-23_shin-screenblock/`. **Next:** `Shin_GlassTower`, then the final builds when `Shinbaya_Sheet.png` is on `props`.
+
 ## 2026-12-23 — Shinbaya: Japanese signs built, neon tower as approved draft (branch `props`)
 **Done**
 - `Shin_Banner`: 13 hanging signs after Maaz's pictures, separate from the buildings so the map script can hang them at random. Board and letters are plain Neon, any two colours.

@@ -1,11 +1,11 @@
-# Shinbaya towers (rules and sizes: SHINBAYA_BUILDINGS.md). Used by Shin_NeonTower: V1 glass front, V2 single windows, after Maaz's two pictures. Metres, front -Y.
+# Shinbaya towers (rules and sizes: SHINBAYA_BUILDINGS.md). sheet(), cell(), Hub and check() are shared with Shin_ScreenBlock; build() is Shin_NeonTower: V1 glass front, V2 single windows, after Maaz's two pictures. Metres, front -Y.
 # DRAFT sheet: the shared Shinbaya_Sheet.png comes with the owner's Shin_SlimShops. Until then sheet() makes a stand-in; to change over, only CELL and cell() change.
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_KiriLamps"))
 from kit import *
 import bmesh, random
 DRAFT, N = "Shin_Tower_Draft.png", 1024
 CELL = {"glass": (0, 512, 512, 512), "wall": (512, 512, 512, 512), "stone": (0, 256, 512, 256), "roof": (512, 256, 256, 256), "fan": (768, 256, 256, 256),      # x, y from the bottom left, width, height in pixels
-        "metal": (0, 128, 512, 128), "shutter": (512, 128, 256, 128), "door": (768, 128, 128, 128), "vent": (896, 128, 128, 128), "dark": (0, 0, 512, 128), "shop": (512, 0, 512, 128)}
+        "metal": (0, 128, 512, 128), "shutter": (512, 128, 256, 128), "door": (768, 128, 128, 128), "vent": (896, 128, 128, 128), "dark": (0, 0, 256, 128), "louvre": (256, 0, 256, 128), "shop": (512, 0, 512, 128)}
 def cell(name, a, b): x, y, w, h = CELL[name]; return ((x+1+min(max(a, 0), 1)*(w-2))/N, (y+1+min(max(b, 0), 1)*(h-2))/N)
 import kit; kit.S = lambda s, a, b: cell(s, abs(a)*.12 % 1, .2+.6*b)      # the kit's bars take their pattern from this sheet too
 Q4 = ((0, 0), (1, 0), (1, 1), (0, 1))
@@ -36,6 +36,7 @@ def sheet():
     q, x, y = c("door"); e = (x < .06) | (x > .94) | (y > .95) | (np.abs(x-.5) < .015); kn = (np.abs(np.abs(x-.5)-.07) < .02) & (np.abs(y-.48) < .07); col = np.where(e[..., None], .09, np.array((.24, .26, .285))); put(q, np.where(kn[..., None], .6, col), .5-.3*e+.3*kn, .5)
     q, x, y = c("vent"); s = np.sin(2*pi*y*9); e = (np.minimum(x, 1-x) < .08) | (np.minimum(y, 1-y) < .08); put(q, np.where(e[..., None], .33, (.17+.13*s)[..., None])*np.ones(3), .5+.4*s*~e, .5)
     q, x, y = c("dark"); put(q, np.array((.075, .08, .092))*grain(x.shape, .03), .5, .45)
+    q, x, y = c("louvre"); s = np.sin(2*pi*y*16); e = np.abs(x*4 % 1-.5) > .485; put(q, (np.array((.115, .122, .135))*(1+.5*s)[..., None])*(1-.4*e)[..., None], .5+.4*s, .55)
     q, x, y = c("shop"); e = (np.abs(x*6 % 1-.5) > .47) | (y > .95) | (y < .05); put(q, np.where(e[..., None], np.array((.19, .20, .215)), np.array((.07, .095, .115))*(.7+.6*y)[..., None]), .4+.3*e, np.where(e, .5, .2))
     maps(DRAFT, px, hgt, P["materials"]["sheet"], rough=rgh)
     # screen pictures, invented: _A light beams from the middle, _B soft colour clouds
@@ -48,8 +49,11 @@ def texs(name, col): maps(name, np.dstack([np.clip(col, 0, 1), np.ones(col.shape
 
 class Hub(Faces):
     """glowing pieces: thin slivers (one triangle each) run from every piece to points on the middle axis inside the building, so the part is one connected piece"""
-    LEVELS = (10, 28, 46, 64, 77)
-    def hub(s, a, b): z = (a[2]+b[2])/2; s.add([a, b, Vector((0, 0, min(s.LEVELS, key=lambda l: abs(l-z))))], [(0, 0)]*3, (b-a).cross(Z+X*.3))
+    LEVELS, ROOF = (10, 28, 46, 64, 77), 77.6
+    def hub(s, a, b):
+        if a[2] > s.ROOF-.2:                                           # above the roof: first down inside the parapet, or the sliver would lie on the roof
+            c = Vector((0, 0, a[2]))-a; m = a+c.normalized()*.15; m.z = s.ROOF-.6; s.add([a, b, m], [(0, 0)]*3, (b-a).cross(m-a)); a, b = m, m+Z*.006
+        z = (a[2]+b[2])/2; s.add([a, b, Vector((0, 0, min(s.LEVELS, key=lambda l: abs(l-z))))], [(0, 0)]*3, (b-a).cross(Z+X*.3))
     def chain(s): s.wire(*[(0, 0, z) for z in s.LEVELS])
 
 def build(v):
@@ -163,15 +167,18 @@ def build(v):
         box(B, 0, -W, W, 3.45, 3.65, W-.02, W+.28, "metal", "k"); tube(A, 0, -W+.02, W-.02, 3.95, 4.07, W-.01, .11); entrance()
     for F in (L, SH, A, C): F.chain()
     check(B, L, SH, A, C, SC)
-    for n, F in (("Body", B), ("Windows", L), ("Shops", SH), ("Neon_A", A), ("Neon_B", C), ("Screen", SC)):
+    finish_(Body=B, Windows=L, Shops=SH, Neon_A=A, Neon_B=C, Screen=SC)
+
+def finish_(**parts):
+    for n, F in parts.items():
         o = part(n, [F.obj(n)]); bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); bm.to_mesh(o.data); bm.free()
         if n == "Body": o.data.set_sharp_from_angle(angle=radians(40))
         print("BUILT", n, len(o.data.polygons))
 
-def check(*parts):
-    """the owner's fixed limits; the factory's 5 % would let a building grow into its neighbour (0.33 m away)"""
+def check(*parts, hx=W, hy=W, h=H):
+    """the owner's fixed limits for walls 2 hx by 2 hy, h high; the factory's 5 % would let a building grow into its neighbour (0.33 m away)"""
     v = np.array([p for F in parts for p in F.v]); e = 1e-4; foot = v[v[:, 2] < .01]; assert v[:, 2].min() > -e
-    assert np.allclose([foot[:, 0].min(), foot[:, 0].max(), foot[:, 1].min(), foot[:, 1].max()], [-W, W, -W, W], atol=e), "walls on the ground"
-    assert np.abs(v[:, 0]).max() <= W+LIMIT["side"]+e, "left, right"; assert v[:, 1].max() <= W+LIMIT["back"]+e, "back"
-    assert -v[v[:, 2] < 5][:, 1].min() <= W+LIMIT["low"]+e, "front, low"; assert -v[:, 1].min() <= W+LIMIT["front"]+e, "front, high"; assert v[:, 2].max() <= H+LIMIT["up"]+e, "roof"
+    assert np.allclose([foot[:, 0].min(), foot[:, 0].max(), foot[:, 1].min(), foot[:, 1].max()], [-hx, hx, -hy, hy], atol=e), "walls on the ground"
+    assert np.abs(v[:, 0]).max() <= hx+LIMIT["side"]+e, "left, right"; assert v[:, 1].max() <= hy+LIMIT["back"]+e, "back"
+    assert -v[v[:, 2] < 5][:, 1].min() <= hy+LIMIT["low"]+e, "front, low"; assert -v[:, 1].min() <= hy+LIMIT["front"]+e, "front, high"; assert v[:, 2].max() <= h+LIMIT["up"]+e, "roof"
     print("BUILT limits ok; box", (v.max(0)-v.min(0)).round(4).tolist())

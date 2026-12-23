@@ -59,3 +59,5 @@
 - [ ] **Japanese signs, where:** which of the 11 buildings get them, and how many per building? They are meant to be hung at random by the map script.
 - [ ] **Neon tower (`Shin_NeonTower`, draft, look approved by Maaz):** the list has one mesh; Maaz made two versions (glass front, single windows). May both be used, mixed over the 52 spots? Preview: `Assets/Previews/2026-12-23_shin-neontower/`.
 - [ ] **Shared sheet `Shinbaya_Sheet.png`:** the towers can only be finished when it is on `props`. How many windows go across one window pattern, and how many floors high is it? Then the lit windows can be lined up.
+- [ ] **Screen building (`Shin_ScreenBlock`, draft, look approved by Maaz):** the list asks for a flat screen; this one is curved like the front (picture still mapped 0 to 1). Is that OK? Preview: `Assets/Previews/2026-12-23_shin-screenblock/`.
+- [ ] **Screen building, collision:** the list asks for a box. Because the front is curved, players and cars would hit an invisible wall up to 4 m before the building at the two front corners. May `Body` use `hull` instead, which follows the curve? It is only 4 buildings.
