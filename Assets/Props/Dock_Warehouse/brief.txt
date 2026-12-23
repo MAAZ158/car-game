@@ -1,0 +1,8 @@
+what: old red brick dock warehouse with three big green sliding doors and a grey metal gable roof
+where: Minato Docks, a row of up to 9 along the west side of Docks Road
+size: walls 36.00 m long, 21.00 m deep, 8.40 m to the eaves, about 14.0 m to the ridge
+colours: weathered red brick, pale stone base and trim, dark green doors, dark grey metal roof, black iron
+glows: the arched windows and six wall lamps, at night
+cars hit it: yes
+variants: 1
+notes: Max 2,500 triangles, 2 parts. Sizes from Assets/City/Map/Docs/DOCKS_DIMENSIONS.md on branch map-v2. A drive-through version follows later as its own prop.

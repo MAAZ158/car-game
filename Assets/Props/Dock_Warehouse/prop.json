@@ -1,0 +1,21 @@
+{
+  "name": "Dock_Warehouse",
+  "notes": "old red brick dock warehouse, Minato Docks (row of up to 9 on Docks Road). Walls 36.00 x 21.00, eaves 8.40, ridge 14.0 along X; stone base, brick piers, three green sliding doors with iron rails, arched windows, gable roof with standing seams, gutters and drainpipes, round gable windows, six wall lamps. Own sheet Dock_Warehouse_Sheet.png.",
+  "kind": "hard",
+  "size_m": [36.6, 21.96, 14.0],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {"name": "Body",    "material": "sheet", "collision": "box"},
+    {"name": "Windows", "material": "glow",  "collision": "none", "neon": true}
+  ],
+  "materials": {
+    "sheet": {"texture": "Dock_Warehouse_Sheet.png", "colour": [1, 1, 1], "normal": 0.8, "rough": [0.55, 0.95]},
+    "glow":  {"colour": [1.0, 0.8, 0.5]}
+  },
+  "triangles": 2500,
+  "lod_triangles": null,
+  "variants": 1,
+  "tags": [],
+  "approved": true
+}

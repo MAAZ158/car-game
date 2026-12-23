@@ -27,7 +27,7 @@ flat("floor", (.22, .23, .24), [floor]); flat("person", (.5, .5, .5), [body, hea
 cam = D.objects.new("cam", D.cameras.new("cam")); S.collection.objects.link(cam); S.camera = cam; cam.data.sensor_fit = 'AUTO'
 S.render.image_settings.file_format = 'JPEG'; S.render.image_settings.quality = 88
 tall = Z > 1.3*max(X, Y); S.render.resolution_x, S.render.resolution_y = (900, 1600) if tall else (1600, 900)
-D_ = 13.5; az = Vector((-.75, -1, 0)).normalized()                      # hero: a person's eye (1.7 m) on the street 13.5 m away, three-quarter from the front
+D_ = 1.2*max(X, Y) if max(X, Y) > 15 else 13.5; az = Vector((-.75, -1, 0)).normalized()                      # hero: a person's eye (1.7 m) on the street 13.5 m away, three-quarter from the front
 cam.location = Vector((mid.x, mid.y, 1.7))+az*D_; near = D_-max(X, Y)/2
 up, down = atan((Z-1.7)/near), atan(1.7/near)                         # the top of the tallest variant to the ground below its nearest edge
 pitch, fov = (up-down)/2, 1.12*(up+down); look = -az*cos(pitch)+Vector((0, 0, sin(pitch)))

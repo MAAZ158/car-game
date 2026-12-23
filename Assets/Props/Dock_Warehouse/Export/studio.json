@@ -1,0 +1,41 @@
+{
+ "prop": "Dock_Warehouse",
+ "files": [
+  "Dock_Warehouse.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Dock_Warehouse_Sheet.png",
+    "NormalMap": "Dock_Warehouse_Sheet_Normal.png",
+    "RoughnessMap": "Dock_Warehouse_Sheet_Rough.png"
+   }
+  },
+  "Windows": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    204,
+    128
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}
