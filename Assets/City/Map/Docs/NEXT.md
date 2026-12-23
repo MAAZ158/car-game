@@ -16,7 +16,7 @@ Only place 101347881120570; **STOP** if `PlaceId == 118121598057756`. Branch `ma
 ## Decided
 - Screen building: collision `Hull`, so it follows the curve.
 - Signs: at the scales inside the limit, at the left edge of slim shops and neon shops only. The script does it.
-- Sky tower: turquoise for now. Changing colours is game code, later.
+- Sky tower: `BuildShinbaya.luau` sets the `TowerLight` tag, `Tower` and `Zone` as `Shin_SkyTower/NOTES.md` asks. **If you pulled this task before 24 Dec 02:10 (Karachi), pull again before step 4**: the first version tagged it `NeonSign`. In `ImportShinKit` give the two towers' `Neon_` parts no tag. Until `tower-lights` is merged it simply glows turquoise, day and night. Don't merge it in this task.
 - Not used yet: `Shin_DiamondGlass`, `Shin_DepartmentStore` (none in this block), `Shin_LatticeTower`.
 
 ## Steps

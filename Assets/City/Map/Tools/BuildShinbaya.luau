@@ -64,6 +64,18 @@ local function glow(p: BasePart?, color: Color3, tag: string) -- LightingControl
 		CS:AddTag(p, tag)
 	end
 end
+-- The two towers change colour at night (game code TowerLightService, branch tower-lights): attributes first, then the tag, and never NeonSign or StreetLight
+local function towerLight(m: Model, tower: string, colors: { [string]: Color3 })
+	for zone, color in colors do
+		local p = m:FindFirstChild("Neon_" .. zone)
+		if p then
+			p.Color = color
+			p:SetAttribute("Tower", tower)
+			p:SetAttribute("Zone", zone)
+			CS:AddTag(p, "TowerLight")
+		end
+	end
+end
 local function near(x: number, z: number): boolean
 	return math.sqrt((x - D.centre[1]) ^ 2 + (z - D.centre[2]) ^ 2) < RADIUS
 end
@@ -113,12 +125,12 @@ for _, b in D.buildings do -- model, x, y, z, look x, look z, drop, version, pai
 					s:Destroy()
 				end
 			end
-			local pair = D.pairs[b[9] + 1] -- counted from 0
-			glow(m:FindFirstChild("Neon_A"), rgb(D.colours[pair[1] + 1]), "NeonSign")
-			glow(m:FindFirstChild("Neon_B"), rgb(D.colours[pair[2] + 1]), "NeonSign")
-			if name == "Shin_SkyTower" then -- the first of its colour sets; changing colours is game code, later
-				glow(m:FindFirstChild("Neon_A"), Color3.fromRGB(0, 158, 153), "NeonSign")
-				glow(m:FindFirstChild("Neon_B"), Color3.fromRGB(140, 255, 242), "NeonSign")
+			if name == "Shin_SkyTower" then
+				towerLight(m, "SkyTower", { A = Color3.fromRGB(0, 158, 153), B = Color3.fromRGB(140, 255, 242) })
+			else
+				local pair = D.pairs[b[9] + 1] -- counted from 0
+				glow(m:FindFirstChild("Neon_A"), rgb(D.colours[pair[1] + 1]), "NeonSign")
+				glow(m:FindFirstChild("Neon_B"), rgb(D.colours[pair[2] + 1]), "NeonSign")
 			end
 			for _, n in { "Windows", "Shops" } do
 				local p = m:FindFirstChild(n)
@@ -189,9 +201,9 @@ if RADIUS == math.huge then -- the lattice tower on its level plot; its feet sta
 	part("TowerPlot", Vector3.new(q.size, hi - lo + 3, q.size), cf * CFrame.new(0, -(hi - lo + 3) / 2, 0), STONE, Enum.Material.Concrete, root)
 	local m = place(kit, "Shin_LatticeTower", cf, root)
 	if m then
-		for n, c in { Neon_A = Color3.fromRGB(107, 26, 204), Neon_B = Color3.fromRGB(255, 40, 130), Neon_C = Color3.fromRGB(60, 230, 255), Windows = Color3.fromRGB(255, 214, 160), Beacon = Color3.fromRGB(255, 40, 40) } do
-			glow(m:FindFirstChild(n), c, if n == "Windows" then "StreetLight" else "NeonSign")
-		end
+		towerLight(m, "LatticeTower", { A = Color3.fromRGB(107, 26, 204), B = Color3.fromRGB(255, 40, 130), C = Color3.fromRGB(60, 230, 255) })
+		glow(m:FindFirstChild("Windows"), Color3.fromRGB(255, 214, 160), "StreetLight")
+		glow(m:FindFirstChild("Beacon"), Color3.fromRGB(255, 40, 40), "NeonSign")
 	end
 end
 local gone = {}
