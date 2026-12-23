@@ -296,6 +296,8 @@ local F = { Roads = folder(city, "Roads"), Expressway = folder(city, "Expressway
 local shell = folder(F.Roads, "TunnelShell")
 
 local count = { Roads = 0, Expressway = 0, Touge = 0, TunnelShell = 0, merged = 0 }
+-- M6a: these parts of the Kaiko Bridge come from its model (BuildKaikoBridge.luau).
+local MODELLED = { kaiko_bridge = { Tower = true, Abutment = true, DeckWall = true } }
 local function part(parent: Instance, name: string, size: Vector3, cf: CFrame, color: Color3, material: Enum.Material, roadId: string): Part
 	local p = Instance.new("Part")
 	p.Name = name
@@ -307,6 +309,9 @@ local function part(parent: Instance, name: string, size: Vector3, cf: CFrame, c
 	p.TopSurface = Enum.SurfaceType.Smooth
 	p.BottomSurface = Enum.SurfaceType.Smooth
 	p:SetAttribute("RoadId", roadId)
+	if MODELLED[roadId] and MODELLED[roadId][name] then
+		return p
+	end
 	if not works(roadId, name) and not (name == "Pillar" and pillarsOf[roadId] and inGround(cf.Position)) then
 		return p -- the one already standing stays
 	end

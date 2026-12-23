@@ -1,0 +1,79 @@
+--!nocheck
+-- M6a: the Kaiko Suspension Bridge model on the map. Run in EDIT mode in CarGame_MapV2, and again after every BuildRoads run.
+-- Needs ServerStorage.MapKit.Kaiko_Bridge: the finished model (prop Kaiko_Bridge on branch props), scaled to studs, WorldPivot at its foot in the
+-- middle of the bridge (seabed), front (Blender -Y, the lower south end) towards -Z.
+-- The map's own deck slabs stay for driving and for the mini map, but turn invisible; the model's road is only seen, so nothing flickers.
+assert(game.PlaceId == 101347881120570, "BuildKaikoBridge: wrong place, only CarGame_MapV2 (101347881120570)")
+local CS = game:GetService("CollectionService")
+local TAG = "MapV2KaikoBridge"
+local kit = game:GetService("ServerStorage"):FindFirstChild("MapKit")
+local src = assert(kit and kit:FindFirstChild("Kaiko_Bridge"), "MapKit.Kaiko_Bridge is missing")
+for _, p in CS:GetTagged(TAG) do
+	p:Destroy()
+end
+local CENTRE = Vector3.new(4433.3, -30, 1425) -- seabed under the middle
+local SOUTH, NORTH, TOWERS = 2691.7, 158.3, { 2058.4, 791.7 }
+
+-- The old towers, abutments and side walls go; BuildRoads no longer makes them.
+local removed, hidden = 0, 0
+for _, p in workspace.City:GetDescendants() do
+	if p:IsA("BasePart") and p:GetAttribute("RoadId") == "kaiko_bridge" then
+		if p.Name == "Tower" or p.Name == "Abutment" or p.Name == "DeckWall" then
+			p:Destroy()
+			removed += 1
+		else
+			p.Transparency, p.CastShadow = 1, false
+			hidden += 1
+		end
+	end
+end
+
+local root = Instance.new("Folder")
+root.Name = "KaikoBridge"
+CS:AddTag(root, TAG)
+root.Parent = workspace.City
+local m = src:Clone()
+m:PivotTo(CFrame.new(CENTRE) * CFrame.Angles(0, math.pi, 0)) -- the model's front, its south end, towards +Z
+m.Parent = root
+for _, p in m:GetDescendants() do
+	if p:IsA("BasePart") then
+		p.Anchored, p.CanTouch = true, false
+		if p.Name:match("^Road") then
+			p.CanCollide, p.CanQuery = false, false
+		elseif p.Name:match("^Lights") or p.Name:match("^Beacons") then
+			p.CanCollide = false
+		end
+	end
+end
+assert(m.Road_S.Position.Z > CENTRE.Z and m.Road_N.Position.Z < CENTRE.Z, "the bridge stands the wrong way round")
+
+-- Real lights: every second pair over the road and the two lower ones at each tower side (38 of the 74 in the model's notes).
+local lights = 0
+local function light(x: number, y: number, z: number)
+	local p = Instance.new("Part")
+	p.Name, p.Size, p.Transparency = "BridgeLight", Vector3.one, 1
+	p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
+	p.Position = Vector3.new(x, y, z)
+	local l = Instance.new("PointLight")
+	l.Color, l.Range, l.Brightness, l.Shadows = Color3.fromRGB(255, 209, 140), 60, 1.2, false
+	l.Parent = p
+	CS:AddTag(p, "StreetLight") -- LightingController switches it with the night
+	p.Parent = root
+	lights += 1
+end
+local ray = RaycastParams.new()
+ray.FilterType, ray.FilterDescendantsInstances = Enum.RaycastFilterType.Exclude, { root }
+for n = 2, 58, 4 do
+	local z = SOUTH - (SOUTH - NORTH) / 60 * n
+	local hit = workspace:Raycast(Vector3.new(CENTRE.X, 80, z), Vector3.new(0, -100, 0), ray)
+	for _, x in { -30, 30 } do
+		light(CENTRE.X + x, (if hit then hit.Position.Y else 30) + 17, z)
+	end
+end
+for _, t in TOWERS do
+	for _, s in { -16, 16 } do
+		light(CENTRE.X, 78, t + s)
+		light(CENTRE.X, 125, t + s)
+	end
+end
+return ("BuildKaikoBridge: %d old parts removed, %d deck parts hidden, %d lights"):format(removed, hidden, lights)

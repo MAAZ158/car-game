@@ -29,7 +29,7 @@ local function body(collision: string?)
 	return { fit = collision or "Box", solid = true, map = "Sheet", versions = true }
 end
 local function windows(color: Color3?)
-	return { neon = color or WARM }
+	return { neon = color or WARM, street = true } -- glow only at night (M6a)
 end
 local function tinted(r: number, g: number, b: number) -- the script tints an Awning again, per building
 	return { map = "Sheet", tint = Color3.fromRGB(r, g, b) }
@@ -142,5 +142,11 @@ for name, def in MODELS do
 	m.Parent = kit
 	local s = m:GetExtentsSize()
 	table.insert(report, ("%s %.1f x %.1f x %.1f"):format(name, s.X, s.Z, s.Y))
+end
+for _, p in kit:GetDescendants() do -- M6a: windows of the models imported before glow only at night too
+	if p:IsA("BasePart") and p.Name == "Windows" and not CS:HasTag(p, "StreetLight") then
+		p:SetAttribute("NeonColor", p.Color)
+		CS:AddTag(p, "StreetLight")
+	end
 end
 return "ImportKiriKit, added (W x D x H): " .. table.concat(report, ", ")
