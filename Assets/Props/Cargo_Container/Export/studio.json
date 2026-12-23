@@ -1,0 +1,35 @@
+{
+ "prop": "Cargo_Container",
+ "files": [
+  "Cargo_Container.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Cargo_Container_Sheet.png",
+    "NormalMap": "Cargo_Container_Sheet_Normal.png",
+    "RoughnessMap": "Cargo_Container_Sheet_Rough.png"
+   },
+   "ColorMapVersions": [
+    "Cargo_Container_Sheet_Blue.png",
+    "Cargo_Container_Sheet_Yellow.png",
+    "Cargo_Container_Sheet_Green.png"
+   ]
+  }
+ }
+}

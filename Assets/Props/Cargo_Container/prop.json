@@ -1,0 +1,40 @@
+{
+  "name": "Cargo_Container",
+  "notes": "20-foot dock container in red, blue, yellow or green; same size as those on Cargo_Ship, stackable",
+  "kind": "hard",
+  "size_m": [
+    2.44,
+    6.06,
+    2.59
+  ],
+  "pivot": "base_centre",
+  "front": "-Y",
+  "parts": [
+    {
+      "name": "Body",
+      "material": "sheet",
+      "collision": "box"
+    }
+  ],
+  "materials": {
+    "sheet": {
+      "texture": "Cargo_Container_Sheet.png",
+      "versions": [
+        "Cargo_Container_Sheet_Blue.png",
+        "Cargo_Container_Sheet_Yellow.png",
+        "Cargo_Container_Sheet_Green.png"
+      ],
+      "colour": [
+        1,
+        1,
+        1
+      ],
+      "normal": 1.0
+    }
+  },
+  "triangles": 800,
+  "lod_triangles": null,
+  "variants": 1,
+  "tags": [],
+  "approved": true
+}

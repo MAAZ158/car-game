@@ -50,3 +50,4 @@ One row per finished prop (`/prop build` adds it). Status: built = exported on `
 | Bush_Wild | untrimmed roadside bush, V1 low and wide, V2 tall and leaning | mountain roads, under trees | 9.0 x 7.1 x 4.0 / 5.0 x 3.8 x 6.0 | 1 | 620 / 734 | built | 2026-12-23 |
 | Tractor | small red farm tractor, parked scenery; headlights a separate part | farmland | 5.0 x 10.0 x 7.0 | 3 | 4,304 | built | 2026-12-23 |
 | Cargo_Ship | container ship with a two-arm crane, lit at night | docks, between two piers | 109 x 420 x 184 (hull 86 wide) | 4 | 5,531 | built | 2026-12-23 |
+| Cargo_Container | 20-foot container, stackable; colour maps red, blue, yellow, green | docks | 8.7 x 21.7 x 9.2 | 1 | 404 | built | 2026-12-23 |

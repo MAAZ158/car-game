@@ -3,6 +3,18 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Cargo_Container: dock container in four colours (branch `props`)
+**Done**
+- `Cargo_Container`: **exported, look approved by Maaz.** One 20-foot container, 8.7 x 21.7 x 9.2 studs, the size of those on `Cargo_Ship`; colour maps red, blue, yellow and green. Stackable, box collision, no names or logos. How to place: `Cargo_Container/NOTES.md`.
+
+**Tested**
+- Every factory check that could run passes: 404 of 800 triangles. The FBX re-imported in Blender with the right size, part and UVs. Stacks beside the ship checked in a Blender picture.
+
+**Problems**
+- Not tested in Roblox or on a phone. The private-words check was skipped (`.claude/guard-private.txt` is missing on Maaz's PC).
+
+**Previews:** `Previews/2026-12-23_cargo-container/`. **Next:** the owner's answer in `Props/ASK_BEFORE_IMPORT.md` (containers question), then the import together with the other models.
+
 ## 2026-12-23 — Cargo_Ship: container ship for the docks (branch `props`)
 **Done**
 - `Cargo_Ship`: **exported, look approved by Maaz.** After Maaz's pictures. 420 studs long, so it lies between two piers (506 studs clear). Real-size containers, two-arm crane, bridge tower, lifeboats. No names or logos.
