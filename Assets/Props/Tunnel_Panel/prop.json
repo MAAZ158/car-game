@@ -1,0 +1,48 @@
+{
+ "name": "Tunnel_Panel",
+ "notes": "long light panel for tunnels and underpasses, on the wall or under the roof",
+ "kind": "hard",
+ "size_m": [
+  1.12,
+  0.14,
+  0.336
+ ],
+ "pivot": "base_centre",
+ "front": "-Y",
+ "parts": [
+  {
+   "name": "Body",
+   "material": "metal",
+   "collision": "none"
+  },
+  {
+   "name": "Glow",
+   "material": "glow",
+   "collision": "none",
+   "neon": true
+  }
+ ],
+ "materials": {
+  "metal": {
+   "colour": [
+    0.27,
+    0.28,
+    0.3
+   ],
+   "metal": 0.6,
+   "rough": 0.5
+  },
+  "glow": {
+   "colour": [
+    0.88,
+    0.957,
+    1
+   ]
+  }
+ },
+ "triangles": 800,
+ "lod_triangles": null,
+ "variants": 1,
+ "tags": [],
+ "approved": true
+}

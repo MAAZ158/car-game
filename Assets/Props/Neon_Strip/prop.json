@@ -1,0 +1,70 @@
+{
+ "name": "Neon_Strip",
+ "notes": "glowing light strip for buildings, signs and edges: V1 straight, V2 inside corner, V3 outside corner, V4 curve, V5 end piece",
+ "kind": "hard",
+ "size_m": [
+  [
+   1.12,
+   0.07,
+   0.14
+  ],
+  [
+   0.56,
+   0.56,
+   0.14
+  ],
+  [
+   0.63,
+   0.63,
+   0.14
+  ],
+  [
+   0.63,
+   0.07,
+   0.63
+  ],
+  [
+   0.28,
+   0.0756,
+   0.1512
+  ]
+ ],
+ "pivot": "base_centre",
+ "front": "-Y",
+ "parts": [
+  {
+   "name": "Back",
+   "material": "metal",
+   "collision": "none"
+  },
+  {
+   "name": "Glow",
+   "material": "glow",
+   "collision": "none",
+   "neon": true
+  }
+ ],
+ "materials": {
+  "metal": {
+   "colour": [
+    0.13,
+    0.13,
+    0.14
+   ],
+   "metal": 0.3,
+   "rough": 0.6
+  },
+  "glow": {
+   "colour": [
+    1,
+    0.235,
+    0.588
+   ]
+  }
+ },
+ "triangles": 800,
+ "lod_triangles": null,
+ "variants": 5,
+ "tags": [],
+ "approved": true
+}

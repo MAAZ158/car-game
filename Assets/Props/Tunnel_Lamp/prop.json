@@ -1,0 +1,55 @@
+{
+ "name": "Tunnel_Lamp",
+ "notes": "small flood lamp on a bracket for tunnel and underpass walls",
+ "kind": "hard",
+ "size_m": [
+  0.4368,
+  0.28,
+  0.28
+ ],
+ "pivot": "base_centre",
+ "front": "-Y",
+ "parts": [
+  {
+   "name": "Body",
+   "material": "metal",
+   "collision": "none"
+  },
+  {
+   "name": "Glow",
+   "material": "glow",
+   "collision": "none",
+   "neon": true,
+   "light": {
+    "type": "SpotLight",
+    "face": "Front",
+    "range": 30,
+    "angle": 110,
+    "brightness": 1.5
+   }
+  }
+ ],
+ "materials": {
+  "metal": {
+   "colour": [
+    0.27,
+    0.28,
+    0.3
+   ],
+   "metal": 0.6,
+   "rough": 0.5
+  },
+  "glow": {
+   "colour": [
+    1,
+    0.588,
+    0.196
+   ]
+  }
+ },
+ "triangles": 800,
+ "lod_triangles": null,
+ "variants": 1,
+ "tags": [],
+ "approved": true
+}

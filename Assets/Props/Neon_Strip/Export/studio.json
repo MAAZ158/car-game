@@ -1,0 +1,46 @@
+{
+ "prop": "Neon_Strip",
+ "files": [
+  "Neon_Strip_V1.fbx",
+  "Neon_Strip_V2.fbx",
+  "Neon_Strip_V3.fbx",
+  "Neon_Strip_V4.fbx",
+  "Neon_Strip_V5.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Back": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    33,
+    33,
+    36
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Neon_Strip_Palette.png",
+    "NormalMap": "Neon_Strip_Palette_Normal.png",
+    "RoughnessMap": "Neon_Strip_Palette_Rough.png",
+    "MetalnessMap": "Neon_Strip_Palette_Metal.png"
+   }
+  },
+  "Glow": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    60,
+    150
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": false
+  }
+ }
+}

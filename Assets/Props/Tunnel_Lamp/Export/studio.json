@@ -1,0 +1,49 @@
+{
+ "prop": "Tunnel_Lamp",
+ "files": [
+  "Tunnel_Lamp.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    69,
+    71,
+    76
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Tunnel_Lamp_Palette.png",
+    "NormalMap": "Tunnel_Lamp_Palette_Normal.png",
+    "RoughnessMap": "Tunnel_Lamp_Palette_Rough.png",
+    "MetalnessMap": "Tunnel_Lamp_Palette_Metal.png"
+   }
+  },
+  "Glow": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    150,
+    50
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "Light": {
+    "type": "SpotLight",
+    "face": "Front",
+    "range": 30,
+    "angle": 110,
+    "brightness": 1.5
+   }
+  }
+ }
+}

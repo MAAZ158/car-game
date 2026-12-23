@@ -1,0 +1,42 @@
+{
+ "prop": "Tunnel_Panel",
+ "files": [
+  "Tunnel_Panel.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    69,
+    71,
+    76
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Tunnel_Panel_Palette.png",
+    "NormalMap": "Tunnel_Panel_Palette_Normal.png",
+    "RoughnessMap": "Tunnel_Panel_Palette_Rough.png",
+    "MetalnessMap": "Tunnel_Panel_Palette_Metal.png"
+   }
+  },
+  "Glow": {
+   "Material": "Neon",
+   "Color": [
+    224,
+    244,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}

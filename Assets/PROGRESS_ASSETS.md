@@ -3,6 +3,22 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Lights: tunnel panel, tunnel lamp and neon strip (branch `props`)
+**Done**
+- `Tunnel_Panel` and `Tunnel_Lamp` for tunnels and underpasses, `Neon_Strip` in five pieces for the city, after Maaz's two pictures and the sizes on them. Maaz approved the look.
+- Nine colours, listed in each `NOTES.md`. The glow is a plain part, so a colour is only a setting and one mesh is enough.
+- Shared build script in `Props/_RgbLights/`.
+
+**Tested**
+- Factory: RESULT PASS for all 7 models, 36 to 256 triangles. Every FBX re-imported in Blender: names, size, UVs, pivot and ground height right.
+- Read in the scripts on `map-v2`: `LightingController` can switch the strips at night and change their colour slowly; `BuildRoads` puts no lamps in the four tunnels.
+
+**Problems**
+- Not tested in Roblox or on a phone. The previews have extra lights and a soft glow added afterwards.
+- The private words check was skipped again: `.claude/guard-private.txt` is missing on this PC.
+
+**Previews:** `Previews/2026-12-23_tunnel-panel/`, `Previews/2026-12-23_tunnel-lamp/` and `Previews/2026-12-23_neon-strip/`. **Next:** the owner's answers in `Props/ASK_BEFORE_IMPORT.md` (four light questions).
+
 ## 2026-12-23 — Dock warehouses: drive-through, and a closed one that matches (branch `props`)
 **Done**
 - `Dock_Warehouse_Drive` after Maaz's picture and the sizes in `DOCKS_DIMENSIONS.md`: openings 32 x 21 studs in both short ends, brick hall with steel roof frames and lamps, windows that glow at night.
