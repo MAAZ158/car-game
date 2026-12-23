@@ -1,0 +1,86 @@
+{
+ "prop": "Cart_HotDog",
+ "files": [
+  "Cart_HotDog.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Base": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Cart_Sheet.png",
+    "NormalMap": "Cart_Sheet_Normal.png",
+    "RoughnessMap": "Cart_Sheet_Rough.png",
+    "MetalnessMap": "Cart_Sheet_Metal.png"
+   },
+   "ColorMapVersions": [
+    "Cart_Sheet_Plain.png"
+   ]
+  },
+  "Top": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Cart_Sheet.png",
+    "NormalMap": "Cart_Sheet_Normal.png",
+    "RoughnessMap": "Cart_Sheet_Rough.png",
+    "MetalnessMap": "Cart_Sheet_Metal.png"
+   },
+   "ColorMapVersions": [
+    "Cart_Sheet_Plain.png"
+   ]
+  },
+  "Light": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    219,
+    153
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "Light": {
+    "type": "PointLight",
+    "range": 26,
+    "brightness": 2
+   }
+  },
+  "Lantern": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    173,
+    38
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "Light": {
+    "type": "PointLight",
+    "range": 24,
+    "brightness": 1.5
+   }
+  }
+ }
+}

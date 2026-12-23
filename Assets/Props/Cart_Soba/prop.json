@@ -1,0 +1,90 @@
+{
+ "name": "Cart_Soba",
+ "notes": "soba noodle stand: dark wood, blue curtain, two red paper lanterns, two steel pots, two stools",
+ "kind": "hard",
+ "size_m": [
+  2.76,
+  2.39,
+  2.8
+ ],
+ "pivot": "base_centre",
+ "front": "-Y",
+ "parts": [
+  {
+   "name": "Base",
+   "material": "sheet",
+   "collision": "box"
+  },
+  {
+   "name": "Top",
+   "material": "sheet",
+   "collision": "none"
+  },
+  {
+   "name": "Light",
+   "material": "glow",
+   "collision": "none",
+   "neon": true,
+   "light": {
+    "type": "PointLight",
+    "range": 26,
+    "brightness": 2
+   }
+  },
+  {
+   "name": "Seat_1",
+   "material": "sheet",
+   "collision": "box"
+  },
+  {
+   "name": "Seat_2",
+   "material": "sheet",
+   "collision": "box"
+  },
+  {
+   "name": "Lantern",
+   "material": "red",
+   "collision": "none",
+   "neon": true,
+   "light": {
+    "type": "PointLight",
+    "range": 24,
+    "brightness": 1.5
+   }
+  }
+ ],
+ "materials": {
+  "sheet": {
+   "texture": "Cart_Sheet.png",
+   "versions": [
+    "Cart_Sheet_Plain.png"
+   ],
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "normal": 0.4,
+   "metal": 1
+  },
+  "glow": {
+   "colour": [
+    1,
+    0.86,
+    0.6
+   ]
+  },
+  "red": {
+   "colour": [
+    0.93,
+    0.15,
+    0.08
+   ]
+  }
+ },
+ "triangles": 3000,
+ "lod_triangles": null,
+ "variants": 1,
+ "tags": [],
+ "approved": true
+}

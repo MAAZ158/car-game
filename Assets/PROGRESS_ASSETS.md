@@ -3,6 +3,23 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Food carts: six standing carts and a bicycle cart (branch `props`)
+**Done**
+- `Cart_Sushi`, `Cart_Soba`, `Cart_Oden`, `Cart_Sweets` after Maaz's pictures; `Cart_IceCream` and `Cart_HotDog` designed for the set (no pictures given). They stay in one place.
+- `Cart_Bike` after Maaz's picture, for an NPC to ride: V1 food, V2 clothes. Wheels and steering are separate parts; `NOTES.md` has the positions a script needs.
+- After Maaz's check: wheels on four carts turned the right way (they cut into the body), glowing paper lanterns on every cart. Maaz approved the look.
+- All carts share one 1024 px sheet, made in `Props/_Carts/`; there is a version without words.
+
+**Tested**
+- Factory: RESULT PASS for all 8 models. Every FBX re-imported in Blender: names, size, UVs, pivot and ground height right, no lights or other extras inside. 2,999 to 5,401 triangles.
+- A blocky 6-stud figure sits on the bicycle and reaches the grips (Blender only).
+
+**Problems**
+- The factory has no triangle budget for carts, so the limits were set per model. The private words check was skipped again: `.claude/guard-private.txt` is missing on this PC.
+- Not tested in Roblox or on a phone. The night pictures are Blender previews; the brightness may differ.
+
+**Previews:** `Previews/2026-12-23_food-carts/` and `Previews/2026-12-23_cart-*/`. **Next:** the owner's answers in `Props/ASK_BEFORE_IMPORT.md` (five cart questions).
+
 ## 2026-12-23 — Tractor: notes added (branch `props`)
 **Done**
 - New `Tractor/NOTES.md`: size, front, pivot, triangles per part, what cars hit, where it belongs, night. The model and its files are unchanged.

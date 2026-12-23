@@ -1,0 +1,94 @@
+{
+ "name": "Cart_Bike",
+ "notes": "bicycle vendor cart that an NPC rides: V1 food, V2 cloth. Wheels and steering are separate parts",
+ "kind": "hard",
+ "size_m": [
+  [
+   1.588,
+   3.66,
+   2.6
+  ],
+  [
+   1.588,
+   3.66,
+   2.6
+  ]
+ ],
+ "pivot": "base_centre",
+ "front": "-Y",
+ "parts": [
+  {
+   "name": "Base",
+   "material": "sheet",
+   "collision": "box"
+  },
+  {
+   "name": "Top",
+   "material": "sheet",
+   "collision": "none"
+  },
+  {
+   "name": "Bike",
+   "material": "sheet",
+   "collision": "none"
+  },
+  {
+   "name": "Steer",
+   "material": "sheet",
+   "collision": "none"
+  },
+  {
+   "name": "Wheel_L",
+   "material": "sheet",
+   "collision": "none"
+  },
+  {
+   "name": "Wheel_R",
+   "material": "sheet",
+   "collision": "none"
+  },
+  {
+   "name": "Wheel_Front",
+   "material": "sheet",
+   "collision": "none"
+  },
+  {
+   "name": "Lantern",
+   "material": "red",
+   "collision": "none",
+   "neon": true,
+   "light": {
+    "type": "PointLight",
+    "range": 28,
+    "brightness": 2
+   }
+  }
+ ],
+ "materials": {
+  "sheet": {
+   "texture": "Cart_Sheet.png",
+   "versions": [
+    "Cart_Sheet_Plain.png"
+   ],
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "normal": 0.4,
+   "metal": 1
+  },
+  "red": {
+   "colour": [
+    1,
+    0.45,
+    0.15
+   ]
+  }
+ },
+ "triangles": 5600,
+ "lod_triangles": null,
+ "variants": 2,
+ "tags": [],
+ "approved": true
+}

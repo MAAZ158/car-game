@@ -54,3 +54,10 @@ One row per finished prop (`/prop build` adds it). Status: built = exported on `
 | Kaiko_Bridge | suspension bridge with truss sides, cable lights and lit towers, in two halves | docks, in place of the simple Kaiko bridge | 124 x 2,533 x 267 (road 80) | 8 | 9,632 | built | 2026-12-23 |
 | Phone_Booth | classic phone booth with clear glass, a pay phone and lit signs; colour maps red, black, brown | streets, no spots chosen yet | 3.6 x 3.6 x 8.9 | 3 | 607 | built | 2026-12-23 |
 | Bamboo | tall bamboo: single stalks, clump, two clumps that arch over the road, tall straight clump; dry yellow colour maps | Bamboo Lane, gardens, temples | 45 high; clump 23 x 23 x 45; road clumps 36 x 61 x 80; straight 34 x 34 x 80 | 3 | 2,354 (LOD 504) | built | 2026-12-23 |
+| Cart_Sushi | sushi stall with a two-step tiled roof, 2 orange lanterns, 3 benches | streets, no spots chosen yet | 11.7 x 8.0 x 9.8 | 7 | 3,010 | built | 2026-12-23 |
+| Cart_Soba | soba noodle stand, 2 red lanterns, 2 stools | streets, no spots chosen yet | 9.9 x 8.5 x 10.0 | 6 | 2,999 | built | 2026-12-23 |
+| Cart_Oden | push cart with canvas roof, red awning, string lights, 2 red lanterns | streets, no spots chosen yet | 11.0 x 6.7 x 9.1 | 4 | 3,941 | built | 2026-12-23 |
+| Cart_Sweets | dessert cart in four colours, light strips, 2 pink lanterns | streets, no spots chosen yet | 11.6 x 5.5 x 9.6 | 4 | 5,047 | built | 2026-12-23 |
+| Cart_IceCream | pink and mint ice cream cart, giant cone on the roof, 2 pink lanterns | streets, no spots chosen yet | 9.8 x 5.3 x 12.3 | 4 | 4,516 | built | 2026-12-23 |
+| Cart_HotDog | red and yellow hot dog cart, umbrella, giant hot dog, 2 yellow lanterns | streets, no spots chosen yet | 9.5 x 8.4 x 11.2 | 4 | 4,004 | built | 2026-12-23 |
+| Cart_Bike | bicycle vendor cart for an NPC: V1 food, V2 clothes; wheels and steering are separate parts, 4 orange lanterns | moving through the city, route not chosen yet | 5.7 x 13.1 x 9.3 | 8 | 5,401 | built | 2026-12-23 |

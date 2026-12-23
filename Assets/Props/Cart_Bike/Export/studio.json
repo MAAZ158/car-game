@@ -1,0 +1,171 @@
+{
+ "prop": "Cart_Bike",
+ "files": [
+  "Cart_Bike_V1.fbx",
+  "Cart_Bike_V2.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Base": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Cart_Sheet.png",
+    "NormalMap": "Cart_Sheet_Normal.png",
+    "RoughnessMap": "Cart_Sheet_Rough.png",
+    "MetalnessMap": "Cart_Sheet_Metal.png"
+   },
+   "ColorMapVersions": [
+    "Cart_Sheet_Plain.png"
+   ]
+  },
+  "Top": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Cart_Sheet.png",
+    "NormalMap": "Cart_Sheet_Normal.png",
+    "RoughnessMap": "Cart_Sheet_Rough.png",
+    "MetalnessMap": "Cart_Sheet_Metal.png"
+   },
+   "ColorMapVersions": [
+    "Cart_Sheet_Plain.png"
+   ]
+  },
+  "Bike": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Cart_Sheet.png",
+    "NormalMap": "Cart_Sheet_Normal.png",
+    "RoughnessMap": "Cart_Sheet_Rough.png",
+    "MetalnessMap": "Cart_Sheet_Metal.png"
+   },
+   "ColorMapVersions": [
+    "Cart_Sheet_Plain.png"
+   ]
+  },
+  "Steer": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Cart_Sheet.png",
+    "NormalMap": "Cart_Sheet_Normal.png",
+    "RoughnessMap": "Cart_Sheet_Rough.png",
+    "MetalnessMap": "Cart_Sheet_Metal.png"
+   },
+   "ColorMapVersions": [
+    "Cart_Sheet_Plain.png"
+   ]
+  },
+  "Wheel_L": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Cart_Sheet.png",
+    "NormalMap": "Cart_Sheet_Normal.png",
+    "RoughnessMap": "Cart_Sheet_Rough.png",
+    "MetalnessMap": "Cart_Sheet_Metal.png"
+   },
+   "ColorMapVersions": [
+    "Cart_Sheet_Plain.png"
+   ]
+  },
+  "Wheel_R": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Cart_Sheet.png",
+    "NormalMap": "Cart_Sheet_Normal.png",
+    "RoughnessMap": "Cart_Sheet_Rough.png",
+    "MetalnessMap": "Cart_Sheet_Metal.png"
+   },
+   "ColorMapVersions": [
+    "Cart_Sheet_Plain.png"
+   ]
+  },
+  "Wheel_Front": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Cart_Sheet.png",
+    "NormalMap": "Cart_Sheet_Normal.png",
+    "RoughnessMap": "Cart_Sheet_Rough.png",
+    "MetalnessMap": "Cart_Sheet_Metal.png"
+   },
+   "ColorMapVersions": [
+    "Cart_Sheet_Plain.png"
+   ]
+  },
+  "Lantern": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    115,
+    38
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "Light": {
+    "type": "PointLight",
+    "range": 28,
+    "brightness": 2
+   }
+  }
+ }
+}

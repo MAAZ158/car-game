@@ -1,0 +1,80 @@
+{
+ "name": "Cart_HotDog",
+ "notes": "red and yellow hot dog cart with an umbrella and a giant hot dog",
+ "kind": "hard",
+ "size_m": [
+  2.75,
+  2.34,
+  3.05
+ ],
+ "pivot": "base_centre",
+ "front": "-Y",
+ "parts": [
+  {
+   "name": "Base",
+   "material": "sheet",
+   "collision": "box"
+  },
+  {
+   "name": "Top",
+   "material": "sheet",
+   "collision": "none"
+  },
+  {
+   "name": "Light",
+   "material": "glow",
+   "collision": "none",
+   "neon": true,
+   "light": {
+    "type": "PointLight",
+    "range": 26,
+    "brightness": 2
+   }
+  },
+  {
+   "name": "Lantern",
+   "material": "red",
+   "collision": "none",
+   "neon": true,
+   "light": {
+    "type": "PointLight",
+    "range": 24,
+    "brightness": 1.5
+   }
+  }
+ ],
+ "materials": {
+  "sheet": {
+   "texture": "Cart_Sheet.png",
+   "versions": [
+    "Cart_Sheet_Plain.png"
+   ],
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "normal": 0.4,
+   "metal": 1
+  },
+  "glow": {
+   "colour": [
+    1,
+    0.86,
+    0.6
+   ]
+  },
+  "red": {
+   "colour": [
+    1,
+    0.68,
+    0.15
+   ]
+  }
+ },
+ "triangles": 4200,
+ "lod_triangles": null,
+ "variants": 1,
+ "tags": [],
+ "approved": true
+}
