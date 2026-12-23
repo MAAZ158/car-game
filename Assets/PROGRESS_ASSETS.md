@@ -3,6 +3,19 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — Shin_DepartmentStore built (branch `props`)
+**Done**
+- `Shin_DepartmentStore` (number 9 of the Shinbaya list) after the owner's picture and brief: four tall lit pictures drawn by code, display windows, flat roof with a neon line, glass strips on the sides, delivery shutter, roof garden. Look approved by Maaz, exported.
+
+**Tested**
+- Factory build: RESULT PASS, 2,115 of 2,500 triangles. The owner's limits past the walls are checked in the build. The FBX was imported again: parts, size and UVs are right. The shared sheet files are the same as those of `Shin_SlimShops`.
+
+**Problems**
+- One part more than the list (`Plants`): question in `ASK_BEFORE_IMPORT.md`.
+- Not tested in Roblox or on a phone. The private words check was skipped: `.claude/guard-private.txt` is missing on this PC.
+
+**Previews:** `Previews/2026-12-24_shin-departmentstore/`. **Next:** sky tower; the station waits for the owner's answers.
+
 ## 2026-12-24 — Shinbaya: train station as an approved draft (branch `props`)
 **Done**
 - `Shin_Station` (number 11 of the Shinbaya list) after Maaz's picture: hall with a curved roof, clear glass front with a clock, both ends open for cars, shops, ticket gates and machines inside.

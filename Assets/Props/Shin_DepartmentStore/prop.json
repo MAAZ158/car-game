@@ -1,0 +1,118 @@
+{
+ "name": "Shin_DepartmentStore",
+ "notes": "Shinbaya no. 9, department store: stone block, four tall lit pictures, shop front under a flat roof. Brief in References/. Plants is an extra part: the shared sheet has no green. The map script colours Neon_A and Neon_B",
+ "kind": "hard",
+ "size_m": [
+  36.64,
+  25.04,
+  36.4
+ ],
+ "pivot": "foot",
+ "front": "-Y",
+ "parts": [
+  {
+   "name": "Body",
+   "material": "sheet",
+   "collision": "box"
+  },
+  {
+   "name": "Windows",
+   "material": "warm",
+   "collision": "none",
+   "neon": true
+  },
+  {
+   "name": "Shops",
+   "material": "shop",
+   "collision": "none",
+   "neon": true
+  },
+  {
+   "name": "Neon_A",
+   "material": "neon_a",
+   "collision": "none",
+   "neon": true
+  },
+  {
+   "name": "Neon_B",
+   "material": "neon_b",
+   "collision": "none",
+   "neon": true
+  },
+  {
+   "name": "Screen",
+   "material": "screen",
+   "collision": "none"
+  },
+  {
+   "name": "Plants",
+   "material": "plants",
+   "collision": "none"
+  }
+ ],
+ "materials": {
+  "sheet": {
+   "texture": "Shinbaya_Sheet.png",
+   "versions": [
+    "Shinbaya_Sheet_B.png",
+    "Shinbaya_Sheet_C.png"
+   ],
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "normal": 0.5
+  },
+  "warm": {
+   "colour": [
+    1,
+    0.8392,
+    0.6275
+   ]
+  },
+  "shop": {
+   "colour": [
+    0.5882,
+    0.3843,
+    0.2196
+   ]
+  },
+  "neon_a": {
+   "colour": [
+    1,
+    1,
+    1
+   ]
+  },
+  "neon_b": {
+   "colour": [
+    1,
+    1,
+    1
+   ]
+  },
+  "screen": {
+   "texture": "Shin_Store_Pictures.png",
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "rough": 0.4
+  },
+  "plants": {
+   "rough": 0.95,
+   "colour": [
+    0.16,
+    0.3,
+    0.13
+   ]
+  }
+ },
+ "triangles": 2500,
+ "lod_triangles": null,
+ "variants": 1,
+ "tags": [],
+ "approved": true
+}
