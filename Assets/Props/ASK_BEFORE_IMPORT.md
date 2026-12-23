@@ -9,7 +9,7 @@
 ## Ask when importing or placing
 - [x] **Pagoda colour:** black with a green roof, or red with a black roof? Maaz keeps both: try both on the spot and use what suits best. It is one model with two colour maps. **Answer (2026-12-23, passed on by Maaz):** black with the green roof: use `Kiri_Pagoda_Sheet.png`, not the red one.
 - [x] **Pagoda spot:** where exactly? The `SHRINE` marker is on a road junction and the map has no plot there. It needs level ground of at least 60 x 60 studs. **Answer (2026-12-23, owner):** in the northern temple court beside the white hall, middle at (2668, -2303), on its own level terrace. In the map data v5.4 (`terraces`).
-- [ ] **Stairs:** should players be able to walk up the temple's and the pagoda's stairs? Now they can't. If yes: `CollisionFidelity` of `Body` to `PreciseConvexDecomposition`.
+- [x] **Stairs:** should players be able to walk up the temple's and the pagoda's stairs? Now they can't. If yes: `CollisionFidelity` of `Body` to `PreciseConvexDecomposition`. **Answer (2026-12-23, owner):** yes. Done in the map's kit (`ImportKiriKit.luau` on `map-v2`) and tested on foot.
 - [x] **Cherry trees:** the old `Sakura_Tree` or the new, lighter `Sakura_Tree_B`? Preview: `Assets/Previews/2026-12-22_trees/sakura_old_vs_new.jpg`. **Answer (2026-12-23, owner):** the lighter `Sakura_Tree_B` in the temple courts. For streets and parks: still to decide after the phone test.
 - [x] **Vending machine:** is the Japanese writing on its sign OK? It only says "vending machine", but the buildings list asks for no readable words. **Answer (2026-12-22, owner):** yes, the writing is fine.
 - [ ] **Poles and wires:** which streets get them? How to place and turn them is in the `NOTES.md` of `Kiri_PowerPole` and `Kiri_PowerWires`.
