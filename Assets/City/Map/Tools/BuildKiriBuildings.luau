@@ -146,6 +146,31 @@ for _, w in D.walls do
 	end
 end
 
+-- Back fences (v5.8): dark boards on a low stone foot, one line behind each row of houses, open at shortcuts and parking entrances.
+-- Each fence: x, z, x, z, ... It follows the slope, so there are no steps in it.
+local BOARD, CAP, FOOT = Color3.fromRGB(84, 62, 47), Color3.fromRGB(52, 42, 36), Color3.fromRGB(128, 126, 120)
+local fences = 0
+for _, f in D.fences or {} do
+	local built = {}
+	for i = 1, #f - 3, 2 do
+		if inArea((f[i] + f[i + 2]) / 2) then
+			local a, b = at(f[i], f[i + 1], GROUND), at(f[i + 2], f[i + 3], GROUND)
+			local len = (b - a).Magnitude
+			if len > 0.3 then
+				local cf = CFrame.lookAt((a + b) / 2, b)
+				part("FenceFoot", Vector3.new(0.9, 2.2, len), cf * CFrame.new(0, 0.1, 0), FOOT, Enum.Material.Concrete, root)
+				part("Fence", Vector3.new(0.4, 6.4, len), cf * CFrame.new(0, 4.4, 0), BOARD, Enum.Material.WoodPlanks, root)
+				part("FenceCap", Vector3.new(1.3, 0.45, len + 0.4), cf * CFrame.new(0, 7.8, 0), CAP, Enum.Material.Wood, root, false)
+				built[i], built[i + 2] = a, b
+				fences += 1
+			end
+		end
+	end
+	for _, p in built do -- a post at every corner and end
+		part("FencePost", Vector3.new(0.9, 9.4, 0.9), CFrame.new(p + Vector3.new(0, 3.7, 0)), CAP, Enum.Material.Wood, root, false)
+	end
+end
+
 -- Lamps, lantern strings and vending machines
 for street, list in D.lamps do
 	for _, l in list do
@@ -433,5 +458,5 @@ local waiting = {}
 for name, n in missing do
 	table.insert(waiting, name .. " x" .. n)
 end
-return ("BuildKiriBuildings: %d finished buildings, %d placeholders (%s), %d walls, %d lamps, %d lanterns, %d vending machines, %d middles, %d trees, %d parking lots (%d bays), %d terraces, %d temple courts, %d parts"):format(
-	made.real, made.placeholder, table.concat(waiting, ", "), made.walls, made.lamps, made.lanterns, made.vending, made.middles, made.trees, lots, bays, terraces, courts, made.parts)
+return ("BuildKiriBuildings: %d finished buildings, %d placeholders (%s), %d walls, %d lamps, %d lanterns, %d vending machines, %d middles, %d trees, %d parking lots (%d bays), %d terraces, %d temple courts, %d fence pieces, %d parts"):format(
+	made.real, made.placeholder, table.concat(waiting, ", "), made.walls, made.lamps, made.lanterns, made.vending, made.middles, made.trees, lots, bays, terraces, courts, fences, made.parts)
