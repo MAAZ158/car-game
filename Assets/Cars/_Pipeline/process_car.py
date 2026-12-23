@@ -1,8 +1,8 @@
-"""One command per car (README.md).  python process_car.py propose <Car> [--doors 2] [--tail-colour brown-orange|smoked] [--glass-hatch] | build <Car> [--check] [preview names]          both: [--watch]
+"""One command per car (README.md).  python process_car.py propose <Car> [--doors 2] [--tail-colour brown-orange|smoked] [--glass-hatch] [--engine-cover] | build <Car> [--check] [preview names]          both: [--watch]
 propose: unzips the car from _Inbox, finds seams, badges and lamps, writes car.json ("approved": false) and the check sheet. Cuts nothing.
-         --doors 2: one long door a side, its back edge may curve; --tail-colour: taillights that are not red; --glass-hatch: the rear window opens with the lid, whatever the lines behind it say.
+         --doors 2: one long door a side, its back edge may curve; --tail-colour: taillights that are not red; --glass-hatch: the rear window opens with the lid, whatever the lines behind it say; --engine-cover: only a black panel on the rear deck opens (mid-engine).
 build:   needs "approved": true. Cuts, reduces, bakes, exports, checks; Export/ and the previews only change when every check passes.
---check: builds and compares with the current Export/ instead of replacing it (use it after changing the pipeline).
+--check: builds and compares with the current Export/ instead of replacing it (only for a finished car that is itself rebuilt).
 --watch: opens a Blender window that shows the car after every step and stays open at the end. The result is the same without it."""
 import sys, os, glob, json, shutil, subprocess, time, zipfile, datetime, tempfile
 PIPE = os.path.dirname(os.path.abspath(__file__)); CARS = os.path.dirname(PIPE); BLENDER = os.environ.get("BLENDER", r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe")

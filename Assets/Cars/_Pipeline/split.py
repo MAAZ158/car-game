@@ -8,6 +8,10 @@ PAINT, BLACK = np.array(C["paint"]["colour"]), np.array(C["black"]); PW = np.arr
 FILL = {"paint": PAINT, "black": BLACK}; LAMP = C["lamps"]; NEUTRAL = abs(PW.sum()) > 1e-6                      # white, grey or black paint has no hue to go by
 src = bpy.data.objects["HP_Body"]; co, tri, uv = arr(src.data); P = fit(co); T = load_tex(source("*_texture.png")).copy()
 
+for q in C.get("remove", []):                                          # loose pieces Meshy added, like a plate in front of the grille; what lies behind them shows again
+    b = np.array(q["box"]).reshape(3, 2); c = P[tri].mean(1); k = ((c > b[:, 0]) & (c < b[:, 1])).all(1); print("removed", q["name"], k.sum(), "faces"); tri, uv = tri[~k], uv[~k]
+    if not k.any(): raise SystemExit("STOP: remove %r in car.json touches nothing" % q["name"])
+
 # ---- drop the hidden inner walls (Meshy makes a thick shell): keep faces from which some ray reaches the open ----
 from mathutils.bvhtree import BVHTree
 bv = BVHTree.FromPolygons(P.tolist(), tri.tolist()); n0 = np.cross(P[tri[:, 1]]-P[tri[:, 0]], P[tri[:, 2]]-P[tri[:, 0]]); n0 /= np.linalg.norm(n0, axis=1)[:, None]+1e-12
@@ -70,34 +74,46 @@ def places(ids):
     for t in ids:
         yy, xx = texels(t, 1.5); a = uv[t]*[W, H]; w = (np.c_[xx+.5, yy+.5]-a[0])@np.linalg.pinv(np.array([a[1]-a[0], a[2]-a[0]])); px.append(np.c_[yy, xx]); X.append(P[tri[t, 0]]+w@(P[tri[t, 1:]]-P[tri[t, 0]]))
     return np.concatenate(px), np.concatenate(X)
-def repaint_exact(b, colour, outline=None, across=0):
+def repaint_exact(b, colour, outline=None, across=0, band=0):
     """only the texels inside the box, so the edge is straight even where the triangles are big; with an outline only inside that too: (|x|, z), or (y, z) with across=1"""
     b = np.array(b).reshape(3, 2); ids = np.where((P[tri].max(1) > b[:, 0]).all(1) & (P[tri].min(1) < b[:, 1]).all(1))[0]
     if not len(ids): raise SystemExit("STOP: an exact box in car.json touches nothing on the body: %s" % b.tolist())
     px, X = places(ids); k = ((X > b[:, 0]) & (X < b[:, 1])).all(1)
-    if outline: k &= seams.sdf(np.c_[X[:, 1] if across else abs(X[:, 0]), X[:, 2]], seams.rounded(outline)) > 0
+    if outline:
+        d = seams.sdf(np.c_[X[:, 1] if across else abs(X[:, 0]), X[:, 2]], seams.rounded(outline)); j = k & (d > -band) & (d < .002)*(band > 0); T[px[j, 0], px[j, 1], :3] = PAINT; k &= d > .002*(band > 0)          # band: the parts are cut along the outline, so the paint beside it is clean and no black reaches it
     T[px[k, 0], px[k, 1], :3] = colour; print("repainted exactly, texels", k.sum())
 box = lambda x0, x1, y0, y1, z0, z1: (c[:, 0] > x0) & (c[:, 0] < x1) & (c[:, 1] > y0) & (c[:, 1] < y1) & (c[:, 2] > z0) & (c[:, 2] < z1)
 def mirror(X):
     """+ inside the mirrors: farther out than the line x over z, in the box y, z"""
     m = C["mirrors"]; return np.minimum.reduce([abs(X[:, 0])-np.interp(X[:, 2], *np.array(m["x"], float).T), X[:, 1]-m["y"][0], m["y"][1]-X[:, 1], X[:, 2]-m["z"][0], m["z"][1]-X[:, 2]])
+if "even" in C["paint"]:                                               # Meshy painted the body in two colours: every texel brighter than this is the one paint (not on the lamps)
+    k = T[..., :3]@PW > C["paint"]["even"]
+    for l in LAMP.values():
+        for t in np.where(box(-9, 9, *l["y"], *l["z"]) & (abs(c[:, 0]) > l["x"][0]))[0]: k[texels(t, 1.5)] = False
+    T[k, :3] = PAINT; print("even paint, texels", k.sum())
 if "mirrors" in C: print("mirrors", end=": "); repaint(mirror(c) > 0, PAINT)      # owner rule: always the body colour, whatever Meshy painted there
 for b in C["badges"]: print(b["name"], end=": "); repaint(box(*b["box"]), FILL[b["fill"]])
 for sy in (1, -1) if not bpy.context.scene.get("fused") else ():      # red brake smears inside the wheel wells (cut-out wheels: the wells are already black, the arch is narrower)
     repaint((np.hypot(c[:, 1]-1.4*sy, c[:, 2]) < .42) & (c[:, 2] < .37) & (abs(c[:, 0]) < .955), BLACK)
 for b in C["specks"]:
     print(b["name"], end=": "); colour = b.get("fill", "paint"); colour = FILL[colour] if isinstance(colour, str) else np.array(colour)
-    if b.get("exact"): repaint_exact(b["box"], colour, b.get("outline") or b.get("side"), "side" in b)
+    if b.get("exact"): repaint_exact(b["box"], colour, b.get("outline") or b.get("side"), "side" in b, b.get("cut", 0))
     else: repaint(box(*b["box"]), colour)
 SIDE = C.get("side_lamps", [])                                         # small lamps on both flanks: trim with a colour of its own (lowpoly.py)
 for l in SIDE:
     for s in (-1, 1): print(l["name"], end=": "); repaint_exact([*sorted((.55*s, 9*s)), -9, 9, -9, 9], l["colour"], l["outline"], 1)
 
 # ---- refine: split triangles (conforming) where the texture changes inside them, so the colour borders are cut at about 8 mm, not 3 cm ----
+RB = C.get("rebuild", {})                                              # opt-in new shapes (rebuild.py)
+if RB: import rebuild
 N = vnormals(P, tri); e_ = np.unique(np.sort(np.r_[tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]], 1), axis=0)
 for _ in range(4):                                                     # calm Meshy's small surface wobbles (shading only)
     q = N.copy(); np.add.at(q, e_[:, 0], N[e_[:, 1]]); np.add.at(q, e_[:, 1], N[e_[:, 0]]); N = q/(np.linalg.norm(q, axis=1)[:, None]+1e-9)
 for i, n in SKIN: N[i] = n                                            # the plate's own sides, now folded flat into the skin, must not shade it
+if C["glass"].get("flat"):                                             # windscreen: a wiper or other bumps in the glass go down onto one smooth surface
+    q = C["clean_glass_edges"]; X = np.c_[abs(P[:, 0]), P[:, 1]]; k = np.where((seams.near(X, np.array(q["top"][0], float)) > 0) & (P[:, 2] > C["glass"]["z"]) & (np.max([seams.near(X, np.array(b, float)) for b in q["bars"]["top"]], 0) < 0))[0]; F = lambda x, z: np.stack([0*x+1, z, z*z, x*x, x*x*z, x**4], 1); x, y, z = P[k].T; ok = np.ones(len(k), bool)
+    for _ in range(8): a = np.linalg.lstsq(F(x, z)[ok], y[ok], rcond=None)[0]; d = F(x, z)@a-y; ok = abs(d) <= max(.004, np.quantile(abs(d), .8))
+    j = abs(d) < C["glass"]["flat"]; k, x, z = k[j], x[j], z[j]; P[k, 1] += d[j]; n = np.stack([-(2*a[3]*x+2*a[4]*x*z+4*a[5]*x**3), 0*x+1, -(a[1]+2*a[2]*z+a[4]*x*x)], 1); N[k] = n/np.linalg.norm(n, axis=1)[:, None]; print("flat windscreen, points", len(k), "moved at most %.1f cm" % (100*abs(d[j]).max()), "left alone", (~j).sum())
 # ---- clean edges (opt-in, car.json): the colour border follows a smooth line instead of Meshy's ragged texture ----
 CG, CS = C.get("clean_glass_edges"), C.get("clean_sill_edge")
 def zones(X, n):
@@ -198,6 +214,9 @@ def paintfield():
         if "arch_lip" in C: k = r < .43; f[k] = np.minimum(f[k], np.minimum(.5-ax[k], 8*(abs(P[k, 0])-C["arch_lip"]))); continue          # no steps in the field: a smooth edge where the fender turns inwards
         w = (r < .43) & (abs(P[:, 0]) < .985) & ((ax > .5) | ((abs(P[:, 0]) < .9) & (ax > .1)) | (abs(P[:, 0]) < .72)); f[w] = -abs(f[w])-.05
     for d, ok, band in zones(P, A["N"]): k = ok & (d > -band); f[k] = -8*d[k]
+    for b in C["specks"]:
+        if "cut" not in b: continue                                    # the parts are cut along this outline, not where the blurred colour changes
+        q = np.array(b["box"]).reshape(3, 2); X = np.c_[P[:, 1] if "side" in b else abs(P[:, 0]), P[:, 2]]; d = seams.near(X, seams.rounded(b.get("side") or b["outline"])); k = ((P > q[:, 0]) & (P < q[:, 1])).all(1) & (d > -b["cut"]); f[k] = 8*d[k]*(1 if b.get("fill", "paint") == "paint" else -1)
     for q in CHROME: k = q(P) > -.004; f[k] = abs(f[k])+.05                # cut out of the paint below
     return f
 ARCH = [(lambda X, sy=1.4*(1 if k == "F" else -1), g=g: np.hypot(X[:, 1]-sy, X[:, 2])-g["radius"]) for k, g in C.get("clean_arch", {}).items()]
@@ -261,6 +280,9 @@ TG = seams.T
 carve(lambda: seams.hatch(P), lambda: (part == "Paint") & (cc()[:, 1] < TG["paint"][0]) & (cc()[:, 2] > TG["paint"][1]), "Tailgate", .02)
 for src, yes in (("Glass", "Tailgate_G"), ("Trim", "Tailgate_T")):
     carve(lambda: seams.hatch(P), lambda: (part == src) & (cc()[:, 1] < TG["window"][0]) & (cc()[:, 2] > TG["window"][1]) & (abs(cc()[:, 0]) < TG["window"][2]), yes)
+if "bonnet" in RB:                                                     # what the new shapes replace; it goes after the border lines are smoothed
+    PAN, SCR = rebuild.ways(RB["bonnet"], CG); carve(lambda: seams.sdf(P[:, :2], SCR), lambda: np.isin(part, ("Trim", "Glass")) & (cc()[:, 2] > .45) & (cc()[:, 1] > .2), "OldGlass"); carve(lambda: seams.sdf(P[:, :2], PAN), lambda: np.isin(part, ("Trim", "Glass", "Paint")) & (cc()[:, 2] > .2) & (cc()[:, 1] > .6), "OldPanel")
+if "rear" in RB: q = RB["rear"]["old"]; carve(lambda: np.minimum(q["x"]-abs(P[:, 0]), q["y"]-P[:, 1]), lambda: trim() & (cc()[:, 2] < q["z"]) & (cc()[:, 1] < -1.4) & ~(uv == uv[:, :1]).all((1, 2)), "OldRear")
 for a in np.unique(part):                                              # crumbs smaller than 12 cm2 join the neighbour they touch most
     m = part == a; lab = comps(m); ar = np.bincount(lab[m], area()[m], minlength=len(tri)); cr = m & (ar[np.where(lab < 0, 0, lab)] < .0012)
     if cr.any():
@@ -343,6 +365,11 @@ for q in ARCH: lock |= (abs(q(P)) < .002) & (abs(P[:, 0]) > .7)
 if len(EDGE): lock[EDGE] = True
 fn = np.cross(P[tri[:, 1]]-P[tri[:, 0]], P[tri[:, 2]]-P[tri[:, 0]]); print("border vertices", len(np.unique(bd)), "->", lock.sum(), "flipped faces", ((fn*A["N"][tri].mean(1)).sum(1) < -1e-7).sum())
 
+if RB:
+    A["lock"] = lock.astype(float); B = P, tri, uv, A, part; k = np.where((abs(T[..., :3]-BLACK) < 1e-4).all(2)); dark = np.array([(k[1][len(k[0])//2]+.5)/W, (k[0][len(k[0])//2]+.5)/H])
+    if "bonnet" in RB: B = rebuild.bonnet(B, RB["bonnet"], CG, dark)
+    if "rear" in RB: B = rebuild.rear(B, RB["rear"], dark)
+    P, tri, uv, A, part = B; k = ~np.char.startswith(part, "Old"); tri, uv, part, lock = tri[k], uv[k], part[k], A.pop("lock") > .5
 # ---- write the parts ----
 img = bpy.data.images.new("Meshy_clean", W, H); img.pixels.foreach_set(T.reshape(-1)); img.filepath_raw = os.path.join(TEXDIR, "meshy_clean_2048.png"); img.file_format = 'PNG'; img.save()
 for o in [o for o in bpy.data.objects]: bpy.data.objects.remove(o)

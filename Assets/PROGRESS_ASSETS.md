@@ -3,6 +3,22 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Oni R: additional Street car (branch `cars`)
+**Done**
+- `Cars/Oni_R/`: a new Street car that replaces nothing. Two doors, an engine cover on the rear deck with the wing on it, mirrors as part of the doors, plates blank.
+- After the owner's first look: new clean bonnet panel with two ribs, stripes and a sunk vent, flat diffuser with four straight fins, cleaner black edges, wiper gone.
+- Pipeline, only used when a car asks for it: `rebuild` (new `rebuild.py`), `remove`, `cut` on exact specks, `paint.even`, `glass.flat`, `wheel_inner`, `cabin.inside`, oval `exhaust` tips, `propose --engine-cover`; `glb_to_source.py` also takes a zip with a large FBX (`_Pipeline/README.md`).
+- Owner rule in the README and the `/car` skill: `--check` only for a finished car that is itself rebuilt, never on the other cars.
+
+**Tested**
+- Every check passes: 38 parts, 31,329 triangles, 7.15 studs wide (7.52 with mirrors), Meshy identifiers kept, no branding.
+- After that build, unused switches from dropped fixes were removed from the pipeline. That clean-up was only read through and compiled; no car was rebuilt with it, and the other cars were not checked (owner rule).
+
+**Problems**
+- Left for Phase 12: exhaust length, wavy engine-cover seam, dent at the left door's top corner, tiny dots on the bumpers (`Cars/Oni_R/NOTES.md`). Doors and cover brush the body slightly while opening. Not tested in Roblox.
+
+**Previews:** `Previews/2026-12-23_oni-r/`. **Next:** upload and a new Street entry.
+
 ## 2026-12-23 — Side mirrors are part of the doors (branch `cars`)
 **Done**
 - Owner rule, now the default for every new car: side mirrors are body colour and part of `Door_FL` / `Door_FR`, never separate parts. Applied to Kaminari GT, Kuro Ryū and Shinobi (its mirrors were black).

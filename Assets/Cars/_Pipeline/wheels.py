@@ -18,7 +18,7 @@ def find(P):
         if len(low) < 20: bad.append(k+": nothing reaches the ground"); continue
         y = np.median(low[:, 1]); q = q[(abs(q[:, 1]-y) < .08*L) & (q[:, 2] < z0+.03*L)]; g = np.floor(q[:, 1]/(.002*L)).astype(int)
         a, b, r, miss = circle(np.array([q[g == i][q[g == i][:, 2].argmin(), 1:] for i in np.unique(g)]))
-        rad = np.hypot(P[:, 1]-a, P[:, 2]-b); t = abs(P[(P[:, 0]*s > .4*W) & (rad > .8*r) & (rad < 1.02*r) & (P[:, 2] < b-.6*r), 0])      # the tyre near the ground, clear of the body
+        rad = np.hypot(P[:, 1]-a, P[:, 2]-b); t = abs(P[(P[:, 0]*s > CAR.get("wheel_inner", .4)*W) & (rad > .8*r) & (rad < 1.02*r) & (P[:, 2] < b-.6*r), 0])      # the tyre near the ground, clear of the body
         if not (.05*L < r < .125*L and miss < .03*r and len(t) > 20 and .3 < np.ptp(t)/r < 1.4): bad.append("%s: not round enough (radius %.3f of the length, off by %.0f %%)" % (k, r/L, 100*miss/r)); continue
         out[k] = (a, b, r, *np.percentile(t, (.5, 99.5)))
     if len(out) == 4:

@@ -5,9 +5,9 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
 import heapq
 from mathutils.bvhtree import BVHTree
-opt = lambda n: (ARG[ARG.index(n)+1:]+[""])[0] if n in ARG else None; DOORS, TAIL, GLASS_HATCH = opt("--doors"), opt("--tail-colour"), "--glass-hatch" in ARG          # the owner's hints; without them nothing changes
+opt = lambda n: (ARG[ARG.index(n)+1:]+[""])[0] if n in ARG else None; DOORS, TAIL, GLASS_HATCH, COVER = opt("--doors"), opt("--tail-colour"), "--glass-hatch" in ARG, "--engine-cover" in ARG          # the owner's hints; without them nothing changes
 TINT = {"brown-orange": lambda c: (c[..., 0]-c[..., 1] > .04) & (c[..., 0]-c[..., 2] > .07), "smoked": lambda c: np.ptp(c, axis=2) < .15}                                             # lamp colours that are not red
-if DOORS not in (None, "2") or TAIL not in (None, *TINT) or {a for a in ARG if a.startswith("--")}-{"--doors", "--tail-colour", "--glass-hatch"}: raise SystemExit("STOP: the switches are --doors, --tail-colour and --glass-hatch; --doors takes 2, --tail-colour takes "+" or ".join(TINT))
+if DOORS not in (None, "2") or TAIL not in (None, *TINT) or {a for a in ARG if a.startswith("--")}-{"--doors", "--tail-colour", "--glass-hatch", "--engine-cover"}: raise SystemExit("STOP: the switches are --doors, --tail-colour, --glass-hatch and --engine-cover; --doors takes 2, --tail-colour takes "+" or ".join(TINT))
 H, ST, S = .005, .28, bpy.context.scene; NOTE = []; SURE = {}
 def note(t): NOTE.append(t); print("SEAM", t)
 r3 = lambda p: [[round(float(a), 3), round(float(b), 3)] for a, b in p]
@@ -225,6 +225,7 @@ for j in range(2, len(c0)-2):
     if .12 < r.B[j] < (lz0+lz1)/2 and c0[j] > max(.12, .5*c0[(r.B > .12) & (r.B < (lz0+lz1)/2)].max()) and c0[j] == c0[j-2:j+3].max():
         d = np.zeros_like(fs); d[0, j-1:j+2] = True; c = path(np.where((r.B > r.B[j]-.03)[None], badge_free, np.inf), (grow(lamp.astype(float), 3) > 0) & ~fs & (r.B < (lz0+lz1)/2)[None], d)
         if c is not None: best.append((float(fL[tuple(c.T)].mean()), float((grow(fL, 1)[tuple(c.T)] > .12).mean()), j, c))
+if COVER: best = [(1., 1., 0, np.stack([np.arange(40), np.full(40, int((split_z-.2-r.b0)/H))], 1))]                    # the lid does not reach the tail: a stand-in, replaced below
 if not best: raise SystemExit("STOP: no lower edge of the tailgate found")
 m_ = max(b[0] for b in best); _, SURE["tailgate, lower edge"], _, c = min((b for b in best if b[0] > .6*m_), key=lambda b: b[2])      # the lowest clear line across: lines above it are creases
 if SURE["tailgate, lower edge"] < .45: note("CHECK tailgate, lower edge: hardly a drawn line there")
@@ -234,7 +235,7 @@ t = O["top"]; ft_ = lambda a, f=np.maximum: f(a[:, NX:], a[:, :NX][:, ::-1]); ts
 win = next(c for c in label(ts & (t.A < -.6)[:, None]) if c[:, 1].min() < 5 and len(c) > 1500); wm = np.zeros_like(ts); wm[tuple(win.T)] = True; wy = np.array([t.A[np.where(wm[:, j])[0].max()] if wm[:, j].any() else -9 for j in range(NX)]); wy0 = float(np.median(wy[:20])); hw = float(FA[(wy > wy0-.12)].max())
 def edge(ya, yb, keep=None):
     c = path(np.where(((t.A > ya) & (t.A < yb))[:, None] & (True if keep is None else keep), toll(tL, th & ~ts), np.inf), np.broadcast_to((FA < .006)[None], ts.shape), np.broadcast_to(((FA > hw-.02) & (FA < hw+.02))[None], ts.shape)); return (0, None) if c is None else (float((grow(tL, 1)[tuple(c.T)] > .10).mean()), c)
-ahead, behind = edge(wy0-.1, wy0+.15, t.A[:, None] > np.maximum(wy, wy0-.1)[None]+.011), edge(Y0+.03, t.A[win[:, 0].min()]); boot = not GLASS_HATCH and behind[0] > ahead[0]+.15 and t.A[win[:, 0].min()]-Y0 > .35; SURE["tailgate, upper edge"], c = behind if boot else ahead; note("rear: "+("boot lid below the window" if boot else "hatch with the window"))
+ahead, behind = edge(wy0-.1, wy0+.15, t.A[:, None] > np.maximum(wy, wy0-.1)[None]+.011), edge(Y0+.03, t.A[win[:, 0].min()]); boot = not GLASS_HATCH and not COVER and behind[0] > ahead[0]+.15 and t.A[win[:, 0].min()]-Y0 > .35; SURE["tailgate, upper edge"], c = behind if boot else ahead; note("rear: "+("black engine cover on top" if COVER else "boot lid below the window" if boot else "hatch with the window"))
 if c is None: raise SystemExit("STOP: no upper edge of the tailgate found")
 if SURE["tailgate, upper edge"] < .45: note("CHECK tailgate, upper edge: hardly a drawn line there")
 tp = simple(np.stack([t.A[c[:, 0]], FA[c[:, 1]]], 1))[:, ::-1]; tp = tp[np.r_[True, np.diff(np.maximum.accumulate(tp[:, 0])) > 1e-4]]; tp[0, 0] = 0; TOP = np.r_[tp, [[tp[-1, 0]+.05, tp[-1, 1]+.03]]]
@@ -242,6 +243,9 @@ cap = max(hw+.02, WING["x"]-.04 if WING else 0); sd = [(y, min(cap, FA[np.where(
 yl = max(float(np.nanmax(r.X[NX+np.clip(int(a/H), 0, NX-1), int((b-r.b0)/H), 1])) for a, b in lw); tail = float(np.nanmedian(r.X[NX-5:NX+5, int((split_z-r.b0)/H), 1])); lowz = min(p[1] for p in LOW)
 TG = {"top": r3(TOP), "side": r3(SIDE), "split_z": round(split_z, 3), "low_y": round(yl+.06, 3), "low": r3(LOW), "paint": [round(float(TOP[:, 1].max()+.06), 3), round(lowz-.026, 3)], "window": [round(float(TOP[:, 1].max()+.01), 3), round(split_z+.004, 3), round(float(SIDE[:, 1].max()+.012), 3)],
       "centre": [0, round((TOP[0, 1]+tail)/2 if boot else TOP[0, 1]-.23, 3), round(split_z-.2, 3)], "ledge": [round(split_z+.009, 3), round(tail+.17, 3), .72]}
+if COVER:                                                              # only the black panel on the deck opens: its rear edge is where the half width drops to nothing
+    ry = float(t.A[win[:, 0].min()])-.012; q = [p for p in SIDE.tolist() if p[0] > ry+.03]; z = float(np.nanmin(t.X[win[:, 0], NX+win[:, 1], 2]))-.05; SIDE = np.array([[-9, -1.], [ry, 0.], [ry+.01, q[0][1]-.03], [ry+.03, q[0][1]]]+q)
+    TG.update({"side": r3(SIDE), "split_z": round(z, 3), "low_y": -9, "paint": [TG["paint"][0], round(z, 3)], "window": [TG["window"][0], round(z, 3), TG["window"][2]], "centre": [0, round((ry+float(TOP[0, 1]))/2, 3), round(z-.2, 3)], "ledge": [round(z, 3), -9, .72]}); note("CHECK engine cover: do the feet of the wing stand on it? If not, move its rear edge (tailgate.side)")
 # ---- badges, lettering, marks ----
 BAD, SPK, SEEN = [], [], []
 def marks(n, m, big=.6):

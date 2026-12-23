@@ -137,6 +137,7 @@ t = px(it)[..., :3]; k = np.clip((t@PW-C["paint"].get("clean_trim", .06))/.1, 0,
 t[..., 1:] = np.minimum(t[..., 1:], t[..., :1]+.012)                   # and no bluish cast (edge fringes, the panel in the lower grille)
 hs = px(ih)[..., :3].sum(2) > .05; t[hs] = .50+.5*t[hs]                  # headlight housings: light silver by day, Meshy's detail kept
 t[1012:] = .045                                                        # doors.SWATCH
+if "rebuild" in C: t[1012:, 900:960] = .012; t[1012:, 960:] = C["rebuild"].get("stripe_colour", [.045]*3)          # the vent's floor, the stripes
 for l in C.get("side_lamps", []):                                      # their own colour, which the clean-up above takes for paint
     me = out["Trim"].data; uvl = me.uv_layers[0].data; p = [p for p in me.polygons if abs(p.center.x) > l.get("x", .55)]; q = seams.sdf(np.array([p_.center[1:] for p_ in p]), seams.rounded(l["outline"])) > 0
     if not q.any(): raise SystemExit("STOP: side lamp %r in car.json is not on the body" % l["name"])
@@ -161,6 +162,8 @@ if RIMS:                                                               # one bri
 from mathutils.bvhtree import BVHTree
 hp = D.objects["HP_All"].data; bv = BVHTree.FromPolygons([v.co for v in hp.vertices], [p.vertices for p in hp.polygons])
 doors.cards(D.objects["Interior"]); interior.fit(D.objects["Interior"], D.objects["Interior_Seats"], bv)
+if "HP_New" in D.objects:                                              # rebuild.py: new shapes go in as they are
+    me = D.objects["HP_New"].data; doors.add(out["Trim"], [v.co[:] for v in me.vertices], [tuple(p.vertices) for p in me.polygons], [{-1: (.97, .996), -2: (.91, .996)}.get(round(me.uv_layers[0].data[p.loop_start].uv.x), doors.SWATCH) for p in me.polygons], .6); print("LP New", len(me.polygons))
 for o in [o for o in D.objects if o.name.startswith("HP_")]: D.objects.remove(o)
 if "exhaust" in C: doors.exhaust(out)
 doors.build(out, D.objects["Interior"])

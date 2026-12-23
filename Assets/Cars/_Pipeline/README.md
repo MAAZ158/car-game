@@ -26,8 +26,8 @@ holes? lamps?), writes the car's `NOTES.md` and the entry in `PROGRESS_ASSETS.md
 ## Scripts
 | Script | Does |
 |---|---|
-| `process_car.py` | The one entry point. Also `build <Car> --check`: builds and compares with `Export/` instead of replacing it, every vertex within 1 mm (run it on the Kaze RS after every change here), and `propose <Car> --again` for an approved car (writes `car.proposed.json`). Preview names after `build <Car>` (`front_34 rear_34`) render only those |
-| `glb_to_source.py` | Only for a Meshy GLB instead of the zip, before `propose`: `python glb_to_source.py <file.glb> <Car>` fills `<Car>/Source/`: one mesh reduced to about 200,000 triangles, the textures with Meshy's AI identifiers unchanged |
+| `process_car.py` | The one entry point. Also `build <Car> --check`: builds and compares with `Export/` instead of replacing it, every vertex within 1 mm (only for a finished car that is itself rebuilt; owner rule: never on the other cars, also not after a change here), and `propose <Car> --again` for an approved car (writes `car.proposed.json`). Preview names after `build <Car>` (`front_34 rear_34`) render only those |
+| `glb_to_source.py` | Only for a Meshy GLB, or a zip whose FBX has far more than 200,000 triangles, before `propose`: `python glb_to_source.py <file.glb or .zip> <Car>` fills `<Car>/Source/`: one mesh reduced to about 200,000 triangles, the textures with Meshy's AI identifiers unchanged |
 | `raw.py` | Imports the FBX, finds the front and the four loose wheels |
 | `wheels.py` | Only when Meshy fused the wheels to the body: finds the four tyres, cuts them out (2 cm margin), closes the arches with a black liner. Stops when four are not clear |
 | `propose.py` | Seam finder: writes `car.json` and the check sheet |
@@ -50,16 +50,17 @@ It looks at the fitted body from five sides on a 5 mm grid and marks thin dark l
 between two known places (window frame to sill, lamp to the middle of the tail, along the rear window), where walking on a drawn line costs almost
 nothing. The percentage on the sheet is the share of the path on a drawn line; under 45 % it also prints `CHECK`.
 
-Three hints when it guesses wrong, after `propose <Car>` (without them nothing changes):
+Four hints when it guesses wrong, after `propose <Car>` (without them nothing changes):
 - `--doors 2`: one long door a side. Skips the door count and follows a back edge that curves into the sill.
 - `--tail-colour brown-orange`: taillights that are not red. They also get an `outline`, because the build only knows red lamps by colour. More colours: `TINT` in `propose.py`. `smoked`: dark grey lamp panels at the very back.
 - `--glass-hatch`: the rear window opens together with the lid, hinged at the roof. For cars whose wing draws a stronger line behind the window than the hatch has at the roof.
+- `--engine-cover`: only a black panel on the rear deck opens, hinged at the roof end (mid-engine cars). Check that the wing's feet stand on it.
 
-`build --check` does not run `propose.py`: after a change there, compare the `car.json` it proposes for the Kaze RS and the Kuro before and after.
+`build --check` does not run `propose.py`.
 
 ## Fixing car.json by hand
 - Two doors (one long door is found by itself; otherwise): delete `rear`, `belt_rear`, `window_rear` under `doors` and the hinges `Door_RL`, `Door_RR`. `mid` is then the door's back edge.
-- A badge it missed: add a box to `badges` (`x0, x1, y0, y1, z0, z1`, `fill` = `paint` or `black`; `flatten` only if it is raised). Plain repaints go in `specks`; `"exact": true` cuts them off at the box edge instead of at the nearest triangle, and their `fill` may also be a colour, like `[0.01, 0.01, 0.01]`. With `outline` (|x|, z) or `side` (y, z) an exact speck fills that polygon inside its box.
+- A badge it missed: add a box to `badges` (`x0, x1, y0, y1, z0, z1`, `fill` = `paint` or `black`; `flatten` only if it is raised). Plain repaints go in `specks`; `"exact": true` cuts them off at the box edge instead of at the nearest triangle, and their `fill` may also be a colour, like `[0.01, 0.01, 0.01]`. With `outline` (|x|, z) or `side` (y, z) an exact speck fills that polygon inside its box. With `cut` (metres) as well, the parts are cut exactly along that line and the paint this far beside it is cleaned.
 - Lamps in the colour of the paint: correct `outline` (points `|x|, z`; separate lamps: a list of outlines).
 - `mirrors` (owner rule, `propose` writes it for every new car): side mirrors are never separate pieces. They are body colour, glass included, and part of the paint of `Door_FL` / `Door_FR`, whose overlay covers them. Everything in the box `y`, `z` that is farther out than the line `x` [[z, |x|], ...] is mirror: reduced on its own (`triangles.MirrorL`, `MirrorR`, 220 each) and then welded to the door. The 7.2-stud limit counts the body without the mirrors, 7.6 studs counts them too. Dark remains at a mirror's foot: an exact speck. Only the Kaze RS and the Kuro have no `mirrors`; theirs are still black, in `Door_F*_Trim`.
 - Opt-in extras (a car without the key is built exactly as before; examples in the Kuro's `car.json`):
@@ -77,7 +78,7 @@ Three hints when it guesses wrong, after `propose <Car>` (without them nothing c
   - `rim_colour`: the rims' default colour as bright metal, `"chrome"` or `[r, g, b]`. Without it they are dark. The shop can still colour them.
   - `lamps.head.inner`, `lamps.tail.inner`: outlines in (|x|, z) of what becomes `Headlight` or `Reverse`, instead of `strip` and `reverse_x`. Round lamps in a dark housing: give `lamps.tail.outline` a list of circles and paint the housing with an exact speck.
   - `side_lamps`: small lamps on both flanks, `outline` in (y, z) and `colour`. They stay in the trim part and do not glow. `x` (default 0.55): only trim farther out than this gets the colour; raise it when the wheel arch behind the lamp turns that colour too.
-  - `exhaust`: round tips, each with `x`, `z`, `radius` and `y` (rear end, front end): bright metal (part `Chrome`), black inside.
+  - `exhaust`: round tips, each with `x`, `z`, `radius` (oval: `[across, up]`) and `y` (rear end, front end): bright metal (part `Chrome`), black inside.
   - `swing_gap`: metres, like 0.002. Takes the edges of the doors and the lid back by that much and moves the last points that still touch, so they touch nothing from closed to open.
   - `glass.calm`: `true` shades the windscreen as one smooth surface, so its bumps do not glint. The shape stays. Only the glass ahead of the doors' back edge.
   - `paint.clean_trim`: for white cars, a brightness like 0.2: anything brighter in the trim texture is paint that bled in and turns black.
@@ -89,4 +90,10 @@ Three hints when it guesses wrong, after `propose <Car>` (without them nothing c
   - `flatten` with `"open_below": true`: for a plate that stands proud right above an opening: the new skin follows only the paint beside and above it.
   - `painted_wing`: a wing in the body colour that opens with the lid, as part of `Tailgate`. A list of `x` (from this |x| outwards) and `above` ([[y, z], ...], just over the deck): what lies above gets no inner panel. Raise `triangles.Tailgate` for it.
   - `cabin.back_wall`: top height of the boot's back wall, for a deck lower than the shared interior.
+  - `cabin.inside`: `[half width, rear end]` in metres: the shared floor and boot are pulled inside these, for a body that is narrower or shorter than they are.
+  - `wheel_inner` (fused wheels only): how far out, as a share of the half width, the tyres are looked for (default 0.4). Raise it when parts under the body sit next to a tyre and `raw.py` says a wheel is not round enough.
+  - `remove`: list of `{"name", "box"}`: faces Meshy added that hide the real shape, like a number plate in front of the grille. Stops when a box is empty.
+  - `paint.even`: for a body Meshy painted in two colours: every texel whose colour times `weights` is above this becomes the paint colour, except on the lamps.
+  - `rebuild`: new geometry in place of Meshy's, only with the owner's word for that car (`rebuild.py`, example: `Oni_R/car.json`). `bonnet`: a smooth windscreen and a clean black panel with two ribs, stripes (`stripe_colour`) and a sunk vent. `rear`: the diffuser opening with a flat tray and straight fins. Needs `clean_glass_edges`.
+  - `glass.flat`: metres, like 0.05: points of the windscreen that lie closer than this to its smooth surface move onto it. Needs `clean_glass_edges`.
 - Too many triangles: add `"triangles": {"Trim": 5000}` (names and defaults: `TARGET` in `lowpoly.py`).

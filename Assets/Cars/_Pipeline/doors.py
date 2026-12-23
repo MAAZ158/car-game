@@ -59,13 +59,15 @@ def edge_pull(vs, lp, inn, R=.04):
     """`inn` for every vertex: whole on the edge, fading to nothing R metres away from it, so points close to the edge do not stay behind outside it"""
     A, d = vs[lp], np.roll(vs[lp], -1, 0)-vs[lp]; w = vs[:, None]-A; t = np.clip((w*d).sum(2)/((d*d).sum(1)+1e-12), 0, 1); q = np.linalg.norm(w-t[..., None]*d, axis=2); k = q.argmin(1); r = np.arange(len(vs)); t = t[r, k][:, None]
     o = (inn[k]*(1-t)+np.roll(inn, -1, 0)[k]*t)*np.clip(1-q[r, k]/R, 0, 1)[:, None]; o[lp] = inn; return o
-def add(o, vs, fs, uv=SWATCH):
-    """appends flat faces to a part (its own custom normals stay)"""
+def add(o, vs, fs, uv=SWATCH, crease=None):
+    """appends flat faces to a part (its own custom normals stay); uv: one point, or one for every face; crease: smooth faces with sharp edges from that angle on"""
     bm = bmesh.new(); bm.from_mesh(o.data); ul = bm.loops.layers.uv.verify(); nv = [bm.verts.new(v) for v in vs]
-    for f in fs:
+    uv = np.broadcast_to(uv, (len(fs), 2)); made = set()
+    for f, u in zip(fs, uv.tolist()):
         if len(set(f)) < 3 or bm.faces.get([nv[i] for i in f]): continue          # decimation can leave a folded pair on the same three points
-        g = bm.faces.new([nv[i] for i in f]); g.smooth = False
-        for l in g.loops: l[ul].uv = uv
+        g = bm.faces.new([nv[i] for i in f]); g.smooth = crease is not None; made.add(g)
+        for l in g.loops: l[ul].uv = u
+    for e in {e for g in made for e in g.edges} if crease is not None else (): e.smooth = len(e.link_faces) == 2 and e.calc_face_angle() < crease
     for v in nv:
         if not v.link_faces: bm.verts.remove(v)
     bm.to_mesh(o.data); bm.free()
@@ -151,19 +153,21 @@ def cards(interior):
         kill |= set(hit[0])
     bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.verts[i] for i in sorted(kill)], context='VERTS'); bm.to_mesh(me); bm.free()
 def exhaust(out):
-    """round tips (car.json): bright metal (part Chrome), black inside"""
+    """round or oval tips (car.json; radius: one number or [across, up]): bright metal (part Chrome), black inside"""
     n = 24; a = np.arange(n)*2*np.pi/n
     if "Chrome" not in out:
         me = bpy.data.meshes.new("Chrome"); me.uv_layers.new(name="UVMap"); o = out["Chrome"] = bpy.data.objects.new("Chrome", me); bpy.context.scene.collection.objects.link(o)
     for q in C["exhaust"]:
-        ring = lambda r, y: np.c_[q["x"]+r*np.cos(a), np.full(n, y), q["z"]+r*np.sin(a)]; axis = V([q["x"], 0, q["z"]]); r = q["radius"]; y0, y1 = q["y"]; rad = np.c_[np.cos(a), 0*a, np.sin(a)]; back = np.tile([0, -1., 0], (n, 1))
-        for A, B, want in ((ring(r, y1), ring(r, y0), rad), (ring(r, y0), ring(r-.006, y0), back)): add(out["Chrome"], *strip(A, B, want))
-        add(out["Trim"], *strip(ring(r-.006, y0), ring(r-.006, y0+.05), -rad)); add(out["Trim"], np.r_[ring(r-.006, y0+.05), [axis+[0, y0+.05, 0]]], [(i, (i+1) % n, n) for i in range(n)])
+        rx, rz = np.broadcast_to(q["radius"], 2); ring = lambda d, y: np.c_[q["x"]+(rx-d)*np.cos(a), np.full(n, y), q["z"]+(rz-d)*np.sin(a)]; axis = V([q["x"], 0, q["z"]]); y0, y1 = q["y"]; rad = np.c_[np.cos(a), 0*a, np.sin(a)]; back = np.tile([0, -1., 0], (n, 1))
+        for A, B, want in ((ring(0, y1), ring(0, y0), rad), (ring(0, y0), ring(.006, y0), back)): add(out["Chrome"], *strip(A, B, want))
+        add(out["Trim"], *strip(ring(.006, y0), ring(.006, y0+.05), -rad)); add(out["Trim"], np.r_[ring(.006, y0+.05), [axis+[0, y0+.05, 0]]], [(i, (i+1) % n, n) for i in range(n)])
 def build(out, interior):
     body = out["Trim"]; hinges = C["hinges"]; CB = C["cabin"]; b0, b1 = CB["belt"]; fw, bt, ln = CB["firewall"], CB["boot"], CB["lining"]
     # ---- cabin closures: firewall and boot side walls come ----
     for v in interior.data.vertices if "back_wall" in CB else ():      # the shared boot's back wall is too tall for a low deck
         if v.co.y < bt[0] and v.co.z > CB["back_wall"]: v.co.z = CB["back_wall"]
+    for v in interior.data.vertices if "inside" in CB else ():         # the shared floor and boot are too wide or too long for this body: [half width, rear end]
+        v.co.x = min(max(v.co.x, -CB["inside"][0]), CB["inside"][0]); v.co.y = max(v.co.y, CB["inside"][1])
     add(interior, *box((-.72, fw[0], -.12), (.72, fw[1], fw[2])))
     for s in (-1, 1):
         for lo, hi in (((.630, bt[0], -.07), (.640, -1.05, bt[1])), ((.630, bt[0], bt[1]-.015), (.78, -1.28, bt[1]))):

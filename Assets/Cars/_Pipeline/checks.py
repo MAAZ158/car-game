@@ -7,7 +7,7 @@ from math import radians
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 D = bpy.data; OPEN = {"Door_FL": ('Z', -70), "Door_FR": ('Z', 70), "Door_RL": ('Z', -70), "Door_RR": ('Z', 70), "Tailgate": ('X', -80)}; OPEN = {k: v for k, v in OPEN.items() if k in D.objects}
-BRANDS = b"honda civic type-r typer toyota nissan mazda subaru mitsubishi lexus acura infiniti porsche ferrari lamborghini mclaren bmw mercedes audi volkswagen ford mustang chevrolet corvette dodge tesla bugatti koenigsegg pagani hyundai alfa maserati bentley supra skyline brembo michelin".split()
+BRANDS = b"lotus exige honda civic type-r typer toyota nissan mazda subaru mitsubishi lexus acura infiniti porsche ferrari lamborghini mclaren bmw mercedes audi volkswagen ford mustang chevrolet corvette dodge tesla bugatti koenigsegg pagani hyundai alfa maserati bentley supra skyline brembo michelin".split()
 group = lambda k: [D.objects[n] for n in (k, k+"_Glass", k+"_Trim") if n in D.objects]
 def tree(objs, M=None):
     v, f, own = [], [], []
