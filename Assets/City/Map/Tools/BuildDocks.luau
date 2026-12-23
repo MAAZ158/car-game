@@ -124,7 +124,10 @@ for i = 2, #Y do
 	end
 end
 
-part("Paving", Vector3.new(16, 1, 10), CFrame.new(QX - 8, TOP - 0.65, Z1 + 4.5), TONES[1], Enum.Material.Concrete) -- closes the ditch between the yard, Quay Road and Pier 4; lies under both
+-- close the ditches between the yards and Pier 4, on both sides of it; they lie under the paving and the road
+part("Paving", Vector3.new(16, 1, 10), CFrame.new(QX - 8, TOP - 0.65, Z1 + 4.5), TONES[1], Enum.Material.Concrete)
+part("Paving", Vector3.new(100, 1, 10), CFrame.new(3890, TOP - 0.85, Z1 + 4.5), TONES[1], Enum.Material.Concrete)
+part("Paving", Vector3.new(100, 1, 8), CFrame.new(3890, TOP - 0.85, 2046), TONES[1], Enum.Material.Concrete)
 
 -- The same along the other side of Docks Road, for the warehouses: 6 thick, because the ground lies up to 4 lower there
 local W, BACK = D.west, D.west_back
@@ -191,7 +194,37 @@ for i, t in MORE.tiles do
 	-- keep 4 off the back edge of the strips, so no ditch opens beside them
 	local cut = if x0 <= D.west_back + 1 then 4 else 0
 	terrain:FillBlock(cf * CFrame.new(cut / 2, 2.5, 0), Vector3.new(right.Magnitude - cut, 11, back.Magnitude), Enum.Material.Air)
+	if z0 == 70 then -- the hill stands higher than the north edge: take it down to the paving's height for 4 studs, or it bulges over the edge
+		terrain:FillBlock(cf * CFrame.new(0, 4, -back.Magnitude / 2 - 1), Vector3.new(right.Magnitude, 8, 6), Enum.Material.Air)
+	end
+	-- the west strips stand up to 2.4 over the ground: slopes along their back and at their ends, like the first strip has
+	if x1 < 3800 then
+		local function skirt(a: Vector3, b: Vector3, out: Vector3)
+			local along, down = (b - a).Unit, (out * 24 - Vector3.new(0, 5.2, 0)).Unit
+			local n = along:Cross(down).Unit
+			if n.Y < 0 then
+				along, n = -along, -n
+			end
+			part("PavingSlope", Vector3.new((b - a).Magnitude + 0.04, 1, 24.6), CFrame.fromMatrix((a + b) / 2 + down * 12.3 - n * 0.5, along, n, along:Cross(n)), TONES[2], Enum.Material.Concrete)
+		end
+		local nw, ne = Vector3.new(x0, t[5], z0), Vector3.new(x1, t[6], z0)
+		local sw, se = Vector3.new(x0, t[7], z1), Vector3.new(x1, t[8], z1)
+		if x0 <= D.west_back + 1 then
+			skirt(nw, sw, Vector3.new(-1, 0, 0))
+		end
+		for _, q in MORE.west_rails do -- where each strip begins and ends
+			if math.abs(z0 - q[1]) < 1 and z0 ~= 2284 then
+				skirt(nw, ne, Vector3.new(0, 0, -1))
+			elseif math.abs(z1 - q[2]) < 1 and z1 ~= 912 then
+				skirt(sw, se, Vector3.new(0, 0, 1))
+			end
+		end
+	end
 end
+-- behind the quay wall's southern end, where the yard has stopped: the cleared bank would be a trench there
+part("Paving", Vector3.new(13, 6, WALL1 - 2664), CFrame.new(QX - 6.5, 9.95 - 3, (2664 + WALL1) / 2), TONES[1], Enum.Material.Concrete)
+-- and in front of its northern end, where clearing the terrain leaves a hole between the paving and the hill
+part("Paving", Vector3.new(11, 6, 5), CFrame.new(QX - 5.5, 24.05 - 3, 204), TONES[1], Enum.Material.Concrete)
 
 -- Edge: a low wall you can see, and an invisible one above it, so no car falls into the bay (owner, 23 Dec)
 local EDGE, STRIPE = Color3.fromRGB(134, 132, 126), Color3.fromRGB(222, 178, 48)

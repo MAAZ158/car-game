@@ -3,6 +3,51 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Map M6c: the rest of Minato Docks, petrol station (branch `map-v2`)
+- **Before:** M6b was saved (Studio had been restarted and came back with all 155,887 parts). About 30 minutes in all, about 7 of them lost: a check with far too many rays blocked Studio.
+- **Look first:** only roads, kerbs, piers and rails in the strips. The walls of underpass U6 stand at the edge of the west strip from z 741; the paving ends at 738, the nearest warehouse at about 725, so nothing touches them.
+- **Built (`BuildDocks.luau`, `docks.json` v3):** 474 containers, 15 warehouses, 4 cranes, 49 lamps, 2 ships, 1 petrol station; missing: nothing. 4 old rails or walls removed, 1 trimmed.
+  **Parts 155,887 → 156,615.** Texture packs 20 of 20.
+- **`MapKit.Petrol_Station`:** 71.4 × 92.9 × 24.3, front −Z, three neon parts that switch at night, the 6 lights of its notes in small unseen parts. The owner said yes to the Japanese writing (23 Dec; noted on `props`).
+- **Changed in `BuildDocks.luau`, please keep:**
+  1. A plate behind the quay wall from z 2664 to 2692: the cleared bank was a trench there, 6 deep and about 5 wide.
+  2. A plate at the quay's northern end (z 201.5 to 206.5): a hole up to 2.4 deep, which grew a little with every run, because clearing part of a terrain cell adds up.
+  3. Plates under the slits on both sides of Pier 4 (up to 2.9 deep).
+  4. Slopes along the back and the ends of the new west strips, like the first strip has: steps up to 1.3 at the back and 2.4 at the ends.
+  5. The hill taken down for 4 studs in front of the north edge (z 70): it bulged up to 0.7 over the paving.
+
+| Check | Result |
+|---|---|
+| Paving | PASS for ground and gaps (78,548 points; after the fixes the edges again): no gap; two points of ground 0.3 high remain at the very edge at (3624, 2320). Steps between plates 0.26 at most |
+| Step to Quay Road | **FAIL, small:** the road stands 0.2 to 0.41 over the paving between z 70 and about 160 (limit 0.2); elsewhere fine |
+| Step to Docks Road | **FAIL, small:** the kerbs stand about 0.5, up to 0.64 at some places (limit 0.5), and 1.14 at one corner beside Pier 1 (3830, 330). The asphalt itself is within 0.5 |
+| Pier 1 | as expected: 0.93 at most |
+| Petrol station's ground | PASS: only its own ground and the forecourt on top (12,051 points), step at the edge 0.02 to 0.31, no gap under it |
+| Flicker | PASS: none in six frames of a moving view of the forecourt from about 250 studs; the rest not filmed |
+| Back edge of the west strips | PASS after change 4: biggest step 0.39 per stud; one dip of 1.0 at z 2457 |
+| Quay | PASS: 52 pieces in one line from z 206 to 2692, no earth in front, no upright water, both ships touch nothing |
+| Standing right | PASS: containers within 0.08, crane feet 0.11, lamps 0.24; warehouse bases reach at least 2.9 into the ground; nothing inside anything else |
+| Night | PASS: all windows, lamps and the station's neon on at night, off by day |
+| Car spawn point (3909, 2502) | PASS: free, on the paving |
+
+- **Drives at 45 (Aurex Zenith): PASS, nothing touched.** North yard: four lanes, both ways. South yard: three lanes, both ways, two of them through both new cranes. The place north of Pier 1, the lane at crane 1600 both ways,
+  the petrol station's four lanes from Docks Road and back out, and the way behind its shop. Three first tries touched a container or a crane leg because my lines ran too close to them; repeated with better lines.
+  Along the water a car has to keep to x 3939 at the cranes; at x 3943 it hits the leg.
+- **Falling in: PASS.** 12 of 12 crashes at top speed (207) at seven places from z 215 to 2690 stay dry; a few hit a container first. The highest car reached 58.5, the wall about 88.
+- **Frame rate** (PC, playtest, Studio in front, 5 s each):
+
+  | View | Day | Night |
+  |---|---|---|
+  | North yard | 60 fps, 359 draw calls, 423,158 triangles | 60 fps, 233, 233,472 |
+  | South yard | 60 fps, 248, 174,363 | 60 fps, 231, 163,769 |
+  | Whole dock from Pier 1 | 60 fps, 403, 469,306 | 60 fps, 366, 438,112 |
+
+- **For the map Claude:** lower the kerbs along the docks? Raise the first north plates to Quay Road's height (z 70 to 160)?
+- **Private uploads:** model Petrol_Station 106263985601780. Images (colour / normal / rough): Petrol_Sheet 129360027650488 / 123086448221025 / 99991881205170;
+  Petrol_Signs 80107544886874 / 139581189204959 / 90253222008349; Petrol_Glass 111353197330154 / 92578957937603 / 119324719681922.
+- **Previews:** `Assets/Previews/2026-12-23_map-M6c/` (01, 02 and 11 in edit mode, where windows always glow). Backups: `2026-12-23_M6c_before.rbxm`, `2026-12-23_M6c_before_terrain.rbxm`.
+- **Next:** the owner saves (File → Save), then tests docks and bridge on a phone.
+
 ## 2026-12-23 — Map M6b: Minato Docks (branch `map-v2`)
 - **Before:** the owner confirmed that M6a2 was saved. Parts 155,148. The warehouse strip held only Docks Road's own pieces and one car spawn point, no building. About 40 minutes in all.
 - **Built (`BuildDocks.luau`):** yard with quay wall, 305 containers, 8 warehouses (3 to drive through), 2 cranes, 1 cargo ship, 27 lamps; 4 old rails or walls removed, 1 trimmed. Nothing missing.
