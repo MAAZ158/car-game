@@ -1,0 +1,55 @@
+{
+  "name": "Bush_Wild",
+  "notes": "untrimmed roadside bush: V1 low and wide, V2 tall and leaning",
+  "kind": "foliage",
+  "size_m": [
+    [
+      2.52,
+      2.0,
+      1.12
+    ],
+    [
+      1.4,
+      1.05,
+      1.68
+    ]
+  ],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {
+      "name": "Bush",
+      "material": "bush",
+      "collision": "none"
+    }
+  ],
+  "materials": {
+    "bush": {
+      "texture": "Bush_Sheet.png",
+      "alpha": true,
+      "colour": [
+        0.27,
+        0.45,
+        0.13
+      ],
+      "rough": [
+        0.8,
+        0.95
+      ],
+      "normal": 0.3,
+      "versions": [
+        "Bush_Sheet_LightFlowers.png",
+        "Bush_Sheet_DarkPink.png",
+        "Bush_Sheet_LightPink.png",
+        "Bush_Sheet_Maple.png"
+      ]
+    }
+  },
+  "triangles": 800,
+  "lod_triangles": null,
+  "variants": 2,
+  "tags": [
+    "Bush"
+  ],
+  "approved": true
+}

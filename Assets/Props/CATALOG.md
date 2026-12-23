@@ -44,3 +44,7 @@ One row per finished prop (`/prop build` adds it). Status: built = exported on `
 | Kiri_ParkingSign | blue sign with a glowing white P, both sides | beside each payment machine | 3.8 x 0.6 x 12.9 | 2 | 123 | built | 2026-12-23 |
 | Kiri_ParkingLamp | slim steel parking lot lamp | all round parking lots A to D | 1.3 x 3.4 x 17.3 | 2 | 90 | built | 2026-12-23 |
 | Kiri_WheelStop | two low concrete wheel stops for one space | every parking space | 6.9 x 0.6 x 0.4 | 1 | 21 | built | 2026-12-23 |
+| Bush_Round | clipped round garden bush; colour maps green, dark pink, light pink, maple red (shared by all four bushes) | temple courts, gardens, house fronts | 5.0 x 5.0 x 4.0 | 1 | 536 | built | 2026-12-23 |
+| Bush_Azalea | azalea with dark or light pink flower clusters, V1 round, V2 double | temple courts, roadsides, parks | 6.0 x 6.0 x 4.0 / 8.6 x 6.1 x 3.8 | 1 | 782 / 1,038 | built | 2026-12-23 |
+| Bush_Hedge | clipped box hedge, V1 every 16 studs, V2 every 8; two pieces make a corner | house fronts, parking lots, shops | 17.1 / 9.1 long x 2.9 x 4.0 | 1 | 586 / 330 | built | 2026-12-23 |
+| Bush_Wild | untrimmed roadside bush, V1 low and wide, V2 tall and leaning | mountain roads, under trees | 9.0 x 7.1 x 4.0 / 5.0 x 3.8 x 6.0 | 1 | 620 / 734 | built | 2026-12-23 |

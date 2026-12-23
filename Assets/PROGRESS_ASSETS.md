@@ -3,6 +3,19 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Bushes: round, azalea, hedge, wild (branch `props`)
+**Done**
+- `Bush_Round`, `Bush_Azalea` (2 shapes), `Bush_Hedge` (16 and 8 studs), `Bush_Wild` (2 shapes): **exported, look approved by Maaz.** After Maaz's pictures. One mesh and one material each, all on one shared leaf sheet.
+- Colour maps that fit every bush: green, dark pink, light pink, maple red; the azalea also has light pink flowers on green leaves.
+
+**Tested**
+- Every factory check passes: 330 to 1,038 triangles. All 7 FBX files re-imported in Blender with the right size, part and UVs. The sheet files are byte-identical in the four folders. Seen from above over a bright floor: no see-through. Hedge pieces in a row and round a corner: no gaps.
+
+**Problems**
+- Not tested in Roblox or on a phone. The private-words check was skipped (`.claude/guard-private.txt` is missing on Maaz's PC).
+
+**Previews:** `Previews/2026-12-23_bush-round/` (street, all colours), `..._bush-azalea/`, `..._bush-hedge/`, `..._bush-wild/`. **Next:** the owner's answers in `Props/ASK_BEFORE_IMPORT.md` (three bush questions), then the import together with the other models.
+
 ## 2026-12-22 — Kiri_Storehouse: white plaster storehouse (kura) (branch `props`)
 **Done**
 - `Kiri_Storehouse`: **exported, look approved by the owner.** Two storeys, gable roof with the ridge front to back, stone foot, diagonal tile base on all four walls, white plaster, tiled band between the floors, dark double door under a tiled roof with 3D tile rolls and brackets, stone steps and blocks, two door lamps, two barred windows in heavy white surrounds with small tiled roofs, two-step ridge with a round end tile. 18.7 x 28.6 x 22.1 studs.

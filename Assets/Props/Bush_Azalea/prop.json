@@ -1,0 +1,55 @@
+{
+  "name": "Bush_Azalea",
+  "notes": "azalea bush with pink flower clusters: V1 round, V2 wider and lower",
+  "kind": "foliage",
+  "size_m": [
+    [
+      1.68,
+      1.68,
+      1.12
+    ],
+    [
+      2.4,
+      1.7,
+      1.06
+    ]
+  ],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {
+      "name": "Bush",
+      "material": "bush",
+      "collision": "none"
+    }
+  ],
+  "materials": {
+    "bush": {
+      "texture": "Bush_Sheet.png",
+      "alpha": true,
+      "colour": [
+        0.27,
+        0.45,
+        0.13
+      ],
+      "rough": [
+        0.8,
+        0.95
+      ],
+      "normal": 0.3,
+      "versions": [
+        "Bush_Sheet_LightFlowers.png",
+        "Bush_Sheet_DarkPink.png",
+        "Bush_Sheet_LightPink.png",
+        "Bush_Sheet_Maple.png"
+      ]
+    }
+  },
+  "triangles": 1200,
+  "lod_triangles": null,
+  "variants": 2,
+  "tags": [
+    "Bush"
+  ],
+  "approved": true
+}
