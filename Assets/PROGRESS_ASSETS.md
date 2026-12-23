@@ -3,6 +3,42 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Map M5b part 2: all of Kirigaoka, areas B and C, data v5.8 (branch `map-v2`)
+- **Before:** the owner confirmed that area A runs well on a phone, by day and at night. Parts 139,436.
+- **Built:** `BuildKiriBuildings` as it is, 2.4 seconds: **1,333 finished buildings, 0 placeholders**, 5 terraces, 3 temple courts, 122 middles, 1,533 fence pieces,
+  508 lamps, 36 vending machines, 695 trees. **Parts 139,436 → 155,219.** Texture packs: 3,509 of 3,509.
+- **Houses (all 1,333): PASS.** None on a street, shortcut, parking lot or dealership pad (D32–D36), none inside another, no floating corner.
+- **Lamps (472), lantern poles (110), vending machines (36): PASS except two spots.** None before a door, in a house or on a shortcut.
+  - The lantern pole at (3032, −1669) stands with its edge on a `StreetCorner`.
+  - The lamp at (3301, −1511) stands on a dealership's `Driveway`, 0.34 sunk into it.
+- **Fences (35,976 studs): PASS except the spot from part 1** (the end on `M011`'s western way in). None in a house, on asphalt, on a bay or a pad; no gap; no tree or lamp in one.
+- **`M050`: PASS with a remark.** The hall stands flat on its terrace (tilt 0). The way in from the southeast, near (3400, −2430), is open for a box 16 wide.
+  From there round the terrace's northeast corner to the front steps only 2 to 4 studs stay free, near (3371, −2352): a player fits through, a car doesn't.
+- **`M028`'s shortcut: PASS.** Open from end to end, nothing within about 11 studs of its middle line.
+- **Drives at 45, right-hand lane, no braking on these streets:**
+  - **`kg_012`, whole length: PASS,** worst jolt 0.22.
+  - **`kg_000`, all the way round in two halves:** arrived, worst jolt 0.41. **It brushed one lamp** at (3665, −2394), 1.5 studs from the asphalt, where the bot ran 4.7 studs
+    wide in the southeast bend.
+  - **`M011` west to east (extra, because of the fence end): PASS,** nothing touched.
+- **Performance** (PC, playtest, Studio's window in front, looking along the street):
+
+  | View | Time | Frame rate | Draw calls | Triangles | GPU per frame | CPU per frame |
+  |---|---|---|---|---|---|---|
+  | (1812, −1763) | day | 60 | 292 | 387,124 | 1.2 ms | 10.6 ms |
+  | | night | 60 | 165 | 321,318 | 0.6 ms | 7.9 ms |
+  | (3097, −2207) | day | 60 | 459 | 1,040,450 | 2.8 ms | 13.7 ms |
+  | | night | 60 | 139 | 487,486 | 0.5 ms | 7.2 ms |
+  | (2300, −1450) | day | 58.5 | 347 | 512,772 | 2.8 ms | 14.1 ms |
+  | | night | 60 | 246 | 448,173 | 1.1 ms | 8.8 ms |
+
+  60 is Studio's limit. The night values were taken first, soon after the window came to the front, and Roblox raises the quality step by step, so day and night
+  can't be compared directly. **M5a's numbers are too low:** with the window behind others Studio also draws less (111 calls and 119,631 triangles at (2300, −1450)).
+  About 67,000 to 68,000 parts were streamed in.
+- **For the map Claude:** the fence end at `M011`, the pole, the driveway lamp, the narrow corner at `M050`, and perhaps the lamp in `kg_000`'s bend.
+  Nothing was changed in the script or the data.
+- **Previews:** `Assets/Previews/2026-12-23_map-M5b/` 02–08. Backup: `2026-12-23_M5b_part2_before.rbxm`.
+- **Next:** the owner saves (File → Save) and tries the whole district on a phone.
+
 ## 2026-12-23 — Map M5b part 1: lamps moved, back fences in area A, data v5.8 (branch `map-v2`)
 - **Built:** `BuildKiriBuildings` with `AREAS = { "A" }` (changed only in the run): 493 finished buildings, 0 placeholders, 498 fence pieces (11,236 studs),
   198 lamps, 14 vending machines. Parts 137,302 → 139,436. Texture packs: 1,474 of 1,474.
