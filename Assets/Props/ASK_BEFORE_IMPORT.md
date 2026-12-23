@@ -37,3 +37,4 @@
 - [ ] **Suspension bridge, towers:** they are 234 studs above the water, to match Maaz's pictures; the dimensions document suggests 175. Is that OK?
 - [ ] **Suspension bridge, road:** keep the map's own road slabs for driving, or use the model's road with white lines? Only one of the two. The map's other roads have no lines yet.
 - [ ] **Suspension bridge, lights:** may it have up to 74 real lights if a phone test runs well? Fewer is possible; see its `NOTES.md`.
+- [ ] **Phone booths (`Phone_Booth`, finished, look approved by Maaz):** where, how many, and which colours (red, black, brown)? No spots are chosen yet. Is the English word "TELEPHONE" on the signs OK? The buildings list asks for no readable words; Japanese is possible too. They are scenery: the door does not open. Is that right? Preview: `Assets/Previews/2026-12-23_phone-booth/`.

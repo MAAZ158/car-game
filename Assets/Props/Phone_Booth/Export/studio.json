@@ -1,0 +1,68 @@
+{
+ "prop": "Phone_Booth",
+ "files": [
+  "Phone_Booth.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Phone_Booth.png",
+    "NormalMap": "Phone_Booth_Normal.png",
+    "RoughnessMap": "Phone_Booth_Rough.png"
+   },
+   "ColorMapVersions": [
+    "Phone_Booth_Black.png",
+    "Phone_Booth_Brown.png"
+   ]
+  },
+  "Glass": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Phone_Booth_Glass.png",
+    "NormalMap": "Phone_Booth_Glass_Normal.png",
+    "RoughnessMap": "Phone_Booth_Glass_Rough.png",
+    "AlphaMode": "Transparency"
+   },
+   "DoubleSided": true
+  },
+  "Light": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    230,
+    184
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "Light": {
+    "type": "PointLight",
+    "range": 16,
+    "brightness": 1.5
+   }
+  }
+ }
+}

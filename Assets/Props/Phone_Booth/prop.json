@@ -1,0 +1,72 @@
+{
+  "name": "Phone_Booth",
+  "notes": "classic phone booth with a pay phone inside and lit signs; one mesh, three colour maps: red, black, brown",
+  "kind": "hard",
+  "size_m": [
+    1.0,
+    1.0,
+    2.5
+  ],
+  "pivot": "base_centre",
+  "front": "-Y",
+  "parts": [
+    {
+      "name": "Body",
+      "material": "sheet",
+      "collision": "box"
+    },
+    {
+      "name": "Glass",
+      "material": "glass",
+      "collision": "none"
+    },
+    {
+      "name": "Light",
+      "material": "glow",
+      "collision": "none",
+      "neon": true,
+      "light": {
+        "type": "PointLight",
+        "range": 16,
+        "brightness": 1.5
+      }
+    }
+  ],
+  "materials": {
+    "sheet": {
+      "texture": "Phone_Booth.png",
+      "versions": [
+        "Phone_Booth_Black.png",
+        "Phone_Booth_Brown.png"
+      ],
+      "colour": [
+        1,
+        1,
+        1
+      ],
+      "normal": 0.8
+    },
+    "glass": {
+      "texture": "Phone_Booth_Glass.png",
+      "colour": [
+        1,
+        1,
+        1
+      ],
+      "alpha": true,
+      "rough": 0.12
+    },
+    "glow": {
+      "colour": [
+        1,
+        0.9,
+        0.72
+      ]
+    }
+  },
+  "triangles": 800,
+  "lod_triangles": null,
+  "variants": 1,
+  "tags": [],
+  "approved": true
+}

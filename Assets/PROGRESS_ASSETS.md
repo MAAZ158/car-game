@@ -3,6 +3,18 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Phone_Booth: phone booth in red, black and brown (branch `props`)
+**Done**
+- `Phone_Booth`: **exported, look approved by Maaz.** After Maaz's five pictures: clear glass on three sides, pay phone inside, lit signs and ceiling lamp. One mesh, three colour maps. A cherry blossom replaces the royal crown of the pictures.
+
+**Tested**
+- Every factory check that could run passes: 607 of 800 triangles. The FBX re-imported in Blender with the right size, parts and UVs.
+
+**Problems**
+- The signs say "TELEPHONE"; the owner still has to say yes to the word. Not tested in Roblox or on a phone, the see-through glass included. The private-words check was skipped (`.claude/guard-private.txt` is missing on Maaz's PC).
+
+**Previews:** `Previews/2026-12-23_phone-booth/`. **Next:** the owner's answers in `Props/ASK_BEFORE_IMPORT.md` (phone booths question), then the import together with the other models.
+
 ## 2026-12-23 — Kaiko_Bridge: suspension bridge for the docks (branch `props`)
 **Done**
 - `Kaiko_Bridge`: **exported, look approved by Maaz.** After Maaz's five pictures, to replace the simple Kaiko bridge. Length, road width, road heights and tower positions exactly as on the map (`KAIKO_BRIDGE_DIMENSIONS.md`). Two halves, because of the 2,048-stud limit.
