@@ -1,0 +1,52 @@
+{
+ "prop": "Quay_Crane",
+ "files": [
+  "Quay_Crane.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "PreciseConvexDecomposition",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Quay_Crane_Sheet.png",
+    "NormalMap": "Quay_Crane_Sheet_Normal.png",
+    "RoughnessMap": "Quay_Crane_Sheet_Rough.png"
+   }
+  },
+  "Lamps": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    235,
+    191
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Beacons": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    26,
+    13
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}

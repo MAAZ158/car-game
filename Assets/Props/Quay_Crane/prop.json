@@ -1,0 +1,23 @@
+{
+  "name": "Quay_Crane",
+  "notes": "red harbour container crane, Minato Docks quay edge. Four legs at x +-3.64, y +-8.26 on yellow-black wheel sets; nothing between the legs below z 12.60 so cars drive through. Twin box-beam arm y -39.06..16.66 at z 26.88, A mast to 39.2 with stays, machine house, cabin with slanted glass, yellow grab on 4 cables, work lamps and red beacons. Own 512 px sheet Quay_Crane_Sheet.png.",
+  "kind": "hard",
+  "size_m": [8.78, 55.72, 39.85],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {"name": "Body",    "material": "sheet",  "collision": "precise"},
+    {"name": "Lamps",   "material": "lamp",   "collision": "none", "neon": true},
+    {"name": "Beacons", "material": "beacon", "collision": "none", "neon": true}
+  ],
+  "materials": {
+    "sheet":  {"texture": "Quay_Crane_Sheet.png", "colour": [1, 1, 1], "normal": 0.6, "rough": [0.45, 0.85]},
+    "lamp":   {"colour": [1.0, 0.92, 0.75]},
+    "beacon": {"colour": [1.0, 0.1, 0.05]}
+  },
+  "triangles": 4000,
+  "lod_triangles": null,
+  "variants": 1,
+  "tags": [],
+  "approved": true
+}

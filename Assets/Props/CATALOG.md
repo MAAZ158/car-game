@@ -63,3 +63,4 @@ One row per finished prop (`/prop build` adds it). Status: built = exported on `
 | Cart_Bike | bicycle vendor cart for an NPC: V1 food, V2 clothes; wheels and steering are separate parts, 4 orange lanterns | moving through the city, route not chosen yet | 5.7 x 13.1 x 9.3 | 8 | 5,401 | built | 2026-12-23 |
 | Dock_Warehouse_Drive | red brick dock warehouse, cars drive through the short ends, lit hall | Minato Docks, 3 of the 9 on Docks Road | 132.1 x 82.4 x 49.2 | 6 | 2,499 | built | 2026-12-23 |
 | Dock_Warehouse_B | closed version that matches Dock_Warehouse_Drive; the owner's own closed one is Dock_Warehouse | Minato Docks, if the owner chooses it | 132.1 x 82.4 x 49.2 | 5 | 1,806 | built | 2026-12-23 |
+| Quay_Crane | red harbour container crane, twin-beam arm, A mast, cabin, grab, beacons; cars drive between the legs; own sheet | Minato Docks quay edge | 31.4 x 199.0 x 142.3 | 3 | 1,398 | built | 2026-12-23 |

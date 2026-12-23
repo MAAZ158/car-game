@@ -18,6 +18,18 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 - The private words check was skipped again: `.claude/guard-private.txt` is missing on this PC.
 
 **Previews:** `Previews/2026-12-23_dock-warehouse-drive/` and `Previews/2026-12-23_dock-warehouse-b/`. **Next:** the owner's answers in `Props/ASK_BEFORE_IMPORT.md` (four warehouse questions).
+## 2026-12-23 — Quay_Crane: red harbour container crane (branch `props`)
+**Done**
+- New `Quay_Crane` after the owner's photo: four legs on wheel sets, twin-beam arm with railing, A mast with stays, machine house, cabin with slanted glass, trolley and yellow grab frame, zigzag stair, 6 work lamps and 3 red beacons. Own 512 px sheet.
+- Owner's fixes: brighter orange-red steel, beacons 0.7 m on black feet, grab as a frame, size_m from the measured size.
+
+**Tested**
+- Factory: RESULT PASS, 1,398 of 4,000 triangles (Body 1,326, Lamps 36, Beacons 36). Size 8.78 x 55.72 x 39.85 m. Lowest beam between the legs z 13.60.
+
+**Problems**
+- Not tested in Roblox; precise collision on a 56 m model not checked for cost.
+
+**Previews:** `Previews/2026-12-23_quay-crane/`. **Next:** the owner's check.
 
 ## 2026-12-23 — Food carts: six standing carts and a bicycle cart (branch `props`)
 **Done**

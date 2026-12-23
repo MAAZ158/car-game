@@ -1,0 +1,8 @@
+what: red harbour container crane on four legs with a long arm over the water, cabin and yellow container grab
+where: Minato Docks, 2 at the water's edge; cars drive between the legs
+size: legs 16.52 m apart front to back and 7.28 m along the quay (middles), arm 55.72 m long, mast top 39.2 m
+colours: weathered red steel, dark grey machine house and cabin, yellow grab, yellow and black wheel feet
+glows: cabin windows, white work lamps under the arm, red warning lights
+cars hit it: yes
+variants: 1
+notes: Max 4,000 triangles, 3 parts, precise collision. Sizes from Assets/City/Map/Docs/DOCKS_DIMENSIONS.md on branch map-v2.
