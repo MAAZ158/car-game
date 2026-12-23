@@ -3,6 +3,18 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Tractor: notes added (branch `props`)
+**Done**
+- New `Tractor/NOTES.md`: size, front, pivot, triangles per part, what cars hit, where it belongs, night. The model and its files are unchanged.
+
+**Tested**
+- Size and triangles measured on the exported FBX in Blender: 5.0 x 10.0 x 7.0 studs, 4,304 triangles, the same as before.
+
+**Problems**
+- Still not tested in Roblox.
+
+**Previews:** `Previews/2026-12-23_tractor/` (unchanged). **Next:** the owner's answer in `Props/ASK_BEFORE_IMPORT.md` (tractor question).
+
 ## 2026-12-23 — Kaiko_Bridge: notes completed (branch `props`)
 **Done**
 - `Kaiko_Bridge/NOTES.md` now has the size in metres and studs, triangles per part, what cars hit, and every difference from `KAIKO_BRIDGE_DIMENSIONS.md`. The model and its files are unchanged.
