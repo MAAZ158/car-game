@@ -3,6 +3,34 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — Map M4e: warm windows and small fixes in the Shinbaya block (branch `map-v2`)
+- **Before:** M4d was saved (the place was closed and came back with all 157,819 parts). About 20 minutes in all.
+- **Built (`BuildShinbaya.luau`, new data):** 103 buildings, 125 signs, 29 lamps, missing: nothing. **Parts 157,819, as before.** Texture packs 152 of 152.
+- **Window colours:** with the task's values the windows looked like the shops, so 1.15 times brighter with more blue. Final, in `WINDOWS`: **(190, 136, 106), (173, 128, 94), (198, 124, 92)**. The middle one took a second try, it was nearly white up close.
+- **`Shin_LatticeTower`:** its 5 surfaces have their texture packs now; 49 of 49 in `ShinKit`.
+- **Tower screens:** in the first playtest and in edit mode the screens of all 14 neon towers were plain grey. The pictures were fine, only Roblox's packed version of them did not load.
+  I made those two surfaces in the kit again; they got the same pack ids, and in the next playtests the pictures were there. So it may simply have been slow loading. Look at them on the phone.
+
+| Check | Result |
+|---|---|
+| Windows at night | PASS: cream to soft orange, not like the shops, from the crossing, the narrow street and the ring. The middle tone is the palest, close up a very light cream (picture 04, right) |
+| Glass tower (2238, 858), screen building (1834, 857) | PASS: the glass tower's and the slim shops' boxes still meet by 0.08 at one corner, nothing visible; no other pair touches |
+| The square | PASS: no ground at 40,000 points. At the edge no hole: the ground outside is 1 lower, as further out, and up to 0.5 lower than that in a thin line along the south side |
+| Across the square at 45 | PASS: west to east, north to south and diagonal, nothing touched |
+| Station at 207 | PASS: both ways through the middle, nothing touched, the same small rise as in M4d |
+
+- **Level 21, night** (PC, playtest, Studio in front, 5 s each):
+
+  | View | Draw calls | Triangles | Processor time | Frames |
+  |---|---|---|---|---|
+  | Middle of the crossing | 570 → 590 | 1,398,247 → 1,088,973 (−22%) | about 16 → 16.7 ms | 61 → 57 fps |
+  | On the ring | 551 → 576 | 1,744,079 → 1,268,019 (−27%) | about 16 → 17.0 ms | 59 → 56 fps |
+
+  **So fewer triangles, but no time won.** My test car stood in the block this time, and the M4d readings were shorter (1.5 s); a few frames of difference are within that.
+  One reading on the ring still showed 276 draw calls and about 301,000 triangles for shadows. What takes the rest of the processor time was not measured.
+- **Previews:** `Assets/Previews/2026-12-24_map-M4e/`, numbered like M4d's. Backup with the terrain round the crossing: `2026-12-24_M4e_before.rbxm`.
+- **Next:** the owner saves (File → Save), then the phone test of docks, bridge and this block. `tower-lights` is merged after this step, on its own.
+
 ## 2026-12-23 — Map M4d: Shinbaya test block (branch `map-v2`)
 - **Before:** M6c was saved (Studio had been restarted and came back with all 156,615 parts). About 30 minutes in all (24 Dec, 01:55 to 02:25).
 - **Look first:** no building or visible wall in the 103 footprints, only pavement edges about 1 high. One invisible wall of the ring (1757, 67, 1391) now sits inside the neon tower at (1783, 1388); nobody can reach it.

@@ -101,7 +101,7 @@ end
 
 local STONE = Color3.fromRGB(96, 97, 104)
 -- Lit windows, three warm tones mixed over the buildings (owner: never glaring white). Roblox's Neon washes light colours out, so they are dark here.
-local WINDOWS = { Color3.fromRGB(165, 118, 70), Color3.fromRGB(150, 114, 78), Color3.fromRGB(172, 108, 58) }
+local WINDOWS = { Color3.fromRGB(190, 136, 106), Color3.fromRGB(173, 128, 94), Color3.fromRGB(198, 124, 92) }
 for _, b in D.buildings do -- model, x, y, z, look x, look z, drop, version, pair, signs
 	if near(b[2], b[4]) then
 		local size = D.kit[b[1]]
