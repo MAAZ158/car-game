@@ -1,0 +1,53 @@
+{
+  "name": "Tractor",
+  "notes": "small red Japanese farm tractor, parked scenery for farmland",
+  "kind": "hard",
+  "size_m": [
+    1.4,
+    2.8,
+    1.96
+  ],
+  "pivot": "base_centre",
+  "front": "-Y",
+  "parts": [
+    {
+      "name": "Body",
+      "material": "sheet",
+      "collision": "none"
+    },
+    {
+      "name": "Wheels",
+      "material": "sheet",
+      "collision": "hull"
+    },
+    {
+      "name": "Headlights",
+      "material": "lens",
+      "collision": "none",
+      "neon": true
+    }
+  ],
+  "materials": {
+    "sheet": {
+      "texture": "Tractor_Sheet.png",
+      "colour": [
+        1,
+        1,
+        1
+      ],
+      "normal": 0.5
+    },
+    "lens": {
+      "colour": [
+        1,
+        0.96,
+        0.86
+      ]
+    }
+  },
+  "triangles": 4500,
+  "lod_triangles": null,
+  "variants": 1,
+  "tags": [],
+  "approved": true
+}

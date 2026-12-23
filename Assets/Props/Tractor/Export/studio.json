@@ -1,0 +1,57 @@
+{
+ "prop": "Tractor",
+ "files": [
+  "Tractor.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Tractor_Sheet.png",
+    "NormalMap": "Tractor_Sheet_Normal.png",
+    "RoughnessMap": "Tractor_Sheet_Rough.png"
+   }
+  },
+  "Wheels": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Tractor_Sheet.png",
+    "NormalMap": "Tractor_Sheet_Normal.png",
+    "RoughnessMap": "Tractor_Sheet_Rough.png"
+   }
+  },
+  "Headlights": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    245,
+    219
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}

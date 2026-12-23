@@ -3,6 +3,18 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Tractor: small red farm tractor (branch `props`)
+**Done**
+- `Tractor`: **exported, look approved by Maaz.** After Maaz's picture. 5 x 10 x 7 studs, the scale of our cars. Parked scenery in three parts: Body, Wheels (the only solid part), Headlights. No brand badge.
+
+**Tested**
+- Every factory check that could run passes: 4,304 of 4,500 triangles, 2,641 of them in the tyres. The limit is this prop's own, above the usual 800 for small props. The FBX re-imported in Blender with the right size, parts and UVs. Size checked beside the Kuro and a 1.8 m person.
+
+**Problems**
+- Not tested in Roblox or on a phone; fine for a few, too heavy for dozens. The private-words check was skipped (`.claude/guard-private.txt` is missing on Maaz's PC).
+
+**Previews:** `Previews/2026-12-23_tractor/`. **Next:** the owner's answer in `Props/ASK_BEFORE_IMPORT.md` (tractor question), then the import together with the other models.
+
 ## 2026-12-23 — Bushes: round, azalea, hedge, wild (branch `props`)
 **Done**
 - `Bush_Round`, `Bush_Azalea` (2 shapes), `Bush_Hedge` (16 and 8 studs), `Bush_Wild` (2 shapes): **exported, look approved by Maaz.** After Maaz's pictures. One mesh and one material each, all on one shared leaf sheet.
