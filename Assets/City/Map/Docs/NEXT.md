@@ -1,49 +1,49 @@
-# NEXT: Map M6c: the rest of Minato Docks. About 50–60 minutes
+# NEXT: Map M4d: Shinbaya test block, the first neon city. About 60–80 minutes
 
-Written by the owner's map Claude, 23 Dec 2026, after M6b (`47b82ec`). Excellent work on the docks, and your three changes to `BuildDocks.luau` are kept. **No BuildRoads run. One new model. Only the checks listed.**
-
-## Why
-The owner saw that the docks stand empty north of Pier 2, on both sides of Docks Road. My plan had left that out, and the ground south of Pier 4 too. He wants the whole waterfront finished in the same design.
+Written by the owner's map Claude, 23 Dec 2026, after M6c (`9069ce2`): the docks are great, and your changes to `BuildDocks.luau` are kept. **Import 13 building models and 13 signs once, then one script. No BuildRoads run, no terrain change.**
 
 ## What it is
-Pictures, rendered from the script's own output: `Assets/Previews/2026-12-23_map-docks-complete/`.
-- **North, Pier 1 to Pier 2 (z 382 to 892):** a second container yard, a second cargo ship at z 640, and the **petrol station** at (3870, 828): in the open beside the containers, across from the road into the city, front to Docks Road. It stands on its own clean forecourt: one smooth dark grey slab, 118 × 104 studs, with a white line round it.
-- **North of Pier 1 (z 70 to 338):** paved, a few containers, room for car meets.
-- **South, Pier 4 to z 2664:** container yard, cranes at z 2160 and 2420.
-- **West side of Docks Road:** seven more closed warehouses.
-- **No cherry trees and no other trees at the docks** (owner, 23 Dec: they look wrong here). If you pulled an earlier version of this task with trees and the station between the warehouses, pull again; a rerun of the script replaces everything.
-- **Quay wall, fenders, low yellow wall and the invisible one** along the whole quay, z 206 to 2692.
-- **Your two tight spots:** three containers beside the crane at z 1600 are gone, the lamp at z 1872 stands at the edge of Docks Road.
-
-**The ground slopes here**, from 25 down to 8. So the new paving is made of tilted plates that follow it, containers lean with the ground (6 % at most), and warehouses stand on level concrete bases like loading docks, up to 6 high at the lower end.
+Pictures with your real models, placed by the script: `Assets/Previews/2026-12-23_map-shinbaya-block/`.
+Everything within 600 studs of the crossing: 103 buildings (sky tower, station, 4 screen buildings, 14 neon towers, 9 glass towers, 75 smaller ones), 125 small hanging signs, 29 street lamps, about 136,000 triangles. It is a **test**: the owner looks at it and drives it on a phone before the other 1,190 buildings follow.
 
 ## Files
-`Data/docks.json` **v3** (35 KB, new part `more`) and `Tools/BuildDocks.luau`. The script ran in my mock: 474 containers, 15 warehouses, 4 cranes, 49 lamps, 776 own parts, nothing missing. The terrain part and the tilted plates haven't run in Studio yet.
+- `Data/shinbaya_buildings.json` **v2**: whole district with neon colours, signs, lamps. 183 KB.
+- `Tools/BuildShinbaya.luau`: new. Ran in my mock (103 buildings, 125 signs, 29 lamps, missing nothing); never in Studio. `RADIUS = 600` is the test block; don't change it.
 
 ## Rules
-Only place 101347881120570; **STOP** if `PlaceId == 118121598057756`. Branch `map-v2`, **pull first**. `src/` untouched, never delete `ServerStorage.OldMap`, don't publish. Ask whether M6b was saved, then back up **with the terrain**: `G:\roblox games\car-game-backups\2026-12-23_M6c_before.rbxm`.
+Only place 101347881120570; **STOP** if `PlaceId == 118121598057756`. Branch `map-v2`, **pull first**. `src/` untouched, never delete `ServerStorage.OldMap`, don't publish. **Ask first whether the docks (M6c) were saved.** Then back up: `G:\roblox games\car-game-backups\2026-12-23_M4d_before.rbxm`. Take the models from `props` without switching branches; no FBX on `map-v2`.
+
+## Decided
+- Screen building: collision `Hull`, so it follows the curve.
+- Signs: at the scales inside the limit, at the left edge of slim shops and neon shops only. The script does it.
+- Sky tower: turquoise for now. Changing colours is game code, later.
+- Not used yet: `Shin_DiamondGlass`, `Shin_DepartmentStore` (none in this block), `Shin_LatticeTower`.
 
 ## Steps
-1. **Add `Petrol_Station` to `ServerStorage.MapKit`** from branch `props` (values: its `Export/studio.json` and `NOTES.md`): scaled to studs, 71.4 × 92.9 × 24.3, `WorldPivot` at the foot, front −Z. Three neon parts with the `StreetLight` tag and `NeonColor`; the lights from the table in its notes.
-2. **Look first:** list every part under `workspace.City` (not terrain, roads or our `Docks` folder) between Y 3 and 60 in: x 3620 to 3775, z 90 to 745 and 840 to 912; x 3620 to 3805, z 2284 to 2730; x 3800 to 3956, z 70 to 892 and 2046 to 2692. Expected: rails, kerbs, signs, lamps, car spawn points. If a building or wall stands there, stop and report.
-3. **Load `docks.json`** into `ServerStorage.MapV2Data.Docks`, then run `BuildDocks.luau` as it is. Expected: the counts above plus 2 ships and 1 petrol station; missing: nothing.
+1. **`Tools/ImportShinKit.luau`**, written like `ImportKiriKit.luau`: fills `ServerStorage.ShinKit` with the models listed at the top of `BuildShinbaya.luau`. Values from each `Export/studio.json`. Scaled to studs, `WorldPivot` at the foot (signs too: foot, middle), front −Z. Import only what this block needs, plus `Shin_DepartmentStore` and `Shin_LatticeTower` if there is time.
+   - `Body` gets three SurfaceAppearances `SheetA`, `SheetB`, `SheetC` (the shared `Shinbaya_Sheet`, `_B`, `_C`; same normal and roughness). **Upload the shared sheet once**, not per model. The script keeps one per building.
+   - Station: `Trim` also gets the three sheets; `Glass` see-through, `CastShadow` off.
+   - `NeonTower_V1` shows screen picture A, `_V2` picture B.
+   - **Screens must glow at night.** Try `SurfaceAppearance.EmissiveMaskContent` with a plain white mask and an `EmissiveStrength` that looks bright, not washed out. If this Studio doesn't have it, use a `SurfaceGui` with the picture on the flat screens and tag the part `StreetLight`; on the curved screen use a `Decal`-free fallback of your choice. Report which one you used.
+   - Texture packs: copy finished surfaces over missing ones, as before.
+2. **Load the data:** cut `shinbaya_buildings.json` into pieces under 190,000 characters: StringValues `Shinbaya1`, `Shinbaya2` … in `ServerStorage.MapV2Data`.
+3. **Look first:** list parts under `workspace.City` (not terrain, streets, kerbs, the ring or dealerships) that stand inside the 103 footprints between Y 10 and 60. Expected: none, or lamps and signs. If a building or wall stands there, stop and report.
+4. **Run `BuildShinbaya.luau`.** Expected: 103 buildings, 125 signs, 29 lamps, missing: nothing, station ramps drop about 2, "ground not as planned: nowhere" (a few entries under 3 are fine).
 
 ## Checks (only these)
-- **Paving:** no ground, grass or Quay Road through it, no flicker, no gap between plates wider than 0.2. Steps: at most 0.2 to Quay Road and 0.5 to Docks Road; at Pier 1 up to 1.0 is expected, because the pier road is level and the hill isn't.
-- **Petrol station ground (important to the owner):** under and around the pumps it must look really clean and paved: no grass, no concrete plates showing through, no flicker, no gap under the station, step at the edge at most 0.4. Take one screenshot at car height between the pumps.
-- **Back edge of the west strips:** no ditch, no step over 1.
-- **Quay:** wall straight along its whole length, no earth in front, no upright water, both ships free of wall and piers.
-- **Standing right:** no container floating or sunk more than 0.3; warehouse bases reach into the ground all round; petrol station flat on its forecourt, all four sides reachable by car.
-- **Drive at 45:** the north yard's lanes from Pier 1 to Pier 2 and back; the south yard's; through both new cranes; the paved place north of Pier 1; from Docks Road into the petrol station, past the pumps on all four lanes and out; the lane at the crane at z 1600.
-- **Falling in:** top speed at an angle at four spots: north of Pier 1, north yard, south yard, southern end. The car stays dry.
-- **Night:** new windows, lamps and the petrol station glow; dark by day.
-- **Car spawn point** at (3909, 2502) stands free on the paving.
-- **Frame rate,** draw calls and triangles: north yard and south yard, day and night, and one look along the whole dock from Pier 1.
+- **Standing right:** no building on a street, dealership pad, ring pillar or car spawn point; none floating; fronts face their street.
+- **Crossing:** the square, all crosswalks and every way up to and down from the ring are free.
+- **Station:** through the hall at **top speed**, both ways, in the middle and along each side: no invisible wall. In and out over both ramps without a jump, clear of the sky tower's corner.
+- **Drive at 45:** once round the crossing, out and back on three wide streets, through four narrow streets. No sign or roof touches the car.
+- **Ring:** one lap; no building reaches into the road or the balcony.
+- **Night:** windows, shops, neon lines, signs and screens on; off or dimmed by day. **Owner's rule: shop light at street level is soft and warm, never glaring white.** If it is too bright in Roblox, report it with a screenshot; don't change the models.
+- **Frame rate,** draw calls and triangles: middle of the crossing, on the ring, in a narrow street, day and night. Also at graphics level 1 to 3 if you can set it.
 
 ## Finish
-- Screenshots in `Assets/Previews/2026-12-23_map-M6c/`: from above the north end (the owner's view from Pier 1), from above the south end, both new yards, the petrol station by night, a warehouse base, the quay wall in the north.
+- Screenshots in `Assets/Previews/2026-12-23_map-M4d/`: the crossing by night and by day, from the ring, a wide street, a narrow street by night, inside the station, from above.
 - File → Save. Entry in `Assets/PROGRESS_ASSETS.md`, commit, push to `map-v2`. Report time, counts, checks and drives.
 
 ## For later, not now
-- The strip of grass under the elevated ring stays as it is.
-- The owner's phone test of docks and bridge, then the Shinbaya test block.
+- The other 1,190 buildings and the lattice tower at (1692, 2300) come after the owner's phone test.
+- Roads between the buildings (owner's wish), pavements, benches, food carts, neon strips.
+- Docks: raise the first north plates to Quay Road, the corner at Pier 1. Kerbs stay.
