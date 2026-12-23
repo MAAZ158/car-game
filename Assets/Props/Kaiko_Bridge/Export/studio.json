@@ -1,0 +1,122 @@
+{
+ "prop": "Kaiko_Bridge",
+ "files": [
+  "Kaiko_Bridge.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Steel_S": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "PreciseConvexDecomposition",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Kaiko_Steel.png",
+    "NormalMap": "Kaiko_Steel_Normal.png",
+    "RoughnessMap": "Kaiko_Steel_Rough.png"
+   }
+  },
+  "Road_S": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "PreciseConvexDecomposition",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Kaiko_Road.png",
+    "NormalMap": "Kaiko_Road_Normal.png",
+    "RoughnessMap": "Kaiko_Road_Rough.png"
+   }
+  },
+  "Lights_S": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    219,
+    158
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Beacons_S": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    31,
+    20
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Steel_N": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "PreciseConvexDecomposition",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Kaiko_Steel.png",
+    "NormalMap": "Kaiko_Steel_Normal.png",
+    "RoughnessMap": "Kaiko_Steel_Rough.png"
+   }
+  },
+  "Road_N": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "PreciseConvexDecomposition",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Kaiko_Road.png",
+    "NormalMap": "Kaiko_Road_Normal.png",
+    "RoughnessMap": "Kaiko_Road_Rough.png"
+   }
+  },
+  "Lights_N": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    219,
+    158
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Beacons_N": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    31,
+    20
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}

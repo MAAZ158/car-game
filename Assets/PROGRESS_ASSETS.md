@@ -3,6 +3,20 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Kaiko_Bridge: suspension bridge for the docks (branch `props`)
+**Done**
+- `Kaiko_Bridge`: **exported, look approved by Maaz.** After Maaz's five pictures, to replace the simple Kaiko bridge. Length, road width, road heights and tower positions exactly as on the map (`KAIKO_BRIDGE_DIMENSIONS.md`). Two halves, because of the 2,048-stud limit.
+- Night: road lamps, bulbs on the cables, light bars on the towers, red beacons. `Kaiko_Bridge/NOTES.md` has the position, what to take away, and 74 real lights to add in Roblox.
+
+**Tested**
+- Every factory check that could run passes: 9,632 of 15,000 triangles. The FBX re-imported in Blender with the right size, parts and UVs. 3,000 points on the road: right height, no holes; nothing sticks into the 80 clear studs.
+
+**Problems**
+- `NEXT.md` on `map-v2` says the owner is modelling this bridge: ask first which model is used. The towers are taller than the document suggests (234 studs, not 175).
+- Not tested in Roblox or on a phone. The private-words check was skipped (`.claude/guard-private.txt` is missing on Maaz's PC).
+
+**Previews:** `Previews/2026-12-23_kaiko-bridge/` (the night pictures show all 74 real lights). **Next:** the owner's answers in `Props/ASK_BEFORE_IMPORT.md` (suspension bridge questions), then the import together with the other models.
+
 ## 2026-12-23 — Cargo_Container: dock container in four colours (branch `props`)
 **Done**
 - `Cargo_Container`: **exported, look approved by Maaz.** One 20-foot container, 8.7 x 21.7 x 9.2 studs, the size of those on `Cargo_Ship`; colour maps red, blue, yellow and green. Stackable, box collision, no names or logos. How to place: `Cargo_Container/NOTES.md`.

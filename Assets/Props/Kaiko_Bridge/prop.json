@@ -1,0 +1,97 @@
+{
+  "name": "Kaiko_Bridge",
+  "notes": "suspension bridge at the docks, replaces the simple one on the map; length, road width and road heights from the map; two halves (Roblox: 2,048 studs a part)",
+  "kind": "hard",
+  "size_m": [
+    34.72,
+    709.35,
+    75.4
+  ],
+  "pivot": "base_centre",
+  "front": "-Y",
+  "parts": [
+    {
+      "name": "Steel_S",
+      "material": "steel",
+      "collision": "precise"
+    },
+    {
+      "name": "Road_S",
+      "material": "road",
+      "collision": "precise"
+    },
+    {
+      "name": "Lights_S",
+      "material": "lamp",
+      "collision": "none",
+      "neon": true
+    },
+    {
+      "name": "Beacons_S",
+      "material": "red",
+      "collision": "none",
+      "neon": true
+    },
+    {
+      "name": "Steel_N",
+      "material": "steel",
+      "collision": "precise"
+    },
+    {
+      "name": "Road_N",
+      "material": "road",
+      "collision": "precise"
+    },
+    {
+      "name": "Lights_N",
+      "material": "lamp",
+      "collision": "none",
+      "neon": true
+    },
+    {
+      "name": "Beacons_N",
+      "material": "red",
+      "collision": "none",
+      "neon": true
+    }
+  ],
+  "materials": {
+    "steel": {
+      "texture": "Kaiko_Steel.png",
+      "colour": [
+        1,
+        1,
+        1
+      ],
+      "normal": 0.55
+    },
+    "road": {
+      "texture": "Kaiko_Road.png",
+      "colour": [
+        1,
+        1,
+        1
+      ],
+      "normal": 0.25
+    },
+    "lamp": {
+      "colour": [
+        1,
+        0.86,
+        0.62
+      ]
+    },
+    "red": {
+      "colour": [
+        1,
+        0.12,
+        0.08
+      ]
+    }
+  },
+  "triangles": 15000,
+  "lod_triangles": null,
+  "variants": 1,
+  "tags": [],
+  "approved": true
+}

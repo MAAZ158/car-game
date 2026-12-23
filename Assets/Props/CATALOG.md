@@ -51,3 +51,4 @@ One row per finished prop (`/prop build` adds it). Status: built = exported on `
 | Tractor | small red farm tractor, parked scenery; headlights a separate part | farmland | 5.0 x 10.0 x 7.0 | 3 | 4,304 | built | 2026-12-23 |
 | Cargo_Ship | container ship with a two-arm crane, lit at night | docks, between two piers | 109 x 420 x 184 (hull 86 wide) | 4 | 5,531 | built | 2026-12-23 |
 | Cargo_Container | 20-foot container, stackable; colour maps red, blue, yellow, green | docks | 8.7 x 21.7 x 9.2 | 1 | 404 | built | 2026-12-23 |
+| Kaiko_Bridge | suspension bridge with truss sides, cable lights and lit towers, in two halves | docks, in place of the simple Kaiko bridge | 124 x 2,533 x 267 (road 80) | 8 | 9,632 | built | 2026-12-23 |
