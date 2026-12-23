@@ -32,4 +32,18 @@ Nothing is coloured in the model. A script sets `Color` on `Neon_A`, `Neon_B` an
 | Cherry blossom | 200, 60, 130 | 255, 160, 205 | 255, 255, 255 |
 | By day | 185, 60, 40 | 200, 75, 50 | 225, 225, 225 |
 
+At night the server picks a random set every 2 to 3 minutes, and every player's game fades to it over 3 seconds. By day: the day set.
+
+**At import, for the changing lights** (game code: `TowerLightService` and `TowerLightController`, branch `tower-lights`). Set the attributes first, then add the tag:
+
+| Part | CollectionService tag | Attribute `Tower` (string) | Attribute `Zone` (string) |
+|---|---|---|---|
+| `Neon_A` | `TowerLight` | `LatticeTower` | `A` |
+| `Neon_B` | `TowerLight` | `LatticeTower` | `B` |
+| `Neon_C` | `TowerLight` | `LatticeTower` | `C` |
+
+- Do **not** tag these parts `NeonSign` or `StreetLight`, and give them no `NeonColor`: `LightingController` would recolour them too.
+- `Windows` and `Beacon` get none of this and keep their colour.
+- The colours the game uses are in `Config.TowerLights`. If a set changes in the table above, change it there too.
+
 - **Studio:** apply `Export/studio.json`. Needs flat ground of 130 x 130 studs; place still open (`ASK_BEFORE_IMPORT.md`).

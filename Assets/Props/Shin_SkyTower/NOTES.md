@@ -30,6 +30,17 @@ Nothing is coloured in the model. A script sets `Color` on two parts (both Neon)
 | Red | 191, 10, 20 | 255, 204, 158 |
 | By day | 140, 148, 158 | 204, 214, 224 |
 
-For random lights: the server picks a set and a waiting time (for example 2 to 5 minutes), and every player's game fades to it over about 3 seconds. The script is not written yet; it belongs to the game code.
+At night the server picks a random set every 2 to 3 minutes, and every player's game fades to it over 3 seconds. By day: the day set.
+
+**At import, for the changing lights** (game code: `TowerLightService` and `TowerLightController`, branch `tower-lights`). Set the attributes first, then add the tag:
+
+| Part | CollectionService tag | Attribute `Tower` (string) | Attribute `Zone` (string) |
+|---|---|---|---|
+| `Neon_A` | `TowerLight` | `SkyTower` | `A` |
+| `Neon_B` | `TowerLight` | `SkyTower` | `B` |
+
+- Do **not** tag these parts `NeonSign` or `StreetLight`, and give them no `NeonColor`: `LightingController` would recolour them too.
+- `Windows` and `Shops` get none of this and keep their colour.
+- The colours the game uses are in `Config.TowerLights`. If a set changes in the table above, change it there too.
 
 **Code:** `build.py`, with wall helpers from `_ShinTowers/walls.py`. Not tested in Roblox or on a phone: the shaft is a very large Neon surface, so look at its brightness there first.
