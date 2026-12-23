@@ -3,6 +3,21 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — Shin_SkyTower built (branch `props`)
+**Done**
+- `Shin_SkyTower` (number 10 of the Shinbaya list) after Maaz's pictures: foot with shops, lit shaft behind a steel net, two round decks, lit mast. Look approved by Maaz, exported.
+- Two light zones (`Neon_A` shaft, `Neon_B` rings and mast), white in the model, so a script can change the colours at random times. Colour sets are in its `NOTES.md`; the script is not written.
+- The owner makes the red and white tower, not Maaz.
+
+**Tested**
+- Factory build: RESULT PASS, 5,951 of 6,000 triangles. The owner's limits past the walls are checked in the build. The FBX was imported again: parts, size and UVs are right. The shared sheet files are the same as those of `Shin_SlimShops`.
+
+**Problems**
+- Two new questions in `ASK_BEFORE_IMPORT.md` (look, who writes the light script).
+- Not tested in Roblox or on a phone. The private words check was skipped: `.claude/guard-private.txt` is missing on this PC.
+
+**Previews:** `Previews/2026-12-24_shin-skytower/`. **Next:** the station waits for the owner's answers.
+
 ## 2026-12-24 — Shin_DepartmentStore built (branch `props`)
 **Done**
 - `Shin_DepartmentStore` (number 9 of the Shinbaya list) after the owner's picture and brief: four tall lit pictures drawn by code, display windows, flat roof with a neon line, glass strips on the sides, delivery shutter, roof garden. Look approved by Maaz, exported.

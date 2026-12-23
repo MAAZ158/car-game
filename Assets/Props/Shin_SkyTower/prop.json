@@ -1,0 +1,91 @@
+{
+ "name": "Shin_SkyTower",
+ "notes": "Shinbaya no. 10, sky tower: shops at the foot, lit shaft behind a steel net, two round decks, lit mast. Rules in SHINBAYA_BUILDINGS.md. A script colours Neon_A (shaft) and Neon_B (rings, decks, mast), see NOTES.md",
+ "kind": "hard",
+ "size_m": [
+  31.0,
+  32.1,
+  170.75
+ ],
+ "pivot": "foot",
+ "front": "-Y",
+ "parts": [
+  {
+   "name": "Body",
+   "material": "sheet",
+   "collision": "box"
+  },
+  {
+   "name": "Windows",
+   "material": "warm",
+   "collision": "none",
+   "neon": true
+  },
+  {
+   "name": "Shops",
+   "material": "shop",
+   "collision": "none",
+   "neon": true
+  },
+  {
+   "name": "Neon_A",
+   "material": "neon_a",
+   "collision": "none",
+   "neon": true
+  },
+  {
+   "name": "Neon_B",
+   "material": "neon_b",
+   "collision": "none",
+   "neon": true
+  }
+ ],
+ "materials": {
+  "sheet": {
+   "texture": "Shinbaya_Sheet.png",
+   "versions": [
+    "Shinbaya_Sheet_B.png",
+    "Shinbaya_Sheet_C.png"
+   ],
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "normal": 0.5
+  },
+  "warm": {
+   "colour": [
+    1,
+    0.8392,
+    0.6275
+   ]
+  },
+  "shop": {
+   "colour": [
+    0.5882,
+    0.3843,
+    0.2196
+   ]
+  },
+  "neon_a": {
+   "colour": [
+    1,
+    1,
+    1
+   ]
+  },
+  "neon_b": {
+   "colour": [
+    1,
+    1,
+    1
+   ]
+  }
+ },
+ "triangles": 6000,
+ "lod_triangles": null,
+ "variants": 1,
+ "tags": [],
+ "approved": true
+}
