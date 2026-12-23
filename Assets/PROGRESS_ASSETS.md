@@ -3,6 +3,24 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Map M6a2: bars on the bridge's shore stretches, water at height 0 (branch `map-v2`)
+- **Before:** the owner confirmed that M6a was saved. The place was closed and reopened just before the water script ran; it came back in the saved M6a state (155,096 parts), so nothing was lost.
+  About 15 minutes in all.
+- **Water (`RaiseSea.luau`, as it is): done, no STOP.** Bay 125,081 columns, sea 72,265 columns (1,112,032 and 629,963 cells filled). **Both surfaces at Y 0.00** (before: −32.55). It took 1.6 s.
+- **Bridge (`BuildKaikoBridge.luau`, as it is):** 0 old parts removed, 90 deck parts hidden, **52 side bars**, 38 lights. Parts 155,096 → 155,148.
+- **Water on roads: PASS.** 13,955 points on 28 roads near the bay and the sea, edges included: none wet. That covers the 415 points below height 0 on Sakura Coast and Beach Road (pictures 09 and 10).
+- **Wall of water: PASS for everything you can see,** with one finding below. At the beach the water's edge is never more than 0.45 studs above the sand (365 places measured).
+- **Finding: air pockets under the ground.** Along the quay (x 3958 to 3986, z 1042 to 1190 and 2334 to 2426) and under both bridge ends (z 158 to 166 and 2674 to 2690) the ground is a slab
+  that ends near Y −4 with air below it. `RaiseSea` leaves out columns with ground on top, so the water stands upright there, between about Y −4 and −28 (676 cell sides).
+  It doesn't show from above or from the water's surface; only a diver would see it. Not changed. None lies under the piers.
+- **Bridge feet: PASS.** The towers and piers stand in the water; the model reaches Y −30 (picture 03).
+- **Bars: PASS.** All 52 end in the middle of the cable and in the side of the deck, checked with rays (pictures 06 and 07). None hangs over the road; near the tower tops, over 180 up, they follow the cable to 38.8 from the middle.
+- **Drive (Aurex Zenith, north, right-hand lane, top speed 207): PASS,** nothing touched, at least 1.3 from the barrier. Worst jolt 3.88 at the north joint, so it was driven again: 1.87, as in M6a.
+- **Frame rate on the bridge's middle by day, looking along it** (PC, playtest, Studio in front): 60 fps, longest frame 21 ms, 407 draw calls, 273,292 triangles.
+- **For the map Claude:** decide whether the pockets should be filled (columns with ground on top, next to the bay). `docks.json` lies on the same shore.
+- **Previews:** `Assets/Previews/2026-12-23_map-M6a2/`. Backups: `2026-12-23_M6a2_before.rbxm`, `2026-12-23_M6a2_before_terrain.rbxm` (all terrain), `2026-12-23_SeaBackup.rbxm` (taken out of the place).
+- **Next:** the owner saves (File → Save); then `Docs/NEXT_DOCKS.md`.
+
 ## 2026-12-23 — Map M6a: the Kaiko Bridge, night windows, small fixes, data v5.9 (branch `map-v2`)
 - **Before:** the owner confirmed that M5b was saved. Parts 155,219. About 35 minutes in all.
 - **Built:**
