@@ -14,6 +14,23 @@ gone = [b for b in D['buildings'] if shape(b).distance(LP) < 1]; D['buildings'] 
 for b in D['buildings']:                                                      # the station 10 back, so the sky tower's corner is clear of its driving lane
     if b[0] == 'Shin_Station': b[1] = round(b[1] - b[4] * 10, 2); b[3] = round(b[3] - b[5] * 10, 2)
 B = [shape(b) for b in D['buildings']]; T = STRtree(B)
+# ---- roofs over doors and screens reach 4.3 past the front (above 18 studs): none may poke into a neighbour round the corner
+front = lambda b: rect(np.array([b[1], b[3]]) + np.array(b[4:6]) * (K[b[0]][1] / 2 + 2.2), b[4:6], K[b[0]][0], 4.2)
+size = lambda b: K[b[0]][0] * K[b[0]][1]; out = set(); moved = 0
+for i, b in enumerate(D['buildings']):
+    F = front(b)
+    for j in T.query(F):
+        if j == i or i in out or j in out or B[j].intersection(F).area < .4: continue
+        k = i if size(b) < size(D['buildings'][j]) else int(j); q = D['buildings'][k]; f = np.array(q[4:6]); side = np.array([-f[1], f[0]]); done = False   # the smaller one gives way: up to 5 aside or back, else it goes
+        for d_ in (1.5, 3, 5):
+            for v in (side, -side, -f):
+                t = list(q); t[1], t[3] = round(q[1] + v[0] * d_, 2), round(q[3] + v[1] * d_, 2); P = shape(t); FP = front(t)
+                if all(B[n].distance(P) >= 1 and B[n].intersection(FP).area < .4 and front(D['buildings'][n]).intersection(P).area < .4 for n in T.query(P.buffer(12)) if n != k and n not in out) and LP.distance(P) > 1: done = True; break
+            if done: break
+        if done: D['buildings'][k] = t; B[k] = P; T = STRtree(B); moved += 1
+        else: out.add(k)
+D['buildings'] = [b for i, b in enumerate(D['buildings']) if i not in out]; B = [shape(b) for b in D['buildings']]; T = STRtree(B)
+print('roofs into neighbours: moved', moved, 'removed', len(out), 'left', sum(B[j].intersection(front(b)).area > .4 for i, b in enumerate(D['buildings']) for j in T.query(front(b)) if j != i))
 # ---- neon colours: two per building, never the same pair as a close neighbour
 COL = [[255, 45, 149], [24, 224, 255], [255, 200, 50], [157, 75, 255], [56, 255, 156], [255, 90, 54], [74, 125, 255]]
 PAIR = [(0, 1), (1, 0), (3, 1), (2, 0), (4, 3), (5, 2), (6, 0), (1, 3), (0, 2), (3, 0), (6, 1), (5, 1)]; used = {}
@@ -50,7 +67,7 @@ for r in near:
             nrm = np.array([-t[1], t[0]]) * side; c = q[[0, 2]] + nrm * (r['width'] / 2 + 3); P = Point(c)
             if road.distance(P) > 0 and allB.distance(P) > 1.2 and lots.distance(P) > 0 and LP.distance(P) > 2 and all(np.hypot(c[0] - l[0], c[1] - l[2]) > 45 for l in lamps) and max(abs(c - C)) > 116:
                 lamps.append([round(float(c[0]), 1), round(float(q[1]), 2), round(float(c[1]), 1), round(float(-nrm[0]), 3), round(float(-nrm[1]), 3)]); break
-D['lamps'] = lamps; D['version'] = 'v2'; D['centre'] = C.tolist()
+D['plaza'] = [M['scramble_plaza']['center'][0], M['scramble_plaza']['center'][1], M['scramble_plaza']['center'][2], M['scramble_plaza']['size'][0]]; D['lamps'] = lamps; D['version'] = 'v2'; D['centre'] = C.tolist()
 D['note'] = D['note'].split(' v2:')[0] + ' v2: rows are model, x, y, z, look x, look z, drop, version, pair, signs; lamps x, y, z, arm x, arm z.'
 json.dump(D, open(G + 'shinbaya_buildings.json', 'w'), separators=(',', ':'))
 from collections import Counter

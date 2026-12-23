@@ -1,7 +1,7 @@
 --!nocheck
 -- M4d: Shinbaya's buildings. Run in EDIT mode in CarGame_MapV2. Reads ServerStorage.MapV2Data.Shinbaya1..n (Data/shinbaya_buildings.json v2, cut into
 -- pieces under 190,000 characters) and copies the finished models from ServerStorage.ShinKit, the street lamp from ServerStorage.MapKit.
--- A rerun replaces everything it made. No street, terrain or other building is changed.
+-- A rerun replaces everything it made. No street or other building is changed; the only terrain it touches is the ground under the crossing's square.
 -- ShinKit.<Name>: a Model scaled to studs, WorldPivot at the foot, front towards -Z. Names: Shin_SlimShops, Shin_NeonShops, Shin_NeonCorner,
 -- Shin_NeonTower_V1, Shin_NeonTower_V2, Shin_ScreenBlock, Shin_GlassTower, Shin_Hotel, Shin_Office, Shin_DepartmentStore, Shin_SkyTower, Shin_Station,
 -- Shin_LatticeTower, Shin_Banner_V1 to _V13. Body holds SurfaceAppearances "SheetA", "SheetB", "SheetC".
@@ -100,6 +100,8 @@ local function ground(cf: CFrame, w: number, d: number, planned: number): (numbe
 end
 
 local STONE = Color3.fromRGB(96, 97, 104)
+-- Lit windows, three warm tones mixed over the buildings (owner: never glaring white). Roblox's Neon washes light colours out, so they are dark here.
+local WINDOWS = { Color3.fromRGB(165, 118, 70), Color3.fromRGB(150, 114, 78), Color3.fromRGB(172, 108, 58) }
 for _, b in D.buildings do -- model, x, y, z, look x, look z, drop, version, pair, signs
 	if near(b[2], b[4]) then
 		local size = D.kit[b[1]]
@@ -132,11 +134,13 @@ for _, b in D.buildings do -- model, x, y, z, look x, look z, drop, version, pai
 				glow(m:FindFirstChild("Neon_A"), rgb(D.colours[pair[1] + 1]), "NeonSign")
 				glow(m:FindFirstChild("Neon_B"), rgb(D.colours[pair[2] + 1]), "NeonSign")
 			end
-			for _, n in { "Windows", "Shops" } do
-				local p = m:FindFirstChild(n)
-				if p then
-					glow(p, p.Color, "StreetLight")
-				end
+			local lit = m:FindFirstChild("Windows")
+			if lit then
+				glow(lit, WINDOWS[(b[8] + b[9]) % #WINDOWS + 1], "StreetLight")
+			end
+			local shops = m:FindFirstChild("Shops")
+			if shops then
+				glow(shops, shops.Color, "StreetLight")
 			end
 			-- Small hanging signs at the left edge of the front: they stick out 4.2 at most and begin 20 above the pavement
 			for _, s in b[10] do -- banner, height of its middle, scale, board colour, letter colour
@@ -210,6 +214,16 @@ if RADIUS == math.huge then -- the lattice tower on its level plot; its feet sta
 		glow(m:FindFirstChild("Beacon"), Color3.fromRGB(255, 40, 40), "NeonSign")
 	end
 end
+-- Only walls, roofs and lamps cast shadows: glowing parts, signs and thin lines don't need any, and every shadow is drawn again
+for _, p in root:GetDescendants() do
+	if p:IsA("BasePart") and p.Name ~= "Body" and p.Name ~= "Trim" and p.Name ~= "Foundation" and p.Name ~= "StationPad" and p.Name:sub(1, 5) ~= "Foot_" and not (p.Parent and p.Parent.Name == "Streetlight_Single") then
+		p.CastShadow = false
+	end
+end
+-- The crossing's square: terrain exactly level with it showed through in spots
+local Q = D.plaza -- x, top, z, size
+terrain:FillBlock(CFrame.new(Q[1], Q[2] + 2.5, Q[3]), Vector3.new(Q[4] - 4, 11, Q[4] - 4), Enum.Material.Air)
+
 local gone = {}
 for n, c in missing do
 	table.insert(gone, n .. " x" .. c)
