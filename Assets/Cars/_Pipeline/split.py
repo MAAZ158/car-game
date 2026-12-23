@@ -286,6 +286,7 @@ for src, yes in (("Glass", "Tailgate_G"), ("Trim", "Tailgate_T")):
 if "bonnet" in RB:                                                     # what the new shapes replace; it goes after the border lines are smoothed
     PAN, SCR = rebuild.ways(RB["bonnet"], CG); carve(lambda: seams.sdf(P[:, :2], SCR), lambda: np.isin(part, ("Trim", "Glass")) & (cc()[:, 2] > .45) & (cc()[:, 1] > .2), "OldGlass"); carve(lambda: seams.sdf(P[:, :2], PAN), lambda: np.isin(part, ("Trim", "Glass", "Paint")) & (cc()[:, 2] > .2) & (cc()[:, 1] > .6), "OldPanel")
 if "rear" in RB: q = RB["rear"]["old"]; carve(lambda: np.minimum(q["x"]-abs(P[:, 0]), q["y"]-P[:, 1]), lambda: trim() & (cc()[:, 2] < q["z"]) & (cc()[:, 1] < -1.4) & ~(uv == uv[:, :1]).all((1, 2)), "OldRear")
+if "panel" in RB: q = RB["panel"]; carve(lambda: np.interp(abs(P[:, 0]), *np.array(q["old"], float).T)-P[:, 1], lambda: trim() & (cc()[:, 2] < q["below"]) & (cc()[:, 1] < -1.4), "OldRear")
 for a in np.unique(part):                                              # crumbs smaller than 12 cm2 join the neighbour they touch most
     m = part == a; lab = comps(m); ar = np.bincount(lab[m], area()[m], minlength=len(tri)); cr = m & (ar[np.where(lab < 0, 0, lab)] < .0012)
     if cr.any():
@@ -372,6 +373,7 @@ if RB:
     A["lock"] = lock.astype(float); B = P, tri, uv, A, part; k = np.where((abs(T[..., :3]-BLACK) < 1e-4).all(2)); dark = np.array([(k[1][len(k[0])//2]+.5)/W, (k[0][len(k[0])//2]+.5)/H])
     if "bonnet" in RB: B = rebuild.bonnet(B, RB["bonnet"], CG, dark)
     if "rear" in RB: B = rebuild.rear(B, RB["rear"], dark)
+    if "panel" in RB: B = rebuild.panel(B, RB["panel"], dark)
     P, tri, uv, A, part = B; k = ~np.char.startswith(part, "Old"); tri, uv, part, lock = tri[k], uv[k], part[k], A.pop("lock") > .5
 # ---- write the parts ----
 img = bpy.data.images.new("Meshy_clean", W, H); img.pixels.foreach_set(T.reshape(-1)); img.filepath_raw = os.path.join(TEXDIR, "meshy_clean_2048.png"); img.file_format = 'PNG'; img.save()

@@ -174,7 +174,7 @@ from mathutils.bvhtree import BVHTree
 hp = D.objects["HP_All"].data; bv = BVHTree.FromPolygons([v.co for v in hp.vertices], [p.vertices for p in hp.polygons])
 doors.cards(D.objects["Interior"]); interior.fit(D.objects["Interior"], D.objects["Interior_Seats"], bv)
 if "HP_New" in D.objects:                                              # rebuild.py: new shapes go in as they are
-    me = D.objects["HP_New"].data; doors.add(out["Trim"], [v.co[:] for v in me.vertices], [tuple(p.vertices) for p in me.polygons], [{-1: (.97, .996), -2: (.91, .996)}.get(round(me.uv_layers[0].data[p.loop_start].uv.x), doors.SWATCH) for p in me.polygons], .6); print("LP New", len(me.polygons))
+    me = D.objects["HP_New"].data; doors.add(out["Trim"], [v.co[:] for v in me.vertices], [tuple(p.vertices) for p in me.polygons], [{-1: (.97, .996), -2: (.91, .996)}.get(round(me.uv_layers[0].data[p.loop_start].uv.x), doors.SWATCH) for p in me.polygons], .75 if "panel" in C["rebuild"] else .6); print("LP New", len(me.polygons))
 for o in [o for o in D.objects if o.name.startswith("HP_")]: D.objects.remove(o)
 if "exhaust" in C: doors.exhaust(out)
 doors.build(out, D.objects["Interior"])

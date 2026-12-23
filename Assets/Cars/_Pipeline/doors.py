@@ -67,6 +67,7 @@ def add(o, vs, fs, uv=SWATCH, crease=None):
         if len(set(f)) < 3 or bm.faces.get([nv[i] for i in f]): continue          # decimation can leave a folded pair on the same three points
         g = bm.faces.new([nv[i] for i in f]); g.smooth = crease is not None; made.add(g)
         for l in g.loops: l[ul].uv = u
+    if "panel" in C.get("rebuild", {}): bm.normal_update()             # new faces have no normal yet, so no edge would count as sharp; only here, because approved cars were built without it
     for e in {e for g in made for e in g.edges} if crease is not None else (): e.smooth = len(e.link_faces) == 2 and e.calc_face_angle() < crease
     for v in nv:
         if not v.link_faces: bm.verts.remove(v)

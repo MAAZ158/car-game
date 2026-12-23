@@ -83,3 +83,18 @@ def rear(B, q, black):
         for V, s in ((L, -1.), (R, 1.)): B = add(B, V, fan, np.tile([s, 0, 0], (j, 1)), black, "New")
         for i in range(j): d = f[(i+1) % j]-f[i]; nr = np.array([0, d[1], -d[0]]); nr *= np.sign(nr[1:]@(f[[i, (i+1) % j]].mean(0)-f.mean(0))); V = np.array([L[i], L[(i+1) % j], R[(i+1) % j], R[i]]); B = add(B, V, [(0, 1, 2), (0, 2, 3)], np.tile(unit(nr), (4, 1)), black, "New")
     return B
+
+# ---- the black panel between the tail and the diffuser ----
+def panel(B, q, black):
+    """one even surface from the bumper's painted edge down to the underside: a sunk floor with straight folds, an upright wall around it, a straight edge below it and the diffuser under that edge; q: half shapes, points [|x|, z, y]"""
+    P, tri, uv, A, part = B; P = P.copy(); skin = lambda x: np.interp(abs(x), *np.array(q["skin"], float).T); whole = lambda L: np.r_[(np.array(L)*[-1, 1, 1])[:0:-1], L]
+    e = P[np.unique(np.r_[border(tri, part, "OldRear", "Paint"), border(tri, part, "OldRear", "Tailgate")])]; e = e[np.argsort(e[:, 0])][:, [0, 2, 1]]          # the painted edge itself: no gap, no overlap
+    if len(e) < 10: raise SystemExit("STOP: rebuild.panel in car.json finds no painted edge above the black panel")
+    v = np.unique(tri[np.isin(part, ("TaillightL", "TaillightR"))]); v = v[P[v, 2] < q["below"]]; x = P[v, 0]; P[v, 1] = skin(x)-.006; N = A["N"].copy(); N[v] = unit(np.stack([(skin(x+.01)-skin(x-.01))/.02, 0*x-1, 0*x], 1)); A = {**A, "N": N}          # the small lamps lie on the new surface
+    f = np.array(q["floor"], float); lip = step(np.array(q["lip"], float), .05); k = q["corner"]; up_ = step(f[:k+1], .05); low = step(f[k:], .05); t = np.gradient(up_[:, :2], axis=0); o = up_[:, :2]+unit(np.c_[-t[:, 1], t[:, 0]])*q["wall"]; o[0, 0] = 0; o = np.c_[o, skin(o[:, 0])]
+    o[-1] = lip[np.argmin(abs(lip[:, 0]-o[-1, 0]))]; pts = []
+    def put(L): i = sum(map(len, pts)); pts.append(np.array(L, float)); return list(range(i, i+len(L)))
+    L = [put(whole(l)) for l in (o, up_, low[::-1], lip)]+[put([f[a]*m, f[b]*m]) for a, b in q["folds"] for m in ([1, 1, 1], [-1, 1, 1])]; top = put(e); put(np.c_[x, P[v, 2], skin(x)][np.isin(v, border(tri, part, "OldRear", "TaillightL")) | np.isin(v, border(tri, part, "OldRear", "TaillightR"))]); X = np.concatenate(pts)
+    V, F, own = mesh(X[:, :2], L, top+L[3][::-1]); V = np.array([[X[i, 0], X[i, 2], X[i, 1]] for i in own]); B = add((P, tri, uv, A, part), V, F, np.tile([0, -1., 0], (len(V), 1)), black, "New")
+    w = whole(lip); end = np.interp(abs(w[:, 0]), *np.array(q["under"], float).T); r = [w[:, [0, 2, 1]], w[:, [0, 2, 1]]+[0, .004, -.010]]; r += [np.c_[w[:, 0], r[1][:, 1]*(1-s)+(np.interp(abs(w[:, 0]), *np.array(q["old"], float).T)+.015)*s, end+(r[1][:, 2]-end)*(1-s)**2] for s in np.linspace(0, 1, 7)[1:]]
+    n = len(w); i = (np.arange(len(r)-1)[:, None]*n+np.arange(n-1)).ravel(); V = np.concatenate(r); print("rebuild panel: painted edge", len(e), "points, new points", len(X)+len(V)); return add(B, V, np.r_[np.c_[i, i+1, i+n], np.c_[i+1, i+n+1, i+n]], np.tile([0, -.6, -.8], (len(V), 1)), black, "New")

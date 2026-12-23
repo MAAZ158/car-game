@@ -3,6 +3,20 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — Ryujin: Super car, replaces the Nyx Spectre placeholder (branch `cars`)
+**Done**
+- `Cars/Ryujin/` (in-game "Ryūjin"): two doors, a normal boot lid, body-colour roof panel with black roof sides, mirrors as part of the doors, two exhaust tips. Logos, lettering and plate are gone.
+- After the owner's first look: the crumpled black panel at the back was replaced by one smooth, symmetric surface with a flat sunk middle and a straight edge above the diffuser. The red lamps stay; the exhaust tips are plain black inside.
+- Pipeline, only used when a car asks for it: `rebuild.panel` (`_Pipeline/README.md`).
+
+**Tested**
+- Every check passes: 38 parts, 31,698 triangles, 6.69 studs wide (7.56 with mirrors), Meshy identifiers kept, no branding. Looked at straight from behind too (`rear.jpg`). The other cars were not checked (owner rule).
+
+**Problems**
+- Left for Phase 12: black slivers beside the boot lid seam, taillight upper arm short and slightly uneven, wavy reflections between the bonnet slits and along the door bottoms, chrome grille bars missing (`Cars/Ryujin/NOTES.md`). Not tested in Roblox.
+
+**Previews:** `Previews/2026-12-24_ryujin/`. **Next:** upload in place of the Nyx Spectre.
+
 ## 2026-12-23 — Raikou: Sport car, replaces the Kestrel GT placeholder (branch `cars`)
 **Done**
 - `Cars/Raikou/`: two doors, a rear engine lid with ducktail and grille that opens as one piece, one mirror only (left, part of its door), two exhaust tips, plate blank. Side stripes, crest and lettering are gone.
