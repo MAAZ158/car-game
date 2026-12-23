@@ -324,8 +324,8 @@ for _, c in D.courts or {} do
 	if wanted(MIDDLES, c.middle) then
 		courts += 1
 		local flags = {}
-		for _, p in c.paths do -- x, z, x, z, width, drop
-			table.insert(flags, tilted("TemplePath", p[1], p[2], p[3], p[4], p[5], 1, p[6], PATH, Enum.Material.Slate))
+		for i, p in c.paths do -- x, z, x, z, width, drop; the bit extra keeps crossing pieces with the same drop from flickering
+			table.insert(flags, tilted("TemplePath", p[1], p[2], p[3], p[4], p[5], 1, p[6] + i % 3 * 0.006, PATH, Enum.Material.Slate))
 		end
 		for _, j in c.joints do
 			table.insert(flags, disc("TemplePath", j[1], j[2], j[3], 0.07, PATH, Enum.Material.Slate))
@@ -379,6 +379,9 @@ for _, c in D.courts or {} do
 		for _, w in c.walls do -- variant (1 long, 2 short, 3 pillar), x, z, plane height at its higher end, direction x, z, stretch
 			local dir = Vector3.new(w[5], 0, w[6])
 			local foot = Vector3.new(w[2], w[4] - 0.17 - 1.43, w[3])
+			if w[1] == 3 then -- a pillar takes its height from the section above it; its own lowest corner must stay in the ground
+				foot = Vector3.new(w[2], math.min(foot.Y, at(w[2], w[3], 0.17).Y - 0.3), w[3])
+			end
 			local name, long = "Kiri_TempleWall_V" .. w[1], ({ 16, 8, 7.7 })[w[1]]
 			local cf = CFrame.fromMatrix(foot, dir, Vector3.yAxis, dir:Cross(Vector3.yAxis))
 			local m = place(name, cf, root)

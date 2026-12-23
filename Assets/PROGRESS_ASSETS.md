@@ -3,6 +3,49 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Map M4b: two temple courts, M008's new end, data v5.4 (branch `map-v2`)
+- **Time:** about 35 min. No terrain import, no full rebuild. M4a was saved: it was still there after a Studio restart.
+- **Built:** 72 finished buildings (temples aren't counted), **0 placeholders**, 3 terraces, 2 temple courts, 73 trees, 39 lamps, 6 middles.
+  **Parts 130,564 → 131,706.** The 10 new models add about 217,000 triangles; the M4a models have about 121,000.
+- **The 10 imports:** all sizes match NEXT.md to 0.1 stud, fronts at −Z, wall lengths along X. `ImportKiriKit` now only adds what is missing; the first ten
+  weren't touched. It also makes the `KiriFlagstone` material, so nothing had to be clicked.
+- **Stairs (owner, 23 Dec: yes, walkable):** the white hall and the pagoda have the precise collision instead of box and hull. A character walked up the
+  terrace steps and the temple's own stairs at all three.
+- **Texture packs:** the rate limit hit again (6 surfaces). Fixed in the kit before building: 46 of 46 in the kit, 475 of 475 in the city.
+- **Two changes in `BuildKiriBuildings`:**
+  - Path pieces with the same `drop` lay at exactly the same height where they cross (282 square studs in `M011`, 11 in `M001`) and showed jagged edges.
+    Each piece now gets up to 0.012 extra depth.
+  - 10 corner pillars showed up to 0.37 of daylight on their low side. A pillar's foot now goes below its own lowest corner; 0 of 131 wall pieces show daylight.
+- **FAILS, needs new data: the wall stands on the paths at two places.** `kirigaoka_courts.py` keeps the wall line clear of houses, temples and the three
+  gates, but not of the paved areas (`PU2`). Not changed, because planned houses stand 1.1 and 1.4 studs behind `M011`'s wall (K0275, K0303).
+  - **`M011`, in front of the pagoda:** pillar at (2690.5, −2245.3), 12.5 studs into the 26 wide path and 9.5 into the 20 wide one. 21 studs stay free
+    there, partly over gravel. **A car on the path's middle line at 45 hits the pillar.** Picture 08.
+  - **`M001`, south-east corner of the ring:** three wall sections up to 9.9 studs into the path near (2678, −1807). Fine when braking for the corner; at 45
+    without braking the car hits the wall. Picture 09.
+- **Other checks:**
+  - **Temples:** flat on their terraces, front to the south, no gap. Ramps behind them: worst step 0.03.
+  - **Walls:** worst gap 0.01, no built house touched.
+  - **Paths:** flagstones on all 65 pieces, no gravel through them in 10,946 points.
+  - **Ways in:** all six open, worst step 0.30. Path edges at most 0.29 high, bed edges 0.37, the sand garden's wooden edge 0.57.
+  - **`M008`:** open from end to end, worst step 0.08. Picture 07.
+  - **Lantern poles:** 24, none in front of a door. Picture 10.
+- **Drives (KestrelGT bot, 45, braking to 22 for sharp corners):**
+
+  | Route | Result | Worst jolt |
+  |---|---|---|
+  | `M001`: in from the east, once round, out north | arrived, touched something at the way out (2681, −2002) | 1.35 |
+  | `M001`: north to west / west to east at 55 | arrived / arrived | 1.36 / 0.85 |
+  | `M011`: west to east | arrived, **hit the pillar in front of the pagoda** | 7.37 |
+  | `M011`: east to west, round the pillar | arrived | 0.96 |
+  | `M008` both ways, into lot A | arrived | 0.31 |
+  | Over a bed edge, through the sand garden, at 25 | arrived, not stuck | not measured |
+
+- **Frame rate: not measured.** Studio held itself at 15 fps because its window wasn't in front (empty sky also gave 15.0). Work per frame in `M001`: GPU 5.4 ms
+  and CPU 7.1 ms by day, 5.5 and 7.3 at night, 120 draw calls, 182,000 triangles. The M4a street in the same run: 3.1 and 6.5 ms.
+- **Small things seen:** the path edges run a little way out onto the street at `M011`'s eastern way in (2880, −2357). Not tested on a phone or in the live game.
+- **Previews:** `Assets/Previews/2026-12-23_map-M4b/` 01–10. Backups: `2026-12-23_M4b_before.rbxm`, `2026-12-23_M4b_KiriKit_and_flagstone.rbxm`.
+- **Next:** the owner saves (File → Save) and tries the street and both courts on a phone; the map Claude moves the wall or the paths at the two places.
+
 ## 2026-12-23 — Map M4a: Kirigaoka test street and four parking lots, data v5.2 (branch `map-v2`)
 - **Time:** about 25 min. No terrain import, no full rebuild. Not saved in Studio yet when this was written.
 - **Built with `BuildKiriBuildings` as it is:** 72 finished buildings, **0 placeholders**, 43 garden walls, 20 lamps, 60 lanterns, 5 vending machines,

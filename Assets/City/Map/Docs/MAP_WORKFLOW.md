@@ -106,9 +106,10 @@ Assets/City/Map/
     BuildKirigaoka.luau      M3g/M3h: Kirigaoka's streets, corner fills, ribbons, ground tiles, verge and lot walls, all in
                           one sloping plane; ends with a sweep of nearly empty terrain voxels
     BuildKirigaokaPark.luau  M3e: paints Kirigaoka's park and temple grounds, plants the park trees
-    ImportKiriKit.luau    M4a: makes ServerStorage.KiriKit (10 finished models) from the uploads; run before BuildKiriBuildings
-    BuildKiriBuildings.luau  M4a: Kirigaoka's buildings, garden walls, lamps, middles, shortcuts and parking lots; STREETS and
-                          MIDDLES choose which (now only kg_014 and four middles)
+    ImportKiriKit.luau    M4a/M4b: adds the missing models to ServerStorage.KiriKit (20 finished models) and makes the KiriFlagstone
+                          material; run before BuildKiriBuildings
+    BuildKiriBuildings.luau  M4a/M4b: Kirigaoka's buildings, garden walls, lamps, middles, shortcuts, parking lots, temple courts; STREETS and
+                          MIDDLES choose which (now only kg_014 and six middles)
     LevelPlots.luau       M3b: run after BuildDealerships; clears ground over each plot pad, skirts under its edges,
                           paves a driveway to the road (tagged MapV2Plot, replaced on a rerun)
     ApplyTerrainPatch.luau  M2d: writes a small terrain change from the data, without a new import (in 512-stud tiles)
@@ -245,6 +246,12 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 | M1g | v4.8 | Owner's test-drive fixes: curve wedges, junction pads, turnaround pads, barriers; 55 loose road ends joined or trimmed in the data; mini map split into chunks | open ends FAIL: 12 (8 in the data, 4 pier ends with kerbs); junction step FAIL: 44 pairs (0.02%) at 14 places, max 1.08; all other gates pass; mini map 196,453 in 2 chunks |
 | M1h | v4.9 | Road ends snap to centrelines, midtown_2 / torii_lane / r7_access fixed in the data; terrain sweep, square pads at right-angle turns | open ends PASS; junction step FAIL: 43 pairs (0.02%) at 16 places, max 1.08; all other gates pass; mini map 193,983 in 2 chunks |
 | M1i | v4.10 | Mountain spring and stream above Ryusei Falls; fold-backs fixed and OSM-bound stubs kept in the data; corner patches | junction step FAIL: 48 pairs (0.02%) at 16 places, max 1.08; stream surface 4–14 below the expected height; all other gates pass; mini map 194,720 in 2 chunks |
+
+### M4b results
+Data v5.4: two temple courts (`M001`, `M011`) on level terraces, and `M008`'s shortcut now clear of D36's pad. 131,706 parts. Open: the court wall stands
+on the paths at two places. Full numbers are in `Assets/PROGRESS_ASSETS.md`.
+- **Checks from above:** start rays higher than the walls (over 14 studs). A ray that starts inside a part doesn't see it.
+- **Frame rate:** Studio drops to 15 fps when its window isn't in front.
 
 ### M4a results
 Data v5.2: the test street `kg_014` with 72 finished buildings, and four block middles with parking lots. 129,651 parts. Open: `M008`'s shortcut
