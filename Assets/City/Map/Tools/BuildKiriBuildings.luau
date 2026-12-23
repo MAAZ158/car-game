@@ -4,7 +4,7 @@
 -- A model that isn't in KiriKit yet gets a plain placeholder of the right size (attribute Placeholder = true), so a rerun swaps it in.
 -- KiriKit.<Name>: a Model whose WorldPivot is at the foot (middle of the walls at ground level, Y up) with its front towards -Z.
 local STREETS = { "kg_014" } -- the test street; {} = the whole district
-local MIDDLES = { "M026", "M008", "M003", "M024" } -- ids of the middles to build, each with its parking lot; {} = all of them
+local MIDDLES = { "M026", "M008", "M003", "M024", "M001", "M011" } -- ids of the middles to build, each with its parking lot or temples; {} = all of them
 assert(game.PlaceId == 101347881120570, "BuildKiriBuildings: wrong place, only CarGame_MapV2 (101347881120570)")
 local CS, H = game:GetService("CollectionService"), game:GetService("HttpService")
 local TAG = "MapV2KiriBuildings"
@@ -205,15 +205,20 @@ local FLOOR = {
 	yard = { Color3.fromRGB(104, 107, 112), Enum.Material.Asphalt },
 	temple = { Color3.fromRGB(170, 158, 134), Enum.Material.Sand },
 }
-local function disc(name: string, x: number, z: number, r: number, drop: number, color: Color3, mat: Enum.Material)
+local function disc(name: string, x: number, z: number, r: number, drop: number, color: Color3, mat: Enum.Material): Part
 	local p = part(name, Vector3.new(1, 2 * r, 2 * r), CFrame.fromMatrix(at(x, z, drop) - UP * 0.5, UP, UP:Cross(Vector3.xAxis).Unit), color, mat, root)
 	p.Shape = Enum.PartType.Cylinder
+	return p
 end
 local LANE_W, LANE_COLOR = 22, Color3.fromRGB(128, 130, 132)
+local court = {} -- middles with a designed temple court get gravel
+for _, c in D.courts or {} do
+	court[c.middle] = true
+end
 for _, m in D.middles do
 	if wanted(MIDDLES, m.id) then
 		made.middles += 1
-		local f = FLOOR[m.kind]
+		local f = if court[m.id] then { Color3.fromRGB(196, 188, 170), Enum.Material.Pebble } else FLOOR[m.kind]
 		for _, t in m.tris do
 			triangle(at(t[1], t[2], 0.17), at(t[3], t[4], 0.17), at(t[5], t[6], 0.17), 1, "Middle_" .. m.kind, f[1], f[2])
 		end
@@ -267,9 +272,138 @@ for _, q in D.parking or {} do
 		end
 	end
 end
+-- Temple terraces (v5.3): a level stone base for each temple and the pagoda, front to the south (+Z). It is as high as the highest corner of
+-- its ground, so nothing is cut into the hill: walls and steps at the front, a short ramp down to the ground at the back.
+local STONE, PAVING, STEP = Color3.fromRGB(132, 130, 124), Color3.fromRGB(170, 166, 156), 1.6
+local terraces = 0
+for _, t in D.terraces or {} do
+	if wanted(MIDDLES, t.middle) then
+		terraces += 1
+		local w, d = t.w, t.d
+		local back, front = t.zc - d / 2, t.zc + d / 2
+		local y = t.y
+		local low = at(t.x - w / 2, front, 0.17).Y - 2
+		part("TerraceWall", Vector3.new(w - 1, y - 1 - low, d - 1), CFrame.new(t.x, (y - 1 + low) / 2, t.zc), STONE, Enum.Material.Cobblestone, root)
+		part("TerraceTop", Vector3.new(w, 1, d), CFrame.new(t.x, y - 0.5, t.zc), PAVING, Enum.Material.Slate, root)
+		for i = 1, t.steps do
+			local z = front + STEP * (i - 0.5)
+			local top, foot = y - i, at(t.x - t.stairs / 2, z, 0.17).Y - 1.5
+			part("TerraceStep", Vector3.new(t.stairs, top - foot, STEP), CFrame.new(t.x, (top + foot) / 2, z), PAVING, Enum.Material.Slate, root)
+		end
+		local a, b = Vector3.new(t.x - w / 2, y, back), Vector3.new(t.x + w / 2, y, back)
+		local e, f = at(t.x - w / 2, back - t.apron, 0.12), at(t.x + w / 2, back - t.apron, 0.12)
+		triangle(a, b, f, 2, "TerraceRamp", PAVING, Enum.Material.Slate)
+		triangle(a, f, e, 2, "TerraceRamp", PAVING, Enum.Material.Slate)
+		local foot = Vector3.new(t.x, y, t.z)
+		local cf = CFrame.lookAt(foot, foot + Vector3.new(0, 0, 1))
+		if not place(t.model, cf, root) then
+			local s = D.kit[t.model]
+			missing[t.model] = (missing[t.model] or 0) + 1
+			made.placeholder += 1
+			placeholder(t.model, cf, s[1], s[2], s[3], root)
+		end
+	end
+end
+-- Temple courts (v5.4): enclosing wall behind the houses, flagstone paths, planted beds, dry garden, pond, trees and lamps. Everything lies in
+-- the hill's plane; nothing on the ways in is higher than half a stud. Paths use the MaterialVariant "KiriFlagstone" (Slate) when it exists.
+local FLAG = game:GetService("MaterialService"):FindFirstChild("KiriFlagstone")
+local PATH, KERB, MOSS = Color3.fromRGB(150, 148, 140), Color3.fromRGB(186, 182, 170), Color3.fromRGB(96, 124, 62)
+local function tilted(name: string, x1: number, z1: number, x2: number, z2: number, w: number, thick: number, drop: number, color: Color3, mat: Enum.Material)
+	local a, b = at(x1, z1, drop), at(x2, z2, drop)
+	local back = (a - b).Unit
+	return part(name, Vector3.new(w, thick, (a - b).Magnitude), CFrame.fromMatrix((a + b) / 2 - UP * (thick / 2), UP:Cross(back), UP, back), color, mat, root)
+end
+local function blob(name: string, p: Vector3, size: Vector3, turn: number, color: Color3, mat: Enum.Material, solid: boolean)
+	local b = part(name, size, CFrame.new(p) * CFrame.Angles(0, math.rad(turn), 0), color, mat, root, solid)
+	local mesh = Instance.new("SpecialMesh")
+	mesh.MeshType = Enum.MeshType.Sphere
+	mesh.Parent = b
+end
+local courts = 0
+for _, c in D.courts or {} do
+	if wanted(MIDDLES, c.middle) then
+		courts += 1
+		local flags = {}
+		for _, p in c.paths do -- x, z, x, z, width, drop
+			table.insert(flags, tilted("TemplePath", p[1], p[2], p[3], p[4], p[5], 1, p[6], PATH, Enum.Material.Slate))
+		end
+		for _, j in c.joints do
+			table.insert(flags, disc("TemplePath", j[1], j[2], j[3], 0.07, PATH, Enum.Material.Slate))
+		end
+		for _, p in flags do
+			if FLAG then
+				p.MaterialVariant, p.Color = "KiriFlagstone", Color3.new(1, 1, 1)
+			end
+		end
+		for _, e in c.edges do
+			tilted("PathEdge", e[1], e[2], e[3], e[4], 1.2, 1, -0.12, KERB, Enum.Material.Granite)
+		end
+		for _, b in c.beds do
+			disc("BedEdge", b[1], b[2], b[3] + 1.2, -0.2, KERB, Enum.Material.Cobblestone)
+			disc("Bed", b[1], b[2], b[3], -0.3, MOSS, Enum.Material.LeafyGrass)
+		end
+		for _, b in c.pond do
+			disc("PondEdge", b[1], b[2], b[3] + 2, -0.2, KERB, Enum.Material.Cobblestone)
+			disc("Pond", b[1], b[2], b[3], -0.24, Color3.fromRGB(62, 112, 128), Enum.Material.SmoothPlastic).Reflectance = 0.25
+		end
+		for _, q in c.zen do -- raked sand: x, z, width, length
+			local x, z, w, l = q[1], q[2], q[3], q[4]
+			tilted("DryGarden", x, z - l / 2, x, z + l / 2, w, 1, -0.05, Color3.fromRGB(232, 226, 210), Enum.Material.Sand)
+			for k = 1, math.floor(w / 2.4) - 1 do
+				local u = x - w / 2 + k * 2.4
+				tilted("DryGardenLine", u, z - l / 2 + 1, u, z + l / 2 - 1, 0.9, 0.5, -0.17, Color3.fromRGB(214, 206, 188), Enum.Material.Sand)
+			end
+			for _, s in { -1, 1 } do
+				tilted("DryGardenEdge", x + s * (w / 2 + 0.6), z - l / 2 - 1.2, x + s * (w / 2 + 0.6), z + l / 2 + 1.2, 1.2, 1.4, -0.4, Color3.fromRGB(96, 78, 62), Enum.Material.Wood)
+				tilted("DryGardenEdge", x - w / 2, z + s * (l / 2 + 0.6), x + w / 2, z + s * (l / 2 + 0.6), 1.2, 1.4, -0.4, Color3.fromRGB(96, 78, 62), Enum.Material.Wood)
+			end
+		end
+		for _, r in c.rocks do -- x, z, width, depth, height, turn
+			blob("Rock", at(r[1], r[2], -r[5] * 0.25), Vector3.new(r[3], r[5], r[4]), r[6], Color3.fromRGB(112, 112, 108), Enum.Material.Slate, true)
+		end
+		for i, b in c.bushes do
+			blob("Bush", at(b[1], b[2], -b[3] * 0.6), Vector3.new(b[3] * 2, b[3] * 1.6, b[3] * 2), 0, if i % 4 == 0 then Color3.fromRGB(176, 72, 84) else Color3.fromRGB(70, 108, 54), Enum.Material.Grass, false)
+		end
+		for _, t in c.trees do -- model, x, z, scale, turn
+			local p = at(t[2], t[3], -0.2)
+			local m = place(t[1], CFrame.new(p) * CFrame.Angles(0, math.rad(t[5]), 0), root)
+			if m then
+				m:ScaleTo(m:GetScale() * t[4])
+			else
+				missing[t[1]] = (missing[t[1]] or 0) + 1
+				part("CourtTrunk", Vector3.new(1.4, 11, 1.4) * t[4], CFrame.new(p + Vector3.new(0, 5 * t[4], 0)), Color3.fromRGB(92, 68, 52), Enum.Material.Wood, root)
+				blob("CourtCrown", p + Vector3.new(0, 15 * t[4], 0), Vector3.new(22, 14, 22) * t[4], 0, MOSS, Enum.Material.Grass, false)
+			end
+			made.trees += 1
+		end
+		for _, w in c.walls do -- variant (1 long, 2 short, 3 pillar), x, z, plane height at its higher end, direction x, z, stretch
+			local dir = Vector3.new(w[5], 0, w[6])
+			local foot = Vector3.new(w[2], w[4] - 0.17 - 1.43, w[3])
+			local name, long = "Kiri_TempleWall_V" .. w[1], ({ 16, 8, 7.7 })[w[1]]
+			local cf = CFrame.fromMatrix(foot, dir, Vector3.yAxis, dir:Cross(Vector3.yAxis))
+			local m = place(name, cf, root)
+			if m then
+				for _, p in m:GetDescendants() do
+					if p:IsA("BasePart") then
+						p.Size *= Vector3.new(w[7], 1, 1)
+					end
+				end
+			else
+				missing[name] = (missing[name] or 0) + 1
+				part("CourtWall", Vector3.new(long * w[7], 11.8, if w[1] == 3 then 7.7 else 4), cf * CFrame.new(0, 5.9, 0), Color3.fromHex("#e4dac4"), Enum.Material.Plaster, root)
+			end
+		end
+		for _, l in c.lamps do
+			local p = at(l[1], l[2], 0.17)
+			if place("Kiri_Lamp_Shrine", CFrame.lookAt(p, p + Vector3.new(l[3], 0, l[4])), root) then
+				made.lamps += 1
+			end
+		end
+	end
+end
 local waiting = {}
 for name, n in missing do
 	table.insert(waiting, name .. " x" .. n)
 end
-return ("BuildKiriBuildings: %d finished buildings, %d placeholders (%s), %d walls, %d lamps, %d lanterns, %d vending machines, %d middles, %d trees, %d parking lots (%d bays), %d parts"):format(
-	made.real, made.placeholder, table.concat(waiting, ", "), made.walls, made.lamps, made.lanterns, made.vending, made.middles, made.trees, lots, bays, made.parts)
+return ("BuildKiriBuildings: %d finished buildings, %d placeholders (%s), %d walls, %d lamps, %d lanterns, %d vending machines, %d middles, %d trees, %d parking lots (%d bays), %d terraces, %d temple courts, %d parts"):format(
+	made.real, made.placeholder, table.concat(waiting, ", "), made.walls, made.lamps, made.lanterns, made.vending, made.middles, made.trees, lots, bays, terraces, courts, made.parts)
