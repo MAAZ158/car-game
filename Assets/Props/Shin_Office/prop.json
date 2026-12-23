@@ -1,0 +1,91 @@
+{
+  "name": "Shin_Office",
+  "notes": "plain dark fourteen-storey office block, Shinbaya downtown, the quiet building between the neon ones. Walls 16.80 x 15.68, 53.20 tall; stone panels, tile ground floor; two long window bands a floor on the front and both sides, about a third lit with thin bars, slim ribs at the corners and side middles, Neon_A line round the roof edge, warm glass lobby with double door, dim glow and reception desk, wide shutter, canopy with a small Neon_B square sign, back windows, pipes, door and vents, roof machine room, two AC blocks and railing. Uses the shared Shinbaya_Sheet.",
+  "kind": "hard",
+  "size_m": [
+    17.0,
+    16.09,
+    54.5
+  ],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {
+      "name": "Body",
+      "material": "sheet",
+      "collision": "box"
+    },
+    {
+      "name": "Windows",
+      "material": "windows",
+      "collision": "none",
+      "neon": true
+    },
+    {
+      "name": "Shops",
+      "material": "shops",
+      "collision": "none",
+      "neon": true
+    },
+    {
+      "name": "Neon_A",
+      "material": "neon_a",
+      "collision": "none",
+      "neon": true
+    },
+    {
+      "name": "Neon_B",
+      "material": "neon_b",
+      "collision": "none",
+      "neon": true
+    }
+  ],
+  "materials": {
+    "sheet": {
+      "texture": "Shinbaya_Sheet.png",
+      "versions": [
+        "Shinbaya_Sheet_B.png",
+        "Shinbaya_Sheet_C.png"
+      ],
+      "colour": [
+        1,
+        1,
+        1
+      ],
+      "normal": 0.5
+    },
+    "windows": {
+      "colour": [
+        1.0,
+        0.839,
+        0.627
+      ]
+    },
+    "shops": {
+      "colour": [
+        0.588,
+        0.384,
+        0.22
+      ]
+    },
+    "neon_a": {
+      "colour": [
+        1,
+        1,
+        1
+      ]
+    },
+    "neon_b": {
+      "colour": [
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "triangles": 1500,
+  "lod_triangles": null,
+  "variants": 1,
+  "tags": [],
+  "approved": true
+}

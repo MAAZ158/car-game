@@ -3,6 +3,19 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Shin_Office built (branch `props`)
+**Done**
+- `Shin_Office` (number 8 of the Shinbaya list): plain dark office block, two window bands a floor on three sides (27 of 78 lit with bars), slim ribs, glass lobby with desk, shutter, canopy with a small Neon_B sign, back pipes and vents, roof machine room and AC blocks.
+- Owner's fix: no window band behind the small sign, so it hangs on plain wall.
+
+**Tested**
+- Factory build: RESULT PASS, 1,279 of 1,500 triangles, 60.7 x 57.5 x 194.6 studs. The owner's limits past the walls and "no two lit bands on top of each other" are asserted in the build.
+
+**Problems**
+- Not tested in Roblox or on a phone.
+
+**Previews:** `Previews/2026-12-23_shin-office/`. **Next:** the next Shinbaya building.
+
 ## 2026-12-23 — Shin_LatticeTower built (branch `props`)
 **Done**
 - `Shin_LatticeTower`, the owner's extra landmark: four lattice legs on round feet, truss, two round decks, middle and top tower, stepped mast. Our own shape, no name or words.

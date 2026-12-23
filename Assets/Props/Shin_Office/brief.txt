@@ -1,0 +1,8 @@
+what: plain dark office block, 14 storeys, long rows of windows on three sides, very little neon, warm glass lobby
+where: Shinbaya downtown, number 8 of the building list, used about 70 times
+size: walls 16.80 m wide, 15.68 m deep, 53.20 m tall
+colours: dark grey panels, dark blue glass, grey shutter; no colour in the neon parts
+glows: about a third of the window rows, the lobby softly, one line round the roof, one small sign
+cars hit it: yes
+variants: 1
+notes: Max 1,500 triangles. Rules in Assets/Props/SHINBAYA_BUILDINGS.md. Uses the shared Shinbaya sheet unchanged.
