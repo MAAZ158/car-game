@@ -4,7 +4,7 @@
 -- A model that isn't in KiriKit yet gets a plain placeholder of the right size (attribute Placeholder = true), so a rerun swaps it in.
 -- KiriKit.<Name>: a Model whose WorldPivot is at the foot (middle of the walls at ground level, Y up) with its front towards -Z.
 local STREETS = { "kg_014" } -- the test street
-local AREAS = { "A" } -- areas to build as well: "A" middle (421 more buildings), "B" west (542), "C" east (298); {} = only the street and the middles
+local AREAS = { "A", "B", "C" } -- areas to build: "A" middle (493 buildings with the test street), "B" west (542), "C" east (298); {} = only the street and the middles
 local SKIP = { Kiri_PlayerHome = true } -- the owner hasn't designed them yet; their lots stay empty
 local MIDDLES = { "M026", "M008", "M003", "M024", "M001", "M011" } -- ids of the middles to build, each with its parking lot or temples
 assert(game.PlaceId == 101347881120570, "BuildKiriBuildings: wrong place, only CarGame_MapV2 (101347881120570)")
