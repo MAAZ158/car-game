@@ -3,6 +3,19 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Cargo_Ship: container ship for the docks (branch `props`)
+**Done**
+- `Cargo_Ship`: **exported, look approved by Maaz.** After Maaz's pictures. 420 studs long, so it lies between two piers (506 studs clear). Real-size containers, two-arm crane, bridge tower, lifeboats. No names or logos.
+- Night, brighter at Maaz's wish: lit bridge and cabin windows, railing lamps, 10 floodlights, crane lamps, red warning lights. `Cargo_Ship/NOTES.md` has the dock positions and 22 real lights to add in Roblox.
+
+**Tested**
+- Every factory check that could run passes: 5,531 of 8,000 triangles. The FBX re-imported in Blender with the right size, parts and UVs. Pier gap, quay edge and water depth taken from `roads.json` and the height map on `map-v2`.
+
+**Problems**
+- Not tested in Roblox or on a phone; 22 real lights may be too many for phones. The private-words check was skipped (`.claude/guard-private.txt` is missing on Maaz's PC).
+
+**Previews:** `Previews/2026-12-23_cargo-ship/` (day, night; the night pictures show all 22 lights). **Next:** the owner's answers in `Props/ASK_BEFORE_IMPORT.md` (cargo ship question), then the import together with the other models.
+
 ## 2026-12-23 — Tractor: small red farm tractor (branch `props`)
 **Done**
 - `Tractor`: **exported, look approved by Maaz.** After Maaz's picture. 5 x 10 x 7 studs, the scale of our cars. Parked scenery in three parts: Body, Wheels (the only solid part), Headlights. No brand badge.

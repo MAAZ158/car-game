@@ -49,3 +49,4 @@ One row per finished prop (`/prop build` adds it). Status: built = exported on `
 | Bush_Hedge | clipped box hedge, V1 every 16 studs, V2 every 8; two pieces make a corner | house fronts, parking lots, shops | 17.1 / 9.1 long x 2.9 x 4.0 | 1 | 586 / 330 | built | 2026-12-23 |
 | Bush_Wild | untrimmed roadside bush, V1 low and wide, V2 tall and leaning | mountain roads, under trees | 9.0 x 7.1 x 4.0 / 5.0 x 3.8 x 6.0 | 1 | 620 / 734 | built | 2026-12-23 |
 | Tractor | small red farm tractor, parked scenery; headlights a separate part | farmland | 5.0 x 10.0 x 7.0 | 3 | 4,304 | built | 2026-12-23 |
+| Cargo_Ship | container ship with a two-arm crane, lit at night | docks, between two piers | 109 x 420 x 184 (hull 86 wide) | 4 | 5,531 | built | 2026-12-23 |

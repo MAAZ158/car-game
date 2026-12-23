@@ -1,0 +1,66 @@
+{
+  "name": "Cargo_Ship",
+  "notes": "container ship for the docks, moored between two piers; water level 2.5 m (9 studs) above the keel",
+  "kind": "hard",
+  "size_m": [
+    31.6,
+    118.0,
+    51.6
+  ],
+  "pivot": "base_centre",
+  "front": "-Y",
+  "parts": [
+    {
+      "name": "Body",
+      "material": "sheet",
+      "collision": "precise"
+    },
+    {
+      "name": "Containers",
+      "material": "sheet",
+      "collision": "precise"
+    },
+    {
+      "name": "Lights",
+      "material": "lamp",
+      "collision": "none",
+      "neon": true
+    },
+    {
+      "name": "Beacons",
+      "material": "red",
+      "collision": "none",
+      "neon": true
+    }
+  ],
+  "materials": {
+    "sheet": {
+      "texture": "Cargo_Sheet.png",
+      "colour": [
+        1,
+        1,
+        1
+      ],
+      "normal": 0.5
+    },
+    "lamp": {
+      "colour": [
+        1,
+        0.86,
+        0.62
+      ]
+    },
+    "red": {
+      "colour": [
+        1,
+        0.12,
+        0.08
+      ]
+    }
+  },
+  "triangles": 8000,
+  "lod_triangles": null,
+  "variants": 1,
+  "tags": [],
+  "approved": true
+}

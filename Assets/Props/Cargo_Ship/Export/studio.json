@@ -1,0 +1,68 @@
+{
+ "prop": "Cargo_Ship",
+ "files": [
+  "Cargo_Ship.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "PreciseConvexDecomposition",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Cargo_Sheet.png",
+    "NormalMap": "Cargo_Sheet_Normal.png",
+    "RoughnessMap": "Cargo_Sheet_Rough.png"
+   }
+  },
+  "Containers": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "PreciseConvexDecomposition",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Cargo_Sheet.png",
+    "NormalMap": "Cargo_Sheet_Normal.png",
+    "RoughnessMap": "Cargo_Sheet_Rough.png"
+   }
+  },
+  "Lights": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    219,
+    158
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Beacons": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    31,
+    20
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}
