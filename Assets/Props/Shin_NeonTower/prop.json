@@ -1,0 +1,111 @@
+{
+ "name": "Shin_NeonTower",
+ "notes": "Shinbaya no. 4, neon tower: V1 glass front, V2 single windows. Rules in SHINBAYA_BUILDINGS.md. The map script colours Neon_A and Neon_B",
+ "kind": "hard",
+ "size_m": [
+  [
+   18,
+   18.7,
+   82.1
+  ],
+  [
+   18,
+   18.7,
+   82.2
+  ]
+ ],
+ "pivot": "foot",
+ "front": "-Y",
+ "parts": [
+  {
+   "name": "Body",
+   "material": "sheet",
+   "collision": "box"
+  },
+  {
+   "name": "Windows",
+   "material": "warm",
+   "collision": "none",
+   "neon": true
+  },
+  {
+   "name": "Shops",
+   "material": "shop",
+   "collision": "none",
+   "neon": true
+  },
+  {
+   "name": "Neon_A",
+   "material": "neon_a",
+   "collision": "none",
+   "neon": true
+  },
+  {
+   "name": "Neon_B",
+   "material": "neon_b",
+   "collision": "none",
+   "neon": true
+  },
+  {
+   "name": "Screen",
+   "material": "screen",
+   "collision": "none"
+  }
+ ],
+ "materials": {
+  "sheet": {
+   "texture": "Shin_Tower_Draft.png",
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "normal": 0.5
+  },
+  "warm": {
+   "colour": [
+    1,
+    0.8392,
+    0.6275
+   ]
+  },
+  "shop": {
+   "colour": [
+    0.5882,
+    0.3843,
+    0.2196
+   ]
+  },
+  "neon_a": {
+   "colour": [
+    1,
+    1,
+    1
+   ]
+  },
+  "neon_b": {
+   "colour": [
+    1,
+    1,
+    1
+   ]
+  },
+  "screen": {
+   "texture": "Shin_Screen_A.png",
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "rough": 0.4,
+   "versions": [
+    "Shin_Screen_B.png"
+   ]
+  }
+ },
+ "triangles": 2200,
+ "lod_triangles": null,
+ "variants": 2,
+ "tags": [],
+ "approved": false
+}

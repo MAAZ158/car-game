@@ -67,3 +67,5 @@ One row per finished prop (`/prop build` adds it). Status: built = exported on `
 | Tunnel_Panel | long light panel for walls and roofs of tunnels, any colour | tunnels and underpasses | 4 x 0.5 x 1.2 | 2 | 172 | built | 2026-12-23 |
 | Tunnel_Lamp | small flood lamp on a bracket, any colour | walls of tunnels and underpasses | 1.6 x 1 x 1 | 2 | 186 | built | 2026-12-23 |
 | Neon_Strip | glowing strip in 5 pieces (straight, two corners, curve, end), any colour | buildings, signs and edges in the city, no spots chosen yet | 4 x 0.25 x 0.5 | 2 | 36 to 256 | built | 2026-12-23 |
+| Shin_Banner | hanging Japanese shop signs in 13 shapes and words, lit on both sides, any colours | fronts of the Shinbaya buildings, hung by the map script | 9.6 x 1.3 x 30 (tall) | 4 | 211 to 507 | built | 2026-12-23 |
+| Shin_NeonTower | Shinbaya no. 4: tower with a big screen and neon edges, 2 versions | Shinbaya, 52 spots | 64 x 64 x 280 | 6 | 1,563 / 1,951 | draft, look approved; waits for the shared sheet | 2026-12-23 |

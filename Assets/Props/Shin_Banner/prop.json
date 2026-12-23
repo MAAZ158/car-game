@@ -1,0 +1,128 @@
+{
+ "name": "Shin_Banner",
+ "notes": "hanging Japanese signs: V1-V3 tall, V4 small, V5 wide, V6-V10 square (stack them), V11-V13 round",
+ "kind": "hard",
+ "size_m": [
+  [
+   2.688,
+   0.364,
+   8.4
+  ],
+  [
+   2.688,
+   0.364,
+   8.4
+  ],
+  [
+   2.688,
+   0.364,
+   8.4
+  ],
+  [
+   2.688,
+   0.364,
+   4.62
+  ],
+  [
+   4.508,
+   0.364,
+   1.96
+  ],
+  [
+   1.988,
+   0.364,
+   1.68
+  ],
+  [
+   1.988,
+   0.364,
+   1.68
+  ],
+  [
+   1.988,
+   0.364,
+   1.68
+  ],
+  [
+   1.988,
+   0.364,
+   1.68
+  ],
+  [
+   1.988,
+   0.364,
+   1.68
+  ],
+  [
+   2.408,
+   0.364,
+   2.1
+  ],
+  [
+   2.408,
+   0.364,
+   2.1
+  ],
+  [
+   2.408,
+   0.364,
+   2.1
+  ]
+ ],
+ "pivot": "base_centre",
+ "front": "-Y",
+ "parts": [
+  {
+   "name": "Frame",
+   "material": "frame",
+   "collision": "none"
+  },
+  {
+   "name": "Bracket",
+   "material": "frame",
+   "collision": "none"
+  },
+  {
+   "name": "Glow",
+   "material": "board",
+   "collision": "none",
+   "neon": true
+  },
+  {
+   "name": "Letters",
+   "material": "letters",
+   "collision": "none",
+   "neon": true
+  }
+ ],
+ "materials": {
+  "frame": {
+   "colour": [
+    0.13,
+    0.135,
+    0.145
+   ],
+   "rough": 0.5,
+   "metal": 0.6
+  },
+  "board": {
+   "colour": [
+    0.9,
+    0.08,
+    0.06
+   ]
+  },
+  "letters": {
+   "colour": [
+    1,
+    1,
+    1
+   ]
+  }
+ },
+ "triangles": 800,
+ "lod_triangles": null,
+ "variants": 13,
+ "tags": [],
+ "approved": true
+}

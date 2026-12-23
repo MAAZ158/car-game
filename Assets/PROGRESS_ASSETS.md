@@ -3,6 +3,21 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Shinbaya: Japanese signs built, neon tower as approved draft (branch `props`)
+**Done**
+- `Shin_Banner`: 13 hanging signs after Maaz's pictures, separate from the buildings so the map script can hang them at random. Board and letters are plain Neon, any two colours.
+- `Shin_NeonTower` (number 4 of the Shinbaya list): two versions, look approved by Maaz. Not exported: it waits for the shared texture sheet.
+
+**Tested**
+- Factory: RESULT PASS for all 13 signs (211 to 507 triangles) and for both tower drafts (1,563 and 1,951 of 2,200). Sign FBX files re-imported in Blender: names, sizes, UVs and pivots right.
+- The tower's build script checks the owner's limits past the walls (sides 0.12 m, back 0.40, front 0.30 and 1.20, roof 4.00).
+
+**Problems**
+- At full size the signs stick out further than the 1.20 m of the list, and they have readable words: questions for the owner.
+- Not tested in Roblox or on a phone. The private words check was skipped: `.claude/guard-private.txt` is missing on this PC.
+
+**Previews:** `Previews/2026-12-23_shin-banner/` and `Previews/2026-12-23_shin-neontower/`. **Next:** `Shin_ScreenBlock` and `Shin_GlassTower`, then the final towers when the shared sheet is there. Questions in `Props/ASK_BEFORE_IMPORT.md`.
+
 ## 2026-12-23 — Lights: tunnel panel, tunnel lamp and neon strip (branch `props`)
 **Done**
 - `Tunnel_Panel` and `Tunnel_Lamp` for tunnels and underpasses, `Neon_Strip` in five pieces for the city, after Maaz's two pictures and the sizes on them. Maaz approved the look.

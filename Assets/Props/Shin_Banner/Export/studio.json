@@ -1,0 +1,82 @@
+{
+ "prop": "Shin_Banner",
+ "files": [
+  "Shin_Banner_V1.fbx",
+  "Shin_Banner_V2.fbx",
+  "Shin_Banner_V3.fbx",
+  "Shin_Banner_V4.fbx",
+  "Shin_Banner_V5.fbx",
+  "Shin_Banner_V6.fbx",
+  "Shin_Banner_V7.fbx",
+  "Shin_Banner_V8.fbx",
+  "Shin_Banner_V9.fbx",
+  "Shin_Banner_V10.fbx",
+  "Shin_Banner_V11.fbx",
+  "Shin_Banner_V12.fbx",
+  "Shin_Banner_V13.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Frame": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    33,
+    34,
+    37
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shin_Banner_Palette.png",
+    "NormalMap": "Shin_Banner_Palette_Normal.png",
+    "RoughnessMap": "Shin_Banner_Palette_Rough.png",
+    "MetalnessMap": "Shin_Banner_Palette_Metal.png"
+   }
+  },
+  "Bracket": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    33,
+    34,
+    37
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shin_Banner_Palette.png",
+    "NormalMap": "Shin_Banner_Palette_Normal.png",
+    "RoughnessMap": "Shin_Banner_Palette_Rough.png",
+    "MetalnessMap": "Shin_Banner_Palette_Metal.png"
+   }
+  },
+  "Glow": {
+   "Material": "Neon",
+   "Color": [
+    230,
+    20,
+    15
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Letters": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}
