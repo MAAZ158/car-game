@@ -1,0 +1,89 @@
+{
+ "prop": "Dock_Warehouse_B",
+ "files": [
+  "Dock_Warehouse_B.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Walls": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Dock_Brick.png",
+    "NormalMap": "Dock_Brick_Normal.png",
+    "RoughnessMap": "Dock_Brick_Rough.png"
+   }
+  },
+  "Trim": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Dock_Sheet.png",
+    "NormalMap": "Dock_Sheet_Normal.png",
+    "RoughnessMap": "Dock_Sheet_Rough.png"
+   }
+  },
+  "Roof": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Dock_Sheet.png",
+    "NormalMap": "Dock_Sheet_Normal.png",
+    "RoughnessMap": "Dock_Sheet_Rough.png"
+   }
+  },
+  "Windows": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    168,
+    64
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Lights": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    204,
+    128
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "Light": {
+    "type": "PointLight",
+    "range": 45,
+    "brightness": 1.2
+   }
+  }
+ }
+}

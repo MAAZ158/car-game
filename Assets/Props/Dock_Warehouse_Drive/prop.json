@@ -1,0 +1,100 @@
+{
+ "name": "Dock_Warehouse_Drive",
+ "notes": "Red brick dock warehouse, drive-through: cars go in at one short end and out at the other. Same outside size for both versions, sizes from DOCKS_DIMENSIONS.md",
+ "kind": "hard",
+ "size_m": [
+  37.0,
+  23.04,
+  13.77
+ ],
+ "pivot": "base_centre",
+ "front": "-Y",
+ "parts": [
+  {
+   "name": "Walls",
+   "material": "brick",
+   "collision": "precise"
+  },
+  {
+   "name": "Trim",
+   "material": "sheet",
+   "collision": "none"
+  },
+  {
+   "name": "Roof",
+   "material": "sheet",
+   "collision": "hull"
+  },
+  {
+   "name": "Windows",
+   "material": "glow",
+   "collision": "none",
+   "neon": true
+  },
+  {
+   "name": "Lights",
+   "material": "lamp",
+   "collision": "none",
+   "neon": true,
+   "light": {
+    "type": "PointLight",
+    "range": 45,
+    "brightness": 1.2
+   }
+  },
+  {
+   "name": "HallLights",
+   "material": "lamp",
+   "collision": "none",
+   "neon": true,
+   "light": {
+    "type": "PointLight",
+    "range": 60,
+    "brightness": 1.5
+   }
+  }
+ ],
+ "materials": {
+  "brick": {
+   "texture": "Dock_Brick.png",
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "normal": 0.6,
+   "rough": [
+    0.8,
+    0.95
+   ]
+  },
+  "sheet": {
+   "texture": "Dock_Sheet.png",
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "normal": 0.5
+  },
+  "glow": {
+   "colour": [
+    1.0,
+    0.66,
+    0.25
+   ]
+  },
+  "lamp": {
+   "colour": [
+    1.0,
+    0.8,
+    0.5
+   ]
+  }
+ },
+ "triangles": 2500,
+ "lod_triangles": null,
+ "variants": 1,
+ "tags": [],
+ "approved": true
+}

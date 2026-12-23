@@ -61,3 +61,5 @@ One row per finished prop (`/prop build` adds it). Status: built = exported on `
 | Cart_IceCream | pink and mint ice cream cart, giant cone on the roof, 2 pink lanterns | streets, no spots chosen yet | 9.8 x 5.3 x 12.3 | 4 | 4,516 | built | 2026-12-23 |
 | Cart_HotDog | red and yellow hot dog cart, umbrella, giant hot dog, 2 yellow lanterns | streets, no spots chosen yet | 9.5 x 8.4 x 11.2 | 4 | 4,004 | built | 2026-12-23 |
 | Cart_Bike | bicycle vendor cart for an NPC: V1 food, V2 clothes; wheels and steering are separate parts, 4 orange lanterns | moving through the city, route not chosen yet | 5.7 x 13.1 x 9.3 | 8 | 5,401 | built | 2026-12-23 |
+| Dock_Warehouse_Drive | red brick dock warehouse, cars drive through the short ends, lit hall | Minato Docks, 3 of the 9 on Docks Road | 132.1 x 82.4 x 49.2 | 6 | 2,499 | built | 2026-12-23 |
+| Dock_Warehouse_B | closed version that matches Dock_Warehouse_Drive; the owner's own closed one is Dock_Warehouse | Minato Docks, if the owner chooses it | 132.1 x 82.4 x 49.2 | 5 | 1,806 | built | 2026-12-23 |

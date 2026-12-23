@@ -3,6 +3,22 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Dock warehouses: drive-through, and a closed one that matches (branch `props`)
+**Done**
+- `Dock_Warehouse_Drive` after Maaz's picture and the sizes in `DOCKS_DIMENSIONS.md`: openings 32 x 21 studs in both short ends, brick hall with steel roof frames and lamps, windows that glow at night.
+- `Dock_Warehouse_B`: the closed version with the same walls, roof and textures. The owner's own `Dock_Warehouse` was pushed while this was being made; it is unchanged, and the owner chooses which closed one to use.
+- Shared build script in `Props/_Docks/`. Maaz approved the look of both.
+
+**Tested**
+- Factory: RESULT PASS for both, 2,499 and 1,806 of 2,500 triangles. Both FBX re-imported in Blender: names, size, UVs, pivot and ground height right.
+- The build itself tests the fixed limits (walls 130 x 78, roof edge, height) and that nothing reaches into the lane.
+
+**Problems**
+- Not tested in Roblox: the precise collision of the hollow building needs a drive test at top speed. The night pictures show more light than the real lights will give.
+- The private words check was skipped again: `.claude/guard-private.txt` is missing on this PC.
+
+**Previews:** `Previews/2026-12-23_dock-warehouse-drive/` and `Previews/2026-12-23_dock-warehouse-b/`. **Next:** the owner's answers in `Props/ASK_BEFORE_IMPORT.md` (four warehouse questions).
+
 ## 2026-12-23 — Food carts: six standing carts and a bicycle cart (branch `props`)
 **Done**
 - `Cart_Sushi`, `Cart_Soba`, `Cart_Oden`, `Cart_Sweets` after Maaz's pictures; `Cart_IceCream` and `Cart_HotDog` designed for the set (no pictures given). They stay in one place.
