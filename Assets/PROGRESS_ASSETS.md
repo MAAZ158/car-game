@@ -3,6 +3,44 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Map M6a: the Kaiko Bridge, night windows, small fixes, data v5.9 (branch `map-v2`)
+- **Before:** the owner confirmed that M5b was saved. Parts 155,219. About 35 minutes in all.
+- **Built:**
+  - `MapKit.Kaiko_Bridge`: 8 parts, 124 × 2,533.4 × 267.4, south end towards −Z, as expected. Private uploads: model 96480185059249; image ids Road 106096344921533,
+    115642082135418 (normal), 114963114594977 (rough); Steel 104354994582846, 93047939761425 (normal), 91144611255661 (rough).
+  - `BuildKaikoBridge`: 145 old parts removed (6 tower, 2 abutment, 137 side wall), 90 deck parts hidden, 38 lights.
+  - `ImportKiriKit` (tags only) and `BuildKiriBuildings` with v5.9: 1,333 finished buildings, 0 placeholders, 1,532 fence pieces, 506 lamps.
+  - **Parts 155,219 → 155,096.** Texture packs: 3,551 of 3,551, bridge included.
+- **Changed in `BuildKaikoBridge.luau`:** the highway meets the bridge at an angle of about 18°, so with the slabs hidden one corner of each end showed a hole
+  (about 120 square studs in the south, 63 in the north). A road-coloured plate now lies under each end (`BridgeEnd`, only seen, no collision).
+- **FAIL: the towers and piers don't reach a seabed, because there is none.** The bay is a layer of water with its surface at **Y −32.5**, not 0, and nothing under it.
+  The feet stop at Y −30, so they hang about 2.5 studs above the water (picture 09). The sea has been this low since M1a (the picture of 17 December shows it too). No terrain was changed.
+- **Bridge ends: PASS.** Biggest step per half stud 0.03 (south) and under 0.2 (north); road 8.1 in the south, 14.2 in the north.
+  One step of 0.4 to 0.5 lies on the East Highway itself, on the outer 1 to 4 studs between z 131 and 151; it isn't part of the bridge.
+- **Flicker: PASS by measurement, not filmed.** No visible slab lies in the model's road except the highway's last piece: it cuts through it at the south end, within 0.06 over about 3 studs.
+- **Steel collision:** the barriers leave the full 80 studs free. Its shape fills the space under the deck up to 0.06 above the road line; the drives don't feel it.
+- **Drives (Aurex Zenith, right-hand lane): PASS.**
+
+  | Drive | Result | Worst jolt |
+  |---|---|---|
+  | North at 45 | arrived, 71 s, at least 5.4 from the steel | 0.69 |
+  | South at 45 | arrived, 71 s, at least 5.0 from the steel | 0.50 |
+  | North at top speed (207) | arrived, nothing touched, 0.4 from the barrier at (4468, 2628) while the bot straightened out after the bend | 1.99 |
+  | South at top speed (207) | arrived, nothing touched | 1.97 |
+  | Into the side barrier at 99 | tipped up on the truss, landed on its wheels, stayed on the bridge | – |
+
+  The approaches were driven at 110, because of the bend at each end.
+- **Mini map: PASS,** the bridge shows as before (picture 10).
+- **Windows: PASS.** 1,338 of 1,338 dark at noon and glowing at night. Longest frame at the switch, with all of them loaded: **73 ms** (27 ms before it). One short hitch on this PC; phones not measured.
+- **Fence ends: PASS.** None on a temple path. Both lamps and the lantern pole are gone.
+- **Performance on the bridge's middle, looking along it** (PC, playtest): 60 fps by day and by night, 211 draw calls, 163,684 triangles, GPU 0.4 ms, CPU 6 ms.
+  Studio was in front only for short moments, so its graphics level was probably still low; at a higher level there is more to draw.
+- **At a low graphics level the far half of the bridge isn't drawn** until you come closer (pictures 03 and 04), and from the shore the whole bridge can be missing.
+  Expect that on weak phones: each half is one large part.
+- **For the map Claude:** the sea level (decide before the docks: the ship and the quay are planned for water at 0), and the bridge at low graphics levels.
+- **Previews:** `Assets/Previews/2026-12-23_map-M6a/` (01 and 02 are taken in edit mode, where everything is drawn). Backup: `2026-12-23_M6a_before.rbxm`.
+- **Next:** the owner saves (File → Save) and judges the dark windows (picture 07); then `Docs/NEXT_DOCKS.md`.
+
 ## 2026-12-23 — Map M5b part 2: all of Kirigaoka, areas B and C, data v5.8 (branch `map-v2`)
 - **Before:** the owner confirmed that area A runs well on a phone, by day and at night. Parts 139,436.
 - **Built:** `BuildKiriBuildings` as it is, 2.4 seconds: **1,333 finished buildings, 0 placeholders**, 5 terraces, 3 temple courts, 122 middles, 1,533 fence pieces,

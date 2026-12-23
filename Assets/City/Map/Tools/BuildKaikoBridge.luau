@@ -47,6 +47,16 @@ for _, p in m:GetDescendants() do
 end
 assert(m.Road_S.Position.Z > CENTRE.Z and m.Road_N.Position.Z < CENTRE.Z, "the bridge stands the wrong way round")
 
+-- The highway meets the bridge at a slight angle, so past the model the hidden slabs would leave a hole in one corner of each end.
+for _, e in { { SOUTH, 8.1, 1 }, { NORTH, 14.2, -1 } } do -- end, road top there, outwards
+	local p = Instance.new("Part")
+	p.Name, p.Size, p.Color, p.Material = "BridgeEnd", Vector3.new(80, 2, 8), Color3.fromRGB(28, 28, 32), Enum.Material.Asphalt
+	p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery = true, false, false, false
+	p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+	p.Position = Vector3.new(CENTRE.X, e[2] - 1.05, e[1] + 4 * e[3]) -- 0.05 to 0.2 under the highway
+	p.Parent = root
+end
+
 -- Real lights: every second pair over the road and the two lower ones at each tower side (38 of the 74 in the model's notes).
 local lights = 0
 local function light(x: number, y: number, z: number)

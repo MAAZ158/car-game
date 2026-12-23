@@ -110,6 +110,7 @@ Assets/City/Map/
                           material; run before BuildKiriBuildings
     BuildKiriBuildings.luau  M4a/M4b: Kirigaoka's buildings, garden walls, lamps, middles, shortcuts, parking lots, temple courts; STREETS and
                           MIDDLES choose which (now only kg_014 and six middles)
+    BuildKaikoBridge.luau  M6a: the Kaiko Bridge model from ServerStorage.MapKit, its lights, the map's deck hidden; run after every BuildRoads run
     LevelPlots.luau       M3b: run after BuildDealerships; clears ground over each plot pad, skirts under its edges,
                           paves a driveway to the road (tagged MapV2Plot, replaced on a rerun)
     ApplyTerrainPatch.luau  M2d: writes a small terrain change from the data, without a new import (in 512-stud tiles)
@@ -249,7 +250,7 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 
 ### M4b results
 Data v5.4: two temple courts (`M001`, `M011`) on level terraces, and `M008`'s shortcut now clear of D36's pad. 131,706 parts. The court wall stood
-on the paths at two places; M4c (data v5.5) moved the paths. M5a part 1 (data v5.6) made the path in front of the pagoda one smooth curve; a car now takes it at 45 both ways without touching anything. Part 2 built area A (493 buildings in all); M5b part 1 (data v5.8) moved the lamps off the corners and doors and put fences behind the houses; part 2 built the west and east: all 1,333 buildings stand. Open: one fence end reaches 2 studs onto `M011`'s western way in, one lantern pole on a corner's edge, one lamp on a dealership driveway, a 2 to 4 stud gap to `M050`'s front steps. Full numbers are in `Assets/PROGRESS_ASSETS.md`.
+on the paths at two places; M4c (data v5.5) moved the paths. M5a part 1 (data v5.6) made the path in front of the pagoda one smooth curve; a car now takes it at 45 both ways without touching anything. Part 2 built area A (493 buildings in all); M5b part 1 (data v5.8) moved the lamps off the corners and doors and put fences behind the houses; part 2 built the west and east: all 1,333 buildings stand. Open: one fence end reaches 2 studs onto `M011`'s western way in, one lantern pole on a corner's edge, one lamp on a dealership driveway, a 2 to 4 stud gap to `M050`'s front steps. M6a (data v5.9) removed the first three, made the house windows glow only at night and put in the Kaiko Bridge model. Open: the bay's water stands at Y −32.5 instead of 0, with no seabed, so the bridge's feet hang 2.5 studs above it. Full numbers are in `Assets/PROGRESS_ASSETS.md`.
 - **Checks from above:** start rays higher than the walls (over 14 studs). A ray that starts inside a part doesn't see it.
 - **Frame rate:** Studio drops to 15 fps when its window isn't in front.
 
