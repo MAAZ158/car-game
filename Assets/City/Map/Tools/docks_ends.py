@@ -46,6 +46,17 @@ wn, wm, ws = Strip(96, 738), Strip(846, 912), Strip(2284, 2724)
 wm.g[-1] = ws.g[0] = 8.05
 wm.k = np.array([846, 868, 890, 912.]); wm.g = np.array([ground(BACK, z) + .15 for z in wm.k]); wm.g[-1] = 8.05
 for k in (wn, wm, ws): k.tile()
+class Patch:                                  # between two edges that are not straight: tucked a little under the road beside it
+    def __init__(s, z0, z1, l, h, yl, yh, n): s.z0, s.z1, s.l, s.h, s.yl, s.yh, s.n = z0, z1, l, h, yl, yh, n
+    def y(s, x, z): a, b = s.l(z), s.h(z); return s.yl(z) + (s.yh(z) - s.yl(z)) * np.clip((x - a) / max(b - a, 1), 0, 1)
+    def tile(s):
+        for a, b in rows(s.z0, s.z1, s.n):
+            x0, x1 = min(s.l(a), s.l(b)), max(s.h(a), s.h(b)); m = (x0 + x1) / 2
+            for u, v in ((x0, m), (m, x1)): tiles.append([u, v, a, b, s.y(u, a), s.y(v, a), s.y(u, b), s.y(v, b), 3])
+qx = lambda z: float(np.interp(z, QR[:, 2], QR[:, 0])); qt = lambda z: np.hypot(1, (qx(z + 8) - qx(z - 8)) / 16)
+wedge = Patch(70, 206, east, lambda z: qx(z) - 24 * qt(z), lambda z: ry(z) - .08, lambda z: qr(z) - .08, 6)          # between the two roads in the north
+corner = Patch(2540, 2664, lambda z: qx(z) + 24 * qt(z), lambda z: QX, lambda z: qr(z) - .08, lambda z: qy(z) + .08, 10)  # beside the bend of Quay Road in the south
+wedge.tile(); corner.tile()
 # ---- warehouses on level bases, petrol station
 items, bases = [], []
 def stand(model, z, w, dp, gap, strip, plinth=2.0):
@@ -55,17 +66,20 @@ def stand(model, z, w, dp, gap, strip, plinth=2.0):
     bases.append([round(c[0], 2), round(y, 2), round(c[1], 2), round(f[0], 5), round(f[1], 5), w, dp, round(y - min(ys) + 3, 2)]); return Polygon([co[0], co[1], co[3], co[2]]), y - min(ys)
 F = []
 for z in (178, 344, 510, 664): F.append((z, *stand('Dock_Warehouse', z, 132, 80, 16, wn)))
-F.append((2372, *stand('Petrol_Station', 2372, 76, 96, 12, ws, 0)))      # lies on the slope (under 1 %), so cars roll on from every side
-bases.pop(); x, z = items[-1][1], items[-1][3]; items[-1][2] = round(ws.y(x, z) + .05, 3); items[-1] += [round((ws.y(x + 40, z) - ws.y(x - 40, z)) / 80, 5), round((ws.y(x, z + 36) - ws.y(x, z - 36)) / 72, 5)]
-print('station: ground under it off the plane by', round(max(abs(ws.y(x + a, z + b) + .05 - items[-1][2] - a * items[-1][6] - b * items[-1][7]) for a in (-46, 0, 46) for b in (-36, 0, 36)), 2))
+F.append((2350, *stand('Dock_Warehouse', 2350, 132, 80, 16, ws)))
 for z in (2497, 2652): F.append((z, *stand('Dock_Warehouse', z, 132, 80, 16, ws)))
+# petrol station: in the open beside the containers, at Pier 2, across from the road into the city; it lies on the paving (1 % slope), cars roll on from every side
+SX, SZ = 3870, 828; g = [(a, b, north.y(SX + a, SZ + b)) for a in (-46, -23, 0, 23, 46) for b in (-36, -18, 0, 18, 36)]
+A = np.array([[1, a, b] for a, b, _ in g]); k0, kx, kz = np.linalg.lstsq(A, np.array([h for *_, h in g]), rcond=None)[0]; off = np.array([h for *_, h in g]) - A @ [k0, kx, kz]
+items.append(['Petrol_Station', SX, round(k0 + max(off.max(), 0) + .03, 3), SZ, -1, 0, round(kx, 5), round(kz, 5)]); station = box(SX - 46.5, SZ - 36, SX + 46.5, SZ + 36)
+print('station: paving off its plane', off.min().round(2), off.max().round(2), 'slope', round(kx, 3), round(kz, 3), 'to Docks Road', round(SX - 46.5 - east(SZ), 1), 'to the quay', QX - SX - 46.5, 'to Pier 2', round(LineString([(p[0], p[2]) for p in R['pier_2']['points']] + [(q[0], q[2]) for q in R['pier_2_br1']['points']]).buffer(24).distance(station), 1))
 # ---- containers: the same rows as in the approved yard
 cont, blocks = [], []
 CR = [(2160,), (2420,)]; cranes = []
 for (z,) in CR: y = min(south.y(x, zz) for x in (3885, 3954) for zz in (z - 15, z + 15)) - .05; cranes.append([3919.5, round(y, 2), z])
 legs = unary_union([box(x - 5, z - 15.7, x + 5, z + 15.7) for _, _, z in cranes for x in (3890, 3949)])
 spawns = [(3909, 2502)]
-def fill(yard, za, zb, xs, keep):
+def fill(yard, za, zb, xs, keep, left=None):
     for r, x in enumerate(xs):
         z = za + (r % 2) * 24 + random.uniform(0, 10)
         while z < zb - 21:
@@ -73,7 +87,7 @@ def fill(yard, za, zb, xs, keep):
             while m and not ok:
                 for n in ((2, 1) if random.random() < .8 else (1,)):
                     l, w = m * 22 - .3, n * 9.1 - .4; b = box(x - w / 2, z, x + w / 2, z + l)
-                    if b.bounds[3] < zb and b.bounds[0] > max(east(z), east(z + l)) + 14 and b.distance(legs) >= 15 and b.distance(keep) > 0:
+                    if b.bounds[3] < zb and b.bounds[0] > (left(z, z + l) if left else max(east(z), east(z + l)) + 14) and b.distance(legs) >= 15 and b.distance(keep) > 0:
                         blocks.append(b); ok = True
                         for i in range(n):
                             for j in range(m):
@@ -85,20 +99,20 @@ def fill(yard, za, zb, xs, keep):
                 if not ok: m -= 1
             if not ok: z += 4
 nokeep = Point(0, 0)
-fill(north, 418, 872, (3926, 3892, 3858, 3824), nokeep)
+fill(north, 418, 764, (3926, 3892, 3858, 3824), nokeep)
+fill(look, 222, 322, (3926, 3866), nokeep)
 fill(south, 2066, 2528, (3926, 3892), unary_union([Point(p).buffer(24) for p in spawns]))
-# ---- lamps, trees, second ship
-lamps, trees = [], []
-for k, zs in ((look, (230, 310)), (north, range(400, 890, 96)), (south, range(2070, 2540, 96))):
+fill(corner, 2546, 2650, (3938,), nokeep, lambda a, b: max(corner.l(a), corner.l(b)) + 4)
+fill(wedge, 128, 196, (3862,), nokeep)
+# ---- lamps, second ship
+lamps = []
+for k, zs in ((look, (214, 330)), (north, range(400, 890, 96)), (south, range(2070, 2540, 96))):
     for z in zs:
         if Point(3952.5, z).distance(legs) > 4: lamps.append([3952.5, round(k.y(3952.5, z), 2), z, -1])
 for z in range(448, 880, 96): lamps.append([round(east(z) + 5, 1), round(north.y(east(z) + 5, z), 2), z, 1])
 for (a, _, _), (b, _, _) in zip(F[:3], F[1:4]): z = (a + b) / 2; lamps.append([round(west(z) - 5, 1), round(wn.y(west(z) - 5, z), 2), z, -1])
-for z in (2322, 2574): lamps.append([round(west(z) - 5, 1), round(ws.y(west(z) - 5, z), 2), z, -1])
-for z in (226, 254, 282): trees += [[3946, round(look.y(3946, z), 2), z], [round(east(z) + 10, 1), round(look.y(east(z) + 10, z), 2), z]]
-grass = [[3946, 2568], [3946, 2594], [3938, 2618], [3946, 2644], [3926, 2654], [3922, 2682], [3944, 2676],
-         [3858, 92], [3850, 120], [3868, 134], [3850, 158], [3876, 166], [3856, 188], [3884, 192]]   # the triangle between the two roads in the north
-d.update(version='v3', more=dict(tiles=[[round(float(v), 3) for v in t] for t in tiles], containers=cont, items=items, bases=bases, cranes=cranes, ships=[[4012, -9, 640]], lamps=lamps, trees=trees, grass_trees=grass, wall=[206, 2692], rails=[206, 2540], west_rails=[[96, 738], [846, 912], [2284, 2724]]))
+for z in (2275, 2574): lamps.append([round(west(z) - 5, 1), round(ws.y(west(z) - 5, z), 2), z, -1])
+d.update(version='v3', more=dict(tiles=[[round(float(v), 3) for v in t] for t in tiles], containers=cont, items=items, bases=bases, cranes=cranes, ships=[[4012, -9, 640]], lamps=lamps, wall=[206, 2692], rails=[206, 2540], west_rails=[[96, 738], [846, 912], [2284, 2724]]))
 # two tight spots found in M6b
 old = len(d['containers']); d['containers'] = [c for c in d['containers'] if not (c[0] > 3930 and 1550 < c[2] < 1640)]
 for l in d['lamps']:
@@ -109,7 +123,7 @@ U = unary_union(blocks); print('tiles', len(tiles), 'containers', len(cont), 'in
 T = np.array(tiles); print('twist in a tile max', np.abs(T[:, 4] + T[:, 7] - T[:, 5] - T[:, 6]).max().round(2), 'steepest', max(abs(t[6] - t[4]) / (t[3] - t[2]) for t in tiles).__round__(3))
 print('paving over Quay Road', [(round(min(k.y(x, z) - float(np.interp(z, road('quay_rd')[:, 2], road('quay_rd')[:, 1])) for x in (3904, 3930, 3952) for z in range(int(k.z0), int(k.z1), 8)), 2)) for k in (look, north, south)])
 print('base heights over the paving', [(z, round(h, 1)) for z, _, h in F]); print('gaps', [round(a[1].distance(b[1]), 1) for a, b in zip(F, F[1:])], 'to road', [round(f.distance(LineString(P[:, [0, 2]]).buffer(32)), 1) for _, f, _ in F], 'behind', [round(f.bounds[0] - BACK) for _, f, _ in F])
-print('last old warehouse to station', round(min(Point(w[0], w[1]).distance(F[4][1]) for w in d['warehouses']) - 66))
+print('last old warehouse to the new one', round(F[4][1].bounds[1] - 2204 - 66, 1)); print('containers to station', round(unary_union(blocks).distance(station), 1), 'warehouses to station', round(min(f.distance(station) for _, f, _ in F)), 'lamps to station', round(min(station.distance(Point(l[0], l[2])) for l in lamps), 1))
 car = 4.7
 for nm, k in (('north', north), ('south', south)):
     A = Polygon([(east(z) - 10, z) for z in np.arange(k.z0, k.z1, 8)] + [(3955 - car, z) for z in np.arange(k.z0, k.z1, 8)[::-1]]); lp = unary_union([Point(l[0], l[2]).buffer(.8) for l in lamps]); fr = A.difference(unary_union([U, legs, lp]).buffer(car)); g = sorted(getattr(fr, 'geoms', [fr]), key=lambda g: -g.area); print(nm, 'free for cars joined', round(g[0].area / fr.area, 3), 'cut off', [(round(q.area), [round(v) for v in q.representative_point().coords[0]]) for q in g[1:] if q.area > 20])
@@ -121,6 +135,3 @@ for i, r in R.items():
     for t0, t1 in ((96, 738), (846, 912), (2284, 2724)):
         a = l.intersection(box(BACK, t0, 3730, t1)).area
         if a > 1 and r['mode'] != 'elevated': print('road on strip', i, round(a), t0)
-for t in grass:
-    m = min(LineString([(p[0], p[2]) for p in R[i]['points']]).distance(Point(t)) - R[i]['width'] / 2 for i in ('docks_rd', 'quay_rd'))
-    if m < 6: print('tree close to a road', t, round(m, 1))

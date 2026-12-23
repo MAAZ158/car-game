@@ -2,7 +2,7 @@
 -- M6b/M6c: Minato Docks, the whole waterfront from z 206 to 2724: container yards, warehouses, petrol station, cranes, ships, quay wall. Run in EDIT mode in CarGame_MapV2, and again after every BuildRoads run.
 -- Reads ServerStorage.MapV2Data.Docks (Data/docks.json as text) and copies models from ServerStorage.MapKit:
 -- Cargo_Container_Red, _Blue, _Yellow, _Green, Cargo_Ship, Streetlight_Single,
--- Dock_Warehouse, Dock_Warehouse_Drive, Quay_Crane, Petrol_Station, and Sakura_Tree_B from ServerStorage.KiriKit (scaled to studs, WorldPivot at the foot, front towards -Z).
+-- Dock_Warehouse, Dock_Warehouse_Drive, Quay_Crane, Petrol_Station, (scaled to studs, WorldPivot at the foot, front towards -Z).
 -- A rerun replaces everything it made. The map's roads aren't changed: the paving lies 0.05 over Quay Road and Pier 3's land end.
 assert(game.PlaceId == 101347881120570, "BuildDocks: wrong place, only CarGame_MapV2 (101347881120570)")
 local CS, H, store = game:GetService("CollectionService"), game:GetService("HttpService"), game:GetService("ServerStorage")
@@ -28,7 +28,7 @@ local function part(name: string, size: Vector3, cf: CFrame, color: Color3, mat:
 	return p
 end
 local function place(name: string, cf: CFrame): Model?
-	local src = kit:FindFirstChild(name) or (store:FindFirstChild("KiriKit") and store.KiriKit:FindFirstChild(name))
+	local src = kit:FindFirstChild(name)
 	if not src then
 		missing[name] = (missing[name] or 0) + 1
 		return nil
@@ -301,19 +301,6 @@ for _, q in MORE.cranes do
 end
 for _, q in MORE.ships do
 	place("Cargo_Ship", CFrame.new(q[1], q[2], q[3]))
-end
-for i, t in MORE.trees do
-	local bed = part("TreeBed", Vector3.new(7, 1, 7), CFrame.new(t[1], t[2] + 0.1, t[3]), Color3.fromRGB(74, 60, 48), Enum.Material.Ground)
-	bed.CanCollide = false
-	place("Sakura_Tree_B", CFrame.new(t[1], t[2], t[3]) * CFrame.Angles(0, i * 2.4, 0))
-end
-local grass = RaycastParams.new()
-grass.FilterType, grass.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { terrain }
-for i, t in MORE.grass_trees do
-	local hit = workspace:Raycast(Vector3.new(t[1], 60, t[2]), Vector3.new(0, -70, 0), grass)
-	if hit then
-		place("Sakura_Tree_B", CFrame.new(hit.Position) * CFrame.Angles(0, i * 2.4, 0))
-	end
 end
 for _, l in MORE.lamps do -- x, ground, z, where the arm points along X
 	local p = Vector3.new(l[1], l[2], l[3])
