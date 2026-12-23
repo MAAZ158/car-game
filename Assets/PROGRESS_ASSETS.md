@@ -3,6 +3,20 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Shinbaya: glass tower and diamond glass building as approved drafts (branch `props`)
+**Done**
+- `Shin_GlassTower` (number 6 of the Shinbaya list) after Maaz's picture: wide base with fins, glass shaft with a light line, smaller storeys on top.
+- `Shin_DiamondGlass`, an extra building after Maaz's second picture: six walls, diamond grid, slanting glass roof. Not on the list; needs the owner's yes and a spot.
+- Maaz approved both looks. Not exported: they wait for the shared texture sheet. The owner's answers for the signs, neon towers and curved screen are in `ASK_BEFORE_IMPORT.md`.
+
+**Tested**
+- Factory draft build: RESULT PASS for both (2,224 and 2,100 of 2,500 triangles). The owner's limits past the walls are checked in the build.
+
+**Problems**
+- A real store in Tokyo also has diamond glass: the owner should say if ours is different enough. Box collision leaves invisible corners at its cut corners.
+- Not tested in Roblox or on a phone. The private words check was skipped: `.claude/guard-private.txt` is missing on this PC.
+
+**Previews:** `Previews/2026-12-23_shin-glass/`. **Next:** the final builds of all Shinbaya drafts when `Shinbaya_Sheet.png` is on `props`.
 ## 2026-12-23 — Shin_SlimShops and the shared Shinbaya sheet (branch `props`)
 **Done**
 - New `Shin_SlimShops` after the owner's photo: 7.28 x 10.64 x 20.16 m, window bands, four glowing signs, neon line over the shop, shop with shelves and dim glow, shutter, side and back windows, back fire stair, roof tank, AC boxes, railing.

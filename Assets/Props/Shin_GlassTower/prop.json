@@ -1,0 +1,87 @@
+{
+ "name": "Shin_GlassTower",
+ "notes": "Shinbaya no. 6, glass tower: wide base, glass shaft with a light line, smaller storeys on top. Rules in SHINBAYA_BUILDINGS.md. The map script colours Neon_A and Neon_B",
+ "kind": "hard",
+ "size_m": [
+  22.6,
+  23.8,
+  108.0
+ ],
+ "pivot": "foot",
+ "front": "-Y",
+ "parts": [
+  {
+   "name": "Body",
+   "material": "sheet",
+   "collision": "box"
+  },
+  {
+   "name": "Windows",
+   "material": "warm",
+   "collision": "none",
+   "neon": true
+  },
+  {
+   "name": "Shops",
+   "material": "shop",
+   "collision": "none",
+   "neon": true
+  },
+  {
+   "name": "Neon_A",
+   "material": "neon_a",
+   "collision": "none",
+   "neon": true
+  },
+  {
+   "name": "Neon_B",
+   "material": "neon_b",
+   "collision": "none",
+   "neon": true
+  }
+ ],
+ "materials": {
+  "sheet": {
+   "texture": "Shin_Tower_Draft.png",
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "normal": 0.5
+  },
+  "warm": {
+   "colour": [
+    1,
+    0.8392,
+    0.6275
+   ]
+  },
+  "shop": {
+   "colour": [
+    0.5882,
+    0.3843,
+    0.2196
+   ]
+  },
+  "neon_a": {
+   "colour": [
+    1,
+    1,
+    1
+   ]
+  },
+  "neon_b": {
+   "colour": [
+    1,
+    1,
+    1
+   ]
+  }
+ },
+ "triangles": 2500,
+ "lod_triangles": null,
+ "variants": 1,
+ "tags": [],
+ "approved": false
+}
