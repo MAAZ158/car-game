@@ -3,6 +3,42 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Map M5a part 2: area A, the middle of Kirigaoka, data v5.6 (branch `map-v2`)
+- **Before:** the owner confirmed that the test street and both courts run well on a phone. Parts 131,727; `StreamingEnabled` true, `StreamingMinRadius` 512,
+  `StreamingTargetRadius` 2048 (not changed).
+- **Built:** `BuildKiriBuildings` as it is (`AREAS = { "A" }`), under 1 second: **493 finished buildings, 0 placeholders**, 4 terraces, 3 temple courts, 34 middles,
+  528 garden walls, 199 lamps, 15 vending machines, 283 trees. **Parts 131,727 → 137,302.** Texture packs: 1,477 of 1,477. Parts 1 and 2 together took about 20 min.
+- **Houses: PASS** (all 493 checked, not only 20): none on a street, shortcut, temple path or parking lot, no floating corner, none inside another.
+- **Lamps: FAIL** (all 163 street lamps of area A checked).
+  - **31 stand on asphalt**, 28 of them on the rounded street corners (`StreetCorner`), which the data doesn't know about, 3 on the street itself:
+    (2309, −2109), (2726, −1379), (2828, −1958). The 28: (2531, −2243), (2323, −1337), (2387, −1371), (2519, −1377), (2170, −2496), (2328, −1198), (2276, −1365),
+    (2651, −1529), (2322, −1382), (2454, −1395), (2558, −1399), (2616, −1025), (2524, −735), (2181, −814), (2227, −735), (2322, −1120), (2863, −728), (2358, −1716),
+    (2888, −1996), (2888, −1780), (2523, −2359), (2685, −2427), (2183, −2227), (2864, −957), (2406, −2481), (2310, −2055), (2223, −2032), (2305, −1681).
+  - **About 10 stand before a door or gate:** `Kiri_ModernHouse` K0447, K0440, K0351, K0345, K1093; `Kiri_RowHouse` K0052, K1091 (edge); `Kiri_Shop` K0551;
+    `Kiri_OldHouse` K0044, K0693. Read from pictures of the models, so the edges are approximate. Doors, seen from the street, as studs right of the house's
+    middle: modern house 2 to 7, row house −4 to 5, shop −2 to 2, old house's gate 0 to 6.
+- **Lantern poles: PASS** (all 36): on the pavement, none before a house's middle. **Vending machines:** all 15 on the pavement; the one at (2917, −729) stands
+  before the windows of K0060.
+- **Earlier parts: PASS.** 4 parking lots with 190 bays as before, `M001`'s walls and paths unchanged, `M011`'s path edges no longer lie on a street (M4c's leftover is gone).
+- **`M022`: PASS.** All three ways in open, highest step on a path 0.08 (0.30 at the path edges).
+- **Drives at 45:**
+  - **`M022`, both ways: PASS,** nothing touched, braking to 22 for the sharp corners. Worst jolt 0.48 and 1.30.
+  - **`kg_000`, both stretches through area A, in the right-hand lane: PASS,** nothing touched, worst jolt 0.07.
+  - **`kg_098` (extra): touches.** At 45 without braking the car runs wide in the bend near (2690, −965) (radius about 42) and scrapes a `Kiri_OldHouse` and its garden wall.
+- **Performance** (PC, playtest, looking along the street from the nearest one). **The frame rate couldn't be measured:** Studio holds it at 15 while its window isn't in front.
+
+  | View | Time | Draw calls | Triangles | GPU per frame | CPU per frame |
+  |---|---|---|---|---|---|
+  | (2300, −1450), `kg_014` | day | 111 | 119,631 | 3.5 ms | 6.5 ms |
+  | | night | 111 | 119,631 | 4.4 ms | 6.3 ms |
+  | (2600, −1780), from `kg_100` | day | 100 | 98,650 | 2.9 ms | 6.4 ms |
+  | | night | 100 | 98,650 | 3.2 ms | 6.3 ms |
+
+  About 61,400 parts were streamed in at both.
+- **For the map Claude:** move the 31 lamps off the corners and the 10 away from the doors. Nothing was changed in the script or the data.
+- **Previews:** `Assets/Previews/2026-12-23_map-M5a/` 03–08. Backup: `2026-12-23_M5a_part2_before.rbxm`.
+- **Next:** the owner saves (File → Save) and tries area A on a phone; then areas B and C.
+
 ## 2026-12-23 — Map M5a part 1: smooth pagoda path, data v5.6 (branch `map-v2`)
 - **Built:** `BuildKiriBuildings` with `AREAS = {}` (changed only in the run): 72 finished buildings, 0 placeholders, 3 terraces, 2 temple courts,
   45 lamps, 73 trees. Parts 131,743 → 131,727. Texture packs: 481 of 481.
