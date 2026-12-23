@@ -3,6 +3,18 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Kaiko_Bridge: notes completed (branch `props`)
+**Done**
+- `Kaiko_Bridge/NOTES.md` now has the size in metres and studs, triangles per part, what cars hit, and every difference from `KAIKO_BRIDGE_DIMENSIONS.md`. The model and its files are unchanged.
+
+**Tested**
+- Size, triangles, tower legs, crossbeams, cables and hangers measured on the exported FBX in Blender: 9,632 triangles, the same as before.
+
+**Problems**
+- Biggest differences from the document: towers 234 instead of 175, 58 hangers instead of 114, middle crossbeam about 20 studs lower. Still not tested in Roblox.
+
+**Previews:** `Previews/2026-12-23_kaiko-bridge/` (unchanged). **Next:** the owner's answers in `Props/ASK_BEFORE_IMPORT.md` (suspension bridge questions).
+
 ## 2026-12-23 — Bamboo: tall bamboo that closes over Bamboo Lane (branch `props`)
 **Done**
 - `Bamboo`: **exported, look approved by Maaz.** After Maaz's sheet and photo: two single stalks, a 45-stud clump, two 80-stud clumps that arch over the road, and an 80-stud straight clump. Dry yellow colour maps for old stalks. A light far version (LOD) of each.
