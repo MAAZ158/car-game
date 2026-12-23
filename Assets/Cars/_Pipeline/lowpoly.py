@@ -80,6 +80,9 @@ if C["glass"].get("calm"):                                             # windscr
 if C.get("clean_normals"):                                             # painted parts: a folded edge must not shade the big triangles next to it
     import reshape
     reshape.clean([out[k].data for k in PAINT], [D.objects["HP_"+k].data for k in PAINT+["MirrorL", "MirrorR"] if "HP_"+k in D.objects])
+if "even_bonnet" in C:
+    import reshape
+    reshape.shade_bonnet(out["Paint"].data, json.loads(scn["even_bonnet"]), C["even_bonnet"])
 if "flat_panels" in C:
     import reshape
     for k in ("Trim", "Tailgate_T"): reshape.shade(out[k].data, json.loads(scn["flat_panels"]))

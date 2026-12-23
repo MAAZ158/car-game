@@ -1,4 +1,4 @@
-# Opt-in reshaping of single spots ("bonnet_edge" and "flat_panels" in car.json), called by split.py on the dense, already cut body.
+# Opt-in reshaping of single spots ("bonnet_edge", "flat_panels" and "even_bonnet" in car.json), called by split.py on the dense, already cut body.
 # The only step that replaces Meshy's own shape, so a car needs the owner's word for it.
 import heapq
 import numpy as np
@@ -94,6 +94,26 @@ def shade(me, looks):
     for q in looks:
         Y, nrm = surface(q["a"], q["s"]); k = (seams.sdf(np.c_[abs(C[:, 0]), C[:, 2]], q["outline"]) > -.015) & (abs(Y(C[:, 0], C[:, 2])-C[:, 1]) < .008) & (M[:, 1]*q["s"] > .8)
         for i in np.where(k)[0]: p = me.polygons[i]; v = co[list(p.vertices)]; cor[list(p.loop_indices)] = nrm(v[:, 0], v[:, 2])
+    me.normals_split_custom_set(cor.tolist()); me.update()
+def dome(x, y): return np.stack([(x/.5)**(2*i)*((y-1.5)/.5)**j for i in range(3) for j in range(6) if 2*i+j < 7], 1)          # the same left and right
+def dome_in(x, y, q): w = np.clip(np.minimum(np.interp(y, *np.array(q["half"], float).T)-abs(x), np.minimum(y-q["y"][0], q["y"][1]-y))/q["blend"], 0, 1); return w*w*(3-2*w)
+def dome_at(a, x, y, q):
+    """height and normal of the even bonnet, and how much it counts: 1 inside, softly 0 at its border"""
+    h = 1e-3; z = dome(x, y)@a; n = unit(np.stack([-(dome(x+h, y)-dome(x-h, y))@a/2/h, -(dome(x, y+h)-dome(x, y-h))@a/2/h, 0*x+1], 1)); return z, n, dome_in(x, y, q)
+def even_bonnet(P, N, tri, q):
+    """one smooth surface, even left and right, over the whole bonnet; it is fitted to what lies outside "recess" [|x|, y from, y to], so that sunk field is filled -> points, normals, the surface"""
+    c = np.cross(P[tri[:, 1]]-P[tri[:, 0]], P[tri[:, 2]]-P[tri[:, 0]]); area = np.linalg.norm(c, axis=1); x, y, z = P[tri].mean(1).T; k = np.where((c[:, 2] > .6*area) & (dome_in(x, y, q) > 0) & (z > np.interp(y, *np.array(q["above"], float).T)))[0]
+    B = np.array([(i, j, 5-i-j) for i in range(6) for j in range(6-i)])/5; X = np.einsum('bk,nkj->nbj', B, P[tri[k]]).reshape(-1, 3); W = np.repeat(np.sqrt(area[k]), len(B)); r = q["recess"]; ok = ~((abs(X[:, 0]) < r[0]) & (X[:, 1] > r[1]) & (X[:, 1] < r[2])) & (dome_in(X[:, 0], X[:, 1], q) > 0); X, W = X[ok], W[ok]; ok = np.ones(len(X), bool)
+    for _ in range(8): a = np.linalg.lstsq(dome(X[ok, 0], X[ok, 1])*W[ok, None], X[ok, 2]*W[ok], rcond=None)[0]; d = abs(dome(X[:, 0], X[:, 1])@a-X[:, 2]); ok = d <= max(.003, np.quantile(d, .85))
+    r = d; z, n, w = dome_at(a, P[:, 0], P[:, 1], q); d = z-P[:, 2]; k = (w > 0) & (abs(d) < .09) & (P[:, 2] > np.interp(P[:, 1], *np.array(q["above"], float).T)); P, N = P.copy(), N.copy(); P[k, 2] += (w*d)[k]; N[k] = unit(N[k]*(1-w[k, None])+n[k]*w[k, None])
+    print("even bonnet: points", k.sum(), "raised at most %.1f cm, lowered at most %.1f cm" % (100*(w*d)[k].max(), -100*(w*d)[k].min()), "fit outside the recess: half within %.1f mm" % (1000*np.median(r))); return P, N, a.tolist()
+def shade_bonnet(me, a, q):
+    """after the reduction (lowpoly.py): that surface's exact normals on the big triangles"""
+    cor = np.array([n.vector for n in me.corner_normals]); co = np.array([v.co for v in me.vertices]); z, n, w = dome_at(a, co[:, 0], co[:, 1], q); on = (w > 0) & (abs(z-co[:, 2]) < .006)
+    for p in me.polygons:
+        if p.normal[2] > .5:
+            for l, v in zip(p.loop_indices, p.vertices):
+                if on[v]: cor[l] = unit(cor[l]*(1-w[v])+n[v]*w[v])
     me.normals_split_custom_set(cor.tolist()); me.update()
 def clean(low, high, size=.015, bend=.8):
     """after the reduction: around every point the faces that bend less than about 37 degrees share one normal, the dense surface's average within some 2 size that looks the same way"""

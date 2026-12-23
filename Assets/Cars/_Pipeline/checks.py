@@ -40,8 +40,8 @@ if __name__ == "__main__":
     skin = lambda o: [o.matrix_world@o.data.vertices[i].co for i in {i for p, a in zip(o.data.polygons, o.data.attributes["mirror"].data) if not a.value for i in p.vertices}] if "mirror" in o.data.attributes else allv([o])      # without the mirror
     p = np.concatenate([skin(o) for o in M if o.name in OPEN or o.name == "Body_Paint"]); s = np.ptp(p, 0)/ST; a = np.ptp(allv(M), 0)/ST; ok("width <= 7.2 studs", s[0] <= 7.2, "body %.2f x %.2f long, %.2f tall with wheels, %.2f wide with mirrors" % (s[0], a[1], a[2], a[0]))
     if "mirrors" in C:
-        ok("width with mirrors <= 7.6 studs", a[0] <= 7.6, "%.2f" % a[0]); k = {n: sum(a.value for a in D.objects[n].data.attributes["mirror"].data) if "mirror" in D.objects[n].data.attributes else 0 for n in ("Door_FL", "Door_FR")}
-        ok("mirrors are part of the doors' paint", min(k.values()) > 50 and not [o.name for o in M if "Mirror" in o.name], "%d and %d triangles" % tuple(k.values()))
+        ok("width with mirrors <= 7.6 studs", a[0] <= 7.6, "%.2f" % a[0]); k = {n: sum(a.value for a in D.objects[n].data.attributes["mirror"].data) if "mirror" in D.objects[n].data.attributes else 0 for n in ("Door_F"+s for s in C["mirrors"].get("only", "LR"))}          # "only": a car with one mirror
+        ok("mirrors are part of the doors' paint", min(k.values()) > 50 and not [o.name for o in M if "Mirror" in o.name], " and ".join(map(str, k.values()))+" triangles")
     if "smooth_body" in C: ok("smoothing within its limit", bpy.context.scene["smooth_max_cm"] <= C["smooth_body"]["max_move_cm"], "largest move %.2f cm of %.1f allowed" % (bpy.context.scene["smooth_max_cm"], C["smooth_body"]["max_move_cm"]))
     # files
     F = {f: os.path.getsize(os.path.join(BUILD, f)) for f in os.listdir(BUILD)}; ok("files <= 25 MB", max(F.values()) <= 25*2**20, ", ".join("%s %.2f MB" % (k, v/1e6) for k, v in F.items()))

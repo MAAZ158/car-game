@@ -3,6 +3,20 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-23 — Raikou: Sport car, replaces the Kestrel GT placeholder (branch `cars`)
+**Done**
+- `Cars/Raikou/`: two doors, a rear engine lid with ducktail and grille that opens as one piece, one mirror only (left, part of its door), two exhaust tips, plate blank. Side stripes, crest and lettering are gone.
+- After the owner's first look: the lid outline is the same on both sides, the rear arches are black inside, the bonnet is one smooth symmetric surface.
+- Pipeline, only used when a car asks for it: `mirrors.only` (a car with one mirror) and `even_bonnet` (`_Pipeline/README.md`).
+
+**Tested**
+- Every check passes: 38 parts, 30,663 triangles, 7.11 studs wide (7.14 with the mirror), Meshy identifiers kept, no branding. The other cars were not checked (owner rule).
+
+**Problems**
+- Left for Phase 12: black oval behind both rear arches, faint bonnet vent slot, small bonnet dent near the headlight, wipers, front ducts, headlight rings and window frames not chrome yet (`Cars/Raikou/NOTES.md`). Not tested in Roblox.
+
+**Previews:** `Previews/2026-12-23_raikou/`. **Next:** upload in place of the Kestrel GT.
+
 ## 2026-12-23 — Shogin: additional Street car (branch `cars`)
 **Done**
 - `Cars/Shogin/`: a new Street car that replaces nothing. Two doors, a normal boot lid, mirrors as part of the doors, four exhaust tips, plate blank.

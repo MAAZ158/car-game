@@ -109,6 +109,9 @@ if RB: import rebuild
 N = vnormals(P, tri); e_ = np.unique(np.sort(np.r_[tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]], 1), axis=0)
 for _ in range(4):                                                     # calm Meshy's small surface wobbles (shading only)
     q = N.copy(); np.add.at(q, e_[:, 0], N[e_[:, 1]]); np.add.at(q, e_[:, 1], N[e_[:, 0]]); N = q/(np.linalg.norm(q, axis=1)[:, None]+1e-9)
+if "even_bonnet" in C:                                                 # opt-in: one smooth surface over the bonnet (reshape.py)
+    import reshape
+    P, N, dome = reshape.even_bonnet(P, N, tri, C["even_bonnet"]); bpy.context.scene["even_bonnet"] = json.dumps(dome)
 for i, n in SKIN: N[i] = n                                            # the plate's own sides, now folded flat into the skin, must not shade it
 if C["glass"].get("flat"):                                             # windscreen: a wiper or other bumps in the glass go down onto one smooth surface
     q = C["clean_glass_edges"]; X = np.c_[abs(P[:, 0]), P[:, 1]]; k = np.where((seams.near(X, np.array(q["top"][0], float)) > 0) & (P[:, 2] > C["glass"]["z"]) & (np.max([seams.near(X, np.array(b, float)) for b in q["bars"]["top"]], 0) < 0))[0]; F = lambda x, z: np.stack([0*x+1, z, z*z, x*x, x*x*z, x**4], 1); x, y, z = P[k].T; ok = np.ones(len(k), bool)
