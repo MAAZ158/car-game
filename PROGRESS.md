@@ -27,6 +27,33 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-24 — New dealerships, step 1 of 7: the code brought together (branch `dealership-v2`)
+Plan: `DEALERSHIP_V2_PLAN.md`; the owner said yes to all five decisions. Task: `Assets/City/Map/Docs/NEXT.md` (D5).
+
+**Done**
+- New branch `dealership-v2` from `map-v2` (`b44d78c`). Merged `controllers-startup` (no conflict), then `car-kaze-rs` (conflict only in this
+  file; both sides kept). No new code written.
+- Scripts synced into CarGame_MapV2 (101347881120570) only; all 83 scripts match the branch. Backup of the scripts before:
+  `car-game-backups/2026-12-24_D5_step1_scripts_before.rbxm`. No models, map or terrain changed.
+
+**Tested** (solo, CarGame_MapV2, Studio test store)
+- **Start:** two starts; all 17 screens there, no start-up script errors.
+- **Starter cars:** Kaze RS, Pacer Hatch and Rook Wagon each picked by a click on the real screen, spawned in the garage and driven out with the
+  W key (44, 50 and 42 studs in 2.5 s). Kaze also reversed and steered.
+- **Kaze paint:** body, doors and tailgate take the colour. The place holds a newer Kaze model (63 mesh parts) than the one `car-kaze-rs` was
+  tested with; it works with this code.
+- **Old save:** a Bolt Mini with orange paint left in the test save came back after rejoining as an orange Kaze RS ("1 retired car(s) remapped"),
+  and the Collection date moved with it.
+- The test save was put back to its two cars.
+
+**Seen, not changed**
+- `PlayerDots` "event discarded" twice at join, and the A-Chassis `Sounds` messages (all three cars, when a car appears or is removed).
+- Many "No asset content representation" picture warnings in Studio.
+
+**Not tested:** phone, a second player, `Kaze RS` on a display. The live game's saves are untouched.
+
+**Next:** the owner drives the Kaze, then step 2 (missing outsides and the second escalator).
+
 ## 2026-12-24 — Changing lights for the two towers (branch `tower-lights`, not merged)
 **What's built** (game code only, no map, model or place edits):
 - **`Config.TowerLights`:** `ChangeEvery = { 120, 180 }` s, `FadeTime = 3` s, and the colour sets of Shin_SkyTower (6 + day) and
