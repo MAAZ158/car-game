@@ -3,6 +3,30 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — D3: neon outside for the test dealership, D2 fixes (branch `map-v2`)
+- **Before:** the owner walked through the Japanese one ("looks good") and confirmed that D2 was saved. Backup: `2026-12-24_D3_before.rbxm` (`DealRoom`, `City.Signs`, all of `City.Plots` with the poles, `DealRoomPlot`).
+- **Import:** the three pieces of `Deal_Ext_Neon` are in `ImportDealKit.luau` and in `ServerStorage.DealKit`: Shinbaya sheet with the picture ids from `ImportShinKit.luau`, no new pictures, `Sign` plain dark, neon parts white. Only the three models were uploaded (private).
+- **Built:** `BuildDealRoom.luau` run as it is: 41 models, 8 show cars, 226 plain parts, 15 lamps, missing: nothing. 736 parts in the room.
+
+| Check | Result |
+|---|---|
+| Like the plan pictures; no gaps, no floating post | PASS: pieces meet at 19 and 33, feet on the paving, nothing reaches into the room (measured on the real mesh) |
+| Flicker | PASS: front and back compared with the camera moved slightly |
+| Old street sign and poles | PASS: gone |
+| Neon lines | PASS: magenta and cyan at night at low and high graphics, not bleached, so not darkened; dimmed by day |
+| Door | PASS: in and out in the middle and at both edges. Nine rays through the opening hit nothing, the glass beside and above it is still hit |
+| Walk all round the building | PASS |
+| Ceiling | PASS: warm cream at night (about 230, 196, 168 to 235, 209, 184 on the screen) |
+| Ring at the reception | PASS: round |
+| `RESTORE = true` | PASS: old dealership, tag, sign (neon, old colour) and both poles are back, same counts as before (72 poles, 36 signs). Then the room was built again |
+| **Roof sign** | **NOT RIGHT: the name wraps into two lines and the lower neon line crosses the second one** |
+| Errors | None from the room |
+
+- **Frame rate** (PC, playtest, night, Studio in front, 5 s each; Studio stops at 60): street from 80 away, level 3 and 21: 60 fps, longest single frame 19 ms. Two earlier runs did not count, another window was in front.
+- **For the map Claude, the roof sign:** `Sign` of `Deal_Ext_Neon_V3` also holds the two struts behind the panel, so its box is 6.34 high and the panel only the upper 4.64. The text is centred on the whole box. Tried in the running test only: label size (0.94, 0.66), position (0.03, 0.035) gives one line inside the frame (picture 08). Not in the script, because it was to be run as it is. The values are for the neon piece, the Japanese sign was fine without them.
+- **Not tested:** phone, second player, the new lantern colour (this style has no lamps).
+- **Previews:** `Assets/Previews/2026-12-24_deal-room-4/` 01–08.
+
 ## 2026-12-24 — D2: Japanese outside round the dealership test room (branch `map-v2`)
 - **Before:** the owner confirmed that D1b was saved. Backup: `2026-12-24_D2_before.rbxm` (`DealRoom`).
 - **Import:** the three pieces of `Deal_Ext_Japanese` are in `ImportDealKit.luau` and in `ServerStorage.DealKit`: Kirigaoka sheet with the picture ids from `ImportKiriKit.luau`, no new pictures, `Sign` plain dark. Only the three models were uploaded (private).

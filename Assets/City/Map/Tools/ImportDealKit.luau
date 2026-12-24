@@ -33,6 +33,9 @@ local IMAGES = { -- CeilingRing_Blossom: the pictures that came with the FBX; th
 	Sheet_Metal = 95166272590698,
 	Sheet_Normal = 73196233237631,
 	Sheet_Rough = 130350859432194,
+	Shinbaya = 94210476574121, -- the Shinbaya sheet, same pictures as in ImportShinKit.luau
+	Shinbaya_Normal = 109644047633490,
+	Shinbaya_Rough = 82036930257884,
 	Statue = 119304215225405,
 	Statue_Normal = 85138211754886,
 	Statue_Rough = 71708658602769,
@@ -57,7 +60,20 @@ local function japanese(id: number) -- a dealership outside: ground floor, upper
 		Cover = { map = "Kirigaoka" },
 	}
 end
+local function neon(id: number) -- the same three pieces for Shinbaya. BuildDealRoom colours the lines
+	return {
+		id = id,
+		Body = { map = "Shinbaya", fit = "PreciseConvexDecomposition" },
+		Trim = { map = "Shinbaya" },
+		Sign = { colour = Color3.fromRGB(19, 17, 16) },
+		Neon_A = { neon = WHITE },
+		Neon_B = { neon = WHITE },
+	}
+end
 local MODELS = {
+	Deal_Ext_Neon_V1 = neon(119415512208314),
+	Deal_Ext_Neon_V2 = neon(87687350063639),
+	Deal_Ext_Neon_V3 = neon(101583460105368),
 	Deal_Ext_Japanese_V1 = japanese(127450904234642),
 	Deal_Ext_Japanese_V2 = japanese(137406276824891),
 	Deal_Ext_Japanese_V3 = japanese(75319737107236),
