@@ -1,11 +1,11 @@
 --!nocheck
--- M4d: Shinbaya's buildings. Run in EDIT mode in CarGame_MapV2. Reads ServerStorage.MapV2Data.Shinbaya1..n (Data/shinbaya_buildings.json v2, cut into
+-- M4d to M4f: Shinbaya's buildings. Run in EDIT mode in CarGame_MapV2. Reads ServerStorage.MapV2Data.Shinbaya1..n (Data/shinbaya_buildings.json v2, cut into
 -- pieces under 190,000 characters) and copies the finished models from ServerStorage.ShinKit, the street lamp from ServerStorage.MapKit.
 -- A rerun replaces everything it made. No street or other building is changed; the only terrain it touches is the ground under the crossing's square.
 -- ShinKit.<Name>: a Model scaled to studs, WorldPivot at the foot, front towards -Z. Names: Shin_SlimShops, Shin_NeonShops, Shin_NeonCorner,
 -- Shin_NeonTower_V1, Shin_NeonTower_V2, Shin_ScreenBlock, Shin_GlassTower, Shin_Hotel, Shin_Office, Shin_DepartmentStore, Shin_SkyTower, Shin_Station,
 -- Shin_LatticeTower, Shin_Banner_V1 to _V13. Body holds SurfaceAppearances "SheetA", "SheetB", "SheetC".
-local RADIUS = 600 -- the test block: everything this near to the crossing; math.huge builds the whole district and the lattice tower
+local RADIUS = 1200 -- everything this near to the crossing: 600 = the test block (M4d), 1200 = M4f step 1, math.huge = the whole district and the lattice tower
 assert(game.PlaceId == 101347881120570, "BuildShinbaya: wrong place, only CarGame_MapV2 (101347881120570)")
 local CS, store = game:GetService("CollectionService"), game:GetService("ServerStorage")
 local TAG = "MapV2Shinbaya"
@@ -101,7 +101,7 @@ end
 
 local STONE = Color3.fromRGB(96, 97, 104)
 -- Lit windows, three warm tones mixed over the buildings (owner: never glaring white). Roblox's Neon washes light colours out, so they are dark here.
-local WINDOWS = { Color3.fromRGB(190, 136, 106), Color3.fromRGB(173, 128, 94), Color3.fromRGB(198, 124, 92) }
+local WINDOWS = { Color3.fromRGB(178, 127, 88), Color3.fromRGB(161, 120, 84), Color3.fromRGB(185, 116, 75) }
 for _, b in D.buildings do -- model, x, y, z, look x, look z, drop, version, pair, signs
 	if near(b[2], b[4]) then
 		local size = D.kit[b[1]]
@@ -210,7 +210,7 @@ if RADIUS == math.huge then -- the lattice tower on its level plot; its feet sta
 	local m = place(kit, "Shin_LatticeTower", cf, root)
 	if m then
 		towerLight(m, "LatticeTower", { A = Color3.fromRGB(107, 26, 204), B = Color3.fromRGB(255, 40, 130), C = Color3.fromRGB(60, 230, 255) })
-		glow(m:FindFirstChild("Windows"), Color3.fromRGB(255, 214, 160), "StreetLight")
+		glow(m:FindFirstChild("Windows"), WINDOWS[1], "StreetLight")
 		glow(m:FindFirstChild("Beacon"), Color3.fromRGB(255, 40, 40), "NeonSign")
 	end
 end

@@ -1,32 +1,37 @@
-# NEXT: Map M4e: warm windows and small fixes in the Shinbaya block. About 15–20 minutes
+# NEXT: Map M4f: the whole of Shinbaya. About 30–40 minutes
 
-Written by the owner's map Claude, 24 Dec 2026, after M4d (`01833b9`). Excellent: the station fix and the lamps are kept. **No import, no BuildRoads. One script, a short check.**
+Written by the owner's map Claude, 24 Dec 2026, after M4e and the tower lights. **The owner tested on his phone: it ran smoothly. He released the rest of the district.** No import, no BuildRoads, no new data: the same script in two steps, with a look at the frame rate in between.
 
-## What changes
-- **Windows warm instead of white:** three darker warm tones, mixed over the buildings (`WINDOWS` at the top of the building part of `BuildShinbaya.luau`).
-- **Fewer shadows:** glowing parts, glass, signs and lines no longer cast any. That should win time on the ring and at the crossing.
-- **Roofs into neighbours:** the walls never overlapped; the glass tower's and the screen building's front roofs reached round the corner. Two shops in the whole district moved up to 5 studs; none left.
-- **Ground spots on the crossing's square:** the terrain under it goes 3 down.
+## What gets built
+| `RADIUS` | Buildings | Signs | Lamps |
+|---|---|---|---|
+| 600 (stands now) | 103 | 125 | 29 |
+| **1200, step 1** | 653 | 967 | 128 |
+| **`math.huge`, step 2** | 1,293 | 2,036 | 329, and `Shin_LatticeTower` at (1692, 2300) |
+
+New in the script: window colours halfway between M4e's values and the darker ones before, because some were still nearly white close up; the lattice tower's windows use them too. Leave the colours as they are this time.
 
 ## Rules
-As before: only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; branch `map-v2`, **pull first**; `src/` untouched; don't publish. **Ask whether M4d was saved**, then back up with the terrain near the crossing: `G:\roblox games\car-game-backups\2026-12-24_M4e_before.rbxm`.
+As before: only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; Rojo with `servePlaceIds`; branch `map-v2`, **pull first**; `src/` untouched; don't publish. A rerun of `BuildShinbaya` replaces only what it made itself. **Ask whether the tower lights were saved**, then back up: `G:\roblox games\car-game-backups\2026-12-24_M4f_before.rbxm`.
 
 ## Steps
-1. Load `Data/shinbaya_buildings.json` again into `Shinbaya1`, `Shinbaya2` … (same pieces under 190,000 characters).
-2. Run `BuildShinbaya.luau` as it is (`RADIUS = 600`). Expected: 103 buildings, 125 signs, 29 lamps, missing: nothing.
-3. **Look at the windows at night** from the crossing, in a narrow street and from the ring. They must read as warm light, cream to soft orange, not white and not as orange as the shops. If they are still white, multiply all three colours by 0.8; if they look like the shops, by 1.15 with a little more blue. Two tries at most; write the final values into the script.
-4. Repair the texture packs of `ShinKit.Shin_LatticeTower` (5 surfaces), if the rate limit lets you. If not, say so.
+1. **Look first**, all 1,293 footprints and the lattice tower's 150 × 150 plot against what stands there (roads, tunnel walls, ramps, pillars, rails, spawn points), without the present `Shinbaya` folder. One box query each, in batches with `task.wait()`, no dense ray grids. Pavement edges about 1 high are fine. If something real stands in a footprint: list it with its position. Up to 20 cases, leave those buildings out (a small skip list at the top of the script) and go on. More than 20: stop and report.
+2. Run with `RADIUS = 1200`. Compare with the table; missing must be nothing.
+3. **Measure** (playtest, night, Studio in front, 5 s each, level 3 and level 21): middle of the crossing, on the ring, a street in the new part. **Go on only if level 3 stays at 55 fps or more and level 21 at 45 or more.** Otherwise stop here, keep this step, save, and report the numbers: I make the buildings lighter then.
+4. Set `RADIUS = math.huge`, run again, measure the same three views and one from the elevated road looking over the district.
+   Expected "ground not as planned": about 11 buildings at the north edge, 1.6 to 2.1 off. The script puts them on the real ground; nothing to do.
 
 ## Checks (only these)
-- Windows, as above. The glass tower at (2238, 858) and the screen building at (1834, 857): nothing pokes into a neighbour.
-- The square: no ground through it, no hole at its edge; one drive across at 45.
-- Station: one run at top speed each way (it was rebuilt).
-- Frame rate, draw calls, triangles and processor time at level 21, night: middle of the crossing and on the ring. Before: 570 draw calls, 1,398,247 triangles; 551, 1,744,079; about 16 ms.
+- **Standing right:** 40 random new buildings: base reaches the ground, no floating, door side not buried by more than 1.5. The three steepest: offices at (3139, −252) and (3135, −188), slim shops at (2901, −264).
+- **Drives at 45:** four new streets, one in each direction from the crossing, and once between the legs of the lattice tower. Also one wide street at 150. Nothing touched.
+- **Lights:** one nightfall. New windows, shops, signs and lamps go on; the lattice tower shows a colour set of `TowerLights` and changes once.
+- **Screens on the towers:** pictures, not plain grey (as in M4e's first playtest).
+- Texture packs: all loaded; retry once if the rate limit stops it, else say so.
 
 ## Finish
-- Screenshots in `Assets/Previews/2026-12-24_map-M4e/`: the same views as M4d's 01, 03, 04, 06 and 11.
-- File → Save. Entry in `Assets/PROGRESS_ASSETS.md`, commit, push to `map-v2`. Report the final window colours and the before/after numbers.
+- Screenshots in `Assets/Previews/2026-12-24_map-M4f/`: crossing, ring, a new wide street, a new narrow street, the lattice tower from the road, from high above, all at night; the one from above by day too.
+- File → Save (ask the owner). Entry in `Assets/PROGRESS_ASSETS.md`, one line in `MAP_WORKFLOW.md`, commit, push to `map-v2`. Report the numbers before and after, parts in all, and anything left out.
 
 ## For later, not now
-- The owner's phone test of docks, bridge and this block. Then the other 1,190 buildings.
-- `tower-lights`: merge after this step, on its own.
+- The owner's second phone test, with the whole district.
+- Roads between the buildings (68 entrances are kept free), street furniture, light and sky for the whole map.
