@@ -1,0 +1,4 @@
+{"name": "Road_CurveMirror", "notes": "Orange round traffic mirror on a post, for tight corners", "kind": "hard", "size_m": [0.9, 0.4, 3.0], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "sheet", "collision": "box"}],
+ "materials": {"sheet": {"texture": "Road_CurveMirror_Colours.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}},
+ "triangles": 300, "lod_triangles": null, "variants": 1, "tags": ["road", "mirror"], "approved": true}

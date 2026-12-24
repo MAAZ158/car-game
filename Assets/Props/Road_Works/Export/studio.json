@@ -1,0 +1,45 @@
+{
+ "prop": "Road_Works",
+ "files": [
+  "Road_Works.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "road",
+  "barrier"
+ ],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Road_Works_Colours.png",
+    "NormalMap": "Road_Works_Colours_Normal.png",
+    "RoughnessMap": "Road_Works_Colours_Rough.png",
+    "MetalnessMap": "Road_Works_Colours_Metal.png"
+   }
+  },
+  "Lamps": {
+   "Material": "Neon",
+   "Color": [
+    219,
+    115,
+    31
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}

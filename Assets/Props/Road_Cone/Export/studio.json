@@ -1,0 +1,35 @@
+{
+ "prop": "Road_Cone",
+ "files": [
+  "Road_Cone_V1.fbx",
+  "Road_Cone_V2.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "road",
+  "cone"
+ ],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Road_Cone_Colours.png",
+    "NormalMap": "Road_Cone_Colours_Normal.png",
+    "RoughnessMap": "Road_Cone_Colours_Rough.png",
+    "MetalnessMap": "Road_Cone_Colours_Metal.png"
+   }
+  }
+ }
+}

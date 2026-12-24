@@ -13,6 +13,17 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 **Next**
 - More props from the list.
 
+## 2026-12-25 — Road_Cone, Road_Works, Road_CurveMirror (branch `props`, Maaz)
+**Done**
+- `Road_Cone` (V1 cone, V2 barrel), `Road_Works` (folding barrier, blank sign, two orange lamps) and `Road_CurveMirror`, after Maaz's four Gemini sheets. Look approved by Maaz. Sizes from `NEW_PROPS_LIST.md`.
+
+**Tested**
+- Factory builds: RESULT PASS for all, 120 / 116, 320 and 274 triangles. Sizes compared in Blender with `Traffic_Taxi`, a 5.2-stud player and 16-stud lanes: they fit.
+- Not tested in Roblox yet.
+
+**Next**
+- Maaz makes next: `Traffic_Bus`, `Traffic_Truck`, `Shin_Billboard`, `Shin_Subway`, `Shin_Capsule`, `Street_PostBox`, `Street_Scooter`. Please leave these to Maaz.
+
 ## 2026-12-25 — Traffic_Taxi built with /quick (branch `props`)
 **Done**
 - `Traffic_Taxi`: old-style boxy taxi, 1.7 x 4.6 x 1.6 m, V1 black, V2 yellow, V3 green. Parts Body (box), Lamps (warm neon, headlights and roof sign), TailLamps (red neon). No brand.

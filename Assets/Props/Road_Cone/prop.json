@@ -1,0 +1,4 @@
+{"name": "Road_Cone", "notes": "V1 road cone, V2 tall barrel, red with white bands", "kind": "hard", "size_m": [[0.4, 0.4, 0.7], [0.6, 0.6, 1.0]], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "sheet", "collision": "none"}],
+ "materials": {"sheet": {"texture": "Road_Cone_Colours.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}},
+ "triangles": 120, "lod_triangles": null, "variants": 2, "tags": ["road", "cone"], "approved": true}
