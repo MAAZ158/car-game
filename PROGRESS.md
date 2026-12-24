@@ -27,6 +27,45 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-24 — New dealerships, step 2 of 7: the missing outsides and the second escalator (branch `dealership-v2`)
+**Done**
+- The 13 missing models are uploaded (private) and in `ServerStorage.DealKit` of CarGame_MapV2: Lodge, Barn, City and Harbour (ground floor,
+  upper floor, roof each) and `Deal_Escalator_V2` (rise 14). The kit now has 29 models. Nothing else in the place changed.
+- `ImportDealKit.luau`: the 13 models and three new picture sets (Lodge, Barn, Harbour: the ids that came with the FBX). City and the escalator
+  use the shared `Sheet`. `japanese()` became `lamps()`, which also serves the three new lamp styles. The import takes about a minute.
+- Backup before: `car-game-backups/2026-12-24_D5_step2_before.rbxm` (`DealKit`, `DealRoom`).
+
+**Tested:** all six styles with one and with four floors, on a temporary stage
+
+| Check | Result |
+|---|---|
+| Heights | PASS: 19.0 / 14.0 for every ground / upper floor, every foot at 0.00 |
+| Seams | PASS by eye. The ray test on `Body` alone finds openings at City, Neon and Japanese where a `Trim` beam or eave covers it, and a 0.02 hairline at the Barn's back wall |
+| Doorway | PASS: 12 rays per building, none hits `Body` |
+| Room | PASS: nothing of `Body` reaches inside, closest 0.07 outside the room |
+| Escalator V2 | PASS: foot on the floor, head at the next floor, same lanes as V1. Not ridden (step 5) |
+| Roof sign | PASS: "ALEX" and names of 20 letters stay in the frame |
+| Day and night | PASS for all six |
+
+**For step 3**
+- **Sign text** (label size; position): Neon 0.94 x 0.66; 0.03, 0.035. All others 0.94 x 0.8; 0.03, 0.1.
+- **Names with spaces** wrap into two lines on some signs. Replacing the space with a no-break space (`\194\160`) keeps one line.
+- **City light lines:** the suggested 255, 190, 110 turns white at night, 200, 120, 70 turns yellow. Pick it in the real game light.
+
+**Seen: grey pictures in the open Studio.** The marble (`Sheet`), the art wall picture and the garage showed grey in the test room, too, though
+they were fine earlier. The same models with the same ids showed correctly in a fresh Studio, so the files are good and no id was changed.
+Probably some pictures failed to load while this Studio was opening; a restart should fix it (not tried in the owner's Studio). Watch for it in
+the phone test and for real players.
+
+**How it was tested:** measurements in a playtest of CarGame_MapV2. Pictures in a second, throwaway Studio with the map's light values copied over,
+so colours can differ slightly from the game. **Not tested:** phone, frame rate, the models on real plots.
+
+`Deal_Ext_Harbour` still has an open "is the look OK for you?" in `ASK_BEFORE_IMPORT.md` on `props`; it was imported because the accepted plan lists it.
+
+**Previews:** `Assets/Previews/2026-12-24_deal-outsides-in-studio/` 01–08.
+
+**Next:** step 3, new buildings and garages on all 36 plots, with the switch.
+
 ## 2026-12-24 — New dealerships, step 1 of 7: the code brought together (branch `dealership-v2`)
 Plan: `DEALERSHIP_V2_PLAN.md`; the owner said yes to all five decisions. Task: `Assets/City/Map/Docs/NEXT.md` (D5).
 

@@ -9,6 +9,9 @@ local IMAGES = { -- CeilingRing_Blossom: the pictures that came with the FBX; th
 	ArtWall_Picture = 97243737467031,
 	ArtWall_Picture_Normal = 139274779676133,
 	ArtWall_Picture_Rough = 78843093250145,
+	Barn = 129507678444901, -- Barn, Harbour and Lodge: also the pictures that came with the FBX
+	Barn_Normal = 70397615354819,
+	Barn_Rough = 121069958261929,
 	CeilingRing_Blossom = 111802033844371,
 	CeilingRing_Blossom_Normal = 128788098946432,
 	CeilingRing_Blossom_Rough = 110306567200936,
@@ -22,6 +25,9 @@ local IMAGES = { -- CeilingRing_Blossom: the pictures that came with the FBX; th
 	Garage_Sheet_Metal = 111052637563549,
 	Garage_Sheet_Normal = 139203100999214,
 	Garage_Sheet_Rough = 109059911628360,
+	Harbour = 129504010506646,
+	Harbour_Normal = 78988181887543,
+	Harbour_Rough = 106969781921815,
 	Kirigaoka = 99305695074875, -- the Kirigaoka sheet, same pictures as in ImportKiriKit.luau
 	Kirigaoka_Normal = 137610455886599,
 	Kirigaoka_Rough = 123220771312633,
@@ -33,6 +39,9 @@ local IMAGES = { -- CeilingRing_Blossom: the pictures that came with the FBX; th
 	LightPanel_Metal = 74993966553663,
 	LightPanel_Normal = 81123791345245,
 	LightPanel_Rough = 108049456189911,
+	Lodge = 108418711059130,
+	Lodge_Normal = 123536127014539,
+	Lodge_Rough = 79888124184516,
 	Lounge_Fabric = 86164363300519,
 	Lounge_Fabric_Normal = 114773912080977,
 	Lounge_Fabric_Rough = 132132039484104,
@@ -58,14 +67,25 @@ local DECOR, HULL = { map = "Sheet" }, { map = "Sheet", fit = "Hull" }
 local GARAGE = { map = "Garage_Sheet", ghost = true }
 local PANEL = { map = "LightPanel", fit = "Box" }
 local SOFA = { map = "Lounge_Fabric", fit = "Hull", tint = TEAL }
-local function japanese(id: number) -- a dealership outside: ground floor, upper floor, roof. BuildDealRoom lights the lamps
+local BOARD = { colour = Color3.fromRGB(19, 17, 16) } -- the blank sign
+local function lamps(id: number, map: string, light: Color3?) -- a dealership outside with lamps: ground floor, upper floor or roof. The builder lights them
 	return {
 		id = id,
-		Body = { map = "Kirigaoka", fit = "PreciseConvexDecomposition" },
-		Trim = { map = "Kirigaoka" },
-		Sign = { colour = Color3.fromRGB(19, 17, 16) },
-		Lamps = { neon = Color3.fromRGB(255, 204, 128) },
-		Cover = { map = "Kirigaoka" },
+		Body = { map = map, fit = "PreciseConvexDecomposition" },
+		Trim = { map = map },
+		Sign = if map == "Kirigaoka" then BOARD else { colour = Color3.fromRGB(13, 13, 14) },
+		Lamps = { neon = light or Color3.fromRGB(255, 204, 128) },
+		Cover = { map = map },
+	}
+end
+local MARBLE, ORANGE = Color3.fromRGB(255, 237, 209), Color3.fromRGB(255, 148, 51)
+local function city(id: number) -- Neon_A stays white here, the builder colours the lines (warm white 255, 190, 110)
+	return {
+		id = id,
+		Body = { map = "Sheet", fit = "PreciseConvexDecomposition", tint = MARBLE },
+		Trim = { map = "Sheet", tint = MARBLE },
+		Sign = BOARD,
+		Neon_A = { neon = WHITE },
 	}
 end
 local function neon(id: number) -- the same three pieces for Shinbaya. BuildDealRoom colours the lines
@@ -73,22 +93,38 @@ local function neon(id: number) -- the same three pieces for Shinbaya. BuildDeal
 		id = id,
 		Body = { map = "Shinbaya", fit = "PreciseConvexDecomposition" },
 		Trim = { map = "Shinbaya" },
-		Sign = { colour = Color3.fromRGB(19, 17, 16) },
+		Sign = BOARD,
 		Neon_A = { neon = WHITE },
 		Neon_B = { neon = WHITE },
 	}
+end
+local function escalator(id: number)
+	return { id = id, Side_L = HULL, Side_R = HULL, Under = DECOR, Glass = { map = "Escalator_Glass", clear = true }, Gold = { neon = Color3.fromRGB(255, 189, 76) } }
 end
 local MODELS = {
 	Deal_Ext_Neon_V1 = neon(119415512208314),
 	Deal_Ext_Neon_V2 = neon(87687350063639),
 	Deal_Ext_Neon_V3 = neon(101583460105368),
-	Deal_Ext_Japanese_V1 = japanese(127450904234642),
-	Deal_Ext_Japanese_V2 = japanese(137406276824891),
-	Deal_Ext_Japanese_V3 = japanese(75319737107236),
+	Deal_Ext_Japanese_V1 = lamps(127450904234642, "Kirigaoka"),
+	Deal_Ext_Japanese_V2 = lamps(137406276824891, "Kirigaoka"),
+	Deal_Ext_Japanese_V3 = lamps(75319737107236, "Kirigaoka"),
+	Deal_Ext_Lodge_V1 = lamps(72513174197086, "Lodge"),
+	Deal_Ext_Lodge_V2 = lamps(85076185794478, "Lodge"),
+	Deal_Ext_Lodge_V3 = lamps(82712369448706, "Lodge"),
+	Deal_Ext_Barn_V1 = lamps(140407627563493, "Barn"),
+	Deal_Ext_Barn_V2 = lamps(80886692074350, "Barn"),
+	Deal_Ext_Barn_V3 = lamps(101208619583420, "Barn"),
+	Deal_Ext_Harbour_V1 = lamps(105603171245108, "Harbour", ORANGE),
+	Deal_Ext_Harbour_V2 = lamps(82331423835351, "Harbour", ORANGE),
+	Deal_Ext_Harbour_V3 = lamps(108699594813323, "Harbour", ORANGE),
+	Deal_Ext_City_V1 = city(101100339278825),
+	Deal_Ext_City_V2 = city(99295915654597),
+	Deal_Ext_City_V3 = city(73389421101977),
 	Deal_Reception = { id = 93461820386219, Body = { map = "Sheet", fit = "PreciseConvexDecomposition" }, Light = glow(14, 0.7) },
 	Deal_ArtWall = { id = 109953131508722, Body = { map = "Sheet", fit = "Box" }, Picture = { map = "ArtWall_Picture" }, Light = glow(14, 0.6) },
 	Deal_Platform_V1 = { id = 94752949909733, Slab = HULL, Bronze = DECOR, Light = glow(16, 0.6) },
-	Deal_Escalator_V1 = { id = 134229312139393, Side_L = HULL, Side_R = HULL, Under = DECOR, Glass = { map = "Escalator_Glass", clear = true }, Gold = { neon = Color3.fromRGB(255, 189, 76) } },
+	Deal_Escalator_V1 = escalator(134229312139393),
+	Deal_Escalator_V2 = escalator(96983861431312), -- rise 14, for the upper floors
 	Deal_LightPanel_V1 = { id = 135752021375668, Panel = PANEL },
 	Deal_LightPanel_V2 = { id = 76212261285159, Panel = PANEL },
 	Deal_Garage = {
