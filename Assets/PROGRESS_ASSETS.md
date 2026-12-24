@@ -3,6 +3,19 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — Deal_Statue draft (branch `props`)
+**Done**
+- `Deal_Statue`: white marble sports car on a rock, half covered by a stone cloth, last of the eight dealership models. Made again from scratch after the first draft did not look like the picture: detailed car, simulated cloth, details baked onto a light mesh. Look approved by Maaz.
+
+**Tested**
+- Factory draft build: RESULT PASS, 2,863 triangles.
+
+**Problems**
+- **The footprint is 6 x 9.5 studs, the plan says 6 x 6.** The final build and export wait for the owner's yes: question in `ASK_BEFORE_IMPORT.md`.
+- Not tested in Roblox or on a phone; the FBX was not imported again yet. The private words check was skipped: `.claude/guard-private.txt` is missing on this PC.
+
+**Previews:** `Previews/2026-12-24_deal-statue/`. **Next:** the owner's answer about the size, then the final build.
+
 ## 2026-12-24 — Deal_CeilingRing built (branch `props`)
 **Done**
 - `Deal_CeilingRing`: bronze ceiling ring with warm light and five hanging blossom branches, seventh of the eight dealership models. Look approved by Maaz, exported.

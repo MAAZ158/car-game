@@ -1,0 +1,20 @@
+{
+ "name": "Deal_Statue",
+ "notes": "white marble statue: an invented sports car, nose up on a rock, half covered by a stone cloth, on a marble base",
+ "kind": "hard",
+ "size_m": [1.68, 2.70, 1.67],
+ "pivot": "foot",
+ "front": "-Y",
+ "parts": [
+  {"name": "Base", "material": "marble", "collision": "box"},
+  {"name": "Statue", "material": "marble", "collision": "none"}
+ ],
+ "materials": {
+  "marble": {"texture": "Deal_Statue.png", "colour": [1, 1, 1], "normal": 1}
+ },
+ "triangles": 3000,
+ "lod_triangles": null,
+ "variants": 1,
+ "tags": [],
+ "approved": false
+}
