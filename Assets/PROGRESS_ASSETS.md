@@ -3,6 +3,20 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — Two beach props built (branch `props`)
+**Done**
+- `Beach_LifeguardTower` and `Beach_UmbrellaSet` after Maaz's two pictures, four colours each (one mesh, swapped colour maps). Look approved by Maaz, exported.
+- Maaz's idea for Yuhi Beach: these two, the ice cream and hot dog carts, and festival lantern poles. Nothing more: players mostly drive.
+
+**Tested**
+- Factory builds: RESULT PASS, 794 and 588 triangles. Both FBX files were imported again: parts, size and UVs are right.
+
+**Problems**
+- Number and places are open: question in `ASK_BEFORE_IMPORT.md`.
+- Not tested in Roblox or on a phone (climbing the ladder, chair collision). The private words check was skipped: `.claude/guard-private.txt` is missing on this PC.
+
+**Previews:** `Previews/2026-12-24_beach-lifeguardtower/`, `Previews/2026-12-24_beach-umbrellaset/`. **Next:** the owner's answer on the beach.
+
 ## 2026-12-24 — Shin_Station built (branch `props`)
 **Done**
 - The owner answered the open questions, so `Shin_Station` (number 11 of the Shinbaya list) is finished and exported. The extra parts `Glass` and `Trim` stay.

@@ -1,0 +1,46 @@
+{
+ "name": "Beach_UmbrellaSet",
+ "notes": "beach umbrella with two sun loungers and a small table; one mesh, four colour maps",
+ "kind": "hard",
+ "size_m": [
+  2.75,
+  2.8,
+  2.72
+ ],
+ "pivot": "base_centre",
+ "front": "-Y",
+ "parts": [
+  {
+   "name": "Chairs",
+   "material": "sheet",
+   "collision": "hull"
+  },
+  {
+   "name": "Umbrella",
+   "material": "sheet",
+   "collision": "none"
+  }
+ ],
+ "materials": {
+  "sheet": {
+   "texture": "Beach_UmbrellaSet.png",
+   "versions": [
+    "Beach_UmbrellaSet_Red.png",
+    "Beach_UmbrellaSet_Turquoise.png",
+    "Beach_UmbrellaSet_Pink.png"
+   ],
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "normal": 0.5,
+   "rough": 0.6
+  }
+ },
+ "triangles": 800,
+ "lod_triangles": null,
+ "variants": 1,
+ "tags": [],
+ "approved": true
+}

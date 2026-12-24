@@ -1,0 +1,51 @@
+{
+ "prop": "Beach_LifeguardTower",
+ "files": [
+  "Beach_LifeguardTower.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "PreciseConvexDecomposition",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Beach_LifeguardTower.png",
+    "NormalMap": "Beach_LifeguardTower_Normal.png",
+    "RoughnessMap": "Beach_LifeguardTower_Rough.png"
+   },
+   "ColorMapVersions": [
+    "Beach_LifeguardTower_Red.png",
+    "Beach_LifeguardTower_Blue.png",
+    "Beach_LifeguardTower_Yellow.png"
+   ]
+  },
+  "Light": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    214,
+    160
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "Light": {
+    "type": "PointLight",
+    "range": 30,
+    "brightness": 1.5
+   }
+  }
+ }
+}

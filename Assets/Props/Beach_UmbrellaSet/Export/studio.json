@@ -1,0 +1,56 @@
+{
+ "prop": "Beach_UmbrellaSet",
+ "files": [
+  "Beach_UmbrellaSet.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Chairs": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Beach_UmbrellaSet.png",
+    "NormalMap": "Beach_UmbrellaSet_Normal.png",
+    "RoughnessMap": "Beach_UmbrellaSet_Rough.png"
+   },
+   "ColorMapVersions": [
+    "Beach_UmbrellaSet_Red.png",
+    "Beach_UmbrellaSet_Turquoise.png",
+    "Beach_UmbrellaSet_Pink.png"
+   ]
+  },
+  "Umbrella": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Beach_UmbrellaSet.png",
+    "NormalMap": "Beach_UmbrellaSet_Normal.png",
+    "RoughnessMap": "Beach_UmbrellaSet_Rough.png"
+   },
+   "ColorMapVersions": [
+    "Beach_UmbrellaSet_Red.png",
+    "Beach_UmbrellaSet_Turquoise.png",
+    "Beach_UmbrellaSet_Pink.png"
+   ]
+  }
+ }
+}

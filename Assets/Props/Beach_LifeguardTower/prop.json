@@ -1,0 +1,59 @@
+{
+ "name": "Beach_LifeguardTower",
+ "notes": "lifeguard tower for the beach; one mesh, four colour maps",
+ "kind": "hard",
+ "size_m": [
+  3.32,
+  4.1,
+  4.95
+ ],
+ "pivot": "foot",
+ "front": "-Y",
+ "parts": [
+  {
+   "name": "Body",
+   "material": "sheet",
+   "collision": "precise"
+  },
+  {
+   "name": "Light",
+   "material": "glow",
+   "collision": "none",
+   "neon": true,
+   "light": {
+    "type": "PointLight",
+    "range": 30,
+    "brightness": 1.5
+   }
+  }
+ ],
+ "materials": {
+  "sheet": {
+   "texture": "Beach_LifeguardTower.png",
+   "versions": [
+    "Beach_LifeguardTower_Red.png",
+    "Beach_LifeguardTower_Blue.png",
+    "Beach_LifeguardTower_Yellow.png"
+   ],
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "normal": 0.5,
+   "rough": 0.6
+  },
+  "glow": {
+   "colour": [
+    1,
+    0.8392,
+    0.6275
+   ]
+  }
+ },
+ "triangles": 1500,
+ "lod_triangles": null,
+ "variants": 1,
+ "tags": [],
+ "approved": true
+}
