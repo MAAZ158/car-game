@@ -3,6 +3,20 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — Deal_Ext_Lodge built, cover for both dealership outsides (branch `props`)
+**Done**
+- `Deal_Ext_Lodge`: second of the six dealership outsides, three stacking pieces with stone corners, timber and a gable roof, after Maaz's picture. Own small texture sheet. Look approved by Maaz.
+- New part `Cover` in `Deal_Ext_Lodge` and `Deal_Ext_Japanese` (exported again): closes the floors from above, leaves the escalators' opening free.
+
+**Tested**
+- Factory build: RESULT PASS for all six pieces. Lodge 1,065 / 1,015 / 1,546, Japanese 649 / 1,195 / 1,731 triangles (limits 2,000 / 1,200 / 2,500). Room, glass areas, door and escalator opening checked with numbers. All six FBX files imported again: parts, sizes and triangles right.
+
+**Problems**
+- `Cover` lies inside the room's outline, against the plan's wording, but within the height of the floor slab: question in `ASK_BEFORE_IMPORT.md`.
+- The private words check was skipped: `.claude/guard-private.txt` is missing on this PC. Not tested in Roblox or on a phone.
+
+**Previews:** `Previews/2026-12-24_deal-ext-lodge/`, `Previews/2026-12-24_deal-ext-japanese/`. **Next:** the other four styles, when pictures are there.
+
 ## 2026-12-24 — Deal_Ext_Japanese built (branch `props`)
 **Done**
 - `Deal_Ext_Japanese`: first of the six dealership outsides, three stacking pieces (ground floor, upper floor, roof with sign), after Maaz's picture and the sizes in `DEALERSHIP_EXTERIORS.md`. Look approved by Maaz.

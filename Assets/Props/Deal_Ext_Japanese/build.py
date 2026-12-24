@@ -4,7 +4,7 @@
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_KiriLamps"))
 import kit
 from kit import *
-kirigaoka_sheet(); B, T, G, W = Faces(), Faces(), Faces(), Faces()     # Body, Trim, Sign, Lamps
+kirigaoka_sheet(); B, T, G, W, C = Faces(), Faces(), Faces(), Faces(), Faces()     # Body, Trim, Sign, Lamps, Cover
 def S(reg, a, b): return sheet_uv(reg, a, min(max(b, 0), 1)) if REGIONS[reg][4] else sheet_uv(reg, .5, .5)
 kit.S = S
 IX, IY = 7.31, 11.26                                                   # nothing nearer to the room than this
@@ -123,7 +123,7 @@ def eaves(rs, rf, rb, zt, curve, bands, back):
         q = lambda y: V(s*XE, y, ZE+lift(min(y+YE, yb-y if back else 99), 0)); inn = lambda y: V(s*7.55, max(y, -11.48) if y < 11.28 or not back else 11.28, zi)
         for a, b in zip(ysd, ysd[1:]): under(q(a), q(b), inn(a), inn(b), X*s)
         if not back: T.add([V(s*XE, yb, .15), V(s*XE, yb, ZE), V(s*hx(1), yb, zt), V(s*hx(1), yb, zi), V(s*7.55, yb, zi)], flat("flat_brown", 5), Y)
-        for k in range(33 if back else 13): y = -11.2+k*(.70 if back else 1.86); raft(q(y)-Z*.15, V(s*7.55, y, zi), X*s)
+        for k in range(33 if back else 12): y = -11.2+k*(.70 if back else 2.03); raft(q(y)-Z*.15, V(s*7.55, y, zi), X*s)
     for P, n, yi in ends if not back else ends[:1]:
         for k in range(23 if back else 13): x = -7.2+k*(14.4/22 if back else 1.2); raft(P(x, 0)-Z*.15, V(x, yi, zi), n)
     # hip ridges with a curled end tile
@@ -135,24 +135,29 @@ def raft(o, i, n):
     w = n.cross(Z)*.055; o = o-n*.05+Z*.03
     T.add([o-w-Z*.10, o+w-Z*.10, i+w-Z*.04, i-w-Z*.04], [S("light_planks", x, y) for x, y in ((.03, .3), (.15, .3), (.15, .9), (.03, .9))], -Z); T.add([o-w-Z*.10, o+w-Z*.10, o+w, o-w], flat("flat_beige", 4), n)
 
+def cover(z):
+    """thin boarded deck just under the top of a floor, inside the 0.28 m the game's own floor slab takes; the escalators' opening stays free"""
+    hx, h0, h1 = 2.0, 3.32, 8.44
+    for x0, x1, y0, y1 in ((-7.5, 7.5, -11.32, h0), (-7.5, 7.5, h1, 11.4), (-7.5, -hx, h0, h1), (hx, 7.5, h0, h1)):
+        for h, d in ((z, Z), (z-.008, -Z)): C.add([V(x0, y0, h), V(x1, y0, h), V(x1, y1, h), V(x0, y1, h)], [S("light_planks", x, b) for x, b in ((x0, .3), (x1, .3), (x1, .98), (x0, .98))], d)
 def plaque(w, z0, z1, y):
     """blank dark board"""
     G.beam((0, y, z0), (0, y, z1), (w, .08), strip="flat_black", up=Y)
 
 if VARIANT == 1:
-    frame(.16, 4.87, 5.32, True); lanterns(4.02, 4.78, 5.02, 5.10)
+    frame(.16, 4.87, 5.32, True); lanterns(4.02, 4.78, 5.02, 5.10); cover(5.30)
     for s in (-1, 1):
         a = lambda u, v: sorted((s*u, s*v)); out, inn = ("R", "L") if s > 0 else ("L", "R")
-        x0, x1 = a(6.40, OX); C = "concrete"                            # stone feet; the lowest points are alike at the front and back so that the pivot is the middle of the room
-        box(B, x0, x1, OF, -IY, .012, .16, "FBLRT", reg=C); B.add([(x0, OF, .012), (x1, OF, .012), (x1, -OB, 0), (x0, -OB, 0)], flat("flat_grey", 4), -Z)
-        box(B, *a(IX, OX), GLASS_END, OB, 0, .16, "FBT"+out+inn, reg=C)
+        x0, x1 = a(6.40, OX); CON = "concrete"                           # stone feet; the lowest points are alike at the front and back so that the pivot is the middle of the room
+        box(B, x0, x1, OF, -IY, .012, .16, "FBLRT", reg=CON); B.add([(x0, OF, .012), (x1, OF, .012), (x1, -OB, 0), (x0, -OB, 0)], flat("flat_grey", 4), -Z)
+        box(B, *a(IX, OX), GLASS_END, OB, 0, .16, "FBT"+out+inn, reg=CON)
         box(B, *a(2.48, 2.72), -11.62, -IY, 0.012, 4.87, "FBLR", 1)      # slim posts
         box(T, *a(1.26, 1.44), PF, -IY, .012, 3.40, "FBLR", 1)
     box(B, -IX, IX, 11.28, OB, .012, .16, "BT", reg="concrete")
     box(T, -2.74, 2.74, OF, -IY, 3.38, 3.64, "FBLRTU", 1)   # the door's head beam, from slim post to slim post
     plaque(2.1, 3.70, 4.14, -11.66); box(T, -1.17, 1.17, -11.62, -11.52, 3.64, 4.20, "FBLRT", MID)
 if VARIANT == 2:
-    frame(.45, 3.60, 3.92, False); lanterns(2.25, 3.12, 3.42, 3.76)
+    frame(.45, 3.60, 3.92, False); lanterns(2.25, 3.12, 3.42, 3.76); cover(3.90)
     for s in (-1, 1):
         a = lambda u, v: sorted((s*u, s*v)); out, inn = ("R", "L") if s > 0 else ("L", "R")
         box(B, *a(2.48, 2.72), -11.62, -IY, .6, 3.60, "FBLR", 1)
@@ -163,6 +168,7 @@ if VARIANT == 3:
     RS, RF, RB, ZT = 2.9, 3.6, 3.2, 3.05; h = eaves(RS, RF, RB, ZT, .38, [0, .5, 1], True); xr, y0, y1 = XE-RS, -YE+RF, OB-RB
     for s in (-1, 1): box(B, *sorted((s*IX, s*7.60)), -OB, OB, 0, .16, "FBULR", MID)      # plate the roof stands on
     box(B, -IX, IX, -OB, -IY, 0, .16, "FBU", MID); box(B, -IX, IX, IY, OB, 0, .16, "FBU", MID)
+    C.add([(-7.5, -11.4, .02), (7.5, -11.4, .02), (7.5, 11.4, .02), (-7.5, 11.4, .02)], [S("light_planks", x, b) for x, b in ((-7.5, .3), (7.5, .3), (7.5, .98), (-7.5, .98))], -Z)      # ceiling under the roof
     ym = (y0+y1)/2; r0, r1 = V(0, y0+4, ZT+.33), V(0, y1-4, ZT+.33); c = [V(x, y, ZT-.02) for x, y in ((-xr, y0), (xr, y0), (xr, y1), (-xr, y1))]      # low hip on top, hidden from the street by the ridges
     k = 4/14/.4
     for q, ax in (((c[0], c[1], r0), 0), ((c[2], c[3], r1), 0), ((c[1], c[2], r1, r0), 1), ((c[3], c[0], r0, r1), 1)): T.add(q, [S("roof", p[ax]*k, (.05 if p.z < ZT+.1 else .95)) for p in q], Z)
@@ -177,4 +183,4 @@ if VARIANT == 3:
         p = V(s*1.6, y0-.62, 3.40); B.beam((s*1.6, y0-.1, 3.36), (s*1.6, y0-.74, 3.36), (.05, .05), strip="flat_black"); W.beam(p-X*.22, p+X*.22, (.12, .08), strip="flat_black"); W.wire(p, V(s*1.6, y0-.62, 3.36), V(s*1.6, y0, 3.36), V(0, y0, 3.36))
 def weld(o):
     bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4]); bm.to_mesh(o.data); bm.free(); return o
-for name, F in (("Body", B), ("Trim", T), ("Sign", G), ("Lamps", W)): part(name, [weld(F.obj(name))])
+for name, F in (("Body", B), ("Trim", T), ("Sign", G), ("Lamps", W), ("Cover", C)): part(name, [weld(F.obj(name))])

@@ -9,7 +9,8 @@
     {"name": "Body",  "material": "sheet", "collision": "precise"},
     {"name": "Trim",  "material": "sheet", "collision": "none"},
     {"name": "Sign",  "material": "sign",  "collision": "none"},
-    {"name": "Lamps", "material": "lamp",  "collision": "none", "neon": true}
+    {"name": "Lamps", "material": "lamp",  "collision": "none", "neon": true},
+    {"name": "Cover", "material": "sheet", "collision": "none"}
   ],
   "materials": {
     "sheet": {"texture": "Kirigaoka_Sheet.png", "versions": ["Kirigaoka_Sheet_B.png", "Kirigaoka_Sheet_C.png"], "colour": [1, 1, 1]},
