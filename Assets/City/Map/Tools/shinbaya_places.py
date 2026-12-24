@@ -10,7 +10,7 @@ def yard(n,b,c,Rr):
 def rect(n,c,w,d,a):
     k,s=math.cos(math.radians(a)),math.sin(math.radians(a));q=Polygon([(c[0]+k*i*w/2-s*j*d/2,c[1]+s*i*w/2+k*j*d/2) for i,j in((-1,-1),(1,-1),(1,1),(-1,1))]);out.append(dict(n=n,k='rect',c=c,size=[w,d],a=a,p=[[round(x,1),round(z,1)] for x,z in q.exterior.coords]));print(n,'to buildings',round(q.distance(A),1),'to lane',round(q.distance(lane),1),'to street',round(q.distance(g['paved']),1));return q
 hub=yard('City centre',22,(1956,568),130)
-yard('Night market',17,(1902,1788),130);yard('Drift yard',90,(3066,829),170);yard('Blossom garden',23,(1629,453),150);yard('Car park',66,(3227,224),140);yard('Car park',34,(1062,1590),150)
+yard('Night market',17,(1902,1788),130);yard('Drift yard',90,(3066,829),170);yard('Blossom garden',23,(1629,453),150);yard('Car park',34,(1062,1590),150)
 rect('Parking garage',(2040,1562),150,100,0);rect('Basketball 1',(2237,446),104,60,0);rect('Basketball 2',(919,921),104,60,170)
 # convenience store in the city centre: largest margin
 best=None

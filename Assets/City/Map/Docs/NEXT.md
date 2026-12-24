@@ -1,23 +1,27 @@
-# NEXT: D5: the new dealerships in the game code
+# NEXT: N1: lanes and courtyards between the buildings of Shinbaya. About 25 minutes
 
-Written by the owner's map Claude, 24 Dec 2026, after `DEALERSHIP_V2_PLAN.md` (`c251d89`). **The plan is excellent and accepted from the technical side, with the notes below. Start only after the owner has said yes to it in the chat and answered the five decisions.** If he says "yes to all", your recommendations hold.
+Written by the owner's map Claude, 25 Dec 2026. The owner approved the plan (`Assets/Previews/2026-12-25_shinbaya-lanes-plan/`). This builds the yellow lanes and paves the coloured courtyards. **Not yet:** train, parking garage, courts, store, props; their models come first.
 
-## How to work
-- Branch `dealership-v2` from `map-v2`. The seven steps of the plan in order, **one step per run**: build, test, commit, push, entry in `PROGRESS.md`, report in five simple lines what to look at, then stop. The friend looks at it and says "next step". He can do all seven without the map Claude.
-- **Here `src/` may be changed,** only on `dealership-v2` and only the files the plan names. Place edits only in CarGame_MapV2 (101347881120570), with a backup before steps 2 and 3. **STOP** if `PlaceId == 118121598057756`. Never publish. `Config.Dealership.New` stays `false` in what is pushed until the owner has tested; switch it on in Studio for tests.
-- If a step takes more than about 30 minutes or a test fails twice: commit what works, write down what doesn't, stop and tell the friend.
+## Rules
+Only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; Rojo with `servePlaceIds`; branch `map-v2`, **pull first**; `src/` untouched; don't publish. Ask whether the last work was saved. Back up `City` without terrain: `G:\\roblox games\\car-game-backups\\2026-12-25_N1_before.rbxm`. Terrain is not changed.
 
-## Notes on the plan
-1. **Phone earlier.** The phone is the biggest unknown, so don't leave it to step 7: after step 3 (36 shells) and after step 5 (floors) the owner or the friend takes a short phone look. If it is slow, stop there. Order for making it lighter: slim show cars, no lamps on upper floors, interiors only for plots within about 600 studs of the player, simpler show cars.
-2. **Slim show cars (step 4):** keep everything `CarLook` paints (body, rims, headlights, underglow) and everything with a `SurfaceAppearance`; compare one car before and after from all sides. Do it once per car model and look, and copy the slim one; don't slim 480 cars one by one. Keep the display cars `Atomic`.
-3. **Building all shells at start (step 3):** in portions with `task.wait()`, but plots may only be given out when their shell is finished. A player who joins in the first seconds must wait, not spawn at nothing.
-4. **Dark and closed (step 3):** a free dealership has no lamps, no `NeonSign` or `StreetLight` tag, and a plain closed door; name sign empty. The outside stays visible by day.
-5. **Free spots (step 3, your finding 3):** at least four fixed spots, all on the player's own plot, tested with the longest car. None in front of the entrance or on the carpet.
-6. **New cars from branch `cars`:** they come later and may be larger. Write the free sizes into `Config` or a comment: lane 10.9 wide between bench and glass at the narrowest usable line, opening 11.2 high, platform 18 x 10. The car side checks against that.
-7. **Statue (step 5):** it stands under the high end of the escalators. When floor 2 isn't bought, the space above it is simply ceiling. The blossom garden model comes later; until then a plain round stone flower bed made of parts is enough, no empty floor.
-8. **Seats:** a player who sits when the owner leaves must stand up before anything is destroyed (you have it for upstairs; the same goes for the ground floor).
-9. **Player number (decision 5):** the value is set on the Roblox website by the place's owner, not by code. Tell the friend where, he does it himself.
-10. The way back (`New = false`) is tested at the end of **every** step from 3 on, not only once.
+## Steps
+1. Put `Data/shinbaya_lanes.json` as text into `ServerStorage.MapV2Data.ShinbayaLanes` (StringValue, 24 KB).
+2. **Test piece:** `Tools/BuildShinbayaLanes.luau` with `ONLY = { "L90", "Drift yard" }`. Look at both street mouths, the edges of the yard and the surface. Fix what is general (heights, flicker) in the script, then go on.
+3. `ONLY = nil`. Expected: 30 lanes, 5 courtyards, about 2,300 parts, 114 manholes, about 2 street lamps taken out. In my test on the height data no courtyard needs more than 0.9 between highest and lowest ground.
 
-## For later, not now
-- The colour shop's new look, the garden, the normal place. All need the owner.
+The script measures the ground itself: highest point across the lane plus 0.12. It ignores everything of BuildShinbaya and whatever is more than 3 above the ground (elevated road). **If a road, pavement or wall part disturbs the measuring, exclude it by name and tell me.**
+
+## Checks (only these)
+- **Mouths:** all 60: from the street into the lane without a hard kerb. Steepest piece at most 17 %.
+- **Drives** with the widest car (Kaze): 8 lanes in both directions at 45, among them L13 (between the legs of the lattice tower), L57, L81 and L14 (sharpest bends); L90 through the drift yard at 80. Nothing touched, no jolt, no gap at bends.
+- No building stands in a lane, no lamp, sign or pillar either: one box query per lane piece, 20 wide, 10 high.
+- No flicker where slabs overlap; lines and manholes visible, not floating.
+- Edges: list every place where the lane lies more than 1.5 above the ground beside it.
+- Frame rate at night, level 3 and 21, 5 s: in L57 and in the city centre courtyard (block 22).
+
+## Finish
+Screenshots in `Assets/Previews/2026-12-25_shinbaya-lanes/`: drift yard, lane between two towers by night, tower legs, one mouth, from above. File → Save (ask the owner). Entry in `Assets/PROGRESS_ASSETS.md`, one line in `MAP_WORKFLOW.md`, commit, push to `map-v2`. Report.
+
+## For later
+N2: lamps, vending machines, phone booths, power poles, food carts, cherry trees, cones and tyre walls from the finished props. N3: garage, store, courts. N4: railway track, then the train.
