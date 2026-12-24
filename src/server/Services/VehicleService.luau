@@ -28,7 +28,7 @@ local flipCooldown: { [Player]: number } = {}
 -- that screen and get the lag-dependent engine answer anyway.
 local function setupCollisionGroups()
 	local hulls = { "CarHull", "CarHullMine", "CarHullDriven" }
-	for _, name in { "CarBody", "Characters", "CharactersSeated", table.unpack(hulls) } do
+	for _, name in { "CarBody", "Characters", "CharactersSeated", "CarDoor", table.unpack(hulls) } do
 		if not PhysicsService:IsCollisionGroupRegistered(name) then
 			PhysicsService:RegisterCollisionGroup(name)
 		end
@@ -45,7 +45,12 @@ local function setupCollisionGroups()
 		end
 	end
 	PhysicsService:CollisionGroupSetCollidable("CarHullMine", "CarHullDriven", false)
+	-- CarDoor: the invisible wall in a new dealership's entrance (DealershipKit) stops cars only.
+	for _, name in { "Default", "Characters", "CharactersSeated" } do
+		PhysicsService:CollisionGroupSetCollidable("CarDoor", name, false)
+	end
 end
+setupCollisionGroups() -- at require time: dealerships are built before this service's Init may run
 
 local function groupCharacter(character: Instance?, group: string)
 	for _, part in character and character:GetDescendants() or {} do
@@ -281,7 +286,8 @@ end
 local function onGround(model: Model, cframe: CFrame): CFrame
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
-	local exclude = { carsFolder }
+	-- Cars on show too: a car put up for sale is placed while its show copy still stands there.
+	local exclude = { carsFolder, workspace:FindFirstChild("Showrooms"), workspace:FindFirstChild("Listings") }
 	for _, p in Players:GetPlayers() do
 		table.insert(exclude, p.Character)
 	end
@@ -366,6 +372,15 @@ local function build(carId: string, cframe: CFrame, ownerUserId: number?, state:
 	model.Parent = carsFolder
 
 	local seat = model:FindFirstChildWhichIsA("VehicleSeat", true)
+	local seatOffset = model:GetAttribute("SeatOffset")
+	if seat and typeof(seatOffset) == "Vector3" then
+		-- Mesh cars: the DriveSeat stays the car's centre, the driver sits on the modelled seat behind the wheel.
+		seat.ChildAdded:Connect(function(child)
+			if child.Name == "SeatWeld" and child:IsA("Weld") then
+				child.C0 = CFrame.new(seatOffset) * child.C0
+			end
+		end)
+	end
 	if seat then
 		-- Enter by prompt: the seat is enclosed by the body, so walking into it never seats you.
 		-- Only the owner (OwnerUserId) can drive; others take cars through the steal flow. Clients hide the prompt on
@@ -427,6 +442,41 @@ function VehicleService.ApplyLook(model: Model, look: { [string]: number? }?)
 	CarLook.Apply(model, look)
 end
 
+local showCars: { [string]: Model } = {} -- car id -> its slimmed copy, made once
+
+-- A copy of the car with only what shows or is solid: about 30 of its 430-490 objects. Springs, hinges, scripts, values,
+-- sounds and touch controls go; the wheels stay (onGround measures them).
+local function slimCopy(carId: string, template: Model): Model
+	local slim = showCars[carId]
+	if slim then
+		return slim:Clone()
+	end
+	slim = template:Clone()
+	CarLook.AddRims(slim)
+	local keep: { [Instance]: boolean } = {}
+	for _, d in slim:GetDescendants() do
+		if d:IsA("BasePart") and (d.Transparency < 1 or d.CanCollide or d == slim.PrimaryPart) then
+			d.Anchored = true
+			if d:IsA("Seat") or d:IsA("VehicleSeat") then
+				d.Disabled = true
+			end
+			local node: Instance = d
+			while node ~= slim do -- the folders and parts it sits in stay too
+				keep[node] = true
+				node = node.Parent :: Instance
+			end
+		end
+	end
+	for _, d in slim:GetDescendants() do
+		local look = d:IsA("SurfaceAppearance") or d:IsA("DataModelMesh") or d:IsA("Decal") -- no headlight beams: 16 cars would light a showroom up white
+		if not keep[d] and not (look and keep[d.Parent :: Instance]) then
+			d:Destroy()
+		end
+	end
+	showCars[carId] = slim
+	return slim:Clone()
+end
+
 -- A listed car on a display spot (Phase 7). Not a car anyone can use: no A-Chassis scripts, every part anchored, every
 -- seat disabled, attribute Listed. Returned unparented: the caller adds its board and prompt, then parents it to
 -- workspace.Listings (never workspace.Cars, so stealing, crashes and the parked-car upkeep never see it).
@@ -438,18 +488,7 @@ function VehicleService.BuildDisplay(carId: string, cframe: CFrame, look: { [str
 	if not template then
 		return nil
 	end
-	local model = template:Clone()
-	CarLook.AddRims(model)
-	for _, d in model:GetDescendants() do
-		if d:IsA("BaseScript") then
-			d:Destroy()
-		elseif d:IsA("BasePart") then
-			d.Anchored = true
-			if d:IsA("Seat") or d:IsA("VehicleSeat") then
-				d.Disabled = true
-			end
-		end
-	end
+	local model = slimCopy(carId, template)
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	model:SetAttribute("CarId", carId)
 	model:SetAttribute("Rarity", car.Rarity)
@@ -525,7 +564,6 @@ function VehicleService.Init()
 	carsFolder = workspace:FindFirstChild("Cars") or Instance.new("Folder")
 	carsFolder.Name = "Cars"
 	carsFolder.Parent = workspace
-	setupCollisionGroups()
 
 	local function onPlayer(player: Player)
 		player.CharacterAdded:Connect(setCharacterGroup)

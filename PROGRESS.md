@@ -27,6 +27,234 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-25 — Staff menu: close button shows an X on phones (branch `dealership-v2`)
+**Done**
+- The close button used the sign ✕, which Roblox's font doesn't have, so it showed an empty box. It is now a plain letter X, like in the pad.
+- **Other menus:** ✕ was used nowhere else. 58 other signs and emoji used in the menus were drawn in both menu fonts, and all of them show.
+
+**Tested** (CarGame_MapV2, solo, simulated Galaxy A06): the X shows and a click on it closes the menu. Picture: `Assets/Previews/2026-12-25_staff-menu-close/`.
+- **Not tested:** a real phone.
+
+**Next:** the owner's big test on phones (STOP 2). `New` and `TestSave` stay `false` here; they are on only in the open CarGame_MapV2.
+
+## 2026-12-25 — New dealerships, step 7 of 7: 30 full dealerships, guide text, update note (branch `dealership-v2`, pipeline line E)
+**Done**
+- **Guide "Floors & staff":** with the new dealerships it says that one escalator goes up and the one next to it down, and that staff works at your reception.
+- **Update note** "Brand-new dealerships!" in SORA. Both show only while `Config.Dealership.New` is on, because the old dealerships still have stairs.
+- `Config.Dealership.New` and `TestSave` are pushed as `false`; only D19 is blocked.
+
+**Tested** (CarGame_MapV2; 30 dealerships in all six styles, each with four floors, 16 slim cars and the colour shop; 29 were built by script, one belonged to a real test player)
+
+| Check | 1 dealership | 30 dealerships |
+|---|---|---|
+| Joining, until floors and all 16 cars stand | 0.2 s | 1.1 s |
+| Joining, until the player's menus are ready | 0.9 s | 1.0 s |
+| Memory of a player's game | 2,321 MB | 2,339 MB |
+| Graphics / processor time per frame, street | 18.9 / 6.5 ms | 18.4 / 6.6 ms |
+| The same on floor 1 | 18.6 / 6.7 ms | 20.7 / 6.7 ms |
+| The same on floor 4 | 20.5 / 6.7 ms | 20.8 / 6.8 ms |
+| Server tick | not measured | 17 ms (60 per second) |
+
+- **Neon city with all six plots full:** 20 to 23 ms graphics, 8 to 10 ms processor per frame, day and night.
+- **Building one full dealership** takes the server 36 to 58 ms on average, 105 ms at worst.
+- **Frame rate itself not measured:** Studio holds a window that isn't in front at 15 frames per second. The times per frame are the comparison.
+
+| Regression with all 30 standing, two real test players | Result |
+|---|---|
+| Steal a parked car (real prompt, break-in) | PASS |
+| Chase: cutscene, owner's car, hits down to 0, car back to its owner | PASS |
+| Thief drives the stolen car into their own new garage | PASS: "Delivered! The car is yours." |
+| Contract from the new terminal | PASS: +$300 |
+| Instant sale | PASS: +$600 |
+| Showroom sale on floor 2 | PASS: buyer -$9,000, seller +$8,775 (2.5 % tax) |
+| Phone simulator (Galaxy A06): staff menu | PASS: fits the screen |
+| New and old with the normal save | PASS: saves identical, car out and stored, garage list and contracts open |
+| Start | PASS: no new errors |
+
+Cars were moved by script in the chase and the contract. Two false alarms came from the test script (it aimed a car into the garage and into a slope), not from the game.
+**Not tested:** a real phone with 30 dealerships, 30 real players, the published place.
+
+**Pictures:** `Assets/Previews/2026-12-25_dealerships-step7/`. The names on the roofs are made up.
+**Next:** STOP 2, the owner's big test.
+
+## 2026-12-25 — New dealerships, step 6 of 7: reception and staff, and two light fixes (branch `dealership-v2`, pipeline line D)
+**Done**
+- **STOP 1:** the phone test was good.
+- **Light strips** along the floor, under the platforms and at the reception: soft warm orange (150, 86, 56) instead of lemon yellow.
+- **Upper floors:** every lamp 25 % darker, so floors 2 to 4 look like the ground floor.
+- **Staff:** six in the new dealerships, once bought: four inside the round desk, two at the entrance. "Pick a car" is on the front of the desk.
+  They leave by the open back of the desk, ride the escalators up beside the visitor, and come back down with the other one.
+- `StaffService` now has one table of places and trails for the old and one for the new dealerships; the rules are the same.
+- Backup before: `car-game-backups/2026-12-25_steps6-7_before.rbxm`. `Config.Dealership.New` is pushed as `false`.
+
+**Tested** (playtests in CarGame_MapV2)
+
+| Check | Result |
+|---|---|
+| Staff to every one of the 16 displays and back | PASS: right floor, next to the car, facing it, no jumps, all home again |
+| Seven visitors | PASS: six are served at once, the seventh reads "All staff are busy, please wait" |
+| Real second player | PASS: prompt, menu with 16 cars, followed on foot up to floor 4, never more than 18 studs behind |
+| Visitor leaves the game on the way | PASS: staff turns round on floor 2 and goes home; all staff disappear when nobody is near |
+| Visitor gone on the escalator and on floor 2 | PASS (simulated visitors) |
+| Owner leaves during a walk | PASS: visitor on the pavement, told "The dealership closed.", nothing left behind |
+| Old dealerships, staff to all 16 displays | PASS |
+| New and old | PASS: saves identical, car out and stored on both, garage list and contracts open on both |
+| Start | PASS: no new errors |
+
+For the 16 displays and the seven visitors the visitors were simulated on the server (this PC can't run eight games at once). **Not tested:** staff on a phone.
+
+**Pictures:** `Assets/Previews/2026-12-25_dealerships-step6/`.
+**Next:** step 7.
+
+## 2026-12-24 — STOP 1 prepared: a test save for the phone test (branch `dealership-v2`)
+**Done:** `Config.Dealership.TestSave` (pushed as `false`). With `true`, and only in CarGame_MapV2, every player gets four floors, 16 cars on display and
+$10,000,000 in a save that lives in the server's memory and is gone when the server closes. Real saves and the real leaderboard are not read or written.
+
+**Tested:** on: 16 of 16 cars at the right place, four floors, leaderboard on the Studio board. Off again: the normal Studio save identical (fingerprint compared), no new errors.
+In the open place only, for this test: `New` and `TestSave` true, plots limited to the six in the neon city (so at most six players).
+
+**Not tested:** the published place itself; that is the phone test.
+
+## 2026-12-24 — New dealerships, steps 4 and 5 of 7, and three small fixes (branch `dealership-v2`, pipeline lines A, B, C)
+**Done**
+- **Small fixes:** lamp colour 160, 84, 50. Garage sign: dark bronze plate, warm cream letters, no glow. `Config.BlockedPlots = { "D19" }`: never given to a player,
+  with old or new dealerships.
+- **Cars on the platforms (step 4):** 16 displays, wheels exactly on the platform. Locked ones carry a small "🔒 Locked / Display n" plate, readable from the middle of the room.
+- **Slim show cars:** a car on display (Showroom and Car Market, old dealerships too) is a light copy: visible and solid parts only, no seats, scripts or headlight beams.
+  28 to 79 objects per car instead of 382 to 433.
+- **Entrance:** an invisible wall stops cars only; people walk through.
+- **Upper floors (step 5):** floors 2 to 4 with glass, lounge, ceiling ring, four platforms each, and escalators up and down with moving steps. The roof rises with every floor.
+  Floors go when the owner leaves; the statue stands under the escalators, a stone bed fills their place while there is only one floor.
+- Staff is off in the new dealerships until step 6 (one guard in `StaffService`).
+- `Config.Dealership.New` is pushed as `false`. Backup before: `car-game-backups/2026-12-24_pipeline_steps4-7_before.rbxm`.
+
+**Tested** (playtests in CarGame_MapV2)
+
+| Check | Result |
+|---|---|
+| D19 blocked | PASS: with every other plot blocked the player got D19; with D19 on the list the player got the one plot left. D19 stays closed, no lights |
+| 16 displays | PASS: every car 0.00 studs from the platform, right heading, inside the platform; 422 parts in all; the same after joining again |
+| Slim car against the full car | PASS: pictures from four sides identical (Aurex Zenith, Kaze RS), before the headlight beams were taken off on purpose |
+| Buy displays 3 to 16, floors 2 to 4 and the shop | PASS, one after the other, wrong order refused |
+| Take a car off a display | PASS |
+| Second player buys | PASS on displays 1, 7 and 15, cash exact on both sides |
+| Lock signs, price labels | PASS: labels show through glass, not through floors and walls. The signs were sideways or upside down at first, turned |
+| Car against the entrance | PASS at 15, 30, 60 and 90 studs/s; people get through on every lane |
+| Escalators | PASS: 50 of 50 rides (standing, walking, against the direction, all floors) |
+| Owner leaves | PASS with a visitor sitting on floor 3, riding, and standing on floor 4: on the pavement with full health, building dark again |
+| New, old, new | PASS: saves identical, car out and stored on both, garage list and contracts open on both |
+| Start | PASS: no new errors |
+
+The driving was scripted. Cars were moved to the test positions by script; purchases went through the real remotes. **Not tested:** phone (STOP 1), more than two players (step 7).
+
+**Pictures:** `Assets/Previews/2026-12-24_dealerships-step4-5/`. The name on the roof is made up.
+**Next:** STOP 1, the phone test.
+
+## 2026-12-24 — New dealerships, step 3 of 7: buildings and garages on all 36 plots, with the switch (branch `dealership-v2`)
+**Done**
+- New `DealershipKit.luau`: at server start it builds a dealership on each of the 36 plots from `ServerStorage.DealKit`, in the style of its district
+  (about 3 s, one plot per frame). A plot is given out only when its building is finished.
+- **Switch:** `Config.Dealership.New`. Pushed as `false` (= old dealerships). With `true` the old ones, the 36 street signs and 72 poles
+  move to `ServerStorage.OldDealerships` while the server runs; nothing in the place is changed. No `DealKit`: warning, old ones stay.
+- **Free plot:** no lamps, empty name sign, dark glass, closed doors. **Claimed:** doors open, lamps, name on the roof, ground floor interior.
+  **Owner leaves:** everyone in the room stands up and is put on the pavement, then it goes dark. The garage door closes once no car and no player is inside.
+- `DealershipService`: `GetPlotBase`, four fixed spots for moved cars, plot ids as numbers or texts. `ShopService`: new origin.
+  `DevPanelService`: teleport takes text ids. `UpgradeService`: the garage sign's text was squeezed flat (the old sign too), fixed.
+- Test room and light beam removed with `RESTORE = true`; plot 28 has its old dealership, tag and sign back.
+- Lamps and City light lines: 170, 95, 60 is still golden yellow close up. Second try **150, 70, 38** is warm orange: kept (`Config.Dealership.LampColor`).
+- Backup before: `car-game-backups/2026-12-24_D5_step3_before.rbxm`.
+
+**Tested** (playtests in CarGame_MapV2)
+
+| Check | Result |
+|---|---|
+| 36 plots | PASS: right style everywhere (Neon 6, Japanese 9, Lodge 7, Barn 7, City 4, Harbour 3), 39 parts each when free, nothing of the map inside the rooms |
+| Join, own dealership, terminal | PASS: garage list and contract board open at the new terminal, 8 studs from the start point |
+| Car out and stored again | PASS with the Aurex Zenith (longest, 16.9) |
+| Colour shop, in and out | PASS with the Aurex Zenith, twice in, once out, nothing touched, turning circle limited to the car's own; Customize opens |
+| Spots for moved cars | PASS: free on all 36 plots, cars stand level. Two first-choice spots were inside the colour shop and were replaced |
+| Leave | PASS: room emptied and dark; garage door waits for a stranger's car inside; a sitting visitor ends up on the pavement (first try failed, fixed) |
+| Join again; old, new, old, new | PASS: cars, upgrades and displays identical in every session |
+| Old dealerships | PASS: 36 with signs and poles, shop in the same place, car out and stored |
+| Studio closed and opened again | PASS: one plot of each of the six styles, marble, garage and art wall not grey |
+
+The driving was scripted (the car was steered by a test script, not by keys). The leave test used a kick with one player.
+
+**Problem in the map, not in this step: plot D19 (Hanamori).** Its street climbs along the plot and lies 2 to 4 studs above the ground in front of the
+garage; the only ramp is in front of the lane (x 0 to 15). A car leaving the garage got stuck at the kerb. Same with the old dealership. For the map Claude.
+
+**Not there yet with the switch on:** show cars and lock signs (step 4), upper floors and escalators (step 5), staff (step 6). What a player bought stays saved.
+
+**Not tested:** phone, two real players, frame rate with many claimed plots.
+
+**Next:** a short phone look, then step 4. Pictures: `Assets/Previews/2026-12-24_dealerships-step3/`.
+
+## 2026-12-24 — New dealerships, step 2 of 7: the missing outsides and the second escalator (branch `dealership-v2`)
+**Done**
+- The 13 missing models are uploaded (private) and in `ServerStorage.DealKit` of CarGame_MapV2: Lodge, Barn, City and Harbour (ground floor,
+  upper floor, roof each) and `Deal_Escalator_V2` (rise 14). The kit now has 29 models. Nothing else in the place changed.
+- `ImportDealKit.luau`: the 13 models and three new picture sets (Lodge, Barn, Harbour: the ids that came with the FBX). City and the escalator
+  use the shared `Sheet`. `japanese()` became `lamps()`, which also serves the three new lamp styles. The import takes about a minute.
+- Backup before: `car-game-backups/2026-12-24_D5_step2_before.rbxm` (`DealKit`, `DealRoom`).
+
+**Tested:** all six styles with one and with four floors, on a temporary stage
+
+| Check | Result |
+|---|---|
+| Heights | PASS: 19.0 / 14.0 for every ground / upper floor, every foot at 0.00 |
+| Seams | PASS by eye. The ray test on `Body` alone finds openings at City, Neon and Japanese where a `Trim` beam or eave covers it, and a 0.02 hairline at the Barn's back wall |
+| Doorway | PASS: 12 rays per building, none hits `Body` |
+| Room | PASS: nothing of `Body` reaches inside, closest 0.07 outside the room |
+| Escalator V2 | PASS: foot on the floor, head at the next floor, same lanes as V1. Not ridden (step 5) |
+| Roof sign | PASS: "ALEX" and names of 20 letters stay in the frame |
+| Day and night | PASS for all six |
+
+**For step 3**
+- **Sign text** (label size; position): Neon 0.94 x 0.66; 0.03, 0.035. All others 0.94 x 0.8; 0.03, 0.1.
+- **Names with spaces** wrap into two lines on some signs. Replacing the space with a no-break space (`\194\160`) keeps one line.
+- **City light lines:** the suggested 255, 190, 110 turns white at night, 200, 120, 70 turns yellow. Pick it in the real game light.
+
+**Seen: grey pictures in the open Studio.** The marble (`Sheet`), the art wall picture and the garage showed grey in the test room, too, though
+they were fine earlier. The same models with the same ids showed correctly in a fresh Studio, so the files are good and no id was changed.
+Probably some pictures failed to load while this Studio was opening; a restart should fix it (not tried in the owner's Studio). Watch for it in
+the phone test and for real players.
+
+**How it was tested:** measurements in a playtest of CarGame_MapV2. Pictures in a second, throwaway Studio with the map's light values copied over,
+so colours can differ slightly from the game. **Not tested:** phone, frame rate, the models on real plots.
+
+`Deal_Ext_Harbour` still has an open "is the look OK for you?" in `ASK_BEFORE_IMPORT.md` on `props`; it was imported because the accepted plan lists it.
+
+**Previews:** `Assets/Previews/2026-12-24_deal-outsides-in-studio/` 01–08.
+
+**Next:** step 3, new buildings and garages on all 36 plots, with the switch.
+
+## 2026-12-24 — New dealerships, step 1 of 7: the code brought together (branch `dealership-v2`)
+Plan: `DEALERSHIP_V2_PLAN.md`; the owner said yes to all five decisions. Task: `Assets/City/Map/Docs/NEXT.md` (D5).
+
+**Done**
+- New branch `dealership-v2` from `map-v2` (`b44d78c`). Merged `controllers-startup` (no conflict), then `car-kaze-rs` (conflict only in this
+  file; both sides kept). No new code written.
+- Scripts synced into CarGame_MapV2 (101347881120570) only; all 83 scripts match the branch. Backup of the scripts before:
+  `car-game-backups/2026-12-24_D5_step1_scripts_before.rbxm`. No models, map or terrain changed.
+
+**Tested** (solo, CarGame_MapV2, Studio test store)
+- **Start:** two starts; all 17 screens there, no start-up script errors.
+- **Starter cars:** Kaze RS, Pacer Hatch and Rook Wagon each picked by a click on the real screen, spawned in the garage and driven out with the
+  W key (44, 50 and 42 studs in 2.5 s). Kaze also reversed and steered.
+- **Kaze paint:** body, doors and tailgate take the colour. The place holds a newer Kaze model (63 mesh parts) than the one `car-kaze-rs` was
+  tested with; it works with this code.
+- **Old save:** a Bolt Mini with orange paint left in the test save came back after rejoining as an orange Kaze RS ("1 retired car(s) remapped"),
+  and the Collection date moved with it.
+- The test save was put back to its two cars.
+
+**Seen, not changed**
+- `PlayerDots` "event discarded" twice at join, and the A-Chassis `Sounds` messages (all three cars, when a car appears or is removed).
+- Many "No asset content representation" picture warnings in Studio.
+
+**Not tested:** phone, a second player, `Kaze RS` on a display. The live game's saves are untouched.
+
+**Next:** the owner drives the Kaze, then step 2 (missing outsides and the second escalator).
+
 ## 2026-12-24 — Changing lights for the two towers (branch `tower-lights`, not merged)
 **What's built** (game code only, no map, model or place edits):
 - **`Config.TowerLights`:** `ChangeEvery = { 120, 180 }` s, `FadeTime = 3` s, and the colour sets of Shin_SkyTower (6 + day) and
@@ -56,6 +284,95 @@ modules, because `LeaderboardService` needs a published place (DataStores).
 
 **Found, not changed:** `Main.client.luau` looks for its `Controllers` folder once. In the freshly built place it ran before the folder was
 there and started nothing, without an error. `WaitForChild("Controllers")` instead of `FindFirstChild` fixed it in the test copy.
+
+## 2026-12-14 — Kaze RS replaces the Bolt Mini (branch `car-kaze-rs`) — waiting for the owner's playtest
+Owner's decision: the Civic test car (asset-pipeline Car 1, all branding removed) goes into the game as the
+**Kaze RS** and replaces the Bolt Mini. It is Stock, a beginner car, worth $800, with the Stock handling from CarStats.
+Model fixes, the re-upload and previews are logged on `asset-pipeline` (PROGRESS_ASSETS.md, previews
+`Assets/Previews/2026-12-14_kaze-rs/`).
+
+**Changes**
+- **CarCatalog:** the BoltMini entry is replaced by
+  `KazeRS` ("Kaze RS", Stock, BaseValue 800, IsBeginner, TopSpeed 110, Accel 7.5, Handling 5, Braking 5,
+  Weight 1150, Drift 5).
+- **tools/BuildCars.luau:**
+  - Mesh cars: a style with `mesh = "<name>"` clones `ServerStorage.CarMeshes.<name>` into Body, positioned from the
+    DriveSeat. The parts are anchored, massless, and don't collide or get hit by queries.
+  - Per wheel, Tyre/Rim/BrakeDisc/Caliper go into `Wheels/<XX>/Parts`, and the A-Chassis wheel parts are hidden.
+  - `HeadlightL/R` and `TaillightL/R` are the lamp meshes, with NeonColor + the Headlight tag and the SpotLight
+    facing forward.
+  - Floor and Shell stay as invisible collision; no box body parts.
+  - `SeatOffset` attribute (−1.32, 0, −1).
+  - `ONLY` lets it rebuild single cars without touching the others.
+- **Studio** (backup `car-game-backups/2026-12-14_kaze-rs_before.rbxm`):
+  - added `ServerStorage.CarMeshes.KazeRS` (asset 123101102300674, normalised) and `ReplicatedStorage.CarModels.KazeRS`
+    (48 parts);
+  - moved `CarModels.BoltMini` to `ServerStorage.RetiredCars.BoltMini` (kept, not deleted).
+  - The 6 box cars weren't rebuilt.
+- **VehicleService:** applies the model's `SeatOffset` to the SeatWeld when a driver sits (the mesh's driver seat is
+  left of centre).
+- **CarLook:**
+  - Paint goes to `Body_Paint`, `Door_FL/FR/RL/RR` and `Tailgate` on mesh cars; box cars use the old part list.
+  - The default rim colour is the mesh Rim's own colour; `AddRims` already skips wheels that have a Rim.
+- **DataService:**
+  - `RETIRED = { BoltMini = "KazeRS" }`. `RemapRetired(data)` runs on every profile load after Reconcile and remaps
+    `Cars[].ModelId`, `EverOwned` (keeps the earliest time), `Stats.BiggestStealCar` and `TradeLog[].car`.
+  - UUID, customization, value fields, AcquiredAt and the beginner flag are kept.
+  - It is idempotent (a second run returns 0) and logs `"[DataService] n retired car(s) remapped for <userId>"`.
+  - Offline steal messages carrying "BoltMini" are remapped too.
+- **PatchNotes:** Id 3 "Meet the Kaze RS" ("The Bolt Mini has been replaced by the Kaze RS; if you owned one, it's
+  now a Kaze RS."), so SORA Updates shows New.
+- **References:** no "BoltMini"/"Bolt Mini" left in src or tools except the RETIRED map, a CarCatalog comment and the
+  patch note. Guides, Challenges and Config had none.
+
+**Tested** (Studio; the test data store only; real remotes unless noted)
+- **Remap (Studio store):** 3 BoltMini records injected on a test profile (stored beginner car, on display slot 1
+  with paint/rims, listed for sale) plus EverOwned, TradeLog and BiggestStealCar. After the rejoin:
+  - the log said 3 remapped;
+  - all three are KazeRS with the same uuid, value 800, look and dates;
+  - the display still shows the car painted;
+  - the old listing was cleared (sale state isn't kept across a rejoin, as before);
+  - EverOwned/TradeLog/BiggestStealCar remapped;
+  - a second run returns 0.
+- **Beginner pick:** the screen shows Kaze RS / Pacer Hatch / Rook Wagon; Pick on Kaze RS gave the beginner record.
+- **Garage:** SpawnOwnedCar through the remote. CarHull 7.2 × 3.1 × 16.7; seat weld C0 (−1.32, −0.5, −1); the driver
+  view is correct.
+- **Shop** (all 4 categories via BuyColour):
+  - paint goes to body + 4 doors + tailgate only;
+  - rims recolour the mesh rims (the tyre is untouched);
+  - underglow and headlight NeonColor change.
+- **Box-car regression:** PacerHatch display default and painted is the same as before (Shell/SideL/Roof/Floor
+  painted, one generated rim).
+- **Collection:** GetProgress lists KazeRS in EverOwned, catalog size 7. The Collection app wasn't opened visually.
+- **2-player playtest:**
+  - **World spawn + bidding:** `SpawnNow("KazeRS")`; both players bid 800/850 via PlaceBid; the 850 bidder won and
+    paid $850; the car was claimed (Stock tune, Stealable, CarHull 7.2 × 3.1 × 16.7).
+  - **Steal:** the Steal prompt showed for the other player; the unlock bar opened; real SubmitUnlock presses (times
+    computed from the server's zones) → "Player2 stole Player1's Kaze RS!".
+  - **Chase:** started on the steal; the owner auto-picked the PacerHatch; a 70 studs/s side ram on the Kaze RS
+    counted (`HIT … peak 70.0 gap 9.14 -> HP 90`), so the Shell hull works. It ended on timeout and the car went
+    back to its owner.
+  - **Car Market:** ListCar Market $900 from SORA → listing model is a KazeRS; the other player bought it in person
+    ($900 paid, seller got $878 after tax). No protection, correctly: the seller had owned it < 24 h.
+  - **Flip:** a Kaze RS upside down; FlipCar put it upright with the driver still seated.
+  - `H.Cleanup()` was run.
+- **Solo:** stole a world-spawned Kaze RS and drove it.
+- **FPS (not fixed, as asked):** 15 FPS on foot, 15 driving the Kaze RS and 15 driving the PacerHatch in the same
+  solo playtest; Studio ran at ~15 FPS all session. **The Kaze RS doesn't change it.**
+- No errors in the runtime logs. Only known noise: the PacerHatch A-Chassis "Sounds" remote warning, which isn't from
+  this change.
+
+**Not checked / limits**
+- **No chase screenshot:** Studio can't capture windows in a multiplayer playtest, and a solo steal of a world car
+  has no chase. The previews have a stolen Kaze RS being driven instead.
+- **Crash effects** (CrashController sparks/shake) on the Kaze RS: not watched. The ram itself counted.
+- **Guide:** no car names in the Guides (grep); not opened visually. The Collection app wasn't opened visually.
+- **Night:** headlights at night weren't re-checked in this step (checked in the asset-pipeline step 4 test car;
+  same light setup).
+- **Old saves:** the live data remap runs only when a real player loads. Tested on the Studio store only.
+- **Not in this step:** the door-open button, brake lights, reverse lights.
+
+**Next:** the owner's playtest and approval, then merge and save/publish.
 
 ## 2026-12-14 — Phase 9 — APPROVED and merged
 The owner approved Phase 9 after the final playtest. `phase9-draft` merged into main with a merge commit (`d04ff58`).

@@ -3,17 +3,23 @@
 -- Run in Studio EDIT mode after A-Chassis 1.7.2 is in ServerStorage.ChassisSource (asset 13999609938).
 -- Per-car numbers are NOT baked in: VehicleService sets Tune* attributes from CarCatalog stats (shared/CarStats)
 -- on spawn and the patched A-Chassis Tune reads them. Returns a text report.
+-- Mesh-bodied cars (STYLE.mesh): the body is the MeshParts of ServerStorage.CarMeshes[mesh] (laid out in DriveSeat
+-- space, front -Z, as imported and normalised in Studio, see Assets/PIPELINE.md). Floor/Shell stay as invisible
+-- collision; the lamp meshes become HeadlightL/R and TaillightL/R; Tyre/Rim/BrakeDisc/Caliper go in each wheel's Parts.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local CollectionService = game:GetService("CollectionService")
 
 local CarCatalog = require(ReplicatedStorage.Shared.CarCatalog)
+-- nil = rebuild every car (the CarModels folder is replaced). A set of ids = rebuild only those, keep the rest.
+local ONLY: { [string]: boolean }? = nil
 local chassis = ServerStorage.ChassisSource["A-Chassis 1.7.2"]
 
 -- Looks only. Length is body length (wheelbase is fixed at 10), Height is the cabin height.
 local STYLE = {
-	BoltMini = { color = Color3.fromRGB(240, 200, 60), length = 13.5, height = 2.2 },
+	-- Driver sits on the modelled left-hand seat, behind the wheel (VehicleService applies SeatOffset to the SeatWeld).
+	KazeRS = { color = Color3.fromRGB(235, 235, 235), length = 16.5, mesh = "KazeRS", seatOffset = Vector3.new(-1.32, 0, -1) },
 	PacerHatch = { color = Color3.fromRGB(70, 140, 220), length = 14, height = 2.0 },
 	RookWagon = { color = Color3.fromRGB(120, 130, 110), length = 16, height = 2.2, wagon = true },
 	VantaCoupe = { color = Color3.fromRGB(200, 30, 50), length = 15, height = 1.7 },
@@ -147,17 +153,57 @@ local function patchTune(tune: ModuleScript)
 end
 
 local folder = ReplicatedStorage:FindFirstChild("CarModels")
-if folder then
+if folder and not ONLY then
 	folder:Destroy()
+	folder = nil
 end
-folder = Instance.new("Folder")
-folder.Name = "CarModels"
-folder.Parent = ReplicatedStorage
+if not folder then
+	folder = Instance.new("Folder")
+	folder.Name = "CarModels"
+	folder.Parent = ReplicatedStorage
+end
+
+local WHEEL_PARTS = { Tyre = true, Rim = true, BrakeDisc = true, Caliper = true }
+
+-- Puts the mesh body of a STYLE.mesh car into m (see the header).
+local function addMesh(m: Model, style, seatCF: CFrame, light)
+	local source = ServerStorage.CarMeshes[style.mesh]
+	for _, p in source:GetChildren() do
+		local c = p:Clone()
+		c.CFrame = seatCF * p.CFrame
+		c.Anchored, c.Massless = true, true -- Initialize welds and unanchors
+		c.CanCollide, c.CanTouch, c.CanQuery = false, false, false
+		local kind, wheel = p.Name:match("^(%a+)_(%u%u)$")
+		if kind and WHEEL_PARTS[kind] then
+			c.Name = kind
+			c.Parent = m.Wheels[wheel].Parts
+		elseif p.Name:match("^Headlight[LR]$") then
+			light(c, Color3.fromRGB(255, 245, 220), true)
+		elseif p.Name:match("^Taillight[LR]$") then
+			light(c, Color3.fromRGB(255, 30, 40))
+		else
+			c.Parent = m.Body
+		end
+	end
+	for _, w in m.Wheels:GetChildren() do
+		if w:IsA("BasePart") then
+			w.Transparency = 1 -- the tyre mesh is the visible wheel
+		end
+	end
+	m:SetAttribute("SeatOffset", style.seatOffset)
+end
 
 local report = {}
 for id, car in CarCatalog do
 	local style = STYLE[id]
 	assert(style, "no STYLE for " .. id)
+	if ONLY and not ONLY[id] then
+		continue
+	end
+	local old = folder:FindFirstChild(car.ModelName)
+	if old then
+		old:Destroy()
+	end
 	local m = chassis:Clone()
 	m.Name = car.ModelName
 	patchTune(m["A-Chassis Tune"])
@@ -180,13 +226,21 @@ for id, car in CarCatalog do
 		p.Parent = m.Body
 		return p
 	end
+	-- name: a new box part's name, or an existing part (a lamp mesh) to set up as that light.
 	local function light(name, size, offset, color, spot)
-		local p = part(name, size, offset, color, Enum.Material.Neon)
+		local p = if typeof(name) == "Instance" then name else part(name, size, offset, color, Enum.Material.Neon)
+		p.Parent = m.Body
 		p:SetAttribute("NeonColor", color)
 		CollectionService:AddTag(p, "Headlight")
 		if spot then
 			local s = Instance.new("SpotLight")
 			s.Face = Enum.NormalId.Front
+			local look = seatCF.LookVector -- a mesh lamp may be turned: shine along the car's front
+			for _, f in Enum.NormalId:GetEnumItems() do
+				if p.CFrame:VectorToWorldSpace(Vector3.FromNormalId(f)):Dot(look) > 0.9 then
+					s.Face = f
+				end
+			end
 			s.Range = 60
 			s.Angle = 70
 			s.Brightness = 3
@@ -200,8 +254,20 @@ for id, car in CarCatalog do
 	-- Collision: a floor pan between the wheels and a full-width shell above the wheel tops (no wheel rubbing).
 	-- Floor 3.2 wide: a front tyre (centre x 2.9, 1.2 wide, radius 1.2) at the max lock (Handling 10: 28 deg, inner
 	-- 30.8 deg) reaches x 1.77; a 4.4 floor jammed the turned wheels (W + full steer = car stuck).
-	part("Floor", Vector3.new(3.2, 1.2, L - 1), Vector3.new(0, 0.3, 0), style.color, nil, true)
-	part("Shell", Vector3.new(7.2, 0.9, L), Vector3.new(0, 2.05, 0), style.color, nil, true)
+	local hide = if style.mesh then 1 else 0 -- mesh cars: Floor/Shell are invisible collision only
+	part("Floor", Vector3.new(3.2, 1.2, L - 1), Vector3.new(0, 0.3, 0), style.color, nil, true, hide)
+	part("Shell", Vector3.new(7.2, 0.9, L), Vector3.new(0, 2.05, 0), style.color, nil, true, hide)
+	if style.mesh then
+		addMesh(m, style, seatCF, function(p, color, spot)
+			light(p, nil, nil, color, spot)
+		end)
+		light("Underglow", Vector3.new(4.2, 0.15, L - 2), Vector3.new(0, -0.35, 0), RARITY_GLOW[car.Rarity])
+		m:SetAttribute("CarId", id)
+		m.PrimaryPart = m.DriveSeat
+		m.Parent = folder
+		table.insert(report, ("%s: %d parts (mesh %s)"):format(id, #m.Body:GetDescendants(), style.mesh))
+		continue
+	end
 	part("SideL", Vector3.new(0.3, 1.1, L - 6.4), Vector3.new(-3.45, 1.0, 0), style.color)
 	part("SideR", Vector3.new(0.3, 1.1, L - 6.4), Vector3.new(3.45, 1.0, 0), style.color)
 	local cabinLen = style.wagon and L * 0.62 or L * 0.45

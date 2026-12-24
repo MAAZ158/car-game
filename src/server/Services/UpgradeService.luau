@@ -94,20 +94,23 @@ function UpgradeService.Signs(player: Player)
 	signs[player] = made
 	local data = DataService.GetData(player)
 	local clear = data == nil
+	local _, shell = DealershipService.GetPlotBase(player)
+	local kit = shell ~= nil and shell:GetAttribute("Style") ~= nil -- a new dealership (DealershipKit)
 	local header = DealershipService.GetPlotPart(player, "GarageHeader")
 	if header then
 		local gui = Instance.new("SurfaceGui")
 		gui.Name = "GarageSign"
 		gui.Face = Enum.NormalId.Front -- the bay header's road side (-Z)
+		gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud -- the default squeezes 800 x 600 onto the plate
 		gui.PixelsPerStud = 40
-		gui.LightInfluence = 0
+		gui.LightInfluence = if kit then 1 else 0 -- new: no glow
 		local t = Instance.new("TextLabel")
 		t.Name = "Text"
 		t.Size = UDim2.fromScale(1, 1)
 		t.BackgroundTransparency = 1
 		t.TextScaled = true
 		t.Font = Enum.Font.GothamBlack
-		t.TextColor3 = Color3.fromRGB(10, 20, 40)
+		t.TextColor3 = if kit then Color3.fromRGB(236, 218, 186) else Color3.fromRGB(10, 20, 40)
 		t.Text = if clear or not data then "" else ("GARAGE · %d CARS"):format(data.Dealership.GarageSize)
 		t.Parent = gui
 		gui.Parent = header
@@ -132,6 +135,12 @@ function UpgradeService.Signs(player: Player)
 			t.Rotation = 180 -- read from the showroom's open back
 			local locked = not clear and data and i > data.Dealership.DisplaySlots
 			t.Text = if locked then ("🔒\nDisplay %d"):format(i) else ""
+			if kit then -- a small plate on the platform, gone once the display is bought
+				gui.SizingMode, gui.PixelsPerStud, gui.LightInfluence = Enum.SurfaceGuiSizingMode.PixelsPerStud, 40, 0.5
+				t.Text = if locked then ("🔒 Locked\nDisplay %d"):format(i) else ""
+				t.TextColor3, t.TextTransparency, t.Rotation = Color3.fromRGB(236, 218, 186), 0, 0
+				pad.Transparency = if locked then 0 else 1
+			end
 			t.Parent = gui
 			gui.Parent = pad
 			table.insert(made, gui)

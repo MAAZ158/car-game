@@ -2,7 +2,8 @@
 -- car pick, and the mini garage: take an owned car out via the terminal menu, drive it back in to store it.
 -- "Stored" is the default: saved data never marks a car as out. A car in the world is just a model with a CarUuid
 -- attribute; when it despawns (stored, owner left, server shut down) it is back in the garage.
--- Geometry comes from tools/BuildDealerships.luau (workspace.Dealerships.<PlotId>).
+-- Geometry comes from tools/BuildDealerships.luau (workspace.Dealerships.<PlotId>), or from DealershipKit when
+-- Config.Dealership.New is on.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13,18 +14,26 @@ local CarCatalog = require(ReplicatedStorage.Shared.CarCatalog)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local RateLimit = require(ServerScriptService.Util.RateLimit)
 local DataService = require(script.Parent.DataService)
+local DealershipKit = require(script.Parent.DealershipKit)
 local VehicleService = require(script.Parent.VehicleService)
 local ProgressService = require(script.Parent.ProgressService)
 
-type Plot = { id: number, marker: BasePart, model: Model?, owner: Player? }
+type Plot = { id: string | number, marker: BasePart, model: Model?, owner: Player? }
 
 local DealershipService = {}
 
 local plots: { Plot } = {}
+local kit = false -- the new dealerships are in use
+local building = false -- they are still being built; a plot joins `plots` when its building is finished
 local playerPlot: { [Player]: Plot } = {}
 
 local function part(plot: Plot, name: string): BasePart?
 	return plot.model and plot.model:FindFirstChild(name) :: BasePart?
+end
+
+-- The plot's frame at ground level: x across, z from the street (-60) to the back (60).
+local function plotBase(plot: Plot): CFrame
+	return plot.marker.CFrame * CFrame.new(0, -0.75, 0)
 end
 
 local function inBox(box: BasePart, pos: Vector3): boolean
@@ -66,16 +75,28 @@ function DealershipService.GetPlotPart(player: Player, name: string): BasePart?
 	return plot and part(plot, name)
 end
 
+-- The frame of the player's plot at ground level, and its dealership model.
+function DealershipService.GetPlotBase(player: Player): (CFrame?, Model?)
+	local plot = playerPlot[player]
+	if not plot then
+		return nil, nil
+	end
+	return plotBase(plot), plot.model
+end
+
 -- Where a car taken out of the owner's garage appears.
 function DealershipService.GetGarageSpawn(player: Player): BasePart?
 	local plot = playerPlot[player]
 	return plot and part(plot, "GarageSpawn")
 end
 
--- The PlayerSpawn marker of a plot (Studio dev panel teleport).
-function DealershipService.GetPlotSpawn(plotId: number): BasePart?
+-- The PlayerSpawn marker of a plot (Studio dev panel teleport). Only the number counts: 5, "05" and "D05" are the same.
+function DealershipService.GetPlotSpawn(plotId: string | number): BasePart?
+	local function number(id: any): number?
+		return tonumber(tostring(id):match("%d+"))
+	end
 	for _, plot in plots do
-		if plot.id == plotId then
+		if number(plot.id) == number(plotId) then
 			return part(plot, "PlayerSpawn")
 		end
 	end
@@ -167,18 +188,33 @@ local function spawnAtDealership(player: Player, character: Model)
 	end
 end
 
-local function onPlayerAdded(player: Player)
+local function freePlots(): { Plot }
 	local free = {}
 	for _, plot in plots do
-		if not plot.owner then
+		if not plot.owner and not table.find(Config.BlockedPlots, plot.id) then
 			table.insert(free, plot)
 		end
+	end
+	return free
+end
+
+local function onPlayerAdded(player: Player)
+	local free = freePlots()
+	while #free == 0 and building do -- right after the start: wait for the next finished building
+		task.wait()
+		free = freePlots()
+	end
+	if not player.Parent then
+		return -- left meanwhile
 	end
 	if #free == 0 then
 		warn("[DealershipService] no free plot for", player.Name)
 	else
 		local plot = free[math.random(#free)]
 		plot.owner = player
+		if kit then
+			DealershipKit.Open(plot.model :: Model, plotBase(plot), player.DisplayName)
+		end
 		playerPlot[player] = plot
 		player:SetAttribute("PlotId", plot.id)
 		for _, prompt in plot.model and plot.model:GetDescendants() or {} do
@@ -198,6 +234,9 @@ end
 local function onPlayerRemoving(player: Player)
 	local plot = playerPlot[player]
 	if plot then
+		if kit then
+			DealershipKit.Close(plot.model :: Model, plotBase(plot))
+		end
 		plot.owner = nil
 		for _, prompt in plot.model and plot.model:GetDescendants() or {} do
 			if prompt.Name == "GaragePrompt" or prompt.Name == "ContractPrompt" then
@@ -260,9 +299,37 @@ local function isFree(cf: CFrame, ignore: Instance?): boolean
 	return #workspace:GetPartBoundsInBox(cf * CFrame.new(0, CAR_BOX.Y / 2 + 1.5, 0), CAR_BOX, params) == 0
 end
 
+-- New dealerships: fixed spots on the plot, first free one wins (plot space x, z; cars stand across, nose to the lane):
+-- two between garage and colour shop, clear of the shop's door, and two at the back, behind the shop.
+local KIT_SPOTS = { { 41, -14 }, { 41, -5 }, { 30, 46 }, { 30, 55 } }
+
+local function kitSpot(plot: Plot, ignore: Instance?): CFrame?
+	-- The exact test: the garage's outline box is larger than the garage. Lifted like isFree's box.
+	local probe = Instance.new("Part")
+	probe.Anchored, probe.CanCollide, probe.CanTouch, probe.Transparency, probe.Size = true, false, false, 1, CAR_BOX
+	probe.Parent = workspace
+	local params = OverlapParams.new()
+	params.FilterDescendantsInstances = if ignore then { ignore } else {}
+	params.RespectCanCollide = true
+	local found
+	for _, s in KIT_SPOTS do
+		local cf = plotBase(plot) * CFrame.lookAlong(Vector3.new(s[1], 0.2, s[2]), Vector3.new(-1, 0, 0))
+		probe.CFrame = cf * CFrame.new(0, CAR_BOX.Y / 2 + 1.5, 0)
+		if #workspace:GetPartsInPart(probe, params) == 0 then
+			found = cf
+			break
+		end
+	end
+	probe:Destroy()
+	return found
+end
+
 -- The nearest free spot around the bay (outside it), same heading. Falls back to the bay itself.
 -- shortcut: a fixed 7 x 7 grid around the bay; widen it if a crowded plot ever runs out of spots.
-local function spotBeside(spawn: BasePart, zone: BasePart, ignore: Instance?): CFrame
+local function spotBeside(plot: Plot, spawn: BasePart, zone: BasePart, ignore: Instance?): CFrame
+	if kit then
+		return kitSpot(plot, ignore) or spawn.CFrame
+	end
 	local tries = {}
 	for x = -3, 3 do
 		for z = -3, 3 do
@@ -305,7 +372,7 @@ local function spawnSpot(player: Player, plot: Plot): CFrame?
 			or car:GetAttribute("CutsceneCar") or car:GetAttribute("Storing") then
 			blocked = true -- not ours to move
 		else
-			VehicleService.MoveCar(car, spotBeside(spawn, zone, car))
+			VehicleService.MoveCar(car, spotBeside(plot, spawn, zone, car))
 		end
 	end
 	for _, other in Players:GetPlayers() do
@@ -314,7 +381,7 @@ local function spawnSpot(player: Player, plot: Plot): CFrame?
 			blocked = true
 		end
 	end
-	return if blocked then spotBeside(spawn, zone) else spawn.CFrame
+	return if blocked then spotBeside(plot, spawn, zone) else spawn.CFrame
 end
 
 -- Spawns one of the player's cars at their garage (bay rules above) and seats them. Range and rate checks are the
@@ -452,10 +519,44 @@ function finishStore(player: Player, plot: Plot, model: Model)
 	notify(player, "Car stored in your garage.")
 end
 
+-- New dealerships: a free plot's garage door comes down once no car and no player is in there.
+local function shutGarages(cars: Instance)
+	for _, plot in plots do
+		local shell = plot.model
+		if plot.owner or not shell or shell:FindFirstChild("GarageShutter") then
+			continue
+		end
+		local base, empty = plotBase(plot), true
+		local function look(pos: Vector3)
+			local p = base:PointToObjectSpace(pos)
+			if p.X > 17 and p.X < 51 and p.Z > -60 and p.Z < -18 then -- driveway included: nothing stands under the door
+				empty = false
+			end
+		end
+		for _, car in cars:GetChildren() do
+			if car:IsA("Model") then
+				look(car:GetPivot().Position)
+			end
+		end
+		for _, player in Players:GetPlayers() do
+			local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if root then
+				look(root.Position)
+			end
+		end
+		if empty then
+			DealershipKit.Shut(shell, base)
+		end
+	end
+end
+
 local function update()
 	local cars = workspace:FindFirstChild("Cars")
 	if not cars then
 		return
+	end
+	if kit then
+		shutGarages(cars)
 	end
 	for _, model in cars:GetChildren() do
 		local seat = model:IsA("Model") and model.PrimaryPart
@@ -484,43 +585,65 @@ local function update()
 	end
 end
 
+local function addPlot(marker: BasePart, model: Model?)
+	local plot: Plot = { id = marker:GetAttribute("PlotId"), marker = marker, model = model, owner = nil }
+	local terminal = part(plot, "GarageTerminal")
+	if terminal then
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.Name = "GaragePrompt"
+		prompt.ActionText = "Garage"
+		prompt.ObjectText = "Your cars"
+		prompt.MaxActivationDistance = Config.Garage.PromptRange
+		prompt.RequiresLineOfSight = false
+		prompt.Parent = terminal
+		prompt.Triggered:Connect(function(player)
+			openGarage(player, plot)
+		end)
+		-- The contract board: a second prompt (G; C is the A-Chassis clutch) on the terminal, a little higher so the
+		-- two don't overlap.
+		local board = Instance.new("Attachment")
+		board.Name = "ContractBoard"
+		board.Position = Vector3.new(0, 3, 0)
+		board.Parent = terminal
+		local contracts = Instance.new("ProximityPrompt")
+		contracts.Name = "ContractPrompt"
+		contracts.ActionText = "Contracts"
+		contracts.ObjectText = "Contract board"
+		contracts.KeyboardKeyCode = Enum.KeyCode.G
+		contracts.MaxActivationDistance = Config.Garage.PromptRange
+		contracts.RequiresLineOfSight = false
+		contracts.Parent = board
+		contracts.Triggered:Connect(function(player)
+			if plot.owner == player and DealershipService.OpenContracts then
+				DealershipService.OpenContracts(player)
+			end
+		end)
+	end
+	table.insert(plots, plot)
+end
+
 function DealershipService.Init()
 	local folder = workspace:FindFirstChild("Dealerships")
-	for _, marker in CollectionService:GetTagged("DealershipPlot") do
-		local id = marker:GetAttribute("PlotId")
-		local plot: Plot = { id = id, marker = marker, model = folder and folder:FindFirstChild(tostring(id)), owner = nil }
-		table.insert(plots, plot)
-		local terminal = part(plot, "GarageTerminal")
-		if terminal then
-			local prompt = Instance.new("ProximityPrompt")
-			prompt.Name = "GaragePrompt"
-			prompt.ActionText = "Garage"
-			prompt.ObjectText = "Your cars"
-			prompt.MaxActivationDistance = Config.Garage.PromptRange
-			prompt.RequiresLineOfSight = false
-			prompt.Parent = terminal
-			prompt.Triggered:Connect(function(player)
-				openGarage(player, plot)
-			end)
-			-- The contract board: a second prompt (G; C is the A-Chassis clutch) on the terminal, a little higher so the
-			-- two don't overlap.
-			local board = Instance.new("Attachment")
-			board.Name = "ContractBoard"
-			board.Position = Vector3.new(0, 3, 0)
-			board.Parent = terminal
-			local contracts = Instance.new("ProximityPrompt")
-			contracts.Name = "ContractPrompt"
-			contracts.ActionText = "Contracts"
-			contracts.ObjectText = "Contract board"
-			contracts.KeyboardKeyCode = Enum.KeyCode.G
-			contracts.MaxActivationDistance = Config.Garage.PromptRange
-			contracts.RequiresLineOfSight = false
-			contracts.Parent = board
-			contracts.Triggered:Connect(function(player)
-				if plot.owner == player and DealershipService.OpenContracts then
-					DealershipService.OpenContracts(player)
+	local markers = CollectionService:GetTagged("DealershipPlot")
+	kit = DealershipKit.Prepare()
+	if kit then
+		building = true
+		Random.new():Shuffle(markers) -- the first players get the first finished plots: not always the same ones
+		task.spawn(function()
+			for _, marker in markers do
+				local ok, shell = pcall(DealershipKit.Shell, marker, marker.CFrame * CFrame.new(0, -0.75, 0))
+				if ok then
+					addPlot(marker, shell)
+				else
+					warn("[DealershipService] plot", marker:GetAttribute("PlotId"), "not built:", shell)
 				end
-			end)
+				task.wait()
+			end
+			building = false
+		end)
+	else
+		for _, marker in markers do
+			addPlot(marker, folder and folder:FindFirstChild(tostring(marker:GetAttribute("PlotId"))))
 		end
 	end
 	if not folder then

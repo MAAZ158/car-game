@@ -87,6 +87,17 @@ return {
 		ProtectionDays = 3, ProtectionMinPricePercent = 1.0, ProtectionMinOwnedHours = 24, ProtectionCooldownDays = 7,
 		CashLockPercent = 0.30, LockDays = 7 },
 
+	-- Plots never given to a player, with old and new dealerships (PlotId). D19: its street lies 2-4 studs above the garage.
+	BlockedPlots = { "D19" },
+	-- New dealerships (DealershipKit, DEALERSHIP_V2_PLAN.md). New: false = the old ones from the place. Styles: the outside by
+	-- the plot marker's District. LampColor: lamps outside, in the garage and City's light lines.
+	-- Free sizes for cars: garage lane 10.9 wide between bench and glass, its opening 11.2 high; display platform 18 x 10.
+	-- TestSave: phone tests in the published CarGame_MapV2 only (true has no effect in any other place): everyone gets four floors and
+	-- 16 cars in a save that lives in the server's memory. Real saves and the real leaderboard are not read or written.
+	Dealership = { New = false, TestSave = false, LampColor = Color3.fromRGB(160, 84, 50), Styles = {
+		Shinbaya = "Neon", Kirigaoka = "Japanese", Bamboo = "Japanese", Hanazono = "Japanese", Hanamori = "Japanese",
+		Forest = "Lodge", Farmland = "Barn", Outskirts = "Barn", Midtown = "City", Ginmon = "City", Kita = "City",
+		TekkoYard = "Harbour", Docks = "Harbour" } },
 	-- [TUNE] Dealership upgrades (PHASE9_PLAN.md §2, §3, §8), bought from SORA. ALL PRICES ARE PLACEHOLDERS (the owner sets
 	-- every money value later). Garage: Sizes[level + 1] cars (level 0 = Sizes[1]); Prices[n] buys level n. Displays:
 	-- StartDisplays free, then DisplayPrices[n] buys display n, one at a time, DisplaysPerFloor per floor; a full floor

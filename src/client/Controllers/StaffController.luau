@@ -67,7 +67,7 @@ local function build()
 	close.TextColor3 = Color3.new(1, 1, 1)
 	close.Font = Enum.Font.GothamBold
 	close.TextScaled = true
-	close.Text = "✕"
+	close.Text = "X"
 	close.Parent = panel
 	Instance.new("UICorner", close).CornerRadius = UDim.new(0, 8)
 	close.Activated:Connect(hide)

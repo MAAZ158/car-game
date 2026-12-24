@@ -11,7 +11,9 @@ local CarCatalog = require(script.Parent.CarCatalog)
 local CarLook = {}
 
 CarLook.Categories = { "Paint", "Rims", "Underglow", "Headlight" }
-local BODY = { "Floor", "Shell", "SideL", "SideR", "Roof" }
+local BODY = { "Floor", "Shell", "SideL", "SideR", "Roof" } -- box cars
+-- Mesh cars (tools/BuildCars.luau STYLE.mesh): the paint meshes. Floor/Shell are invisible collision there.
+local PAINT = { "Body_Paint", "Door_FL", "Door_FR", "Door_RL", "Door_RR", "Tailgate" }
 local LIGHTS = { Underglow = { "Underglow" }, Headlight = { "HeadlightL", "HeadlightR" } }
 
 -- A real category and palette index.
@@ -59,18 +61,21 @@ function CarLook.Apply(model: Model, look: { [string]: number? }?)
 		local entry = palette[l[category] or 0]
 		return if entry then entry.Color else default
 	end
-	for _, name in BODY do
+	for _, name in if body:FindFirstChild("Body_Paint") then PAINT else BODY do
 		local p, d = body:FindFirstChild(name), template.Body:FindFirstChild(name)
 		if p and d then
 			p.Color = colour("Paint", d.Color)
 		end
 	end
-	local rim = colour("Rims", Config.Customize.DefaultRim)
+	local wheels = template:FindFirstChild("Wheels")
 	for _, wheel in (model:FindFirstChild("Wheels") or body):GetChildren() do
 		local parts = wheel:FindFirstChild("Parts")
 		local part = parts and parts:FindFirstChild("Rim")
 		if part then
-			part.Color = rim
+			-- default: the template's own rim (mesh cars), else the shop's default rim colour
+			local own = wheels and wheels:FindFirstChild(wheel.Name)
+			own = own and own:FindFirstChild("Parts") and own.Parts:FindFirstChild("Rim")
+			part.Color = colour("Rims", if own then own.Color else Config.Customize.DefaultRim)
 		end
 	end
 	for category, names in LIGHTS do

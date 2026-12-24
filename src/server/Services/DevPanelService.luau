@@ -137,7 +137,7 @@ function DevPanelService.Init()
 		local kind, value = target.kind, target.value
 		if kind == "MyPlot" or kind == "Plot" then
 			local id = if kind == "MyPlot" then player:GetAttribute("PlotId") else value
-			local spawnPart = typeof(id) == "number" and DealershipService.GetPlotSpawn(id)
+			local spawnPart = (typeof(id) == "number" or typeof(id) == "string") and DealershipService.GetPlotSpawn(id)
 			if not spawnPart then
 				notify(player, "No such plot.")
 				return
