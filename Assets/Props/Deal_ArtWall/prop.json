@@ -1,0 +1,23 @@
+{
+ "name": "Deal_ArtWall",
+ "notes": "slim free-standing wall behind the reception desk: round teal picture of our own, bronze frame, light ring, bronze slats, stone panels at the back",
+ "kind": "hard",
+ "size_m": [3.20, 0.30, 3.90],
+ "pivot": "foot",
+ "front": "-Y",
+ "parts": [
+  {"name": "Body", "material": "sheet", "collision": "box"},
+  {"name": "Picture", "material": "art", "collision": "none"},
+  {"name": "Light", "material": "glow", "collision": "none", "neon": true, "light": {"type": "PointLight", "range": 14, "brightness": 0.6}}
+ ],
+ "materials": {
+  "sheet": {"texture": "Deal_Sheet.png", "colour": [1, 1, 1], "normal": 0.35, "metal": 0},
+  "art": {"texture": "Deal_ArtWall_Picture.png", "colour": [1, 1, 1], "rough": 0.55},
+  "glow": {"colour": [1, 0.78, 0.46]}
+ },
+ "triangles": 900,
+ "lod_triangles": null,
+ "variants": 1,
+ "tags": [],
+ "approved": true
+}

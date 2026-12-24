@@ -3,6 +3,18 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — Deal_ArtWall built (branch `props`)
+**Done**
+- `Deal_ArtWall`: the wall behind the reception desk with our own round picture, second of the eight dealership models. Look approved by Maaz, exported.
+
+**Tested**
+- Factory build: RESULT PASS, 736 triangles. The FBX file was imported again: parts, size and UVs are right. `Deal_Sheet` is the same file as in `Deal_Reception`.
+
+**Problems**
+- Not tested in Roblox or on a phone. The private words check was skipped: `.claude/guard-private.txt` is missing on this PC.
+
+**Previews:** `Previews/2026-12-24_deal-artwall/`. **Next:** `Deal_Platform`.
+
 ## 2026-12-24 — Deal_Reception built (branch `props`)
 **Done**
 - `Deal_Reception`: the round reception desk, first of the eight dealership models in `DEALERSHIP_INTERIOR.md`. Look approved by Maaz, exported.

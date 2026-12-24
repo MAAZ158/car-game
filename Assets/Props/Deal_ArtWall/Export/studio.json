@@ -1,0 +1,63 @@
+{
+ "prop": "Deal_ArtWall",
+ "files": [
+  "Deal_ArtWall.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Deal_Sheet.png",
+    "NormalMap": "Deal_Sheet_Normal.png",
+    "RoughnessMap": "Deal_Sheet_Rough.png",
+    "MetalnessMap": "Deal_Sheet_Metal.png"
+   }
+  },
+  "Picture": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Deal_ArtWall_Picture.png",
+    "NormalMap": "Deal_ArtWall_Picture_Normal.png",
+    "RoughnessMap": "Deal_ArtWall_Picture_Rough.png"
+   }
+  },
+  "Light": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    199,
+    117
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "Light": {
+    "type": "PointLight",
+    "range": 14,
+    "brightness": 0.6
+   }
+  }
+ }
+}

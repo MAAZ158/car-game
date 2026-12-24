@@ -3,7 +3,7 @@
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_Beach"))
 import beach, kit
 from beach import *
-N, SHEET = 1024, "Deal_Sheet.png"
+N, SHEET = 1024, "Deal_Sheet.png"; Q4 = ((0, 0), (1, 0), (1, 1), (0, 1))
 # strips repeat sideways and take metres (across, up); cells take 0..1. name: x, y from the bottom left, width, height in px, metres across (None = cell)
 CELL = {"marble": (0, 576, 1024, 448, 6.0), "white": (0, 320, 512, 256, None), "grey": (512, 320, 512, 256, None), "stone": (0, 192, 1024, 128, 6.0), "bronze": (0, 128, 1024, 64, 4.0),
         "steps": (0, 0, 192, 128, None), "teal": (192, 0, 192, 128, None), "fabric": (384, 0, 192, 128, None), "leather": (576, 0, 192, 128, None), "wood": (768, 0, 128, 128, None)}
@@ -43,3 +43,15 @@ def sheet():
     gr = .5+.5*np.sin(x[:, :128]*.9+5*soft(128, 128, 3, 2, 3)); put("wood", np.array((.20, .115, .065))*(.75+.3*gr+.1*r.rand(128, 128))[..., None], .5, .45+.1*gr)
     for s, c in FLAT.items(): put(s, np.array(c), .3 if s == "gold" else .15 if s == "clear" else .7)
     maps(SHEET, px, hgt, {"normal": .35}, rough=rgh, metal=mtl)
+def quad(F, pts, strip, n, u0=0., v0=0.):
+    """flat piece pts = [lower left, lower right, upper right, upper left] with the pattern in metres: u along the first side, v along the last one"""
+    p = [Vector(q) for q in pts]; e = (p[1]-p[0]).normalized(); f = (p[3]-p[0]).normalized(); F.add(p, [M(strip, u0+(q-p[0]).dot(e), v0+(q-p[0]).dot(f)) for q in p], n)
+def block(F, a, b, strip, skip="", v0=0.):
+    """box between the corners a and b, the pattern in metres along its longer sides; skip as in slab()"""
+    a, b = Vector(a), Vector(b)
+    for k in range(3):
+        i, j = [q for q in range(3) if q != k]
+        if b[i]-a[i] < b[j]-a[j]: i, j = j, i
+        for sg, nm, at in ((-1, "xyz"[k], a), (1, "XYZ"[k], b)):
+            if nm in skip: continue
+            n = Vector(); n[k] = sg; o = a.copy(); o[k] = at[k]; e, f = Vector(), Vector(); e[i] = b[i]-a[i]; f[j] = b[j]-a[j]; quad(F, [o, o+e, o+e+f, o+f], strip, n, (k*1.7+(sg > 0)*2.3), v0+.31*k)
