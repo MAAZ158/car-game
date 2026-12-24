@@ -1,14 +1,14 @@
 Task: garage-paint-1
-Branch: garage-paint (new from main)
+Branch: garage-paint (new from origin/map-v2, after map-v2 is pushed)
 Status: READY
 
 # Paint in the garage + hide rarities from players
 
-Two owner design changes. Follow karpathy-guidelines (smallest change that works). Rarity stays in the code; only players stop seeing it.
+Two owner design changes. Build on map-v2 and test in CarGame_MapV2 with the NEW garages and dealerships (switch on), not the old place. If the local map-v2 has unpushed commits (the main merge), push map-v2 first. Make sure Rojo is connected to CarGame_MapV2. Follow karpathy-guidelines (smallest change that works). Rarity stays in the code; only players stop seeing it.
 
 ## 1) Paint in the garage (remove the customization shop)
 - Remove the customization shop building, ShopService's building code and the "Customization shop" upgrade in SORA (nobody owns it; no refunds). Leave that plot area empty.
-- When the player's own car is parked inside their garage (stopped, owner within range), the garage prompt offers "Store" (as now) and "Customize". Customize opens the same panel as the old shop: Body / Rims / Underglow / Headlights (+ greyed "Wraps · Soon"), live preview on the car, "Buy $X" or "Apply". Leaving, driving off or storing restores the real look.
+- When the player's own car is parked inside their new garage (the one-car dark concrete garage) (stopped, owner within range), the garage prompt offers "Store" (as now) and "Customize". Customize opens the same panel as the old shop: Body / Rims / Underglow / Headlights (+ greyed "Wraps · Soon"), live preview on the car, "Buy $X" or "Apply". Leaving, driving off or storing restores the real look.
 - Open to everyone (no purchase to unlock painting); each colour is still bought once per category and works on all your cars. Keep every server check (own non-stolen car, inside your own garage zone, stopped, rate limits, money + unlock together).
 - Underglow now starts OFF on every car (default = no glow); glow colours are bought in the Underglow tab like any colour.
 - Keep the panel easy to extend: an "open doors" button (parked in garage only) will be added later.
