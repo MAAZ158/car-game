@@ -3,6 +3,16 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-25 — Traffic_KeiVan built with /quick (branch `props`)
+**Done**
+- `Traffic_KeiVan`: small cab-forward box van, 1.5 x 3.4 x 1.9 m, four paints (white, silver, sky blue, pale green). Parts Body (box), Lamps (warm neon), TailLamps (red neon). No brand.
+
+**Tested**
+- Factory build: RESULT PASS, 708 of 2,000 triangles, all four variants. First run STOP (concave nose kept the headlights from joining): nose made vertical.
+
+**Next**
+- More props from the list.
+
 ## 2026-12-25 — Traffic_Taxi built with /quick (branch `props`)
 **Done**
 - `Traffic_Taxi`: old-style boxy taxi, 1.7 x 4.6 x 1.6 m, V1 black, V2 yellow, V3 green. Parts Body (box), Lamps (warm neon, headlights and roof sign), TailLamps (red neon). No brand.

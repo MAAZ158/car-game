@@ -1,0 +1,60 @@
+{
+ "prop": "Traffic_KeiVan",
+ "files": [
+  "Traffic_KeiVan_V1.fbx",
+  "Traffic_KeiVan_V2.fbx",
+  "Traffic_KeiVan_V3.fbx",
+  "Traffic_KeiVan_V4.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "traffic",
+  "car",
+  "van"
+ ],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Traffic_KeiVan_Colours.png",
+    "NormalMap": "Traffic_KeiVan_Colours_Normal.png",
+    "RoughnessMap": "Traffic_KeiVan_Colours_Rough.png",
+    "MetalnessMap": "Traffic_KeiVan_Colours_Metal.png"
+   }
+  },
+  "Lamps": {
+   "Material": "Neon",
+   "Color": [
+    200,
+    120,
+    70
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "TailLamps": {
+   "Material": "Neon",
+   "Color": [
+    204,
+    20,
+    15
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}

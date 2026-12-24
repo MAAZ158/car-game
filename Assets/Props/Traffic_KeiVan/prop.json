@@ -1,0 +1,6 @@
+{"name": "Traffic_KeiVan", "notes": "Small cab-forward box van, V1 white, V2 silver, V3 sky blue, V4 pale green", "kind": "hard", "size_m": [1.5, 3.4, 1.9], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "sheet", "collision": "box"}, {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true},
+           {"name": "TailLamps", "material": "tail", "collision": "none", "neon": true}],
+ "materials": {"sheet": {"texture": "Traffic_KeiVan_Colours.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0},
+               "lamp": {"colour": [0.784, 0.471, 0.275]}, "tail": {"colour": [0.8, 0.08, 0.06]}},
+ "triangles": 2000, "lod_triangles": null, "variants": 4, "tags": ["traffic", "car", "van"], "approved": true}

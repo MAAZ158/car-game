@@ -35,7 +35,7 @@ Written by the owner's map Claude, 24 Dec 2026. **The friend's Claude Code can w
 - [ ] `Shin_RoofSet` for flat roofs: V1 cooling units, V2 water tank, V3 antenna mast with red lamp | up to 4.0 × 4.0 × 6.0 | 400 each
 
 ## 3. Parked traffic (scenery, nobody drives or steals them; wheels do not turn)
-- [ ] `Traffic_KeiVan` small box van, four colours | 1.5 × 3.4 × 1.9 | 2,000
+- [x] `Traffic_KeiVan` small box van, four colours | 1.5 × 3.4 × 1.9 | 2,000
 - [x] `Traffic_Taxi` old-style taxi with a lit roof sign, black, yellow, green | 1.7 × 4.6 × 1.6 | 2,500
 - [ ] `Traffic_Truck` delivery truck with a blank box | 2.2 × 6.2 × 3.0 | 2,500
 - [ ] `Traffic_Bus` city bus, lit windows | 2.5 × 10.5 × 3.0 | 3,000
