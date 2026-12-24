@@ -1,0 +1,8 @@
+what: modern garage beside every dealership, dark concrete outside, warm wood and light inside, open front, glass room on the left, workbench on the right
+where: all 36 dealership plots, one design for every district (DEALERSHIP_GARAGE.md)
+size: 8.96 m wide, 8.68 m deep, 4.28 m high; opening 8.06 x 3.15 m
+colours: blue-grey concrete, dark bronze, warm wood, black metal
+glows: wall lamps, ceiling spots, light lines, warm
+cars hit it: walls, bench and glass room; the middle stays free, cars drive in and out
+variants: 1
+notes: Max 4,500 triangles. Own sheet. The door stays open. No words, no brands, no plant.

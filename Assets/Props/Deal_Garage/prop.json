@@ -1,0 +1,27 @@
+{
+ "name": "Deal_Garage",
+ "notes": "modern garage beside every dealership: blue-grey concrete panels outside, warm wood and light inside, open front, glass room on the left (-x), workbench on the right (+x); the middle stays free for one car",
+ "kind": "hard",
+ "size_m": [8.96, 8.68, 4.28],
+ "pivot": "foot",
+ "front": "-Y",
+ "parts": [
+  {"name": "Body", "material": "sheet", "collision": "precise"},
+  {"name": "Bench", "material": "sheet", "collision": "box"},
+  {"name": "Interior", "material": "sheet", "collision": "none"},
+  {"name": "Metal", "material": "sheet", "collision": "none"},
+  {"name": "Glass", "material": "glass", "collision": "box"},
+  {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true, "light": {"type": "PointLight", "range": 26, "brightness": 0.5}},
+  {"name": "Details", "material": "sheet", "collision": "none"}
+ ],
+ "materials": {
+  "sheet": {"texture": "Deal_Garage_Sheet.png", "colour": [1, 1, 1], "normal": 0.35, "metal": 0},
+  "glass": {"texture": "Deal_Garage_Glass.png", "colour": [0.86, 0.82, 0.76], "alpha": true, "rough": 0.12},
+  "lamp": {"colour": [0.784, 0.471, 0.275]}
+ },
+ "triangles": 4500,
+ "lod_triangles": null,
+ "variants": 1,
+ "tags": [],
+ "approved": true
+}

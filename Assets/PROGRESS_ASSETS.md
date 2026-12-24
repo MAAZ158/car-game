@@ -3,6 +3,19 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — Deal_Garage built (branch `props`)
+**Done**
+- `Deal_Garage`: modern garage for every dealership plot, 8.96 x 8.68 x 4.28 m, one variant, own sheet. Glass room at -x, workbench at +x, the middle free for a car.
+- Owner's fixes: nearly black 0.04 joints on all four sides and 15 % lighter concrete; two upright light lines and lighter warm wood in the glass room; plain smooth cupboard doors; smooth polished floor (flat normal, roughness 0.3).
+
+**Tested**
+- Factory build: RESULT PASS, 2,981 of 4,500 triangles. Size, free car lane and empty opening asserted in the build.
+
+**Problems**
+- Not tested in Roblox; the PointLight is only checked in `studio.json`.
+
+**Previews:** `Previews/2026-12-24_deal-garage/`. **Next:** the owner's look in Studio.
+
 ## 2026-12-24 — Deal_Ext_Harbour built (branch `props`)
 **Done**
 - `Deal_Ext_Harbour`: the last of the six dealership outsides, three stacking pieces with dark red brick, riveted steel, cross braces, striped feet, caged orange lamps and a sawtooth roof, after Maaz's picture. Own small texture sheet, with a `Cover` part. Look approved by Maaz.
