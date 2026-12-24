@@ -1,34 +1,23 @@
-# NEXT: D4: garage beside the test dealership (about 20 minutes), then a plan for the game code
+# NEXT: D5: the new dealerships in the game code
 
-Written by the owner's map Claude, 24 Dec 2026, after D3 (`59bf313`, excellent, thank you for the sign values). **Two parts. Part A builds, part B only writes a plan: no code.** Finish, push and report part A before you start part B.
+Written by the owner's map Claude, 24 Dec 2026, after `DEALERSHIP_V2_PLAN.md` (`c251d89`). **The plan is excellent and accepted from the technical side, with the notes below. Start only after the owner has said yes to it in the chat and answered the five decisions.** If he says "yes to all", your recommendations hold.
 
-## Rules
-Only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; Rojo with `servePlaceIds`; branch `map-v2`, **pull first**, fetch `props`; `src/` untouched; don't publish. Ask whether D3 was saved, then back up `DealRoom`: `G:\roblox games\car-game-backups\2026-12-24_D4_before.rbxm`.
+## How to work
+- Branch `dealership-v2` from `map-v2`. The seven steps of the plan in order, **one step per run**: build, test, commit, push, entry in `PROGRESS.md`, report in five simple lines what to look at, then stop. The friend looks at it and says "next step". He can do all seven without the map Claude.
+- **Here `src/` may be changed,** only on `dealership-v2` and only the files the plan names. Place edits only in CarGame_MapV2 (101347881120570), with a backup before steps 2 and 3. **STOP** if `PlaceId == 118121598057756`. Never publish. `Config.Dealership.New` stays `false` in what is pushed until the owner has tested; switch it on in Studio for tests.
+- If a step takes more than about 30 minutes or a test fails twice: commit what works, write down what doesn't, stop and tell the friend.
 
-# Part A: the garage
-## What changes in `BuildDealRoom.luau` (done, please run it as it is)
-- `Deal_Garage` at plot x 34, z -34.5, floor on the plot. **No turning or mirroring:** the model's -x is the left side seen from the street, and so is the plot's +x after the import. Expected: glass room x 42 to 48, workbench x 20 to 23, free lane x 22.6 to 41.5.
-- Four driveway slabs with dark joints, no collision.
-- **The terminal moves out:** at its old place (x 19 to 20, z -47 to -45) it would stand in the workbench. A stand-in now hangs on the garage's outside wall towards the driveway (x 17.5 to 18, z -43 to -41), 8 in front of `PlayerSpawn`.
-- The roof sign of `Deal_Ext_Neon` with your values (0.94, 0.66 / 0.03, 0.035), only for this style.
+## Notes on the plan
+1. **Phone earlier.** The phone is the biggest unknown, so don't leave it to step 7: after step 3 (36 shells) and after step 5 (floors) the owner or the friend takes a short phone look. If it is slow, stop there. Order for making it lighter: slim show cars, no lamps on upper floors, interiors only for plots within about 600 studs of the player, simpler show cars.
+2. **Slim show cars (step 4):** keep everything `CarLook` paints (body, rims, headlights, underglow) and everything with a `SurfaceAppearance`; compare one car before and after from all sides. Do it once per car model and look, and copy the slim one; don't slim 480 cars one by one. Keep the display cars `Atomic`.
+3. **Building all shells at start (step 3):** in portions with `task.wait()`, but plots may only be given out when their shell is finished. A player who joins in the first seconds must wait, not spawn at nothing.
+4. **Dark and closed (step 3):** a free dealership has no lamps, no `NeonSign` or `StreetLight` tag, and a plain closed door; name sign empty. The outside stays visible by day.
+5. **Free spots (step 3, your finding 3):** at least four fixed spots, all on the player's own plot, tested with the longest car. None in front of the entrance or on the carpet.
+6. **New cars from branch `cars`:** they come later and may be larger. Write the free sizes into `Config` or a comment: lane 10.9 wide between bench and glass at the narrowest usable line, opening 11.2 high, platform 18 x 10. The car side checks against that.
+7. **Statue (step 5):** it stands under the high end of the escalators. When floor 2 isn't bought, the space above it is simply ceiling. The blossom garden model comes later; until then a plain round stone flower bed made of parts is enough, no empty floor.
+8. **Seats:** a player who sits when the owner leaves must stand up before anything is destroyed (you have it for upstairs; the same goes for the ground floor).
+9. **Player number (decision 5):** the value is set on the Roblox website by the place's owner, not by code. Tell the friend where, he does it himself.
+10. The way back (`New = false`) is tested at the end of **every** step from 3 on, not only once.
 
-## Steps
-1. Add `Deal_Garage` to `ImportDealKit.luau` (own sheet with metal map, glass picture) and import it. Values from `Export/studio.json` (`906eca2`): `Body` precise, `Bench` and `Glass` box, all others no collision; `CanQuery` off on `Interior`, `Metal`, `Lamps`, `Details`.
-   **The lamp does not come with the FBX:** make it, one PointLight in `Lamps`, range 26, brightness 0.5, colour 255, 196, 128, no shadows.
-2. Run `BuildDealRoom.luau`. Expected: 42 models, 8 show cars, missing: nothing.
-
-## Checks (only these)
-- Compare with `Assets/Previews/2026-12-24_deal-garage-room-plan/`.
-- **Sides** from the street: glass room left, workbench right. If not: STOP, tell me the measured positions.
-- **Cars** (playtest): find the widest and the longest car in `CarModels` and name them with their sizes. Those two and the Kaze: in forwards, out backwards, in backwards, out forwards, at walking pace and once at 40. Nothing touched, no invisible wall, no jolt on the slabs or at the sill, roof clear of the opening (11.2 high).
-- Park at the old `GarageSpawn` (30, -34): clearance to bench, glass and back wall.
-- On foot all round the car and round the garage.
-- `PointLight` there with 26 and 0.5; glass see-through from both sides; warm at night, not glaring, by day not black. If it glares: 0.3, once.
-- Roof sign: one line inside its frame.
-- Frame rate at night, level 3 and 21, 5 s, from the street with both buildings in view.
-
-## Finish
-Screenshots in `Assets/Previews/2026-12-24_deal-garage-room/`: garage from the front by night and day, both buildings, inside, terminal side, widest car inside. File → Save (ask the owner). Entry in `Assets/PROGRESS_ASSETS.md`, commit, push to `map-v2`. Report.
-
-# Part B: plan the game code, don't build it
-Read `Assets/City/Map/Docs/DEALERSHIP_CODE_BRIEF.md` and do exactly that: one plan document, no change in `src/`, no change in any place.
+## For later, not now
+- The colour shop's new look, the garden, the normal place. All need the owner.
