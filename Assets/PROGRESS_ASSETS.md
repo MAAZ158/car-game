@@ -3,6 +3,33 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — D2: Japanese outside round the dealership test room (branch `map-v2`)
+- **Before:** the owner confirmed that D1b was saved. Backup: `2026-12-24_D2_before.rbxm` (`DealRoom`).
+- **Import:** the three pieces of `Deal_Ext_Japanese` are in `ImportDealKit.luau` and in `ServerStorage.DealKit`: Kirigaoka sheet with the picture ids from `ImportKiriKit.luau`, no new pictures, `Sign` plain dark. Only the three models were uploaded (private).
+- **Built:** `BuildDealRoom.luau` run as it is: 41 models, 8 show cars, 142 plain parts, 15 lamps, missing: nothing. 649 parts in the room, 173,858 in the whole map.
+
+| Check | Result |
+|---|---|
+| Pieces meet without gaps, no post floats | PASS: they meet at 19 and 33; all feet stand inside the paving (measured on the real mesh). The slim door posts start 0.06 above it, not visible |
+| Room walls showing through, flickering | PASS: nothing of the frame reaches into the room; front and back compared with the camera moved slightly |
+| Door | PASS: walked in and out in the middle and at both edges; the glass is where it was |
+| Walk all round the building | PASS |
+| Roof sign | PASS: on the front, readable, not mirrored |
+| Sofas | PASS: brown now |
+| Ring at the reception | **Better, not smooth:** no corners any more, but the edge is slightly wavy, because the corners of the three turned copies stick out |
+| Lamps | On at night, off by day: PASS. **Colour: lemon yellow at night instead of warm** |
+| Driveway beside it | PASS: lowest part outside the posts is a lantern at 14.36 |
+| Errors | None from the room; texture pack warnings as at every start |
+
+- **Frame rate** (PC, playtest, night, Studio in front, 5 s each; Studio stops at 60): entrance and street from 80 away, level 3 and 21: 60 fps in all four, longest single frame 27 ms.
+- **For the map Claude:**
+  - Lantern colour: tried in the running test only, 255, 204, 128 turns white, 255, 130, 60 strong yellow, **200, 120, 70 looks warmest** (picture 09: top left as it is now, then in this order).
+  - `Trim` of the ground floor doesn't collide, but its box covers the whole doorway for rays (`CanQuery` is on). Switch that off before game code uses rays there.
+  - The plot's old dark street sign on its two poles now stands in front of the left half of the building. With the name on the roof it may not be needed.
+- **Not tested:** phone, second player, `RESTORE`.
+- **Previews:** `Assets/Previews/2026-12-24_deal-room-3/` 01–09.
+- **Next:** the owner saves the place and walks through it on the phone.
+
 ## 2026-12-24 — D1b: changes to the dealership test room (branch `map-v2`)
 - **Before:** the owner confirmed that D1 was saved. Backup: `2026-12-24_D1b_before.rbxm` (`DealRoom` and `City.Signs`).
 - **Changed, all in `BuildDealRoom.luau`:**
