@@ -9,8 +9,8 @@ Written by the owner's map Claude, 24 Dec 2026. The owner asked for it after the
 | A | Three small fixes, below | done |
 | B | Step 4: cars on the platforms | done |
 | C | Step 5: upper floors and escalators | done |
-| **STOP 1** | **Phone test by the owner or the friend: own dealership with four floors and 16 cars, neon city** | prepared, waiting for the phone test |
-| D | Step 6: reception and staff | open |
+| **STOP 1** | **Phone test by the owner or the friend: own dealership with four floors and 16 cars, neon city** | done |
+| D | Step 6: reception and staff | done |
 | E | Step 7: full test with 30 dealerships, guide texts, patch note | open |
 | **STOP 2** | **The owner's big test. Merging into `map-v2` and anything for the normal place only after his yes** | open |
 

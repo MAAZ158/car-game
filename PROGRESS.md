@@ -27,6 +27,35 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-25 — New dealerships, step 6 of 7: reception and staff, and two light fixes (branch `dealership-v2`, pipeline line D)
+**Done**
+- **STOP 1:** the phone test was good.
+- **Light strips** along the floor, under the platforms and at the reception: soft warm orange (150, 86, 56) instead of lemon yellow.
+- **Upper floors:** every lamp 25 % darker, so floors 2 to 4 look like the ground floor.
+- **Staff:** six in the new dealerships, once bought: four inside the round desk, two at the entrance. "Pick a car" is on the front of the desk.
+  They leave by the open back of the desk, ride the escalators up beside the visitor, and come back down with the other one.
+- `StaffService` now has one table of places and trails for the old and one for the new dealerships; the rules are the same.
+- Backup before: `car-game-backups/2026-12-25_steps6-7_before.rbxm`. `Config.Dealership.New` is pushed as `false`.
+
+**Tested** (playtests in CarGame_MapV2)
+
+| Check | Result |
+|---|---|
+| Staff to every one of the 16 displays and back | PASS: right floor, next to the car, facing it, no jumps, all home again |
+| Seven visitors | PASS: six are served at once, the seventh reads "All staff are busy, please wait" |
+| Real second player | PASS: prompt, menu with 16 cars, followed on foot up to floor 4, never more than 18 studs behind |
+| Visitor leaves the game on the way | PASS: staff turns round on floor 2 and goes home; all staff disappear when nobody is near |
+| Visitor gone on the escalator and on floor 2 | PASS (simulated visitors) |
+| Owner leaves during a walk | PASS: visitor on the pavement, told "The dealership closed.", nothing left behind |
+| Old dealerships, staff to all 16 displays | PASS |
+| New and old | PASS: saves identical, car out and stored on both, garage list and contracts open on both |
+| Start | PASS: no new errors |
+
+For the 16 displays and the seven visitors the visitors were simulated on the server (this PC can't run eight games at once). **Not tested:** staff on a phone.
+
+**Pictures:** `Assets/Previews/2026-12-25_dealerships-step6/`.
+**Next:** step 7.
+
 ## 2026-12-24 — STOP 1 prepared: a test save for the phone test (branch `dealership-v2`)
 **Done:** `Config.Dealership.TestSave` (pushed as `false`). With `true`, and only in CarGame_MapV2, every player gets four floors, 16 cars on display and
 $10,000,000 in a save that lives in the server's memory and is gone when the server closes. Real saves and the real leaderboard are not read or written.

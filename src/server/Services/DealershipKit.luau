@@ -17,16 +17,19 @@ local cfg = Config.Dealership
 local DealershipKit = {}
 
 local LIFT = 0.3
+DealershipKit.LIFT = LIFT -- the room's floor above the plot (StaffService)
 local ROOF, STOREY = 19, 14 -- top of the ground floor's roof (= floor 2); from floor to floor above it
 local M = Enum.Material
 local NORTH, SOUTH, EAST, WEST = Vector3.new(0, 0, 1), Vector3.new(0, 0, -1), Vector3.new(1, 0, 0), Vector3.new(-1, 0, 0) -- back, street, +x, -x
 local CREAM, STONE, BRONZE = Color3.fromRGB(218, 198, 166), Color3.fromRGB(198, 176, 144), Color3.fromRGB(92, 66, 38)
 local DARK, OFF, WHITE = Color3.fromRGB(38, 36, 36), Color3.fromRGB(58, 54, 50), Color3.new(1, 1, 1)
 local CEILING = Color3.fromRGB(212, 192, 162)
-local GLOW, SPOT = Color3.fromRGB(255, 170, 80), Color3.fromRGB(255, 196, 128)
+local GLOW, SPOT = Color3.fromRGB(150, 86, 56), Color3.fromRGB(255, 196, 128) -- GLOW: strips along the floor, the lamps' orange but softer
 local GLOWING = { Lamps = cfg.LampColor, Neon_A = cfg.LampColor, Neon_B = Color3.fromRGB(24, 224, 255) } -- Neon_A: City's light lines
 local PINK = Color3.fromRGB(255, 45, 149) -- Neon_A of the Neon style
 local CAR_LAMP, ROOM_LAMP, MODEL_LAMPS = 0.5, 0.2, 0.35 -- brightness; MODEL_LAMPS: share of the models' own lamps
+local UPPER = 0.75 -- upper floors are lower and closer to their lamps: this share of the ground floor's brightness
+local STRIPS = { Deal_Platform_V1 = true, Deal_Reception = true } -- models whose Light part is a strip at the floor
 local DECOR = { CanCollide = false, CanQuery = false, CastShadow = false }
 local HIDDEN = { Transparency = 1, CanCollide = false, CanQuery = false, CastShadow = false }
 -- The platforms of every floor: x, z, the side its ropes face, where the car looks. Displays 4(n-1)+1 to 4n stand on floor n.
@@ -65,9 +68,16 @@ local function model(parent: Instance, base: CFrame, name: string, x, y, z, look
 	for _, l in m:GetDescendants() do
 		if l:IsA("Light") then
 			l.Brightness *= MODEL_LAMPS
+			if STRIPS[name] then
+				l.Color = Color3.fromRGB(255, 160, 104)
+			end
 		elseif l:IsA("BasePart") and not l.CanCollide then
 			l.CanQuery = false -- ropes, rails, trim: rays would hit their outline box (cars on show stood on the ropes)
 		end
+	end
+	local strip = STRIPS[name] and m:FindFirstChild("Light") :: BasePart?
+	if strip then
+		strip.Color = GLOW
 	end
 	m.Parent = parent
 	return m
@@ -207,6 +217,11 @@ local function storey(r: Instance, s: Model, base: CFrame, n: number)
 	model(r, base, "Deal_CeilingRing", -26, ceiling - 4.286, -28, SOUTH)
 	for i = 1, 48 do -- a thin bronze ring in short pieces (a cylinder part shows corners)
 		put(r, base, "RoundFloor", Vector3.new(1.36, 0.1, 0.28), CFrame.new(-26, y, -28) * CFrame.Angles(0, i * math.pi / 24, 0) * CFrame.new(0, 0, 10.1), BRONZE, M.Metal, DECOR)
+	end
+	for _, l in if n > 1 then r:GetDescendants() else {} do
+		if l:IsA("Light") then
+			l.Brightness *= UPPER
+		end
 	end
 end
 
@@ -420,9 +435,9 @@ local function upperFloor(s: Model, base: CFrame, n: number)
 	end
 	glass(r, base, y, ceiling, 0)
 	walls(r, base, y, ceiling)
+	storey(r, s, base, n) -- before the outside: it dims every lamp in r
 	outside(r, base, s:GetAttribute("Style"), 2, y)
 	setLamps(r, true)
-	storey(r, s, base, n)
 	for x, up in { [-22.3] = 1, [-29.7] = -1 } do -- left lane up, right lane down
 		local speed = Config.Escalator.Speed * up
 		model(r, base, if n == 2 then "Deal_Escalator_V1" else "Deal_Escalator_V2", x, y0, -7, SOUTH)

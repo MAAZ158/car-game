@@ -1,7 +1,8 @@
--- Dealership staff (PHASE9_PLAN.md §4, step D). "Hire staff" (one SORA upgrade) adds a reception desk on the owner's
--- ground floor (back strip x -15..-1, by the entrance) and Config.Staff.Count staff. A visitor uses the desk's
+-- Dealership staff (PHASE9_PLAN.md §4, DEALERSHIP_V2_PLAN.md §5). "Hire staff" (one SORA upgrade) adds Config.Staff.Count
+-- staff at the reception: the round desk that every new dealership has, or a counter built here in the old ones (back
+-- strip x -15..-1, by the entrance). OLD and NEW below hold each one's places and trails. A visitor uses the desk's
 -- "Pick a car" prompt, picks a displayed car from the menu (StaffController), and a free staff member walks them to
--- it (riding the up escalators, coming back down the stairs), waits by the car, then returns to the desk.
+-- it (riding the up escalators, coming back down the stairs or the down escalators), waits by the car, then returns to the desk.
 -- Staff are server NPCs made from a plain HumanoidDescription (body colours only, no catalog assets). They exist only
 -- while a visitor is within Staff.ActiveRange of the desk, idle staff are anchored, and they're in a collision group
 -- that touches no player, car or other staff, so they can't be pushed, can't push and can't block an escalator or
@@ -19,18 +20,96 @@ local DataService = require(script.Parent.DataService)
 local DealershipService = require(script.Parent.DealershipService)
 local ShowroomService = require(script.Parent.ShowroomService)
 local FloorService = require(script.Parent.FloorService)
+local DealershipKit = require(script.Parent.DealershipKit)
 
 local cfg = Config.Staff
 local StaffService = {}
 
 local BUSY = "All staff are busy, please wait"
+
+-- One point of a trail: x, z (plot space), floor, and whether to wait there for the customer.
+type Step = { x: number, z: number, floor: number, wait: boolean? }
+-- homes: idle spots (x, z, facing x/z), 4 at the desk, 2 greeters by the entrance. cars: where the display cars of a floor
+-- stand (x, z). lo, hi: the room; staff outside it are put back.
+-- up(h, i, floor): from home h to car i on that floor. down(floor, h): from the landing of an upper floor one floor down,
+-- and from the ground floor's escalator or stairs to the desk.
+type Layout = { homes: { { number } }, cars: { { number } }, lo: Vector3, hi: Vector3,
+	up: ({ number }, number, number) -> { Step }, down: (number, { number }) -> { Step } }
+
 local CORRIDOR = -21.3 -- z of the walkway behind the display pads (pads z -41..-23, railing from -19.6)
 local LANE_UP, LANE_DOWN = -12.4, -16.8 -- escalator and stairs lanes (FloorService.LANES)
 local FOOT, HEAD = -47.3, -12.5 -- x at the bottom (escalator foot / stairs end) and the top landing
-local PAD_X = { -43, -31, -19, -7 }
--- Idle spots (plot-local x, z, facing x/z): 4 behind the counter, 2 greeters by the entrance.
-local HOMES = { { -2.2, -18, -1, 0 }, { -2.2, -16, -1, 0 }, { -2.2, -14, -1, 0 }, { -2.2, -12, -1, 0 },
-	{ -13.8, -12, 1, 0 }, { -13.8, -14.5, 1, 0 } }
+local OLD: Layout = {
+	homes = { { -2.2, -18, -1, 0 }, { -2.2, -16, -1, 0 }, { -2.2, -14, -1, 0 }, { -2.2, -12, -1, 0 },
+		{ -13.8, -12, 1, 0 }, { -13.8, -14.5, 1, 0 } },
+	cars = { { -43, -32 }, { -31, -32 }, { -19, -32 }, { -7, -32 } },
+	lo = Vector3.new(-51, -5, -51), hi = Vector3.new(1, math.huge, -8),
+	up = function(h, i, floor)
+		local steps: { Step } = { { x = h[1], z = CORRIDOR, floor = 1 } }
+		for f = 1, floor - 1 do
+			table.insert(steps, { x = FOOT, z = CORRIDOR, floor = f, wait = true })
+			table.insert(steps, { x = FOOT, z = LANE_UP, floor = f, wait = true }) -- boards once the customer is close
+			table.insert(steps, { x = HEAD, z = LANE_UP, floor = f + 1 }) -- the escalator
+			table.insert(steps, { x = HEAD, z = CORRIDOR, floor = f + 1, wait = true })
+		end
+		table.insert(steps, { x = ({ -40, -28, -16, -4 })[i], z = CORRIDOR, floor = floor })
+		return steps
+	end,
+	down = function(floor, h)
+		return { { x = HEAD, z = CORRIDOR, floor = floor }, { x = HEAD, z = LANE_DOWN, floor = floor },
+			{ x = FOOT, z = LANE_DOWN, floor = floor - 1 }, -- the stairs, walked down
+			{ x = FOOT, z = CORRIDOR, floor = floor - 1 }, { x = if floor == 2 then h[1] else HEAD, z = CORRIDOR, floor = floor - 1 } }
+	end,
+}
+
+-- New dealerships: two free columns beside the escalators, right (x -16: displays 1 and 3 of a floor, the way up) and left
+-- (x -36: displays 2 and 4, the way down). FRONT: the line between the front platforms and the desk.
+local RIGHT, LEFT, FRONT = -16, -36, -35.7
+local UP_X, DOWN_X, FOOT_Z, HEAD_Z = -22.3, -29.7, -12.5, 25.5 -- escalator lanes, and where they are left and entered
+-- Between home h and a column: out of the desk's open back (in front of the art wall), or along the front for the greeters.
+local function join(h: { number }, column: number): { Step }
+	local desk = h[2] > FRONT
+	local z = if desk then -22.5 else FRONT
+	return { { x = if desk then -26 else h[1], z = z, floor = 1 }, { x = column, z = z, floor = 1 } }
+end
+local NEW: Layout = {
+	homes = { { -28.2, -29.2, 0, -1 }, { -23.8, -29.2, 0, -1 }, { -28.2, -26.2, 0, -1 }, { -23.8, -26.2, 0, -1 },
+		{ -31, -46, 0, -1 }, { -21, -46, 0, -1 } },
+	cars = { { -11, -42 }, { -41, -42 }, { -7.4, 18 }, { -44.6, 18 } },
+	lo = Vector3.new(-53, -5, -51), hi = Vector3.new(1, math.huge, 31),
+	up = function(h, i, floor)
+		local column = if i % 2 == 1 then RIGHT else LEFT
+		local steps = join(h, if floor > 1 then RIGHT else column)
+		for f = 1, floor - 1 do
+			table.insert(steps, { x = RIGHT, z = FOOT_Z, floor = f, wait = true })
+			table.insert(steps, { x = UP_X, z = FOOT_Z, floor = f, wait = true }) -- boards once the customer is close
+			table.insert(steps, { x = UP_X, z = HEAD_Z, floor = f + 1 }) -- the escalator
+			table.insert(steps, { x = if f + 1 == floor then column else RIGHT, z = HEAD_Z, floor = f + 1, wait = true })
+		end
+		if i > 2 then
+			table.insert(steps, { x = column, z = 16, floor = floor })
+		else
+			if floor > 1 then
+				table.insert(steps, { x = column, z = FOOT_Z, floor = floor, wait = true }) -- halfway along the room
+			end
+			table.insert(steps, { x = column, z = FRONT, floor = floor })
+			table.insert(steps, { x = if i == 1 then -14 else -38, z = FRONT, floor = floor })
+		end
+		return steps
+	end,
+	down = function(floor, h)
+		local steps: { Step } = { { x = DOWN_X, z = HEAD_Z, floor = floor }, { x = DOWN_X, z = FOOT_Z, floor = floor - 1 },
+			{ x = LEFT, z = FOOT_Z, floor = floor - 1 } }
+		if floor > 2 then
+			table.insert(steps, { x = LEFT, z = HEAD_Z, floor = floor - 1 })
+		else
+			local way = join(h, LEFT)
+			table.insert(steps, way[2])
+			table.insert(steps, way[1])
+		end
+		return steps
+	end,
+}
 local COLORS = {
 	skin = { Color3.fromRGB(255, 220, 180), Color3.fromRGB(230, 180, 140), Color3.fromRGB(190, 135, 95),
 		Color3.fromRGB(140, 95, 65), Color3.fromRGB(100, 70, 50), Color3.fromRGB(245, 200, 160) },
@@ -40,8 +119,8 @@ local COLORS = {
 local ANIM = { idle = "rbxassetid://507766388", walk = "rbxassetid://507777826" } -- Roblox's default R15 animations
 
 type Npc = { model: Model, hum: Humanoid, root: BasePart, label: TextLabel, home: number, floor: number,
-	busy: Player?, abort: boolean, tracks: { [string]: AnimationTrack } }
-type Desk = { owner: Player, base: CFrame, model: Model, staff: { Npc }, spawning: boolean, gone: boolean }
+	trail: { Step }, lost: boolean, busy: Player?, abort: boolean, tracks: { [string]: AnimationTrack } }
+type Desk = { owner: Player, base: CFrame, layout: Layout, model: Model, staff: { Npc }, spawning: boolean, gone: boolean }
 
 local desks: { [Player]: Desk } = {}
 local escorts: { [Player]: Npc } = {}
@@ -78,7 +157,7 @@ end
 -- ── NPCs ───────────────────────────────────────────────────────────────────
 
 local function homeCFrame(d: Desk, i: number): CFrame
-	local h = HOMES[i]
+	local h = d.layout.homes[i]
 	local pos = d.base * CFrame.new(h[1], 3, h[2])
 	return CFrame.lookAt(pos.Position, (pos * CFrame.new(h[3], 0, h[4])).Position)
 end
@@ -156,8 +235,8 @@ local function makeNpc(d: Desk, i: number): Npc?
 	root.Anchored = true
 	model:PivotTo(homeCFrame(d, i))
 	model.Parent = folder
-	local npc: Npc = { model = model, hum = hum, root = root, label = label, home = i, floor = 1, busy = nil,
-		abort = false, tracks = {} }
+	local npc: Npc = { model = model, hum = hum, root = root, label = label, home = i, floor = 1, trail = {}, lost = false,
+		busy = nil, abort = false, tracks = {} }
 	local animator = hum:FindFirstChildOfClass("Animator") or Instance.new("Animator", hum)
 	for name, id in ANIM do
 		local a = Instance.new("Animation")
@@ -175,7 +254,7 @@ end
 
 local function spawnStaff(d: Desk)
 	d.spawning = true
-	for i = 1, math.min(cfg.Count, #HOMES) do
+	for i = 1, math.min(cfg.Count, #d.layout.homes) do
 		local npc = makeNpc(d, i)
 		if d.gone then
 			if npc then
@@ -204,13 +283,14 @@ local function alive(d: Desk, npc: Npc): boolean
 	return not d.gone and npc.model.Parent ~= nil
 end
 
--- Walks to a feet-level point; jumps there if it isn't reached in time (blocked, or knocked off the route).
-local function walk(d: Desk, npc: Npc, to: Vector3)
+-- Walks to a point of a trail; jumps there if it isn't reached in time (blocked, or knocked off the route).
+local function walk(d: Desk, npc: Npc, s: Step)
+	local to = at(d, s.x, s.floor, s.z)
 	local flat = Vector3.new(1, 0, 1)
 	local limit = ((to - npc.root.Position) * flat).Magnitude / cfg.WalkSpeed * 1.6 + 2
 	local t, again = 0, 4
 	npc.hum:MoveTo(to)
-	while alive(d, npc) and t < limit do
+	while alive(d, npc) and not npc.lost and t < limit do
 		if ((to - npc.root.Position) * flat).Magnitude < 2 then
 			return
 		end
@@ -220,40 +300,32 @@ local function walk(d: Desk, npc: Npc, to: Vector3)
 			npc.hum:MoveTo(to) -- MoveTo gives up after 8 s on its own
 		end
 	end
-	if alive(d, npc) then
+	if alive(d, npc) and not npc.lost then
 		npc.model:PivotTo(CFrame.new(to + Vector3.new(0, 3, 0)) * npc.root.CFrame.Rotation)
 	end
 end
 
--- The plot-local route from where a staff member stands back to its desk spot: down the stairs floor by floor.
-local function homeRoute(d: Desk, npc: Npc, fromX: number): { Vector3 }
-	local route = {}
-	local x = fromX
-	for f = npc.floor, 2, -1 do
-		table.insert(route, at(d, x, f, CORRIDOR))
-		table.insert(route, at(d, HEAD, f, CORRIDOR))
-		table.insert(route, at(d, HEAD, f, LANE_DOWN))
-		table.insert(route, at(d, FOOT, f - 1, LANE_DOWN)) -- the stairs, walked down
-		x = FOOT
-	end
-	local h = HOMES[npc.home]
-	table.insert(route, at(d, x, 1, CORRIDOR))
-	table.insert(route, at(d, h[1], 1, CORRIDOR))
-	table.insert(route, at(d, h[1], 1, h[2]))
-	return route
-end
-
-local function goHome(d: Desk, npc: Npc, fromX: number)
+-- Back to the desk: the way it came on this floor, then down floor by floor.
+local function goHome(d: Desk, npc: Npc)
 	npc.label.Text = "STAFF"
 	setAnchored(npc, false)
-	for _, p in homeRoute(d, npc, fromX) do
+	local h = d.layout.homes[npc.home]
+	local route: { Step } = {}
+	for i = #npc.trail, 1, -1 do
+		table.insert(route, npc.trail[i])
+	end
+	for f = npc.floor, 2, -1 do
+		table.move(d.layout.down(f, h), 1, 5, #route + 1, route)
+	end
+	table.insert(route, { x = h[1], z = h[2], floor = 1 })
+	for _, s in route do
 		if not alive(d, npc) then
 			return
 		end
-		walk(d, npc, p)
+		walk(d, npc, s)
 	end
 	if alive(d, npc) then
-		npc.floor = 1
+		npc.floor, npc.trail, npc.lost = 1, {}, false
 		setAnchored(npc, true)
 		npc.model:PivotTo(homeCFrame(d, npc.home))
 		play(npc, "idle")
@@ -286,24 +358,11 @@ local function escort(d: Desk, npc: Npc, customer: Player, slot: number)
 	npc.busy, npc.abort = customer, false
 	escorts[customer] = npc
 	local floor = math.ceil(slot / Config.Upgrades.DisplaysPerFloor)
-	local carX = PAD_X[(slot - 1) % Config.Upgrades.DisplaysPerFloor + 1]
-	local h = HOMES[npc.home]
+	local i = (slot - 1) % Config.Upgrades.DisplaysPerFloor + 1
 	npc.label.Text = "Follow me!"
 	setAnchored(npc, false)
-	-- Route: corridor, then per floor: escalator foot, ride up, top landing, corridor; then the car.
-	local steps: { { pos: Vector3, floor: number, wait: boolean } } = {
-		{ pos = at(d, h[1], 1, CORRIDOR), floor = 1, wait = false },
-	}
-	for f = 1, floor - 1 do
-		table.insert(steps, { pos = at(d, FOOT, f, CORRIDOR), floor = f, wait = true })
-		table.insert(steps, { pos = at(d, FOOT, f, LANE_UP), floor = f, wait = true }) -- boards once the customer is close
-		table.insert(steps, { pos = at(d, HEAD, f + 1, LANE_UP), floor = f + 1, wait = false }) -- the escalator
-		table.insert(steps, { pos = at(d, HEAD, f + 1, CORRIDOR), floor = f + 1, wait = true })
-	end
-	table.insert(steps, { pos = at(d, carX + 3, floor, CORRIDOR), floor = floor, wait = false })
-	local x = h[1]
 	local ok = true
-	for _, s in steps do
+	for _, s in d.layout.up(d.layout.homes[npc.home], i, floor) do
 		if s.wait and not waitFor(d, npc, customer, cfg.FollowRange, cfg.WaitForCustomer) then
 			ok = false
 			break
@@ -312,13 +371,19 @@ local function escort(d: Desk, npc: Npc, customer: Player, slot: number)
 			ok = false
 			break
 		end
-		walk(d, npc, s.pos)
-		npc.floor = s.floor
-		x = d.base:PointToObjectSpace(s.pos).X
+		walk(d, npc, s)
+		if npc.lost then
+			ok = false
+			break
+		elseif s.floor > npc.floor then
+			npc.floor, npc.trail = s.floor, {} -- the way home starts from the landing
+		else
+			table.insert(npc.trail, s)
+		end
 	end
 	if ok and alive(d, npc) then
 		-- Face the car and wait for the customer, then stay a moment.
-		local car = at(d, carX, floor, -32)
+		local car = at(d, d.layout.cars[i][1], floor, d.layout.cars[i][2])
 		npc.model:PivotTo(CFrame.lookAt(npc.root.Position, Vector3.new(car.X, npc.root.Position.Y, car.Z)))
 		npc.label.Text = "Here it is!"
 		if waitFor(d, npc, customer, cfg.ArriveRange, cfg.WaitAtCar) then
@@ -332,7 +397,7 @@ local function escort(d: Desk, npc: Npc, customer: Player, slot: number)
 		escorts[customer] = nil
 	end
 	if alive(d, npc) then
-		goHome(d, npc, x)
+		goHome(d, npc)
 	end
 end
 
@@ -393,17 +458,8 @@ local function onPickCar(player: Player, ownerId: unknown, slot: unknown)
 	task.spawn(escort, d, npc, player, slot)
 end
 
--- Builds the desk on the owner's plot if they hired staff (claimed plot, data loaded). Safe to call often.
-function StaffService.Build(owner: Player)
-	local data = DataService.GetData(owner)
-	local spot1 = DealershipService.GetPlotPart(owner, "DisplaySpot1")
-	if desks[owner] or not data or not data.Dealership.Upgrades.Staff or not spot1 or spot1.Parent:GetAttribute("Style") then -- new dealerships: step 6
-		return
-	end
-	local d: Desk = { owner = owner, base = spot1.CFrame * CFrame.new(43, -0.5, 32), -- BuildDealerships' plot frame
-		model = Instance.new("Model"), staff = {}, spawning = false, gone = false }
-	d.model.Name = "Reception"
-	-- Counter along the right wall, out of the walkway from the entrance (x -15..-5 stays free).
+-- The old dealerships' counter along the right wall, out of the walkway from the entrance (x -15..-5 stays free).
+local function counterDesk(d: Desk): BasePart
 	local counter = part(d.model, "ReceptionDesk", d, -5, 0, -19, -3.5, 3.5, -11, Color3.fromRGB(235, 235, 240))
 	part(d.model, "ReceptionTrim", d, -5.1, 3.5, -19.1, -3.4, 3.7, -10.9, Color3.fromRGB(40, 200, 255), Enum.Material.Neon)
 	local sign = part(d.model, "ReceptionSign", d, -1, 6, -18, -0.9, 8, -12, Color3.fromRGB(20, 30, 60))
@@ -420,6 +476,29 @@ function StaffService.Build(owner: Player)
 	t.Text = "RECEPTION"
 	t.Parent = gui
 	gui.Parent = sign
+	return counter
+end
+
+-- Builds the desk on the owner's plot if they hired staff (claimed plot, data loaded). Safe to call often.
+function StaffService.Build(owner: Player)
+	local data = DataService.GetData(owner)
+	local spot1 = DealershipService.GetPlotPart(owner, "DisplaySpot1")
+	if desks[owner] or not data or not data.Dealership.Upgrades.Staff or not spot1 then
+		return
+	end
+	local plotBase, shell = DealershipService.GetPlotBase(owner)
+	local new = shell and shell:GetAttribute("Style") ~= nil -- built by DealershipKit
+	local d: Desk = { owner = owner, layout = if new then NEW else OLD,
+		base = if new then plotBase :: CFrame + Vector3.new(0, DealershipKit.LIFT, 0) else spot1.CFrame * CFrame.new(43, -0.5, 32), -- BuildDealerships' plot frame
+		model = Instance.new("Model"), staff = {}, spawning = false, gone = false }
+	d.model.Name = "Reception"
+	local counter
+	if new then -- the round desk is part of the interior; only the prompt's place on its front is ours
+		counter = part(d.model, "ReceptionDesk", d, -28, 2.5, -34.8, -24, 3.5, -34.6, Color3.new(1, 1, 1))
+		counter.Transparency, counter.CanCollide, counter.CanQuery, counter.CanTouch, counter.CastShadow = 1, false, false, false, false
+	else
+		counter = counterDesk(d)
+	end
 	d.model.PrimaryPart = counter
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "PickCarPrompt"
@@ -457,7 +536,7 @@ function StaffService.Init()
 	if not PhysicsService:IsCollisionGroupRegistered("Staff") then
 		PhysicsService:RegisterCollisionGroup("Staff")
 	end
-	for _, other in { "Staff", "Characters", "CharactersSeated", "CarBody", "CarHull", "CarHullMine", "CarHullDriven" } do
+	for _, other in { "Staff", "Characters", "CharactersSeated", "CarBody", "CarHull", "CarHullMine", "CarHullDriven", "CarDoor" } do
 		if not PhysicsService:IsCollisionGroupRegistered(other) then
 			PhysicsService:RegisterCollisionGroup(other)
 		end
@@ -503,10 +582,10 @@ function StaffService.Start()
 			end
 			for _, npc in d.staff do
 				local l = d.base:PointToObjectSpace(npc.root.Position)
-				if l.X < -51 or l.X > 1 or l.Z < -51 or l.Z > -8 or l.Y < -5 then
+				if l:Max(d.layout.lo) ~= l or l:Min(d.layout.hi) ~= l then
 					warn(("[StaffService] %s left the showroom; put back at the desk"):format(npc.model.Name))
 					npc.abort = true -- an escort ends; its walk home starts from the desk spot
-					npc.floor = 1
+					npc.floor, npc.trail, npc.lost = 1, {}, npc.busy ~= nil
 					npc.model:PivotTo(homeCFrame(d, npc.home))
 				end
 			end
