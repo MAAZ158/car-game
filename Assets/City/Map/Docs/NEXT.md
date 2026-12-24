@@ -1,37 +1,29 @@
-# NEXT: Map M4f: the whole of Shinbaya. About 30–40 minutes
+# NEXT: D1: test room of the new dealership interior. About 30 minutes, most of it uploads
 
-Written by the owner's map Claude, 24 Dec 2026, after M4e and the tower lights. **The owner tested on his phone: it ran smoothly. He released the rest of the district.** No import, no BuildRoads, no new data: the same script in two steps, with a look at the frame rate in between.
-
-## What gets built
-| `RADIUS` | Buildings | Signs | Lamps |
-|---|---|---|---|
-| 600 (stands now) | 103 | 125 | 29 |
-| **1200, step 1** | 653 | 967 | 128 |
-| **`math.huge`, step 2** | 1,293 | 2,036 | 329, and `Shin_LatticeTower` at (1692, 2300) |
-
-New in the script: window colours halfway between M4e's values and the darker ones before, because some were still nearly white close up; the lattice tower's windows use them too. Leave the colours as they are this time.
+Written by the owner's map Claude, 24 Dec 2026. The owner approved the interior design; all eight models look excellent. This puts them together **once**, on two floors, so that he can walk through it on his phone. **No game code, no other dealership changes.**
 
 ## Rules
-As before: only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; Rojo with `servePlaceIds`; branch `map-v2`, **pull first**; `src/` untouched; don't publish. A rerun of `BuildShinbaya` replaces only what it made itself. **Ask whether the tower lights were saved**, then back up: `G:\roblox games\car-game-backups\2026-12-24_M4f_before.rbxm`.
+Only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; Rojo with `servePlaceIds`; branch `map-v2`, **pull first**, and fetch `props`; `src/` untouched; don't publish. Ask whether M4f was saved, then back up `Dealerships` and the marker of plot 28: `G:\roblox games\car-game-backups\2026-12-24_D1_before.rbxm`.
 
 ## Steps
-1. **Look first**, all 1,293 footprints and the lattice tower's 150 × 150 plot against what stands there (roads, tunnel walls, ramps, pillars, rails, spawn points), without the present `Shinbaya` folder. One box query each, in batches with `task.wait()`, no dense ray grids. Pavement edges about 1 high are fine. If something real stands in a footprint: list it with its position. Up to 20 cases, leave those buildings out (a small skip list at the top of the script) and go on. More than 20: stop and report.
-2. Run with `RADIUS = 1200`. Compare with the table; missing must be nothing.
-3. **Measure** (playtest, night, Studio in front, 5 s each, level 3 and level 21): middle of the crossing, on the ring, a street in the new part. **Go on only if level 3 stays at 55 fps or more and level 21 at 45 or more.** Otherwise stop here, keep this step, save, and report the numbers: I make the buildings lighter then.
-4. Set `RADIUS = math.huge`, run again, measure the same three views and one from the elevated road looking over the district.
-   Expected "ground not as planned": about 11 buildings at the north edge, 1.6 to 2.1 off. The script puts them on the real ground; nothing to do.
+1. **On `props`:** the owner's side accepts the statue's size (6 x 9.5 x 5.9). Set `"approved": true` and run the final `Deal_Statue` build and export. The other answers are in `ASK_BEFORE_IMPORT.md`.
+2. **Import:** write `Assets/City/Map/Tools/ImportDealKit.luau` the way `ImportShinKit.luau` works (private uploads, one prototype per surface, rerun adds only what is missing) into `ServerStorage.DealKit`. Values from each `Export/studio.json`, including the **metal maps, tints, `light` objects, transparency and double-sided parts**. Upload `Deal_Sheet` once. Skip the `_Palette` files and `Deal_Escalator_V2`, `Deal_Platform_V2`.
+   - Models: `Deal_Reception`, `Deal_ArtWall`, `Deal_Platform_V1`, `Deal_Escalator_V1`, `Deal_LightPanel_V1`, `_V2`, `Deal_Lounge`, `Deal_CeilingRing`, `Deal_Statue`. Scaled 1/0.28, pivot as in the notes, front at -Z.
+   - Light panels: `Deal_LightPanel_Emissive.png` as `EmissiveMaskContent`, tint 255, 214, 158, strength 1.
+3. **Build:** run `Assets/City/Map/Tools/BuildDealRoom.luau` as it is. It parks the old dealership of plot 28 in `ServerStorage.DealRoomPlot`, takes the tag off its marker (so no player gets that plot) and builds `workspace.DealRoom`. Expected: 39 models, 8 show cars, 14 lamps, missing: nothing. `RESTORE = true` undoes all of it.
+4. **Look at it at night and by day.** Compare with `Assets/Previews/2026-12-24_deal-room-plan/`. Soft and warm, nothing glaring white. If the floor or the neon strips are too bright, change only the colours, `Reflectance` and lamp values at the top of the script, two tries at most, and write the final values into it.
 
 ## Checks (only these)
-- **Standing right:** 40 random new buildings: base reaches the ground, no floating, door side not buried by more than 1.5. The three steepest: offices at (3139, −252) and (3135, −188), slim shops at (2901, −264).
-- **Drives at 45:** four new streets, one in each direction from the crossing, and once between the legs of the lattice tower. Also one wide street at 150. Nothing touched.
-- **Lights:** one nightfall. New windows, shops, signs and lamps go on; the lattice tower shows a colour set of `TowerLights` and changes once.
-- **Screens on the towers:** pictures, not plain grey (as in M4e's first playtest).
-- Texture packs: all loaded; retry once if the rate limit stops it, else say so.
+- Walk in at the door, round the reception, to both lounges: no invisible walls. Sit on one sofa: the player faces the table and can stand up again.
+- Escalators: ride up, walk round floor 2, ride down; also run and jump on them once. Nobody is flung, stuck or falls through the opening.
+- Cars stand on their platforms, wheels down, and offer no steal or enter prompt.
+- Join with one player: he gets another plot, and there are no new errors. Name the ones that appear.
+- Frame rate at night, level 3 and 21, 5 s each: in the entrance looking in, on floor 2, and from the street 80 away. Number of parts and triangles of `DealRoom`.
 
 ## Finish
-- Screenshots in `Assets/Previews/2026-12-24_map-M4f/`: crossing, ring, a new wide street, a new narrow street, the lattice tower from the road, from high above, all at night; the one from above by day too.
-- File → Save (ask the owner). Entry in `Assets/PROGRESS_ASSETS.md`, one line in `MAP_WORKFLOW.md`, commit, push to `map-v2`. Report the numbers before and after, parts in all, and anything left out.
+- Screenshots in `Assets/Previews/2026-12-24_deal-room/`: from the street, entrance, reception close, lounge, escalators, floor 2, all at night; entrance and street by day too.
+- File → Save (ask the owner). Entry in `Assets/PROGRESS_ASSETS.md`, commit, push to `map-v2` (statue: to `props`). Report parts, frame rates and final values.
 
 ## For later, not now
-- The owner's second phone test, with the whole district.
-- Roads between the buildings (68 entrances are kept free), street furniture, light and sky for the whole map.
+- Softer windows in Shinbaya, the shop door at (1259, 2481), roads between the buildings.
+- Dealership game code (display spots, floors, escalators, staff) and the six exteriors, after the owner's test.
