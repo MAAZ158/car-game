@@ -1,0 +1,32 @@
+{
+ "prop": "Deal_LightPanel",
+ "files": [
+  "Deal_LightPanel_V1.fbx",
+  "Deal_LightPanel_V2.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Panel": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Deal_LightPanel.png",
+    "NormalMap": "Deal_LightPanel_Normal.png",
+    "RoughnessMap": "Deal_LightPanel_Rough.png",
+    "MetalnessMap": "Deal_LightPanel_Metal.png"
+   }
+  }
+ }
+}

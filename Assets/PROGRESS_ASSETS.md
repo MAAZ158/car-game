@@ -3,6 +3,19 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — Deal_LightPanel built (branch `props`)
+**Done**
+- `Deal_LightPanel`: bronze wall panel with painted, glowing holes in two heights, fifth of the eight dealership models. Look approved by Maaz, exported.
+
+**Tested**
+- Factory builds: RESULT PASS for both, 28 triangles each. Both FBX files were imported again: parts, size and UVs are right.
+
+**Problems**
+- The factory and the importer have no glow maps yet, so `Deal_LightPanel_Emissive.png` has to be set by hand (steps in `Deal_LightPanel/NOTES.md`).
+- Not tested in Roblox or on a phone. The private words check was skipped: `.claude/guard-private.txt` is missing on this PC.
+
+**Previews:** `Previews/2026-12-24_deal-lightpanel/`. **Next:** `Deal_Lounge`.
+
 ## 2026-12-24 — Deal_Escalator built (branch `props`)
 **Done**
 - `Deal_Escalator`: one lane without steps in two heights, fourth of the eight dealership models. Look approved by Maaz, exported.

@@ -1,0 +1,19 @@
+{
+ "name": "Deal_LightPanel",
+ "notes": "tall bronze wall panel with an irregular pattern of rounded holes lit from behind; the holes are only a texture with a glow mask; V1 4.90 m high, V2 3.80 m",
+ "kind": "hard",
+ "size_m": [[3.20, 0.12, 4.90], [3.20, 0.12, 3.80]],
+ "pivot": "foot",
+ "front": "-Y",
+ "parts": [
+  {"name": "Panel", "material": "panel", "collision": "box"}
+ ],
+ "materials": {
+  "panel": {"texture": "Deal_LightPanel.png", "colour": [1, 1, 1], "normal": 0.6, "metal": 0}
+ },
+ "triangles": 60,
+ "lod_triangles": null,
+ "variants": 2,
+ "tags": [],
+ "approved": true
+}
