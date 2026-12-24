@@ -1,0 +1,3 @@
+Old-style boxy four-door taxi with fender mirrors and a lit roof sign; V1 black, V2 yellow, V3 green.
+City traffic, taxi ranks and station fronts.
+1.7 x 4.6 x 1.6 m, at most 2,500 triangles.

@@ -3,6 +3,16 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-25 — Traffic_Taxi built with /quick (branch `props`)
+**Done**
+- `Traffic_Taxi`: old-style boxy taxi, 1.7 x 4.6 x 1.6 m, V1 black, V2 yellow, V3 green. Parts Body (box), Lamps (warm neon, headlights and roof sign), TailLamps (red neon). No brand.
+
+**Tested**
+- Factory build: RESULT PASS, 698 of 2,500 triangles, all three variants. Look render: wheel arches cut once so the wheels show.
+
+**Next**
+- More props from the list.
+
 ## 2026-12-25 — Street_GuardRail built with /quick (branch `props`)
 **Done**
 - `Street_GuardRail`: white pavement railing, 2.0 x 0.1 x 0.8 m, joins end to end, one Body part (box collision).

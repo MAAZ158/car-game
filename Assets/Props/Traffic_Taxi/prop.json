@@ -1,0 +1,6 @@
+{"name": "Traffic_Taxi", "notes": "Old-style boxy taxi with a lit roof sign, V1 black, V2 yellow, V3 green", "kind": "hard", "size_m": [1.7, 4.6, 1.6], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "sheet", "collision": "box"}, {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true},
+           {"name": "TailLamps", "material": "tail", "collision": "none", "neon": true}],
+ "materials": {"sheet": {"texture": "Traffic_Taxi_Colours.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0},
+               "lamp": {"colour": [0.784, 0.471, 0.275]}, "tail": {"colour": [0.8, 0.08, 0.06]}},
+ "triangles": 2500, "lod_triangles": null, "variants": 3, "tags": ["traffic", "car", "taxi"], "approved": true}

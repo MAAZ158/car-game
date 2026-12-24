@@ -1,0 +1,59 @@
+{
+ "prop": "Traffic_Taxi",
+ "files": [
+  "Traffic_Taxi_V1.fbx",
+  "Traffic_Taxi_V2.fbx",
+  "Traffic_Taxi_V3.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "traffic",
+  "car",
+  "taxi"
+ ],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Traffic_Taxi_Colours.png",
+    "NormalMap": "Traffic_Taxi_Colours_Normal.png",
+    "RoughnessMap": "Traffic_Taxi_Colours_Rough.png",
+    "MetalnessMap": "Traffic_Taxi_Colours_Metal.png"
+   }
+  },
+  "Lamps": {
+   "Material": "Neon",
+   "Color": [
+    200,
+    120,
+    70
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "TailLamps": {
+   "Material": "Neon",
+   "Color": [
+    204,
+    20,
+    15
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}
