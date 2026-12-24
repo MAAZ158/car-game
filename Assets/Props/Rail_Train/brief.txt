@@ -1,0 +1,2 @@
+Rail_Train: city train for the elevated railway Rail_Track. NEW_PROPS_LIST.md: one middle and one end car, invented design, silver with one colour stripe, lit windows, 2.8 x 16.0 x 3.6 m each, at most 1,500 triangles each.
+Look: Maaz's picture, silver with a pink stripe. Maaz also wants digital screens with Japanese writing: the weather and the station number.

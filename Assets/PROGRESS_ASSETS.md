@@ -3,6 +3,17 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-25 — Rail_Train built (branch `props`, Maaz)
+**Done**
+- `Rail_Train` from section 0 of the list: V1 end car, V2 middle car, silver with our own artwork (cherry blossoms, waves, sun), digital screens with the weather and the station number in Japanese, lit windows, three light lines in pink, turquoise and purple.
+- Glow maps for the artwork and the screens in `Export/` (`*_Emissive.png`), so both can be seen at night.
+
+**Tested**
+- Factory builds: RESULT PASS, 1,486 and 1,326 of 1,500 triangles. Placed on `Rail_Track` in Blender: wheels on the rails, sills level with the platform, wires free. Not tested in Roblox, the glow neither.
+
+**For the map Claude**
+- Glow maps, RGB tags, head and tail lights: how to in its `NOTES.md`. The glow maps are not in `studio.json`. The same trick could light the screens of Shin_Billboard and Shin_ScreenBlock.
+
 ## 2026-12-25 — Shin_BasketballCourt built (branch `props`, Maaz)
 **Done**
 - `Shin_BasketballCourt` from section 0 of the list: painted floor in our own purple and orange pattern, two hoops with nets, wire fence on three sides, two lamp posts, sloped front edge. 104 x 60 studs, for both spots on the lanes plan.

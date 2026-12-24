@@ -1,0 +1,133 @@
+{
+ "prop": "Rail_Train",
+ "files": [
+  "Rail_Train_V1.fbx",
+  "Rail_Train_V2.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "rail",
+  "train"
+ ],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Rail_Train_Colours.png",
+    "NormalMap": "Rail_Train_Colours_Normal.png",
+    "RoughnessMap": "Rail_Train_Colours_Rough.png",
+    "MetalnessMap": "Rail_Train_Colours_Metal.png"
+   }
+  },
+  "Art": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Rail_Train_Art.png",
+    "NormalMap": "Rail_Train_Art_Normal.png",
+    "RoughnessMap": "Rail_Train_Art_Rough.png"
+   }
+  },
+  "Screen": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Rail_Train_Screen.png",
+    "NormalMap": "Rail_Train_Screen_Normal.png",
+    "RoughnessMap": "Rail_Train_Screen_Rough.png"
+   }
+  },
+  "Windows": {
+   "Material": "Neon",
+   "Color": [
+    173,
+    128,
+    74
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Lamps": {
+   "Material": "Neon",
+   "Color": [
+    200,
+    120,
+    70
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "TailLamps": {
+   "Material": "Neon",
+   "Color": [
+    204,
+    20,
+    15
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Neon_A": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    60,
+    150
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Neon_B": {
+   "Material": "Neon",
+   "Color": [
+    26,
+    217,
+    242
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Neon_C": {
+   "Material": "Neon",
+   "Color": [
+    165,
+    70,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}
