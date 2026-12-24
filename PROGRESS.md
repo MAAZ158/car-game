@@ -27,6 +27,20 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-25 — New dealerships merged into `map-v2` and switched on
+**Done**
+- The owner's big test on phones (STOP 2) was good. `dealership-v2` is merged into `map-v2`, with no conflicts.
+- On `map-v2`, `Config.Dealership.New` is now `true`: the new map only uses the new dealerships. `TestSave` is `false`, on GitHub and in the open CarGame_MapV2. Only D19 stays blocked.
+- `dealership-v2` itself keeps `New = false`. The normal place wasn't touched, and nothing was published.
+
+**Tested** (CarGame_MapV2, solo, normal Studio save; all 81 scripts in the place are the same as on this branch)
+- **Start:** no new errors.
+- **Dealership:** new Barn building on plot D21, with its upper floors and reception; the 2 displayed cars are there.
+- **Garage:** a car drives out and is stored on the way back in; the garage and contract menus open.
+- **Sale:** Aurex Zenith sold for $90,000. Cash went up by exactly that, and the save has one car less.
+
+**Next:** the owner saves the place. Publishing and the normal place only when the owner says so.
+
 ## 2026-12-25 — Staff menu: close button shows an X on phones (branch `dealership-v2`)
 **Done**
 - The close button used the sign ✕, which Roblox's font doesn't have, so it showed an empty box. It is now a plain letter X, like in the pad.
