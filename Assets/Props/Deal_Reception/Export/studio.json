@@ -1,0 +1,47 @@
+{
+ "prop": "Deal_Reception",
+ "files": [
+  "Deal_Reception.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "PreciseConvexDecomposition",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Deal_Sheet.png",
+    "NormalMap": "Deal_Sheet_Normal.png",
+    "RoughnessMap": "Deal_Sheet_Rough.png",
+    "MetalnessMap": "Deal_Sheet_Metal.png"
+   }
+  },
+  "Light": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    199,
+    117
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "Light": {
+    "type": "PointLight",
+    "range": 14,
+    "brightness": 0.7
+   }
+  }
+ }
+}

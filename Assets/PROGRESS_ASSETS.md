@@ -3,6 +3,20 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — Deal_Reception built (branch `props`)
+**Done**
+- `Deal_Reception`: the round reception desk, first of the eight dealership models in `DEALERSHIP_INTERIOR.md`. Look approved by Maaz, exported.
+- `Deal_Sheet`, the shared texture sheet for all `Deal_*` models (`Props/_Deal/deal.py`), with a metal map for the bronze.
+
+**Tested**
+- Factory build: RESULT PASS, 1,460 triangles. The FBX file was imported again: parts, size and UVs are right.
+
+**Problems**
+- Collision is `precise` instead of hull or box, or the staff could not stand inside: question in `ASK_BEFORE_IMPORT.md`.
+- Not tested in Roblox or on a phone. The private words check was skipped: `.claude/guard-private.txt` is missing on this PC.
+
+**Previews:** `Previews/2026-12-24_deal-reception/`. **Next:** `Deal_ArtWall`.
+
 ## 2026-12-24 — Palm_Tree built (branch `props`)
 **Done**
 - `Palm_Tree`: coconut palm for the beach after Maaz's photos, three shapes, each with a light version for far away. Look approved by Maaz, exported.

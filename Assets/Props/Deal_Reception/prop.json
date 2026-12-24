@@ -1,0 +1,21 @@
+{
+ "name": "Deal_Reception",
+ "notes": "round marble reception desk for the dealerships: open at the back for staff, bronze bands, light strip at the foot",
+ "kind": "hard",
+ "size_m": [3.60, 3.30, 1.12],
+ "pivot": "foot",
+ "front": "-Y",
+ "parts": [
+  {"name": "Body", "material": "sheet", "collision": "precise"},
+  {"name": "Light", "material": "glow", "collision": "none", "neon": true, "light": {"type": "PointLight", "range": 14, "brightness": 0.7}}
+ ],
+ "materials": {
+  "sheet": {"texture": "Deal_Sheet.png", "colour": [1, 1, 1], "normal": 0.35, "metal": 0},
+  "glow": {"colour": [1, 0.78, 0.46]}
+ },
+ "triangles": 1500,
+ "lod_triangles": null,
+ "variants": 1,
+ "tags": [],
+ "approved": true
+}
