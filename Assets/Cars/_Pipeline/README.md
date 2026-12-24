@@ -69,7 +69,7 @@ Five hints when it guesses wrong, after `propose <Car>` (without them nothing ch
   - `clean_sill_edge`: a straight paint/black line at height `z` between the wheels, with clean paint up to `paint` metres above it.
   - `clean_glass_edges.bars`: polygons inside those outlines that stay black, such as the bar between two side windows. `side` in (y, z), `top` in (|x|, y). Make a bar about 8 cm wide, thinner ones get pinched.
   - `glass.rear.outline`: the rear window as one outline in (|x|, y), when the lid starts below it.
-  - `clean_arch` (fused wheels only): per axle, `F` or `R`, the fender ends in a circle of `radius` metres around the wheel with a new black liner behind it. `x` is how far out the old wheel is cut away.
+  - `clean_arch` (fused wheels only): per axle, `F` or `R`, the fender ends in a circle of `radius` metres around the wheel with a new black liner behind it. `x` is how far out the old wheel is cut away. `wall` (default 1.3) is the size of the flat wall behind the wheel, times the arch radius; 1.0 keeps it from poking through a low bonnet.
   - `wheel_cut_margin` (fused wheels only): metres per axle, for loose tyre bits the normal cut leaves behind, such as with steered front wheels.
   - `chrome`: bumper outlines in (|x|, z) between two `y`. They become the part `Chrome`: bright metal, never in the shop's colour.
   - `panels`: plain black four-cornered faces that close an opening, visible from the side where the points run counter-clockwise.

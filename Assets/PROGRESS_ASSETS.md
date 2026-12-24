@@ -3,6 +3,21 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — Oni V8: additional Super car (branch `cars`)
+**Done**
+- `Cars/Oni_V8/`: a new Super car that replaces nothing. Two doors, a glass hatch hinged at the roof, mirrors as part of the doors, four exhaust tips. Emblems and lettering are gone, plate blank.
+- All door and hatch lines were set by hand (`propose` found no front door line). The black rear panel is new, smooth geometry.
+- Pipeline, only used when a car asks for it: `clean_arch.<F|R>.wall`, the size of the wall behind the wheel (`_Pipeline/README.md`).
+
+**Tested**
+- Every check passes: 39 parts, 31,730 triangles, 6.81 studs wide (7.56 with mirrors), Meshy identifiers kept, no branding. Approved by the owner. The other cars were not checked (owner rule).
+
+**Problems**
+- The wheels stick out about 0.1 stud on each side; the owner accepts that.
+- Left for Phase 12: rough fender vents, blue piece in the side windows near the mirrors, jagged door gap at the handles and window line, dot on the left door, fold and small gap at the rear panel's lower right, crumpled bonnet vent, uneven grille, faint wiper traces (`Cars/Oni_V8/NOTES.md`). Not tested in Roblox.
+
+**Previews:** `Previews/2026-12-24_oni-v8/`. **Next:** upload as a new Super car.
+
 ## 2026-12-24 — Ryujin: Super car, replaces the Nyx Spectre placeholder (branch `cars`)
 **Done**
 - `Cars/Ryujin/` (in-game "Ryūjin"): two doors, a normal boot lid, body-colour roof panel with black roof sides, mirrors as part of the doors, two exhaust tips. Logos, lettering and plate are gone.

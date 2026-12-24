@@ -58,7 +58,7 @@ def cut(o):
             q = keep[(keep[:, 0]*s > .8*b) & (np.hypot(keep[:, 1]-y, keep[:, 2]-z) < R+.02*u)]; D = np.hypot(q[:, 1]-(y+R*np.cos(t))[:, None], q[:, 2]-(z+R*np.sin(t))[:, None]) < .03*u
             e = np.where(D.any(1), np.where(D, q[:, 0]*s, 0).max(1)-.004*u, b); b = np.convolve(np.pad(e, 1, "edge"), [1/3]*3, "valid"); print("LINER", k, (b*CAR["fit"]["x"]).round(3).tolist())
         ring = lambda x, f: np.c_[np.full(33, s*x), Y(y+f*R*np.cos(t)), z+f*R*np.sin(t)]
-        rows = [ring(x, 1) for x in np.linspace(b, a, 5)]; wide = ring(a, 1.3); lo = rows[-1][[-1, 0]]; lo = lo[np.argsort(lo[:, 1])]; wide[:, 2] = np.maximum(wide[:, 2], np.interp(wide[:, 1], lo[:, 1], lo[:, 2])); mid = wide[[0, -1]].mean(0); rows += [mid+(wide-mid)*f for f in (1, .75, .5, .25, 0)]      # barrel, then the flat wall behind the wheel (wider: some arches are bigger than the tyre)
+        rows = [ring(x, 1) for x in np.linspace(b, a, 5)]; wide = ring(a, arch.get(k[0], {}).get("wall", 1.3)); lo = rows[-1][[-1, 0]]; lo = lo[np.argsort(lo[:, 1])]; wide[:, 2] = np.maximum(wide[:, 2], np.interp(wide[:, 1], lo[:, 1], lo[:, 2])); mid = wide[[0, -1]].mean(0); rows += [mid+(wide-mid)*f for f in (1, .75, .5, .25, 0)]      # barrel, then the flat wall behind the wheel (wider: some arches are bigger than the tyre)
         for j in range(len(rows)-1):
             if j == 4: continue                                # barrel and wall are two pieces
             g, h = n+j*33, n+(j+1)*33; q = np.r_[np.c_[g+i, h+i, h+i+1], np.c_[g+i, h+i+1, g+i+1]][:32 if j == len(rows)-2 else 64]
