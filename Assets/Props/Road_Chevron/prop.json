@@ -1,0 +1,4 @@
+{"name": "Road_Chevron", "notes": "Curve arrow sign on a striped post, V1 left, V2 right", "kind": "hard", "size_m": [0.8, 0.1, 1.8], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "sheet", "collision": "box"}],
+ "materials": {"sheet": {"texture": "Road_Chevron_Colours.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}},
+ "triangles": 100, "lod_triangles": null, "variants": 2, "tags": ["road", "sign"], "approved": true}

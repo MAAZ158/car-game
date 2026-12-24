@@ -3,6 +3,16 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — Road_Chevron built with /quick (branch `props`)
+**Done**
+- `Road_Chevron`: curve arrow sign, 0.8 x 0.1 x 1.8 m, V1 left and V2 right, one Body part (box collision), colour sheet.
+
+**Tested**
+- Factory build: RESULT PASS, 88 of 100 triangles, both variants. Look render checked: shape and colours match the picture.
+
+**Next**
+- More props from the list.
+
 ## 2026-12-24 — Race_Gate built (branch `props`)
 **Done**
 - `Race_Gate`: start and finish gate, 20 x 1.2 x 8 m, two lattice towers (box collision), truss beam, blank sign, white `Neon` frame and tower lines. Plain palette colours.

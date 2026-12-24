@@ -1,0 +1,3 @@
+Curve arrow sign, white with red border and red chevron, on a red and white post.
+Road curves; V1 points left, V2 points right.
+0.8 x 0.1 x 1.8 m, at most 100 triangles.

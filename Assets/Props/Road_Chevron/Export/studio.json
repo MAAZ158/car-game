@@ -1,0 +1,35 @@
+{
+ "prop": "Road_Chevron",
+ "files": [
+  "Road_Chevron_V1.fbx",
+  "Road_Chevron_V2.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "road",
+  "sign"
+ ],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Road_Chevron_Colours.png",
+    "NormalMap": "Road_Chevron_Colours_Normal.png",
+    "RoughnessMap": "Road_Chevron_Colours_Rough.png",
+    "MetalnessMap": "Road_Chevron_Colours_Metal.png"
+   }
+  }
+ }
+}
