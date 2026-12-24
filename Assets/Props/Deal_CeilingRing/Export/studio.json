@@ -1,0 +1,81 @@
+{
+ "prop": "Deal_CeilingRing",
+ "files": [
+  "Deal_CeilingRing.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Rim": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Deal_Sheet.png",
+    "NormalMap": "Deal_Sheet_Normal.png",
+    "RoughnessMap": "Deal_Sheet_Rough.png",
+    "MetalnessMap": "Deal_Sheet_Metal.png"
+   }
+  },
+  "Cove": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Deal_CeilingRing_Cove.png",
+    "NormalMap": "Deal_CeilingRing_Cove_Normal.png",
+    "RoughnessMap": "Deal_CeilingRing_Cove_Rough.png"
+   }
+  },
+  "Light": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    199,
+    117
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "Light": {
+    "type": "PointLight",
+    "range": 18,
+    "brightness": 0.8
+   }
+  },
+  "Blossom": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Deal_CeilingRing_Blossom.png",
+    "NormalMap": "Deal_CeilingRing_Blossom_Normal.png",
+    "RoughnessMap": "Deal_CeilingRing_Blossom_Rough.png",
+    "AlphaMode": "Transparency"
+   },
+   "DoubleSided": true
+  }
+ }
+}

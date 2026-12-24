@@ -3,6 +3,19 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — Deal_CeilingRing built (branch `props`)
+**Done**
+- `Deal_CeilingRing`: bronze ceiling ring with warm light and five hanging blossom branches, seventh of the eight dealership models. Look approved by Maaz, exported.
+
+**Tested**
+- Factory build: RESULT PASS, 1,202 triangles. The FBX was imported again: parts, size and UVs are right. `Deal_Sheet` is the same file as in `Deal_Reception`.
+
+**Problems**
+- The plan asks for the pivot at the top; the factory only knows pivots on the ground. The pivot is 4.286 studs below the ceiling instead: question in `ASK_BEFORE_IMPORT.md`.
+- Not tested in Roblox or on a phone. The private words check was skipped: `.claude/guard-private.txt` is missing on this PC.
+
+**Previews:** `Previews/2026-12-24_deal-ceilingring/`. **Next:** `Deal_Statue`.
+
 ## 2026-12-24 — Deal_Lounge built (branch `props`)
 **Done**
 - `Deal_Lounge`: two sofas, marble table, vase and rug, sixth of the eight dealership models. Fabric tintable: teal in the file, cognac values in the notes. Look approved by Maaz, exported.

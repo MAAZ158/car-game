@@ -1,0 +1,25 @@
+{
+ "name": "Deal_CeilingRing",
+ "notes": "round ceiling ring with a bronze rim, warm hidden light and five hanging blossom branches; the ceiling is 1.20 m above the pivot",
+ "kind": "foliage",
+ "size_m": [4.20, 4.20, 1.20],
+ "pivot": "base_centre",
+ "front": "-Y",
+ "parts": [
+  {"name": "Rim", "material": "sheet", "collision": "none"},
+  {"name": "Cove", "material": "cove", "collision": "none"},
+  {"name": "Light", "material": "glow", "collision": "none", "neon": true, "light": {"type": "PointLight", "range": 18, "brightness": 0.8}},
+  {"name": "Blossom", "material": "blossom", "collision": "none"}
+ ],
+ "materials": {
+  "sheet": {"texture": "Deal_Sheet.png", "colour": [1, 1, 1], "normal": 0.35, "metal": 0},
+  "cove": {"texture": "Deal_CeilingRing_Cove.png", "colour": [1, 1, 1], "normal": 0, "rough": 0.8},
+  "glow": {"colour": [1, 0.78, 0.46]},
+  "blossom": {"texture": "Deal_CeilingRing_Blossom.png", "colour": [1, 1, 1], "alpha": true, "normal": 0.35, "rough": 0.85}
+ },
+ "triangles": 1500,
+ "lod_triangles": null,
+ "variants": 1,
+ "tags": [],
+ "approved": true
+}
