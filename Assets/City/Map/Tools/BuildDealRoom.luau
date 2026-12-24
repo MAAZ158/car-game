@@ -113,7 +113,7 @@ local function lamp(class: string, x, y, z, range, brightness)
 	made.lights += 1
 end
 local NORTH, SOUTH, EAST, WEST = Vector3.new(0, 0, 1), Vector3.new(0, 0, -1), Vector3.new(1, 0, 0), Vector3.new(-1, 0, 0) -- back, street, +x, -x
-local function model(name: string, x, y, z, look: Vector3)
+local function model(name: string, x, y, z, look: Vector3, share: number?) -- share of the model's own lamp brightness
 	local src = kit:FindFirstChild(name)
 	if not src then
 		missing[name] = (missing[name] or 0) + 1
@@ -123,7 +123,7 @@ local function model(name: string, x, y, z, look: Vector3)
 	m:PivotTo(base * CFrame.lookAt(at, at + look))
 	for _, l in m:GetDescendants() do
 		if l:IsA("Light") then
-			l.Brightness *= MODEL_LAMPS
+			l.Brightness *= share or MODEL_LAMPS
 		end
 	end
 	m.Parent = root
@@ -335,10 +335,25 @@ if STYLE ~= "" then
 			local t = Instance.new("TextLabel")
 			t.Size, t.BackgroundTransparency, t.Text, t.TextScaled = UDim2.fromScale(1, 1), 1, "YOUR DEALERSHIP", true
 			t.TextColor3, t.Font = Color3.fromRGB(255, 214, 158), Enum.Font.GothamBold
+			if STYLE == "Neon" then -- this Sign part also holds the struts behind the panel, so its box is higher than the panel
+				t.Size, t.Position = UDim2.fromScale(0.94, 0.66), UDim2.fromScale(0.03, 0.035)
+			end
 			t.Parent, gui.Parent = gui, board
 		end
 	end
 end
+
+-- The garage beside it, walls x 18 to 50 and z -50 to -19, its floor on the plot itself (0.3 under the room's). Plot x runs to the left as seen from
+-- the street, so the model needs no turning: its glass room lands on the left (x 42 to 48), its workbench on the right (x 20 to 23)
+model("Deal_Garage", 34, -0.3, -34.5, SOUTH, 1)
+box("DriveJoint", 19.9, -0.34, -60, 48.1, -0.27, -50.2, Color3.fromRGB(46, 46, 48), M.Slate, DECOR)
+for i = 0, 3 do
+	box("DriveSlab", 19.9 + i * 7.1, -0.34, -60, 26.8 + i * 7.1, -0.24, -50.2, Color3.fromRGB(138, 137, 133), M.Concrete, DECOR)
+end
+-- Where the terminal goes: outside on the wall towards the driveway, 8 in front of the player's spawn point. Inside it would stand in the workbench.
+-- Only for the look here; the game code moves the real one later
+box("GarageTerminal", 17.6, 1.7, -43.2, 18, 5.2, -40.8, DARK, M.Metal)
+box("TerminalScreen", 17.5, 2.6, -42.9, 17.6, 4.9, -41.1, Color3.fromRGB(200, 120, 70), M.Neon, DECOR)
 
 -- Roof, and a light column over the room so that it is easy to find. For the test only
 box("Roof", -52, 32, -50, 0, 33, 30, CREAM, M.Marble)
