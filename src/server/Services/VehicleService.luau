@@ -366,6 +366,15 @@ local function build(carId: string, cframe: CFrame, ownerUserId: number?, state:
 	model.Parent = carsFolder
 
 	local seat = model:FindFirstChildWhichIsA("VehicleSeat", true)
+	local seatOffset = model:GetAttribute("SeatOffset")
+	if seat and typeof(seatOffset) == "Vector3" then
+		-- Mesh cars: the DriveSeat stays the car's centre, the driver sits on the modelled seat behind the wheel.
+		seat.ChildAdded:Connect(function(child)
+			if child.Name == "SeatWeld" and child:IsA("Weld") then
+				child.C0 = CFrame.new(seatOffset) * child.C0
+			end
+		end)
+	end
 	if seat then
 		-- Enter by prompt: the seat is enclosed by the body, so walking into it never seats you.
 		-- Only the owner (OwnerUserId) can drive; others take cars through the steal flow. Clients hide the prompt on

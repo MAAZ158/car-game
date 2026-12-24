@@ -233,7 +233,7 @@ local function layout()
 	chip.Position = if touch then UDim2.fromOffset(8, 8 + SIZE + 6) else UDim2.new(0, 12, 1, -(12 + SIZE + 6))
 end
 
--- pos nil clears it. label: what it points at ("Home", "Bolt Mini · $1,200").
+-- pos nil clears it. label: what it points at ("Home", "Kaze RS · $1,200").
 function MapController.SetWaypoint(pos: Vector3?, label: string?)
 	if waypoint then
 		waypoint.part:Destroy()
