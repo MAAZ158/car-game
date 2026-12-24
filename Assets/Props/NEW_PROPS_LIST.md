@@ -44,7 +44,7 @@ Already further down in this list and wanted for the same place: `Shin_Capsule` 
 - [ ] `Street_Scooter` parked scooter, four colours | 0.7 × 1.8 × 1.1 | 900
 - [ ] `Street_Boxes` crates and cardboard boxes for alleys, V1 to V3 | 1.5 × 1.0 × 1.2 | 150 each
 - [ ] `Shin_Subway` metro entrance with stairs down, glass roof, lit sign | 3.6 × 7.0 × 3.6 | 1,500
-- [ ] `Shin_Capsule` row of six capsule toy machines, lit | 1.8 × 0.6 × 1.6 | 600
+- [x] `Shin_Capsule` row of six capsule toy machines, lit | 1.8 × 0.6 × 1.6 | 600
 - [x] `Shin_Billboard` lit advertising board, V1 on a roof frame, V2 on a street post, picture is our own pattern | 9.0 × 1.5 × 6.0 / 2.0 × 0.4 × 3.5 | 700 / 200
 - [x] `Shin_RoofSet` for flat roofs: V1 cooling units, V2 water tank, V3 antenna mast with red lamp | up to 4.0 × 4.0 × 6.0 | 400 each
 

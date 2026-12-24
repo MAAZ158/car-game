@@ -1,0 +1,61 @@
+{
+ "prop": "Shin_Capsule",
+ "files": [
+  "Shin_Capsule.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "shinbaya",
+  "street"
+ ],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shin_Capsule_Colours.png",
+    "NormalMap": "Shin_Capsule_Colours_Normal.png",
+    "RoughnessMap": "Shin_Capsule_Colours_Rough.png",
+    "MetalnessMap": "Shin_Capsule_Colours_Metal.png"
+   }
+  },
+  "Capsules": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shin_Capsule_Capsules.png",
+    "NormalMap": "Shin_Capsule_Capsules_Normal.png",
+    "RoughnessMap": "Shin_Capsule_Capsules_Rough.png"
+   }
+  },
+  "Lamps": {
+   "Material": "Neon",
+   "Color": [
+    199,
+    120,
+    69
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}

@@ -3,6 +3,16 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-25 — Shin_Capsule built (branch `props`)
+**Done**
+- `Shin_Capsule` from the list: six capsule toy machines in a row on a dark plinth, our own capsule picture in the windows, warm lamp strip under the caps. 6.4 x 2.1 x 5.7 studs.
+**Tested**
+- Factory build: RESULT PASS, 584 of 600 triangles (Body 540, Capsules 32, Lamps 12). Look render checked; one fix (capsules were stretched, now round).
+**Problems**
+- Coin plates dropped for the triangle limit. Windows are an opaque picture, not see-through glass.
+**Next**
+- Next prop from the list.
+
 ## 2026-12-25 — Rail_Train built (branch `props`, Maaz)
 **Done**
 - `Rail_Train` from section 0 of the list: V1 end car, V2 middle car, silver with our own artwork (cherry blossoms, waves, sun), digital screens with the weather and the station number in Japanese, lit windows, three light lines in pink, turquoise and purple.

@@ -1,0 +1,8 @@
+{"name": "Shin_Capsule", "notes": "Row of six capsule toy machines (pink, blue, yellow, purple, green, orange) on a dark plinth, capsule windows, warm lamp strip", "kind": "hard",
+ "size_m": [1.8, 0.6, 1.6], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "sheet", "collision": "box"}, {"name": "Capsules", "material": "capsules", "collision": "none"},
+           {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}],
+ "materials": {"sheet": {"texture": "Shin_Capsule_Colours.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0},
+               "capsules": {"texture": "Shin_Capsule_Capsules.png", "colour": [1, 1, 1], "rough": 0.2},
+               "lamp": {"colour": [0.78, 0.47, 0.27]}},
+ "triangles": 600, "lod_triangles": null, "variants": 1, "tags": ["shinbaya", "street"], "approved": true}
