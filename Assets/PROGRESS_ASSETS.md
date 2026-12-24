@@ -3,6 +3,16 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — Road_Barrier built with /quick (branch `props`)
+**Done**
+- `Road_Barrier`: plastic barrier, 2.0 x 0.5 x 0.8 m, five red and white blocks, joins end to end, one Body part (box collision).
+
+**Tested**
+- Factory build: RESULT PASS, 140 of 150 triangles. Look render: taper made steeper once; shape and colours match the picture.
+
+**Next**
+- More props from the list.
+
 ## 2026-12-24 — Road_Chevron built with /quick (branch `props`)
 **Done**
 - `Road_Chevron`: curve arrow sign, 0.8 x 0.1 x 1.8 m, V1 left and V2 right, one Body part (box collision), colour sheet.

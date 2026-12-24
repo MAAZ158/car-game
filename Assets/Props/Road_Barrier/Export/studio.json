@@ -1,0 +1,34 @@
+{
+ "prop": "Road_Barrier",
+ "files": [
+  "Road_Barrier.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "road",
+  "barrier"
+ ],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Road_Barrier_Colours.png",
+    "NormalMap": "Road_Barrier_Colours_Normal.png",
+    "RoughnessMap": "Road_Barrier_Colours_Rough.png",
+    "MetalnessMap": "Road_Barrier_Colours_Metal.png"
+   }
+  }
+ }
+}

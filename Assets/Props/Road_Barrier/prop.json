@@ -1,0 +1,4 @@
+{"name": "Road_Barrier", "notes": "Red and white plastic barrier, joins end to end", "kind": "hard", "size_m": [2.0, 0.5, 0.8], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "sheet", "collision": "box"}],
+ "materials": {"sheet": {"texture": "Road_Barrier_Colours.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}},
+ "triangles": 150, "lod_triangles": null, "variants": 1, "tags": ["road", "barrier"], "approved": true}

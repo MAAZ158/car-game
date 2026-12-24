@@ -13,7 +13,7 @@ Written by the owner's map Claude, 24 Dec 2026. **The friend's Claude Code can w
 
 ## 1. Roads and racing (first: they matter most for driving)
 - [ ] `Road_Cone` V1 cone, V2 tall barrel, red and white | 0.4 × 0.4 × 0.7 / 0.6 × 0.6 × 1.0 | 120 each
-- [ ] `Road_Barrier` plastic barrier, red and white, joins end to end | 2.0 × 0.5 × 0.8 | 150
+- [x] `Road_Barrier` plastic barrier, red and white, joins end to end | 2.0 × 0.5 × 0.8 | 150
 - [ ] `Road_Works` folding barrier with two orange lamps and a blank sign | 1.8 × 0.6 × 1.3 | 350
 - [x] `Road_Chevron` curve arrow sign, reflecting, V1 left, V2 right | 0.8 × 0.1 × 1.8 | 100
 - [ ] `Road_CurveMirror` orange round traffic mirror on a post, for Kirigaoka's tight corners | 0.9 × 0.4 × 3.0 | 300
