@@ -1,0 +1,25 @@
+{
+ "name": "Deal_Lounge",
+ "notes": "lounge for the dealerships: two sofas facing each other over a white marble table with a flower vase, on a thin rug; the sofa fabric is tintable",
+ "kind": "hard",
+ "size_m": [2.80, 4.90, 0.85],
+ "pivot": "foot",
+ "front": "-Y",
+ "parts": [
+  {"name": "Sofa_A", "material": "fabric", "collision": "hull"},
+  {"name": "Sofa_B", "material": "fabric", "collision": "hull"},
+  {"name": "Table", "material": "sheet", "collision": "hull"},
+  {"name": "Rug", "material": "rug", "collision": "none"},
+  {"name": "Details", "material": "sheet", "collision": "none"}
+ ],
+ "materials": {
+  "fabric": {"texture": "Deal_Lounge_Fabric.png", "colour": [1, 1, 1], "normal": 0.35, "tint": [0.13, 0.31, 0.31]},
+  "rug": {"texture": "Deal_Lounge_Fabric.png", "colour": [1, 1, 1], "normal": 0.35, "tint": [0.76, 0.69, 0.61]},
+  "sheet": {"texture": "Deal_Sheet.png", "colour": [1, 1, 1], "normal": 0.35, "metal": 0}
+ },
+ "triangles": 2500,
+ "lod_triangles": null,
+ "variants": 1,
+ "tags": [],
+ "approved": true
+}

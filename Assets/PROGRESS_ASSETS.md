@@ -3,6 +3,19 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — Deal_Lounge built (branch `props`)
+**Done**
+- `Deal_Lounge`: two sofas, marble table, vase and rug, sixth of the eight dealership models. Fabric tintable: teal in the file, cognac values in the notes. Look approved by Maaz, exported.
+
+**Tested**
+- Factory build: RESULT PASS, 2,115 triangles. The FBX was imported again: parts, size and UVs are right. `Deal_Sheet` is the same file as in `Deal_Reception`.
+
+**Problems**
+- Players cannot sit on the sofas yet: question in `ASK_BEFORE_IMPORT.md`.
+- Not tested in Roblox or on a phone. The private words check was skipped: `.claude/guard-private.txt` is missing on this PC.
+
+**Previews:** `Previews/2026-12-24_deal-lounge/`. **Next:** `Deal_CeilingRing`.
+
 ## 2026-12-24 — Deal_LightPanel built (branch `props`)
 **Done**
 - `Deal_LightPanel`: bronze wall panel with painted, glowing holes in two heights, fifth of the eight dealership models. Look approved by Maaz, exported.

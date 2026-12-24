@@ -1,0 +1,111 @@
+{
+ "prop": "Deal_Lounge",
+ "files": [
+  "Deal_Lounge.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Sofa_A": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Deal_Lounge_Fabric.png",
+    "NormalMap": "Deal_Lounge_Fabric_Normal.png",
+    "RoughnessMap": "Deal_Lounge_Fabric_Rough.png",
+    "Color": [
+     33,
+     79,
+     79
+    ]
+   }
+  },
+  "Sofa_B": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Deal_Lounge_Fabric.png",
+    "NormalMap": "Deal_Lounge_Fabric_Normal.png",
+    "RoughnessMap": "Deal_Lounge_Fabric_Rough.png",
+    "Color": [
+     33,
+     79,
+     79
+    ]
+   }
+  },
+  "Table": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Deal_Sheet.png",
+    "NormalMap": "Deal_Sheet_Normal.png",
+    "RoughnessMap": "Deal_Sheet_Rough.png",
+    "MetalnessMap": "Deal_Sheet_Metal.png"
+   }
+  },
+  "Rug": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Deal_Lounge_Fabric.png",
+    "NormalMap": "Deal_Lounge_Fabric_Normal.png",
+    "RoughnessMap": "Deal_Lounge_Fabric_Rough.png",
+    "Color": [
+     194,
+     176,
+     156
+    ]
+   }
+  },
+  "Details": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Deal_Sheet.png",
+    "NormalMap": "Deal_Sheet_Normal.png",
+    "RoughnessMap": "Deal_Sheet_Rough.png",
+    "MetalnessMap": "Deal_Sheet_Metal.png"
+   }
+  }
+ }
+}
