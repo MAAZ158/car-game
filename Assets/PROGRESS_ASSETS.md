@@ -3,6 +3,19 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — Deal_Ext_Harbour built (branch `props`)
+**Done**
+- `Deal_Ext_Harbour`: the last of the six dealership outsides, three stacking pieces with dark red brick, riveted steel, cross braces, striped feet, caged orange lamps and a sawtooth roof, after Maaz's picture. Own small texture sheet, with a `Cover` part. Look approved by Maaz.
+
+**Tested**
+- Factory build: RESULT PASS for all three pieces, 1,365 / 1,147 / 762 triangles (limits 2,000 / 1,200 / 2,500). Room, glass areas, door and escalator opening checked with numbers. The three FBX files imported again: parts, sizes and triangles right.
+- `Cover` of the Japanese, Lodge, Barn and Harbour outsides checked in the exported files: every floor closed from above, only the escalators' opening is free.
+
+**Problems**
+- The private words check was skipped: `.claude/guard-private.txt` is missing on this PC. Not tested in Roblox or on a phone.
+
+**Previews:** `Previews/2026-12-24_deal-ext-harbour/`. **Next:** the owner's look at the Harbour outside.
+
 ## 2026-12-24 — Deal_Ext_City built (branch `props`)
 **Done**
 - `Deal_Ext_City`, elegant city dealership outside (style 5) in three stacking pieces, started from `Deal_Ext_Neon`: cream marble piers, bronze edges, warm light lines, blank `Sign` in every variant. Look approved as drafted; stone made warmer with a tint (255, 237, 209) on the shared `Deal_Sheet`, which stays unchanged.

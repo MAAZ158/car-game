@@ -1,0 +1,25 @@
+{
+  "name": "Deal_Ext_Harbour",
+  "notes": "dealership outside, harbour style (DEALERSHIP_EXTERIORS.md no. 6), three stacking pieces round the 14.56 x 22.40 m room: V1 ground floor (5.32), V2 upper floor (3.92, up to three times), V3 sawtooth roof with sign. Dark red brick, riveted black steel with cross braces, striped feet, caged orange lamps. The front and the front half of both sides stay open for the game's glass",
+  "kind": "hard",
+  "size_m": [[16.1, 23.5, 5.32], [16.1, 23.5, 3.92], [15.84, 23.85, 3.3]],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {"name": "Body",  "material": "sheet", "collision": "precise"},
+    {"name": "Trim",  "material": "sheet", "collision": "none"},
+    {"name": "Sign",  "material": "sign",  "collision": "none"},
+    {"name": "Lamps", "material": "lamp",  "collision": "none", "neon": true},
+    {"name": "Cover", "material": "sheet", "collision": "none"}
+  ],
+  "materials": {
+    "sheet": {"texture": "Deal_Ext_Harbour_Sheet.png", "colour": [1, 1, 1], "normal": 0.7},
+    "sign":  {"colour": [0.05, 0.05, 0.055], "rough": 0.6},
+    "lamp":  {"colour": [1.0, 0.58, 0.2]}
+  },
+  "triangles": 2500,
+  "lod_triangles": null,
+  "variants": 3,
+  "tags": [],
+  "approved": true
+}
