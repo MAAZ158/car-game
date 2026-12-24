@@ -15,6 +15,13 @@ local IMAGES = { -- CeilingRing_Blossom: the pictures that came with the FBX; th
 	CeilingRing_Cove = 94196488031137,
 	CeilingRing_Cove_Normal = 139997314804501,
 	CeilingRing_Cove_Rough = 87892689832684,
+	Garage_Glass = 94379900085434, -- the garage's pictures, also the ones that came with the FBX
+	Garage_Glass_Normal = 70992738861322,
+	Garage_Glass_Rough = 91182626590368,
+	Garage_Sheet = 70484901269439,
+	Garage_Sheet_Metal = 111052637563549,
+	Garage_Sheet_Normal = 139203100999214,
+	Garage_Sheet_Rough = 109059911628360,
 	Kirigaoka = 99305695074875, -- the Kirigaoka sheet, same pictures as in ImportKiriKit.luau
 	Kirigaoka_Normal = 137610455886599,
 	Kirigaoka_Rough = 123220771312633,
@@ -43,11 +50,12 @@ local IMAGES = { -- CeilingRing_Blossom: the pictures that came with the FBX; th
 local WHITE, WARM = Color3.new(1, 1, 1), Color3.fromRGB(255, 199, 117)
 local PANEL_GLOW, PANEL_TINT = 1, Color3.fromRGB(255, 214, 158)
 local TEAL, RUG = Color3.fromRGB(33, 79, 79), Color3.fromRGB(194, 176, 156) -- the cognac sofas get their tint from BuildDealRoom
--- colour = plain part without pictures. fit = CollisionFidelity of a solid part (without it the part doesn't collide), map = pictures, neon = colour of a glowing part, light = { range, brightness }
+-- colour = plain part without pictures. fit = CollisionFidelity of a solid part (without it the part doesn't collide), map = pictures, neon = colour of a glowing part, light = { range, brightness, colour (else the neon's) }, ghost = rays pass through it
 local function glow(range: number, brightness: number)
 	return { neon = WARM, light = { range, brightness } }
 end
 local DECOR, HULL = { map = "Sheet" }, { map = "Sheet", fit = "Hull" }
+local GARAGE = { map = "Garage_Sheet", ghost = true }
 local PANEL = { map = "LightPanel", fit = "Box" }
 local SOFA = { map = "Lounge_Fabric", fit = "Hull", tint = TEAL }
 local function japanese(id: number) -- a dealership outside: ground floor, upper floor, roof. BuildDealRoom lights the lamps
@@ -83,6 +91,16 @@ local MODELS = {
 	Deal_Escalator_V1 = { id = 134229312139393, Side_L = HULL, Side_R = HULL, Under = DECOR, Glass = { map = "Escalator_Glass", clear = true }, Gold = { neon = Color3.fromRGB(255, 189, 76) } },
 	Deal_LightPanel_V1 = { id = 135752021375668, Panel = PANEL },
 	Deal_LightPanel_V2 = { id = 76212261285159, Panel = PANEL },
+	Deal_Garage = {
+		id = 119767886817728,
+		Body = { map = "Garage_Sheet", fit = "PreciseConvexDecomposition" },
+		Bench = { map = "Garage_Sheet", fit = "Box" },
+		Glass = { map = "Garage_Glass", fit = "Box", clear = true, colour = Color3.fromRGB(219, 209, 194) },
+		Interior = GARAGE,
+		Metal = GARAGE,
+		Details = GARAGE,
+		Lamps = { neon = Color3.fromRGB(200, 120, 70), light = { 26, 0.5, Color3.fromRGB(255, 196, 128) }, ghost = true },
+	},
 	Deal_Lounge = { id = 121706475531561, Sofa_A = SOFA, Sofa_B = SOFA, Table = HULL, Rug = { map = "Lounge_Fabric", tint = RUG }, Details = DECOR },
 	Deal_CeilingRing = { id = 95431918815926, Rim = DECOR, Cove = { map = "CeilingRing_Cove" }, Light = glow(18, 0.8), Blossom = { map = "CeilingRing_Blossom", clear = true } },
 	Deal_Statue = { id = 140021850322682, Base = { map = "Statue", fit = "Box" }, Statue = { map = "Statue" } },
@@ -141,6 +159,7 @@ for name, def in MODELS do
 		local p = Assets:CreateMeshPartAsync(Content.fromUri(raw.MeshId), { CollisionFidelity = Enum.CollisionFidelity[d.fit or "Box"] })
 		p.Name, p.Size, p.CFrame, p.PivotOffset = raw.Name, raw.Size, raw.CFrame, raw.PivotOffset
 		p.Anchored, p.CanTouch, p.CanCollide, p.DoubleSided = true, false, d.fit ~= nil, d.clear == true
+		p.CanQuery = not d.ghost
 		p.Material, p.Color = if d.neon then Enum.Material.Neon else Enum.Material.SmoothPlastic, d.neon or d.colour or WHITE
 		if d.map then
 			appearance(p, d)
@@ -153,7 +172,7 @@ for name, def in MODELS do
 	for part, d in def do -- after the scaling, which would change the range too
 		if part ~= "id" and d.light then
 			local l = Instance.new("PointLight")
-			l.Color, l.Range, l.Brightness, l.Shadows, l.Parent = d.neon, d.light[1], d.light[2], false, m[part]
+			l.Color, l.Range, l.Brightness, l.Shadows, l.Parent = d.light[3] or d.neon, d.light[1], d.light[2], false, m[part]
 		end
 	end
 	m.Parent = kit

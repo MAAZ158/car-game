@@ -3,6 +3,30 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — D4 part A: garage beside the test dealership (branch `map-v2`)
+- **Before:** the owner confirmed that D3 was saved. Backup: `2026-12-24_D4_before.rbxm` (`DealRoom`, `DealKit`).
+- **Import:** `Deal_Garage` (`906eca2`) is in `ImportDealKit.luau` and in `ServerStorage.DealKit`, values from `studio.json`, rays pass through `Interior`, `Metal`, `Lamps`, `Details`. The picture ids are the ones that came with the FBX; the seven pictures uploaded by themselves are not used (all uploads private). `PointLight` made in `Lamps`: 26, 0.5, colour 255, 196, 128, no shadows.
+- **Built:** `BuildDealRoom.luau` run as it is: 42 models, 8 show cars, 233 plain parts, 15 lamps, missing: nothing. 750 parts in the room.
+
+| Check | Result |
+|---|---|
+| Sides from the street | PASS: glass room left (x 42.3 to 48.4), workbench right (x 19.6 to 22.5) |
+| Cars | Widest: **Kaze RS** 7.67 wide, 16.71 long. Longest: **Aurex Zenith** 7.20 wide, 16.90 long. Tallest: Rook Wagon 6.10 (not driven). Bolt Mini has no model |
+| Both cars: in forwards, out backwards, in backwards, out forwards (speed 10), in and out at 40 | PASS: nothing touched, no sudden loss of speed, no jolt on slabs or sill (height changes by at most 0.1), 7.5 free above the roof |
+| Edges of the lane | PASS: Kaze at x 27 keeps 0.9 to the bench, Aurex at x 37.5 keeps 1.2 to the glass |
+| Parked at the old `GarageSpawn` (30, -34), Kaze | 3.7 to the bench, 8.5 to the glass, 5.5 to the back wall, 7.7 from its tail to the opening |
+| On foot round the parked Kaze, the whole garage and past the terminal | PASS |
+| Light | PASS: warm at night, no glare, so 0.5 stays; by day not black; glass see-through from both sides |
+| Roof sign | PASS: one line inside its frame |
+| Errors | None from the garage. One from the chassis sound script (`A-Chassis Interface.Sounds:293`) while the test swapped cars |
+
+- **Frame rate** (PC, playtest, night, Studio in front, 5 s each, both buildings in view; Studio stops at 60): level 3 and level 21: 60 fps, longest single frame 18 and 25 ms.
+- **How the cars were driven:** a script set speed and steering of the real cars with the player in the seat; not driven by hand with the keys. The Kaze is not in this branch's `CarCatalog`, so it got an entry in the running test only (with the Aurex values).
+- **For the game code plan:** `VehicleService.onGround` looks for the ground from 10 above the spawn point. At `GarageSpawn` (0.2 high) that is about 1 below the garage ceiling, so it works. A spawn point more than about 1 higher would put the car up at the ceiling.
+- **Not tested:** phone, second player, storing and collecting cars (the plot is out of the game while the room stands).
+- **Previews:** `Assets/Previews/2026-12-24_deal-garage-room/` 01–08.
+- **Next:** the owner saves the place and looks at the garage. Part B (plan for the game code) not started.
+
 ## 2026-12-24 — D3: neon outside for the test dealership, D2 fixes (branch `map-v2`)
 - **Before:** the owner walked through the Japanese one ("looks good") and confirmed that D2 was saved. Backup: `2026-12-24_D3_before.rbxm` (`DealRoom`, `City.Signs`, all of `City.Plots` with the poles, `DealRoomPlot`).
 - **Import:** the three pieces of `Deal_Ext_Neon` are in `ImportDealKit.luau` and in `ServerStorage.DealKit`: Shinbaya sheet with the picture ids from `ImportShinKit.luau`, no new pictures, `Sign` plain dark, neon parts white. Only the three models were uploaded (private).
