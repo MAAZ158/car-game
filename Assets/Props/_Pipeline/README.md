@@ -9,6 +9,10 @@ Same shape as the car factory (`Assets/Cars/_Pipeline/`), but nothing comes from
 4. **`/prop build <Prop> <corrections>`** → that is the approval. Corrections applied, built, checked, exported, committed, pushed to `props`.
 5. Maaz's PC pulls `props` and imports `<Prop>/Export/` the same way as a car export, then applies `Export/studio.json` (see "Studio side").
 
+**In one go: `/quick`** (`.claude/skills/quick/SKILL.md`). The owner pastes a picture into Claude Code; it builds, checks, looks once, commits, pushes and opens
+`Build/<prop>_look.jpg` on the screen. No inbox, no brief, no draft. Helpers: `quick.py` (closed solids, up to 16 colours or patterns in one part, hidden
+joins made automatically) and `look.py` (day, night, back, close-up in one picture).
+
 ## What to drop in the inbox
 `Assets/Props/_Inbox/<Prop>/` (on the laptop: `D:\Claude\projects\Rblx car game\cars\Assets\Props\_Inbox\<Prop>\`):
 - **Images** (jpg/png, any size): one **main view at three-quarters** (required). Helpful extras: straight **front**, **side**, **top**, and
