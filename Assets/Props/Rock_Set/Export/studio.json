@@ -1,0 +1,38 @@
+{
+ "prop": "Rock_Set",
+ "files": [
+  "Rock_Set_V1.fbx",
+  "Rock_Set_V2.fbx",
+  "Rock_Set_V3.fbx",
+  "Rock_Set_V4.fbx",
+  "Rock_Set_V5.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "nature",
+  "rock"
+ ],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Rock_Set_Colours.png",
+    "NormalMap": "Rock_Set_Colours_Normal.png",
+    "RoughnessMap": "Rock_Set_Colours_Rough.png",
+    "MetalnessMap": "Rock_Set_Colours_Metal.png"
+   }
+  }
+ }
+}

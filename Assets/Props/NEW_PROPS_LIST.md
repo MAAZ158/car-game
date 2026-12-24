@@ -67,7 +67,7 @@ Already further down in this list and wanted for the same place: `Shin_Capsule` 
 - [ ] `Farm_Hay` V1 round bale, V2 stack of square bales | 1.5 × 1.2 × 1.5 / 3.0 × 2.0 × 1.8 | 150
 - [ ] `Farm_Fence` wooden field fence, joins end to end, V2 gate | 3.0 × 0.2 × 1.2 | 120
 - [ ] `Farm_Scarecrow` | 1.6 × 0.5 × 2.0 | 400
-- [ ] `Rock_Set` V1 to V4, boulders from 1 to 6 m, V5 long cliff piece | up to 9.0 × 5.0 × 6.0 | 200 to 700
+- [x] `Rock_Set` V1 to V4, boulders from 1 to 6 m, V5 long cliff piece | up to 9.0 × 5.0 × 6.0 | 200 to 700
 - [ ] `Forest_Logs` stacked logs | 4.0 × 2.0 × 1.6 | 400
 - [ ] `Forest_Cabin` small log cabin with a lit window | 7.0 × 8.0 × 5.5 | 2,000
 - [ ] `Forest_Camp` tent, campfire (glowing), two chairs | 5.0 × 5.0 × 2.0 | 1,200

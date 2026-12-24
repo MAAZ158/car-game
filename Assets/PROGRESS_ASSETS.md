@@ -3,6 +3,16 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-25 — Rock_Set built with /quick (branch `props`)
+**Done**
+- `Rock_Set`: five grey faceted rocks from noisy spheres: V1 to V4 boulders (6, 3.5, 2, 1 m), V5 a 9 m cliff piece of upright slabs. One Body part, hull collision.
+
+**Tested**
+- Factory build: RESULT PASS, 80 to 640 triangles (limits 200 to 700). First run: cliff slabs did not touch (STOP), made wider. Look render: tops squashed once (were too peaked).
+
+**Next**
+- More props from the list.
+
 ## 2026-12-25 — Traffic_KeiVan built with /quick (branch `props`)
 **Done**
 - `Traffic_KeiVan`: small cab-forward box van, 1.5 x 3.4 x 1.9 m, four paints (white, silver, sky blue, pale green). Parts Body (box), Lamps (warm neon), TailLamps (red neon). No brand.
