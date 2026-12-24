@@ -3,6 +3,16 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-25 — Road_Gantry built with /quick (branch `props`)
+**Done**
+- `Road_Gantry`: steel truss sign gantry with blank green signs. V1 18.5 x 0.8 x 7.5 m on two towers, V2 6.0 x 0.8 x 7.0 m on one tower. Parts Posts (precise), Beam, Sign.
+
+**Tested**
+- Factory build: RESULT PASS, V1 1,140 and V2 564 triangles (limits 1,200 / 600). Free passage asserted. Look render: steel made lighter and concrete plain once.
+
+**Next**
+- More props from the list.
+
 ## 2026-12-25 — Race_TyreWall: tyres look like tyres (branch `props`)
 **Done**
 - Owner: "these don't look like tyres". Tyres now 10-sided with their own tread texture (slanted blocks, middle groove, dark shoulder outline) and a deeper seam between tyres.

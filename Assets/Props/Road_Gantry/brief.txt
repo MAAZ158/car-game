@@ -1,0 +1,3 @@
+Steel truss sign gantry with blank green signs; V1 spans the road on two lattice towers, V2 hangs out from one tower.
+Highways and main roads, signs over the lanes.
+V1 18.5 x 0.8 x 7.5 m (1,200 triangles), V2 6.0 x 0.8 x 7.0 m (600).

@@ -1,0 +1,70 @@
+{
+ "prop": "Road_Gantry",
+ "files": [
+  "Road_Gantry_V1.fbx",
+  "Road_Gantry_V2.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "road",
+  "sign",
+  "gantry"
+ ],
+ "parts": {
+  "Posts": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "PreciseConvexDecomposition",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Road_Gantry_Colours.png",
+    "NormalMap": "Road_Gantry_Colours_Normal.png",
+    "RoughnessMap": "Road_Gantry_Colours_Rough.png",
+    "MetalnessMap": "Road_Gantry_Colours_Metal.png"
+   }
+  },
+  "Beam": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Road_Gantry_Colours.png",
+    "NormalMap": "Road_Gantry_Colours_Normal.png",
+    "RoughnessMap": "Road_Gantry_Colours_Rough.png",
+    "MetalnessMap": "Road_Gantry_Colours_Metal.png"
+   }
+  },
+  "Sign": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Road_Gantry_Colours.png",
+    "NormalMap": "Road_Gantry_Colours_Normal.png",
+    "RoughnessMap": "Road_Gantry_Colours_Rough.png",
+    "MetalnessMap": "Road_Gantry_Colours_Metal.png"
+   }
+  }
+ }
+}

@@ -1,0 +1,6 @@
+{"name": "Road_Gantry", "notes": "Steel truss sign gantry, blank green signs; V1 over the road on two towers, V2 on one post", "kind": "hard",
+ "size_m": [[18.5, 0.8, 7.5], [6.0, 0.8, 7.0]], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Posts", "material": "sheet", "collision": "precise"}, {"name": "Beam", "material": "sheet", "collision": "none"},
+           {"name": "Sign", "material": "sheet", "collision": "none"}],
+ "materials": {"sheet": {"texture": "Road_Gantry_Colours.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}},
+ "triangles": 1200, "lod_triangles": null, "variants": 2, "tags": ["road", "sign", "gantry"], "approved": true}
