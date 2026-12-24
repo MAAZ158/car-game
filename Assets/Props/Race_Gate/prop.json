@@ -1,0 +1,26 @@
+{
+ "name": "Race_Gate",
+ "notes": "start and finish gate for races: two black lattice towers on tapered feet, truss beam with a dark back plate, one long blank sign with a white light frame, white upright lines on the towers; free width 18 m, free height 6 m",
+ "kind": "hard",
+ "size_m": [20.0, 1.2, 8.0],
+ "pivot": "foot",
+ "front": "-Y",
+ "parts": [
+  {"name": "Post_L", "material": "steel", "collision": "box"},
+  {"name": "Post_R", "material": "steel", "collision": "box"},
+  {"name": "Beam", "material": "dark", "collision": "none"},
+  {"name": "Sign", "material": "sign", "collision": "none"},
+  {"name": "Neon", "material": "neon", "collision": "none", "neon": true}
+ ],
+ "materials": {
+  "steel": {"colour": [0.118, 0.118, 0.129], "rough": 0.45, "metal": 1},
+  "dark": {"colour": [0.078, 0.078, 0.086], "rough": 0.45, "metal": 1},
+  "sign": {"colour": [0.055, 0.055, 0.059], "rough": 0.6},
+  "neon": {"colour": [1, 1, 1]}
+ },
+ "triangles": 1500,
+ "lod_triangles": null,
+ "variants": 1,
+ "tags": [],
+ "approved": true
+}

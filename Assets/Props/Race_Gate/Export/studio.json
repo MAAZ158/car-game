@@ -1,0 +1,93 @@
+{
+ "prop": "Race_Gate",
+ "files": [
+  "Race_Gate.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Post_L": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    30,
+    30,
+    33
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Race_Gate_Palette.png",
+    "NormalMap": "Race_Gate_Palette_Normal.png",
+    "RoughnessMap": "Race_Gate_Palette_Rough.png",
+    "MetalnessMap": "Race_Gate_Palette_Metal.png"
+   }
+  },
+  "Post_R": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    30,
+    30,
+    33
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Race_Gate_Palette.png",
+    "NormalMap": "Race_Gate_Palette_Normal.png",
+    "RoughnessMap": "Race_Gate_Palette_Rough.png",
+    "MetalnessMap": "Race_Gate_Palette_Metal.png"
+   }
+  },
+  "Beam": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    20,
+    20,
+    22
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Race_Gate_Palette.png",
+    "NormalMap": "Race_Gate_Palette_Normal.png",
+    "RoughnessMap": "Race_Gate_Palette_Rough.png",
+    "MetalnessMap": "Race_Gate_Palette_Metal.png"
+   }
+  },
+  "Sign": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    14,
+    14,
+    15
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Race_Gate_Palette.png",
+    "NormalMap": "Race_Gate_Palette_Normal.png",
+    "RoughnessMap": "Race_Gate_Palette_Rough.png",
+    "MetalnessMap": "Race_Gate_Palette_Metal.png"
+   }
+  },
+  "Neon": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}

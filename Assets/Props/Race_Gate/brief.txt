@@ -1,0 +1,8 @@
+what: start and finish gate for races, two black lattice towers, truss beam, long blank sign with a light frame
+where: all race starts and finishes, over roads up to 64 studs wide
+size: 20.0 m wide, 1.2 m deep, 8.0 m high; free width 18 m, free height 6 m
+colours: black steel, black sign; the light is white in the model, the game colours it
+glows: sign frame and tower lines
+cars hit it: only the two towers
+variants: 1
+notes: Max 1,500 triangles. From NEW_PROPS_LIST.md. No words, no logos, the game writes on the sign.

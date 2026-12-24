@@ -3,6 +3,18 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — Race_Gate built (branch `props`)
+**Done**
+- `Race_Gate`: start and finish gate, 20 x 1.2 x 8 m, two lattice towers (box collision), truss beam, blank sign, white `Neon` frame and tower lines. Plain palette colours.
+
+**Tested**
+- Factory build: RESULT PASS, 1,223 of 1,500 triangles. Free passage 18 x 6 m asserted in the build.
+
+**Problems**
+- Not tested in Roblox.
+
+**Previews:** `Previews/2026-12-24_race-gate/`. **Next:** the next prop from `NEW_PROPS_LIST.md`.
+
 ## 2026-12-24 — Deal_Garage built (branch `props`)
 **Done**
 - `Deal_Garage`: modern garage for every dealership plot, 8.96 x 8.68 x 4.28 m, one variant, own sheet. Glass room at -x, workbench at +x, the middle free for a car.
