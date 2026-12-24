@@ -3,6 +3,18 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — Deal_Statue built (branch `props`)
+**Done**
+- `Deal_Statue`: the owner's side accepted the size (6 x 9.5 x 5.9), so the final build ran and the model is exported. All eight dealership models are finished.
+
+**Tested**
+- Factory build: RESULT PASS, 2,863 triangles, size within 5 %.
+
+**Problems**
+- The private words check was skipped: `.claude/guard-private.txt` is missing on this PC. Not tested on a phone.
+
+**Previews:** `Previews/2026-12-24_deal-statue/`. **Next:** the test room in CarGame_MapV2 (task D1 on `map-v2`).
+
 ## 2026-12-24 — Deal_Statue draft (branch `props`)
 **Done**
 - `Deal_Statue`: white marble sports car on a rock, half covered by a stone cloth, last of the eight dealership models. Made again from scratch after the first draft did not look like the picture: detailed car, simulated cloth, details baked onto a light mesh. Look approved by Maaz.
