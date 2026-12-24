@@ -12,6 +12,7 @@ def circle(p):
     return a, b, r, d.max()
 def find(P):
     """{FL, FR, RL, RR: (y, z, radius, inner |x|, outer |x|)}"""
+    if "wheels" in CAR: return {k: tuple(CAR["wheels"][k[0]]) for k in ("FL", "FR", "RL", "RR")}      # opt-in: measured by hand, same left and right, for steered front wheels
     W, L, z0 = abs(P[:, 0]).max(), np.ptp(P[:, 1]), P[:, 2].min(); ym = (P[:, 1].min()+P[:, 1].max())/2; out = {}; bad = []
     for k in ("FL", "FR", "RL", "RR"):
         s, e = (1 if k[1] == "R" else -1), (1 if k[0] == "F" else -1); q = P[(P[:, 0]*s > .7*W) & ((P[:, 1]-ym)*e > 0)]; low = q[q[:, 2] < z0+.012*L]
@@ -40,10 +41,13 @@ def cut(o):
     P, F, U = arr(o.data); w = find(P); m = MARGIN*((w["FL"][0]+w["FR"][0]-w["RL"][0]-w["RR"][0])/2)/2.8; u = m/MARGIN; arch = CAR.get("clean_arch", {}); C = P[F].mean(1); kill = np.zeros(len(F), bool); tab = {}; newP, newF, n = [], [], len(P)
     tyre = np.zeros(len(F), bool); circle = lambda k: (np.mean([w[k[0]+q][0] for q in "LR"]), -CAR["fit"]["z"][0], arch[k[0]]["radius"]*u)      # clean_arch: centre and radius, before the fit
     for k, (y, z, r, x0, x1) in w.items():
-        s = 1 if k[1] == "R" else -1; R, a, b = r+m, x0-m, arch[k[0]]["x"]/CAR["fit"]["x"] if k[0] in arch else x1+.1*m; X = C[:, 0]*s      # the fender skin starts right outside the tyre: no margin there
+        s = 1 if k[1] == "R" else -1; R, a, b = r+m, x0-m, arch[k[0]]["x"]/CAR["fit"]["x"] if k[0] in arch and "wheels" not in CAR else x1+.1*m; X = C[:, 0]*s      # the fender skin starts right outside the tyre: no margin there
         rad = np.hypot(C[:, 1]-y, C[:, 2]-z); kill |= (rad < R) & (X > a) & (X < b)
         if k[0] in arch: cy, cz, g = circle(k); kill |= (np.hypot(C[:, 1]-cy, C[:, 2]-cz) < g) & (X > a) & (X < b)      # the old arch skin would hide the new liner
         tyre |= (rad > .85*r) & (rad < r) & (X > a) & (X < b) & (C[:, 2] < z-.5*r); tab[k] = ("", np.array([s*(x0+x1)/2, y, z]), 2*r, np.array([min(s*a, s*b), y-R, z-R]), np.array([max(s*a, s*b), y+R, z+R]))
+        if "wheels" in CAR and k[0] in arch:                            # a big fender triangle that only starts inside the arch stays (split.py trims it exactly); what hangs below the sill is steered tyre
+            far = np.hypot(P[F][..., 1]-cy, P[F][..., 2]-cz).max(1) > g; q = np.cross(P[F[:, 1]]-P[F[:, 0]], P[F[:, 2]]-P[F[:, 0]]); near = (abs(C[:, 1]-cy) < 1.5*g) & (X > a) & (X < b)
+            kill &= ~(near & far & (abs(q[:, 0]) > .6*np.linalg.norm(q, axis=1)) & (rad > r)); kill |= near & (C[:, 2] < z-.645*r)
     kill0 = kill.copy(); lab = islands(F[~kill], len(P)); ids = np.where(~kill)[0]; od = np.argsort(lab); ids, lab = ids[od], lab[od]
     for part in np.split(ids, np.where(np.diff(lab))[0]+1):            # crumbs of the wheels that are loose now
         q = P[F[part]].reshape(-1, 3); kill[part] |= any((q > t[3]-e).all() and (q < t[4]+e).all() for k, t in tab.items() for e in [m*(1+CAR.get("wheel_cut_margin", {}).get(k[0], 0)/MARGIN)])

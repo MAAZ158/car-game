@@ -45,7 +45,7 @@ if __name__ == "__main__":
     if "smooth_body" in C: ok("smoothing within its limit", bpy.context.scene["smooth_max_cm"] <= C["smooth_body"]["max_move_cm"], "largest move %.2f cm of %.1f allowed" % (bpy.context.scene["smooth_max_cm"], C["smooth_body"]["max_move_cm"]))
     # files
     F = {f: os.path.getsize(os.path.join(BUILD, f)) for f in os.listdir(BUILD)}; ok("files <= 25 MB", max(F.values()) <= 25*2**20, ", ".join("%s %.2f MB" % (k, v/1e6) for k, v in F.items()))
-    X = imported(BUILD); T = sum(x[2] for x in X.values()); ok("<= 32,000 triangles", T <= 32000, "%d in %d parts, largest %d" % (T, len(X), max(x[2] for x in X.values())))
+    X = imported(BUILD); T = sum(x[2] for x in X.values()); LIM = C.get("triangle_limit", 32000); ok("<= {:,} triangles".format(LIM), T <= LIM, "%d in %d parts, largest %d" % (T, len(X), max(x[2] for x in X.values())))
     ok("front is -Z", all(X[k][1][:, 1].mean() > 1 for k in X if k.startswith("Headlight")) and all(X[k][1][:, 1].mean() < -1 for k in X if k.startswith("Taillight")) and any(k.startswith("Headlight") for k in X), "headlights in front, taillights behind")
     need = {"Body_Paint", "Trim_Black", "Glass", "HeadlightL", "HeadlightR", "TaillightL", "TaillightR", "Interior", "Interior_Seats", "Tailgate", "Tailgate_Trim"}|{n+q for n in ["Door_FL", "Door_FR"]+["Door_RL", "Door_RR"]*("rear" in C["doors"]) for q in ("", "_Trim", "_Glass")}|({"Chrome"} if "chrome" in C else set())|{n+"_"+k for n in ("Rim", "Tyre", "BrakeDisc", "Caliper") for k in W}
     ok("all parts there", not need-set(X), "missing "+", ".join(sorted(need-set(X))) if need-set(X) else ", ".join(sorted(X)))

@@ -3,6 +3,22 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — Raiden 8: additional Super car, open top (branch `cars`)
+**Done**
+- `Cars/Raiden_8/`: a new Super car that replaces nothing. No roof, two doors with mirrors and small quarter windows, a black rear lid that opens. Logos, lettering and plates are gone.
+- Its own rims, tyres, headlights, taillights, grilles and cabin, modelled new and mirrored, so both sides are the same.
+- After the owner's first look: the dented rear lid and the black band between the taillights are now smooth, symmetric panels, and the loose sticks beside the mirrors became quarter windows with clear glass.
+- All lines were set by hand (`propose` cannot read steered front wheels).
+- Pipeline, only used when a car asks for it: `modelled.py` (new parts from outlines), `cutaway`, `patches`, `wheels`, `cabin.open`, `mirrors.pull`, `glass.clear`, `tailgate.black`, `tailgate.rear`, `paint.plain`, `triangle_limit` (`_Pipeline/README.md`).
+
+**Tested**
+- Every check passes: 39 parts, 39,962 triangles (limit 40,000 for this car only), 7.09 studs wide (7.53 with mirrors), Meshy identifiers kept, no branding. Approved by the owner. The other cars were not checked (owner rule).
+
+**Problems**
+- Left for Phase 12: taillight strips a bit thick and too orange, faint edge under each taillight's outer end, torn lower ends on the wheel arches, steering wheel without spokes, angular seat backs, lid and door trim brush the body while opening, `taillight.jpg` is an old picture (`Cars/Raiden_8/NOTES.md`). Not tested in Roblox.
+
+**Previews:** `Previews/2026-12-24_raiden-8/`. **Next:** upload as a new Super car; the light strips need a glowing (Neon) material. Idea for later: doors that open upwards.
+
 ## 2026-12-24 — Oni V8: additional Super car (branch `cars`)
 **Done**
 - `Cars/Oni_V8/`: a new Super car that replaces nothing. Two doors, a glass hatch hinged at the roof, mirrors as part of the doors, four exhaust tips. Emblems and lettering are gone, plate blank.

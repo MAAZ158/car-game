@@ -169,19 +169,22 @@ def build(out, interior):
         if v.co.y < bt[0] and v.co.z > CB["back_wall"]: v.co.z = CB["back_wall"]
     for v in interior.data.vertices if "inside" in CB else ():         # the shared floor and boot are too wide or too long for this body: [half width, rear end]
         v.co.x = min(max(v.co.x, -CB["inside"][0]), CB["inside"][0]); v.co.y = max(v.co.y, CB["inside"][1])
-    add(interior, *box((-.72, fw[0], -.12), (.72, fw[1], fw[2])))
-    for s in (-1, 1):
+    OPEN = "open" in CB                                                # a roadster whose cabin comes from modelled.py: no shared firewall, boot or roof lining
+    if not OPEN: add(interior, *box((-.72, fw[0], -.12), (.72, fw[1], fw[2])))
+    for s in (-1, 1) if not OPEN else ():
         for lo, hi in (((.630, bt[0], -.07), (.640, -1.05, bt[1])), ((.630, bt[0], bt[1]-.015), (.78, -1.28, bt[1]))):
             add(interior, *box((min(lo[0]*s, hi[0]*s), lo[1], lo[2]), (max(lo[0]*s, hi[0]*s), hi[1], hi[2])))
     for q in C.get("panels", []): add(body, q["points"], [(0, 1, 2), (0, 2, 3)])          # plain black faces that close an opening (car.json), seen from the side where the points run counter-clockwise
     up = lambda t: (t[..., 2] > ln[0]) & (t[..., 1] < ln[2]) & (t[..., 1] > ln[1])
-    liner(out["Paint"], interior, up, .012, 260); liner(out["Trim"], interior, up, .012, 200)
+    if not OPEN: liner(out["Paint"], interior, up, .012, 260); liner(out["Trim"], interior, up, .012, 200)
+    for k in [d+n+q for d in ["DoorF"]+["DoorR"]*seams.REAR for n in "LR" for q in ("_T", "_G")]:          # a door without black parts or a window: its inner side still needs them
+        if k not in out: n = "Door_"+k[4:6]+{"T": "_Trim", "G": "_Glass"}[k[-1]]; me = bpy.data.meshes.new(n); me.uv_layers.new(name="UVMap"); out[k] = bpy.data.objects.new(n, me); bpy.context.scene.collection.objects.link(out[k])
     # ---- doors ----
     for s, n in ((-1, "L"), (1, "R")):
         names = ["DoorF"+n]+["DoorR"+n]*seams.REAR; sets = [[out[k], out[k+"_T"], out[k+"_G"]] for k in names]
         vs, fs, _ = union(sum(sets, [])); N = vnorm(vs, fs); lp = max(loops(fs, vs), key=lambda l: length(vs, l)); X = vs[lp]; inn = inward(vs, lp, N)
         bv = BVHTree.FromPolygons(vs.tolist(), fs.tolist())
-        w = np.clip((X[:, 2]-b0)/(b1-b0), 0, 1); Y = X.copy(); Y[:, 0] = s*(CB["inner_x"]*(1-w)+(abs(X[:, 0])-.05)*w); Y -= inn*.015; add(body, *strip(X, Y, inn))          # jamb, a little wider inside so the door edge swings clear
+        w = np.clip((X[:, 2]-b0)/(b1-b0), 0, 1); Y = X.copy(); Y[:, 0] = s*(CB["inner_x"]*(1-w)+(abs(X[:, 0])-.05)*w); Y -= inn*.015; jv, jf = strip(X, Y, inn); add(body, jv, [f for f in jf if not OPEN or max(X[i % len(X), 2] for i in f) < CB["open"]])          # (open: none along the top of the door, there is no frame) jamb, a little wider inside so the door edge swings clear
         ring = []
         for z in CB["pillar_z"] if seams.REAR else ():                                                                                         # B-pillar behind the gap between the doors
             m = np.array(seams.mid(s)); up = np.array([m[0]]+seams.D["pillar"]); y = np.interp(z, m[::-1, 1], m[::-1, 0]) if z < m[0, 1] else np.interp(z, up[:, 1], up[:, 0])
@@ -219,5 +222,5 @@ def build(out, interior):
     if wing: bpy.ops.object.select_all(action='DESELECT'); wing.select_set(True); t.select_set(True); bpy.context.view_layer.objects.active = t; bpy.ops.object.join()
     origin(objs, hinges["Tailgate"])
     if "swing_gap" in C: settle()
-    print("TURNED", {o.name: face_out(o) for o in out.values()})
+    print("TURNED", {o.name: face_out(o) for o in out.values() if len(o.data.polygons)})
     for k, h in hinges.items(): print("HINGE", k, [round(float(c), 4) for c in h])

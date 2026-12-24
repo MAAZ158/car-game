@@ -4,6 +4,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
 from mathutils.kdtree import KDTree
 import bmesh, collections, doors, interior, seams
+if "modelled" in C: import modelled
 scn = bpy.context.scene; D = bpy.data
 TARGET = {"Paint": 6900, "Trim": 5350, "Glass": 420, "Wing": 800, "LensL": 90, "LensR": 90, "HeadlightL": 100, "HeadlightR": 100,
           "TaillightL": 110, "TaillightR": 110, "ReverseL": 30, "ReverseR": 30, "Chrome": 900, "Tailgate": 750, "Tailgate_T": 260, "Tailgate_G": 130, "MirrorL": 220, "MirrorR": 220}
@@ -114,6 +115,17 @@ ih = D.images.new("housing_raw", 1024, 1024); bake([out[k] for k in ("LensL", "L
 px = lambda i: np.array(i.pixels[:], np.float32).reshape(i.size[1], i.size[0], 4)
 def save(a, name):
     i = D.images.new(name, a.shape[1], a.shape[0], alpha=True); i.alpha_mode = 'STRAIGHT'; i.pixels.foreach_set(a.astype(np.float32).reshape(-1)); i.filepath_raw = os.path.join(TEXDIR, name+".png"); i.file_format = 'PNG'; i.save(); return i
+PLAIN = C["paint"].get("plain")                                        # opt-in: nothing baked shows, the paint is even and the trim plain black
+def drawn(o, uv, H, q):
+    """how dark each texel of the part is under a thin line {"top": [[|x|, y], ...] or "side": [[y, z], ...], "width": metres}"""
+    a = np.zeros((H, H)); k, (i, j) = (2, (0, 1)) if "top" in q else (0, (1, 2)); L = np.array(q.get("top") or q["side"], float); flat = lambda X: np.stack([abs(X[:, i]) if i == 0 else X[:, i], X[:, j]], 1); w = q["width"]/2
+    for p in o.data.polygons:
+        X = np.array([o.data.vertices[v].co for v in p.vertices]); f = flat(X)
+        if abs(p.normal[k]) < .3 or (f.max(0) < L.min(0)-.01).any() or (f.min(0) > L.max(0)+.01).any(): continue
+        t = np.array([uv[l].uv for l in p.loop_indices])*H; yy, xx = texels(t/H, H, 1); b = (np.c_[xx+.5, yy+.5]-t[0])@np.linalg.pinv(t[1:]-t[0]); c = flat(X[0]+b@(X[1:]-X[0])); m = np.sqrt(p.area/max(abs(np.cross(t[1]-t[0], t[2]-t[0]))/2, 1e-6)); d = np.full(len(c), 9.)          # m: metres a texel
+        for u, v in zip(L[:-1], L[1:]): e = v-u; d = np.minimum(d, np.linalg.norm(c-u-np.clip((c-u)@e/(e@e), 0, 1)[:, None]*e, axis=1))
+        a[yy, xx] = np.maximum(a[yy, xx], .85*np.clip((max(w, .8*m)-d)/m+.5, 0, 1))
+    return a
 PW, PC = np.array(C["paint"]["weights"], np.float32), C["paint"]["colour"]; ch = int(np.argmax(PC))
 # paint overlays: black lines, alpha = how much darker than the flat Meshy paint (in its brightest channel). The part's own Color shows through the rest.
 key = lambda c: tuple(round(x, 5) for x in c); owner = {k: {key(v.co) for v in out[k].data.vertices} for k in PAINT}
@@ -135,12 +147,19 @@ for k in PAINT:
     if "mirror" in me.attributes:                                      # owner rule: side mirrors are all body colour, so nothing dark on them
         for p, m in zip(me.polygons, me.attributes["mirror"].data):
             if m.value: al[texels([uvl[i].uv for i in p.loop_indices], H, 1)] = 0
+    if PLAIN:
+        al[:] = 0
+        for q in C["paint"].get("lines", []) if k != "Tailgate" else (): ln = np.maximum(ln, drawn(out[k], uvl, H, q))
+        if k == "Tailgate" and C["tailgate"].get("black"): ln[:] = 1   # a black panel in every shop colour
     ov[..., :3] = .02; ov[..., 3] = np.maximum(al*fr, ln); save(ov, NAME.get(k, k).replace("_Paint", "")+"_Overlay")
 t = px(it)[..., :3]; k = np.clip((t@PW-C["paint"].get("clean_trim", .06))/.1, 0, 1)[..., None]*(abs(PW.sum()) < 1e-6 or "clean_trim" in C["paint"]); t = t*(1-k)+np.array(C["black"])*k     # no paint colour left in the trim
 t[..., 1:] = np.minimum(t[..., 1:], t[..., :1]+.012)                   # and no bluish cast (edge fringes, the panel in the lower grille)
+if PLAIN: t[:] = C["black"]
 hs = px(ih)[..., :3].sum(2) > .05; t[hs] = .50+.5*t[hs]                  # headlight housings: light silver by day, Meshy's detail kept
 t[1012:] = .045                                                        # doors.SWATCH
 if "rebuild" in C: t[1012:, 900:960] = .012; t[1012:, 960:] = C["rebuild"].get("stripe_colour", [.045]*3)          # the vent's floor, the stripes
+if "modelled" in C:
+    for i, c in enumerate(modelled.Q["colours"].values()): t[1012:, i*36:i*36+36] = c
 for l in C.get("side_lamps", []):                                      # their own colour, which the clean-up above takes for paint
     me = out["Trim"].data; uvl = me.uv_layers[0].data; p = [p for p in me.polygons if abs(p.center.x) > l.get("x", .55)]; q = seams.sdf(np.array([p_.center[1:] for p_ in p]), seams.rounded(l["outline"])) > 0
     if not q.any(): raise SystemExit("STOP: side lamp %r in car.json is not on the body" % l["name"])
@@ -172,12 +191,14 @@ if BEHIND:                                                             # what sh
         print("LP behind the spokes", r.name, len(f), "faces to the tyre"); bmesh.ops.delete(rb, geom=f, context='FACES'); rb.to_mesh(r.data); wb.to_mesh(w.data)
 from mathutils.bvhtree import BVHTree
 hp = D.objects["HP_All"].data; bv = BVHTree.FromPolygons([v.co for v in hp.vertices], [p.vertices for p in hp.polygons])
-doors.cards(D.objects["Interior"]); interior.fit(D.objects["Interior"], D.objects["Interior_Seats"], bv)
+if "modelled" in C: modelled.wheels(modelled.Q["wheels"]); modelled.cabin(); new = modelled.pieces(modelled.body())
+else: doors.cards(D.objects["Interior"]); interior.fit(D.objects["Interior"], D.objects["Interior_Seats"], bv)
 if "HP_New" in D.objects:                                              # rebuild.py: new shapes go in as they are
     me = D.objects["HP_New"].data; doors.add(out["Trim"], [v.co[:] for v in me.vertices], [tuple(p.vertices) for p in me.polygons], [{-1: (.97, .996), -2: (.91, .996)}.get(round(me.uv_layers[0].data[p.loop_start].uv.x), doors.SWATCH) for p in me.polygons], .75 if "panel" in C["rebuild"] else .6); print("LP New", len(me.polygons))
 for o in [o for o in D.objects if o.name.startswith("HP_")]: D.objects.remove(o)
 if "exhaust" in C: doors.exhaust(out)
 doors.build(out, D.objects["Interior"])
+if "modelled" in C: modelled.put(new)
 tot = 0
 for o in D.objects:
     if o.type == 'MESH': o.data.calc_loop_triangles(); k = len(o.data.loop_triangles); tot += k

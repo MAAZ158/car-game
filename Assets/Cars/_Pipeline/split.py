@@ -47,13 +47,32 @@ def plate(f):
     n = len(X); L = np.zeros((n+3, n+3)); L[:n, :n] = phi(X, X)+np.eye(n)*1e-5; L[:n, n] = 1; L[:n, n+1:] = X; L[n, :n] = 1; L[n+1:, :n] = X.T
     w = np.linalg.solve(L, np.r_[Y, 0, 0, 0]); Q = P[inner][:, [0, 2]]
     new = phi(Q, X)@w[:n]+w[n]+Q@w[n+1:]; print("flatten plate", inner.sum(), "max move", abs(new-P[inner, 1]).max().round(4)); P[inner, 1] = new
-    if f.get("open_below"): S = lambda d: phi(Q+d, X)@w[:n]+(Q+d)@w[n+1:]; g = [(S(d)-S(-d))/.004 for d in np.array([[.002, 0], [0, .002]])]; q = np.stack([-g[0], 0*g[0]+1, -g[1]], 1)*side; SKIN.append((inner, q/np.linalg.norm(q, axis=1)[:, None]))
+    if f.get("open_below"): S = lambda d: phi(Q+d, X)@w[:n]+(Q+d)@w[n+1:]; g = [(S(d)-S(-d))/.004 for d in np.array([[.002, 0], [0, .002]])]; q = np.stack([-g[0], 0*g[0]+1, -g[1]], 1)*side; SKIN.append((np.where(inner)[0], q/np.linalg.norm(q, axis=1)[:, None]))
 def grille(f):                                                          # badge over a grille: smooth parabola from both sides
     hx = f["x"][1]; q = (P[:, 1] > f["y"]) & (abs(P[:, 0]) < hx+f["ring"]) & (P[:, 2] > f["z"][0]) & (P[:, 2] < f["z"][1]); inner = q & (abs(P[:, 0]) < hx)
     F = lambda p: np.stack([np.ones(len(p)), p[:, 0]**2, p[:, 2], p[:, 2]**2], 1)
     P[inner, 1] = F(P[inner])@np.linalg.lstsq(F(P[q & ~inner]), P[q & ~inner, 1], rcond=None)[0]; print("flatten grille", inner.sum())
 for b in C["badges"]:
     if "flatten" in b: {"grille": grille, "plate": plate}[b["flatten"]["mode"]](b["flatten"])
+
+VIEW = {"outline": (0, 2), "side": (1, 2), "top": (0, 1)}               # the two coordinates a polygon in car.json is drawn in; x counts as |x|
+def drawn(q, X):
+    """the points as that polygon sees them, and the polygon"""
+    k = next(k for k in VIEW if k in q); a, b = VIEW[k]; return np.c_[abs(X[:, a]) if a == 0 else X[:, a], X[:, b]], q[k]
+def patch(q):
+    """opt-in: cuts the outline out of the body and fills it with one smooth surface through the skin around it; no trace of a badge is left. "skip": a polygon whose points say nothing about the surface (a ragged edge); "through": points it goes through, given for the right side"""
+    global P, tri, uv
+    import doors, rebuild
+    a, b = next(VIEW[k] for k in VIEW if k in q); k = 3-a-b; bx = np.array(q["box"]).reshape(3, 2); m = P[tri].mean(1); x, o = drawn(q, m); d = seams.near(x, seams.rounded(o)); near = ((m > bx[:, 0]) & (m < bx[:, 1])).all(1); sel = near & (d > 0)
+    if not sel.any(): raise SystemExit("STOP: patch %r in car.json touches nothing" % q["name"])
+    _, e = np.unique(np.sort(tri[:, [[0, 1], [1, 2], [2, 0]]].reshape(-1, 2), 1), axis=0, return_inverse=True); e = e.reshape(-1, 3)
+    for _ in range(5): sel |= (np.bincount(e[sel].ravel(), minlength=e.max()+1) > 0)[e].sum(1) > 1          # no notches in the edge, they would stay as loose flaps
+    lp = max(doors.loops(tri[sel].tolist()), key=lambda l: doors.length(P, l)); L = P[lp][:, [a, b]]; ring = np.unique(np.r_[lp, tri[near & (d <= 0) & (d > -.02)].ravel()]); ring = ring if "skip" not in q else ring[seams.sdf(drawn({**q, next(v for v in VIEW if v in q): q["skip"]}, P[ring])[0], np.array(q["skip"], float)) < 0]; ring = ring[::max(1, len(ring)//500)]; fix = np.array(q.get("through", []), float).reshape(-1, 3); X = np.r_[P[ring], fix, fix*[-1, 1, 1]]; S = rebuild.plate(X[:, [a, b]], X[:, k], 1e-4)
+    st = .018; g = np.stack(np.meshgrid(*[np.arange(l+st/2, h, st) for l, h in zip(L.min(0), L.max(0))]), -1).reshape(-1, 2); g = g[seams.sdf(g, L) > .4*st]; V, F, own = rebuild.mesh(np.r_[L, g], [], list(range(len(lp))))
+    n = len(P); idx = np.array([lp[i] if 0 <= i < len(lp) else n+j for j, i in enumerate(own)]); X = np.empty((len(V), 3)); X[:, a], X[:, b], X[:, k] = V[:, 0], V[:, 1], S(V); c = np.cross(X[F[:, 1]]-X[F[:, 0]], X[F[:, 2]]-X[F[:, 0]]).sum(0)[k]; t = P[tri[sel]]; F = F if c*np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0]).sum(0)[k] > 0 else F[:, ::-1]
+    print("patch", q["name"], sel.sum(), "faces ->", len(F)); one = uv[sel][np.argmax(np.linalg.norm(uv[sel][:, 1]-uv[sel][:, 0], axis=1))]; P = np.r_[P, X]; tri = np.r_[tri[~sel], idx[F]]; uv = np.r_[uv[~sel], np.repeat(one[None], len(F), 0)]; PATCHED.append(one)
+PATCHED = []
+for q in C.get("patches", []): patch(q)
 
 # ---- branding in the texture: repaint the texels of the faces in each box ----
 c = P[tri].mean(1); H, W = T.shape[:2]
@@ -74,13 +93,14 @@ def places(ids):
     for t in ids:
         yy, xx = texels(t, 1.5); a = uv[t]*[W, H]; w = (np.c_[xx+.5, yy+.5]-a[0])@np.linalg.pinv(np.array([a[1]-a[0], a[2]-a[0]])); px.append(np.c_[yy, xx]); X.append(P[tri[t, 0]]+w@(P[tri[t, 1:]]-P[tri[t, 0]]))
     return np.concatenate(px), np.concatenate(X)
-def repaint_exact(b, colour, outline=None, across=0, band=0):
-    """only the texels inside the box, so the edge is straight even where the triangles are big; with an outline only inside that too: (|x|, z), or (y, z) with across=1"""
+def repaint_exact(b, colour, q={}, band=0):
+    """only the texels inside the box, so the edge is straight even where the triangles are big; with a polygon in q (VIEW) only inside that too"""
     b = np.array(b).reshape(3, 2); ids = np.where((P[tri].max(1) > b[:, 0]).all(1) & (P[tri].min(1) < b[:, 1]).all(1))[0]
+    if C["paint"].get("plain") and any(v in q for v in VIEW): x, o = drawn(q, P[tri[ids]].mean(1)); ids = ids[(abs(seams.near(x, seams.rounded(o))) < .05) & ~np.any([(uv[ids] == p).all((1, 2)) for p in PATCHED]+[np.zeros(len(ids), bool)], 0)]          # plain paint: only the triangles on the line need it, so they are split there; a patch has one triangle of the picture for all its faces and is cut by its shape alone
     if not len(ids): raise SystemExit("STOP: an exact box in car.json touches nothing on the body: %s" % b.tolist())
     px, X = places(ids); k = ((X > b[:, 0]) & (X < b[:, 1])).all(1)
-    if outline:
-        d = seams.sdf(np.c_[X[:, 1] if across else abs(X[:, 0]), X[:, 2]], seams.rounded(outline)); j = k & (d > -band) & (d < .002)*(band > 0); T[px[j, 0], px[j, 1], :3] = PAINT; k &= d > .002*(band > 0)          # band: the parts are cut along the outline, so the paint beside it is clean and no black reaches it
+    if any(v in q for v in VIEW):
+        x, o = drawn(q, X); d = seams.sdf(x, seams.rounded(o)); j = k & (d > -band) & (d < .002)*(band > 0); T[px[j, 0], px[j, 1], :3] = PAINT; k &= d > .002*(band > 0)          # band: the parts are cut along the outline, so the paint beside it is clean and no black reaches it
     T[px[k, 0], px[k, 1], :3] = colour; print("repainted exactly, texels", k.sum())
 box = lambda x0, x1, y0, y1, z0, z1: (c[:, 0] > x0) & (c[:, 0] < x1) & (c[:, 1] > y0) & (c[:, 1] < y1) & (c[:, 2] > z0) & (c[:, 2] < z1)
 def mirror(X):
@@ -91,17 +111,18 @@ if "even" in C["paint"]:                                               # Meshy p
     for l in LAMP.values():
         for t in np.where(box(-9, 9, *l["y"], *l["z"]) & (abs(c[:, 0]) > l["x"][0]))[0]: k[texels(t, 1.5)] = False
     T[k, :3] = PAINT; print("even paint, texels", k.sum())
+if C["paint"].get("plain"): T[..., :3] = PAINT                         # opt-in: nothing of Meshy's painting stays; black comes only from the specks below
 if "mirrors" in C: print("mirrors", end=": "); repaint(mirror(c) > 0, PAINT)      # owner rule: always the body colour, whatever Meshy painted there
 for b in C["badges"]: print(b["name"], end=": "); repaint(box(*b["box"]), FILL[b["fill"]])
 for sy in (1, -1) if not bpy.context.scene.get("fused") else ():      # red brake smears inside the wheel wells (cut-out wheels: the wells are already black, the arch is narrower)
     repaint((np.hypot(c[:, 1]-1.4*sy, c[:, 2]) < .42) & (c[:, 2] < .37) & (abs(c[:, 0]) < .955), BLACK)
 for b in C["specks"]:
     print(b["name"], end=": "); colour = b.get("fill", "paint"); colour = FILL[colour] if isinstance(colour, str) else np.array(colour)
-    if b.get("exact"): repaint_exact(b["box"], colour, b.get("outline") or b.get("side"), "side" in b, b.get("cut", 0))
+    if b.get("exact"): repaint_exact(b["box"], colour, b, b.get("cut", 0))
     else: repaint(box(*b["box"]), colour)
 SIDE = C.get("side_lamps", [])                                         # small lamps on both flanks: trim with a colour of its own (lowpoly.py)
 for l in SIDE:
-    for s in (-1, 1): print(l["name"], end=": "); repaint_exact([*sorted((.55*s, 9*s)), -9, 9, -9, 9], l["colour"], l["outline"], 1)
+    for s in (-1, 1): print(l["name"], end=": "); repaint_exact([*sorted((.55*s, 9*s)), -9, 9, -9, 9], l["colour"], {"side": l["outline"]})
 
 # ---- refine: split triangles (conforming) where the texture changes inside them, so the colour borders are cut at about 8 mm, not 3 cm ----
 RB = C.get("rebuild", {})                                              # opt-in new shapes (rebuild.py)
@@ -219,7 +240,7 @@ def paintfield():
     for d, ok, band in zones(P, A["N"]): k = ok & (d > -band); f[k] = -8*d[k]
     for b in C["specks"]:
         if "cut" not in b: continue                                    # the parts are cut along this outline, not where the blurred colour changes
-        q = np.array(b["box"]).reshape(3, 2); X = np.c_[P[:, 1] if "side" in b else abs(P[:, 0]), P[:, 2]]; d = seams.near(X, seams.rounded(b.get("side") or b["outline"])); k = ((P > q[:, 0]) & (P < q[:, 1])).all(1) & (d > -b["cut"]); f[k] = 8*d[k]*(1 if b.get("fill", "paint") == "paint" else -1)
+        q = np.array(b["box"]).reshape(3, 2); X, o = drawn(b, P); d = seams.near(X, seams.rounded(o)); k = ((P > q[:, 0]) & (P < q[:, 1])).all(1) & (d > -b["cut"]); f[k] = 8*d[k]*(1 if b.get("fill", "paint") == "paint" else -1)
     for q in CHROME: k = q(P) > -.004; f[k] = abs(f[k])+.05                # cut out of the paint below
     return f
 ARCH = [(lambda X, sy=1.4*(1 if k == "F" else -1), g=g: np.hypot(X[:, 1]-sy, X[:, 2])-g["radius"]) for k, g in C.get("clean_arch", {}).items()]
@@ -280,14 +301,19 @@ for s in (-1, 1):
             if ar[g].sum() > .05 and (ar[g]*abs(NX()[g])).sum()/ar[g].sum() > .5: part[g] = nm+"_G"; part[k & ~g] = nm+"_T"; print(nm, "window", ar[g].sum().round(3), "trim", ar[k & ~g].sum().round(3))
 i_ = GR["islands"]; rw = (part == "Trim") & (abs(cc()[:, 0]) < GR["half_width"]) & (cc()[:, 1] < i_[1]) & (cc()[:, 1] > i_[0]) & (cc()[:, 2] > i_[2]) & (A["N"][tri].mean(1)[:, 2] > .3); part[rw & (not CG and "outline" not in GR)] = "Glass"   # stray islands in the rear window
 TG = seams.T
-carve(lambda: seams.hatch(P), lambda: (part == "Paint") & (cc()[:, 1] < TG["paint"][0]) & (cc()[:, 2] > TG["paint"][1]), "Tailgate", .02)
-for src, yes in (("Glass", "Tailgate_G"), ("Trim", "Tailgate_T")):
+carve(lambda: seams.hatch(P), lambda: (part == "Paint") & (cc()[:, 1] < TG["paint"][0]) & (cc()[:, 2] > TG["paint"][1]), "Tailgate", 0 if TG.get("black") else .02)
+for src, yes in (("Glass", "Tailgate_G"), ("Trim", "Tailgate" if TG.get("black") else "Tailgate_T")):      # black: the whole lid is one black panel (lowpoly.py covers the shop colour there)
     carve(lambda: seams.hatch(P), lambda: (part == src) & (cc()[:, 1] < TG["window"][0]) & (cc()[:, 2] > TG["window"][1]) & (abs(cc()[:, 0]) < TG["window"][2]), yes)
 if "bonnet" in RB:                                                     # what the new shapes replace; it goes after the border lines are smoothed
     PAN, SCR = rebuild.ways(RB["bonnet"], CG); carve(lambda: seams.sdf(P[:, :2], SCR), lambda: np.isin(part, ("Trim", "Glass")) & (cc()[:, 2] > .45) & (cc()[:, 1] > .2), "OldGlass"); carve(lambda: seams.sdf(P[:, :2], PAN), lambda: np.isin(part, ("Trim", "Glass", "Paint")) & (cc()[:, 2] > .2) & (cc()[:, 1] > .6), "OldPanel")
 if "rear" in RB: q = RB["rear"]["old"]; carve(lambda: np.minimum(q["x"]-abs(P[:, 0]), q["y"]-P[:, 1]), lambda: trim() & (cc()[:, 2] < q["z"]) & (cc()[:, 1] < -1.4) & ~(uv == uv[:, :1]).all((1, 2)), "OldRear")
 if "panel" in RB: q = RB["panel"]; carve(lambda: np.interp(abs(P[:, 0]), *np.array(q["old"], float).T)-P[:, 1], lambda: trim() & (cc()[:, 2] < q["below"]) & (cc()[:, 1] < -1.4), "OldRear")
+for q in C.get("cutaway", []):                                         # opt-in: Meshy's shape goes, modelled.py puts a new one there. Faces that look down below z = -.1 are the car's floor and stay
+    b = np.array(q["box"]).reshape(3, 2); inside = lambda: ((cc() > b[:, 0]) & (cc() < b[:, 1])).all(1) & ~np.char.startswith(part, "Old") & ~((cc()[:, 2] < -.1) & (face(A["N"])[:, 2] < -.3)); was = (part == "Old").sum()
+    carve(lambda: (lambda X, o: seams.near(X, seams.rounded(o)))(*drawn(q, P)), inside, "Old", 0)
+    if (part == "Old").sum() == was: raise SystemExit("STOP: cutaway %r in car.json touches nothing" % q["name"])
 for a in np.unique(part):                                              # crumbs smaller than 12 cm2 join the neighbour they touch most
+    if a == "Old": continue                                            # crumbs of what was cut away go too
     m = part == a; lab = comps(m); ar = np.bincount(lab[m], area()[m], minlength=len(tri)); cr = m & (ar[np.where(lab < 0, 0, lab)] < .0012)
     if cr.any():
         ee = np.sort(tri[:, [[0, 1], [1, 2], [2, 0]]], 2).reshape(-1, 2); own = np.repeat(np.arange(len(tri)), 3); od = np.lexsort((ee[:, 1], ee[:, 0])); ee, own = ee[od], own[od]; sm = np.where((ee[1:] == ee[:-1]).all(1))[0]
@@ -375,6 +401,8 @@ if RB:
     if "rear" in RB: B = rebuild.rear(B, RB["rear"], dark)
     if "panel" in RB: B = rebuild.panel(B, RB["panel"], dark)
     P, tri, uv, A, part = B; k = ~np.char.startswith(part, "Old"); tri, uv, part, lock = tri[k], uv[k], part[k], A.pop("lock") > .5
+k = part != "Old"; tri, uv, part = tri[k], uv[k], part[k]
+if "pull" in C.get("mirrors", {}): a, f = C["mirrors"]["pull"]; k = (mirror(P) > 0) & (abs(P[:, 0]) > a); P[k, 0] = np.sign(P[k, 0])*(a+(abs(P[k, 0])-a)*f); print("mirrors pulled in, points", k.sum(), "now", abs(P[k, 0]).max().round(3))          # opt-in: a too wide car keeps its body width
 # ---- write the parts ----
 img = bpy.data.images.new("Meshy_clean", W, H); img.pixels.foreach_set(T.reshape(-1)); img.filepath_raw = os.path.join(TEXDIR, "meshy_clean_2048.png"); img.file_format = 'PNG'; img.save()
 for o in [o for o in bpy.data.objects]: bpy.data.objects.remove(o)

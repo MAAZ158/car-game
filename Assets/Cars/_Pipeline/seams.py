@@ -27,5 +27,5 @@ def near(p, poly, m=.1):
     k = ((p > poly.min(0)-m) & (p < poly.max(0)+m)).all(1); d = np.full(len(p), -9.); d[k] = sdf(p[k], poly); return d
 def hatch(P):
     ax = abs(P[:, 0]); top, sd = np.array(T["top"], float), np.array(T["side"], float); low = tup(T["low"]); low = low+[(-x, z) for x, z in low[::-1]]
-    up = np.minimum.reduce([np.interp(P[:, 1], sd[:, 0], sd[:, 1])-ax, np.interp(ax, top[:, 0], top[:, 1])-P[:, 1], P[:, 2]-T["split_z"]])
+    up = np.minimum.reduce([np.interp(P[:, 1], sd[:, 0], sd[:, 1])-ax, np.interp(ax, top[:, 0], top[:, 1])-P[:, 1], P[:, 2]-T["split_z"]]+([P[:, 1]-T["rear"]] if "rear" in T else []))          # rear: the lid ends in a straight line there
     return np.maximum(up, np.where(P[:, 1] < T["low_y"], sdf(P[:, [0, 2]], low), -1))

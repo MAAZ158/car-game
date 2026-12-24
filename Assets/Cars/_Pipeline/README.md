@@ -99,4 +99,16 @@ Five hints when it guesses wrong, after `propose <Car>` (without them nothing ch
   - `paint.even`: for a body Meshy painted in two colours: every texel whose colour times `weights` is above this becomes the paint colour, except on the lamps.
   - `rebuild`: new geometry in place of Meshy's, only with the owner's word for that car (`rebuild.py`, example: `Oni_R/car.json`). `bonnet`: a smooth windscreen and a clean black panel with two ribs, stripes (`stripe_colour`) and a sunk vent. `rear`: the diffuser opening with a flat tray and straight fins. Needs `clean_glass_edges`. `panel` (example: `Ryujin/car.json`): the whole black panel between the tail and the diffuser as one even surface with a flat sunk middle and one straight edge; small lamps lower than `below` are kept and laid onto it.
   - `glass.flat`: metres, like 0.05: points of the windscreen that lie closer than this to its smooth surface move onto it. Needs `clean_glass_edges`.
+  - For a car whose details are modelled new (example for all of these: `Raiden_8/car.json`, **only with the owner's word for that car**):
+    - `modelled` (`modelled.py`): new parts from outlines, the right side is given and mirrored. `colours` (at most 12) are flat fields in `Trim_Color`; `surfaces` are smooth surfaces the parts lie on (`view` front, side or top); `pieces` are rings and lids (`from`, `to`, `profile`), strips (`line`, `width`, `section`) and free shapes (`rows`), each with the part it goes into (`*` = L and R); `wheels` is the wheel's profile. The shared interior goes, except its steering wheel. Extra parts: `Trim_Silver` (metal) and `Trim_Gloss` (glossy). `replace`: names of finished parts whose old shape goes completely, like the lid; their hinge and name stay.
+    - `cutaway`: what goes to make room: a `box` with a polygon. Faces that look down under the car stay. Stops when it touches nothing.
+    - `patches`: a badge or a ragged edge is cut out along a polygon and filled with one smooth surface through the skin around it. `skip`: a polygon whose points do not count for that surface. `through`: points [x, y, z] of the right side it must go through.
+    - `wheels`: wheel centres and radii measured by hand, for wheels fused to the body with the front ones steered. `propose` cannot read such a car, so every line in its `car.json` is set by hand.
+    - `paint.plain`: nothing of Meshy's painting stays. Black comes only from specks with `cut`. `paint.lines`: thin dark lines (`top` in (|x|, y) or `side` in (y, z), `width`).
+    - `cabin.open`: a roadster, no shared firewall, boot or roof lining, and no door frame above this height.
+    - `tailgate.black`: the whole lid is black in every shop colour. `tailgate.rear`: its straight rear end (y).
+    - `mirrors.pull`: `[|x|, share]`: what of the mirrors lies farther out than |x| is pulled in to this share.
+    - `glass.clear`: how dark the glass is in the previews (0 to 1, default 0.55).
+    - `triangle_limit`: this car's own limit instead of 32,000.
+  - A speck, patch or cutaway takes its polygon as `outline` (|x|, z), `side` (y, z) or `top` (|x|, y).
 - Too many triangles: add `"triangles": {"Trim": 5000}` (names and defaults: `TARGET` in `lowpoly.py`).
