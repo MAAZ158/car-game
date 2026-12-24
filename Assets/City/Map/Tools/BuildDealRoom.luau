@@ -4,6 +4,7 @@
 -- The plot leaves the game while the room stands: its old dealership waits in ServerStorage.DealRoomPlot and its marker loses the tag
 -- "DealershipPlot". RESTORE = true takes the room away and puts both back. A rerun replaces only the room.
 local PLOT, RESTORE = 28, false
+local STYLE = "Japanese" -- the outside: Deal_Ext_<STYLE>_V1 to _V3 from the kit; "" builds the bare glass room
 assert(game.PlaceId == 101347881120570, "BuildDealRoom: wrong place, only CarGame_MapV2 (101347881120570)")
 local CS, store = game:GetService("CollectionService"), game:GetService("ServerStorage")
 local function isPlot(name: any): boolean
@@ -196,20 +197,20 @@ for n = 1, 2 do
 	box("Glass", -30.5, y + door, -50, -21.5, roof, -49.6, Color3.new(1, 1, 1), M.Glass, PANE)
 	box("Glass", -52, y, -49.6, -51.6, roof, -12, Color3.new(1, 1, 1), M.Glass, PANE)
 	box("Glass", -0.4, y, -49.6, 0, roof, -12, Color3.new(1, 1, 1), M.Glass, PANE)
-	for _, x in { -52.1, -41.4, -30.7, -21.7, -11, -0.3 } do -- slim bronze frames
+	for _, x in if STYLE ~= "" then {} else { -52.1, -41.4, -30.7, -21.7, -11, -0.3 } do -- slim bronze frames
 		box("Frame", x, y, -50.15, x + 0.4, roof, -49.5, BRONZE, M.Metal)
 	end
-	for _, z in { -37.5, -25 } do
+	for _, z in if STYLE ~= "" then {} else { -37.5, -25 } do
 		box("Frame", -52.1, y, z, -51.5, roof, z + 0.4, BRONZE, M.Metal)
 		box("Frame", -0.5, y, z, 0.1, roof, z + 0.4, BRONZE, M.Metal)
 	end
-	if n == 1 then
+	if n == 1 and STYLE == "" then
 		box("DoorHead", -30.7, 12, -50.2, -21.3, 12.6, -49.4, BRONZE, M.Metal)
 	end
 	-- Stone walls round the back half, glowing panels on them, a hidden warm line at their foot
-	box("Wall", -52, y, -12, -51, roof, 30, STONE, M.Marble)
-	box("Wall", -1, y, -12, 0, roof, 30, STONE, M.Marble)
-	box("Wall", -51, y, 29, -1, roof, 30, STONE, M.Marble)
+	box("Wall", -52, y, -12, -51, roof, 30, STONE, M.SmoothPlastic)
+	box("Wall", -1, y, -12, 0, roof, 30, STONE, M.SmoothPlastic)
+	box("Wall", -51, y, 29, -1, roof, 30, STONE, M.SmoothPlastic)
 	local panel = "Deal_LightPanel_V" .. n
 	for i = 0, 3 do
 		model(panel, -7.575 - i * 12.283, y, 28.78, SOUTH)
@@ -240,7 +241,7 @@ for n = 1, 2 do
 				sofa.CanCollide = false -- its simple hull fills the seat; the boxes below take over
 				local look = sofa:FindFirstChildOfClass("SurfaceAppearance")
 				if look and l[2] then
-					look.Color = Color3.fromRGB(120, 70, 38)
+					look.Color = Color3.fromRGB(92, 64, 42)
 				end
 			end
 		end
@@ -259,10 +260,12 @@ for n = 1, 2 do
 		end
 	end
 	model("Deal_CeilingRing", -26, roof - 4.286, -28, SOUTH)
-	-- Round floor design: a bronze ring with white marble inside
+	-- Round floor design: a bronze ring with plain pale stone inside. Roblox draws a cylinder with few corners, so three turned copies make it round
 	for i, r in { 10.25, 10 } do
-		put("RoundFloor", Vector3.new(0.06 * i, r * 2, r * 2), CFrame.new(-26, y + 0.03 * i, -28) * CFrame.Angles(0, 0, math.pi / 2), if i == 1 then BRONZE else Color3.fromRGB(232, 218, 194), if i == 1 then M.Metal else M.Marble,
-			{ Shape = Enum.PartType.Cylinder, CanCollide = false, CastShadow = false })
+		for turn = 0, 2 do
+			put("RoundFloor", Vector3.new(0.06 * i, r * 2, r * 2), CFrame.new(-26, y + 0.03 * i, -28) * CFrame.Angles(0, math.rad(turn * 10), 0) * CFrame.Angles(0, 0, math.pi / 2), if i == 1 then BRONZE else Color3.fromRGB(232, 218, 194),
+				if i == 1 then M.Metal else M.SmoothPlastic, { Shape = Enum.PartType.Cylinder, CanCollide = false, CastShadow = false })
+		end
 	end
 end
 
@@ -275,7 +278,7 @@ if st then
 end
 lamp("SpotLight", -26, 13.5, 22.8, 18, CAR_LAMP)
 local RED, GOLD = Color3.fromRGB(128, 16, 24), Color3.fromRGB(190, 140, 60)
-for _, c in { { -60, -50, -0.3 }, { -50, -38, 0 } } do
+for _, c in { { -60, -50, if STYLE ~= "" then 0 else -0.3 }, { -50, -38, 0 } } do
 	box("Carpet", -29.5, c[3], c[1], -22.5, c[3] + 0.06, c[2], RED, M.Fabric, DECOR)
 	box("CarpetEdge", -29.8, c[3], c[1], -29.5, c[3] + 0.07, c[2], GOLD, M.Metal, DECOR)
 	box("CarpetEdge", -22.5, c[3], c[1], -22.2, c[3] + 0.07, c[2], GOLD, M.Metal, DECOR)
@@ -293,9 +296,35 @@ for _, e in { { -22.3, 1 }, { -29.7, -1 } } do
 	end
 end
 
+-- The outside: ground floor, one upper floor and the roof, stacked. Their pivot is the middle of the room. The wooden decks ("Cover") are left out,
+-- the room has its own floors. Paving under the posts, level with the room's floor
+if STYLE ~= "" then
+	box("Paving", -54.6, -1, -60, 2.6, -0.02, 31.6, Color3.fromRGB(150, 143, 132), M.Slate)
+	for i, h in { 0, 19, 33 } do
+		local m = model("Deal_Ext_" .. STYLE .. "_V" .. i, -26, h, -10, SOUTH)
+		local cover, lamps, board = m and m:FindFirstChild("Cover"), m and m:FindFirstChild("Lamps"), m and m:FindFirstChild("Sign")
+		if cover then
+			cover:Destroy()
+		end
+		if lamps then -- on at night, dim by day
+			lamps.Color = Color3.fromRGB(255, 170, 80)
+			lamps:SetAttribute("NeonColor", lamps.Color)
+			CS:AddTag(lamps, "StreetLight")
+		end
+		if board and i == 3 then -- later the player's name
+			local gui = Instance.new("SurfaceGui")
+			gui.Face, gui.SizingMode, gui.PixelsPerStud, gui.LightInfluence = Enum.NormalId.Front, Enum.SurfaceGuiSizingMode.PixelsPerStud, 30, 0
+			local t = Instance.new("TextLabel")
+			t.Size, t.BackgroundTransparency, t.Text, t.TextScaled = UDim2.fromScale(1, 1), 1, "YOUR DEALERSHIP", true
+			t.TextColor3, t.Font = Color3.fromRGB(255, 214, 158), Enum.Font.GothamBold
+			t.Parent, gui.Parent = gui, board
+		end
+	end
+end
+
 -- Roof, and a light column over the room so that it is easy to find. For the test only
 box("Roof", -52, 32, -50, 0, 33, 30, CREAM, M.Marble)
-box("FindMe", -26.5, 33, -10.5, -25.5, 400, -9.5, Color3.fromRGB(190, 130, 40), M.Neon, DECOR)
+box("FindMe", -26.5, if STYLE ~= "" then 60 else 33, -10.5, -25.5, 400, -9.5, Color3.fromRGB(190, 130, 40), M.Neon, DECOR)
 
 local gone = {}
 for n, c in missing do
