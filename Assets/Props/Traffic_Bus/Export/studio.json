@@ -1,0 +1,68 @@
+{
+ "prop": "Traffic_Bus",
+ "files": [
+  "Traffic_Bus.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "traffic",
+  "car",
+  "bus"
+ ],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Traffic_Bus_Colours.png",
+    "NormalMap": "Traffic_Bus_Colours_Normal.png",
+    "RoughnessMap": "Traffic_Bus_Colours_Rough.png",
+    "MetalnessMap": "Traffic_Bus_Colours_Metal.png"
+   }
+  },
+  "Windows": {
+   "Material": "Neon",
+   "Color": [
+    158,
+    112,
+    74
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Lamps": {
+   "Material": "Neon",
+   "Color": [
+    200,
+    120,
+    70
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "TailLamps": {
+   "Material": "Neon",
+   "Color": [
+    204,
+    20,
+    15
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}

@@ -1,0 +1,6 @@
+{"name": "Traffic_Truck", "notes": "Small delivery truck, white cab, blank white box with two rear doors", "kind": "hard", "size_m": [2.2, 6.2, 3.0], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "sheet", "collision": "box"}, {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true},
+           {"name": "TailLamps", "material": "tail", "collision": "none", "neon": true}],
+ "materials": {"sheet": {"texture": "Traffic_Truck_Colours.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0},
+               "lamp": {"colour": [0.784, 0.471, 0.275]}, "tail": {"colour": [0.8, 0.08, 0.06]}},
+ "triangles": 2500, "lod_triangles": null, "variants": 1, "tags": ["traffic", "car", "truck"], "approved": true}

@@ -3,6 +3,21 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-25 — Traffic_Bus, Traffic_Truck, Shin_Billboard built (branch `props`, Maaz)
+**Done**
+- `Traffic_Bus`: white city bus with a blue stripe, two doors on the left, lit windows with seats, blank route board.
+- `Traffic_Truck`: small delivery truck with a blank box.
+- `Shin_Billboard`: V1 wide board on a roof frame, V2 small board on a street post, our own patterns, no words.
+
+**Tested**
+- Factory builds: RESULT PASS for all, 2,312 of 3,000 / 1,902 of 2,500 / 696 of 700 and 170 of 200 triangles. Sizes compared with the taxi and a player. Not tested in Roblox.
+
+**For the map Claude**
+- `Windows` of the bus should go dark by day; the `Screen` of the billboards is a textured part and needs the same treatment as Shin_ScreenBlock at night. Details in their `NOTES.md`.
+
+**Next**
+- Maaz makes Shin_Subway, Shin_Capsule, Street_PostBox, Street_Scooter.
+
 ## 2026-12-25 — Shin_ConvenienceStore: no glass pane (branch `props`)
 **Done**
 - Owner: "the glass is weird". The see-through pane drew speckled; it is removed (Glass part gone), the frames stay and the shop is seen straight through.

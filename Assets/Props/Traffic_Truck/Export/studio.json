@@ -1,0 +1,57 @@
+{
+ "prop": "Traffic_Truck",
+ "files": [
+  "Traffic_Truck.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "traffic",
+  "car",
+  "truck"
+ ],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Traffic_Truck_Colours.png",
+    "NormalMap": "Traffic_Truck_Colours_Normal.png",
+    "RoughnessMap": "Traffic_Truck_Colours_Rough.png",
+    "MetalnessMap": "Traffic_Truck_Colours_Metal.png"
+   }
+  },
+  "Lamps": {
+   "Material": "Neon",
+   "Color": [
+    200,
+    120,
+    70
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "TailLamps": {
+   "Material": "Neon",
+   "Color": [
+    204,
+    20,
+    15
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}

@@ -1,0 +1,5 @@
+{"name": "Shin_Billboard", "notes": "Lit advertising board with our own pattern: V1 wide board on a steel roof frame, V2 small board on a street post", "kind": "hard", "size_m": [[9.0, 1.5, 6.0], [2.0, 0.4, 3.5]], "pivot": "base_centre", "front": "-Y",
+ "parts": [{"name": "Body", "material": "sheet", "collision": "box"}, {"name": "Screen", "material": "screen", "collision": "none"}, {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}],
+ "materials": {"sheet": {"texture": "Shin_Billboard_Colours.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "screen": {"texture": "Shin_Billboard_Screen.png", "colour": [1, 1, 1], "rough": 0.4},
+               "lamp": {"colour": [0.784, 0.471, 0.275]}},
+ "triangles": 700, "lod_triangles": null, "variants": 2, "tags": ["shinbaya", "billboard"], "approved": true}

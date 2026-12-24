@@ -1,0 +1,1 @@
+Shin_Billboard: lit advertising board, our own patterns. NEW_PROPS_LIST.md: V1 on a roof frame 9.0 x 1.5 x 6.0 m, 700 triangles; V2 on a street post 2.0 x 0.4 x 3.5 m, 200 triangles. After Maaz's two Gemini sheets.

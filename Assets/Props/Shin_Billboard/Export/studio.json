@@ -1,0 +1,62 @@
+{
+ "prop": "Shin_Billboard",
+ "files": [
+  "Shin_Billboard_V1.fbx",
+  "Shin_Billboard_V2.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "shinbaya",
+  "billboard"
+ ],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shin_Billboard_Colours.png",
+    "NormalMap": "Shin_Billboard_Colours_Normal.png",
+    "RoughnessMap": "Shin_Billboard_Colours_Rough.png",
+    "MetalnessMap": "Shin_Billboard_Colours_Metal.png"
+   }
+  },
+  "Screen": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shin_Billboard_Screen.png",
+    "NormalMap": "Shin_Billboard_Screen_Normal.png",
+    "RoughnessMap": "Shin_Billboard_Screen_Rough.png"
+   }
+  },
+  "Lamps": {
+   "Material": "Neon",
+   "Color": [
+    200,
+    120,
+    70
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}

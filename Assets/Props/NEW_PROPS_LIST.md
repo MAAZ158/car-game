@@ -45,14 +45,14 @@ Already further down in this list and wanted for the same place: `Shin_Capsule` 
 - [ ] `Street_Boxes` crates and cardboard boxes for alleys, V1 to V3 | 1.5 × 1.0 × 1.2 | 150 each
 - [ ] `Shin_Subway` metro entrance with stairs down, glass roof, lit sign | 3.6 × 7.0 × 3.6 | 1,500
 - [ ] `Shin_Capsule` row of six capsule toy machines, lit | 1.8 × 0.6 × 1.6 | 600
-- [ ] `Shin_Billboard` lit advertising board, V1 on a roof frame, V2 on a street post, picture is our own pattern | 9.0 × 1.5 × 6.0 / 2.0 × 0.4 × 3.5 | 700 / 200
+- [x] `Shin_Billboard` lit advertising board, V1 on a roof frame, V2 on a street post, picture is our own pattern | 9.0 × 1.5 × 6.0 / 2.0 × 0.4 × 3.5 | 700 / 200
 - [x] `Shin_RoofSet` for flat roofs: V1 cooling units, V2 water tank, V3 antenna mast with red lamp | up to 4.0 × 4.0 × 6.0 | 400 each
 
 ## 3. Parked traffic (scenery, nobody drives or steals them; wheels do not turn)
 - [x] `Traffic_KeiVan` small box van, four colours | 1.5 × 3.4 × 1.9 | 2,000
 - [x] `Traffic_Taxi` old-style taxi with a lit roof sign, black, yellow, green | 1.7 × 4.6 × 1.6 | 2,500
-- [ ] `Traffic_Truck` delivery truck with a blank box | 2.2 × 6.2 × 3.0 | 2,500
-- [ ] `Traffic_Bus` city bus, lit windows | 2.5 × 10.5 × 3.0 | 3,000
+- [x] `Traffic_Truck` delivery truck with a blank box | 2.2 × 6.2 × 3.0 | 2,500
+- [x] `Traffic_Bus` city bus, lit windows | 2.5 × 10.5 × 3.0 | 3,000
 
 ## 4. Docks
 - [ ] `Dock_Forklift` yellow | 1.2 × 3.4 × 2.2 | 1,500

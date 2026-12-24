@@ -1,0 +1,6 @@
+{"name": "Traffic_Bus", "notes": "City bus, white with a blue stripe, two doors on the left side, lit windows with seats", "kind": "hard", "size_m": [2.5, 10.5, 3.0], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "sheet", "collision": "box"}, {"name": "Windows", "material": "warm", "collision": "none", "neon": true},
+           {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}, {"name": "TailLamps", "material": "tail", "collision": "none", "neon": true}],
+ "materials": {"sheet": {"texture": "Traffic_Bus_Colours.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "warm": {"colour": [0.62, 0.44, 0.29]},
+               "lamp": {"colour": [0.784, 0.471, 0.275]}, "tail": {"colour": [0.8, 0.08, 0.06]}},
+ "triangles": 3000, "lod_triangles": null, "variants": 1, "tags": ["traffic", "car", "bus"], "approved": true}
