@@ -3,6 +3,19 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — `tower-lights` merged into `map-v2`, one night tested
+- **Merge:** only the branch's own change: `TowerLightService`, `TowerLightController`, `Config.TowerLights` and its entry in `PROGRESS.md`. In the place only those three scripts changed; all 87 match `map-v2`. No map change (157,819 parts).
+- **One whole night in CarGame_MapV2** (playtest, nightfall to morning, about 9.5 minutes):
+
+| Check | Result |
+|---|---|
+| Sky tower | PASS: grey by day → red at nightfall → violet and cyan → blue and white → pink, about 2¼ minutes apart, each with its fade; back to the day colours in the morning |
+| All other neon, windows, shops and street lamps | PASS: 1,128 parts on at every reading in the night, 0 by day and in the morning. The 25 other tagged parts are invisible lamp holders; their lights were on |
+| Errors | PASS: none from the tower scripts. Three `PlayerDots` messages in the first seconds, as in earlier playtests |
+
+- **Not tested:** the lattice tower (not in this block), a second player, a phone.
+- **Previews:** `Assets/Previews/2026-12-24_tower-lights/` (drawn at a low graphics level, so without the glow). Backup of the scripts: `2026-12-24_towerlights_before.rbxm`.
+
 ## 2026-12-24 — Map M4e: warm windows and small fixes in the Shinbaya block (branch `map-v2`)
 - **Before:** M4d was saved (the place was closed and came back with all 157,819 parts). About 20 minutes in all.
 - **Built (`BuildShinbaya.luau`, new data):** 103 buildings, 125 signs, 29 lamps, missing: nothing. **Parts 157,819, as before.** Texture packs 152 of 152.
