@@ -1,0 +1,5 @@
+{"name": "Shin_RoofSet", "notes": "Flat-roof clutter: V1 cooling units, V2 water tank, V3 antenna mast with red lamp", "kind": "hard",
+ "size_m": [[2.6, 0.8, 1.0], [2.3, 2.2, 3.6], [3.0, 0.8, 6.0]], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "sheet", "collision": "box"}, {"name": "Lamp", "material": "red", "collision": "none", "neon": true}],
+ "materials": {"sheet": {"texture": "Shin_RoofSet_Colours.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "red": {"colour": [0.9, 0.1, 0.08]}},
+ "triangles": 400, "lod_triangles": null, "variants": 3, "tags": ["shinbaya", "roof"], "approved": true}

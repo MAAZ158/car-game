@@ -3,6 +3,16 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-25 — Shin_RoofSet built with /quick (branch `props`)
+**Done**
+- `Shin_RoofSet`: V1 two cooling units on rails, V2 water tank on a steel stand, V3 antenna mast with a red warning lamp. Parts Body (box) and Lamp (red neon).
+
+**Tested**
+- Factory build: RESULT PASS, 304 / 396 / 264 triangles (limit 400 each). Look render: steel lighter, fan guards bigger, tank less white, once.
+
+**Next**
+- More props from the list.
+
 ## 2026-12-25 — Rock_Set built with /quick (branch `props`)
 **Done**
 - `Rock_Set`: five grey faceted rocks from noisy spheres: V1 to V4 boulders (6, 3.5, 2, 1 m), V5 a 9 m cliff piece of upright slabs. One Body part, hull collision.

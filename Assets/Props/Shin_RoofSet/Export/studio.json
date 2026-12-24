@@ -1,0 +1,47 @@
+{
+ "prop": "Shin_RoofSet",
+ "files": [
+  "Shin_RoofSet_V1.fbx",
+  "Shin_RoofSet_V2.fbx",
+  "Shin_RoofSet_V3.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "shinbaya",
+  "roof"
+ ],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shin_RoofSet_Colours.png",
+    "NormalMap": "Shin_RoofSet_Colours_Normal.png",
+    "RoughnessMap": "Shin_RoofSet_Colours_Rough.png",
+    "MetalnessMap": "Shin_RoofSet_Colours_Metal.png"
+   }
+  },
+  "Lamp": {
+   "Material": "Neon",
+   "Color": [
+    230,
+    26,
+    20
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": false
+  }
+ }
+}
