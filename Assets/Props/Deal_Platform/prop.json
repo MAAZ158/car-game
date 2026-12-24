@@ -1,0 +1,22 @@
+{
+ "name": "Deal_Platform",
+ "notes": "low marble platform for a show car, seems to float on a set-back bronze base with a light strip; V1 with rope posts at the front and both ends, V2 without",
+ "kind": "hard",
+ "size_m": [[5.33, 3.09, 0.95], [5.04, 2.80, 0.28]],
+ "pivot": "foot",
+ "front": "-Y",
+ "parts": [
+  {"name": "Slab", "material": "sheet", "collision": "hull"},
+  {"name": "Bronze", "material": "sheet", "collision": "none"},
+  {"name": "Light", "material": "glow", "collision": "none", "neon": true, "light": {"type": "PointLight", "range": 16, "brightness": 0.6}}
+ ],
+ "materials": {
+  "sheet": {"texture": "Deal_Sheet.png", "colour": [1, 1, 1], "normal": 0.35, "metal": 0},
+  "glow": {"colour": [1, 0.78, 0.46]}
+ },
+ "triangles": 900,
+ "lod_triangles": null,
+ "variants": 2,
+ "tags": [],
+ "approved": true
+}
