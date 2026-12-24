@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local CarCatalog = require(ReplicatedStorage.Shared.CarCatalog)
 
+local NEW = Config.Dealership.New
 local Guides = {}
 
 Guides.Tabs = {
@@ -142,10 +143,13 @@ Guides.Topics = {
 		"Cars on display are safe from thieves, but locked. Take one off to drive it.",
 		"Tap For sale on a displayed car to sell it right in your showroom.",
 	} },
-	{ Id = "Floors", Version = 1, Tab = "Dealership", Icon = "🏬", Title = "Floors & staff", Color = PURPLE, Steps = {
+	-- Version 2: the new dealerships (Config.Dealership.New): escalators both ways, the reception is always there.
+	{ Id = "Floors", Version = if NEW then 2 else 1, Tab = "Dealership", Icon = "🏬", Title = "Floors & staff", Color = PURPLE, Steps = {
 		"Filled a floor's {Upgrades.DisplaysPerFloor:n} displays? Build the next floor, up to {Upgrades.MaxFloors:n} floors!",
-		"Ride the glass escalators up. Take the stairs next to them to go down.",
-		"Hire staff in Upgrades: a reception desk and {Staff.Count:n} staff members.",
+		if NEW then "Ride the escalators: one goes up, the one next to it goes down."
+			else "Ride the glass escalators up. Take the stairs next to them to go down.",
+		if NEW then "Hire staff in Upgrades: {Staff.Count:n} staff members for your reception."
+			else "Hire staff in Upgrades: a reception desk and {Staff.Count:n} staff members.",
 		"Visitors press Pick a car at your desk. A staff member walks them to the car, even upstairs!",
 	} },
 	-- Version 2: the shop is built (step E).

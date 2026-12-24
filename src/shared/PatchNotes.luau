@@ -1,6 +1,8 @@
 -- SORA Updates app (PHASE8_PLAN.md §7). The owner edits this list: newest note FIRST, each with a new, higher Id.
 -- Players see a "New" badge until they open the app once after a note with a higher Id than they've seen is added.
-return {
+local Config = require(script.Parent.Config)
+
+local notes = {
 	{
 		Id = 3,
 		Date = "2026-12-14",
@@ -39,3 +41,20 @@ return {
 		},
 	},
 }
+
+-- Only while the new dealerships are on. Once they stay on for good, this note moves to the top of the list.
+if Config.Dealership.New then
+	table.insert(notes, 1, {
+		Id = 4,
+		Date = "2026-12-25",
+		Title = "Brand-new dealerships!",
+		Lines = {
+			"Every dealership has a new building that fits its district, with your name on the roof.",
+			"Your cars stand on platforms: up to 16 on four floors.",
+			"Ride the escalators up and down. Staff at the round reception walk visitors to any car.",
+			"Your cars, upgrades and cash are all still yours.",
+		},
+	})
+end
+
+return notes

@@ -27,6 +27,46 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-25 — New dealerships, step 7 of 7: 30 full dealerships, guide text, update note (branch `dealership-v2`, pipeline line E)
+**Done**
+- **Guide "Floors & staff":** with the new dealerships it says that one escalator goes up and the one next to it down, and that staff works at your reception.
+- **Update note** "Brand-new dealerships!" in SORA. Both show only while `Config.Dealership.New` is on, because the old dealerships still have stairs.
+- `Config.Dealership.New` and `TestSave` are pushed as `false`; only D19 is blocked.
+
+**Tested** (CarGame_MapV2; 30 dealerships in all six styles, each with four floors, 16 slim cars and the colour shop; 29 were built by script, one belonged to a real test player)
+
+| Check | 1 dealership | 30 dealerships |
+|---|---|---|
+| Joining, until floors and all 16 cars stand | 0.2 s | 1.1 s |
+| Joining, until the player's menus are ready | 0.9 s | 1.0 s |
+| Memory of a player's game | 2,321 MB | 2,339 MB |
+| Graphics / processor time per frame, street | 18.9 / 6.5 ms | 18.4 / 6.6 ms |
+| The same on floor 1 | 18.6 / 6.7 ms | 20.7 / 6.7 ms |
+| The same on floor 4 | 20.5 / 6.7 ms | 20.8 / 6.8 ms |
+| Server tick | not measured | 17 ms (60 per second) |
+
+- **Neon city with all six plots full:** 20 to 23 ms graphics, 8 to 10 ms processor per frame, day and night.
+- **Building one full dealership** takes the server 36 to 58 ms on average, 105 ms at worst.
+- **Frame rate itself not measured:** Studio holds a window that isn't in front at 15 frames per second. The times per frame are the comparison.
+
+| Regression with all 30 standing, two real test players | Result |
+|---|---|
+| Steal a parked car (real prompt, break-in) | PASS |
+| Chase: cutscene, owner's car, hits down to 0, car back to its owner | PASS |
+| Thief drives the stolen car into their own new garage | PASS: "Delivered! The car is yours." |
+| Contract from the new terminal | PASS: +$300 |
+| Instant sale | PASS: +$600 |
+| Showroom sale on floor 2 | PASS: buyer -$9,000, seller +$8,775 (2.5 % tax) |
+| Phone simulator (Galaxy A06): staff menu | PASS: fits the screen |
+| New and old with the normal save | PASS: saves identical, car out and stored, garage list and contracts open |
+| Start | PASS: no new errors |
+
+Cars were moved by script in the chase and the contract. Two false alarms came from the test script (it aimed a car into the garage and into a slope), not from the game.
+**Not tested:** a real phone with 30 dealerships, 30 real players, the published place.
+
+**Pictures:** `Assets/Previews/2026-12-25_dealerships-step7/`. The names on the roofs are made up.
+**Next:** STOP 2, the owner's big test.
+
 ## 2026-12-25 — New dealerships, step 6 of 7: reception and staff, and two light fixes (branch `dealership-v2`, pipeline line D)
 **Done**
 - **STOP 1:** the phone test was good.

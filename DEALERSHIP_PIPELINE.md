@@ -11,8 +11,8 @@ Written by the owner's map Claude, 24 Dec 2026. The owner asked for it after the
 | C | Step 5: upper floors and escalators | done |
 | **STOP 1** | **Phone test by the owner or the friend: own dealership with four floors and 16 cars, neon city** | done |
 | D | Step 6: reception and staff | done |
-| E | Step 7: full test with 30 dealerships, guide texts, patch note | open |
-| **STOP 2** | **The owner's big test. Merging into `map-v2` and anything for the normal place only after his yes** | open |
+| E | Step 7: full test with 30 dealerships, guide texts, patch note | done |
+| **STOP 2** | **The owner's big test. Merging into `map-v2` and anything for the normal place only after his yes** | prepared, waiting for the big test |
 
 ## A: small fixes
 1. Lamp colour 160, 84, 50: warm orange, between yellow and red.
