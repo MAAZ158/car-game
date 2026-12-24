@@ -3,6 +3,32 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-25 — N1: lanes and courtyards of Shinbaya (branch `map-v2`)
+- **Before:** the owner confirmed that the place was saved. Backup: `2026-12-25_N1_before.rbxm` (`City`, no terrain). Terrain not changed.
+- **Built:** 30 lanes, 5 courtyards, 3,138 parts (the plan said about 2,300), 114 manholes, 2 street lamps taken out. No courtyard has more than 1.1 between its plane and the ground.
+- **Changed in `BuildShinbayaLanes.luau`:**
+  - **Mouths:** the lane ended as a block 0.45 high on the street. Each end now has a ramp (`Mouth`) down into the street, and the pavement just inside counts for the height.
+  - **Steepness:** the ends are inside the grade limit too (L58 had 19%).
+  - **Bends:** level at the sharp bends (`pads`) and no sudden change of grade; slabs stood up to 0.66 out of the lane there. This and the finer slab fit make the extra parts.
+  - **Courtyards:** lanes lie in the slope of the paving; one edge stood 0.58 above it, now at most 0.32.
+
+| Check | Result |
+|---|---|
+| Mouths, all 60 | PASS: no hard kerb, steepest ramp 13%. One step of 0.39 between slabs at the outermost edge of L70 (3205, 1378) |
+| Steps along the lanes, every 0.5 | PASS in the middle: none above 0.15, no gap. 7 at 4 from the middle and 23 at 8 from the middle, at outer edges of bends, most 0.44 (L70 at 3313, 1206) |
+| Kaze, both ways at 45: L13, L14, L57, L81, L29, L51, L58, L70 | PASS: nothing touched, no jolt. The test driver brakes to 18 at the sharpest bends of L13, L14, L70 and L81; at a steady 45 it slid up to 17 wide on L13 and L14, touched a shop on L13 and left the lane on L14 |
+| L90 through the drift yard at 80, both ways | PASS: at most 3.0 off the middle |
+| Box query 20 x 10 per lane piece | **Two glass towers stand in a lane:** by L34/L44 near (799, 940) 7.9 and by L14 near (2712, 2256) 7.7 are free from the middle instead of 10. 10 more building corners reach in by 0.2 to 1.2. No lamp, sign or pillar. The neon of the lattice tower is only its outer box |
+| Flicker, lines, manholes | PASS: compared with the camera moved slightly |
+| Frame rate (playtest, night, 5 s each) | L57: 60 at level 3, 54 at level 21. City centre courtyard: 60 and 56. Longest single frame 20 ms |
+
+- **Edges more than 1.5 above the ground beside them:** 143 measured points (every 8), 17 of them 3 or more. Longest stretches: L66 (3000 to 3334, 190 to 247) up to 3.6; L64 (3280 to 3324, -188 to -232) up to 4.1, the highest; L00 (726 to 752, -195 to -229) 2.7; L29 (945 to 1052, -176 to -225) 3.1; L62 (2850 to 2866, -210 to -285) 3.3; L58 (2681 to 2689, 1092 to 1114) 3.1; L28 (1381 to 1472, -92 to -241) 2.7; L69 and L70 2.2; L90 beside the drift yard 2.3.
+- **Not tested:** phone, driving by hand with the keys.
+- **Saving:** the owner was asleep and saves the place later; the lanes are also in `2026-12-25_N1_after_ShinbayaLanes.rbxm`.
+- **For the map Claude:** the two glass towers above, and whether the high edges need a kerb or a wall.
+- **Previews:** `Assets/Previews/2026-12-25_shinbaya-lanes/` 01–05.
+- **Next:** N2.
+
 ## 2026-12-24 — D4 part A: garage beside the test dealership (branch `map-v2`)
 - **Before:** the owner confirmed that D3 was saved. Backup: `2026-12-24_D4_before.rbxm` (`DealRoom`, `DealKit`).
 - **Import:** `Deal_Garage` (`906eca2`) is in `ImportDealKit.luau` and in `ServerStorage.DealKit`, values from `studio.json`, rays pass through `Interior`, `Metal`, `Lamps`, `Details`. The picture ids are the ones that came with the FBX; the seven pictures uploaded by themselves are not used (all uploads private). `PointLight` made in `Lamps`: 26, 0.5, colour 255, 196, 128, no shadows.
