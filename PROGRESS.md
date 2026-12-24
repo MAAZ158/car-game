@@ -27,6 +27,16 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-25 — Staff menu: close button shows an X on phones (branch `dealership-v2`)
+**Done**
+- The close button used the sign ✕, which Roblox's font doesn't have, so it showed an empty box. It is now a plain letter X, like in the pad.
+- **Other menus:** ✕ was used nowhere else. 58 other signs and emoji used in the menus were drawn in both menu fonts, and all of them show.
+
+**Tested** (CarGame_MapV2, solo, simulated Galaxy A06): the X shows and a click on it closes the menu. Picture: `Assets/Previews/2026-12-25_staff-menu-close/`.
+- **Not tested:** a real phone.
+
+**Next:** the owner's big test on phones (STOP 2). `New` and `TestSave` stay `false` here; they are on only in the open CarGame_MapV2.
+
 ## 2026-12-25 — New dealerships, step 7 of 7: 30 full dealerships, guide text, update note (branch `dealership-v2`, pipeline line E)
 **Done**
 - **Guide "Floors & staff":** with the new dealerships it says that one escalator goes up and the one next to it down, and that staff works at your reception.
