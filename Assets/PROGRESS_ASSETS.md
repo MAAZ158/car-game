@@ -3,6 +3,29 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — D1b: changes to the dealership test room (branch `map-v2`)
+- **Before:** the owner confirmed that D1 was saved. Backup: `2026-12-24_D1b_before.rbxm` (`DealRoom` and `City.Signs`).
+- **Changed, all in `BuildDealRoom.luau`:**
+  - One statue instead of two, 1.6 times as big, side-on between the two back cars, with its own weak lamp.
+  - Plain warm white ceilings (236, 224, 204) 0.1 under the marble. The opening over the escalators is only downstairs: the roof above floor 2 has no opening, so its panel is closed.
+  - Floors `SmoothPlastic`, same colour and `Reflectance`. The round design at the reception stays marble.
+  - Right-hand sofas 120, 70, 38.
+  - Street sign of plot 28: dark panel, taken off the `NeonSign` tag so the game does not light it at night. Skipped once the sign has a `SurfaceGui`; `RESTORE` puts the old sign back.
+- **Built:** 38 models, 8 show cars, 154 plain parts, 15 lamps, missing: nothing. 649 parts in the room.
+
+| Check | Result |
+|---|---|
+| Statue free of escalators, cars and wall | PASS: 6.5 studs under the escalators (measured on the real mesh), 5.1 and 5.9 to the car platforms, 1.4 to the back wall |
+| Walk past it on both sides (playtest) | PASS, both sides in and out |
+| Floor and ceiling at night | Warm, no glare, no veins |
+| Street sign at night | Dark, no glow |
+| Errors | None from the room |
+
+- **To know:** the sofas have exactly the given colour, but under the warm night light they still look rust-red rather than brown.
+- **Not tested:** phone, daylight, frame rate, `RESTORE`.
+- **Previews:** `Assets/Previews/2026-12-24_deal-room-2/` 01–05 (entrance, statue from the front, statue from the side with both cars, right-hand lounge, street).
+- **Next:** the owner saves the place and looks at the room.
+
 ## 2026-12-24 — D1: test room of the dealership interior on plot 28 (branch `map-v2`)
 - **Before:** the owner confirmed that M4f was saved. Backup: `2026-12-24_D1_before.rbxm` (`Dealerships` and `City.Plots` with the marker).
 - **Statue:** `"approved": true`, final build PASS (2,863 triangles), exported and pushed to `props` (`feccf53`).

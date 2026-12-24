@@ -25,7 +25,20 @@ assert(marker, "BuildDealRoom: no marker for plot " .. PLOT)
 if workspace:FindFirstChild("DealRoom") then
 	workspace.DealRoom:Destroy()
 end
+-- The plot's street sign: a dark panel without glow while it has no name on it
+local sign
+for _, d in workspace.City.Signs:GetChildren() do
+	if d.Name == "DealerSign" and (d.Position - marker.CFrame * Vector3.new(0, 17, -56)).Magnitude < 5 then
+		sign = d
+	end
+end
+assert(sign, "BuildDealRoom: no street sign for plot " .. PLOT)
 if RESTORE then
+	if sign:GetAttribute("OldColor") then
+		sign.Color = sign:GetAttribute("OldColor")
+		sign:SetAttribute("OldColor", nil)
+		CS:AddTag(sign, "NeonSign")
+	end
 	CS:AddTag(marker, "DealershipPlot")
 	for _, old in parked:GetChildren() do
 		if old:IsA("Model") then
@@ -41,6 +54,11 @@ if not markerRef then
 	markerRef.Name, markerRef.Value, markerRef.Parent = "Marker", marker, parked
 end
 CS:RemoveTag(marker, "DealershipPlot")
+if CS:HasTag(sign, "NeonSign") and not sign:FindFirstChildWhichIsA("SurfaceGui") then
+	sign:SetAttribute("OldColor", sign.Color)
+	CS:RemoveTag(sign, "NeonSign") -- otherwise LightingController lights it up again at night
+	sign.Color, sign.Material = Color3.fromRGB(38, 36, 36), Enum.Material.SmoothPlastic
+end
 for _, old in workspace.Dealerships:GetChildren() do
 	if isPlot(old.Name) then
 		old.Parent = parked
@@ -53,6 +71,7 @@ root.Parent = workspace
 -- Plot space as in BuildDealerships: x across, z from the street (-60) to the back (60), y 0 = the finished ground floor, 0.3 above the plot
 local base = CFrame.new(marker.Position.X, marker.Position.Y - 0.75 + 0.3, marker.Position.Z) * marker.CFrame.Rotation
 local CREAM, STONE, BRONZE, DARK = Color3.fromRGB(218, 198, 166), Color3.fromRGB(198, 176, 144), Color3.fromRGB(92, 66, 38), Color3.fromRGB(38, 36, 36)
+local CEILING = Color3.fromRGB(236, 224, 204)
 local GLOW, SPOT = Color3.fromRGB(255, 170, 80), Color3.fromRGB(255, 196, 128)
 -- Values that suit the game's bright night (ExposureCompensation 1): lamps over the cars, lamps for the whole room, share of the models' own lamps
 local CAR_LAMP, ROOM_LAMP, MODEL_LAMPS, SHINE = 0.5, 0.2, 0.35, 0.03
@@ -156,15 +175,19 @@ for n = 1, 2 do
 	local y, roof = TOP[n], TOP[n + 1] - 1 -- floor top, ceiling
 	-- Floor. Upstairs it is open over the escalators: x -33..-19, z 2..20
 	if n == 1 then
-		box("Floor", -52, y - 1, -50, 0, y, 30, CREAM, M.Marble, { Reflectance = SHINE })
+		box("Floor", -52, y - 1, -50, 0, y, 30, CREAM, M.SmoothPlastic, { Reflectance = SHINE })
 	else
 		for _, f in { { -52, -50, 0, 2 }, { -52, 2, -33, 20 }, { -19, 2, 0, 20 }, { -52, 20, 0, 30 } } do
-			box("Floor", f[1], y - 1, f[2], f[3], y, f[4], CREAM, M.Marble, { Reflectance = SHINE })
+			box("Floor", f[1], y - 1, f[2], f[3], y, f[4], CREAM, M.SmoothPlastic, { Reflectance = SHINE })
 		end
 		for _, r in { { -33.4, 2, -33, 20 }, { -19, 2, -18.6, 20 }, { -33.4, 1.6, -18.6, 2 } } do -- glass railing with a bronze edge
 			box("Railing", r[1], y, r[2], r[3], y + 3.4, r[4], Color3.new(1, 1, 1), M.Glass, PANE)
 			box("RailingTop", r[1] - 0.05, y + 3.4, r[2], r[3] + 0.05, y + 3.6, r[4], BRONZE, M.Metal)
 		end
+	end
+	-- Plain ceiling under the slab above, inside the glass and walls; downstairs with the same opening, the roof has none
+	for _, f in if n == 1 then { { -51.6, -49.6, -0.4, 2 }, { -51.6, 2, -33, 20 }, { -19, 2, -0.4, 20 }, { -51.6, 20, -0.4, 29.5 } } else { { -51.6, -49.6, -0.4, 29.5 } } do
+		box("Ceiling", f[1], roof - 0.1, f[2], f[3], roof, f[4], CEILING, M.SmoothPlastic, DECOR)
 	end
 	-- Glass: the front and the front half of the sides. The entrance is 9 wide and 12 high
 	local door = if n == 1 then 12 else 0
@@ -217,7 +240,7 @@ for n = 1, 2 do
 				sofa.CanCollide = false -- its simple hull fills the seat; the boxes below take over
 				local look = sofa:FindFirstChildOfClass("SurfaceAppearance")
 				if look and l[2] then
-					look.Color = Color3.fromRGB(158, 61, 23)
+					look.Color = Color3.fromRGB(120, 70, 38)
 				end
 			end
 		end
@@ -246,8 +269,11 @@ end
 -- Ground floor only
 model("Deal_Reception", -26, 0, -28.85, SOUTH)
 model("Deal_ArtWall", -26, 0, -19, SOUTH)
-model("Deal_Statue", -5.5, 0, 0, SOUTH)
-model("Deal_Statue", -46.5, 0, 0, SOUTH)
+local st = model("Deal_Statue", -26, 0, 22.8, EAST) -- between the two back cars, side-on to the street, under the high end of the escalators
+if st then
+	st:ScaleTo(st:GetScale() * 1.6)
+end
+lamp("SpotLight", -26, 13.5, 22.8, 18, CAR_LAMP)
 local RED, GOLD = Color3.fromRGB(128, 16, 24), Color3.fromRGB(190, 140, 60)
 for _, c in { { -60, -50, -0.3 }, { -50, -38, 0 } } do
 	box("Carpet", -29.5, c[3], c[1], -22.5, c[3] + 0.06, c[2], RED, M.Fabric, DECOR)
