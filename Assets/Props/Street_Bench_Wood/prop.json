@@ -1,0 +1,35 @@
+{
+ "name": "Street_Bench_Wood",
+ "notes": "wooden bench on concrete blocks",
+ "kind": "hard",
+ "size_m": [
+  1.68,
+  0.65,
+  0.82
+ ],
+ "pivot": "base_centre",
+ "front": "-Y",
+ "parts": [
+  {
+   "name": "Body",
+   "material": "sheet",
+   "collision": "hull"
+  }
+ ],
+ "materials": {
+  "sheet": {
+   "texture": "Street_Sheet.png",
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "normal": 0.35
+  }
+ },
+ "triangles": 400,
+ "lod_triangles": null,
+ "variants": 1,
+ "tags": [],
+ "approved": true
+}

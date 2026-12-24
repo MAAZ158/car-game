@@ -1,0 +1,101 @@
+{
+ "prop": "Street_TrafficLight",
+ "files": [
+  "Street_TrafficLight.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Pole": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Street_Sheet.png",
+    "NormalMap": "Street_Sheet_Normal.png",
+    "RoughnessMap": "Street_Sheet_Rough.png"
+   }
+  },
+  "Arm": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Street_Sheet.png",
+    "NormalMap": "Street_Sheet_Normal.png",
+    "RoughnessMap": "Street_Sheet_Rough.png"
+   }
+  },
+  "Green": {
+   "Material": "Neon",
+   "Color": [
+    26,
+    219,
+    168
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Yellow": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    184,
+    26
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Red": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    41,
+    31
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Walk": {
+   "Material": "Neon",
+   "Color": [
+    26,
+    219,
+    168
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": false
+  },
+  "DontWalk": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    41,
+    31
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": false
+  }
+ }
+}

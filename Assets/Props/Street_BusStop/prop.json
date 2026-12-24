@@ -1,0 +1,81 @@
+{
+ "name": "Street_BusStop",
+ "notes": "bus stop with a curved see-through roof, lit poster, bench and rail",
+ "kind": "hard",
+ "size_m": [
+  3.93,
+  1.66,
+  2.64
+ ],
+ "pivot": "base_centre",
+ "front": "-Y",
+ "parts": [
+  {
+   "name": "Body",
+   "material": "sheet",
+   "collision": "precise"
+  },
+  {
+   "name": "Glass",
+   "material": "glass",
+   "collision": "none"
+  },
+  {
+   "name": "Light",
+   "material": "glow",
+   "collision": "none",
+   "neon": true,
+   "light": {
+    "type": "PointLight",
+    "range": 22,
+    "brightness": 1.2
+   }
+  },
+  {
+   "name": "Petals",
+   "material": "pink",
+   "collision": "none",
+   "neon": true
+  }
+ ],
+ "materials": {
+  "sheet": {
+   "texture": "Street_Sheet.png",
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "normal": 0.35
+  },
+  "glass": {
+   "texture": "Street_BusStop_Glass.png",
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "alpha": true,
+   "rough": 0.35
+  },
+  "glow": {
+   "colour": [
+    1,
+    0.93,
+    0.8
+   ]
+  },
+  "pink": {
+   "colour": [
+    1,
+    0.5,
+    0.64
+   ]
+  }
+ },
+ "triangles": 1800,
+ "lod_triangles": null,
+ "variants": 1,
+ "tags": [],
+ "approved": true
+}

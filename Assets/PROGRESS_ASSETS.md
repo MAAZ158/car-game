@@ -3,6 +3,20 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — Six street models built (branch `props`)
+**Done**
+- `Street_TrafficLight`, `Street_StopSign`, `Street_BusStop`, `Street_BusSign`, `Street_Bench_Wood` and `Street_Bench_Stone` after Maaz's pictures. They share one texture sheet (`_Street/`). Look approved by Maaz, exported.
+- The five lamps of the traffic light are separate parts, so a script can switch them.
+
+**Tested**
+- Factory builds: RESULT PASS for all six (600, 116, 1,289, 76, 156 and 88 triangles). All FBX files were imported again: parts, size and UVs are right. The sheet is the same file in all six exports.
+
+**Problems**
+- Words on the signs, places, and the script for the lamps are open: three questions in `ASK_BEFORE_IMPORT.md`.
+- Not tested in Roblox or on a phone. The private words check was skipped: `.claude/guard-private.txt` is missing on this PC.
+
+**Previews:** `Previews/2026-12-24_street-*/`. **Next:** the owner's answers.
+
 ## 2026-12-24 — Two beach props built (branch `props`)
 **Done**
 - `Beach_LifeguardTower` and `Beach_UmbrellaSet` after Maaz's two pictures, four colours each (one mesh, swapped colour maps). Look approved by Maaz, exported.

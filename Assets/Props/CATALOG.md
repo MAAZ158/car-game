@@ -83,3 +83,9 @@ One row per finished prop (`/prop build` adds it). Status: built = exported on `
 | Shin_Office | Shinbaya no. 8: plain dark fourteen-storey office block, long window bands on three sides (a third lit), slim ribs, glass lobby, shutter, small square sign, roof line; shared Shinbaya sheet | Shinbaya downtown, about 70 spots | 60.7 x 57.5 x 194.6 | 5 | 1,279 | built | 2026-12-23 |
 | Beach_LifeguardTower | lifeguard tower with a ladder, railing, two life rings and two lamps; white, red, blue, yellow | Yuhi Beach, no spots chosen yet | 11.9 x 14.6 x 17.6 | 2 | 794 | built | 2026-12-24 |
 | Beach_UmbrellaSet | beach umbrella with two sun loungers and a table; rainbow, red, turquoise, pink | Yuhi Beach, no spots chosen yet | 9.5 x 9.8 x 9.8 | 2 | 588 | built | 2026-12-24 |
+| Street_TrafficLight | Japanese traffic light with an arm, three lamps, walking light and push button; every lamp is its own part for a script; shared Street sheet | signal junctions, instead of the plain signal poles | 11.3 x 2.1 x 22 | 7 | 600 | built | 2026-12-24 |
+| Street_BusStop | bus stop with a curved see-through roof, lit poster, bench and rail; shared Street sheet | city roadsides, no spots chosen yet | 14 x 5.9 x 9.4 | 4 | 1,289 | built | 2026-12-24 |
+| Street_BusSign | bus stop sign with a timetable on both sides; shared Street sheet | beside Street_BusStop | 2.1 x 0.9 x 8.2 | 1 | 76 | built | 2026-12-24 |
+| Street_StopSign | red Japanese stop triangle on a post; shared Street sheet | side roads without signals, no spots chosen yet | 3 x 1 x 9.1 | 1 | 116 | built | 2026-12-24 |
+| Street_Bench_Wood | wooden bench on concrete legs; shared Street sheet | pavements and parks, no spots chosen yet | 6 x 2.3 x 2.9 | 1 | 156 | built | 2026-12-24 |
+| Street_Bench_Stone | dark stone bench in one piece; shared Street sheet | pavements and parks, no spots chosen yet | 6 x 1.9 x 1.5 | 1 | 88 | built | 2026-12-24 |

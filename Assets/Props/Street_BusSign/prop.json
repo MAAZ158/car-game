@@ -1,0 +1,35 @@
+{
+ "name": "Street_BusSign",
+ "notes": "bus stop sign with a timetable",
+ "kind": "hard",
+ "size_m": [
+  0.58,
+  0.26,
+  2.3
+ ],
+ "pivot": "foot",
+ "front": "-Y",
+ "parts": [
+  {
+   "name": "Body",
+   "material": "sheet",
+   "collision": "box"
+  }
+ ],
+ "materials": {
+  "sheet": {
+   "texture": "Street_Sheet.png",
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "normal": 0.35
+  }
+ },
+ "triangles": 200,
+ "lod_triangles": null,
+ "variants": 1,
+ "tags": [],
+ "approved": true
+}

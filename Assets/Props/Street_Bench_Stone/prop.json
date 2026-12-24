@@ -1,0 +1,35 @@
+{
+ "name": "Street_Bench_Stone",
+ "notes": "dark stone bench",
+ "kind": "hard",
+ "size_m": [
+  1.68,
+  0.52,
+  0.42
+ ],
+ "pivot": "base_centre",
+ "front": "-Y",
+ "parts": [
+  {
+   "name": "Body",
+   "material": "sheet",
+   "collision": "box"
+  }
+ ],
+ "materials": {
+  "sheet": {
+   "texture": "Street_Sheet.png",
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "normal": 0.35
+  }
+ },
+ "triangles": 200,
+ "lod_triangles": null,
+ "variants": 1,
+ "tags": [],
+ "approved": true
+}

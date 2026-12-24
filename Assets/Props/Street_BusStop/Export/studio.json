@@ -1,0 +1,75 @@
+{
+ "prop": "Street_BusStop",
+ "files": [
+  "Street_BusStop.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "PreciseConvexDecomposition",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Street_Sheet.png",
+    "NormalMap": "Street_Sheet_Normal.png",
+    "RoughnessMap": "Street_Sheet_Rough.png"
+   }
+  },
+  "Glass": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Street_BusStop_Glass.png",
+    "NormalMap": "Street_BusStop_Glass_Normal.png",
+    "RoughnessMap": "Street_BusStop_Glass_Rough.png",
+    "AlphaMode": "Transparency"
+   },
+   "DoubleSided": true
+  },
+  "Light": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    237,
+    204
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "Light": {
+    "type": "PointLight",
+    "range": 22,
+    "brightness": 1.2
+   }
+  },
+  "Petals": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    128,
+    163
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}

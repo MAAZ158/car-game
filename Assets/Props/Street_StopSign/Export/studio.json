@@ -1,0 +1,30 @@
+{
+ "prop": "Street_StopSign",
+ "files": [
+  "Street_StopSign.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Street_Sheet.png",
+    "NormalMap": "Street_Sheet_Normal.png",
+    "RoughnessMap": "Street_Sheet_Rough.png"
+   }
+  }
+ }
+}

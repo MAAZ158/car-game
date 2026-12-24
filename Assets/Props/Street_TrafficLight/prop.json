@@ -1,0 +1,91 @@
+{
+ "name": "Street_TrafficLight",
+ "notes": "Japanese traffic light with walking light and push button; every lamp is its own part for a script",
+ "kind": "hard",
+ "size_m": [
+  3.16,
+  0.58,
+  6.16
+ ],
+ "pivot": "foot",
+ "front": "-Y",
+ "parts": [
+  {
+   "name": "Pole",
+   "material": "sheet",
+   "collision": "hull"
+  },
+  {
+   "name": "Arm",
+   "material": "sheet",
+   "collision": "none"
+  },
+  {
+   "name": "Green",
+   "material": "green",
+   "collision": "none",
+   "neon": true
+  },
+  {
+   "name": "Yellow",
+   "material": "yellow",
+   "collision": "none",
+   "neon": true
+  },
+  {
+   "name": "Red",
+   "material": "red",
+   "collision": "none",
+   "neon": true
+  },
+  {
+   "name": "Walk",
+   "material": "green",
+   "collision": "none",
+   "neon": true
+  },
+  {
+   "name": "DontWalk",
+   "material": "red",
+   "collision": "none",
+   "neon": true
+  }
+ ],
+ "materials": {
+  "sheet": {
+   "texture": "Street_Sheet.png",
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "normal": 0.35
+  },
+  "green": {
+   "colour": [
+    0.1,
+    0.86,
+    0.66
+   ]
+  },
+  "yellow": {
+   "colour": [
+    1,
+    0.72,
+    0.1
+   ]
+  },
+  "red": {
+   "colour": [
+    1,
+    0.16,
+    0.12
+   ]
+  }
+ },
+ "triangles": 1200,
+ "lod_triangles": null,
+ "variants": 1,
+ "tags": [],
+ "approved": true
+}
