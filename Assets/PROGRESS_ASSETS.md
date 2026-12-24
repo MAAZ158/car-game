@@ -3,6 +3,13 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-25 — Race_TyreWall: tyres look like tyres (branch `props`)
+**Done**
+- Owner: "these don't look like tyres". Tyres now 10-sided with their own tread texture (slanted blocks, middle groove, dark shoulder outline) and a deeper seam between tyres.
+
+**Tested**
+- Factory build: RESULT PASS, 488 of 500 triangles. Look render twice: grooves softened once so each tyre reads as one.
+
 ## 2026-12-24 — Race_TyreWall built with /quick (branch `props`)
 **Done**
 - `Race_TyreWall`: 2.4 x 0.6 x 1.2 m, four stacks of three red and white tyres, joins end to end, one Body part (box collision).
