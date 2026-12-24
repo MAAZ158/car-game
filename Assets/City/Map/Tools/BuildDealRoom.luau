@@ -4,7 +4,7 @@
 -- The plot leaves the game while the room stands: its old dealership waits in ServerStorage.DealRoomPlot and its marker loses the tag
 -- "DealershipPlot". RESTORE = true takes the room away and puts both back. A rerun replaces only the room.
 local PLOT, RESTORE = 28, false
-local STYLE = "Japanese" -- the outside: Deal_Ext_<STYLE>_V1 to _V3 from the kit; "" builds the bare glass room
+local STYLE = "Neon" -- the outside: Deal_Ext_<STYLE>_V1 to _V3 from the kit; "" builds the bare glass room
 assert(game.PlaceId == 101347881120570, "BuildDealRoom: wrong place, only CarGame_MapV2 (101347881120570)")
 local CS, store = game:GetService("CollectionService"), game:GetService("ServerStorage")
 local function isPlot(name: any): boolean
@@ -26,19 +26,31 @@ assert(marker, "BuildDealRoom: no marker for plot " .. PLOT)
 if workspace:FindFirstChild("DealRoom") then
 	workspace.DealRoom:Destroy()
 end
--- The plot's street sign: a dark panel without glow while it has no name on it
-local sign
-for _, d in workspace.City.Signs:GetChildren() do
-	if d.Name == "DealerSign" and (d.Position - marker.CFrame * Vector3.new(0, 17, -56)).Magnitude < 5 then
-		sign = d
+-- The plot's old street sign and its poles would stand in front of the building, and the name is on the roof now: they wait with the old dealership
+local signs = parked:FindFirstChild("StreetSign")
+if not signs then
+	signs = Instance.new("Folder")
+	signs.Name, signs.Parent = "StreetSign", parked
+end
+for name, folder in { DealerSign = "Signs", SignPole = "Plots" } do
+	for _, d in workspace.City[folder]:GetChildren() do
+		if d.Name == name then
+			local at = marker.CFrame:PointToObjectSpace(d.Position)
+			if math.abs(at.X) < 24 and math.abs(at.Z + 56) < 5 then
+				d.Parent = signs
+			end
+		end
 	end
 end
-assert(sign, "BuildDealRoom: no street sign for plot " .. PLOT)
 if RESTORE then
-	if sign:GetAttribute("OldColor") then
-		sign.Color = sign:GetAttribute("OldColor")
-		sign:SetAttribute("OldColor", nil)
-		CS:AddTag(sign, "NeonSign")
+	for _, d in signs:GetChildren() do
+		if d:GetAttribute("OldColor") then -- darkened by D1b
+			d.Color = d:GetAttribute("OldColor")
+			d.Material = Enum.Material.Neon
+			d:SetAttribute("OldColor", nil)
+			CS:AddTag(d, "NeonSign")
+		end
+		d.Parent = if d.Name == "SignPole" then workspace.City.Plots else workspace.City.Signs
 	end
 	CS:AddTag(marker, "DealershipPlot")
 	for _, old in parked:GetChildren() do
@@ -55,11 +67,6 @@ if not markerRef then
 	markerRef.Name, markerRef.Value, markerRef.Parent = "Marker", marker, parked
 end
 CS:RemoveTag(marker, "DealershipPlot")
-if CS:HasTag(sign, "NeonSign") and not sign:FindFirstChildWhichIsA("SurfaceGui") then
-	sign:SetAttribute("OldColor", sign.Color)
-	CS:RemoveTag(sign, "NeonSign") -- otherwise LightingController lights it up again at night
-	sign.Color, sign.Material = Color3.fromRGB(38, 36, 36), Enum.Material.SmoothPlastic
-end
 for _, old in workspace.Dealerships:GetChildren() do
 	if isPlot(old.Name) then
 		old.Parent = parked
@@ -72,7 +79,7 @@ root.Parent = workspace
 -- Plot space as in BuildDealerships: x across, z from the street (-60) to the back (60), y 0 = the finished ground floor, 0.3 above the plot
 local base = CFrame.new(marker.Position.X, marker.Position.Y - 0.75 + 0.3, marker.Position.Z) * marker.CFrame.Rotation
 local CREAM, STONE, BRONZE, DARK = Color3.fromRGB(218, 198, 166), Color3.fromRGB(198, 176, 144), Color3.fromRGB(92, 66, 38), Color3.fromRGB(38, 36, 36)
-local CEILING = Color3.fromRGB(236, 224, 204)
+local CEILING = Color3.fromRGB(212, 192, 162)
 local GLOW, SPOT = Color3.fromRGB(255, 170, 80), Color3.fromRGB(255, 196, 128)
 -- Values that suit the game's bright night (ExposureCompensation 1): lamps over the cars, lamps for the whole room, share of the models' own lamps
 local CAR_LAMP, ROOM_LAMP, MODEL_LAMPS, SHINE = 0.5, 0.2, 0.35, 0.03
@@ -260,12 +267,9 @@ for n = 1, 2 do
 		end
 	end
 	model("Deal_CeilingRing", -26, roof - 4.286, -28, SOUTH)
-	-- Round floor design: a bronze ring with plain pale stone inside. Roblox draws a cylinder with few corners, so three turned copies make it round
-	for i, r in { 10.25, 10 } do
-		for turn = 0, 2 do
-			put("RoundFloor", Vector3.new(0.06 * i, r * 2, r * 2), CFrame.new(-26, y + 0.03 * i, -28) * CFrame.Angles(0, math.rad(turn * 10), 0) * CFrame.Angles(0, 0, math.pi / 2), if i == 1 then BRONZE else Color3.fromRGB(232, 218, 194),
-				if i == 1 then M.Metal else M.SmoothPlastic, { Shape = Enum.PartType.Cylinder, CanCollide = false, CastShadow = false })
-		end
+	-- Round floor design: a thin bronze ring of 48 short pieces (a cylinder part shows corners)
+	for i = 1, 48 do
+		put("RoundFloor", Vector3.new(1.36, 0.1, 0.28), CFrame.new(-26, y, -28) * CFrame.Angles(0, i * math.pi / 24, 0) * CFrame.new(0, 0, 10.1), BRONZE, M.Metal, DECOR)
 	end
 end
 
@@ -307,9 +311,23 @@ if STYLE ~= "" then
 			cover:Destroy()
 		end
 		if lamps then -- on at night, dim by day
-			lamps.Color = Color3.fromRGB(255, 170, 80)
+			lamps.Color = Color3.fromRGB(200, 120, 70)
 			lamps:SetAttribute("NeonColor", lamps.Color)
 			CS:AddTag(lamps, "StreetLight")
+		end
+		for name, color in { Neon_A = Color3.fromRGB(255, 45, 149), Neon_B = Color3.fromRGB(24, 224, 255) } do
+			local line = m and m:FindFirstChild(name)
+			if line then
+				line.Color = color
+				line:SetAttribute("NeonColor", color)
+				CS:AddTag(line, "NeonSign")
+			end
+		end
+		for _, name in { "Trim", "Sign", "Lamps", "Neon_A", "Neon_B" } do -- their boxes cover the doorway for rays
+			local p = m and m:FindFirstChild(name)
+			if p then
+				p.CanQuery = false
+			end
 		end
 		if board and i == 3 then -- later the player's name
 			local gui = Instance.new("SurfaceGui")
