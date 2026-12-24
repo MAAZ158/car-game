@@ -3,6 +3,19 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — Deal_Ext_Japanese built (branch `props`)
+**Done**
+- `Deal_Ext_Japanese`: first of the six dealership outsides, three stacking pieces (ground floor, upper floor, roof with sign), after Maaz's picture and the sizes in `DEALERSHIP_EXTERIORS.md`. Look approved by Maaz.
+
+**Tested**
+- Factory build: RESULT PASS for all three: 633, 1,187 and 1,729 triangles (limits 2,000, 1,200 and 2,500). Room, glass areas and door are free, checked with numbers. All three FBX files imported again: parts, sizes and triangles right.
+
+**Problems**
+- Three small questions for the owner in `ASK_BEFORE_IMPORT.md` (eave in front of the glass, paving under the posts, small boards).
+- The private words check was skipped: `.claude/guard-private.txt` is missing on this PC. Not tested in Roblox or on a phone.
+
+**Previews:** `Previews/2026-12-24_deal-ext-japanese/`. **Next:** the other five styles, when pictures are there.
+
 ## 2026-12-24 — Deal_Statue built (branch `props`)
 **Done**
 - `Deal_Statue`: the owner's side accepted the size (6 x 9.5 x 5.9), so the final build ran and the model is exported. All eight dealership models are finished.

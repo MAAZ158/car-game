@@ -1,0 +1,24 @@
+{
+  "name": "Deal_Ext_Japanese",
+  "notes": "dealership outside, Japanese style (DEALERSHIP_EXTERIORS.md no. 1), three stacking pieces round the 14.56 x 22.40 m room: V1 ground floor (5.32), V2 upper floor (3.92, up to three times), V3 roof with sign. Brown timber frame, board walls at the back, tiled eaves, paper lanterns. The front and the front half of both sides stay open for the game's glass",
+  "kind": "hard",
+  "size_m": [[16.7, 23.77, 5.32], [16.76, 23.88, 3.92], [16.76, 23.88, 4.8]],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {"name": "Body",  "material": "sheet", "collision": "precise"},
+    {"name": "Trim",  "material": "sheet", "collision": "none"},
+    {"name": "Sign",  "material": "sign",  "collision": "none"},
+    {"name": "Lamps", "material": "lamp",  "collision": "none", "neon": true}
+  ],
+  "materials": {
+    "sheet": {"texture": "Kirigaoka_Sheet.png", "versions": ["Kirigaoka_Sheet_B.png", "Kirigaoka_Sheet_C.png"], "colour": [1, 1, 1]},
+    "sign":  {"colour": [0.075, 0.068, 0.062], "rough": 0.6},
+    "lamp":  {"colour": [1.0, 0.8, 0.5]}
+  },
+  "triangles": 2500,
+  "lod_triangles": null,
+  "variants": 3,
+  "tags": [],
+  "approved": true
+}
