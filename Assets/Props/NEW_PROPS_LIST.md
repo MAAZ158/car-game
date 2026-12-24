@@ -11,6 +11,20 @@ Written by the owner's map Claude, 24 Dec 2026. **The friend's Claude Code can w
 6. No real brands, logos or real car models. Japanese writing only as ordinary words, or blank.
 7. Small things a car should knock over or drive through (cones, bins, boxes) get no collision; walls, vehicles and posts get a box.
 
+## 0. Neon city, asked for by the owner on 25 Dec 2026 (most important after the race pieces)
+Places: `Assets/Previews/2026-12-25_shinbaya-lanes-plan/` on `map-v2`. Shinbaya sheet unless noted. Vending machines, phone booths, food carts, power poles and wires are finished already.
+- [ ] `Shin_ParkingGarage` multi-storey car park, three open decks, cars drive in, up the ramps and park; clear height 3.4 m, ramps at most 15 %, blank blue sign | 42.0 × 28.0 × 12.5 | 4,500
+- [ ] `Shin_ConvenienceStore` small 24-hour shop, bright warm glass front, shelves as a picture behind the glass, lit band with invented colours, no words | 15.7 × 11.2 × 5.0 | 1,800
+- [ ] `Shin_BasketballCourt` street court: painted floor (own pattern), two hoops, wire fence on three sides, two lamps | 29.1 × 16.8 × 6.0 | 2,000
+- [ ] `Rail_Track` elevated railway for two tracks, V1 straight piece 11.2 m long that repeats, V2 pillar pair that stands beside a 18 m wide street, V3 platform with a roof and stairs | 7.3 wide, underside 8.4 above the street | 500 / 300 / 2,500
+- [ ] `Rail_Train` one middle and one end car, invented design, silver with one colour stripe, lit windows | 2.8 × 16.0 × 3.6 each | 1,500 each
+- [ ] `Shin_WallSet` for bare walls: V1 air conditioning units on brackets, V2 drain pipe that repeats, V3 posters and stickers, our own pictures and simple Japanese words | V1 2.4 × 0.5 × 1.8, V2 0.2 × 0.2 × 4.0, V3 flat 2.0 × 1.5 | 250 / 60 / 4
+- [ ] `Street_Newsstand` small newspaper kiosk, open front, magazines as a picture | 2.4 × 1.4 × 2.5 | 700
+- [ ] `Road_SignSet` Japanese road signs on one post: V1 speed limit, V2 no parking, V3 one way, V4 parking | 0.6 × 0.1 × 2.8 | 80 each
+- [ ] `Graffiti_Set` six flat wall pictures, our own art, no tags or names of real artists, see-through edges | 6.0 × 3.0 each, 1024 px for two | 2 each
+
+Already further down in this list and wanted for the same place: `Shin_Capsule` (gachapon), `Street_Bicycle`, `Road_CurveMirror`, `Road_Cone`, `Street_GuardRail`, `Shin_RoofSet`.
+
 ## 1. Roads and racing (first: they matter most for driving)
 - [ ] `Road_Cone` V1 cone, V2 tall barrel, red and white | 0.4 × 0.4 × 0.7 / 0.6 × 0.6 × 1.0 | 120 each
 - [x] `Road_Barrier` plastic barrier, red and white, joins end to end | 2.0 × 0.5 × 0.8 | 150
