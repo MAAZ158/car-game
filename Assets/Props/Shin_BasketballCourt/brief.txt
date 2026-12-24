@@ -1,0 +1,1 @@
+Shin_BasketballCourt: street basketball court for the neon city. NEW_PROPS_LIST.md: painted floor in our own pattern, two hoops, wire fence on three sides, two lamps, 29.1 x 16.8 x 6.0 m, at most 2,000 triangles. After Maaz's picture: purple and orange.

@@ -1,0 +1,6 @@
+{"name": "Shin_BasketballCourt", "notes": "Street basketball court: purple and orange floor, two hoops, wire fence on three sides, two lamp posts, open front with a sloped edge", "kind": "hard", "size_m": [29.1, 16.8, 6.0], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "sheet", "collision": "precise"}, {"name": "Floor", "material": "floor", "collision": "none"}, {"name": "Mesh", "material": "mesh", "collision": "none"},
+           {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}],
+ "materials": {"sheet": {"texture": "Shin_BasketballCourt_Colours.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "floor": {"texture": "Shin_BasketballCourt_Floor.png", "colour": [1, 1, 1], "rough": 0.75},
+               "mesh": {"texture": "Shin_BasketballCourt_Mesh.png", "colour": [1, 1, 1], "alpha": true, "rough": 0.5}, "lamp": {"colour": [0.784, 0.471, 0.275]}},
+ "triangles": 2000, "lod_triangles": null, "variants": 1, "tags": ["shinbaya", "court"], "approved": true}

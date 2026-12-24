@@ -3,6 +3,16 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-25 — Shin_BasketballCourt built (branch `props`, Maaz)
+**Done**
+- `Shin_BasketballCourt` from section 0 of the list: painted floor in our own purple and orange pattern, two hoops with nets, wire fence on three sides, two lamp posts, sloped front edge. 104 x 60 studs, for both spots on the lanes plan.
+
+**Tested**
+- Factory build: RESULT PASS, 1,196 of 2,000 triangles. Size compared with a player and the taxi. Not tested in Roblox.
+
+**For the map Claude**
+- Flat ground, three invisible walls so the fence stops players, and two real lights: positions in its `NOTES.md`.
+
 ## 2026-12-25 — Traffic_Bus, Traffic_Truck, Shin_Billboard built (branch `props`, Maaz)
 **Done**
 - `Traffic_Bus`: white city bus with a blue stripe, two doors on the left, lit windows with seats, blank route board.

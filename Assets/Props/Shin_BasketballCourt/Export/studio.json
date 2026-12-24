@@ -1,0 +1,79 @@
+{
+ "prop": "Shin_BasketballCourt",
+ "files": [
+  "Shin_BasketballCourt.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "shinbaya",
+  "court"
+ ],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "PreciseConvexDecomposition",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shin_BasketballCourt_Colours.png",
+    "NormalMap": "Shin_BasketballCourt_Colours_Normal.png",
+    "RoughnessMap": "Shin_BasketballCourt_Colours_Rough.png",
+    "MetalnessMap": "Shin_BasketballCourt_Colours_Metal.png"
+   }
+  },
+  "Floor": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shin_BasketballCourt_Floor.png",
+    "NormalMap": "Shin_BasketballCourt_Floor_Normal.png",
+    "RoughnessMap": "Shin_BasketballCourt_Floor_Rough.png"
+   }
+  },
+  "Mesh": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shin_BasketballCourt_Mesh.png",
+    "NormalMap": "Shin_BasketballCourt_Mesh_Normal.png",
+    "RoughnessMap": "Shin_BasketballCourt_Mesh_Rough.png",
+    "AlphaMode": "Transparency"
+   },
+   "DoubleSided": true
+  },
+  "Lamps": {
+   "Material": "Neon",
+   "Color": [
+    200,
+    120,
+    70
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}
