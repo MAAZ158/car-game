@@ -3,6 +3,49 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — Map M4f: the whole of Shinbaya (branch `map-v2`)
+- **Before:** the owner confirmed that the tower lights were saved. Backup: `2026-12-24_M4f_before.rbxm`.
+- **Look first:** all 1,293 footprints, 329 lamps and the lattice tower's plot. Three spots were taken, so these are **left out** (list `SKIP` at the top of `BuildShinbaya.luau`):
+  1. `Shin_NeonCorner` (770, 6): the start marker of a race lies almost wholly inside it.
+  2. `Shin_NeonShops` (1290, 2477), with its 3 signs: the edge of a road junction reaches 4 into its front, 2.3 high.
+  3. The street lamp (3491, 826): between the walls of an underpass.
+- **Built:**
+
+  | `RADIUS` | Buildings | Signs | Lamps | Parts in all |
+  |---|---|---|---|---|
+  | 600 (before) | 103 | 125 | 29 | 157,819 |
+  | 1200 | 653 | 967 | 128 | 164,721 |
+  | `math.huge` | 1,291 | 2,033 | 328, and the lattice tower | **173,232** |
+
+  Missing: nothing. Texture packs 1,685 of 1,685.
+- **"Ground not as planned": 47 buildings, 1.5 to 2.6 off,** not about 11, and all over the district, not only at the north edge. The script put them on the real ground.
+
+| Check | Result |
+|---|---|
+| Standing right | PASS for the 40 random ones and the three steepest. I measured all 1,290 buildings with a foundation: none floats |
+| Door side | **One FAIL:** the slim shops at (1259, 2481) have the edge of the same road junction about 2 high in front of their door. Not moved. In front of the office at (3135, −188) the ground is about 4 lower than its door, at (3139, −252) about 2 |
+| Drives at 45 | PASS, nothing touched: sb_109 (north), sb_131 (east), sb_115 (south), sb_066 (west); between the legs of the lattice tower from the road and across |
+| Wide street at 150 | PASS on sb_006, nothing touched. On sb_005 my test car left the road at 150 in a bend of radius 41 to 61 and hit buildings; at 70 it took the whole street without touching anything |
+| Lights | PASS: at nightfall all 6,647 neon parts and signs and 2,911 windows, shops and lamps of the district went on; by day all off. The 4 others are the station hall's invisible lamp holders |
+| Lattice tower | PASS: green at nightfall, cherry blossom about 2 minutes later; red and violet and pink seen too. Day colours in the morning |
+| Screens | PASS: pictures on the towers in every view I looked at, none grey; all 59 have their picture |
+| Errors | None from the map. `PlayerDots` messages in the first seconds as before, one `Sounds` message each from the test car and its dashboard |
+
+- **Frame rate** (PC, playtest, night, Studio in front, 5 s each; Studio stops at 60):
+
+  | View | Level 3, 1200 | Level 3, all | Level 21, 600 (M4e) | Level 21, 1200 | Level 21, all |
+  |---|---|---|---|---|---|
+  | Middle of the crossing | 60 fps, 7.7 ms | 60 fps, 7.7 ms | 57 fps, 16.7 ms | 59 fps, 16.3 ms | 60 fps, 14.3 ms |
+  | On the ring | 60 fps, 7.7 ms | 60 fps, 7.7 ms | 56 fps, 17.0 ms | 55 fps, 17.3 ms | 60 fps, 14.7 ms |
+  | New street (sb_066) | 60 fps, 7.4 ms | 60 fps, 7.9 ms | – | 60 fps, 11.8 ms | 60 fps, 13.3 ms |
+  | From the elevated road (1870, 2708) | – | 60 fps, 8.1 ms | – | – | **46 fps, 21.0 ms** |
+
+  Milliseconds are processor time. Draw calls at level 21 with everything: 636, 628, 410 and 757; from the elevated road 2.2 million triangles.
+  The crossing and the ring did not really get faster with more buildings: the readings differ by a few ms from run to run. The view from the elevated road is the one to watch before more is added.
+- **Windows:** colours left as given. From a distance warm orange; close up (pictures 03 and 04) still a very light cream.
+- **Previews:** `Assets/Previews/2026-12-24_map-M4f/`. 06 is from a few minutes before morning.
+- **Next:** the owner saves (File → Save), then a second phone test with the whole district. Not tested: phone, second player.
+
 ## 2026-12-24 — `tower-lights` merged into `map-v2`, one night tested
 - **Merge:** only the branch's own change: `TowerLightService`, `TowerLightController`, `Config.TowerLights` and its entry in `PROGRESS.md`. In the place only those three scripts changed; all 87 match `map-v2`. No map change (157,819 parts).
 - **One whole night in CarGame_MapV2** (playtest, nightfall to morning, about 9.5 minutes):

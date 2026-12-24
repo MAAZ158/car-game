@@ -5,7 +5,13 @@
 -- ShinKit.<Name>: a Model scaled to studs, WorldPivot at the foot, front towards -Z. Names: Shin_SlimShops, Shin_NeonShops, Shin_NeonCorner,
 -- Shin_NeonTower_V1, Shin_NeonTower_V2, Shin_ScreenBlock, Shin_GlassTower, Shin_Hotel, Shin_Office, Shin_DepartmentStore, Shin_SkyTower, Shin_Station,
 -- Shin_LatticeTower, Shin_Banner_V1 to _V13. Body holds SurfaceAppearances "SheetA", "SheetB", "SheetC".
-local RADIUS = 1200 -- everything this near to the crossing: 600 = the test block (M4d), 1200 = M4f step 1, math.huge = the whole district and the lattice tower
+local RADIUS = math.huge -- everything this near to the crossing: 600 = the test block (M4d), 1200 = M4f step 1, math.huge = the whole district and the lattice tower
+-- Left out because something real stands there (M4f), by rounded-down x and z
+local SKIP = {
+	["770 6"] = true, -- Shin_NeonCorner: the start marker of a race
+	["1290 2477"] = true, -- Shin_NeonShops: the edge of a road junction, 4 deep into its front and 2.3 high
+	["3491 826"] = true, -- street lamp: between the walls of an underpass
+}
 assert(game.PlaceId == 101347881120570, "BuildShinbaya: wrong place, only CarGame_MapV2 (101347881120570)")
 local CS, store = game:GetService("CollectionService"), game:GetService("ServerStorage")
 local TAG = "MapV2Shinbaya"
@@ -77,7 +83,7 @@ local function towerLight(m: Model, tower: string, colors: { [string]: Color3 })
 	end
 end
 local function near(x: number, z: number): boolean
-	return math.sqrt((x - D.centre[1]) ^ 2 + (z - D.centre[2]) ^ 2) < RADIUS
+	return not SKIP[math.floor(x) .. " " .. math.floor(z)] and math.sqrt((x - D.centre[1]) ^ 2 + (z - D.centre[2]) ^ 2) < RADIUS
 end
 local ray = RaycastParams.new()
 ray.FilterType, ray.FilterDescendantsInstances, ray.IgnoreWater = Enum.RaycastFilterType.Include, { terrain }, true
