@@ -1,0 +1,3 @@
+Shin_ParkingGarage: multi-storey car park for the neon city, NEW_PROPS_LIST.md section 0.
+Three open decks, cars drive in, up the ramps and park. Clear height 3.4 m, ramps at most 15 %, blank blue sign.
+42.0 x 28.0 x 12.5 m, at most 4,500 triangles, Shinbaya sheet. Look: Maaz's picture, concrete with blue light lines, warm lamps inside.

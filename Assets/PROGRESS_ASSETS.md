@@ -10,6 +10,17 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 **Tested**
 - Factory build: RESULT PASS, 505 of 1,800 triangles; Shinbaya limits checked. Look render: shop visible through the glass (the preview draws the glass speckled).
 
+## 2026-12-25 — Shin_ParkingGarage built (branch `props`, Maaz)
+**Done**
+- `Shin_ParkingGarage` from section 0 of the list: three storeys and a roof deck, three ramps along the back, entrance with ticket booth, 86 spaces, blue light lines, blank blue sign, shared Shinbaya sheet. Exactly 150 x 100 studs, 3,938 of 4,500 triangles.
+- `Export/Shin_ParkingGarage_Collision.json`: the same walls, decks and ramps as 95 plain boxes, in case the mesh collision catches cars.
+
+**Tested**
+- Factory build: RESULT PASS. build.py also drives a car's width from the entrance to the roof: no steps, steepest 14.8 %, lowest ceiling 3.41 m, nothing in the way. Not tested in Roblox.
+
+**For the map Claude**
+- Flat ground under it and free room at the entrance (front -Y). It is dark inside at night without real lights: suggestion in its `NOTES.md`, the owner decides.
+
 ## 2026-12-25 — Shin_ConvenienceStore built with /quick (branch `props`)
 **Done**
 - `Shin_ConvenienceStore`: one-storey 24-hour shop on the shared Shinbaya sheet, built like Shin_DepartmentStore: glass front with the shop inside as a picture, two lit bands (Neon_A, Neon_B), blank Sign, roof units, back door. No words.

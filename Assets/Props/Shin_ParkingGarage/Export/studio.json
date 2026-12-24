@@ -1,0 +1,121 @@
+{
+ "prop": "Shin_ParkingGarage",
+ "files": [
+  "Shin_ParkingGarage.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "shinbaya"
+ ],
+ "parts": {
+  "Decks": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "PreciseConvexDecomposition",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shinbaya_Sheet.png",
+    "NormalMap": "Shinbaya_Sheet_Normal.png",
+    "RoughnessMap": "Shinbaya_Sheet_Rough.png"
+   },
+   "ColorMapVersions": [
+    "Shinbaya_Sheet_B.png",
+    "Shinbaya_Sheet_C.png"
+   ]
+  },
+  "Walls": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "PreciseConvexDecomposition",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shinbaya_Sheet.png",
+    "NormalMap": "Shinbaya_Sheet_Normal.png",
+    "RoughnessMap": "Shinbaya_Sheet_Rough.png"
+   },
+   "ColorMapVersions": [
+    "Shinbaya_Sheet_B.png",
+    "Shinbaya_Sheet_C.png"
+   ]
+  },
+  "Lines": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    184,
+    186,
+    189
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shin_ParkingGarage_Palette.png",
+    "NormalMap": "Shin_ParkingGarage_Palette_Normal.png",
+    "RoughnessMap": "Shin_ParkingGarage_Palette_Rough.png"
+   }
+  },
+  "Yellow": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    217,
+    140,
+    10
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shin_ParkingGarage_Palette.png",
+    "NormalMap": "Shin_ParkingGarage_Palette_Normal.png",
+    "RoughnessMap": "Shin_ParkingGarage_Palette_Rough.png"
+   }
+  },
+  "Neon_A": {
+   "Material": "Neon",
+   "Color": [
+    31,
+    128,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Sign": {
+   "Material": "Neon",
+   "Color": [
+    5,
+    51,
+    191
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Lamps": {
+   "Material": "Neon",
+   "Color": [
+    200,
+    120,
+    70
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}

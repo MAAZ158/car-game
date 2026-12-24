@@ -1,0 +1,23 @@
+{
+ "name": "Shin_ParkingGarage",
+ "notes": "multi-storey car park, three storeys and a roof deck joined by ramps, cars drive in and park. Collision can also be built from Export/Shin_ParkingGarage_Collision.json, see NOTES.md",
+ "kind": "hard", "size_m": [42.0, 28.0, 12.5], "pivot": "foot", "front": "-Y",
+ "parts": [
+  {"name": "Decks", "material": "sheet", "collision": "precise"},
+  {"name": "Walls", "material": "sheet", "collision": "precise"},
+  {"name": "Lines", "material": "white", "collision": "none"},
+  {"name": "Yellow", "material": "yellow", "collision": "none"},
+  {"name": "Neon_A", "material": "blue", "collision": "none", "neon": true},
+  {"name": "Sign", "material": "sign", "collision": "none", "neon": true},
+  {"name": "Lamps", "material": "warm", "collision": "none", "neon": true}
+ ],
+ "materials": {
+  "sheet": {"texture": "Shinbaya_Sheet.png", "versions": ["Shinbaya_Sheet_B.png", "Shinbaya_Sheet_C.png"], "colour": [1, 1, 1], "normal": 0.5},
+  "white": {"colour": [0.72, 0.73, 0.74], "rough": 0.7},
+  "yellow": {"colour": [0.85, 0.55, 0.04], "rough": 0.6},
+  "blue": {"colour": [0.12, 0.5, 1.0]},
+  "sign": {"colour": [0.02, 0.2, 0.75]},
+  "warm": {"colour": [0.7843, 0.4706, 0.2745]}
+ },
+ "triangles": 4500, "lod_triangles": null, "variants": 1, "tags": ["shinbaya"], "approved": true
+}
