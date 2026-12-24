@@ -224,6 +224,36 @@ return {
 	-- One full day takes CycleMinutes real minutes. Night is ClockTime >= NightStart or < NightEnd.
 	DayNight = { CycleMinutes = 20, NightStart = 18.5, NightEnd = 6.0 },
 
+	-- Changing lights of the two towers. At night each tower gets a new random set after ChangeEvery = { min, max } seconds;
+	-- players see it fade over FadeTime seconds. DaySet is shown by day. Sets: tower -> set name -> colour per zone, copied
+	-- from Assets/Props/Shin_SkyTower and Shin_LatticeTower NOTES.md (branch props).
+	TowerLights = {
+		ChangeEvery = { 120, 180 },
+		FadeTime = 3,
+		DaySet = "By day",
+		Sets = {
+			SkyTower = {
+				["Turquoise"] = { A = Color3.fromRGB(0, 158, 153), B = Color3.fromRGB(140, 255, 242) },
+				["Pink"] = { A = Color3.fromRGB(158, 64, 158), B = Color3.fromRGB(255, 184, 242) },
+				["Orange"] = { A = Color3.fromRGB(217, 61, 8), B = Color3.fromRGB(255, 158, 64) },
+				["Blue and white"] = { A = Color3.fromRGB(13, 56, 217), B = Color3.fromRGB(255, 255, 255) },
+				["Violet and cyan"] = { A = Color3.fromRGB(107, 26, 204), B = Color3.fromRGB(26, 242, 255) },
+				["Red"] = { A = Color3.fromRGB(191, 10, 20), B = Color3.fromRGB(255, 204, 158) },
+				["By day"] = { A = Color3.fromRGB(140, 148, 158), B = Color3.fromRGB(204, 214, 224) },
+			},
+			LatticeTower = {
+				["Violet and pink"] = { A = Color3.fromRGB(107, 26, 204), B = Color3.fromRGB(255, 40, 130), C = Color3.fromRGB(60, 230, 255) },
+				["Classic red"] = { A = Color3.fromRGB(217, 45, 8), B = Color3.fromRGB(255, 90, 30), C = Color3.fromRGB(255, 235, 210) },
+				["Turquoise"] = { A = Color3.fromRGB(0, 130, 150), B = Color3.fromRGB(0, 220, 190), C = Color3.fromRGB(220, 255, 250) },
+				["Blue and white"] = { A = Color3.fromRGB(13, 56, 217), B = Color3.fromRGB(70, 140, 255), C = Color3.fromRGB(255, 255, 255) },
+				["Gold"] = { A = Color3.fromRGB(200, 90, 10), B = Color3.fromRGB(255, 170, 50), C = Color3.fromRGB(255, 240, 200) },
+				["Green"] = { A = Color3.fromRGB(0, 120, 50), B = Color3.fromRGB(90, 230, 80), C = Color3.fromRGB(230, 255, 200) },
+				["Cherry blossom"] = { A = Color3.fromRGB(200, 60, 130), B = Color3.fromRGB(255, 160, 205), C = Color3.fromRGB(255, 255, 255) },
+				["By day"] = { A = Color3.fromRGB(185, 60, 40), B = Color3.fromRGB(200, 75, 50), C = Color3.fromRGB(225, 225, 225) },
+			},
+		},
+	},
+
 	-- EnterRange: studs from the car for the "Drive" prompt (the seat sits inside the body, so touching it can't seat you).
 	-- OwnerRange: a car with no driver is simulated by the server and held by its parking brake (a walker can't push
 	-- it), unless a driven car is within this many studs: then that driver simulates it too and the brake lets go, so
