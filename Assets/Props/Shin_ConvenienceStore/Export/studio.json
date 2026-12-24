@@ -1,0 +1,98 @@
+{
+ "prop": "Shin_ConvenienceStore",
+ "files": [
+  "Shin_ConvenienceStore.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "shinbaya",
+  "shop"
+ ],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shinbaya_Sheet.png",
+    "NormalMap": "Shinbaya_Sheet_Normal.png",
+    "RoughnessMap": "Shinbaya_Sheet_Rough.png"
+   }
+  },
+  "Shelves": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shin_ConvenienceStore_Shelves.png",
+    "NormalMap": "Shin_ConvenienceStore_Shelves_Normal.png",
+    "RoughnessMap": "Shin_ConvenienceStore_Shelves_Rough.png"
+   }
+  },
+  "Windows": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    214,
+    160
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Neon_A": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Neon_B": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Sign": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    26,
+    26,
+    28
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shin_ConvenienceStore_Palette.png",
+    "NormalMap": "Shin_ConvenienceStore_Palette_Normal.png",
+    "RoughnessMap": "Shin_ConvenienceStore_Palette_Rough.png"
+   }
+  }
+ }
+}

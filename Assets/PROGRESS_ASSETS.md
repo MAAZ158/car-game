@@ -3,6 +3,16 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-25 — Shin_ConvenienceStore built with /quick (branch `props`)
+**Done**
+- `Shin_ConvenienceStore`: one-storey 24-hour shop on the shared Shinbaya sheet, built like Shin_DepartmentStore: glass front with the shop inside as a picture, two lit bands (Neon_A, Neon_B), blank Sign, roof units, back door. No words.
+
+**Tested**
+- Factory build: RESULT PASS, 375 of 1,800 triangles; Shinbaya limits checked. Fixed on the way: pieces past the side and ground limits, loose handles and vent, roof units too tall. Look render: more shelves and a warm strip along the top of the glass, once.
+
+**Next**
+- More props from the list.
+
 ## 2026-12-25 — Shin_RoofSet built with /quick (branch `props`)
 **Done**
 - `Shin_RoofSet`: V1 two cooling units on rails, V2 water tank on a steel stand, V3 antenna mast with a red warning lamp. Parts Body (box) and Lamp (red neon).
