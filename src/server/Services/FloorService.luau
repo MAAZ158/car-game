@@ -1,3 +1,5 @@
+-- With the new dealerships (Config.Dealership.New) the floors come from DealershipKit.Floors; the rest of this file, except
+-- Top, builds the old ones.
 -- Dealership floors 2-4 and glass escalators (PHASE9_PLAN.md §3, step C). Built from code on the owner's plot, only
 -- for floors they bought, and removed when they leave. Nothing here is saved in the place.
 -- Plot-local frame = tools/BuildDealerships.luau's: x across the plot, z from the road side (-50) to the back, y 0 =
@@ -13,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local DataService = require(script.Parent.DataService)
+local DealershipKit = require(script.Parent.DealershipKit)
 local DealershipService = require(script.Parent.DealershipService)
 
 local FloorService = {}
@@ -37,10 +40,7 @@ local C = {
 type Built = { plot: Model, floors: number, model: Model, parts: { Instance }, roof: BasePart?, hidden: { [BasePart]: { any } } }
 local built: { [Player]: Built } = {}
 
--- Floor n's floor top (plot-local y).
-local function top(n: number): number
-	return if n <= 1 then 0 else 19 + H * (n - 2)
-end
+local top = DealershipKit.Top -- floor n's floor top (plot-local y), old and new alike
 FloorService.Top = top
 
 local function newPart(parent: Instance, name: string, size: Vector3, cf: CFrame, color: Color3, material: Enum.Material?, props: { [string]: any }?): BasePart
@@ -145,6 +145,10 @@ end
 -- Builds the floors the owner bought that aren't built yet (floors only go up while they're in the game).
 function FloorService.Build(player: Player)
 	local data = DataService.GetData(player)
+	local plotBase, shell = DealershipService.GetPlotBase(player)
+	if data and plotBase and shell and shell:GetAttribute("Style") then -- a new dealership; it is emptied when the owner leaves
+		return DealershipKit.Floors(shell, plotBase, data.Dealership.Upgrades.Floors)
+	end
 	local spot1 = DealershipService.GetPlotPart(player, "DisplaySpot1")
 	if not data or not spot1 then
 		return

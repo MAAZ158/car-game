@@ -397,7 +397,7 @@ end
 function StaffService.Build(owner: Player)
 	local data = DataService.GetData(owner)
 	local spot1 = DealershipService.GetPlotPart(owner, "DisplaySpot1")
-	if desks[owner] or not data or not data.Dealership.Upgrades.Staff or not spot1 then
+	if desks[owner] or not data or not data.Dealership.Upgrades.Staff or not spot1 or spot1.Parent:GetAttribute("Style") then -- new dealerships: step 6
 		return
 	end
 	local d: Desk = { owner = owner, base = spot1.CFrame * CFrame.new(43, -0.5, 32), -- BuildDealerships' plot frame

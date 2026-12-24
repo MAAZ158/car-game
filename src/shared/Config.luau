@@ -87,10 +87,12 @@ return {
 		ProtectionDays = 3, ProtectionMinPricePercent = 1.0, ProtectionMinOwnedHours = 24, ProtectionCooldownDays = 7,
 		CashLockPercent = 0.30, LockDays = 7 },
 
+	-- Plots never given to a player, with old and new dealerships (PlotId). D19: its street lies 2-4 studs above the garage.
+	BlockedPlots = { "D19" },
 	-- New dealerships (DealershipKit, DEALERSHIP_V2_PLAN.md). New: false = the old ones from the place. Styles: the outside by
 	-- the plot marker's District. LampColor: lamps outside, in the garage and City's light lines.
 	-- Free sizes for cars: garage lane 10.9 wide between bench and glass, its opening 11.2 high; display platform 18 x 10.
-	Dealership = { New = false, LampColor = Color3.fromRGB(150, 70, 38), Styles = {
+	Dealership = { New = false, LampColor = Color3.fromRGB(160, 84, 50), Styles = {
 		Shinbaya = "Neon", Kirigaoka = "Japanese", Bamboo = "Japanese", Hanazono = "Japanese", Hanamori = "Japanese",
 		Forest = "Lodge", Farmland = "Barn", Outskirts = "Barn", Midtown = "City", Ginmon = "City", Kita = "City",
 		TekkoYard = "Harbour", Docks = "Harbour" } },

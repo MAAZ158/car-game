@@ -6,9 +6,9 @@ Written by the owner's map Claude, 24 Dec 2026. The owner asked for it after the
 
 | # | Work | State |
 |---|---|---|
-| A | Three small fixes, below | open |
-| B | Step 4: cars on the platforms | open |
-| C | Step 5: upper floors and escalators | open |
+| A | Three small fixes, below | done |
+| B | Step 4: cars on the platforms | done |
+| C | Step 5: upper floors and escalators | done |
 | **STOP 1** | **Phone test by the owner or the friend: own dealership with four floors and 16 cars, neon city** | open |
 | D | Step 6: reception and staff | open |
 | E | Step 7: full test with 30 dealerships, guide texts, patch note | open |

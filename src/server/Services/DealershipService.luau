@@ -191,7 +191,7 @@ end
 local function freePlots(): { Plot }
 	local free = {}
 	for _, plot in plots do
-		if not plot.owner then
+		if not plot.owner and not table.find(Config.BlockedPlots, plot.id) then
 			table.insert(free, plot)
 		end
 	end

@@ -27,6 +27,41 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-24 — New dealerships, steps 4 and 5 of 7, and three small fixes (branch `dealership-v2`, pipeline lines A, B, C)
+**Done**
+- **Small fixes:** lamp colour 160, 84, 50. Garage sign: dark bronze plate, warm cream letters, no glow. `Config.BlockedPlots = { "D19" }`: never given to a player,
+  with old or new dealerships.
+- **Cars on the platforms (step 4):** 16 displays, wheels exactly on the platform. Locked ones carry a small "🔒 Locked / Display n" plate, readable from the middle of the room.
+- **Slim show cars:** a car on display (Showroom and Car Market, old dealerships too) is a light copy: visible and solid parts only, no seats, scripts or headlight beams.
+  28 to 79 objects per car instead of 382 to 433.
+- **Entrance:** an invisible wall stops cars only; people walk through.
+- **Upper floors (step 5):** floors 2 to 4 with glass, lounge, ceiling ring, four platforms each, and escalators up and down with moving steps. The roof rises with every floor.
+  Floors go when the owner leaves; the statue stands under the escalators, a stone bed fills their place while there is only one floor.
+- Staff is off in the new dealerships until step 6 (one guard in `StaffService`).
+- `Config.Dealership.New` is pushed as `false`. Backup before: `car-game-backups/2026-12-24_pipeline_steps4-7_before.rbxm`.
+
+**Tested** (playtests in CarGame_MapV2)
+
+| Check | Result |
+|---|---|
+| D19 blocked | PASS: with every other plot blocked the player got D19; with D19 on the list the player got the one plot left. D19 stays closed, no lights |
+| 16 displays | PASS: every car 0.00 studs from the platform, right heading, inside the platform; 422 parts in all; the same after joining again |
+| Slim car against the full car | PASS: pictures from four sides identical (Aurex Zenith, Kaze RS), before the headlight beams were taken off on purpose |
+| Buy displays 3 to 16, floors 2 to 4 and the shop | PASS, one after the other, wrong order refused |
+| Take a car off a display | PASS |
+| Second player buys | PASS on displays 1, 7 and 15, cash exact on both sides |
+| Lock signs, price labels | PASS: labels show through glass, not through floors and walls. The signs were sideways or upside down at first, turned |
+| Car against the entrance | PASS at 15, 30, 60 and 90 studs/s; people get through on every lane |
+| Escalators | PASS: 50 of 50 rides (standing, walking, against the direction, all floors) |
+| Owner leaves | PASS with a visitor sitting on floor 3, riding, and standing on floor 4: on the pavement with full health, building dark again |
+| New, old, new | PASS: saves identical, car out and stored on both, garage list and contracts open on both |
+| Start | PASS: no new errors |
+
+The driving was scripted. Cars were moved to the test positions by script; purchases went through the real remotes. **Not tested:** phone (STOP 1), more than two players (step 7).
+
+**Pictures:** `Assets/Previews/2026-12-24_dealerships-step4-5/`. The name on the roof is made up.
+**Next:** STOP 1, the phone test.
+
 ## 2026-12-24 — New dealerships, step 3 of 7: buildings and garages on all 36 plots, with the switch (branch `dealership-v2`)
 **Done**
 - New `DealershipKit.luau`: at server start it builds a dealership on each of the 36 plots from `ServerStorage.DealKit`, in the style of its district
