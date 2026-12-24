@@ -1,0 +1,52 @@
+{
+ "name": "Street_PostBox",
+ "notes": "red post box: V1 square on a post, V2 old round one",
+ "kind": "hard",
+ "size_m": [
+  0.5,
+  0.5,
+  1.3
+ ],
+ "pivot": "foot",
+ "front": "-Y",
+ "parts": [
+  {
+   "name": "Body",
+   "material": "sheet",
+   "collision": "box"
+  },
+  {
+   "name": "Art",
+   "material": "art",
+   "collision": "none"
+  }
+ ],
+ "materials": {
+  "sheet": {
+   "texture": "Street_PostBox_Colours.png",
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "normal": 0.3,
+   "metal": 0
+  },
+  "art": {
+   "texture": "Street_PostBox_Art.png",
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "rough": 0.25
+  }
+ },
+ "triangles": 250,
+ "lod_triangles": null,
+ "variants": 2,
+ "tags": [
+  "street"
+ ],
+ "approved": true
+}

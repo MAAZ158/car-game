@@ -37,11 +37,11 @@ Already further down in this list and wanted for the same place: `Shin_Capsule` 
 
 ## 2. City streets
 - [x] `Street_GuardRail` pavement railing for pedestrians, joins end to end | 2.0 × 0.1 × 0.8 | 120
-- [ ] `Street_PostBox` red Japanese post box | 0.5 × 0.5 × 1.3 | 250
+- [x] `Street_PostBox` red Japanese post box | 0.5 × 0.5 × 1.3 | 250
 - [ ] `Street_Hydrant` red hydrant with its round red sign | 0.5 × 0.4 × 2.2 | 300
 - [ ] `Street_Planter` stone flower box, V1 long, V2 square | 2.0 × 0.6 × 0.8 / 0.9 × 0.9 × 0.8 | 350
 - [ ] `Street_Bicycle` parked bicycle, V1 one, V2 a rack with four | 0.6 × 1.8 × 1.1 / 2.6 × 1.9 × 1.1 | 500 / 1,600
-- [ ] `Street_Scooter` parked scooter, four colours | 0.7 × 1.8 × 1.1 | 900
+- [x] `Street_Scooter` parked scooter, four colours | 0.7 × 1.8 × 1.1 | 900
 - [ ] `Street_Boxes` crates and cardboard boxes for alleys, V1 to V3 | 1.5 × 1.0 × 1.2 | 150 each
 - [ ] `Shin_Subway` metro entrance with stairs down, glass roof, lit sign | 3.6 × 7.0 × 3.6 | 1,500
 - [x] `Shin_Capsule` row of six capsule toy machines, lit | 1.8 × 0.6 × 1.6 | 600

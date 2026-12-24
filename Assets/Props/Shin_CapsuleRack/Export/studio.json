@@ -1,0 +1,60 @@
+{
+ "prop": "Shin_CapsuleRack",
+ "files": [
+  "Shin_CapsuleRack.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "shinbaya"
+ ],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shin_CapsuleRack_Colours.png",
+    "NormalMap": "Shin_CapsuleRack_Colours_Normal.png",
+    "RoughnessMap": "Shin_CapsuleRack_Colours_Rough.png",
+    "MetalnessMap": "Shin_CapsuleRack_Colours_Metal.png"
+   }
+  },
+  "Art": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shin_CapsuleRack_Art.png",
+    "NormalMap": "Shin_CapsuleRack_Art_Normal.png",
+    "RoughnessMap": "Shin_CapsuleRack_Art_Rough.png"
+   }
+  },
+  "Lamps": {
+   "Material": "Neon",
+   "Color": [
+    200,
+    120,
+    70
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}

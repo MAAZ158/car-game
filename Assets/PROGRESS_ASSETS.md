@@ -3,6 +3,18 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-25 — Street_PostBox, Street_Scooter, Shin_CapsuleRack built (branch `props`, Maaz)
+**Done**
+- `Street_PostBox`: V1 square box on a post, V2 old round one. `Street_Scooter`: one shape, four colours. Both from the list, now ticked.
+- `Shin_CapsuleRack`: capsule machines three over three in a rack. Maaz was building `Shin_Capsule` when the owner's version arrived, so this one has its own name; the owner's files are untouched.
+- `_PictureCards/cards.py`: small helper for flat pictures on props made with `quick.py`.
+
+**Tested**
+- Factory builds: RESULT PASS for all, 129 / 232 of 250, 899 of 900, 599 of 600 triangles. Seen beside a player-sized figure in Blender. Not tested in Roblox, the glow neither.
+
+**Next**
+- From Maaz's picks only `Shin_Subway` is left.
+
 ## 2026-12-25 — Shin_Capsule reshaped like the picture (branch `props`)
 **Done**
 - Owner: "these are rectangles, very basic". Bodies get rounded front corners, caps are rounded and tapered, windows are curved and bulge out with the capsules wrapped round them, flat dials with handles, coin slots, chutes.

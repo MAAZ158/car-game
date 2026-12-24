@@ -1,0 +1,52 @@
+{
+ "name": "Street_Scooter",
+ "notes": "parked city scooter, four colours: red, cream, turquoise, navy",
+ "kind": "hard",
+ "size_m": [
+  0.7,
+  1.8,
+  1.1
+ ],
+ "pivot": "foot",
+ "front": "-Y",
+ "parts": [
+  {
+   "name": "Body",
+   "material": "sheet",
+   "collision": "box"
+  },
+  {
+   "name": "Art",
+   "material": "art",
+   "collision": "none"
+  }
+ ],
+ "materials": {
+  "sheet": {
+   "texture": "Street_Scooter_Colours.png",
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "normal": 0.3,
+   "metal": 0
+  },
+  "art": {
+   "texture": "Street_Scooter_Art.png",
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "rough": 0.25
+  }
+ },
+ "triangles": 900,
+ "lod_triangles": null,
+ "variants": 4,
+ "tags": [
+  "street"
+ ],
+ "approved": true
+}

@@ -1,0 +1,65 @@
+{
+ "name": "Shin_CapsuleRack",
+ "notes": "six capsule toy machines in a white rack, lit windows",
+ "kind": "hard",
+ "size_m": [
+  1.8,
+  0.6,
+  1.6
+ ],
+ "pivot": "foot",
+ "front": "-Y",
+ "parts": [
+  {
+   "name": "Body",
+   "material": "sheet",
+   "collision": "box"
+  },
+  {
+   "name": "Art",
+   "material": "art",
+   "collision": "none"
+  },
+  {
+   "name": "Lamps",
+   "material": "lamp",
+   "collision": "none",
+   "neon": true
+  }
+ ],
+ "materials": {
+  "sheet": {
+   "texture": "Shin_CapsuleRack_Colours.png",
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "normal": 0.3,
+   "metal": 0
+  },
+  "art": {
+   "texture": "Shin_CapsuleRack_Art.png",
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "rough": 0.25
+  },
+  "lamp": {
+   "colour": [
+    0.784,
+    0.471,
+    0.275
+   ]
+  }
+ },
+ "triangles": 600,
+ "lod_triangles": null,
+ "variants": 1,
+ "tags": [
+  "shinbaya"
+ ],
+ "approved": true
+}
