@@ -1,4 +1,4 @@
-# Raiden_8 (Super, an additional car: it replaces nothing)
+# Raiden_8 (Sport, an additional car: it replaces nothing)
 
 In-game name: "Raiden 8". Built 2026-12-24 by `_Pipeline/process_car.py build Raiden_8` from a Meshy model. All positions are in `car.json`. Upload `Export/`.
 
@@ -10,7 +10,6 @@ In-game name: "Raiden 8". Built 2026-12-24 by `_Pipeline/process_car.py build Ra
 - Width: 7.09 studs for the body (limit 7.2), 7.53 with mirrors (limit 7.6).
 
 ## For the integration
-- It needs its own new entry in the Super list; no existing car is removed.
 - **The light strips need a glowing material (Neon) in Roblox:** `HeadlightL/R` and `TaillightL/R`. `ReverseL/R` are the clear centres of the lamps in the rear bumper.
 - **The shop colours:** `Body_Paint`, `Door_FL`, `Door_FR` and the four `Rim_*`. `Tailgate` stays black: its map covers any colour.
 - `Body_Paint`, `Door_FL`, `Door_FR` and `Tailgate` each get a `SurfaceAppearance` with `AlphaMode = Overlay` and their own map. Their `TextureID` must be empty.

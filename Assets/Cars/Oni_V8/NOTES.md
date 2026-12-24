@@ -1,4 +1,4 @@
-# Oni_V8 (Super, an additional car: it replaces nothing)
+# Oni_V8 (Sport, an additional car: it replaces nothing)
 
 In-game name: "Oni V8". Built 2026-12-24 by `_Pipeline/process_car.py build Oni_V8` from a Meshy model. All positions are in `car.json`. Upload `Export/`.
 
@@ -12,7 +12,6 @@ In-game name: "Oni V8". Built 2026-12-24 by `_Pipeline/process_car.py build Oni_
 - The black rear panel is new geometry (`rebuild.panel`). Seats black, rims dark metal by default, number plate blank.
 
 ## For the integration
-- It needs its own new entry in the Super list; no existing car is removed.
 - **The shop colours:** `Body_Paint`, `Door_FL`, `Door_FR`, `Tailgate` and the four `Rim_*`. The roof is body colour.
 - Each of the four painted body parts gets a `SurfaceAppearance` with `AlphaMode = Overlay` and its own map. Their `TextureID` must be empty.
 - `Chrome` is the four exhaust tips: bright metal, never painted.

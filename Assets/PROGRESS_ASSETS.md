@@ -3,6 +3,12 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — Build label: Ryujin, Oni V8 and Raiden 8 are Sport (branch `cars`)
+**Done**
+- "Rarity" is now only our own build label; the game itself has none. `car.json` and `NOTES.md` of Ryujin, Oni V8 and Raiden 8 say Sport instead of Super, and the lines about a Super list are gone. Older entries below keep the old word.
+
+**Tested:** text only, nothing was rebuilt. **Next:** Hayate, an additional Sport car.
+
 ## 2026-12-24 — Raiden 8: additional Super car, open top (branch `cars`)
 **Done**
 - `Cars/Raiden_8/`: a new Super car that replaces nothing. No roof, two doors with mirrors and small quarter windows, a black rear lid that opens. Logos, lettering and plates are gone.

@@ -1,4 +1,4 @@
-# Ryujin (Super, replaces the Nyx Spectre placeholder)
+# Ryujin (Sport, replaces the Nyx Spectre placeholder)
 
 In-game name: "Ryūjin". Built 2026-12-24 by `_Pipeline/process_car.py build Ryujin` from a Meshy model. All positions are in `car.json`. Upload `Export/`.
 
@@ -10,7 +10,6 @@ In-game name: "Ryūjin". Built 2026-12-24 by `_Pipeline/process_car.py build Ryu
 - Seats black, rims dark metal by default, number plate gone.
 
 ## For the integration
-- It takes the place of the Nyx Spectre in the Super list.
 - **The shop colours:** `Body_Paint`, `Door_FL`, `Door_FR`, `Tailgate` and the four `Rim_*`. The roof panel is body colour; the roof sides and pillars stay black.
 - Each of the four painted body parts gets a `SurfaceAppearance` with `AlphaMode = Overlay` and its own map. Their `TextureID` must be empty.
 - `Chrome` is the two exhaust tips: bright metal, never painted.
