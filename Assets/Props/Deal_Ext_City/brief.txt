@@ -1,0 +1,8 @@
+what: elegant city dealership exterior, cream stone corner piers, bronze edges, warm light lines, three stacking pieces: V1 ground floor, V2 upper floor, V3 roof with a blank sign
+where: Midtown 2, Ginmon 1, Kita 1; style 5 of DEALERSHIP_EXTERIORS.md
+size: hollow shell round a room of 14.56 x 22.40 m; V1 5.32 m high, V2 3.92 m, V3 about 2.15 m
+colours: cream marble, dark bronze; the light lines are white in the model, the game colours them warm
+glows: Neon_A, all light lines
+cars hit it: piers and walls of V1
+variants: 3
+notes: Same interior material as the dealership rooms (Deal_Sheet). The game makes the glass, the room and the name. No words, no logos.

@@ -3,6 +3,19 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — Deal_Ext_City built (branch `props`)
+**Done**
+- `Deal_Ext_City`, elegant city dealership outside (style 5) in three stacking pieces, started from `Deal_Ext_Neon`: cream marble piers, bronze edges, warm light lines, blank `Sign` in every variant. Look approved as drafted; stone made warmer with a tint (255, 237, 209) on the shared `Deal_Sheet`, which stays unchanged.
+- V1's front sill, posts and door portal are `Trim`, so no `Body` piece crosses above the door and the portal hangs on the rest of the trim.
+
+**Tested**
+- Factory build: RESULT PASS in all three, 655 / 647 / 336 triangles (own limits 2,000 / 1,200 / 2,500). Hollow room, open front and sides, empty door, no Body above the door, limits and exact stacking heights are asserted in the build.
+
+**Problems**
+- The photo stays in `_Inbox/`, not in git. Not tested in Roblox; only V1 needs collision (see its `NOTES.md`).
+
+**Previews:** `Previews/2026-12-24_deal-ext-city/`. **Next:** the test room.
+
 ## 2026-12-24 — Deal_Ext_Barn built (branch `props`)
 **Done**
 - `Deal_Ext_Barn`: third of the six dealership outsides, three stacking pieces with light boards, black steel beams, a dark metal gable roof and wall lamps that shine up and down, after Maaz's picture. Own small texture sheet, `Cover` part from the start. Look approved by Maaz.

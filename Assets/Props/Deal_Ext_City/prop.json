@@ -1,0 +1,84 @@
+{
+ "name": "Deal_Ext_City",
+ "notes": "elegant city dealership outside (style 5 of DEALERSHIP_EXTERIORS.md): cream marble corner piers, bronze edges, warm light lines round a room of 14.56 x 22.40 m. V1 ground floor 5.32 high (L-shaped piers on bronze feet, framed marble walls at the back, bronze sill and beam, door portal), V2 upper floor 3.92 high (bronze ledge, marble band with a light line), V3 roof (ledge, marble parapet with a light line and bronze cap, taupe roof, blank sign panel 6.00 x 1.30 in a bronze frame, AC units, duct). V1 and V2 hollow and flat top and bottom so they stack. Blank Sign part in every variant. Shared Deal_Sheet; light lines white, the game colours them warm.",
+ "kind": "hard",
+ "size_m": [
+  [
+   15.62,
+   23.2,
+   5.32
+  ],
+  [
+   15.66,
+   23.25,
+   3.92
+  ],
+  [
+   15.66,
+   23.25,
+   2.15
+  ]
+ ],
+ "pivot": "foot",
+ "front": "-Y",
+ "parts": [
+  {
+   "name": "Body",
+   "material": "sheet",
+   "collision": "precise"
+  },
+  {
+   "name": "Trim",
+   "material": "sheet",
+   "collision": "none"
+  },
+  {
+   "name": "Sign",
+   "material": "sign",
+   "collision": "none"
+  },
+  {
+   "name": "Neon_A",
+   "material": "neon_a",
+   "collision": "none",
+   "neon": true
+  }
+ ],
+ "materials": {
+  "sheet": {
+   "texture": "Deal_Sheet.png",
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "normal": 0.35,
+   "metal": 0,
+   "tint": [
+    1.0,
+    0.93,
+    0.82
+   ]
+  },
+  "sign": {
+   "colour": [
+    0.075,
+    0.068,
+    0.062
+   ],
+   "rough": 0.6
+  },
+  "neon_a": {
+   "colour": [
+    1,
+    1,
+    1
+   ]
+  }
+ },
+ "triangles": 2500,
+ "lod_triangles": null,
+ "variants": 3,
+ "tags": [],
+ "approved": true
+}
