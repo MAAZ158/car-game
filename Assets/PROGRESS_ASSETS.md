@@ -3,6 +3,14 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-25 — Shin_Capsule reshaped like the picture (branch `props`)
+**Done**
+- Owner: "these are rectangles, very basic". Bodies get rounded front corners, caps are rounded and tapered, windows are curved and bulge out with the capsules wrapped round them, flat dials with handles, coin slots, chutes.
+**Tested**
+- Factory build: RESULT PASS, 594 of 600 triangles (Body 432, Capsules 150, Lamps 12). Look render checked.
+**Problems**
+- The 600 limit from the list allows only a few round steps; more roundness needs a higher limit.
+
 ## 2026-12-25 — Shin_Capsule built (branch `props`)
 **Done**
 - `Shin_Capsule` from the list: six capsule toy machines in a row on a dark plinth, our own capsule picture in the windows, warm lamp strip under the caps. 6.4 x 2.1 x 5.7 studs.
