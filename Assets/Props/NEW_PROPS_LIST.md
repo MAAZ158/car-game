@@ -22,7 +22,7 @@ Written by the owner's map Claude, 24 Dec 2026. **The friend's Claude Code can w
 - [x] `Race_TyreWall` stacked tyres, red and white, joins end to end | 2.4 × 0.6 × 1.2 | 500
 
 ## 2. City streets
-- [ ] `Street_GuardRail` pavement railing for pedestrians, joins end to end | 2.0 × 0.1 × 0.8 | 120
+- [x] `Street_GuardRail` pavement railing for pedestrians, joins end to end | 2.0 × 0.1 × 0.8 | 120
 - [ ] `Street_PostBox` red Japanese post box | 0.5 × 0.5 × 1.3 | 250
 - [ ] `Street_Hydrant` red hydrant with its round red sign | 0.5 × 0.4 × 2.2 | 300
 - [ ] `Street_Planter` stone flower box, V1 long, V2 square | 2.0 × 0.6 × 0.8 / 0.9 × 0.9 × 0.8 | 350

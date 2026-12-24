@@ -3,6 +3,16 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-25 — Street_GuardRail built with /quick (branch `props`)
+**Done**
+- `Street_GuardRail`: white pavement railing, 2.0 x 0.1 x 0.8 m, joins end to end, one Body part (box collision).
+
+**Tested**
+- Factory build: RESULT PASS, 120 of 120 triangles. Look render matches the picture, no correction needed.
+
+**Next**
+- More props from the list.
+
 ## 2026-12-25 — Road_Gantry built with /quick (branch `props`)
 **Done**
 - `Road_Gantry`: steel truss sign gantry with blank green signs. V1 18.5 x 0.8 x 7.5 m on two towers, V2 6.0 x 0.8 x 7.0 m on one tower. Parts Posts (precise), Beam, Sign.

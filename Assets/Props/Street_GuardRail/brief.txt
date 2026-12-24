@@ -1,0 +1,3 @@
+White pavement railing: two posts, two rails, thin upright bars; joins end to end.
+City pavements, along kerbs and crossings.
+2.0 x 0.1 x 0.8 m, at most 120 triangles.

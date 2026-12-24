@@ -1,0 +1,4 @@
+{"name": "Street_GuardRail", "notes": "White pavement railing, joins end to end", "kind": "hard", "size_m": [2.0, 0.1, 0.8], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "sheet", "collision": "box"}],
+ "materials": {"sheet": {"texture": "Street_GuardRail_Colours.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}},
+ "triangles": 120, "lod_triangles": null, "variants": 1, "tags": ["street", "railing"], "approved": true}
