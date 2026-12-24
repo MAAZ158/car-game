@@ -1,0 +1,8 @@
+what: neon dealership exterior for Shinbaya, black metal frame with cyan and magenta lines, three stacking pieces: V1 ground floor, V2 upper floor, V3 roof with a blank sign
+where: Shinbaya, 6 dealership plots, style 4 of DEALERSHIP_EXTERIORS.md
+size: hollow shell round a room of 14.56 x 22.40 m; V1 5.32 m high, V2 3.92 m, V3 about 2.6 m
+colours: black metal; the neon is white in the model, the game colours it
+glows: Neon_A (magenta in the picture), Neon_B (cyan)
+cars hit it: walls and posts of V1
+variants: 3
+notes: The game makes the glass, the room and the player's name on the sign. No words, no logos.

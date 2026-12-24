@@ -14,6 +14,18 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 - The private words check was skipped: `.claude/guard-private.txt` is missing on this PC. Not tested in Roblox or on a phone.
 
 **Previews:** `Previews/2026-12-24_deal-ext-barn/`. **Next:** Neon, City and Harbour, when pictures are there.
+## 2026-12-24 — Deal_Ext_Neon built (branch `props`)
+**Done**
+- `Deal_Ext_Neon`, neon dealership outside (style 4) in three stacking pieces: V1 ground floor, V2 upper floor, V3 roof. Black metal shell, two white neon zones (cyan and magenta in the picture). Look approved as drafted.
+- Blank `Sign` part in every variant, as in `Deal_Ext_Japanese`: V1 door header, V2 small plate, V3 the 6.00 x 1.30 panel. To keep every piece attached, the door's top bar went to `Body` and the V3 parapet and sign struts to `Trim` / `Sign`.
+
+**Tested**
+- Factory build: RESULT PASS in all three, 572 / 550 / 315 triangles (own limits 2,000 / 1,200 / 2,500). Hollow room, open front and sides, empty door, limits and exact stacking heights are asserted in the build.
+
+**Problems**
+- The photo stays in `_Inbox/`, not in git (no intake). Not tested in Roblox; only V1 needs collision (see its `NOTES.md`).
+
+**Previews:** `Previews/2026-12-24_deal-ext-neon/`. **Next:** the test room.
 
 ## 2026-12-24 — Deal_Ext_Lodge built, cover for both dealership outsides (branch `props`)
 **Done**

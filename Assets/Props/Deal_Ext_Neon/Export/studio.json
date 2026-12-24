@@ -1,0 +1,94 @@
+{
+ "prop": "Deal_Ext_Neon",
+ "files": [
+  "Deal_Ext_Neon_V1.fbx",
+  "Deal_Ext_Neon_V2.fbx",
+  "Deal_Ext_Neon_V3.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "PreciseConvexDecomposition",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shinbaya_Sheet.png",
+    "NormalMap": "Shinbaya_Sheet_Normal.png",
+    "RoughnessMap": "Shinbaya_Sheet_Rough.png"
+   },
+   "ColorMapVersions": [
+    "Shinbaya_Sheet_B.png",
+    "Shinbaya_Sheet_C.png"
+   ]
+  },
+  "Trim": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shinbaya_Sheet.png",
+    "NormalMap": "Shinbaya_Sheet_Normal.png",
+    "RoughnessMap": "Shinbaya_Sheet_Rough.png"
+   },
+   "ColorMapVersions": [
+    "Shinbaya_Sheet_B.png",
+    "Shinbaya_Sheet_C.png"
+   ]
+  },
+  "Sign": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    19,
+    17,
+    16
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Deal_Ext_Neon_Palette.png",
+    "NormalMap": "Deal_Ext_Neon_Palette_Normal.png",
+    "RoughnessMap": "Deal_Ext_Neon_Palette_Rough.png"
+   }
+  },
+  "Neon_A": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Neon_B": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}

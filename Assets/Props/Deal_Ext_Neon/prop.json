@@ -1,0 +1,95 @@
+{
+ "name": "Deal_Ext_Neon",
+ "notes": "neon dealership exterior for Shinbaya (style 4 of DEALERSHIP_EXTERIORS.md): black metal frame with cyan and magenta lines round a room of 14.56 x 22.40 m. V1 ground floor 5.32 high (corner posts, closed back and rear sides with ribs, plinth, door portal), V2 upper floor 3.92 high (floor band with neon line), V3 roof (band, set-back parapet with neon line, blank sign panel 6.00 x 1.30 with neon frame, AC units, duct). V1 and V2 hollow and flat top and bottom so they stack. Blank Sign part in every variant (V1 door header, V2 plate, V3 panel), the game writes the name. Shared Shinbaya sheet; neon white, the game colours it.",
+ "kind": "hard",
+ "size_m": [
+  [
+   15.56,
+   23.13,
+   5.32
+  ],
+  [
+   15.64,
+   23.23,
+   3.92
+  ],
+  [
+   15.64,
+   23.23,
+   2.6
+  ]
+ ],
+ "pivot": "foot",
+ "front": "-Y",
+ "parts": [
+  {
+   "name": "Body",
+   "material": "sheet",
+   "collision": "precise"
+  },
+  {
+   "name": "Trim",
+   "material": "sheet",
+   "collision": "none"
+  },
+  {
+   "name": "Sign",
+   "material": "sign",
+   "collision": "none"
+  },
+  {
+   "name": "Neon_A",
+   "material": "neon_a",
+   "collision": "none",
+   "neon": true
+  },
+  {
+   "name": "Neon_B",
+   "material": "neon_b",
+   "collision": "none",
+   "neon": true
+  }
+ ],
+ "materials": {
+  "sheet": {
+   "texture": "Shinbaya_Sheet.png",
+   "versions": [
+    "Shinbaya_Sheet_B.png",
+    "Shinbaya_Sheet_C.png"
+   ],
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "normal": 0.5
+  },
+  "neon_a": {
+   "colour": [
+    1,
+    1,
+    1
+   ]
+  },
+  "neon_b": {
+   "colour": [
+    1,
+    1,
+    1
+   ]
+  },
+  "sign": {
+   "colour": [
+    0.075,
+    0.068,
+    0.062
+   ],
+   "rough": 0.6
+  }
+ },
+ "triangles": 2500,
+ "lod_triangles": null,
+ "variants": 3,
+ "tags": [],
+ "approved": true
+}
