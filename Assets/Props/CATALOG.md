@@ -89,3 +89,4 @@ One row per finished prop (`/prop build` adds it). Status: built = exported on `
 | Street_StopSign | red Japanese stop triangle on a post; shared Street sheet | side roads without signals, no spots chosen yet | 3 x 1 x 9.1 | 1 | 116 | built | 2026-12-24 |
 | Street_Bench_Wood | wooden bench on concrete legs; shared Street sheet | pavements and parks, no spots chosen yet | 6 x 2.3 x 2.9 | 1 | 156 | built | 2026-12-24 |
 | Street_Bench_Stone | dark stone bench in one piece; shared Street sheet | pavements and parks, no spots chosen yet | 6 x 1.9 x 1.5 | 1 | 88 | built | 2026-12-24 |
+| Palm_Tree | coconut palm, V1 soft bend, V2 leaning far, V3 tall, + LOD, PBR | Yuhi Beach and the coast road, no spots chosen yet | 24.3-24.6 wide x 30.1-41.0 | 4 | 986 (LOD 296) | built | 2026-12-24 |

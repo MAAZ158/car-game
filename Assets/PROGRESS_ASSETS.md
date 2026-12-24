@@ -3,6 +3,19 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — Palm_Tree built (branch `props`)
+**Done**
+- `Palm_Tree`: coconut palm for the beach after Maaz's photos, three shapes, each with a light version for far away. Look approved by Maaz, exported.
+
+**Tested**
+- Factory builds: RESULT PASS for all three and their LODs, 986 and 296 triangles. All six FBX files were imported again: parts, size and UVs are right.
+
+**Problems**
+- Number and places are open: question in `ASK_BEFORE_IMPORT.md`.
+- Not tested in Roblox or on a phone. The private words check was skipped: `.claude/guard-private.txt` is missing on this PC.
+
+**Previews:** `Previews/2026-12-24_palm-tree/`. **Next:** the owner's answer on the beach.
+
 ## 2026-12-24 — Six street models built (branch `props`)
 **Done**
 - `Street_TrafficLight`, `Street_StopSign`, `Street_BusStop`, `Street_BusSign`, `Street_Bench_Wood` and `Street_Bench_Stone` after Maaz's pictures. They share one texture sheet (`_Street/`). Look approved by Maaz, exported.

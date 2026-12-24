@@ -1,0 +1,24 @@
+{
+  "name": "Palm_Tree",
+  "notes": "coconut palm for the beach after Maaz's photos: ringed trunk with a thick foot, long arching fronds, green coconuts. V1 soft bend, V2 leaning far, V3 tall and nearly straight.",
+  "kind": "foliage",
+  "size_m": [[6.9, 6.5, 9.4], [6.9, 6.8, 8.4], [6.8, 6.4, 11.5]],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {"name": "Trunk", "material": "bark", "collision": "hull"},
+    {"name": "Branches", "material": "bark", "collision": "none"},
+    {"name": "Leaves", "material": "leaves", "collision": "none"},
+    {"name": "Coconuts", "material": "nut", "collision": "none"}
+  ],
+  "materials": {
+    "bark": {"texture": "Palm_Bark.png", "colour": [0.5, 0.42, 0.33], "rough": [0.8, 0.95], "normal": 0.8},
+    "leaves": {"texture": "Palm_Leaves.png", "alpha": true, "colour": [0.35, 0.5, 0.16], "rough": [0.65, 0.85], "normal": 0.25},
+    "nut": {"colour": [0.50, 0.56, 0.18]}
+  },
+  "triangles": 2000,
+  "lod_triangles": 500,
+  "variants": 3,
+  "tags": ["Tree", "Palm"],
+  "approved": true
+}

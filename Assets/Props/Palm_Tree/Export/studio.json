@@ -1,0 +1,89 @@
+{
+ "prop": "Palm_Tree",
+ "files": [
+  "Palm_Tree_V1.fbx",
+  "Palm_Tree_V2.fbx",
+  "Palm_Tree_V3.fbx"
+ ],
+ "lod_files": [
+  "Palm_Tree_V1_LOD.fbx",
+  "Palm_Tree_V2_LOD.fbx",
+  "Palm_Tree_V3_LOD.fbx"
+ ],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "Tree",
+  "Palm"
+ ],
+ "parts": {
+  "Trunk": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    128,
+    107,
+    84
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Palm_Bark.png",
+    "NormalMap": "Palm_Bark_Normal.png",
+    "RoughnessMap": "Palm_Bark_Rough.png"
+   }
+  },
+  "Branches": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    128,
+    107,
+    84
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Palm_Bark.png",
+    "NormalMap": "Palm_Bark_Normal.png",
+    "RoughnessMap": "Palm_Bark_Rough.png"
+   }
+  },
+  "Leaves": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    89,
+    128,
+    41
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Palm_Leaves.png",
+    "NormalMap": "Palm_Leaves_Normal.png",
+    "RoughnessMap": "Palm_Leaves_Rough.png",
+    "AlphaMode": "Transparency"
+   },
+   "DoubleSided": true
+  },
+  "Coconuts": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    128,
+    143,
+    46
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Palm_Tree_Palette.png",
+    "NormalMap": "Palm_Tree_Palette_Normal.png",
+    "RoughnessMap": "Palm_Tree_Palette_Rough.png"
+   }
+  }
+ }
+}
