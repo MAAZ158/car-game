@@ -52,8 +52,10 @@ root.Name = "DealRoom"
 root.Parent = workspace
 -- Plot space as in BuildDealerships: x across, z from the street (-60) to the back (60), y 0 = the finished ground floor, 0.3 above the plot
 local base = CFrame.new(marker.Position.X, marker.Position.Y - 0.75 + 0.3, marker.Position.Z) * marker.CFrame.Rotation
-local CREAM, STONE, BRONZE, DARK = Color3.fromRGB(226, 214, 194), Color3.fromRGB(205, 188, 162), Color3.fromRGB(92, 66, 38), Color3.fromRGB(38, 36, 36)
-local GLOW, SPOT = Color3.fromRGB(255, 199, 117), Color3.fromRGB(255, 224, 186)
+local CREAM, STONE, BRONZE, DARK = Color3.fromRGB(218, 198, 166), Color3.fromRGB(198, 176, 144), Color3.fromRGB(92, 66, 38), Color3.fromRGB(38, 36, 36)
+local GLOW, SPOT = Color3.fromRGB(255, 170, 80), Color3.fromRGB(255, 196, 128)
+-- Values that suit the game's bright night (ExposureCompensation 1): lamps over the cars, lamps for the whole room, share of the models' own lamps
+local CAR_LAMP, ROOM_LAMP, MODEL_LAMPS, SHINE = 0.5, 0.2, 0.35, 0.03
 local made, missing = { parts = 0, models = 0, lights = 0, cars = 0 }, {}
 local M = Enum.Material
 local function put(name: string, size: Vector3, cf: CFrame, color: Color3, mat: Enum.Material, more: { [string]: any }?)
@@ -92,6 +94,11 @@ local function model(name: string, x, y, z, look: Vector3)
 	end
 	local m, at = src:Clone(), Vector3.new(x, y, z)
 	m:PivotTo(base * CFrame.lookAt(at, at + look))
+	for _, l in m:GetDescendants() do
+		if l:IsA("Light") then
+			l.Brightness *= MODEL_LAMPS
+		end
+	end
 	m.Parent = root
 	made.models += 1
 	return m
@@ -149,10 +156,10 @@ for n = 1, 2 do
 	local y, roof = TOP[n], TOP[n + 1] - 1 -- floor top, ceiling
 	-- Floor. Upstairs it is open over the escalators: x -33..-19, z 2..20
 	if n == 1 then
-		box("Floor", -52, y - 1, -50, 0, y, 30, CREAM, M.Marble, { Reflectance = 0.08 })
+		box("Floor", -52, y - 1, -50, 0, y, 30, CREAM, M.Marble, { Reflectance = SHINE })
 	else
 		for _, f in { { -52, -50, 0, 2 }, { -52, 2, -33, 20 }, { -19, 2, 0, 20 }, { -52, 20, 0, 30 } } do
-			box("Floor", f[1], y - 1, f[2], f[3], y, f[4], CREAM, M.Marble, { Reflectance = 0.08 })
+			box("Floor", f[1], y - 1, f[2], f[3], y, f[4], CREAM, M.Marble, { Reflectance = SHINE })
 		end
 		for _, r in { { -33.4, 2, -33, 20 }, { -19, 2, -18.6, 20 }, { -33.4, 1.6, -18.6, 2 } } do -- glass railing with a bronze edge
 			box("Railing", r[1], y, r[2], r[3], y + 3.4, r[4], Color3.new(1, 1, 1), M.Glass, PANE)
@@ -196,10 +203,10 @@ for n = 1, 2 do
 	for _, c in { { -11, -42, NORTH, WEST }, { -41, -42, NORTH, EAST }, { -7.4, 18, WEST, SOUTH }, { -44.6, 18, EAST, SOUTH } } do
 		model("Deal_Platform_V1", c[1], y, c[2], c[3])
 		display(c[1], y + 1, c[2], c[4])
-		lamp("SpotLight", c[1], roof - 0.3, c[2], 24, 1.6)
+		lamp("SpotLight", c[1], roof - 0.3, c[2], 24, CAR_LAMP)
 	end
 	for _, z in { -32, -8, 22 } do -- soft light for the whole room
-		lamp("PointLight", -26, roof - 3, z, 34, 0.7)
+		lamp("PointLight", -26, roof - 3, z, 34, ROOM_LAMP)
 	end
 	-- Lounges: teal on the left as you walk in, cognac on the right. Upstairs only the left one
 	for _, l in if n == 1 then { { -6.5, false }, { -45.5, true } } else { { -6.5, false } } do
@@ -231,7 +238,7 @@ for n = 1, 2 do
 	model("Deal_CeilingRing", -26, roof - 4.286, -28, SOUTH)
 	-- Round floor design: a bronze ring with white marble inside
 	for i, r in { 10.25, 10 } do
-		put("RoundFloor", Vector3.new(0.06 * i, r * 2, r * 2), CFrame.new(-26, y + 0.03 * i, -28) * CFrame.Angles(0, 0, math.pi / 2), if i == 1 then BRONZE else Color3.fromRGB(240, 234, 224), if i == 1 then M.Metal else M.Marble,
+		put("RoundFloor", Vector3.new(0.06 * i, r * 2, r * 2), CFrame.new(-26, y + 0.03 * i, -28) * CFrame.Angles(0, 0, math.pi / 2), if i == 1 then BRONZE else Color3.fromRGB(232, 218, 194), if i == 1 then M.Metal else M.Marble,
 			{ Shape = Enum.PartType.Cylinder, CanCollide = false, CastShadow = false })
 	end
 end

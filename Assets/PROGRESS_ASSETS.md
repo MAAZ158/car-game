@@ -3,6 +3,53 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — D1: test room of the dealership interior on plot 28 (branch `map-v2`)
+- **Before:** the owner confirmed that M4f was saved. Backup: `2026-12-24_D1_before.rbxm` (`Dealerships` and `City.Plots` with the marker).
+- **Statue:** `"approved": true`, final build PASS (2,863 triangles), exported and pushed to `props` (`feccf53`).
+- **Import:** `ImportDealKit.luau` (new) puts the nine models into `ServerStorage.DealKit`, sizes as in the notes, all surfaces with their texture pack.
+  **The blossom picture uploaded by itself stayed blank and opaque** on the cards. The copy that came with the FBX works, so the script uses that one. Two unused private uploads are left in the account (that picture set, a second copy of the statue).
+- **Built:** `BuildDealRoom.luau`: 39 models, 8 show cars, 148 plain parts, 14 lamps, missing: nothing. The room has 645 parts (411 of them in the show cars) and about 57,500 triangles: models 26,545, show cars about 29,300, plain parts about 1,700. Whole map: 173,854 parts.
+- **Too bright at first:** with the given values the marble glared white at night, because the game's night has `ExposureCompensation` 1 and a bright ambient light. Final values after two tries, all at the top of `BuildDealRoom.luau` (the marble inside the round floor is further down):
+
+  | Value | Before | Final |
+  |---|---|---|
+  | `CREAM` (floor, ceiling) | 226, 214, 194 | 218, 198, 166 |
+  | `STONE` (walls) | 205, 188, 162 | 198, 176, 144 |
+  | Marble inside the round floor | 240, 234, 224 | 232, 218, 194 |
+  | `GLOW` (lines at the foot of the walls) | 255, 199, 117 | 255, 170, 80 |
+  | `SPOT` (lamp colour) | 255, 224, 186 | 255, 196, 128 |
+  | `CAR_LAMP` | 1.6 | 0.5 |
+  | `ROOM_LAMP` | 0.7 | 0.2 |
+  | `MODEL_LAMPS` (new: share of the lamps inside the models) | 1 | 0.35 |
+  | `SHINE` (floor `Reflectance`) | 0.08 | 0.03 |
+
+  Light panels: strength 1 and tint as given, they look right.
+
+| Check | Result |
+|---|---|
+| Walk: door, round the reception, both lounges, desk opening, behind the art wall | PASS, no invisible walls. Between a sofa and the side glass there are only 2 studs, too narrow to walk through |
+| Sofas | PASS on all four sofas, one seat each: the player sits, faces the table and gets up with a jump |
+| Escalators | PASS: 6.2 s up and 6.2 s down standing still, floor 2 walked round, both lanes run and jumped on. Nobody flung, stuck or fallen |
+| Show cars | PASS: wheels on the platforms, no prompts |
+| One player joins | PASS: got plot D12; 35 plots are left in the game |
+| Errors | None from the room. `PlayerDots` messages and the `203785492` picture warning as before; `[VehicleService] no model for car BoltMini` twice, from the player's saved data, not from the room |
+
+- **Frame rate** (PC, playtest, night, Studio in front, 5 s each; Studio stops at 60):
+
+  | View | Level 3 | Level 21 |
+  |---|---|---|
+  | Entrance, looking in | 60 fps, 7.2 ms | 60 fps, 11.9 ms |
+  | Floor 2 | 60 fps, 7.4 ms | 60 fps, 13.6 ms |
+  | Street, 80 away | 60 fps, 7.5 ms | 60 fps, 12.0 ms |
+
+- **For the map Claude:**
+  - Roblox's own marble on floor and ceiling has strong white veins, busier than in the plan.
+  - At the very lowest graphics level, where Roblox draws no lamps, the room looks cold and purple. At level 3 it is warm (picture 09). Watch for it on the phone.
+  - The plot's blank white street sign (`City.Signs.DealerSign`) glares at night and hides part of the front. Not touched.
+- **Not tested:** phone, second player. `RESTORE = true` was not run.
+
+**Previews:** `Previews/2026-12-24_deal-room/` 01–09. **Next:** the owner saves the place and walks through the room on the phone.
+
 ## 2026-12-24 — Map M4f: the whole of Shinbaya (branch `map-v2`)
 - **Before:** the owner confirmed that the tower lights were saved. Backup: `2026-12-24_M4f_before.rbxm`.
 - **Look first:** all 1,293 footprints, 329 lamps and the lattice tower's plot. Three spots were taken, so these are **left out** (list `SKIP` at the top of `BuildShinbaya.luau`):
