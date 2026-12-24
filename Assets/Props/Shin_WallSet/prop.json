@@ -1,0 +1,6 @@
+{"name": "Shin_WallSet", "notes": "Wall clutter: V1 air conditioning units on brackets, V2 drain pipe that repeats, V3 posters (our own pictures); every variant carries a poster or sticker", "kind": "hard",
+ "size_m": [[2.4, 0.5, 1.8], [0.2, 0.2, 4.0], [2.0, 0.01, 1.5]], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "sheet", "collision": "box"}, {"name": "Posters", "material": "posters", "collision": "none"}],
+ "materials": {"sheet": {"texture": "Shin_WallSet_Colours.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0},
+               "posters": {"texture": "Shin_WallSet_Posters.png", "alpha": true, "colour": [1, 1, 1], "rough": 0.5}},
+ "triangles": 250, "lod_triangles": null, "variants": 3, "tags": ["shinbaya", "wall"], "approved": true}

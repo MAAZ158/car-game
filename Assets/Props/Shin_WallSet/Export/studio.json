@@ -1,0 +1,54 @@
+{
+ "prop": "Shin_WallSet",
+ "files": [
+  "Shin_WallSet_V1.fbx",
+  "Shin_WallSet_V2.fbx",
+  "Shin_WallSet_V3.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "shinbaya",
+  "wall"
+ ],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": false,
+   "SurfaceAppearance": {
+    "ColorMap": "Shin_WallSet_Colours.png",
+    "NormalMap": "Shin_WallSet_Colours_Normal.png",
+    "RoughnessMap": "Shin_WallSet_Colours_Rough.png",
+    "MetalnessMap": "Shin_WallSet_Colours_Metal.png"
+   }
+  },
+  "Posters": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shin_WallSet_Posters.png",
+    "NormalMap": "Shin_WallSet_Posters_Normal.png",
+    "RoughnessMap": "Shin_WallSet_Posters_Rough.png",
+    "AlphaMode": "Transparency"
+   },
+   "DoubleSided": true
+  }
+ }
+}

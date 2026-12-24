@@ -27,6 +27,16 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 
 **Next**
 - Maaz makes Shin_Subway, Shin_Capsule, Street_PostBox, Street_Scooter.
+## 2026-12-25 — Shin_WallSet built with /quick (branch `props`)
+**Done**
+- `Shin_WallSet`: V1 two air conditioning units on wall brackets, V2 drain pipe with clamps that repeats, V3 five posters of our own pictures (night city, wave, blossom, noodles, fox mask). Parts Body (box) and Posters (alpha).
+
+**Tested**
+- Factory build: RESULT PASS, 248 / 54 / 4 triangles (limits 250 / 60 / 4). Fixed on the way: over the limit once, the two units did not touch (STOP). A fan guard pattern was tried and dropped (looked wrong).
+
+**Next**
+- More props from the list.
+
 ## 2026-12-25 — Rail_Track built with /quick (branch `props`)
 **Done**
 - `Rail_Track`: elevated two-track railway. V1 deck piece 11.2 m (track beds with sleepers, rails, parapets, overhead line), V2 portal of two pillars beside an 18 m street, V3 side platform with roof, glass room and stairs. Parts Body (precise) and Neon (blue).
