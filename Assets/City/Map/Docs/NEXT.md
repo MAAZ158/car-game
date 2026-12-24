@@ -1,5 +1,7 @@
 # NEXT: N1: lanes and courtyards between the buildings of Shinbaya. About 25 minutes
 
+**If N1 is already done and in the progress log: go on with `Docs/NEXT_N2.md`, and after that `Docs/NEXT_N3.md`.**
+
 Written by the owner's map Claude, 25 Dec 2026. The owner approved the plan (`Assets/Previews/2026-12-25_shinbaya-lanes-plan/`). This builds the yellow lanes and paves the coloured courtyards. **Not yet:** train, parking garage, courts, store, props; their models come first.
 
 ## Rules
@@ -23,5 +25,5 @@ The script measures the ground itself: highest point across the lane plus 0.12. 
 ## Finish
 Screenshots in `Assets/Previews/2026-12-25_shinbaya-lanes/`: drift yard, lane between two towers by night, tower legs, one mouth, from above. File → Save (ask the owner). Entry in `Assets/PROGRESS_ASSETS.md`, one line in `MAP_WORKFLOW.md`, commit, push to `map-v2`. Report.
 
-## For later
-N2: lamps, vending machines, phone booths, power poles, food carts, cherry trees, cones and tyre walls from the finished props. N3: garage, store, courts. N4: railway track, then the train.
+## After this
+`Docs/NEXT_N2.md` (bring in the models), then `Docs/NEXT_N3.md` (place them). One at a time: save, commit and push after each. N4 later: the railway.
