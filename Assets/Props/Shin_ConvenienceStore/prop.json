@@ -1,9 +1,119 @@
-{"name": "Shin_ConvenienceStore", "notes": "Small 24-hour shop: warm glass front with shelves as a picture, two lit bands (the map script colours Neon_A and Neon_B), blank sign, no words", "kind": "hard",
- "size_m": [15.7, 11.2, 5.0], "pivot": "foot", "front": "-Y",
- "parts": [{"name": "Body", "material": "sheet", "collision": "box"}, {"name": "Shelves", "material": "shelves", "collision": "none"},
-           {"name": "Windows", "material": "warm", "collision": "none", "neon": true}, {"name": "Neon_A", "material": "neon_a", "collision": "none", "neon": true},
-           {"name": "Neon_B", "material": "neon_b", "collision": "none", "neon": true}, {"name": "Sign", "material": "sign", "collision": "none"}],
- "materials": {"sheet": {"texture": "Shinbaya_Sheet.png", "colour": [1, 1, 1], "normal": 0.5},
-               "shelves": {"texture": "Shin_ConvenienceStore_Shelves.png", "colour": [1, 1, 1], "rough": 0.3},
-               "warm": {"colour": [1, 0.8392, 0.6275]}, "neon_a": {"colour": [1, 1, 1]}, "neon_b": {"colour": [1, 1, 1]}, "sign": {"colour": [0.1, 0.1, 0.11], "rough": 0.5}},
- "triangles": 1800, "lod_triangles": null, "variants": 1, "tags": ["shinbaya", "shop"], "approved": true}
+{
+ "name": "Shin_ConvenienceStore",
+ "notes": "Small 24-hour shop: warm glass front with shelves as a picture, two lit bands (the map script colours Neon_A and Neon_B), blank sign, no words",
+ "kind": "hard",
+ "size_m": [
+  15.7,
+  11.2,
+  5.0
+ ],
+ "pivot": "foot",
+ "front": "-Y",
+ "parts": [
+  {
+   "name": "Body",
+   "material": "sheet",
+   "collision": "box"
+  },
+  {
+   "name": "Shelves",
+   "material": "shelves",
+   "collision": "none"
+  },
+  {
+   "name": "Windows",
+   "material": "warm",
+   "collision": "none",
+   "neon": true
+  },
+  {
+   "name": "Neon_A",
+   "material": "neon_a",
+   "collision": "none",
+   "neon": true
+  },
+  {
+   "name": "Neon_B",
+   "material": "neon_b",
+   "collision": "none",
+   "neon": true
+  },
+  {
+   "name": "Sign",
+   "material": "sign",
+   "collision": "none"
+  },
+  {
+   "name": "Glass",
+   "material": "glass",
+   "collision": "none"
+  }
+ ],
+ "materials": {
+  "sheet": {
+   "texture": "Shinbaya_Sheet.png",
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "normal": 0.5
+  },
+  "shelves": {
+   "texture": "Shin_ConvenienceStore_Shelves.png",
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "rough": 0.3
+  },
+  "warm": {
+   "colour": [
+    1,
+    0.8392,
+    0.6275
+   ]
+  },
+  "neon_a": {
+   "colour": [
+    1,
+    1,
+    1
+   ]
+  },
+  "neon_b": {
+   "colour": [
+    1,
+    1,
+    1
+   ]
+  },
+  "sign": {
+   "colour": [
+    0.1,
+    0.1,
+    0.11
+   ],
+   "rough": 0.5
+  },
+  "glass": {
+   "texture": "Shin_ConvenienceStore_Glass.png",
+   "alpha": true,
+   "colour": [
+    1,
+    1,
+    1
+   ],
+   "rough": 0.05
+  }
+ },
+ "triangles": 1800,
+ "lod_triangles": null,
+ "variants": 1,
+ "tags": [
+  "shinbaya",
+  "shop"
+ ],
+ "approved": true
+}

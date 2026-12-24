@@ -3,6 +3,13 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-25 — Shin_ConvenienceStore: real shop inside (branch `props`)
+**Done**
+- Owner: "add details inside the shop". The front is now clear glass (new Glass part) with a room behind: floor, ceiling with nine light panels, three shelf units with goods, wall shelf, counter and till, back wall picture.
+
+**Tested**
+- Factory build: RESULT PASS, 505 of 1,800 triangles; Shinbaya limits checked. Look render: shop visible through the glass (the preview draws the glass speckled).
+
 ## 2026-12-25 — Shin_ConvenienceStore built with /quick (branch `props`)
 **Done**
 - `Shin_ConvenienceStore`: one-storey 24-hour shop on the shared Shinbaya sheet, built like Shin_DepartmentStore: glass front with the shop inside as a picture, two lit bands (Neon_A, Neon_B), blank Sign, roof units, back door. No words.

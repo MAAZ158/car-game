@@ -93,6 +93,24 @@
     "NormalMap": "Shin_ConvenienceStore_Palette_Normal.png",
     "RoughnessMap": "Shin_ConvenienceStore_Palette_Rough.png"
    }
+  },
+  "Glass": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shin_ConvenienceStore_Glass.png",
+    "NormalMap": "Shin_ConvenienceStore_Glass_Normal.png",
+    "RoughnessMap": "Shin_ConvenienceStore_Glass_Rough.png",
+    "AlphaMode": "Transparency"
+   },
+   "DoubleSided": true
   }
  }
 }
