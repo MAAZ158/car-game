@@ -19,7 +19,7 @@ Written by the owner's map Claude, 24 Dec 2026. **The friend's Claude Code can w
 - [ ] `Road_CurveMirror` orange round traffic mirror on a post, for Kirigaoka's tight corners | 0.9 × 0.4 × 3.0 | 300
 - [ ] `Road_Gantry` steel arch with two large blank signs, V1 over 18 m, V2 on one post | 18.5 × 0.8 × 7.5 / 6.0 × 0.8 × 7.0 | 1,200 / 600
 - [x] `Race_Gate` start and finish arch, blank banner, neon edge, free width 18 m, free height 6 m | 20.0 × 1.2 × 8.0 | 1,500
-- [ ] `Race_TyreWall` stacked tyres, red and white, joins end to end | 2.4 × 0.6 × 1.2 | 500
+- [x] `Race_TyreWall` stacked tyres, red and white, joins end to end | 2.4 × 0.6 × 1.2 | 500
 
 ## 2. City streets
 - [ ] `Street_GuardRail` pavement railing for pedestrians, joins end to end | 2.0 × 0.1 × 0.8 | 120

@@ -3,6 +3,16 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — Race_TyreWall built with /quick (branch `props`)
+**Done**
+- `Race_TyreWall`: 2.4 x 0.6 x 1.2 m, four stacks of three red and white tyres, joins end to end, one Body part (box collision).
+
+**Tested**
+- Factory build: RESULT PASS, 448 of 500 triangles. Look render: blotchy pattern replaced by plain colours, middle tyres made thinner once.
+
+**Next**
+- More props from the list.
+
 ## 2026-12-24 — Road_Barrier built with /quick (branch `props`)
 **Done**
 - `Road_Barrier`: plastic barrier, 2.0 x 0.5 x 0.8 m, five red and white blocks, joins end to end, one Body part (box collision).

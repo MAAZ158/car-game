@@ -1,0 +1,4 @@
+{"name": "Race_TyreWall", "notes": "Four stacks of three red and white tyres, joins end to end", "kind": "hard", "size_m": [2.4, 0.6, 1.2], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "sheet", "collision": "box"}],
+ "materials": {"sheet": {"texture": "Race_TyreWall_Colours.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}},
+ "triangles": 500, "lod_triangles": null, "variants": 1, "tags": ["race", "barrier"], "approved": true}

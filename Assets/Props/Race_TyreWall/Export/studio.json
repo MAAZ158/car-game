@@ -1,0 +1,34 @@
+{
+ "prop": "Race_TyreWall",
+ "files": [
+  "Race_TyreWall.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "race",
+  "barrier"
+ ],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Race_TyreWall_Colours.png",
+    "NormalMap": "Race_TyreWall_Colours_Normal.png",
+    "RoughnessMap": "Race_TyreWall_Colours_Rough.png",
+    "MetalnessMap": "Race_TyreWall_Colours_Metal.png"
+   }
+  }
+ }
+}
