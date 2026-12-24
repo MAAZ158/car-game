@@ -27,6 +27,45 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-24 — New dealerships, step 3 of 7: buildings and garages on all 36 plots, with the switch (branch `dealership-v2`)
+**Done**
+- New `DealershipKit.luau`: at server start it builds a dealership on each of the 36 plots from `ServerStorage.DealKit`, in the style of its district
+  (about 3 s, one plot per frame). A plot is given out only when its building is finished.
+- **Switch:** `Config.Dealership.New`. Pushed as `false` (= old dealerships). With `true` the old ones, the 36 street signs and 72 poles
+  move to `ServerStorage.OldDealerships` while the server runs; nothing in the place is changed. No `DealKit`: warning, old ones stay.
+- **Free plot:** no lamps, empty name sign, dark glass, closed doors. **Claimed:** doors open, lamps, name on the roof, ground floor interior.
+  **Owner leaves:** everyone in the room stands up and is put on the pavement, then it goes dark. The garage door closes once no car and no player is inside.
+- `DealershipService`: `GetPlotBase`, four fixed spots for moved cars, plot ids as numbers or texts. `ShopService`: new origin.
+  `DevPanelService`: teleport takes text ids. `UpgradeService`: the garage sign's text was squeezed flat (the old sign too), fixed.
+- Test room and light beam removed with `RESTORE = true`; plot 28 has its old dealership, tag and sign back.
+- Lamps and City light lines: 170, 95, 60 is still golden yellow close up. Second try **150, 70, 38** is warm orange: kept (`Config.Dealership.LampColor`).
+- Backup before: `car-game-backups/2026-12-24_D5_step3_before.rbxm`.
+
+**Tested** (playtests in CarGame_MapV2)
+
+| Check | Result |
+|---|---|
+| 36 plots | PASS: right style everywhere (Neon 6, Japanese 9, Lodge 7, Barn 7, City 4, Harbour 3), 39 parts each when free, nothing of the map inside the rooms |
+| Join, own dealership, terminal | PASS: garage list and contract board open at the new terminal, 8 studs from the start point |
+| Car out and stored again | PASS with the Aurex Zenith (longest, 16.9) |
+| Colour shop, in and out | PASS with the Aurex Zenith, twice in, once out, nothing touched, turning circle limited to the car's own; Customize opens |
+| Spots for moved cars | PASS: free on all 36 plots, cars stand level. Two first-choice spots were inside the colour shop and were replaced |
+| Leave | PASS: room emptied and dark; garage door waits for a stranger's car inside; a sitting visitor ends up on the pavement (first try failed, fixed) |
+| Join again; old, new, old, new | PASS: cars, upgrades and displays identical in every session |
+| Old dealerships | PASS: 36 with signs and poles, shop in the same place, car out and stored |
+| Studio closed and opened again | PASS: one plot of each of the six styles, marble, garage and art wall not grey |
+
+The driving was scripted (the car was steered by a test script, not by keys). The leave test used a kick with one player.
+
+**Problem in the map, not in this step: plot D19 (Hanamori).** Its street climbs along the plot and lies 2 to 4 studs above the ground in front of the
+garage; the only ramp is in front of the lane (x 0 to 15). A car leaving the garage got stuck at the kerb. Same with the old dealership. For the map Claude.
+
+**Not there yet with the switch on:** show cars and lock signs (step 4), upper floors and escalators (step 5), staff (step 6). What a player bought stays saved.
+
+**Not tested:** phone, two real players, frame rate with many claimed plots.
+
+**Next:** a short phone look, then step 4. Pictures: `Assets/Previews/2026-12-24_dealerships-step3/`.
+
 ## 2026-12-24 — New dealerships, step 2 of 7: the missing outsides and the second escalator (branch `dealership-v2`)
 **Done**
 - The 13 missing models are uploaded (private) and in `ServerStorage.DealKit` of CarGame_MapV2: Lodge, Barn, City and Harbour (ground floor,

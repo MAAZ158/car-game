@@ -99,6 +99,7 @@ function UpgradeService.Signs(player: Player)
 		local gui = Instance.new("SurfaceGui")
 		gui.Name = "GarageSign"
 		gui.Face = Enum.NormalId.Front -- the bay header's road side (-Z)
+		gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud -- the default squeezes 800 x 600 onto the plate
 		gui.PixelsPerStud = 40
 		gui.LightInfluence = 0
 		local t = Instance.new("TextLabel")

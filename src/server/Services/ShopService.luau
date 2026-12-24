@@ -102,17 +102,15 @@ end
 -- Builds the owner's shop if they bought it and it isn't standing on their current plot.
 function ShopService.Build(player: Player)
 	local data = DataService.GetData(player)
-	local spot1 = DealershipService.GetPlotPart(player, "DisplaySpot1")
-	if not data or not spot1 or not data.Dealership.Upgrades.Shop then
+	local base, plot = DealershipService.GetPlotBase(player)
+	if not data or not base or not plot or not data.Dealership.Upgrades.Shop then
 		return
 	end
-	local plot = spot1.Parent :: Model
 	local b = built[player]
 	if b and b.plot == plot and b.model.Parent then
 		return
 	end
 	ShopService.Clear(player)
-	local base = spot1.CFrame * CFrame.new(43, -0.5, 32) -- BuildDealerships' plot frame (y 0 = ground)
 	local m = Instance.new("Model")
 	m.Name = "CustomShop"
 	m:SetAttribute("ShopOwner", player.UserId)
