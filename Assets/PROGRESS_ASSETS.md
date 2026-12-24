@@ -17,6 +17,15 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 
 **Next**
 - Maaz makes Shin_Subway, Shin_Capsule, Street_PostBox, Street_Scooter.
+## 2026-12-25 — Rail_Track built with /quick (branch `props`)
+**Done**
+- `Rail_Track`: elevated two-track railway. V1 deck piece 11.2 m (track beds with sleepers, rails, parapets, overhead line), V2 portal of two pillars beside an 18 m street, V3 side platform with roof, glass room and stairs. Parts Body (precise) and Neon (blue).
+
+**Tested**
+- Factory build: RESULT PASS, 232 / 88 / 500 triangles (limits 500 / 300 / 2,500). Fixed on the way: wires, blue lines and stair rail did not touch (STOP). Look render: concrete made plain once.
+
+**Next**
+- More props from the list.
 
 ## 2026-12-25 — Shin_ConvenienceStore: no glass pane (branch `props`)
 **Done**

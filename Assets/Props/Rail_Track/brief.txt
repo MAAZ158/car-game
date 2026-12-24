@@ -1,0 +1,3 @@
+Elevated railway for two tracks: V1 straight deck piece 11.2 m that repeats (underside at its z 0), V2 portal of two pillars beside an 18 m street carrying it 8.4 m up, V3 side platform with roof, glass room and stairs down to the street.
+Over and beside city streets.
+7.3 wide deck, underside 8.4 above the street; 500 / 300 / 2,500 triangles.

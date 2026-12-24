@@ -1,0 +1,5 @@
+{"name": "Rail_Track", "notes": "Elevated two-track railway: V1 deck piece 11.2 m (underside at z 0, set it 8.4 m up), V2 pillar portal over an 18 m street, V3 side platform with roof and stairs", "kind": "hard",
+ "size_m": [[7.36, 11.2, 6.5], [21.4, 2.0, 8.4], [5.1, 11.2, 13.7]], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "sheet", "collision": "precise"}, {"name": "Neon", "material": "neon", "collision": "none", "neon": true}],
+ "materials": {"sheet": {"texture": "Rail_Track_Colours.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "neon": {"colour": [0.24, 0.55, 1.0]}},
+ "triangles": 2500, "lod_triangles": null, "variants": 3, "tags": ["rail", "street"], "approved": true}
