@@ -42,11 +42,6 @@
    "name": "Sign",
    "material": "sign",
    "collision": "none"
-  },
-  {
-   "name": "Glass",
-   "material": "glass",
-   "collision": "none"
   }
  ],
  "materials": {
@@ -96,16 +91,6 @@
     0.11
    ],
    "rough": 0.5
-  },
-  "glass": {
-   "texture": "Shin_ConvenienceStore_Glass.png",
-   "alpha": true,
-   "colour": [
-    1,
-    1,
-    1
-   ],
-   "rough": 0.05
   }
  },
  "triangles": 1800,

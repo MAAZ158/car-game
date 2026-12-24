@@ -3,6 +3,13 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-25 — Shin_ConvenienceStore: no glass pane (branch `props`)
+**Done**
+- Owner: "the glass is weird". The see-through pane drew speckled; it is removed (Glass part gone), the frames stay and the shop is seen straight through.
+
+**Tested**
+- Factory build: RESULT PASS, 498 of 1,800 triangles. Look render: clean, shop visible.
+
 ## 2026-12-25 — Shin_ConvenienceStore: real shop inside (branch `props`)
 **Done**
 - Owner: "add details inside the shop". The front is now clear glass (new Glass part) with a room behind: floor, ceiling with nine light panels, three shelf units with goods, wall shelf, counter and till, back wall picture.
