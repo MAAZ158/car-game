@@ -55,7 +55,7 @@ function Alerts.Init(c)
 	end)
 	Remotes.CarSpawned.OnClientEvent:Connect(function(info)
 		if typeof(info) == "table" then
-			Alerts.Add("🚗", ("%s car spotted: %s"):format(tostring(info.rarity), tostring(info.name or "a car")))
+			Alerts.Add("🚗", "Car spotted: " .. tostring(info.name or "a car"))
 		end
 	end)
 	Remotes.StealAlert.OnClientEvent:Connect(function(info)

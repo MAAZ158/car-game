@@ -37,7 +37,7 @@ local TEMPLATE = {
 		BiggestSteal = 0, BiggestStealCar = "", TimePlayed = 0 },
 	Daily = { GivenAt = 0, Set = {}, Seen = {} }, -- Set = { { Id, Progress, Done } }; Seen[slot][key] = true (dedupe)
 	EverOwned = {}, -- [ModelId] = os.time() first owned (Car Collection)
-	-- Customization shop colours bought, per category: [tostring(palette index)] = true (string keys: a DataStore
+	-- Car colours bought (ShopService), per category: [tostring(palette index)] = true (string keys: a DataStore
 	-- can't save an array with holes). A car's look is its record's Customization = { [category] = index }.
 	Colours = { Paint = {}, Rims = {}, Underglow = {}, Headlight = {} },
 }
@@ -108,7 +108,7 @@ local function fillTestSave(data)
 	end
 	table.sort(ids)
 	data.Cash, data.HasPickedBeginner = 10_000_000, true
-	data.Dealership.Upgrades = { Garage = #u.Garage.Sizes - 1, Floors = u.MaxFloors, Displays = u.MaxFloors * u.DisplaysPerFloor, Staff = true, Shop = true }
+	data.Dealership.Upgrades = { Garage = #u.Garage.Sizes - 1, Floors = u.MaxFloors, Displays = u.MaxFloors * u.DisplaysPerFloor, Staff = true }
 	for i = 1, u.MaxFloors * u.DisplaysPerFloor do
 		local uuid = HttpService:GenerateGUID(false)
 		data.Cars[uuid] = carRecord(ids[(i - 1) % #ids + 1], false)
@@ -209,7 +209,7 @@ function DataService.Derive(data)
 	up.Garage = math.clamp(math.floor(tonumber(up.Garage) or 0), 0, #u.Garage.Sizes - 1)
 	up.Floors = math.clamp(math.floor(tonumber(up.Floors) or 1), 1, u.MaxFloors)
 	up.Displays = math.clamp(math.floor(tonumber(up.Displays) or u.StartDisplays), u.StartDisplays, up.Floors * u.DisplaysPerFloor)
-	up.Staff, up.Shop = up.Staff == true, up.Shop == true
+	up.Staff = up.Staff == true
 	data.Dealership.GarageSize = u.Garage.Sizes[up.Garage + 1]
 	data.Dealership.DisplaySlots = up.Displays
 	local seen = {}

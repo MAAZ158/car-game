@@ -44,9 +44,8 @@ local function render()
 		if e.holdLeft then
 			table.insert(extra, e.why or "")
 		end
-		text.Text = ('<b>%s</b> <font color="#%s">%s</font>%s\n%s stored · drive %s studs%s'):format(
-			car and car.Name or e.carId, (Ui.RARITY[car and car.Rarity or ""] or Color3.new(1, 1, 1)):ToHex(),
-			car and car.Rarity or "", tag, Ui.money(e.storedCash or 0), Ui.commas(e.collectDistance or 0),
+		text.Text = ('<b>%s</b>  ·  %s%s\n%s stored · drive %s studs%s'):format(
+			car and car.Name or e.carId, Ui.money(car and car.BaseValue or 0), tag, Ui.money(e.storedCash or 0), Ui.commas(e.collectDistance or 0),
 			if #extra > 0 then "  ·  " .. table.concat(extra, " · ") else "")
 		local spawnHere = Ui.rowButton(row, 1, 0.32, "Spawn here 💎\nComing soon", Ui.GREY)
 		spawnHere.Name = "SpawnHere"

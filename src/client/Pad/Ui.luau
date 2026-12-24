@@ -5,10 +5,6 @@ Ui.BG = Color3.fromRGB(14, 12, 24)
 Ui.CARD = Color3.fromRGB(32, 26, 52)
 Ui.ACCENT = Color3.fromRGB(0, 200, 255)
 Ui.GREY = Color3.fromRGB(70, 70, 80)
-Ui.RARITY = {
-	Stock = Color3.fromRGB(200, 200, 200), Street = Color3.fromRGB(80, 200, 255), Sport = Color3.fromRGB(120, 255, 120),
-	Super = Color3.fromRGB(200, 120, 255), Hyper = Color3.fromRGB(255, 190, 40),
-}
 
 function Ui.commas(n: number): string
 	local s = tostring(math.floor(n))

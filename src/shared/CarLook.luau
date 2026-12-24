@@ -1,7 +1,7 @@
 -- Car looks (PHASE9_PLAN.md §5): body paint, rim, underglow and headlight colours from Config.Customize.Palette.
 -- look = { Paint = i?, Rims = i?, Underglow = i?, Headlight = i? }: palette indexes, nil = the car's default colour
--- (its model's own; underglow = the rarity glow). Purely visual: no stat, earning or value reads it.
--- The server paints every spawned car and display copy; the shop's live preview runs the same code on the owner's
+-- (its model's own; underglow = none). Purely visual: no stat, earning or value reads it.
+-- The server paints every spawned car and display copy; the paint panel's live preview runs the same code on the owner's
 -- screen only.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -72,7 +72,7 @@ function CarLook.Apply(model: Model, look: { [string]: number? }?)
 		local parts = wheel:FindFirstChild("Parts")
 		local part = parts and parts:FindFirstChild("Rim")
 		if part then
-			-- default: the template's own rim (mesh cars), else the shop's default rim colour
+			-- default: the template's own rim (mesh cars), else the default rim colour
 			local own = wheels and wheels:FindFirstChild(wheel.Name)
 			own = own and own:FindFirstChild("Parts") and own.Parts:FindFirstChild("Rim")
 			part.Color = colour("Rims", if own then own.Color else Config.Customize.DefaultRim)
@@ -82,6 +82,9 @@ function CarLook.Apply(model: Model, look: { [string]: number? }?)
 		for _, name in names do
 			local p, d = body:FindFirstChild(name), template.Body:FindFirstChild(name)
 			if p and d then
+				if category == "Underglow" then -- a car glows only with a glow its owner bought
+					p.Transparency = if palette[l[category] or 0] then d.Transparency else 1
+				end
 				local c = colour(category, d:GetAttribute("NeonColor"))
 				p:SetAttribute("NeonColor", c) -- LightingController colours the part (bright at night, dimmed by day)
 				local spot = p:FindFirstChildWhichIsA("SpotLight")

@@ -95,7 +95,7 @@ end
 
 local function show(o)
 	offer = o
-	panel.Title.Text = ("%s · %s"):format(o.name, o.rarity or "")
+	panel.Title.Text = o.name
 	panel.Price.Text = money(o.price)
 	local lines = { ("Seller: %s · value %s"):format(o.seller, money(o.value)) }
 	if not o.yours then

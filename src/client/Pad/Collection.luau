@@ -1,8 +1,9 @@
 -- SORA Car Collection app (PHASE8_PLAN.md §9): every CarCatalog car, cheapest first. Cars you've ever owned show in
--- full (picture, rarity, stats, value); the rest are black silhouettes with "???". EverOwned comes from the server.
+-- full (picture, value, stats); the rest are black silhouettes with "???". EverOwned comes from the server.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CarCatalog = require(ReplicatedStorage.Shared.CarCatalog)
+local CarLook = require(ReplicatedStorage.Shared.CarLook)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Ui = require(script.Parent.Ui)
 
@@ -39,6 +40,7 @@ local function picture(car): ViewportFrame
 				d:Destroy()
 			end
 		end
+		CarLook.Apply(model) -- the plain look: no underglow
 		model.Parent = view
 		local cf, size = model:GetBoundingBox()
 		local camera = Instance.new("Camera")
@@ -53,11 +55,16 @@ local function picture(car): ViewportFrame
 	return view
 end
 
+-- Takes the pictures out of the page before it is cleared (by this or the next app): they are built only once.
+function Collection.Hide()
+	for _, view in pictures do
+		view.Parent = nil
+	end
+end
+
 local function render()
 	local page = ctx.page
-	for _, view in pictures do
-		view.Parent = nil -- keep the pictures; the rows are rebuilt
-	end
+	Collection.Hide() -- the rows are rebuilt
 	Ui.clear(page)
 	local n = 0
 	for _, car in cars do
@@ -76,14 +83,13 @@ local function render()
 		view.Position = UDim2.fromOffset(6, 4)
 		view.ImageColor3 = if have then Color3.new(1, 1, 1) else Color3.new(0, 0, 0) -- silhouette
 		view.Parent = row
-		local color = (Ui.RARITY[car.Rarity] or Color3.new(1, 1, 1)):ToHex()
 		if have then
-			text.Text = ('<b>%s</b>  <font color="#%s">%s</font>  ·  %s\n<font size="15">%d km/h · 0-100 %.1f s · handling %d · braking %d · %d kg · drift %d</font>'):format(
-				car.Name, color, car.Rarity, Ui.money(car.BaseValue), car.TopSpeed, car.Acceleration, car.Handling,
+			text.Text = ('<b>%s</b>  ·  %s\n<font size="15">%d km/h · 0-100 %.1f s · handling %d · braking %d · %d kg · drift %d</font>'):format(
+				car.Name, Ui.money(car.BaseValue), car.TopSpeed, car.Acceleration, car.Handling,
 				car.Braking, car.Weight, car.DriftAbility)
 		else
-			text.Text = ('<b>???</b>  <font color="#%s">%s</font>\n<font size="15">Stats: ???  ·  own one to reveal it</font>'):format(
-				color, car.Rarity)
+			text.Text = ('<b>???</b>  ·  %s\n<font size="15">Stats: ???  ·  own one to reveal it</font>'):format(
+				Ui.money(car.BaseValue))
 		end
 	end
 end

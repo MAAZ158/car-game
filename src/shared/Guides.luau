@@ -1,6 +1,6 @@
 -- SORA Guide app content (PHASE9_PLAN.md §1): one topic per page, very simple English for every age.
 -- Numbers are never typed into the text: {Path:format} tokens are filled from Config (or {Cars.Id.Field} from
--- CarCatalog) when a page opens, so retuning Config updates the guides. Formats: money, time (seconds -> "2 minutes"),
+-- CarCatalog, or {Value.Name} from CarValue) when a page opens, so retuning Config updates the guides. Formats: money, time (seconds -> "2 minutes"),
 -- clock (seconds -> "2:00"), hours, days, pct (0.025 -> "2.5%"), x (5 -> "5x"), n (1,234); none = as is.
 -- Bump a topic's Version when its text changes: players see "New" on it until they open it again.
 -- Diagram: drawn by the client (Pad/Guide.luau). Soon: a teaser line; the page shows "Coming soon".
@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local CarCatalog = require(ReplicatedStorage.Shared.CarCatalog)
+local CarValue = require(ReplicatedStorage.Shared.CarValue)
 
 local NEW = Config.Dealership.New
 local Guides = {}
@@ -50,11 +51,11 @@ Guides.Topics = {
 		"Finish one and you get paid right away.",
 		"New challenges come {Daily.Length:time} after you got the last ones.",
 	} },
-	{ Id = "Collection", Version = 1, Tab = "Start", Icon = "🏆", Title = "Car Collection", Color = GOLD, Diagram = "rarities", Steps = {
+	{ Id = "Collection", Version = 2, Tab = "Start", Icon = "🏆", Title = "Car Collection", Color = GOLD, Diagram = "values", Steps = {
 		"Every car you have ever owned goes into your collection.",
 		"Cars you haven't owned yet are a dark shape with ???.",
 		"Win a bid, steal, buy or wreck a Hot car to get new ones.",
-		"Rarer cars are harder to find. Can you collect them all?",
+		"Expensive cars are harder to find. Can you collect them all?",
 	} },
 
 	-- 🚗 Cars
@@ -65,10 +66,10 @@ Guides.Topics = {
 		"Bid with your cash. Each new bid must be at least {Spawn.MinBidStep:money} more.",
 		"The top bid wins and only the winner pays. Or... steal it!",
 	} },
-	{ Id = "Stealing", Version = 1, Tab = "Cars", Icon = "🔓", Title = "Stealing", Color = PINK, Diagram = "unlock", Steps = {
+	{ Id = "Stealing", Version = 2, Tab = "Cars", Icon = "🔓", Title = "Stealing", Color = PINK, Diagram = "unlock", Steps = {
 		"Walk up to a car and press F to steal it.",
 		"A bar appears. Press when the marker is in the green zone. You need {Steal.UnlockHitsNeeded:n} hits in {Steal.MaxUnlockPresses:n} tries.",
-		"Rarer cars have a smaller green zone. Hyper is really hard!",
+		"Expensive cars have a smaller green zone. The most expensive ones are really hard!",
 		"Someone driving? Stay close on foot. When they go slow for {Steal.JackHoldTime:time}, you can break in.",
 		"Missed? Wait {Steal.RetryCooldown:time} to try that car again.",
 	} },
@@ -79,11 +80,11 @@ Guides.Topics = {
 		"Find your stolen car standing still? Press Take back to get it at once.",
 		"If the thief doesn't deliver it in time, it comes back to your garage.",
 	} },
-	{ Id = "Delivering", Version = 1, Tab = "Cars", Icon = "🏁", Title = "Delivering", Color = GREEN, Steps = {
+	{ Id = "Delivering", Version = 2, Tab = "Cars", Icon = "🏁", Title = "Delivering", Color = GREEN, Steps = {
 		"A stolen car is Hot. Everyone can see it on the map.",
 		"Drive it into your own garage to keep it.",
 		"Your garage takes it only {Steal.DealershipLockTime:time} after you stole it.",
-		"A player's car must arrive within {Steal.DeliverTime:time} ({Steal.DeliverTimeRare:time} for Super and Hyper), or it goes home.",
+		"A player's car must arrive within {Steal.DeliverTime:time} ({Steal.DeliverTimeRare:time} if it's worth {Value.Expensive:money}+), or it goes home.",
 		"You can't sell a stolen car for {Economy.StolenSellHold:time} after you deliver it.",
 	} },
 	{ Id = "Protection", Version = 1, Tab = "Cars", Icon = "🛡️", Title = "Purchase protection", Color = CYAN, Steps = {
@@ -95,12 +96,12 @@ Guides.Topics = {
 	} },
 
 	-- 🚨 Chases
-	{ Id = "Chases", Version = 1, Tab = "Chases", Icon = "🚓", Title = "Chases", Color = RED, Diagram = "chase", Steps = {
-		"Stealing a player's car (or a Super or Hyper) starts a chase. The owner picks a car and joins.",
+	{ Id = "Chases", Version = 2, Tab = "Chases", Icon = "🚓", Title = "Chases", Color = RED, Diagram = "chase", Steps = {
+		"Stealing a player's car (or any car worth {Value.Expensive:money}+) starts a chase. The owner picks a car and joins.",
 		"Players nearby can join for {Chase.JoinWindow:time}. Press J to join.",
 		"The stolen car has {Chase.StolenCarHP:n} HP. Each hard ram takes {Chase.DamagePerHit:n} HP.",
 		"At 0 HP the top rammer gets the car. Then the owner has a last chance: {Chase.OwnerHitsToRecover:n} rams wins it back!",
-		"Chasers have {Chase.MaxDuration:time}. For Super and Hyper, the owner keeps chasing until the end.",
+		"Chasers have {Chase.MaxDuration:time}. Expensive cars ({Value.Expensive:money}+) give the owner {Steal.DeliverTimeRare:time} to chase.",
 	} },
 	{ Id = "Contracts", Version = 1, Tab = "Chases", Icon = "📦", Title = "Contracts", Color = GOLD, Diagram = "contracts", Steps = {
 		"Press G at your garage to see the contracts.",
@@ -111,9 +112,9 @@ Guides.Topics = {
 	} },
 
 	-- 💰 Money
-	{ Id = "Earnings", Version = 1, Tab = "Money", Icon = "💵", Title = "Car earnings", Color = GREEN, Diagram = "earnings", Steps = {
+	{ Id = "Earnings", Version = 2, Tab = "Money", Icon = "💵", Title = "Car earnings", Color = GREEN, Diagram = "earnings", Steps = {
 		"Your cars make cash while you play, even in your garage.",
-		"Rarer cars make more. Every {CarEarnings.Tick:time} they add a bit.",
+		"Expensive cars make more. Every {CarEarnings.Tick:time} they add a bit.",
 		"To collect, drive that car far in one go. A bar above the car shows how far.",
 		"Each car can only hold so much, so collect often!",
 		"If your car is stolen, its cash goes with it.",
@@ -152,10 +153,10 @@ Guides.Topics = {
 			else "Hire staff in Upgrades: a reception desk and {Staff.Count:n} staff members.",
 		"Visitors press Pick a car at your desk. A staff member walks them to the car, even upstairs!",
 	} },
-	-- Version 2: the shop is built (step E).
-	{ Id = "Shop", Version = 2, Tab = "Dealership", Icon = "🎨", Title = "Customization shop", Color = PINK, Steps = {
-		"Buy your customization shop in SORA → My Dealership → Upgrades. It's built next to your showroom.",
-		"Drive one of your cars inside and press Customize at the kiosk.",
+	-- Version 3: painting moved from its own shop into the garage.
+	{ Id = "Shop", Version = 3, Tab = "Dealership", Icon = "🎨", Title = "Paint your car", Color = PINK, Steps = {
+		"Park one of your cars in your garage. Press Customize to paint it, or Store to put it away.",
+		"A new car has no underglow. Pick a glow colour to turn it on.",
 		"Pick a colour for the body, rims, underglow or headlights. You see it on your car first!",
 		"Each colour costs {Customize.ColourPrice:money}, just once. Then use it on all your cars for free.",
 		"Looks only: no extra speed or value. A sold or stolen car goes back to its normal look.",
@@ -209,12 +210,12 @@ local FORMATS: { [string]: (number) -> string } = {
 	clock = function(v) return ("%d:%02d"):format(v // 60, v % 60) end,
 }
 
--- The value at "A.B.C" in Config ("Cars.Id.Field": CarCatalog), or nil.
+-- The value at "A.B.C" in Config ("Cars.Id.Field": CarCatalog, "Value.Name": CarValue), or nil.
 function Guides.Value(path: string): any
 	local node: any = Config
 	local parts = path:split(".")
-	if parts[1] == "Cars" then
-		node = CarCatalog
+	if parts[1] == "Cars" or parts[1] == "Value" then
+		node = if parts[1] == "Cars" then CarCatalog else CarValue
 		table.remove(parts, 1)
 	end
 	for _, key in parts do

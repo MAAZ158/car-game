@@ -350,6 +350,7 @@ local function build(carId: string, cframe: CFrame, ownerUserId: number?, state:
 
 	local model = template:Clone()
 	CarLook.AddRims(model) -- before A-Chassis starts: it welds them to the wheels
+	CarLook.Apply(model) -- no underglow until its owner puts one on
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic -- always streams in whole
 	model:SetAttribute("CarId", carId)
 	model:SetAttribute("OwnerUserId", ownerUserId)
@@ -433,8 +434,8 @@ local function build(carId: string, cframe: CFrame, ownerUserId: number?, state:
 	return model
 end
 
--- Paints a car (customization shop colours, CarLook) and saves the look on the model as Look<Category> attributes,
--- so its owner's shop preview can put it back. look nil = the default look.
+-- Paints a car (ShopService colours, CarLook) and saves the look on the model as Look<Category> attributes,
+-- so its owner's preview can put it back. look nil = the default look.
 function VehicleService.ApplyLook(model: Model, look: { [string]: number? }?)
 	for _, category in CarLook.Categories do
 		model:SetAttribute("Look" .. category, look and look[category])

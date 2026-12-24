@@ -1,4 +1,4 @@
--- The reception desk's "Pick a car" menu (StaffService): the cars on show in that dealership (name, rarity, floor,
+-- The reception desk's "Pick a car" menu (StaffService): the cars on show in that dealership (name, value, floor,
 -- price if for sale). Tapping one asks the server for a staff member to walk you there; the server checks it all.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -106,7 +106,7 @@ local function show(menu)
 		row.Parent = list
 		Instance.new("UICorner", row).CornerRadius = UDim.new(0, 8)
 		text(row, "Name", UDim2.fromScale(0.04, 0.08), UDim2.fromScale(0.6, 0.48), Color3.new(1, 1, 1)).Text =
-			("%s · %s"):format(car.name, car.rarity or "")
+			("%s · %s"):format(car.name, money(car.value))
 		text(row, "Floor", UDim2.fromScale(0.04, 0.58), UDim2.fromScale(0.6, 0.34), Color3.fromRGB(170, 180, 210),
 			Enum.Font.Gotham).Text = ("Floor %d"):format(car.floor)
 		local tag = text(row, "Sale", UDim2.fromScale(0.62, 0.2), UDim2.fromScale(0.35, 0.6),

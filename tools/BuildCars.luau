@@ -27,10 +27,7 @@ local STYLE = {
 	NyxSpectre = { color = Color3.fromRGB(25, 25, 35), length = 16, height = 1.3 },
 	AurexZenith = { color = Color3.fromRGB(235, 235, 240), length = 16.5, height = 1.2 },
 }
-local RARITY_GLOW = {
-	Stock = Color3.fromRGB(230, 230, 230), Street = Color3.fromRGB(60, 255, 120), Sport = Color3.fromRGB(0, 170, 255),
-	Super = Color3.fromRGB(170, 60, 255), Hyper = Color3.fromRGB(255, 200, 40),
-}
+local GLOW = Color3.fromRGB(230, 230, 230) -- the same on every car; CarLook hides it until the owner buys a glow
 
 local TUNE_PATCH = [==[
 -- [car game] per-car values from CarCatalog stats, set as attributes by VehicleService before the car is parented.
@@ -261,7 +258,7 @@ for id, car in CarCatalog do
 		addMesh(m, style, seatCF, function(p, color, spot)
 			light(p, nil, nil, color, spot)
 		end)
-		light("Underglow", Vector3.new(4.2, 0.15, L - 2), Vector3.new(0, -0.35, 0), RARITY_GLOW[car.Rarity])
+		light("Underglow", Vector3.new(4.2, 0.15, L - 2), Vector3.new(0, -0.35, 0), GLOW)
 		m:SetAttribute("CarId", id)
 		m.PrimaryPart = m.DriveSeat
 		m.Parent = folder
@@ -279,7 +276,7 @@ for id, car in CarCatalog do
 	light("HeadlightR", Vector3.new(1.4, 0.4, 0.2), Vector3.new(2.6, 2.0, -L / 2 - 0.1), Color3.fromRGB(255, 245, 220), true)
 	light("TaillightL", Vector3.new(1.4, 0.4, 0.2), Vector3.new(-2.6, 2.0, L / 2 + 0.1), Color3.fromRGB(255, 30, 40))
 	light("TaillightR", Vector3.new(1.4, 0.4, 0.2), Vector3.new(2.6, 2.0, L / 2 + 0.1), Color3.fromRGB(255, 30, 40))
-	light("Underglow", Vector3.new(4.2, 0.15, L - 2), Vector3.new(0, -0.35, 0), RARITY_GLOW[car.Rarity])
+	light("Underglow", Vector3.new(4.2, 0.15, L - 2), Vector3.new(0, -0.35, 0), GLOW)
 
 	m:SetAttribute("CarId", id)
 	m.PrimaryPart = m.DriveSeat

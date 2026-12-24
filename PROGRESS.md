@@ -27,6 +27,22 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-25 — Paint in the garage, rarities hidden (branch `garage-paint`, task garage-paint-1)
+**Done**
+- **Paint in the garage:** the customization shop building and its SORA upgrade are gone (no refunds). Your own car parked in your garage now shows two buttons, **Store** and **Customize**. Own cars no longer store themselves when you drive in; stolen cars still do. Underglow is off until you apply one.
+- **Rarities hidden:** menus, signs, alerts, guide and challenges show value or price instead. No glow on spawned cars. Spawn alerts show the car's name, with a bigger entrance for rarer cars. Market filters by price range, Collection sorts by value.
+- New check `tools/TestRarityText.luau`; it fails on a planted rarity word.
+- Fixed on the way: the Collection app broke when opened a second time.
+
+**Tested** (CarGame_MapV2, solo and 2 players)
+- Preview, buy and apply in all 4 tabs (4 × $500, exactly); a second car used a bought colour for free; closing or driving off restores the real look.
+- Refused outside the garage, while moving, and for another player's car. The other player sees no buttons.
+- A stolen car still stores on delivery. No rarity word in SORA, the new-player pick or the market boards on either screen.
+
+**Not tested:** real phones (button positions only measured in the simulator).
+
+**Next:** the owner saves the place and tries it on a phone.
+
 ## 2026-12-25 — New dealerships merged into `map-v2` and switched on
 **Done**
 - The owner's big test on phones (STOP 2) was good. `dealership-v2` is merged into `map-v2`, with no conflicts.

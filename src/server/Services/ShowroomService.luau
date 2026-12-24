@@ -19,6 +19,15 @@ local PadService = require(script.Parent.PadService)
 
 local ShowroomService = {}
 
+local function money(n: number): string
+	local s = tostring(math.floor(n))
+	repeat
+		local k
+		s, k = s:gsub("^(%d+)(%d%d%d)", "%1,%2")
+	until k == 0
+	return "$" .. s
+end
+
 -- Set by ListingService: the car uuid and price of this display's for-sale listing, or nil (its own model replaces ours).
 ShowroomService.IsListed = nil :: ((player: Player, slot: number) -> (string?, number?))?
 
@@ -52,7 +61,7 @@ local function board(model: Model, record)
 	t.RichText = true
 	t.Font = Enum.Font.GothamBold
 	t.TextColor3 = Color3.new(1, 1, 1)
-	t.Text = ("%s · %s\n<font color=\"#aab0c8\">On show</font>"):format(car and car.Name or "Car", record.Rarity or "")
+	t.Text = ("%s · %s\n<font color=\"#aab0c8\">On show</font>"):format(car and car.Name or "Car", money(record.BaseValue))
 	t.Parent = gui
 	Instance.new("UICorner", t)
 	gui.Parent = model
@@ -94,7 +103,7 @@ function ShowroomService.Render(player: Player)
 	end
 end
 
--- The cars on the owner's built displays: { slot, name, rarity, floor, price (nil unless for sale) } (StaffService).
+-- The cars on the owner's built displays: { slot, name, value, floor, price (nil unless for sale) } (StaffService).
 function ShowroomService.Displayed(player: Player): { { [string]: any } }
 	local data = DataService.GetData(player)
 	local rows = {}
@@ -107,7 +116,7 @@ function ShowroomService.Displayed(player: Player): { { [string]: any } }
 		local record = uuid and data.Cars[uuid]
 		if record and ShowroomService.Marker(player, slot) then
 			local car = CarCatalog[record.ModelId]
-			table.insert(rows, { slot = slot, name = car and car.Name or "Car", rarity = record.Rarity, price = price,
+			table.insert(rows, { slot = slot, name = car and car.Name or "Car", value = record.BaseValue, price = price,
 				floor = math.ceil(slot / Config.Upgrades.DisplaysPerFloor) })
 		end
 	end

@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CarCatalog = require(ReplicatedStorage.Shared.CarCatalog)
+local CarValue = require(ReplicatedStorage.Shared.CarValue)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 
 local player = Players.LocalPlayer
@@ -70,7 +71,7 @@ local function build(): ScreenGui
 		Instance.new("UICorner", card).CornerRadius = UDim.new(0.04, 0)
 
 		label(card, car.Name, UDim2.fromScale(0.9, 0.12), UDim2.fromScale(0.05, 0.04), true)
-		label(card, car.Rarity, UDim2.fromScale(0.9, 0.07), UDim2.fromScale(0.05, 0.16)).TextColor3 = Color3.fromRGB(170, 170, 190)
+		label(card, "Value: " .. CarValue.Money(car.BaseValue), UDim2.fromScale(0.9, 0.07), UDim2.fromScale(0.05, 0.16)).TextColor3 = Color3.fromRGB(170, 170, 190)
 		local stats = label(card, ("Top speed: %d km/h\n0-100: %.1f s\nHandling: %d/10\nBraking: %d/10\nWeight: %d kg\nDrift: %d/10"):format(
 			car.TopSpeed, car.Acceleration, car.Handling, car.Braking, car.Weight, car.DriftAbility),
 			UDim2.fromScale(0.86, 0.5), UDim2.fromScale(0.07, 0.26))

@@ -104,7 +104,7 @@ local function open(cars)
 					else ("  🛡️ %dh %dm left"):format(left // 3600, left % 3600 // 60)
 			end
 			-- Second line: car earnings stored in it and the drive that collects them.
-			local b = textButton(row, ("%s  (%s)%s\n%s stored · drive %s studs"):format(car.Name, car.Rarity, tag,
+			local b = textButton(row, ("%s  (%s)%s\n%s stored · drive %s studs"):format(car.Name, money(car.BaseValue), tag,
 				money(entry.storedCash or 0), commas(entry.collectDistance or 0)), rowHeight,
 				if entry.stolen then Color3.fromRGB(110, 25, 35) else Color3.fromRGB(40, 25, 65))
 			b.Name = "Spawn"
@@ -300,15 +300,23 @@ local function build()
 	fit()
 end
 
--- Only your own dealership's garage and contract prompts are usable; the server marks each with its owner.
+-- Only your own dealership's prompts are usable; the server marks each with its owner. Store and Customize also wait
+-- for "Ready": your car is parked in the garage.
+local OWNER_PROMPTS = { GaragePrompt = true, ContractPrompt = true, StorePrompt = true, CustomizePrompt = true }
 local function watchPrompt(prompt: Instance)
-	if not prompt:IsA("ProximityPrompt") or (prompt.Name ~= "GaragePrompt" and prompt.Name ~= "ContractPrompt") then
+	if not prompt:IsA("ProximityPrompt") or not OWNER_PROMPTS[prompt.Name] then
 		return
 	end
+	local atCar = prompt.Name == "StorePrompt" or prompt.Name == "CustomizePrompt"
 	local function refresh()
-		prompt.Enabled = prompt:GetAttribute("OwnerUserId") == player.UserId
+		prompt.Enabled = prompt:GetAttribute("OwnerUserId") == player.UserId and prompt:GetAttribute("Ready") ~= false
+			and not (atCar and player:GetAttribute("Painting"))
+	end
+	if atCar then -- they sit right behind the open paint panel: a tap on a colour could store the car
+		player:GetAttributeChangedSignal("Painting"):Connect(refresh)
 	end
 	prompt:GetAttributeChangedSignal("OwnerUserId"):Connect(refresh)
+	prompt:GetAttributeChangedSignal("Ready"):Connect(refresh)
 	refresh()
 end
 

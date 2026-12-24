@@ -20,7 +20,7 @@ local notes = {
 			"Upgrades: open SORA → My Dealership → Upgrades to make your garage bigger and add more displays.",
 			"Build up to 4 floors in your showroom, with glass escalators to ride up.",
 			"Hire staff: a reception desk where visitors pick a car, and a staff member walks them to it.",
-			"New customization shop: drive in and paint your body, rims, underglow and headlights. Buy a colour once, use it on all your cars.",
+			"Paint your cars: body, rims, underglow and headlights. Buy a colour once, use it on all your cars.",
 			"New Guide app in SORA: short how-to pages for everything in the game.",
 		},
 	},

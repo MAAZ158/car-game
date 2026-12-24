@@ -54,6 +54,8 @@ Five tiers (names are working names; may change):
 
 > Changed 2026-12-07 (Phase 3): the per-rarity **bid caps were removed**, replaced by **min bid = car value** (the car's `BaseValue`). Each new bid must beat the top bid by `Spawn.MinBidStep` and can't exceed the bidder's cash; there is no maximum.
 
+> Changed 2026-12-25: **rarity is hidden from players.** It stays in the code (spawn odds, unlock bar, heat classes), but no menu, sign, alert or guide names or colours it; players see the car's **value** instead. Price limits in guides and challenges come from `CarCatalog` at runtime. `tools/TestRarityText.luau` checks this. Spawned cars have no glow.
+
 - **Rarity** = car tier. **Heat** = race class. They are separate systems, linked only by: *a car's rarity decides which heat class it can race in.*
 - ⚠️ Use **fictional car brands/models**. No real brand names or logos (Roblox IP takedown risk).
 
@@ -62,7 +64,7 @@ Five tiers (names are working names; may change):
 ## 4. Random car spawns (bid-or-steal)
 
 1. A car spawns at a random spawn point in the city every **2–3 minutes** [TUNE]. Rarity is weighted (Stock common, Hyper rare).
-2. All players get an alert (iPad + on-screen) showing a **radius zone**, not the exact spot.
+2. All players get an alert (iPad + on-screen) showing a **radius zone**, not the exact spot. It shows only the car's name; the entrance animation is bigger for rarer cars.
 3. The **first player to reach the car** starts a **15-second countdown**.
 4. During the countdown, players **standing at the car** (small interaction range, not the general radius) can:
    - **Bid:** highest bid when the countdown ends buys the car legally. The **minimum bid is the car's value**; each new bid must beat the top bid by at least `Spawn.MinBidStep`, up to the bidder's cash (no maximum). Bidding and stealing need the player **on foot**. Bid money is removed from the game (money sink).
@@ -161,10 +163,12 @@ Five tiers (names are working names; may change):
 | Display slots | List more cars for sale at once |
 | Garage size | Store more cars |
 | Staff (receptionist / guides) | Greet visitors and guide them to cars for sale |
-| Detailing bay | Paint jobs, wraps, rims; raises a car's value |
 | Tuning bay | Performance upgrades within the car's heat class |
 | Repair bay | Repairs cars after chases |
 | Dealership decor | Cosmetic design (good Robux cosmetic) |
+
+### Painting cars (changed 2026-12-25)
+No shop building or upgrade: everyone paints in their **own garage**. Park your car inside and pick **Store** or **Customize**. The panel has Body, Rims, Underglow and Headlights (Wraps later) with a live preview. A colour is bought once per category and then works on all your cars. Underglow is off until you apply one. Looks only: value and speed don't change.
 
 ---
 
@@ -220,7 +224,7 @@ Own visual style: dark theme with neon/chrome accents (don't copy other games' v
 
 | App | Function |
 |---|---|
-| **Market** | All cars for sale on the server: price, rarity, protection badge, which dealership |
+| **Market** | All cars for sale on the server: price (filter by price range), value, protection badge, which dealership |
 | **Travel** | Fast travel to dealership spawn points (Robux) |
 | **Alerts** | Car spawn zones, "your car is being stolen", chase invites |
 | **Garage** | Owned cars, lock status, buy locks, spawn a car |

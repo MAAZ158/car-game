@@ -18,10 +18,6 @@ ContractController.Hot = {} :: { { number } }
 
 local HOT_COLOR = Color3.fromRGB(230, 100, 20)
 local NORMAL_COLOR = Color3.fromRGB(40, 25, 65)
-local RARITY_COLOR = { -- as on the chase car cards
-	Stock = Color3.fromRGB(200, 200, 200), Street = Color3.fromRGB(80, 200, 255), Sport = Color3.fromRGB(120, 255, 120),
-	Super = Color3.fromRGB(200, 120, 255), Hyper = Color3.fromRGB(255, 190, 40),
-}
 
 local gui: ScreenGui
 local board: Frame
@@ -113,7 +109,7 @@ local function showCars(index: number, cars, hot: boolean)
 	end)
 	for i, c in sorted do
 		local car = CarCatalog[c.carId]
-		local color = RARITY_COLOR[car and car.Rarity or ""] or Color3.new(1, 1, 1)
+		local color = Color3.fromRGB(80, 200, 255)
 		local card = Instance.new("TextButton")
 		card.Name = "Car_" .. c.uuid
 		card.LayoutOrder = i
@@ -138,11 +134,11 @@ local function showCars(index: number, cars, hot: boolean)
 		local name = label(card, car and car.Name or c.carId)
 		name.Size = UDim2.new(1, -12, 0.26, 0)
 		name.Position = UDim2.new(0, 6, 0.5, 2)
-		local rarity = label(card, car and car.Rarity or "?")
-		rarity.Font = Enum.Font.Gotham
-		rarity.TextColor3 = color
-		rarity.Size = UDim2.new(1, -12, 0.18, 0)
-		rarity.Position = UDim2.new(0, 6, 0.77, 2)
+		local value = label(card, "Value " .. money(car and car.BaseValue or 0))
+		value.Font = Enum.Font.Gotham
+		value.TextColor3 = color
+		value.Size = UDim2.new(1, -12, 0.18, 0)
+		value.Position = UDim2.new(0, 6, 0.77, 2)
 		card.Activated:Connect(function()
 			Remotes.TakeContract:FireServer(index, c.uuid)
 			hideBoard()
@@ -334,8 +330,8 @@ function ContractController.Start()
 		local target = state.points[state.next]
 		local d = root and Vector3.new(target.X - root.Position.X, 0, target.Z - root.Position.Z).Magnitude
 		local car = CarCatalog[state.carId]
-		hud.Text = ("%sContract %s · %s (%s)%s · checkpoint %d/%d%s"):format(if state.hot then "HOT " else "",
-			money(state.pay), car and car.Name or "?", car and car.Rarity or "?",
+		hud.Text = ("%sContract %s · %s%s · checkpoint %d/%d%s"):format(if state.hot then "HOT " else "",
+			money(state.pay), car and car.Name or "?",
 			if state.hp then (" · HP %d/%d"):format(state.hp, state.maxHp or 0) else "", state.next, #state.points,
 			if d then (" · %s studs"):format(commas(d)) else "")
 		local left = state.outUntil and math.max(0, math.ceil(state.outUntil - workspace:GetServerTimeNow()))

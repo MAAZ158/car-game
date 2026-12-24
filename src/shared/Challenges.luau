@@ -4,11 +4,11 @@
 --   Amount: add info.amount (studs, seconds, cash) instead of 1. Unit: how the app shows an amount.
 --   Filter(info): the event must also pass this. Unique: each info.key counts once (a steal's victim).
 --   Session: progress starts again every session ("in one session").
-local RANK = { Stock = 1, Street = 2, Sport = 3, Super = 4, Hyper = 5 }
+local CarValue = require(script.Parent.CarValue)
 
-local function rarityAtLeast(rank: number)
+local function worth(least: number)
 	return function(info): boolean
-		return (RANK[info.rarity] or 0) >= rank
+		return (info.value or 0) >= least
 	end
 end
 
@@ -24,8 +24,8 @@ local Challenges = {
 	{ Id = "JoinChase", Difficulty = "Easy", Text = "Join a chase", Events = { chaseJoin = true }, Goal = 1 },
 	{ Id = "VisitMarket", Difficulty = "Easy", Text = "Visit the Car Market", Events = { visitMarket = true }, Goal = 1 },
 	-- Medium
-	{ Id = "StealSport", Difficulty = "Medium", Text = "Steal a Sport car or better", Events = { steal = true }, Goal = 1,
-		Filter = rarityAtLeast(RANK.Sport), Unique = true },
+	{ Id = "StealSport", Difficulty = "Medium", Text = "Steal a car worth " .. CarValue.Money(CarValue.Good) .. "+", Events = { steal = true }, Goal = 1,
+		Filter = worth(CarValue.Good), Unique = true },
 	{ Id = "Hits5", Difficulty = "Medium", Text = "Land 5 chase hits", Events = { chaseHit = true }, Goal = 5 },
 	{ Id = "Deliver3", Difficulty = "Medium", Text = "Deliver 3 stolen cars", Events = { deliver = true }, Goal = 3 },
 	{ Id = "Contract3", Difficulty = "Medium", Text = "Complete 3 contracts", Events = { contract = true }, Goal = 3 },
@@ -37,8 +37,8 @@ local Challenges = {
 	{ Id = "BuyMarket", Difficulty = "Medium", Text = "Buy a car at the Car Market or a showroom", Events = { buy = true },
 		Goal = 1 },
 	-- Hard
-	{ Id = "StealSuper", Difficulty = "Hard", Text = "Steal a Super or Hyper car", Events = { steal = true }, Goal = 1,
-		Filter = rarityAtLeast(RANK.Super), Unique = true },
+	{ Id = "StealSuper", Difficulty = "Hard", Text = "Steal a car worth " .. CarValue.Money(CarValue.Expensive) .. "+", Events = { steal = true }, Goal = 1,
+		Filter = worth(CarValue.Expensive), Unique = true },
 	{ Id = "HotClean", Difficulty = "Hard", Text = "Finish a Hot contract without being wrecked",
 		Events = { contract = true }, Goal = 1, Filter = function(info): boolean
 			return info.hot == true

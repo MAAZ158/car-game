@@ -11,16 +11,16 @@ local NAMES = {
 	-- anywhere since Phase 8). fromPad: refresh SORA instead of opening the garage menu
 	"UnlistCar", -- C->S carUuid, fromPad?: take your listed car back to your garage
 	"GetMarketListings", -- C->S: SORA Market app (PadService)
-	"MarketListings", -- S->C { { id, carId, name, rarity, price, seller, where, pos, protection, protected, storedCash, yours } }
+	"MarketListings", -- S->C { { id, carId, name, price, seller, where, pos, protection, protected, storedCash, yours } }
 	"GetPadGarage", -- C->S: SORA Garage / My Dealership apps
 	"PadGarage", -- S->C { cars = garage rows (as OpenGarage, plus listPos, shown), home = Vector3?, maxListings, dealer }
 	"GetPadState", -- C->S: ask for PadState (sent on load too)
 	"PadState", -- S->C { settings (clamped, defaults filled), lastSeenUpdate, guideSeen, guideHint }
 	"SaveSettings", -- C->S settings table (unknown keys dropped, values clamped: Config.Settings)
 	"SeenUpdates", -- C->S patch note id: the Updates app was opened (clamped to the newest note)
-	"BuyUpgrade", -- C->S key ("Garage" | "Display" | "Floor" | "Staff" | "Shop"): the next step of a dealership upgrade
+	"BuyUpgrade", -- C->S key ("Garage" | "Display" | "Floor" | "Staff"): the next step of a dealership upgrade
 	"SetShowroom", -- C->S display number, carUuid?: put a stored car on one of your displays (nil: take it off)
-	"StaffMenu", -- S->C { owner = userId, name, cars = { { slot, name, rarity, floor, price? } } }: a reception desk's menu
+	"StaffMenu", -- S->C { owner = userId, name, cars = { { slot, name, value, floor, price? } } }: a reception desk's menu
 	"PickCar", -- C->S ownerUserId, display slot: a staff member walks you to that car (StaffService checks it all)
 	"ShopState", -- S->C { open, uuid, name, look = { [category] = index }, owned = data.Colours, price }: the shop panel
 	"BuyColour", -- C->S carUuid, category, palette index: buy the colour (once per category) and put it on the car
@@ -30,7 +30,7 @@ local NAMES = {
 	"GetProgress", -- C->S: the Profile, Collection and Daily Challenges apps ask on open
 	"Progress", -- S->C { stats, daily = { endsAt, set = { { id, progress, done } } }, everOwned = { [carId] = t } }
 	"Leaderboard", -- S->C { server = { { name, worth, you } }, global = { { rank, name, worth, you } }?, updatedAt? }
-	"ListingOffer", -- S->C { id, carId, rarity, price, seller, protected, storedCash, yours, warn }: a listed car's prompt
+	"ListingOffer", -- S->C { id, carId, price, value, seller, protected, storedCash, yours, warn }: a listed car's prompt
 	"BuyListedCar", -- C->S listingId, price: buy it (in person; the price must match)
 	"ContractBoard", -- S->C { offers = { { hot, length, pay, distance } }, cars = { { uuid, carId } }, capLeft, hotCapLeft, busy }
 	"TakeContract", -- C->S offer index, carUuid (the server keeps the offers; the car is one of yours, spawned at your garage)

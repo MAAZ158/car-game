@@ -1,9 +1,11 @@
--- World car spawns on the client: an alert banner per spawn (rarity, name, distance, countdown, top bid), a
+-- World car spawns on the client: an alert banner per spawn (the car's name; during its countdown also the time and top bid), a
 -- see-through ring on the ground at the alert zone (not the exact spot), and the bid panel, which shows while
 -- you're on foot next to the car during its countdown. The server checks every bid (CarSpawnService).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Debris = game:GetService("Debris")
 
 local CarReach = require(ReplicatedStorage.Shared.CarReach)
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -14,12 +16,9 @@ local Menus = require(script.Parent.Parent.Menus)
 local player = Players.LocalPlayer
 local SpawnAlertController = {}
 
-local RARITY_COLOR = {
-	Stock = Color3.fromRGB(200, 200, 200), Street = Color3.fromRGB(80, 200, 255), Sport = Color3.fromRGB(120, 255, 120),
-	Super = Color3.fromRGB(200, 120, 255), Hyper = Color3.fromRGB(255, 190, 40),
-}
+local RING_COLOR = Color3.fromRGB(80, 200, 255)
 
-type Entry = { info: any, banner: TextLabel, ring: BasePart, timeLeft: number?, at: number, topBid: number?,
+type Entry = { info: any, banner: TextLabel, holder: Frame, ring: BasePart, timeLeft: number?, at: number, topBid: number?,
 	topBidder: string?, minNext: number }
 local entries: { [number]: Entry } = {}
 
@@ -157,28 +156,88 @@ end
 local function remove(id: number)
 	local e = entries[id]
 	if e then
-		e.banner:Destroy()
+		e.holder:Destroy()
 		e.ring:Destroy()
 		entries[id] = nil
 	end
 end
 
+local function tween(inst: Instance, time: number, goal: { [string]: any }, style: Enum.EasingStyle?, delay: number?)
+	TweenService:Create(inst, TweenInfo.new(time, style or Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, delay or 0),
+		goal):Play()
+end
+
+-- The alert's entrance, bigger for a car that is harder to get (style 1..5, Config.AlertStyle): 1 slides in, 2 also
+-- pops, 3 also flashes white, 4 also gets a shine across it, 5 shines three times and flashes the screen softly.
+local function entrance(banner: TextLabel, style: number)
+	local calm = Settings.Get("LowEffects")
+	banner.Position = UDim2.fromScale(-1.3, 0)
+	tween(banner, 0.35 + style * 0.05, { Position = UDim2.new() }, if style >= 2 then Enum.EasingStyle.Back else nil)
+	if style >= 2 then
+		local scale = Instance.new("UIScale")
+		scale.Scale = 1 + style * 0.08
+		scale.Parent = banner
+		tween(scale, 0.5, { Scale = 1 }, nil, 0.35)
+	end
+	if style < 3 or calm then
+		return
+	end
+	local function cover(parent: Instance, transparency: number, time: number)
+		local f = Instance.new("Frame")
+		f.Name = "Flash"
+		f.Size = UDim2.fromScale(1, 1)
+		f.BackgroundColor3 = Color3.new(1, 1, 1)
+		f.BackgroundTransparency = transparency
+		f.Parent = parent
+		if parent == banner then
+			Instance.new("UICorner", f).CornerRadius = UDim.new(0, 8)
+		end
+		tween(f, time, { BackgroundTransparency = 1 })
+		Debris:AddItem(f, time)
+	end
+	cover(banner, 0.6 - style * 0.1, 0.9)
+	if style >= 4 then
+		banner.ClipsDescendants = true
+		for i = 1, if style >= 5 then 3 else 1 do
+			local shine = Instance.new("Frame")
+			shine.Name = "Shine"
+			shine.Size = UDim2.fromScale(0.12, 3)
+			shine.Position = UDim2.fromScale(-0.3, -1)
+			shine.Rotation = 20
+			shine.BackgroundColor3 = Color3.new(1, 1, 1)
+			shine.BackgroundTransparency = 0.45
+			shine.BorderSizePixel = 0
+			shine.Parent = banner
+			tween(shine, 0.7, { Position = UDim2.fromScale(1.3, -1) }, nil, 0.3 + i * 0.5)
+			Debris:AddItem(shine, 1.1 + i * 0.5)
+		end
+	end
+	if style >= 5 and list.Visible then
+		cover(gui, 0.65, 0.8)
+	end
+end
+
 local function onSpawned(info)
 	remove(info.id)
-	local color = RARITY_COLOR[info.rarity] or Color3.new(1, 1, 1)
+	local holder = Instance.new("Frame") -- keeps the banner's place in the list while it slides in
+	holder.BackgroundTransparency = 1
+	holder.Size = UDim2.new(1, 0, 0, 30)
+	holder.Parent = list
 	local banner = Instance.new("TextLabel")
 	banner.Name = "Spawn" .. info.id
-	banner.Size = UDim2.new(1, 0, 0, 30)
+	banner.Size = UDim2.fromScale(1, 1)
 	banner.BackgroundColor3 = Color3.fromRGB(20, 12, 32)
 	banner.BackgroundTransparency = 0.2
-	banner.TextColor3 = color
+	banner.TextColor3 = Color3.new(1, 1, 1)
 	banner.Font = Enum.Font.GothamBold
 	banner.TextScaled = true
-	banner.Parent = list
+	banner.Text = info.name
+	banner.Parent = holder
 	Instance.new("UICorner", banner).CornerRadius = UDim.new(0, 8)
 	local pad = Instance.new("UIPadding")
-	pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 8), UDim.new(0, 8)
+	pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 3), UDim.new(0, 3)
 	pad.Parent = banner
+	entrance(banner, Config.AlertStyle[info.rarity] or 1)
 
 	local ring = Instance.new("Part") -- client-only marker of the alert zone
 	ring.Name = "SpawnZone" .. info.id
@@ -186,12 +245,12 @@ local function onSpawned(info)
 	ring.Anchored, ring.CanCollide, ring.CanQuery, ring.CanTouch, ring.CastShadow = true, false, false, false, false
 	ring.Size = Vector3.new(0.4, info.radius * 2, info.radius * 2)
 	ring.CFrame = CFrame.new(info.zone + Vector3.new(0, 0.6, 0)) * CFrame.Angles(0, 0, math.pi / 2)
-	ring.Color = color
+	ring.Color = RING_COLOR
 	ring.Material = Enum.Material.ForceField
 	ring.Transparency = 0.3
 	ring.Parent = workspace
 
-	entries[info.id] = { info = info, banner = banner, ring = ring, at = os.clock(), minNext = info.minBid }
+	entries[info.id] = { info = info, banner = banner, holder = holder, ring = ring, at = os.clock(), minNext = info.minBid }
 end
 
 local function onCountdown(u)
@@ -209,13 +268,9 @@ local function refresh()
 	for _, e in entries do
 		e.ring.Transparency = if Settings.Get("SpawnAlerts") then 0.3 else 1
 	end
-	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local bidId: number? = nil
 	for id, e in entries do
-		local text = ("%s car spotted! %s"):format(e.info.rarity, e.info.name)
-		if root then
-			text ..= ("  ·  %d studs"):format((root.Position - e.info.zone).Magnitude)
-		end
+		local text = e.info.name
 		local left = e.timeLeft and math.max(0, e.timeLeft - (os.clock() - e.at))
 		if left then
 			text ..= ("  ·  %ds  ·  %s"):format(math.ceil(left),

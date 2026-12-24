@@ -101,7 +101,7 @@ function LightingController.Start()
 	local watched: { [Instance]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 	local function track(inst: Instance)
 		apply(inst, isNight())
-		if not watched[inst] then -- a car's underglow / headlight colour changes in the customization shop
+		if not watched[inst] then -- a car's underglow / headlight colour changes when painted
 			watched[inst] = true
 			inst:GetAttributeChangedSignal("NeonColor"):Connect(function()
 				apply(inst, isNight())

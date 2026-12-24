@@ -12,10 +12,6 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local player = Players.LocalPlayer
 local ChaseCutsceneController = {}
 
-local RARITY_COLOR = {
-	Stock = Color3.fromRGB(200, 200, 200), Street = Color3.fromRGB(80, 200, 255), Sport = Color3.fromRGB(120, 255, 120),
-	Super = Color3.fromRGB(200, 120, 255), Hyper = Color3.fromRGB(255, 190, 40),
-}
 local ORBIT_RADIUS, ORBIT_HEIGHT, ORBIT_DEGREES = 24, 9, 160
 
 local running: { chaseId: number }? = nil
@@ -96,14 +92,14 @@ local function choices(gui: ScreenGui, info, onPick: (string) -> ())
 		card.Parent = scroll
 		Instance.new("UICorner", card).CornerRadius = UDim.new(0, 10)
 		local stroke = Instance.new("UIStroke")
-		stroke.Color = RARITY_COLOR[car and car.Rarity or "Stock"] or Color3.new(1, 1, 1)
+		stroke.Color = Color3.fromRGB(80, 200, 255)
 		stroke.Thickness = if i == 1 then 3 else 1.5
 		stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 		stroke.Parent = card
 		local name = text(card, Enum.Font.GothamBold, UDim2.new(1, -12, 0.42, 0), UDim2.new(0, 6, 0.08, 0))
 		name.Text = car and car.Name or c.carId
 		local sub = text(card, Enum.Font.Gotham, UDim2.new(1, -12, 0.26, 0), UDim2.new(0, 6, 0.52, 0))
-		sub.Text = ("%s · %s"):format(car and car.Rarity or "?", money(car and car.BaseValue or 0))
+		sub.Text = "Value " .. money(car and car.BaseValue or 0)
 		sub.TextColor3 = stroke.Color
 		if i == 1 then
 			local auto = text(card, Enum.Font.GothamBlack, UDim2.new(1, -12, 0.18, 0), UDim2.new(0, 6, 0.79, 0))

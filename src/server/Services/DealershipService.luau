@@ -1,5 +1,6 @@
 -- Dealership plots (one per player, random on join, freed on leave), spawning at your dealership, the beginner
--- car pick, and the mini garage: take an owned car out via the terminal menu, drive it back in to store it.
+-- car pick, and the mini garage: take an owned car out via the terminal menu; parked back in it, the garage offers
+-- Store and Customize (ShopService). A stolen car is delivered and stored as soon as it is driven in.
 -- "Stored" is the default: saved data never marks a car as out. A car in the world is just a model with a CarUuid
 -- attribute; when it despawns (stored, owner left, server shut down) it is back in the garage.
 -- Geometry comes from tools/BuildDealerships.luau (workspace.Dealerships.<PlotId>), or from DealershipKit when
@@ -18,9 +19,10 @@ local DealershipKit = require(script.Parent.DealershipKit)
 local VehicleService = require(script.Parent.VehicleService)
 local ProgressService = require(script.Parent.ProgressService)
 
-type Plot = { id: string | number, marker: BasePart, model: Model?, owner: Player? }
+type Plot = { id: string | number, marker: BasePart, model: Model?, owner: Player?, carPrompts: { ProximityPrompt }, carSpot: Attachment? }
 
 local DealershipService = {}
+local OWNER_PROMPTS = { GaragePrompt = true, ContractPrompt = true, StorePrompt = true, CustomizePrompt = true }
 
 local plots: { Plot } = {}
 local kit = false -- the new dealerships are in use
@@ -148,6 +150,28 @@ end
 
 DealershipService.StolenUuids = stolenUuids
 
+-- The player's own car standing in their garage with them by it: what Store and Customize work on. Else nil and why.
+function DealershipService.CarInGarage(player: Player): (Model?, string?)
+	local data = DataService.GetData(player)
+	local zone = DealershipService.GetGarageZone(player)
+	local car = VehicleService.GetActiveCar(player)
+	local primary = car and car.Parent and car.PrimaryPart
+	local record = data and primary and data.Cars[car:GetAttribute("CarUuid") or ""]
+	if not record or not zone or car:GetAttribute("OwnerUserId") ~= player.UserId or not inBox(zone, primary.Position) then
+		return nil, "Park one of your cars in your garage first."
+	elseif VehicleService.IsProtected(car) or car:GetAttribute("ContractId") or car:GetAttribute("Storing") or record.ForSale
+		or stolenUuids(player)[car:GetAttribute("CarUuid")] then
+		return nil, "Not with this car right now."
+	elseif primary.AssemblyLinearVelocity.Magnitude > Config.Customize.MaxSpeed then
+		return nil, "Stop the car first."
+	end
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root or (root.Position - primary.Position).Magnitude > Config.Customize.UseRange then
+		return nil, "Stay with your car."
+	end
+	return car, nil
+end
+
 local lastWarn: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any -- weak: removed cars drop out
 
 -- Whether driving this car into the owner's garage stores it.
@@ -218,7 +242,7 @@ local function onPlayerAdded(player: Player)
 		playerPlot[player] = plot
 		player:SetAttribute("PlotId", plot.id)
 		for _, prompt in plot.model and plot.model:GetDescendants() or {} do
-			if prompt.Name == "GaragePrompt" or prompt.Name == "ContractPrompt" then
+			if OWNER_PROMPTS[prompt.Name] then
 				prompt:SetAttribute("OwnerUserId", player.UserId) -- clients hide prompts of plots that aren't theirs
 			end
 		end
@@ -239,7 +263,7 @@ local function onPlayerRemoving(player: Player)
 		end
 		plot.owner = nil
 		for _, prompt in plot.model and plot.model:GetDescendants() or {} do
-			if prompt.Name == "GaragePrompt" or prompt.Name == "ContractPrompt" then
+			if OWNER_PROMPTS[prompt.Name] then
 				prompt:SetAttribute("OwnerUserId", nil)
 			end
 		end
@@ -300,7 +324,7 @@ local function isFree(cf: CFrame, ignore: Instance?): boolean
 end
 
 -- New dealerships: fixed spots on the plot, first free one wins (plot space x, z; cars stand across, nose to the lane):
--- two between garage and colour shop, clear of the shop's door, and two at the back, behind the shop.
+-- two behind the garage and two at the back of the plot.
 local KIT_SPOTS = { { 41, -14 }, { 41, -5 }, { 30, 46 }, { 30, 55 } }
 
 local function kitSpot(plot: Plot, ignore: Instance?): CFrame?
@@ -453,7 +477,7 @@ local function onPickBeginnerCar(player: Player, carId: unknown)
 	end
 end
 
--- ── Drive-in storing + safe flag (5 Hz) ────────────────────────────────────
+-- ── Storing, delivering + safe flag (5 Hz) ────────────────────────────────────
 
 local finishStore
 
@@ -558,6 +582,16 @@ local function update()
 	if kit then
 		shutGarages(cars)
 	end
+	for _, plot in plots do
+		local car = plot.owner and DealershipService.CarInGarage(plot.owner)
+		local ready = car ~= nil
+		if car and plot.carSpot then -- in front of the nose: the garage is tight, the camera sits right above the car
+			plot.carSpot.WorldPosition = (car.PrimaryPart.CFrame * CFrame.new(0, 2, -9)).Position
+		end
+		for _, prompt in plot.carPrompts do
+			prompt:SetAttribute("Ready", ready)
+		end
+	end
 	for _, model in cars:GetChildren() do
 		local seat = model:IsA("Model") and model.PrimaryPart
 		if not seat or model:GetAttribute("Storing") then
@@ -578,15 +612,54 @@ local function update()
 		if zone then
 			if not inBox(zone, pos) then
 				model:SetAttribute("LeftGarage", true)
-			elseif model:GetAttribute("LeftGarage") and DealershipService.CanStore(owner, model) then
-				store(owner, plot, model)
+			elseif (model:GetAttribute("HotSpawnCar") or model:GetAttribute("HotPlayerCar"))
+				and model:GetAttribute("LeftGarage") and DealershipService.CanStore(owner, model) then
+				store(owner, plot, model) -- delivered; the owner's own cars wait for the Store prompt
 			end
 		end
 	end
 end
 
 local function addPlot(marker: BasePart, model: Model?)
-	local plot: Plot = { id = marker:GetAttribute("PlotId"), marker = marker, model = model, owner = nil }
+	local plot: Plot = { id = marker:GetAttribute("PlotId"), marker = marker, model = model, owner = nil, carPrompts = {} }
+	-- For the car parked in the garage: usable while it stands there with its owner by it ("Ready", update()); only
+	-- the owner sees them (GarageController). Own keys: E is the car's Drive prompt.
+	local zone = part(plot, "GarageZone")
+	local function carPrompt(name: string, text: string, key: Enum.KeyCode, pad: Enum.KeyCode, x: number, act: (Player) -> ())
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.Name = name
+		prompt.ActionText = text
+		prompt.ObjectText = "Garage"
+		prompt.KeyboardKeyCode, prompt.GamepadKeyCode = key, pad
+		prompt.Exclusivity = Enum.ProximityPromptExclusivity.AlwaysShow
+		prompt.UIOffset = Vector2.new(x, 0)
+		prompt.MaxActivationDistance = Config.Customize.PromptRange
+		prompt.RequiresLineOfSight = false
+		prompt:SetAttribute("Ready", false)
+		prompt.Parent = plot.carSpot
+		prompt.Triggered:Connect(function(player)
+			if plot.owner == player then
+				act(player)
+			end
+		end)
+		table.insert(plot.carPrompts, prompt)
+	end
+	if zone then
+		plot.carSpot = Instance.new("Attachment")
+		plot.carSpot.Name = "CarSpot"
+		plot.carSpot.Parent = zone
+		carPrompt("StorePrompt", "Store", Enum.KeyCode.X, Enum.KeyCode.DPadLeft, -95, function(player)
+			local car, why = DealershipService.CarInGarage(player)
+			if car then
+				finishStore(player, plot, car)
+			else
+				notify(player, why :: string)
+			end
+		end)
+		carPrompt("CustomizePrompt", "Customize", Enum.KeyCode.C, Enum.KeyCode.DPadRight, 95, function(player)
+			DealershipService.OpenCustomize(player)
+		end)
+	end
 	local terminal = part(plot, "GarageTerminal")
 	if terminal then
 		local prompt = Instance.new("ProximityPrompt")

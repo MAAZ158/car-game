@@ -4,7 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-local CarCatalog = require(ReplicatedStorage.Shared.CarCatalog)
+local CarValue = require(ReplicatedStorage.Shared.CarValue)
 local Guides = require(ReplicatedStorage.Shared.Guides)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Settings = require(script.Parent.Parent.Settings)
@@ -16,7 +16,7 @@ local ctx
 local tab = "Start"
 local openTopic: Guides.Topic? = nil
 
-local RARITIES = { "Stock", "Street", "Sport", "Super", "Hyper" }
+local BANDS = CarValue.Bands() -- the kinds of cars, cheapest first, shown by their value
 local WHITE, DIM = Color3.new(1, 1, 1), Color3.fromRGB(170, 170, 190)
 local GREEN, RED, GOLD = Color3.fromRGB(60, 220, 110), Color3.fromRGB(255, 80, 90), Color3.fromRGB(255, 190, 40)
 
@@ -137,54 +137,48 @@ function DIAGRAMS.keys(order)
 	end
 end
 
--- Rarity chips (how many cars of each).
-function DIAGRAMS.rarities(order)
-	local body = diagramCard(order, math.floor(h() * 1.3), "Rarities: rare = hard to get")
-	for i, r in RARITIES do
-		local n = 0
-		for _, car in CarCatalog do
-			if car.Rarity == r then
-				n += 1
-			end
-		end
+-- Value chips (how many cars of each).
+function DIAGRAMS.values(order)
+	local body = diagramCard(order, math.floor(h() * 1.3), "Expensive = hard to get")
+	for i, b in BANDS do
 		local chip = box(body, Color3.fromRGB(22, 18, 40), UDim2.new(0.2, -6, 1, 0), UDim2.new((i - 1) * 0.2, 3, 0, 0))
 		corner(chip)
-		stroke(chip, Ui.RARITY[r], 2)
-		scaledText(chip, r, UDim2.new(1, -6, 0.5, 0), UDim2.fromOffset(3, 2), 20, Ui.RARITY[r])
-		scaledText(chip, ("%d car%s"):format(n, if n == 1 then "" else "s"), UDim2.new(1, -6, 0.4, 0), UDim2.fromScale(0, 0.55), 15, DIM)
+		stroke(chip, Ui.ACCENT, 2)
+		scaledText(chip, b.text, UDim2.new(1, -6, 0.5, 0), UDim2.fromOffset(3, 2), 20)
+		scaledText(chip, ("%d car%s"):format(b.count, if b.count == 1 then "" else "s"), UDim2.new(1, -6, 0.4, 0), UDim2.fromScale(0, 0.55), 15, DIM)
 	end
 end
 
--- How often each rarity spawns (Config.RarityWeights).
+-- How often each kind spawns (Config.RarityWeights).
 function DIAGRAMS.chances(order)
 	local total = 0
-	for _, r in RARITIES do
-		total += Config.RarityWeights[r] or 0
+	for _, b in BANDS do
+		total += Config.RarityWeights[b.key] or 0
 	end
 	local row = math.floor(h() * 0.42)
 	local body = diagramCard(order, row * 5 + 4 * 6 + math.floor(h() * 0.32) + 18, "How often each kind appears")
-	for i, r in RARITIES do
-		local share = (Config.RarityWeights[r] or 0) / math.max(total, 1)
+	for i, b in BANDS do
+		local share = (Config.RarityWeights[b.key] or 0) / math.max(total, 1)
 		local y = (i - 1) * (row + 6)
-		scaledText(body, r, UDim2.new(0.22, -6, 0, row), UDim2.fromOffset(0, y), 18, Ui.RARITY[r]).TextXAlignment = Enum.TextXAlignment.Left
+		scaledText(body, b.text, UDim2.new(0.22, -6, 0, row), UDim2.fromOffset(0, y), 18).TextXAlignment = Enum.TextXAlignment.Left
 		local track = box(body, Color3.fromRGB(22, 18, 40), UDim2.new(0.6, 0, 0, row), UDim2.new(0.22, 0, 0, y))
 		corner(track, 0.3)
-		local fill = box(track, Ui.RARITY[r], UDim2.fromScale(math.max(share, 0.02), 1), nil)
+		local fill = box(track, Ui.ACCENT, UDim2.fromScale(math.max(share, 0.02), 1), nil)
 		corner(fill, 0.3)
 		scaledText(body, ("%d%%"):format(math.round(share * 100)), UDim2.new(0.18, -4, 0, row), UDim2.new(0.82, 4, 0, y), 18)
 	end
 end
 
--- The unlock bar for each rarity: the green zone's real width (Config.Steal.UnlockZone).
+-- The unlock bar for each kind: the green zone's real width (Config.Steal.UnlockZone).
 function DIAGRAMS.unlock(order)
 	local row = math.floor(h() * 0.42)
 	local body = diagramCard(order, row * 5 + 4 * 6 + math.floor(h() * 0.32) + 18, "Press in the green zone!")
-	for i, r in RARITIES do
+	for i, b in BANDS do
 		local y = (i - 1) * (row + 6)
-		scaledText(body, r, UDim2.new(0.22, -6, 0, row), UDim2.fromOffset(0, y), 18, Ui.RARITY[r]).TextXAlignment = Enum.TextXAlignment.Left
+		scaledText(body, b.text, UDim2.new(0.22, -6, 0, row), UDim2.fromOffset(0, y), 18).TextXAlignment = Enum.TextXAlignment.Left
 		local bar = box(body, Color3.fromRGB(60, 30, 40), UDim2.new(0.78, 0, 0, row), UDim2.new(0.22, 0, 0, y))
 		corner(bar, 0.25)
-		local zone = Config.Steal.UnlockZone[r] or 0.1
+		local zone = Config.Steal.UnlockZone[b.key] or 0.1
 		local green = box(bar, GREEN, UDim2.fromScale(zone, 1), UDim2.fromScale(0.62 - zone / 2, 0))
 		corner(green, 0.25)
 		box(bar, WHITE, UDim2.new(0, 3, 1, 4), UDim2.new(0.3 + i * 0.05, 0, 0, -2)).Name = "Marker"
@@ -206,7 +200,7 @@ function DIAGRAMS.chase(order)
 	mark(0, "Chase starts")
 	mark(Config.Chase.MaxDuration, "Chasers stop")
 	mark(Config.Steal.DeliverTime, "Car must be home")
-	mark(Config.Steal.DeliverTimeRare, "Super / Hyper must be home")
+	mark(Config.Steal.DeliverTimeRare, Ui.money(CarValue.Expensive) .. "+ car must be home")
 	local last = math.max(Config.Steal.DeliverTimeRare, Config.Chase.MaxDuration, Config.Steal.DeliverTime)
 	local line = math.floor(h() * 1.5)
 	local body = diagramCard(order, line + math.floor(h() * 0.32) + 18, "Chase timeline")
@@ -266,8 +260,8 @@ end
 function DIAGRAMS.earnings(order)
 	local e = Config.CarEarnings
 	local rows = { { "Beginner", "First car", Ui.ACCENT } }
-	for _, r in RARITIES do
-		table.insert(rows, { r, r, Ui.RARITY[r] })
+	for _, b in BANDS do
+		table.insert(rows, { b.key, b.text, WHITE })
 	end
 	local row = math.floor(h() * 0.4)
 	local body = diagramCard(order, (row + 4) * (#rows + 1) + math.floor(h() * 0.32) + 18, "What cars make")

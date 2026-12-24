@@ -149,7 +149,7 @@ end
 local function refreshGui(l: Listing, record)
 	local frame = l.gui:FindFirstChild("Frame")
 	local text, protected = protectionText(record, l.price)
-	frame.Title.Text = ("%s · %s"):format(carName(record), record.Rarity or "")
+	frame.Title.Text = carName(record)
 	frame.Price.Text = money(l.price)
 	frame.Seller.Text = "Seller: " .. l.seller.DisplayName
 	frame.Badge.Text = text
@@ -381,7 +381,7 @@ local function snapshot(player: Player)
 		local record = data and data.Cars[l.uuid]
 		if record and l.model.Parent then
 			local protection, protected = protectionText(record, l.price)
-			table.insert(rows, { id = l.id, carId = record.ModelId, name = carName(record), rarity = record.Rarity,
+			table.insert(rows, { id = l.id, carId = record.ModelId, name = carName(record),
 				price = l.price, seller = l.seller.DisplayName, protection = protection, protected = protected,
 				where = if l.where == "Market" then ("Marketplace spot %d"):format(l.spot) else l.seller.DisplayName .. "'s showroom",
 				pos = l.model:GetPivot().Position, storedCash = record.StoredCash or 0, yours = l.seller == player })
@@ -409,7 +409,7 @@ function ListingService.Offer(player: Player, id: string)
 		else nil
 	local protection, protected = protectionText(record, l.price)
 	Remotes.ListingOffer:FireClient(player, { id = l.id, carId = record.ModelId, name = carName(record),
-		rarity = record.Rarity, price = l.price, seller = l.seller.DisplayName, protected = protected, protection = protection,
+		price = l.price, seller = l.seller.DisplayName, protected = protected, protection = protection,
 		protectDays = econ.ProtectionDays, storedCash = record.StoredCash or 0, value = record.BaseValue, yours = yours,
 		uuid = if yours then l.uuid else nil, warn = warn })
 end

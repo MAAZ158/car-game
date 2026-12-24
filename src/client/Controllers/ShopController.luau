@@ -1,4 +1,4 @@
--- The customization shop panel (ShopService). Opened by the kiosk's Customize prompt with your car in your shop:
+-- The car paint panel (ShopService). Opened by your garage's Customize prompt with your car parked in it:
 -- tabs Body / Rims / Underglow / Headlights (+ a greyed Wraps "Coming soon"), Default + 16 colours each. Tapping a
 -- colour previews it on your car, on your screen only; then "Buy $X" (a colour you don't own yet: bought once, usable
 -- on all your cars) or "Apply" (owned). The server checks everything again. Closing (or driving off) puts the car's
@@ -118,6 +118,7 @@ function render()
 	for key, b in tabButtons do
 		b.BackgroundColor3 = if key == tab then CYAN else GREY
 	end
+	local default = if tab == "Underglow" then "Off" else "Default"
 	local current = state.look[tab] or 0
 	local chosen = pick[tab] or current
 	for _, s in grid:GetChildren() do
@@ -126,10 +127,10 @@ function render()
 			local stroke = s:FindFirstChildOfClass("UIStroke") :: UIStroke
 			stroke.Color = if i == chosen then Color3.new(1, 1, 1) else Color3.fromRGB(20, 20, 30)
 			stroke.Thickness = if i == chosen then 3 else 1
-			s.Text = if i == 0 then "Default" elseif i == current then "✓" elseif owns(tab, i) then "" else "$"
+			s.Text = if i == 0 then default elseif i == current then "✓" elseif owns(tab, i) then "" else "$"
 		end
 	end
-	local name = if chosen == 0 then "Default" else cfg.Palette[chosen].Name
+	local name = if chosen == 0 then default else cfg.Palette[chosen].Name
 	if chosen == current then
 		info.Text = ("%s · on your car"):format(name)
 		action.Text, action.BackgroundColor3, action.AutoButtonColor = "On your car ✓", GREY, false
@@ -155,6 +156,9 @@ local function build()
 	panel.Size = UDim2.fromScale(0.42, 0.86)
 	panel.BackgroundColor3 = Color3.fromRGB(14, 20, 40)
 	panel.Visible = false
+	panel:GetPropertyChangedSignal("Visible"):Connect(function()
+		player:SetAttribute("Painting", panel.Visible)
+	end)
 	panel.Parent = gui
 	Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 12)
 	local max = Instance.new("UISizeConstraint")
@@ -257,22 +261,9 @@ local function onState(s)
 	refresh()
 end
 
--- Shops are on every plot: only their owner sees the Customize prompt.
-local function hidePrompt(d: Instance)
-	if d:IsA("ProximityPrompt") and d.Name == "CustomizePrompt" then
-		local shop = d:FindFirstAncestor("CustomShop")
-		d.Enabled = shop ~= nil and shop:GetAttribute("ShopOwner") == player.UserId
-	end
-end
-
 function ShopController.Start()
 	build()
 	Remotes.ShopState.OnClientEvent:Connect(onState)
-	local plots = workspace:WaitForChild("Dealerships")
-	plots.DescendantAdded:Connect(hidePrompt)
-	for _, d in plots:GetDescendants() do
-		hidePrompt(d)
-	end
 	-- Driving off or walking away closes the panel (and undoes the preview).
 	local acc = 0
 	RunService.Heartbeat:Connect(function(dt)

@@ -1,7 +1,7 @@
 -- SORA My Dealership app. Tabs (PHASE9_PLAN.md §3, §6):
 --   Showroom: your displays; put a stored car on one, take it off, or put it up For sale (the Phase 7 List dialog).
 --   Sales (PHASE8_PLAN.md §3): your listings (Show on map, Unlist) and List... for any car, from anywhere.
---   Upgrades: the next step of each dealership upgrade and its price (garage, displays, floors, staff, shop).
+--   Upgrades: the next step of each dealership upgrade and its price (garage, displays, floors, staff).
 -- The server runs every check again (Phase 7 rules, the 100-stud rule for a car parked out in the city, upgrade order).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -24,8 +24,7 @@ local GREEN, ORANGE, BLUE, PURPLE = Color3.fromRGB(30, 140, 70), Color3.fromRGB(
 
 local function carText(e): string
 	local car = CarCatalog[e.carId]
-	return ('<b>%s</b> <font color="#%s">%s</font>'):format(car and car.Name or e.carId,
-		(Ui.RARITY[car and car.Rarity or ""] or Color3.new(1, 1, 1)):ToHex(), car and car.Rarity or "")
+	return ("<b>%s</b>"):format(car and car.Name or e.carId)
 end
 
 local function note(page: Instance, text: string, h: number, order: number)
@@ -158,8 +157,7 @@ local function renderPicker(page: Instance, data, h: number)
 	end
 end
 
-local UPGRADE_NAMES = { Garage = "🅿️ Garage", Display = "🖼️ Displays", Floor = "🏢 Floors", Staff = "🧑‍💼 Staff",
-	Shop = "🎨 Customization shop" }
+local UPGRADE_NAMES = { Garage = "🅿️ Garage", Display = "🖼️ Displays", Floor = "🏢 Floors", Staff = "🧑‍💼 Staff" }
 
 -- Upgrades tab: what you have, the next step and its price, Buy (greyed with the reason when it can't be bought).
 local function renderUpgrades(page: Instance, data, h: number)
@@ -172,8 +170,7 @@ local function renderUpgrades(page: Instance, data, h: number)
 		local have = if r.key == "Garage" then ("%d cars stored · room for %d (max %d)"):format(dealer.cars, dealer.garageSize, dealer.garageMax)
 			elseif r.key == "Display" then ("%d / %d displays"):format(dealer.displays, dealer.displaysMax)
 			elseif r.key == "Floor" then ("%d / %d floors"):format(dealer.floors, dealer.floorsMax)
-			elseif r.key == "Staff" then if dealer.staff then "Hired" else "Reception + 6 staff walk visitors to your cars"
-			else if dealer.shop then "Built" else "Paint your cars: body, rims, underglow, headlights"
+			else if dealer.staff then "Hired" else "Reception + 6 staff walk visitors to your cars"
 		local nextText = if r.maxed then "✓ Max" else ("Next: %s — %s"):format(r.label, Ui.money(r.price or 0))
 		local row, text = Ui.row(page, h, i, 0.62)
 		row.Name = "Upgrade" .. r.key
@@ -192,7 +189,7 @@ local function renderUpgrades(page: Instance, data, h: number)
 	row.Name = "UpgradeTuning"
 	row.BackgroundTransparency = 0.5
 	text.Text = "<b>🔧 Tuning</b>\nComing soon"
-	note(page, "Colours for your cars are bought in your customization shop, not here.", h, 51)
+	note(page, "Paint your cars in your garage: park one there and press Customize.", h, 51)
 end
 
 local function renderSales(page: Instance, data, h: number)
@@ -246,9 +243,7 @@ local function renderSales(page: Instance, data, h: number)
 		local row, text = Ui.row(page, h, order, 0.6)
 		row.Name = "Car" .. order
 		order += 1
-		text.Text = ('<b>%s</b> <font color="#%s">%s</font>\nvalue %s%s'):format(car and car.Name or e.carId,
-			(Ui.RARITY[car and car.Rarity or ""] or Color3.new(1, 1, 1)):ToHex(), car and car.Rarity or "",
-			Ui.money(e.value or 0), if e.out then " · out" else "")
+		text.Text = ("%s\nvalue %s%s"):format(carText(e), Ui.money(e.value or 0), if e.out then " · out" else "")
 		local b = Ui.rowButton(row, 1, 0.38, if e.canList then "List..." else e.listWhy or "Can't list",
 			if e.canList then Color3.fromRGB(30, 90, 150) else Ui.GREY)
 		b.Name = "List"

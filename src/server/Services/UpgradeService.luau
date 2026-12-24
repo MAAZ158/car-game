@@ -1,6 +1,5 @@
 -- Dealership upgrades bought from SORA (PHASE9_PLAN.md §2, §3, §6): garage size, displays (step B) and floors (step C,
--- built by FloorService), staff (step D, StaffService) and the customization shop (step E, ShopService). Prices are
--- Config.Upgrades placeholders. Only the next step of each
+-- built by FloorService) and staff (step D, StaffService). Prices are Config.Upgrades placeholders. Only the next step of each
 -- upgrade can be bought; the price is taken and the level written in one run with no yield, so it's all-or-nothing.
 -- Signs on the plot (seen by everyone while the owner is in): "GARAGE · n CARS" on the bay header, and a lock on
 -- floor-1 display pads not bought yet.
@@ -17,14 +16,13 @@ local PadService = require(script.Parent.PadService)
 local ShowroomService = require(script.Parent.ShowroomService)
 local FloorService = require(script.Parent.FloorService)
 local StaffService = require(script.Parent.StaffService)
-local ShopService = require(script.Parent.ShopService)
 
 local u = Config.Upgrades
 local UpgradeService = {}
 local signs: { [Player]: { Instance } } = {} -- the SurfaceGuis on each owner's plot (removed when they leave)
 
 -- Upgrades that can be bought (any other key shows "Coming soon").
-local BUILT = { Garage = true, Display = true, Floor = true, Staff = true, Shop = true }
+local BUILT = { Garage = true, Display = true, Floor = true, Staff = true }
 
 local function money(n: number): string
 	local s = tostring(math.floor(n))
@@ -57,8 +55,6 @@ local function nextStep(data, key: string): ({ price: number, label: string }?, 
 			if up.Displays < up.Floors * u.DisplaysPerFloor then ("Fill floor %d's displays first"):format(up.Floors) else nil
 	elseif key == "Staff" then
 		return if up.Staff then nil else { price = u.StaffPrice, label = "Hire staff" }, nil
-	elseif key == "Shop" then
-		return if up.Shop then nil else { price = u.ShopPrice, label = "Customization shop" }, nil
 	end
 	return nil, "unknown"
 end
@@ -71,7 +67,7 @@ function UpgradeService.Info(player: Player): { [string]: any }?
 	end
 	local up = data.Dealership.Upgrades
 	local rows = {}
-	for _, key in { "Garage", "Display", "Floor", "Staff", "Shop" } do
+	for _, key in { "Garage", "Display", "Floor", "Staff" } do
 		local step, why = nextStep(data, key)
 		table.insert(rows, { key = key, price = step and step.price, label = step and step.label,
 			why = if not BUILT[key] then "Coming soon" else why, maxed = step == nil })
@@ -82,7 +78,7 @@ function UpgradeService.Info(player: Player): { [string]: any }?
 	end
 	return { rows = rows, garageSize = data.Dealership.GarageSize, garageMax = u.Garage.Sizes[#u.Garage.Sizes],
 		cars = stored, displays = up.Displays, displaysMax = #u.DisplayPrices, floors = up.Floors,
-		floorsMax = u.MaxFloors, staff = up.Staff, shop = up.Shop, showroom = data.Dealership.Showroom }
+		floorsMax = u.MaxFloors, staff = up.Staff, showroom = data.Dealership.Showroom }
 end
 
 -- The garage header sign and the locked display pads on every built floor (rebuilt on every change).
@@ -188,13 +184,10 @@ local function onBuyUpgrade(player: Player, key: unknown)
 		up.Floors += 1
 	elseif key == "Staff" then
 		up.Staff = true
-	elseif key == "Shop" then
-		up.Shop = true
 	end
 	DataService.Derive(data)
 	FloorService.Build(player)
 	StaffService.Build(player)
-	ShopService.Build(player)
 	UpgradeService.Signs(player)
 	ShowroomService.Render(player)
 	result(true, ("Bought %s for %s!"):format(step.label, money(step.price)))
@@ -219,7 +212,6 @@ function UpgradeService.Start()
 				done[p] = true
 				FloorService.Build(p) -- bought floors, before the signs and display cars that use their pads
 				StaffService.Build(p)
-				ShopService.Build(p)
 				UpgradeService.Signs(p)
 				ShowroomService.Render(p)
 			end

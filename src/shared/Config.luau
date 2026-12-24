@@ -11,6 +11,8 @@ return {
 	Spawn = { IntervalMin = 75, IntervalMax = 105, Countdown = 15, DespawnAfter = 120,
 		RadiusSize = 300, InteractRange = 12, MaxActiveSpawns = 2,
 		ZoneJitter = 150, MinBidStep = 50, BidRateLimit = 0.3 },
+	-- AlertStyle: how big the spawn alert's entrance is (1 = slides in .. 5 = flash and shine, SpawnAlertController).
+	AlertStyle = { Stock = 1, Street = 2, Sport = 3, Super = 4, Hyper = 5 },
 	RarityWeights = { Stock = 50, Street = 28, Sport = 14, Super = 6, Hyper = 2 },
 
 	-- Unlock bar: the marker crosses the bar at MarkerSpeed bar-widths per second; UnlockZone is the target's width as a
@@ -108,7 +110,7 @@ return {
 		StartDisplays = 2, DisplaysPerFloor = 4, MaxFloors = 4,
 		DisplayPrices = { 0, 0, 2000, 4000, 6000, 7000, 8000, 9000, 12000, 14000, 16000, 18000, 22000, 25000, 28000, 31000 },
 		FloorPrices = { 0, 20000, 45000, 90000 },
-		StaffPrice = 30000, ShopPrice = 15000, Cooldown = 1, ShowroomCooldown = 0.5,
+		StaffPrice = 30000, Cooldown = 1, ShowroomCooldown = 0.5,
 	},
 	-- Dealership escalators (FloorService): Speed in studs/s along the slope; step lines are drawn within AnimateRange.
 	Escalator = { Speed = 6, AnimateRange = 150 },
@@ -122,11 +124,11 @@ return {
 	-- Showroom labels (LabelSightController): line-of-sight checks per second, fade time (s), see-through parts a ray
 	-- may pass before it counts as blocked.
 	LabelSight = { Rate = 8, FadeTime = 0.15, MaxPassThrough = 6 },
-	-- [TUNE] Customization shop (ShopService, PHASE9_PLAN.md §5). ColourPrice: each colour, bought once per category
+	-- [TUNE] Car paint in the garage (ShopService, PHASE9_PLAN.md §5). ColourPrice: each colour, bought once per category
 	-- (PLACEHOLDER). Palette: the 16 colours of every category. DefaultRim: the rims' colour until one is applied.
-	-- PromptRange: studs for the kiosk's Customize prompt. The car must be inside the shop, slower than MaxSpeed
+	-- PromptRange: studs for the garage's Store and Customize prompts. The car must be in the garage, slower than MaxSpeed
 	-- studs/s, with its owner within UseRange studs. Cooldowns: s between buys / applies per player.
-	Customize = { ColourPrice = 500, PromptRange = 12, UseRange = 30, MaxSpeed = 2, BuyCooldown = 1, ApplyCooldown = 0.5,
+	Customize = { ColourPrice = 500, PromptRange = 20, UseRange = 30, MaxSpeed = 2, BuyCooldown = 1, ApplyCooldown = 0.5,
 		DefaultRim = Color3.fromRGB(70, 72, 80),
 		Palette = {
 			{ Name = "Crimson", Color = Color3.fromRGB(220, 30, 45) },
@@ -153,7 +155,8 @@ return {
 	-- (Phase 9: showroom for-sale cars have no limit but the displays).
 	-- Buyers use the car's prompt (PromptRange) and must be within BuyRange studs of it (server check). Cooldowns: s per
 	-- player. TradeLogSize: sales kept in each player's data.
-	Market = { Spots = 24, MaxListings = 3, ListingMinPercent = 0.5, BuyRange = 15, PromptRange = 12, ListCooldown = 2,
+	-- PriceSteps: the borders of SORA Market's price filter.
+	Market = { PriceSteps = { 5000, 25000, 100000 }, Spots = 24, MaxListings = 3, ListingMinPercent = 0.5, BuyRange = 15, PromptRange = 12, ListCooldown = 2,
 		UnlistCooldown = 1, BuyCooldown = 1, OfferCooldown = 0.5, TradeLogSize = 20 },
 
 	-- [TUNE] SORA, the in-game pad (PHASE8_PLAN.md). Key / GamepadKey open and close it. MarketRefresh: s between Market
