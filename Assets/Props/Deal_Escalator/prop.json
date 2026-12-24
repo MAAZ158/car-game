@@ -1,0 +1,25 @@
+{
+ "name": "Deal_Escalator",
+ "notes": "one escalator lane without steps: stone sides, clear glass, bronze handrails, gold line at the first step; V1 to the second floor, V2 for the upper floors",
+ "kind": "hard",
+ "size_m": [[1.74, 9.24, 6.42], [1.74, 9.24, 5.02]],
+ "pivot": "foot",
+ "front": "-Y",
+ "parts": [
+  {"name": "Side_L", "material": "sheet", "collision": "hull"},
+  {"name": "Side_R", "material": "sheet", "collision": "hull"},
+  {"name": "Under", "material": "sheet", "collision": "none"},
+  {"name": "Glass", "material": "glass", "collision": "none"},
+  {"name": "Gold", "material": "gold", "collision": "none", "neon": true}
+ ],
+ "materials": {
+  "sheet": {"texture": "Deal_Sheet.png", "colour": [1, 1, 1], "normal": 0.35, "metal": 0},
+  "glass": {"texture": "Deal_Escalator_Glass.png", "colour": [1, 1, 1], "alpha": true, "rough": 0.12},
+  "gold": {"colour": [1, 0.74, 0.30]}
+ },
+ "triangles": 1200,
+ "lod_triangles": null,
+ "variants": 2,
+ "tags": [],
+ "approved": true
+}

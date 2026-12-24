@@ -3,6 +3,19 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — Deal_Escalator built (branch `props`)
+**Done**
+- `Deal_Escalator`: one lane without steps in two heights, fourth of the eight dealership models. Look approved by Maaz, exported.
+
+**Tested**
+- Factory builds: RESULT PASS for both, 1,121 triangles each. Both FBX files were imported again: parts, size and UVs are right. `Deal_Sheet` is the same file as in `Deal_Reception`.
+
+**Problems**
+- The moving steps are still to be made by the game: question in `ASK_BEFORE_IMPORT.md`.
+- Not tested in Roblox or on a phone. The private words check was skipped: `.claude/guard-private.txt` is missing on this PC.
+
+**Previews:** `Previews/2026-12-24_deal-escalator/`. **Next:** `Deal_LightPanel`.
+
 ## 2026-12-24 — Deal_Platform built (branch `props`)
 **Done**
 - `Deal_Platform`: the low marble platform for show cars, V1 with rope posts and V2 without, third of the eight dealership models. Look approved by Maaz, exported.

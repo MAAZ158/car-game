@@ -1,0 +1,95 @@
+{
+ "prop": "Deal_Escalator",
+ "files": [
+  "Deal_Escalator_V1.fbx",
+  "Deal_Escalator_V2.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Side_L": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Deal_Sheet.png",
+    "NormalMap": "Deal_Sheet_Normal.png",
+    "RoughnessMap": "Deal_Sheet_Rough.png",
+    "MetalnessMap": "Deal_Sheet_Metal.png"
+   }
+  },
+  "Side_R": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Deal_Sheet.png",
+    "NormalMap": "Deal_Sheet_Normal.png",
+    "RoughnessMap": "Deal_Sheet_Rough.png",
+    "MetalnessMap": "Deal_Sheet_Metal.png"
+   }
+  },
+  "Under": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Deal_Sheet.png",
+    "NormalMap": "Deal_Sheet_Normal.png",
+    "RoughnessMap": "Deal_Sheet_Rough.png",
+    "MetalnessMap": "Deal_Sheet_Metal.png"
+   }
+  },
+  "Glass": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Deal_Escalator_Glass.png",
+    "NormalMap": "Deal_Escalator_Glass_Normal.png",
+    "RoughnessMap": "Deal_Escalator_Glass_Rough.png",
+    "AlphaMode": "Transparency"
+   },
+   "DoubleSided": true
+  },
+  "Gold": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    189,
+    76
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}
