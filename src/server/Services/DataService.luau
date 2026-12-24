@@ -45,9 +45,13 @@ local TEMPLATE = {
 -- Studio playtests use their own store so tests never touch live player data.
 local STORE_NAME = if RunService:IsStudio() then "PlayerData_Studio" else "PlayerData_v1"
 local store = ProfileStore.New(STORE_NAME, TEMPLATE)
+local TEST_SAVE = Config.Dealership.TestSave and game.PlaceId == 101347881120570 -- CarGame_MapV2
+if TEST_SAVE then
+	store = store.Mock -- in memory only
+end
 local profiles: { [Player]: any } = {}
 
-local DataService = {}
+local DataService = { TestSave = TEST_SAVE }
 
 -- Cars taken out of the game -> the car that replaced them (owner, 2026-12-14: the Kaze RS replaced the Bolt Mini).
 local RETIRED = { BoltMini = "KazeRS" }
@@ -86,6 +90,33 @@ local function markOwned(data, carId: string)
 	data.EverOwned[carId] = data.EverOwned[carId] or os.time()
 end
 
+-- A new car's record (design doc section 16).
+local function carRecord(carId: string, isBeginner: boolean): { [string]: any }
+	local car = CarCatalog[carId]
+	return {
+		ModelId = carId, Rarity = car.Rarity, BaseValue = car.BaseValue, IsBeginner = isBeginner == true,
+		Customization = {}, Tuning = {}, LockedUntil = 0, ProtectedUntil = 0, AcquiredAt = os.time(),
+		ForSale = false, SalePrice = 0,
+	}
+end
+
+-- Config.Dealership.TestSave: every upgrade and a car on every display.
+local function fillTestSave(data)
+	local u, ids = Config.Upgrades, {}
+	for id in CarCatalog do
+		table.insert(ids, id)
+	end
+	table.sort(ids)
+	data.Cash, data.HasPickedBeginner = 10_000_000, true
+	data.Dealership.Upgrades = { Garage = #u.Garage.Sizes - 1, Floors = u.MaxFloors, Displays = u.MaxFloors * u.DisplaysPerFloor, Staff = true, Shop = true }
+	for i = 1, u.MaxFloors * u.DisplaysPerFloor do
+		local uuid = HttpService:GenerateGUID(false)
+		data.Cars[uuid] = carRecord(ids[(i - 1) % #ids + 1], false)
+		data.Cars[uuid].Customization = { Paint = i % 8 + 1, Rims = (i + 2) % 8 + 1 }
+		data.Dealership.Showroom[tostring(i)] = uuid
+	end
+end
+
 local function onPlayerAdded(player: Player)
 	local profile = store:StartSessionAsync(tostring(player.UserId), {
 		Cancel = function()
@@ -99,6 +130,9 @@ local function onPlayerAdded(player: Player)
 
 	profile:AddUserId(player.UserId)
 	profile:Reconcile()
+	if TEST_SAVE and next(profile.Data.Cars) == nil then
+		fillTestSave(profile.Data)
+	end
 	local remapped = DataService.RemapRetired(profile.Data)
 	if remapped > 0 then
 		print(("[DataService] %d retired car(s) remapped for %d"):format(remapped, player.UserId))
@@ -229,16 +263,11 @@ end
 -- from a world spawn is a normal car even if its model is also offered as a beginner pick.
 function DataService.AddCar(player: Player, carId: string, isBeginner: boolean): string?
 	local data = DataService.GetData(player)
-	local car = CarCatalog[carId]
-	if not data or not car then
+	if not data or not CarCatalog[carId] then
 		return nil
 	end
 	local uuid = HttpService:GenerateGUID(false)
-	data.Cars[uuid] = {
-		ModelId = carId, Rarity = car.Rarity, BaseValue = car.BaseValue, IsBeginner = isBeginner == true,
-		Customization = {}, Tuning = {}, LockedUntil = 0, ProtectedUntil = 0, AcquiredAt = os.time(),
-		ForSale = false, SalePrice = 0,
-	}
+	data.Cars[uuid] = carRecord(carId, isBeginner)
 	markOwned(data, carId)
 	return uuid
 end

@@ -12,6 +12,7 @@ local UserService = game:GetService("UserService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local RateLimit = require(ServerScriptService.Util.RateLimit)
+local DataService = require(script.Parent.DataService)
 local EconomyService = require(script.Parent.EconomyService)
 local PadService = require(script.Parent.PadService)
 
@@ -20,7 +21,7 @@ local STUDIO = RunService:IsStudio()
 local LeaderboardService = {}
 
 -- The store (a field so a Studio test can swap in a failing one).
-LeaderboardService.Store = DataStoreService:GetOrderedDataStore(if STUDIO then "NetWorth_Studio" else "NetWorth_v1")
+LeaderboardService.Store = DataStoreService:GetOrderedDataStore(if STUDIO or DataService.TestSave then "NetWorth_Studio" else "NetWorth_v1")
 
 local written: { [Player]: { value: number, at: number } } = {}
 local top: { { userId: number, worth: number } }? = nil -- last good read

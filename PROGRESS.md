@@ -27,6 +27,15 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-24 — STOP 1 prepared: a test save for the phone test (branch `dealership-v2`)
+**Done:** `Config.Dealership.TestSave` (pushed as `false`). With `true`, and only in CarGame_MapV2, every player gets four floors, 16 cars on display and
+$10,000,000 in a save that lives in the server's memory and is gone when the server closes. Real saves and the real leaderboard are not read or written.
+
+**Tested:** on: 16 of 16 cars at the right place, four floors, leaderboard on the Studio board. Off again: the normal Studio save identical (fingerprint compared), no new errors.
+In the open place only, for this test: `New` and `TestSave` true, plots limited to the six in the neon city (so at most six players).
+
+**Not tested:** the published place itself; that is the phone test.
+
 ## 2026-12-24 — New dealerships, steps 4 and 5 of 7, and three small fixes (branch `dealership-v2`, pipeline lines A, B, C)
 **Done**
 - **Small fixes:** lamp colour 160, 84, 50. Garage sign: dark bronze plate, warm cream letters, no glow. `Config.BlockedPlots = { "D19" }`: never given to a player,
