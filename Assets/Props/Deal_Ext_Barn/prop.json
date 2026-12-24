@@ -1,0 +1,25 @@
+{
+  "name": "Deal_Ext_Barn",
+  "notes": "dealership outside, farm barn style (DEALERSHIP_EXTERIORS.md no. 3), three stacking pieces round the 14.56 x 22.40 m room: V1 ground floor (5.32), V2 upper floor (3.92, up to three times), V3 gable roof with sign. Light upright boards, black steel beams, dark metal roof with standing seams, wall lamps that shine up and down. The front and the front half of both sides stay open for the game's glass",
+  "kind": "hard",
+  "size_m": [[16.12, 23.5, 5.32], [16.12, 23.5, 3.92], [16.76, 23.75, 4.34]],
+  "pivot": "foot",
+  "front": "-Y",
+  "parts": [
+    {"name": "Body",  "material": "sheet", "collision": "precise"},
+    {"name": "Trim",  "material": "sheet", "collision": "none"},
+    {"name": "Sign",  "material": "sign",  "collision": "none"},
+    {"name": "Lamps", "material": "lamp",  "collision": "none", "neon": true},
+    {"name": "Cover", "material": "sheet", "collision": "none"}
+  ],
+  "materials": {
+    "sheet": {"texture": "Deal_Ext_Barn_Sheet.png", "colour": [1, 1, 1], "normal": 0.7},
+    "sign":  {"colour": [0.05, 0.05, 0.055], "rough": 0.6},
+    "lamp":  {"colour": [1.0, 0.8, 0.5]}
+  },
+  "triangles": 2500,
+  "lod_triangles": null,
+  "variants": 3,
+  "tags": [],
+  "approved": true
+}

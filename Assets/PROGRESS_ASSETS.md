@@ -3,6 +3,18 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-24 — Deal_Ext_Barn built (branch `props`)
+**Done**
+- `Deal_Ext_Barn`: third of the six dealership outsides, three stacking pieces with light boards, black steel beams, a dark metal gable roof and wall lamps that shine up and down, after Maaz's picture. Own small texture sheet, `Cover` part from the start. Look approved by Maaz.
+
+**Tested**
+- Factory build: RESULT PASS for all three pieces, 799 / 811 / 626 triangles (limits 2,000 / 1,200 / 2,500). Room, glass areas, door and escalator opening checked with numbers. The three FBX files imported again: parts, sizes and triangles right.
+
+**Problems**
+- The private words check was skipped: `.claude/guard-private.txt` is missing on this PC. Not tested in Roblox or on a phone.
+
+**Previews:** `Previews/2026-12-24_deal-ext-barn/`. **Next:** Neon, City and Harbour, when pictures are there.
+
 ## 2026-12-24 — Deal_Ext_Lodge built, cover for both dealership outsides (branch `props`)
 **Done**
 - `Deal_Ext_Lodge`: second of the six dealership outsides, three stacking pieces with stone corners, timber and a gable roof, after Maaz's picture. Own small texture sheet. Look approved by Maaz.
