@@ -3,6 +3,27 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-25 — N3 fixes: store, two towers, kerbs at high lane edges (branch `map-v2`)
+- **Before:** the owner confirmed that N1 to N3 are saved. Backup: `2026-12-25_N3fix_before.rbxm` (`City`, no terrain). Terrain not changed.
+- **Done:** `Shinbaya2` and `ShinbayaPlaces` updated in `MapV2Data`; `FixShinbayaLaneSides.luau` (L64 first, then all): 2 towers moved, 146 kerbs, tallest 6.3; `BuildShinbayaPlaces.luau` again: 878 models, same counts as before, **nothing blocked**. Only the store and the wall pieces on the two towers changed place.
+- **Changed in the scripts, please keep:**
+  - `FixShinbayaLaneSides.luau`: kerbs go 0.5 deeper; two ends floated by 0.1 and 0.3 on a slope.
+  - `BuildShinbayaPlaces.luau`: ignores the kerbs when it looks for free spots, otherwise lamps at a kerb would be left out. 4 lamps stand in a kerb.
+
+| Check | Result |
+|---|---|
+| Store | PASS: nothing in front or inside. Walked in left, middle and right without a step. Door posts every 6; between them it is open |
+| Towers | PASS: both gone from the list of what reaches into a lane. L44 and L14 at 45 both ways: nothing touched |
+| Kerbs | PASS: none floating, none across a lane, mouth or courtyard. 253 of 275 edge points higher than 1.5 have one; the other 22 (drop 1.5 to 2.1) are at mouths and sharp bends |
+| Kaze at 45 into the kerb, L64 and L66, at 20° and 45° | PASS: 6 tries, turned along the kerb, never over it. Two slid on past the end of a kerb, onto ground at most about 1 lower |
+| L64, L66 both ways, L29 one way, at 45 | PASS: nothing touched |
+| Frame rate L57, night, level 3 / 21 | 60 / 58 to 60 (46 in the first seconds, while the city was still loading) |
+
+- **Left as is:** 9 other buildings reach 0.2 to 1.2 into a lane (most: 2389, 1376), as listed at N1. The step at L70 stays, as agreed.
+- **Not tested:** phone, driving by hand.
+- **Previews:** `Assets/Previews/2026-12-25_shinbaya-fixes/` 01–04.
+- **Next:** the owner saves; then the phone test with `TestSave` on.
+
 ## 2026-12-25 — N3: Shinbaya's lanes and courtyards filled (branch `map-v2`). **Open: a pillar stands in front of the store**
 - **Before:** N1 and N2 done and pushed. Backup: `2026-12-25_N3_before.rbxm` (`City`, no terrain). Terrain not changed.
 - **For the map Claude, please move the store:** a pillar of the elevated road (6 x 6) stands about 3 in front of the store's window, 11 to the left of its middle when you look at the front. The script lists it twice, as `Apron at (2004, 550)` and `(2004, 553)`. The store (2004, 530) was left as the data has it; the middle door is free. Everything else is free of the elevated road.

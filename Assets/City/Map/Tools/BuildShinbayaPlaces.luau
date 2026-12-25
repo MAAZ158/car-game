@@ -23,6 +23,9 @@ local made, missing, blocked = { models = 0, parts = 0, walls = 0, lamps = 0 }, 
 local onlyTerrain, solid, facade, others = RaycastParams.new(), RaycastParams.new(), RaycastParams.new(), OverlapParams.new()
 onlyTerrain.FilterType, onlyTerrain.FilterDescendantsInstances, onlyTerrain.IgnoreWater = Enum.RaycastFilterType.Include, { terrain }, true
 local skip = { terrain, root }
+for _, k in CS:GetTagged("MapV2ShinbayaKerbs") do -- a lamp may stand in a kerb
+	table.insert(skip, k)
+end
 for _, c in city do
 	table.insert(skip, c)
 end

@@ -74,7 +74,9 @@ for _, lane in D.lanes do
 				if free then
 					local k = Instance.new("Part")
 					k.Name, k.Anchored, k.CanTouch, k.CastShadow = "Kerb", true, false, false
-					k.Size, k.CFrame, k.Color, k.Material = size, cf, Color3.fromRGB(104, 104, 110), Enum.Material.Concrete
+					-- half a stud deeper, so no end floats on a slope
+					k.Size, k.CFrame = size + Vector3.new(0, 0.5, 0), cf * CFrame.new(0, -0.25, 0)
+					k.Color, k.Material = Color3.fromRGB(104, 104, 110), Enum.Material.Concrete
 					k.Parent = root
 					kerbs += 1
 					highest = math.max(highest, tall)
