@@ -3,6 +3,12 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-25 — Phone test of N1 to N3 (branch `map-v2`): good, nothing to fix
+- **Setup:** `TestSave` on in CarGame_MapV2 (checked in a playtest: `DataService.TestSave` true, save in memory only), then the owner published it.
+- **Result (owner):** the phone test was good, nothing to fix.
+- **After:** `TestSave` is false again in the open place. It was never committed. The published version still has it on until the next publish.
+- **Next:** N4, the railway and the train, when its task is there.
+
 ## 2026-12-25 — N3 fixes: store, two towers, kerbs at high lane edges (branch `map-v2`)
 - **Before:** the owner confirmed that N1 to N3 are saved. Backup: `2026-12-25_N3fix_before.rbxm` (`City`, no terrain). Terrain not changed.
 - **Done:** `Shinbaya2` and `ShinbayaPlaces` updated in `MapV2Data`; `FixShinbayaLaneSides.luau` (L64 first, then all): 2 towers moved, 146 kerbs, tallest 6.3; `BuildShinbayaPlaces.luau` again: 878 models, same counts as before, **nothing blocked**. Only the store and the wall pieces on the two towers changed place.
