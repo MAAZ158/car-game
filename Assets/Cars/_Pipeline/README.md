@@ -117,6 +117,9 @@ Five hints when it guesses wrong, after `propose <Car>` (without them nothing ch
     - `cabin.shoulder_drop`: metres, like 0.03. Where the door's skin lies flat, its inner side and the jamb go down instead of sideways.
     - `clean_arch.wall` 1.0 and `clean_arch.low`: keep the arch liner below a low bonnet and above the sill.
     - `rim_style` `"ten_spoke"`.
+  - For an angular car of flat panels (example: `Kurokami/car.json`):
+    - `facets`: degrees, like 20. Edges that bend more than this stay sharp in the shading, on the painted parts and the black body part. Leave out `smooth_body`. Good for wedge shapes, wrong for round ones.
+    - `rim_style` `"y_spoke"`: ten spokes that split in two, with `behind_rim` so they stand out.
     - `"floor": true` on a `cutaway`: also takes faces that look down, like the fins of an old diffuser. The new pieces must then close the floor.
   - A speck, patch or cutaway takes its polygon as `outline` (|x|, z), `side` (y, z) or `top` (|x|, y).
 - Too many triangles: add `"triangles": {"Trim": 5000}` (names and defaults: `TARGET` in `lowpoly.py`).

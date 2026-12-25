@@ -81,6 +81,21 @@ if C["glass"].get("calm"):                                             # windscr
 if C.get("clean_normals"):                                             # painted parts: a folded edge must not shade the big triangles next to it
     import reshape
     reshape.clean([out[k].data for k in PAINT], [D.objects["HP_"+k].data for k in PAINT+["MirrorL", "MirrorR"] if "HP_"+k in D.objects])
+if "facets" in C:                                                      # opt-in, for a body of flat panels: a corner is shaded only with the faces around it that bend less than this many degrees from its own, so creases stay sharp
+    lim = np.cos(np.radians(C["facets"]))
+    for keys in (PAINT, ["Trim"]):
+        fan = {}; F = []
+        for k in keys:
+            me = out[k].data; co = [kc(v.co) for v in me.vertices]; R = np.array([c.vector for c in me.corner_normals]).reshape(-1, 3, 3).mean(1)
+            for p, r in zip(me.polygons, R):
+                pn = np.array(p.normal); L = max((me.vertices[a].co-me.vertices[b].co).length for a, b in p.edge_keys); thin = 2*p.area/(L*L+1e-12) < .08 or p.area < 1e-5; b = r/(np.linalg.norm(r)+1e-12) if thin else pn      # slivers have no direction of their own
+                F.append((k, p.index, b)); w = p.area*(.05 if thin else 1)
+                for i in p.vertices: fan.setdefault(co[i], []).append((b, w))
+        cor = {k: [] for k in keys}
+        for k, i, b in F:
+            me = out[k].data
+            for v in me.polygons[i].vertices: g = sum((n*w for n, w in fan[kc(me.vertices[v].co)] if n@b > lim), b*1e-9); cor[k].append(g/np.linalg.norm(g))
+        for k in keys: out[k].data.normals_split_custom_set(cor[k]); out[k].data.update()
 if "even_bonnet" in C:
     import reshape
     reshape.shade_bonnet(out["Paint"].data, json.loads(scn["even_bonnet"]), C["even_bonnet"])

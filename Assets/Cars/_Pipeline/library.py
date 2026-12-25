@@ -56,7 +56,26 @@ def ten_spoke():
         for a, b in zip(S, S[1:]):
             for i in range(3): bm.faces.new((a[i], a[i+1], b[i+1], b[i]))
     return bm
-STYLES = {"classic_5spoke": classic_5spoke, "split_5spoke": split_5spoke, "ten_spoke": ten_spoke}                            # car.json "rim_style"; without it a car gets the scripted car's rims
+def y_spoke():
+    """ten slim spokes that each split into two halfway, so twenty reach the rim evenly, a thin lip and a plain cap; wheel space as above"""
+    bm = bmesh.new(); at = lambda p, x: bm.verts.new((x, p[0], p[1]))
+    def revolve(prof, n):
+        R = [[at((r*math.cos(2*math.pi*i/n), r*math.sin(2*math.pi*i/n)), x) for i in range(n)] for r, x in prof]
+        for a, b in zip(R, R[1:]):
+            for i in range(n): j = (i+1) % n; bm.faces.new((a[i], a[j], b[j], b[i]))
+        return R
+    revolve([(.222, .070), (.228, .130), (.241, .147), (.250, .148), (.243, -.150), (.228, -.150)], 30)
+    bm.faces.new(revolve([(.052, .060), (.048, .094), (.030, .102), (.026, .098)], 10)[-1])
+    P = lambda r, deg: (r*math.cos(math.radians(deg)), r*math.sin(math.radians(deg)))
+    def bar(p, q, w0, w1, x0, x1):
+        d = math.hypot(q[0]-p[0], q[1]-p[1]); n = ((p[1]-q[1])/d, (q[0]-p[0])/d)
+        S = [[at((c[0]+n[0]*t, c[1]+n[1]*t), y) for t, y in ((-w, x-.016), (-w*.7, x), (w*.7, x), (w, x-.016))] for c, w, x in ((p, w0, x0), (q, w1, x1))]
+        for i in range(3): bm.faces.new((S[0][i], S[0][i+1], S[1][i+1], S[1][i]))
+    for k in range(10):
+        a = 90+36*k; bar(P(.040, a), P(.130, a), .0070, .0080, .092, .104)
+        for s in (-1, 1): bar(P(.122, a+s*.8), P(.236, a+s*9), .0052, .0050, .103, .130)
+    return bm
+STYLES = {"classic_5spoke": classic_5spoke, "split_5spoke": split_5spoke, "ten_spoke": ten_spoke, "y_spoke": y_spoke}                            # car.json "rim_style"; without it a car gets the scripted car's rims
 KEEP = ("Tyre_", "Rim_", "BrakeDisc_", "Caliper_", "Interior", "Headlight", "Taillight", "Reverse", "Light_")
 with tempfile.TemporaryDirectory() as t:                               # in a temp folder: the scripted car's own .blend files stay as they are
     d = os.path.join(t, "Civic_Type_R_detail.blend")
