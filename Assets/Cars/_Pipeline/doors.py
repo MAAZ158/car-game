@@ -180,11 +180,13 @@ def build(out, interior):
     for k in [d+n+q for d in ["DoorF"]+["DoorR"]*seams.REAR for n in "LR" for q in ("_T", "_G")]:          # a door without black parts or a window: its inner side still needs them
         if k not in out: n = "Door_"+k[4:6]+{"T": "_Trim", "G": "_Glass"}[k[-1]]; me = bpy.data.meshes.new(n); me.uv_layers.new(name="UVMap"); out[k] = bpy.data.objects.new(n, me); bpy.context.scene.collection.objects.link(out[k])
     # ---- doors ----
+    down = CB.get("shoulder_drop", 0)                                 # opt-in, metres: where the door's skin lies flat (wide shoulders) its inner side and the jamb go down, not sideways, else they come through the skin
+    def drop(Y, X, N, Z): u = np.clip((N[:, 2:]-.35)/.35, 0, 1)*(down > 0)*(Z[:, 2:] > b0); return Y*(1-u)+(X-[0, 0, down])*u
     for s, n in ((-1, "L"), (1, "R")):
         names = ["DoorF"+n]+["DoorR"+n]*seams.REAR; sets = [[out[k], out[k+"_T"], out[k+"_G"]] for k in names]
         vs, fs, _ = union(sum(sets, [])); N = vnorm(vs, fs); lp = max(loops(fs, vs), key=lambda l: length(vs, l)); X = vs[lp]; inn = inward(vs, lp, N)
         bv = BVHTree.FromPolygons(vs.tolist(), fs.tolist())
-        w = np.clip((X[:, 2]-b0)/(b1-b0), 0, 1); Y = X.copy(); Y[:, 0] = s*(CB["inner_x"]*(1-w)+(abs(X[:, 0])-.05)*w); Y -= inn*.015; jv, jf = strip(X, Y, inn); add(body, jv, [f for f in jf if not OPEN or max(X[i % len(X), 2] for i in f) < CB["open"]])          # (open: none along the top of the door, there is no frame) jamb, a little wider inside so the door edge swings clear
+        w = np.clip((X[:, 2]-b0)/(b1-b0), 0, 1); Y = X.copy(); Y[:, 0] = s*(CB["inner_x"]*(1-w)+(abs(X[:, 0])-.05)*w); Y -= inn*.015; Y = drop(Y, X, N[lp], X); jv, jf = strip(X, Y, inn); add(body, jv, [f for f in jf if not OPEN or max(X[i % len(X), 2] for i in f) < CB["open"]])          # (open: none along the top of the door, there is no frame) jamb, a little wider inside so the door edge swings clear
         ring = []
         for z in CB["pillar_z"] if seams.REAR else ():                                                                                         # B-pillar behind the gap between the doors
             m = np.array(seams.mid(s)); up = np.array([m[0]]+seams.D["pillar"]); y = np.interp(z, m[::-1, 1], m[::-1, 0]) if z < m[0, 1] else np.interp(z, up[:, 1], up[:, 0])
@@ -198,7 +200,7 @@ def build(out, interior):
                 for t in ((a, b, d), (a, d, e)): q = np.cross(pv[t[1]]-pv[t[0]], pv[t[2]]-pv[t[0]]); pf.append(t if q@(pv[list(t)].mean(0)-c) > 0 else t[::-1])
         if ring: add(interior, pv, pf)
         for nm, objs in zip(names, sets):
-            dp = lambda v, N: np.stack([-s*np.interp(v[:, 2], [b0, b1], [.05, .02]), 0*v[:, 0], 0*v[:, 0]], 1)
+            dp = lambda v, N: drop(np.stack([-s*np.interp(v[:, 2], [b0, b1], [.05, .02]), 0*v[:, 0], 0*v[:, 0]], 1), 0*v, N, v)
             q = seams.D.get("mirror"); mirror = (lambda c: (c[:, 1] > q["y"][0]) & (c[:, 1] < q["y"][1]) & (c[:, 2] < q["z"][1]) & (c[:, 2] > q["z"][0]) & (abs(c[:, 0]) > q["x"]-(c[:, 2]-q["z"][0]-.06)*.3)) if nm[4] == "F" and q else None
             # the mirror test may only touch the black part, never the paint
             if mirror:

@@ -139,13 +139,13 @@ if C["glass"].get("flat"):                                             # windscr
     for _ in range(8): a = np.linalg.lstsq(F(x, z)[ok], y[ok], rcond=None)[0]; d = F(x, z)@a-y; ok = abs(d) <= max(.004, np.quantile(abs(d), .8))
     j = abs(d) < C["glass"]["flat"]; k, x, z = k[j], x[j], z[j]; P[k, 1] += d[j]; n = np.stack([-(2*a[3]*x+2*a[4]*x*z+4*a[5]*x**3), 0*x+1, -(a[1]+2*a[2]*z+a[4]*x*x)], 1); N[k] = n/np.linalg.norm(n, axis=1)[:, None]; print("flat windscreen, points", len(k), "moved at most %.1f cm" % (100*abs(d[j]).max()), "left alone", (~j).sum())
 # ---- clean edges (opt-in, car.json): the colour border follows a smooth line instead of Meshy's ragged texture ----
-CG, CS = C.get("clean_glass_edges"), C.get("clean_sill_edge")
+CG, CS = C.get("clean_glass_edges"), C.get("clean_sill_edge"); INNER, LEAN = (CG or {}).get("inner", .55), (CG or {}).get("lean", .5)      # opt-in: side windows that lean far in reach closer to the middle than .55 m and face more upwards
 def zones(X, n):
     """for points X with normals n: [(distance to the line, + on the black side; the points it is about; width of the clean paint next to it)], windows first"""
     out = []; ax = abs(X[:, 0])
     if CG:
         q = C["doors"].get("mirror"); foot = np.zeros(len(X), bool) if not q else (X[:, 1] > q["y"][0]-.02) & (X[:, 1] < q["y"][1]+.04) & (X[:, 2] < q["z"][1]+.02) & ((ax > q["x"]-.02) | (X[:, 1] > q["y"][1]-.04))
-        for o in CG["side"]: out.append((seams.near(X[:, 1:], seams.rounded(o)), (ax > .55) & (X[:, 2] > C["glass"]["z"]) & (abs(n[:, 0]) > .5) & ~foot, .03))
+        for o in CG["side"]: out.append((seams.near(X[:, 1:], seams.rounded(o)), (ax > INNER) & (X[:, 2] > C["glass"]["z"]) & (abs(n[:, 0]) > LEAN) & ~foot, .03))
         for o in CG["top"]: out.append((seams.near(X[:, :2], seams.rounded(o+[[-x, y] for x, y in o[::-1] if x])), (X[:, 2] > C["glass"]["z"]) & (n[:, 2] > .3) & (abs(n[:, 0]) < .8), .03))
     if CS: out.append((CS["z"]-X[:, 2], (ax > .55) & (X[:, 1] > CS["y"][0]) & (X[:, 1] < CS["y"][1]) & (X[:, 2] > -.25) & (X[:, 2] < .1), CS["paint"]))
     return out
@@ -156,6 +156,8 @@ def clean():
         if not len(ids): raise SystemExit("STOP: clean edge %d in car.json touches nothing on the body" % i)
         px, X = places(ids); d = zones(X, np.zeros_like(X))[i][0]; k = d > -band; T[px[k, 0], px[k, 1], :3] = np.where(d[k, None] > 0, BLACK, PAINT); print("clean edge", i, "faces", len(ids), "texels", k.sum())
 clean()
+for b in C["specks"]:                                                  # opt-in "last": painted once more, over what clean() put beside the windows
+    if b.get("last"): print(b["name"], end=": "); repaint_exact(b["box"], FILL[b["fill"]], b, b.get("cut", 0))
 BARY = np.array([[a, b, 6-a-b] for a in range(7) for b in range(7-a)])/6
 for rnd in range(3):
     col = np.stack([sample(T, np.einsum('k,nkj->nj', w, uv)) for w in BARY], 1)
@@ -296,7 +298,7 @@ for q in C["smears"]:
 NX = lambda: A["N"][tri].mean(1)[:, 0]
 for s in (-1, 1):
     for nm, (low, full) in seams.doors(s).items():
-        side = lambda: (cc()[:, 0]*s > .55)
+        side = lambda: (cc()[:, 0]*s > INNER)
         carve(lambda: seams.sdf(P[:, 1:], low), lambda: (part == "Paint") & side(), nm, .02)
         fs = lambda: np.isin(part, ("Trim", "Glass")) & side() & (cc()[:, 2] > G["z"])
         part = part[cut(seams.sdf(P[:, 1:], full), fs())]; m = fs() & (face(seams.sdf(P[:, 1:], full)) > 0); lab = comps(m); ar = area()
@@ -312,8 +314,8 @@ if "bonnet" in RB:                                                     # what th
     PAN, SCR = rebuild.ways(RB["bonnet"], CG); carve(lambda: seams.sdf(P[:, :2], SCR), lambda: np.isin(part, ("Trim", "Glass")) & (cc()[:, 2] > .45) & (cc()[:, 1] > .2), "OldGlass"); carve(lambda: seams.sdf(P[:, :2], PAN), lambda: np.isin(part, ("Trim", "Glass", "Paint")) & (cc()[:, 2] > .2) & (cc()[:, 1] > .6), "OldPanel")
 if "rear" in RB: q = RB["rear"]["old"]; carve(lambda: np.minimum(q["x"]-abs(P[:, 0]), q["y"]-P[:, 1]), lambda: trim() & (cc()[:, 2] < q["z"]) & (cc()[:, 1] < -1.4) & ~(uv == uv[:, :1]).all((1, 2)), "OldRear")
 if "panel" in RB: q = RB["panel"]; carve(lambda: np.interp(abs(P[:, 0]), *np.array(q["old"], float).T)-P[:, 1], lambda: trim() & (cc()[:, 2] < q["below"]) & (cc()[:, 1] < -1.4), "OldRear")
-for q in C.get("cutaway", []):                                         # opt-in: Meshy's shape goes, modelled.py puts a new one there. Faces that look down below z = -.1 are the car's floor and stay
-    b = np.array(q["box"]).reshape(3, 2); inside = lambda: ((cc() > b[:, 0]) & (cc() < b[:, 1])).all(1) & ~np.char.startswith(part, "Old") & ~((cc()[:, 2] < -.1) & (face(A["N"])[:, 2] < -.3)); was = (part == "Old").sum()
+for q in C.get("cutaway", []):                                         # opt-in: Meshy's shape goes, modelled.py puts a new one there. Faces that look down below z = -.1 are the car's floor and stay, except with "floor": true
+    b = np.array(q["box"]).reshape(3, 2); inside = lambda: ((cc() > b[:, 0]) & (cc() < b[:, 1])).all(1) & ~np.char.startswith(part, "Old") & ~((cc()[:, 2] < -.1) & (face(A["N"])[:, 2] < -.3) & (not q.get("floor"))); was = (part == "Old").sum()
     carve(lambda: (lambda X, o: seams.near(X, seams.rounded(o)))(*drawn(q, P)), inside, "Old", 0)
     if (part == "Old").sum() == was: raise SystemExit("STOP: cutaway %r in car.json touches nothing" % q["name"])
 for a in np.unique(part):                                              # crumbs smaller than 12 cm2 join the neighbour they touch most

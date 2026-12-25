@@ -56,7 +56,7 @@ def cut(o):
         s = 1 if k[1] == "R" else -1; R, a, b = r+m, x0-m, x1+.1*m; keep = P[np.unique(F[~kill])]; ends = []; Y = lambda v: v
         if k[0] in arch: y, z, R = circle(k); R += .006*u; b = arch[k[0]]["x"]/CAR["fit"]["x"]; Y = lambda v, y=y, c=1.4 if k[0] == "F" else -1.4: np.interp((v-y)/u+c, *np.array(CAR["fit"]["y"])[:, ::-1].T)      # just behind the edge split.py trims the fender to, and round after the fit, which squeezes the overhangs
         for e in (1, -1):                                              # the liner ends where the body ends, in front of and behind the wheel
-            q = keep[(keep[:, 0]*s > a) & ((keep[:, 1]-y)*e > R) & ((keep[:, 1]-y)*e < 1.4*R), 2]; ends.append(np.arcsin(np.clip((np.percentile(q, 1) if len(q) else z)-z, -.7*R, 0)/R))
+            q = keep[(keep[:, 0]*s > a) & ((keep[:, 1]-y)*e > R) & ((keep[:, 1]-y)*e < 1.4*R), 2]; ends.append(np.arcsin(np.clip((np.percentile(q, 1) if len(q) else z)-z, -(arch[k[0]]["low"]*u if "low" in arch.get(k[0], {}) else .7*R), 0)/R))      # "low" (clean_arch, metres): the liner goes no lower than this below the axle
         t = np.linspace(ends[0], np.pi-ends[1], 33); i = np.arange(32)
         if k[0] in arch:                                               # the liner's outer edge follows the fender edge: farthest body point within 3 cm, averaged over its neighbours
             q = keep[(keep[:, 0]*s > .8*b) & (np.hypot(keep[:, 1]-y, keep[:, 2]-z) < R+.02*u)]; D = np.hypot(q[:, 1]-(y+R*np.cos(t))[:, None], q[:, 2]-(z+R*np.sin(t))[:, None]) < .03*u

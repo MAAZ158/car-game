@@ -111,5 +111,12 @@ Five hints when it guesses wrong, after `propose <Car>` (without them nothing ch
     - `glass.clear`: how dark the glass is in the previews (0 to 1, default 0.55).
     - `triangle_limit`: this car's own limit instead of 32,000.
     - `sheets` (`sheet.py`, example: `Hayate/car.json`): a new roof, rear window, deck and fender tops as two smooth surfaces, the same left and right, in place of Meshy's wavy skin. `inner` (roof, window, deck) and `outer` (side rails, fender tops) are grids of heights over (|x|, y); `line` is the border between them (y, |x|), `wall` the width of the narrow step there. `front` and `side`: where the new skin fades into Meshy's. `reach`: how far (inner, outer) Meshy's skin may lie from the new one and still move onto it. `parts`: the parts that lie on it; `step`: the size of their new triangles; `fill`: a top-view outline that becomes new skin as a whole, for places where Meshy's is torn. Adds the preview `top_rear`: close on the deck with a striped, glossy reflection, so waves show.
+  - For a low car with a cab that leans far in (example: `Kitsune/car.json`):
+    - `clean_glass_edges.inner`, `.lean`: how close to the middle the side windows reach (default 0.55 m) and how far they face sideways (default 0.5). Too strict, and the window frames come out torn.
+    - `"last": true` on a speck: painted once more after the window edges, so no body colour is left on the frames.
+    - `cabin.shoulder_drop`: metres, like 0.03. Where the door's skin lies flat, its inner side and the jamb go down instead of sideways.
+    - `clean_arch.wall` 1.0 and `clean_arch.low`: keep the arch liner below a low bonnet and above the sill.
+    - `rim_style` `"ten_spoke"`.
+    - `"floor": true` on a `cutaway`: also takes faces that look down, like the fins of an old diffuser. The new pieces must then close the floor.
   - A speck, patch or cutaway takes its polygon as `outline` (|x|, z), `side` (y, z) or `top` (|x|, y).
 - Too many triangles: add `"triangles": {"Trim": 5000}` (names and defaults: `TARGET` in `lowpoly.py`).

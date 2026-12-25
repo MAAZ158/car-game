@@ -11,12 +11,15 @@ def doors(s):
     if REAR: R = tup(D["rear"][n]); r["DoorR"+n] = (MID+R+tup(D["belt_rear"]), MID+R+tup(D["window_rear"])+up[:0:-1])
     return r
 def sdf(p, poly):
-    """signed distance to a closed polygon, positive inside"""
-    v = np.array(poly, float); d = np.full(len(p), 1e9); ins = np.zeros(len(p), bool)
-    for a, b in zip(v, np.roll(v, -1, 0)):
-        e = b-a; w = p-a; t = np.clip(w@e/(e@e), 0, 1); d = np.minimum(d, np.hypot(*(w-t[:, None]*e).T))
-        c = (a[1] > p[:, 1]) != (b[1] > p[:, 1]); ins ^= c & (p[:, 0] < (b[0]-a[0])*(p[:, 1]-a[1])/(b[1]-a[1]+1e-30)+a[0])
-    return np.where(ins, d, -d)
+    """signed distance to a closed polygon, positive inside; in blocks that fit the processor's cache, which is several times faster on a whole body"""
+    p = np.asarray(p, float); v = np.array(poly, float); r = np.empty(len(p)); edges = [(a, b-a, max((b-a)@(b-a), 1e-300), (b[0]-a[0])/(b[1]-a[1]+1e-30), b[1]) for a, b in zip(v, np.roll(v, -1, 0))]
+    for i in range(0, len(p), 8192):
+        x, y = p[i:i+8192].T.copy(); d = np.full(len(x), 1e18); ins = np.zeros(len(x), bool)
+        for a, e, l, k, b1 in edges:
+            wx, wy = x-a[0], y-a[1]; t = (wx*e[0]+wy*e[1])/l; np.maximum(t, 0, out=t); np.minimum(t, 1, out=t); c = ((a[1] > y) != (b1 > y)) & (x < k*wy+a[0]); ins ^= c
+            wx -= t*e[0]; wy -= t*e[1]; wx *= wx; wy *= wy; wx += wy; np.minimum(d, wx, out=d)
+        d = np.sqrt(d); r[i:i+8192] = np.where(ins, d, -d)
+    return r
 def rounded(poly, n=3):
     """a closed polygon with its corners cut n times: a smooth curve"""
     v = np.array(poly, float)

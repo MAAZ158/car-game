@@ -3,6 +3,22 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-25 — Kitsune: additional Super car (branch `cars`)
+**Done**
+- `Cars/Kitsune/`: a new Super car that replaces nothing. Two doors with mirrors, a black lid hinged at the roof (rear window and engine cover), black cab and roof. Branding is gone, the plate is blank.
+- New in place of Meshy's shapes: headlights, tail panel with red light strips, grille slats, two high exhausts, the whole rear bumper panel (plate, reflectors, blades, diffuser fins), ribs over the engine, backs of the front intakes. Rims with ten slim spokes.
+- All lines were measured by hand (wheels fused to the body), so there is no check sheet.
+- Two builds: the second one brought the new rear bumper.
+- Pipeline, only used when a car asks for it: `clean_glass_edges.inner` and `.lean`, `last` on a speck, `cabin.shoulder_drop`, `clean_arch.low`, `floor` on a `cutaway`, `rim_style: ten_spoke` (`_Pipeline/README.md`). For every car: the distance calculation in `seams.py` was rewritten to run faster.
+
+**Tested**
+- Every check passes: 40 parts, 30,389 triangles, 7.15 studs wide (7.38 with mirrors), Meshy identifiers kept, no branding. Approved by the owner. The other cars were not checked (owner rule), so the faster `seams.py` has only been run on Kitsune here.
+
+**Problems**
+- Left for Phase 12: torn spot behind the left side window, light showing through the top of the front wheel arches, small ragged black bit at the rear bumper's lower right corner, slight waves in the roof, wiper lump at the windscreen, front tyres stick out a little, doors and lid brush the body while they open (see also `Cars/Kitsune/NOTES.md`). Not tested in Roblox.
+
+**Previews:** `Previews/2026-12-25_kitsune/`. **Next:** upload as a new Super car. Idea for later: doors that open upwards.
+
 ## 2026-12-25 — Hayate: additional Sport car (branch `cars`)
 **Done**
 - `Cars/Hayate/`: a new Sport car that replaces nothing. Two doors with mirrors, a glass hatch hinged at the roof (window, deck and middle of the spoiler), black roof and spoiler. Emblems, red marks and plate text are gone.
