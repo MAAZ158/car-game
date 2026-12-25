@@ -3,6 +3,24 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-25 — N2: the 39 models for the neon city (branch `map-v2`)
+- **Before:** N1 done and pushed. Only `ServerStorage.CityKit` was added, nothing in the city changed.
+- **Upload:** all 39 models of `ImportCityKit.luau` (private, from `props` `9acf528`), no failures. The picture ids are the ones that came with the FBX, one set per picture for all models. The shared sheets (`Kiri_Lamp_Sheet`, `Kiri_Parking_Sheet`, `Street_Sheet`) had no id in any other kit. Only the train's two `Emissive` pictures were uploaded by themselves. All ids are filled in.
+- **Changed in `ImportCityKit.luau`:** the light of the six carts is 0.5 instead of 1.5. At 1.5 the white carts were plain white, even by day.
+
+| Check | Result |
+|---|---|
+| Sizes, feet, fronts | PASS: garage 149.9 x 99.8 x 44.6, court 103.9 x 60.0 x 21.4, store 55.8 x 40.9 x **18.5** (the list says 17.9); all feet at 0.00, fronts at -Z |
+| Parts | No model has fewer parts than the list |
+| Garage, Kaze, speed 12: entrance, all ramps, roof | PASS up and down: nothing caught, no sudden loss of speed. The hull brushed the wall of a ramp once each way at the test driver's tight turn. The mesh collision stays, the 95 boxes are not needed |
+| Pictures | PASS: fence, glass and posters see-through, neon and train pictures glow |
+| "Failed to upload TexturePack" | None |
+
+- **Not tested:** phone. The garage is dark inside at night (its lamps have no real light, see its `NOTES.md`).
+- **Saving:** the owner saves later; the kit is also in `2026-12-25_N2_after_CityKit.rbxm`.
+- **Previews:** `Assets/Previews/2026-12-25_city-kit/` 01–07 (the carts still with the old, too bright light).
+- **Next:** N3.
+
 ## 2026-12-25 — N1: lanes and courtyards of Shinbaya (branch `map-v2`)
 - **Before:** the owner confirmed that the place was saved. Backup: `2026-12-25_N1_before.rbxm` (`City`, no terrain). Terrain not changed.
 - **Built:** 30 lanes, 5 courtyards, 3,138 parts (the plan said about 2,300), 114 manholes, 2 street lamps taken out. No courtyard has more than 1.1 between its plane and the ground.
