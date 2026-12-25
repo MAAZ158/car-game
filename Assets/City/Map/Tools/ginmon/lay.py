@@ -5,7 +5,7 @@ roads=unary_union([l.buffer(r['width']/2,join_style='mitre') for r,l in near if 
 walk=unary_union([l.buffer(r['width']/2+(14 if r['width']>=64 else 11 if r['width']>=48 else 9),join_style='mitre') for r,l in near if r['mode']=='ground'])
 G=box(-1514,1180,-318,2700)
 bl=[b for b in box(-1700,1010,-318,2760).difference(walk).geoms if b.area>4000]
-KIT=dict(Flagship=(60,56,110),Lantern=(44,44,125),Boutique=(34,40,66),SlimBar=(24,38,84),Office=(60,50,135),Department=(130,70,120),Clock=(80,80,115),Hotel=(200,80,150),Theatre=(130,90,75),Garage=(150,100,45),Cafe=(40,28,18))
+KIT=dict(Flagship=(60,56,110),Lantern=(44,44,125),Boutique=(34,36,66),Townhouse=(30,36,78),Salon=(50,36,84),Office=(60,50,135),Department=(130,70,120),Clock=(80,80,115),Hotel=(200,80,150),Theatre=(130,90,75),Garage=(150,100,45),Cafe=(40,28,18))
 items=[];used=[];zones=[]
 def rect(x,z,f,w,d):
     f=np.array(f,float);r=np.array([-f[1],f[0]]);c=np.array([x,z]);return Polygon([c+r*a*w/2+f*b*d/2 for a,b in((-1,-1),(1,-1),(1,1),(-1,1))])
@@ -34,7 +34,7 @@ def row(b,f,mix,lim=26,lo=None,hi=None):
         if not done: a+=2
 def blk(x,z): return [b for b in bl if b.contains(Point(x,z))][0]
 N,S_,E_,W_=(0,-1),(0,1),(1,0),(-1,0)
-DORI=['Flagship','Flagship','Lantern','Boutique'];MARK=['Department','Office','Flagship'];SMALL=['SlimBar','Boutique','SlimBar'];BACK=['Office','Boutique','Lantern']
+DORI=['Flagship','Lantern','Flagship'];MARK=['Department','Office','Flagship'];SMALL=['Salon','Boutique','Salon','Townhouse'];BACK=['Office','Salon','Lantern']
 # landmark corners at the crossing
 def corner(x,z,k,f): 
     b=blk(x,z);w,d,_=KIT[k];best=None
