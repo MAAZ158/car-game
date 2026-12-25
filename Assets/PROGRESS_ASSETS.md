@@ -15,11 +15,11 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 | Store | PASS: nothing in front or inside. Walked in left, middle and right without a step. Door posts every 6; between them it is open |
 | Towers | PASS: both gone from the list of what reaches into a lane. L44 and L14 at 45 both ways: nothing touched |
 | Kerbs | PASS: none floating, none across a lane, mouth or courtyard. 253 of 275 edge points higher than 1.5 have one; the other 22 (drop 1.5 to 2.1) are at mouths and sharp bends |
-| Kaze at 45 into the kerb, L64 and L66, at 20° and 45° | PASS: 6 tries, turned along the kerb, never over it. Two slid on past the end of a kerb, onto ground at most about 1 lower |
+| Kaze at 45 into the kerb, L64 and L66, at 20° and 45° | PASS: 6 tries, turned along the kerb, never over it. Three slid on past the end of a kerb, onto ground at most about 1 lower |
 | L64, L66 both ways, L29 one way, at 45 | PASS: nothing touched |
 | Frame rate L57, night, level 3 / 21 | 60 / 58 to 60 (46 in the first seconds, while the city was still loading) |
 
-- **Left as is:** 9 other buildings reach 0.2 to 1.2 into a lane (most: 2389, 1376), as listed at N1. The step at L70 stays, as agreed.
+- **Left as is:** 10 other buildings reach 0.2 to 1.2 into a lane (most: 2389, 1376), as listed at N1. The step at L70 stays, as agreed.
 - **Not tested:** phone, driving by hand.
 - **Previews:** `Assets/Previews/2026-12-25_shinbaya-fixes/` 01–04.
 - **Next:** the owner saves; then the phone test with `TestSave` on.
