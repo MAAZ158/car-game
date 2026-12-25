@@ -3,6 +3,13 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Gin_Department built, Gin_Hotel corrected (branch `props`, Maaz's Claude)
+**Done**
+- `Gin_Department` from `GINMON_BUILDINGS.md`, after Maaz's picture: rounded glass corners, three tall glowing panels between marble, bronze canopy band, shop hall, four floors of corner rooms.
+- `Gin_Hotel`: a small light stub stuck out under the canopy on both sides, now hidden. Same size and triangles; take the new `.fbx`.
+**Tested**
+- Factory build of both: RESULT PASS, 7,920 of 10,000 and 11,612 of 12,000 triangles, sizes exact. Looked at in Blender by day and night. Not tested in Roblox.
+
 ## 2026-12-26 — Gin_Hotel built (branch `props`, Maaz's Claude)
 **Done**
 - `Gin_Hotel` from `GINMON_BUILDINGS.md`, after Maaz's picture: two glass wings with rounded corners and balconies, glowing panels in the middle, curved bronze canopy, lobby and five floors of suites.

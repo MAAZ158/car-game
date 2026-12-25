@@ -92,7 +92,7 @@ def shell():
     # ---- canopy round the whole front, its middle swings out
     def outline(o): h = [(0, -11.2-o), (8.6, -11.2-o), (9.6, -11.05-o), (10.2, -10.7-o)]+[(x, max(y, -10.25-o)) for x, y in path(.9+o, 4, 10.7, YB+.03)]; return h
     def whole(o): h = outline(o); return [(-x, y) for x, y in h[:0:-1]]+h
-    L.box(None, (17, YF-.52, 5.01), (17.1, YF, 5.28))                              # inside the canopy: ties its light line to the lights of the wing
+    L.box(None, (17, YF-.42, 5.02), (17.1, YF, 5.28))                              # inside the canopy: ties its light line to the lights of the wing
     B.prism("trim", whole(-.10), 5.0, 5.32, "z"); B.prism("trim", whole(0), 5.3, 6.12, "z"); B.prism("trim", whole(-.10), 6.1, 6.2, "z"); ribbon(L, None, whole(-.16), whole(-.02), 5.22, 5.34)
     # ---- entrance: glass front with a double door, floor, back wall, reception
     for x in (-8.0, -6.3, -4.6, -2.9, -1.45, 0, 1.45, 2.9, 4.6, 6.3, 8.0): post(x, YF, 0, 5.4, .16 if abs(x) in (2.9, 8.0) else .09)
