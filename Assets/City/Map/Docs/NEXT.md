@@ -1,29 +1,30 @@
-# NEXT: N1: lanes and courtyards between the buildings of Shinbaya. About 25 minutes
+# NEXT: N3 fixes (store, two towers, lane edges), then the phone test. About 20 minutes
 
-**If N1 is already done and in the progress log: go on with `Docs/NEXT_N2.md`, and after that `Docs/NEXT_N3.md`.**
-
-Written by the owner's map Claude, 25 Dec 2026. The owner approved the plan (`Assets/Previews/2026-12-25_shinbaya-lanes-plan/`). This builds the yellow lanes and paves the coloured courtyards. **Not yet:** train, parking garage, courts, store, props; their models come first.
+Written by the owner's map Claude, 25 Dec 2026. N1 to N3 looked good in your pictures and log. This answers your three open points.
 
 ## Rules
-Only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; Rojo with `servePlaceIds`; branch `map-v2`, **pull first**; `src/` untouched; don't publish. Ask whether the last work was saved. Back up `City` without terrain: `G:\\roblox games\\car-game-backups\\2026-12-25_N1_before.rbxm`. Terrain is not changed.
+Only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; Rojo with `servePlaceIds`; branch `map-v2`, pull first; `src/` untouched (one exception below, never committed). **First ask the owner whether N1 to N3 are saved (File → Save). Don't start before that.** Back up `City` without terrain: `2026-12-25_N3fix_before.rbxm`.
 
 ## Steps
-1. Put `Data/shinbaya_lanes.json` as text into `ServerStorage.MapV2Data.ShinbayaLanes` (StringValue, 24 KB).
-2. **Test piece:** `Tools/BuildShinbayaLanes.luau` with `ONLY = { "L90", "Drift yard" }`. Look at both street mouths, the edges of the yard and the surface. Fix what is general (heights, flicker) in the script, then go on.
-3. `ONLY = nil`. Expected: 30 lanes, 5 courtyards, about 2,300 parts, 114 manholes, about 2 street lamps taken out. In my test on the height data no courtyard needs more than 0.9 between highest and lowest ground.
-
-The script measures the ground itself: highest point across the lane plus 0.12. It ignores everything of BuildShinbaya and whatever is more than 3 above the ground (elevated road). **If a road, pavement or wall part disturbs the measuring, exclude it by name and tell me.**
+1. Run `Tools/FixShinbayaLaneSides.luau` (new, compiled but **not run by me**: read it first, and try it on one lane, L64).
+   - moves the two glass towers 3.0 away from the lanes, with their foundation. Expected: 2 towers moved.
+   - puts a low concrete kerb (1.4 above the lane, 0.8 wide) where the lane lies more than 1.5 above the ground beside it: L64, L66, L62, L29, L58, L28, L00 and so on. Street mouths and lane crossings stay open.
+2. Update `MapV2Data.ShinbayaPlaces` (the store moved to (1932, 527), beside the lane, clear of the elevated road) and the building data in `MapV2Data.Shinbaya1..n` (only the two towers changed). `BuildShinbaya` is **not** run again.
+3. Run `BuildShinbayaPlaces.luau` again: it takes the old store away and hangs the wall pieces on the moved towers.
 
 ## Checks (only these)
-- **Mouths:** all 60: from the street into the lane without a hard kerb. Steepest piece at most 17 %.
-- **Drives** with the widest car (Kaze): 8 lanes in both directions at 45, among them L13 (between the legs of the lattice tower), L57, L81 and L14 (sharpest bends); L90 through the drift yard at 80. Nothing touched, no jolt, no gap at bends.
-- No building stands in a lane, no lamp, sign or pillar either: one box query per lane piece, 20 wide, 10 high.
-- No flicker where slabs overlap; lines and manholes visible, not floating.
-- Edges: list every place where the lane lies more than 1.5 above the ground beside it.
-- Frame rate at night, level 3 and 21, 5 s: in L57 and in the city centre courtyard (block 22).
+- Store: no pillar in front, not in the blocked list; walk in left, middle and right without a step.
+- Box query 20 x 10 at L34/L44 near (799, 940) and L14 near (2712, 2256): free.
+- Kerbs: no kerb across a lane, a mouth or a courtyard; none floating; Kaze at 45 against the kerb on L64 and L66 stays on the lane.
+- Frame rate as before in L57.
+- Small: the step of 0.39 at the edge of L70 may stay.
+
+## Phone test (with the owner and his friend)
+1. Ask the owner to save. For the test only: `TestSave = true` in the running place's `Config.Dealership`, so nobody's real save is touched. Don't commit it. Check in the playtest that `DataService.TestSave` is true.
+2. The owner publishes **CarGame_MapV2** (never the normal place).
+3. After the test: `TestSave` back to false in the open place, save, and don't publish that.
 
 ## Finish
-Screenshots in `Assets/Previews/2026-12-25_shinbaya-lanes/`: drift yard, lane between two towers by night, tower legs, one mouth, from above. File → Save (ask the owner). Entry in `Assets/PROGRESS_ASSETS.md`, one line in `MAP_WORKFLOW.md`, commit, push to `map-v2`. Report.
+Pictures in `Assets/Previews/2026-12-25_shinbaya-fixes/`: store by night, one kerb, both towers. Entry in `Assets/PROGRESS_ASSETS.md`, commit, push. Report.
 
-## After this
-`Docs/NEXT_N2.md` (bring in the models), then `Docs/NEXT_N3.md` (place them). One at a time: save, commit and push after each. N4 later: the railway.
+Next from me: N4, the railway and the train.
