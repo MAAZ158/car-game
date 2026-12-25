@@ -3,6 +3,14 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-25 — Gin_Theatre built (branch `props`, Maaz's Claude)
+**Done**
+- `Gin_Theatre` from `GINMON_BUILDINGS.md` with the `/building` kit, after Maaz's picture: marble steps, porch with eight banded columns, deep roof edge, glowing corner panels, three open floors with lounge furniture and chandeliers.
+**Tested**
+- Factory build: RESULT PASS, 7,306 of 8,000 triangles, size exact. Looked at from all sides by day and night in Blender. Not tested in Roblox.
+**Problems**
+- The kit's rooms were too heavy for this width (12,818), so it has its own lighter lounge. The box collision from the list also covers the steps; the owner decides (see its NOTES).
+
 ## 2026-12-25 — Gin_Townhouse built (branch `props`)
 **Done**
 - `Gin_Townhouse` from `GINMON_BUILDINGS.md` with the `/building` kit, after the owner's picture: glowing panel strips beside tall windows on three floors, bronze fins, wall lamps and a canopy band round the door. Rooms: lounge, gallery, lounge, top floor empty.
