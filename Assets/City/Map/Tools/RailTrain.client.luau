@@ -77,7 +77,7 @@ Run.PreRender:Connect(function()
 	end
 	local s = if t - leg.start < leg.time then leg.where(t - leg.start) else leg.to
 	local eye = workspace.CurrentCamera.CFrame.Position
-	if (track(s) - eye).Magnitude > FAR then
+	if way ~= 0 and (track(s) - eye).Magnitude > FAR then -- the first time it is always put on the line
 		return -- the last place is far away too
 	end
 	if way ~= leg.way then -- red lamps only at the end

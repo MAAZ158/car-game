@@ -3,6 +3,36 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-25 — N4: the elevated railway and the train (branch `map-v2`). **For the map Claude: two pillars touch a building**
+- **Before:** the owner confirmed the save; the phone test of N1 to N3 is logged below. Backup: `2026-12-25_N4_before.rbxm` (`City`, no terrain). Terrain not changed.
+- **Built:** `MapV2Data.ShinbayaRail`, `Shinbaya1..2` updated; `ReplicatedStorage.Railway.RailTrain` (client script); `BuildRailway.luau`: 4 buildings out, 95 deck pieces to 3764, 324 plain parts, 47 supports, tallest pillar 27.0, 18 street lamps out (13 expected). `BuildShinbayaPlaces.luau` again: same result as before, nothing blocked.
+- **Please look at (left as built):**
+  1. The pillar at 1746 (2688, 1527) goes about 0.25 to 0.5 into `Shin_NeonTower_V1`. At 2268 (2388, 1785) only the pillar's foot touches `Shin_GlassTower`. You can hardly see either.
+  2. On the bend the deck's dark side wall shows through the front of the platforms in a few places and covers bits of their neon line.
+  3. On the sharpest part of the bend the cars are up to 2.5 closer together than their length, so their ends overlap a little.
+- **Changed in `BuildRailway.luau`, please keep:**
+  - Platforms 24.1 from the line instead of 22.35. The model is not centred, its floor ends 10.87 from the pivot, so the train cut up to 0.9 into the platforms on the bend.
+  - Slabs in the three wedges between the platforms (up to 2.5 wide).
+  - The closer deck spacing starts one piece before the bend; there was a slit of 1.1 in the outer wall at (2728, 1568).
+- **Changed in `RailTrain.client.luau`:** the train is always put on the line once. Who joined far away would have had it standing where the model was made.
+
+| Check | Result |
+|---|---|
+| Blocked list | Only the two pillars above. No sign, bracket lamp or ring road part in the way of deck or train |
+| Station | PASS: open side to the track. A player walks up all four stairs and over the slabs to the next platform. Ground of the four buildings: paved, no hole, nothing left over |
+| Train, whole trip there and back, every frame logged | PASS: middle at the station (1890.2), 12 s stop, 6 before the wall at both ends, no jump, red lamps only at the back, neon on at night |
+| Train's space, every 10 along the line | PASS: at least 0.35 free at the sides, 3.6 above; also under the ring road |
+| Two clients | PASS: same place within 2 studs (one frame) |
+| Pillars | PASS: none of the 76 stands on a road |
+| Kaze at 60, north street and south avenue, both sides | PASS: no pillar touched. One touch of `Shin_NeonShops` at (2502, 1792): the test line cut the corner there |
+| Flicker on the bend | None seen in two frames with a tiny camera shift |
+| Frame rate, night, level 3 / 21 | Station 60 / 60 (train not in it at that moment). North street 60 / 52 to 54; without railway and train 52, so it costs nothing. Shadows left on |
+
+- **Good to know:** farther than 1,500 from the camera the train stands still and catches up when you come nearer, as the script is written.
+- **Not tested:** phone, driving by hand.
+- **Previews:** `Assets/Previews/2026-12-25_railway/` 01–05.
+- **Next:** the owner saves; then the phone test with `TestSave` on.
+
 ## 2026-12-25 — Phone test of N1 to N3 (branch `map-v2`): good, nothing to fix
 - **Setup:** `TestSave` on in CarGame_MapV2 (checked in a playtest: `DataService.TestSave` true, save in memory only), then the owner published it.
 - **Result (owner):** the phone test was good, nothing to fix.

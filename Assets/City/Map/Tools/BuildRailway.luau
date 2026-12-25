@@ -93,7 +93,7 @@ while s <= LAST - 19 do
 	local lift = if decks % 2 == 0 then 0 else 0.04 -- overlapping pieces don't flicker
 	place("Rail_Track_V1", frame(s, 20) + Vector3.new(0, lift, 0))
 	decks += 1
-	s += if s > D.bend[1] and s < D.bend[2] then 37 else 39.9
+	s += if s > D.bend[1] - 40 and s < D.bend[2] then 37 else 39.9 -- from one piece before the bend on
 end
 local tail = s - 20 -- the deck ends about here
 for _, e in { 1, -1 } do -- both ends: a wall and two red lamps
@@ -141,12 +141,26 @@ for _, u in D.supports do
 	end
 end
 
--- 5. Station: platforms on the inside of the bend. Their deck side is the model's right, so the front looks back along the line
+-- 5. Station: platforms on the inside of the bend. Their deck side is the model's right, so the front looks back along the line.
+-- The model is not centred: its floor ends 10.87 from the pivot, so 24.1 keeps the train clear on the bend
 local st = D.station
+local before: CFrame? = nil
 for k = 0, st.n - 1 do
 	local cf = flat(st.at + (k - (st.n - 1) / 2) * st.step)
 	local lift = if k % 2 == 0 then 0 else 0.05
-	place("Rail_Track_V3", cf * CFrame.new(st.side * 22.35, -30 + lift, 0) * CFrame.Angles(0, if st.side == 1 then math.pi else 0, 0))
+	local now = place("Rail_Track_V3", cf * CFrame.new(st.side * 24.1, -30 + lift, 0) * CFrame.Angles(0, if st.side == 1 then math.pi else 0, 0)):GetPivot()
+	if before then -- the wedge between two platforms on the bend: a slab just under their floor (38.04 above the model's foot, x -1.5 to 10.85, z -18.3 to 21.7)
+		local a, b = before * Vector3.new(10.85, 0, if st.side == 1 then 21.7 else -18.3), now * Vector3.new(10.85, 0, if st.side == 1 then -18.3 else 21.7)
+		local way = (b - a) * Vector3.new(1, 0, 1)
+		local inward = Vector3.new(-way.Z, 0, way.X).Unit
+		if inward:Dot(now.RightVector) > 0 then
+			inward = -inward
+		end
+		local c = (a + b) / 2 + inward * 6.2
+		c = Vector3.new(c.X, math.min(before.Y, now.Y) + 38 - 1.5, c.Z)
+		part("RailSlab", Vector3.new(12.2, 3, way.Magnitude + 1.4), CFrame.lookAt(c, c + way), CONCRETE, M.Concrete, true)
+	end
+	before = now
 end
 
 -- 6. Street lamps that reach into the deck or stand in a pillar go
