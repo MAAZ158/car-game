@@ -1,0 +1,7 @@
+{"name": "Gin_Townhouse", "notes": "Ginmon townhouse: narrow marble house, glowing panel strips, bronze fins and lamps round the door, canopy band, real rooms on four floors; V2 one wide window and wider panels a floor", "kind": "hard",
+ "size_m": [8.40, 10.08, 17.40], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "outside", "collision": "box"}, {"name": "Panels", "material": "panel", "collision": "none"},
+  {"name": "Rooms", "material": "rooms", "collision": "none"}, {"name": "Trim_Light", "material": "light", "collision": "none", "neon": true}],
+ "materials": {"outside": {"texture": "Gin_Sheet.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "panel": {"texture": "Deal_LightPanel.png", "colour": [1, 1, 1], "normal": 0.6, "metal": 0},
+  "rooms": {"texture": "Room_Sheet.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "light": {"colour": [0.784, 0.471, 0.275]}},
+ "triangles": 3500, "lod_triangles": null, "variants": 2, "tags": [], "approved": true}

@@ -3,6 +3,14 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-25 — Gin_Townhouse built (branch `props`)
+**Done**
+- `Gin_Townhouse` from `GINMON_BUILDINGS.md` with the `/building` kit, after the owner's picture: glowing panel strips beside tall windows on three floors, bronze fins, wall lamps and a canopy band round the door. Rooms: lounge, gallery, lounge, top floor empty.
+**Tested**
+- Factory build: RESULT PASS, V1 3,470 and V2 3,304 of 3,500 triangles. Look render checked. Not tested in Roblox.
+**Problems**
+- Cafe and restaurant rooms were too heavy (4,810); cheaper themes, rooms 4 m deep and an empty top floor. V2 keeps the V1 stone.
+
 ## 2026-12-25 — Gin_Boutique built (branch `props`)
 **Done**
 - `Gin_Boutique` from `GINMON_BUILDINGS.md` with the `/building` kit, after the owner's picture: curved bronze canopy over the shopfront, round-arched windows (V1 two a floor, V2 three), glowing panel strips, rooms: boutique, boutique, gallery.
