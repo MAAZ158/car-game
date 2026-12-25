@@ -3,6 +3,18 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-25 — /building: buildings with real rooms from one picture; Gin_Flagship built (branch `props`, owner's Claude)
+**Done**
+- New command `/building` + pasted picture (skill), kit `_Building/building.py`: bays per floor, 13 furnished room themes, glowing panels, marble and bronze or own colours. `/quick` stays for props.
+- `Gin_Flagship` (number 1 of `GINMON_BUILDINGS.md`): four floors with real rooms, V2 mirrored, 7,942 / 7,944 triangles. The list now says real rooms and has higher limits.
+- `quick.py`: hidden joins as strict as the check; `look.py`: shows glow maps, for buildings also the inside.
+
+**Tested**
+- Factory: RESULT PASS for both variants; a brick house and all room themes built as a test (not kept). Not tested in Roblox or on a phone; the glow maps have to be set at import.
+
+**Next**
+- One Ginmon street on the phone before all buildings are made: about half of the triangles are rooms.
+
 ## 2026-12-25 — Street_PostBox, Street_Scooter, Shin_CapsuleRack built (branch `props`, Maaz)
 **Done**
 - `Street_PostBox`: V1 square box on a post, V2 old round one. `Street_Scooter`: one shape, four colours. Both from the list, now ticked.

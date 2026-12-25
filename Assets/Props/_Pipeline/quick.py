@@ -49,6 +49,10 @@ def colours(**c):
 class Piece:
     """collects the solids of one part"""
     def __init__(self, name): self.name, self.v, self.f, self.uv, self.solids = name, [], [], [], []      # solids: (first face, last face + 1)
+    def pattern(self, colour, a, b):
+        """uv of one face: a, b = metres along and across its longer side (building.py has its own)"""
+        k = max(SPAN, max(a)-min(a), max(b)-min(b)); y, x = divmod(NAMES[colour], N//CELL); g = 2/CELL             # 2 px margin
+        return [((x+g+(1-2*g)*(s-min(a))/k)*CELL/N, (y+g+(1-2*g)*(t-min(b))/k)*CELL/N) for s, t in zip(a, b)]
     def solid(self, colour, verts, faces):
         """any closed solid; normals are turned outward, every face gets the colour's cell at an even scale, its longer side along the cell"""
         bm = bmesh.new(); vs = [bm.verts.new(tuple(p)) for p in verts]; [bm.faces.new([vs[i] for i in f]) for f in faces]; bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
@@ -57,10 +61,7 @@ class Piece:
         if bm.calc_volume(signed=True) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
         for f in bm.faces:
             p = [v.co.copy() for v in f.verts]; e = max((p[(i+1) % len(p)]-p[i] for i in range(len(p))), key=lambda d: d.length).normalized(); w = f.normal.cross(e)
-            a, b = [q.dot(e) for q in p], [q.dot(w) for q in p]; k = max(SPAN, max(a)-min(a), max(b)-min(b)); self.f.append([n0+v.index for v in f.verts])
-            if colour is None: self.uv.append([(.5, .5)]*len(p)); continue
-            y, x = divmod(NAMES[colour], N//CELL); g = 2/CELL             # 2 px margin
-            self.uv.append([((x+g+(1-2*g)*(s-min(a))/k)*CELL/N, (y+g+(1-2*g)*(t-min(b))/k)*CELL/N) for s, t in zip(a, b)])
+            self.up = abs(e.z) > .7; self.f.append([n0+v.index for v in f.verts]); self.uv.append([(.5, .5)]*len(p) if colour is None else self.pattern(colour, [q.dot(e) for q in p], [q.dot(w) for q in p]))
         bm.free(); self.solids.append((f0, len(self.f)))
     def box(self, colour, lo, hi, turn=0, tilt=0):
         """axis box from corner to corner; turn: degrees round its own upright axis, tilt: degrees round its x axis (before the turn)"""
@@ -105,7 +106,7 @@ class Piece:
         """3 mm thin hidden triangle from a to the point b"""
         a, b = Vector(a), Vector(b)
         if (b-a).length < 1e-5: return
-        o = (b-a).orthogonal().normalized()*.003; n = len(self.v); self.v += [a, a+o, b]; self.f.append([n, n+1, n+2]); self.uv.append([self.uv[0][0]]*3)
+        b = b+(b-a).normalized()*.004; b.z = max(b.z, min(a.z, 0)); o = (b-a).orthogonal().normalized()*.003; n = len(self.v); self.v += [a, a+o, b]; self.f.append([n, n+1, n+2]); self.uv.append([self.uv[0][0]]*3)
 
 class _Solid:
     def __init__(self, piece, a, b):
@@ -115,14 +116,14 @@ class _Solid:
             n = sum(((piece.v[f[i]]-piece.v[f[0]]).cross(piece.v[f[i+1]]-piece.v[f[0]]) for i in range(1, len(f)-1)), Vector())
             if n.length > 1e-12 and max(n.normalized().dot(x-piece.v[f[0]]) for x in p) > 1e-4: self.convex = False; break
     def meet(self, o):
-        """a point where the two solids touch (at most 1 cm apart), or None"""
+        """(a point where the two solids touch, True if they really cross), or None if they are over 1 cm apart"""
         if (self.lo > o.hi).any() or (o.lo > self.hi).any(): return None
         for s, t in ((self, o), (o, self)):
             for f in s.f:
                 for a, b in zip(f, f[1:]+f[:1]):
                     a, b = s.piece.v[a], s.piece.v[b]; h = t.tree.ray_cast(a, (b-a).normalized(), (b-a).length)[0]
-                    if h: return h
-        d, h = min(((t.tree.find_nearest(x)[3], tuple(x)) for s, t in ((self, o), (o, self)) for x in s.p)); return Vector(h) if d <= .009 else None
+                    if h: return h, True
+        d, h = min(((t.tree.find_nearest(x)[3], tuple(x)) for s, t in ((self, o), (o, self)) for x in s.p)); return (Vector(h), False) if d <= .009 else None
 
 def join(pieces, clear=()):
     """The factory wants no loose piece in a part. Solids of one part that do not touch are tied by thin links that run INSIDE the solids of the
@@ -132,14 +133,14 @@ def join(pieces, clear=()):
     for i, s in enumerate(S):
         for j in range(i):
             m = s.meet(S[j])
-            if m is not None: N[i].append((j, m)); N[j].append((i, m))
+            if m is not None: N[i].append((j, *m)); N[j].append((i, *m))
     for p in pieces:
         own = [i for i, s in enumerate(S) if s.piece is p]; done, todo = set(), set(own)
         def spread(i):                                                 # everything of this part that touches i already
             st = [i]
             while st:
                 k = st.pop()
-                if k in todo: todo.discard(k); done.add(k); st += [j for j, _ in N[k] if j in todo]
+                if k in todo: todo.discard(k); done.add(k); st += [j for j, _, sure in N[k] if sure and j in todo]
         spread(own[0])
         while todo:
             D = {i: 0 for i in done}; came = {}; h = [(0, i) for i in done]; end = None
@@ -147,7 +148,7 @@ def join(pieces, clear=()):
                 d, i = heapq.heappop(h)
                 if d > D[i]: continue
                 if i in todo: end = i; break
-                for j, m in N[i]:
+                for j, m, _ in N[i]:
                     if j not in todo and (not S[j].convex or S[j].piece in clear): continue
                     e = d+(m-S[i].c).length+(S[j].c-m).length
                     if e < D.get(j, 1e9): D[j] = e; came[j] = (i, m); heapq.heappush(h, (e, j))

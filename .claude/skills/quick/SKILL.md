@@ -1,10 +1,12 @@
 ---
 name: quick
-description: Build a prop or building for the game from a pasted picture in ONE run, without questions - model, check, export, commit, push, show. Use it whenever the owner pastes a picture of an object, prop, street item or building in the Props folder, with or without words, and also when he then asks for a change to it. "/quick [name or wish]".
+description: Build a prop for the game from a pasted picture in ONE run, without questions - model, check, export, commit, push, show. Use it whenever the owner pastes a picture of an object, prop or street item in the Props folder, with or without words, and also when he then asks for a change to it. "/quick [name or wish]".
 argument-hint: "[name or wish] + pasted picture"
 ---
 
 # /quick $ARGUMENTS
+
+**A building with windows (shop, house, hotel, tower): follow `.claude/skills/building/SKILL.md` instead of this file.** It has a kit with real rooms.
 
 The owner pastes a picture and gets a finished, pushed prop. **The pasted picture is the approval.** No plan, no draft, no questions, no waiting.
 Goal: about 10 minutes, one build, at most one correction build.

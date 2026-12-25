@@ -5,6 +5,7 @@ One row per finished prop (`/prop build` adds it). Status: built = exported on `
 
 | Prop | What | Where | Size (studs) | Parts | Triangles | Status | Date |
 |---|---|---|---|---|---|---|---|
+| Gin_Flagship | Ginmon flagship store: marble and bronze corner building, glowing panels, four floors with real furnished rooms, V2 mirrored; kit `_Building/building.py` | Ginmon, 18 times (`GINMON_BUILDINGS.md`) | 60 x 56 x 74 | 4 | 7,942 / 7,944 | built | 2026-12-25 |
 | Streetlight_Single | single curved-arm streetlight, oval head | city streets (Ginmon, Midtown, Kita, Nishi) | 1.2 x 7.5 x 28.5 | 2 | 496 | built | 2026-12-21 |
 | Sakura_Tree | cherry blossom tree, 4 variants + LOD, PBR | streets, parks, verges | 20.7-28.6 wide x 25.0-32.1 | 4 | 14,794-15,660 (LOD 2,470-2,778) | built | 2026-12-21 |
 | Kiri_Shop | old Japanese shop with a home above, shared Kirigaoka sheet, PBR | Kirigaoka shopping street | 20.7 x 36.8 x 25.0 | 3 | 1,627 | built | 2026-12-22 |

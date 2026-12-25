@@ -13,6 +13,10 @@ Same shape as the car factory (`Assets/Cars/_Pipeline/`), but nothing comes from
 `Build/<prop>_look.jpg` on the screen. No inbox, no brief, no draft. Helpers: `quick.py` (closed solids, up to 16 colours or patterns in one part, hidden
 joins made automatically) and `look.py` (day, night, back, close-up in one picture).
 
+**Buildings in one go: `/building`** (`.claude/skills/building/SKILL.md`). `_Building/building.py` is a kit: the front is described as bays per floor, the rooms by theme
+(showroom, boutique, lounge, office ...), and it makes walls, window frames, doors, glowing panels and real furniture. Shared textures, byte-identical for every building, upload
+once: `Gin_Sheet` (marble, bronze) and `Room_Sheet` (all rooms), both with `_Emissive`, plus `Deal_LightPanel` of the dealerships. Example: `Gin_Flagship`.
+
 ## What to drop in the inbox
 `Assets/Props/_Inbox/<Prop>/` (on the laptop: `D:\Claude\projects\Rblx car game\cars\Assets\Props\_Inbox\<Prop>\`):
 - **Images** (jpg/png, any size): one **main view at three-quarters** (required). Helpful extras: straight **front**, **side**, **top**, and
