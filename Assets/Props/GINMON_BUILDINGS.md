@@ -21,7 +21,7 @@ Written by the owner's map Claude, 25 Dec 2026. The owner approved the style wit
 | 6 ✔ | `Gin_Boutique` | 9.52 x 10.08 x 12.9 | 3,500 | 75 |
 | 7 | `Gin_Office` | 16.80 x 14.00 x 25.2 | 6,000 | 16 |
 | 8 | `Gin_Department` | 36.40 x 19.60 x 22.4 | 10,000 | 2 |
-| 9 | `Gin_Hotel` | 56.00 x 22.40 x 29.1 | 12,000 | 1 |
+| 9 ✔ | `Gin_Hotel` | 56.00 x 22.40 x 29.1 | 12,000 | 1 |
 | 10 ✔ | `Gin_Theatre` | 36.40 x 25.20 x 16.8 | 8,000 | 1 |
 | 11 | `Gin_Arcade` | piece 6.72 x 11.20 x 8.4, repeats along y, open at both ends | 500 | 10 |
 | 12 | `Gin_Street` | variants: V1 double lamp 5.6 high; V2 marble planter 2.0 x 2.0 x 0.7 with a gold ginkgo, 6.5 high in all; V3 fountain 6.0 across, 2.6 high; V4 garden cafe 11.20 x 7.84 x 5.0 | 250 / 600 / 900 / 700 | 60 / 70 / 2 / 1 |

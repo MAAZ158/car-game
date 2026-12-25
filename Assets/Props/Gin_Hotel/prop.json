@@ -1,0 +1,7 @@
+{"name": "Gin_Hotel", "notes": "Ginmon hotel: two wings with rounded corners and balconies, tall glowing panel in the middle, curved bronze canopy, real lobby and hotel rooms", "kind": "hard",
+ "size_m": [56.00, 22.40, 29.10], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "outside", "collision": "box"}, {"name": "Panels", "material": "panel", "collision": "none"},
+  {"name": "Rooms", "material": "rooms", "collision": "none"}, {"name": "Trim_Light", "material": "light", "collision": "none", "neon": true}],
+ "materials": {"outside": {"texture": "Gin_Sheet.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "panel": {"texture": "Deal_LightPanel.png", "colour": [1, 1, 1], "normal": 0.6, "metal": 0},
+  "rooms": {"texture": "Room_Sheet.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "light": {"colour": [0.784, 0.471, 0.275]}},
+ "triangles": 12000, "lod_triangles": null, "variants": 1, "tags": [], "approved": true}

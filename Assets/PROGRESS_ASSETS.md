@@ -3,6 +3,14 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Gin_Hotel built (branch `props`, Maaz's Claude)
+**Done**
+- `Gin_Hotel` from `GINMON_BUILDINGS.md`, after Maaz's picture: two glass wings with rounded corners and balconies, glowing panels in the middle, curved bronze canopy, lobby and five floors of suites.
+**Tested**
+- Factory build: RESULT PASS, 11,612 of 12,000 triangles, size exact. Looked at from all sides by day and night in Blender. Not tested in Roblox.
+**Problems**
+- The `/building` kit only makes straight walls, so the outside is made in its own `build.py`; the kit is unchanged.
+
 ## 2026-12-25 — Gin_Theatre built (branch `props`, Maaz's Claude)
 **Done**
 - `Gin_Theatre` from `GINMON_BUILDINGS.md` with the `/building` kit, after Maaz's picture: marble steps, porch with eight banded columns, deep roof edge, glowing corner panels, three open floors with lounge furniture and chandeliers.
