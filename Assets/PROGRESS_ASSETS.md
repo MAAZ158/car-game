@@ -3,6 +3,31 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-25 — N3: Shinbaya's lanes and courtyards filled (branch `map-v2`). **Open: a pillar stands in front of the store**
+- **Before:** N1 and N2 done and pushed. Backup: `2026-12-25_N3_before.rbxm` (`City`, no terrain). Terrain not changed.
+- **For the map Claude, please move the store:** a pillar of the elevated road (6 x 6) stands about 3 in front of the store's window, 11 to the left of its middle when you look at the front. The script lists it twice, as `Apron at (2004, 550)` and `(2004, 553)`. The store (2004, 530) was left as the data has it; the middle door is free. Everything else is free of the elevated road.
+- **Built:** 878 models, 110 plain parts, 11 lights, 95 wall spots, 165 roofs, nothing missing. A second run gives the same.
+- **Changed in `BuildShinbayaPlaces.luau`:**
+  - **Walls and roofs:** all buildings collide as plain boxes, so wall pieces floated 0.4 to 5 in front of the wall and most roof pieces stood up to 10 and more above the roof. One offset per building can't fix that (it differs per side and spot). The script now measures the building's mesh itself and moves a piece a little where a frame, ledge or tank is in the way. 24 wall spots and 7 roofs had no flat place and are left out.
+  - **Drive:** ended with a kerb of 0.52 at the street, now a ramp.
+- **Changed in `ImportCityKit.luau`:** cart lights 0.15 (0.5 still made white carts plain white at night); the store has precise collision, as a box nobody could walk in.
+
+| Check | Result |
+|---|---|
+| Garage from the street, up, down and out, Kaze at 14 | PASS: no kerb at either end, the drive passes under the elevated road (deck at 70.9). One brush of a ramp wall at the test driver's turn |
+| Drift yard, L90 at 80 both ways | PASS: nothing touched. Tyre walls stop the car at 80 (2 tried) |
+| L57 and the night market lane L17 at 45, both ways | PASS: nothing touched |
+| Courts | PASS: both walked in from the front, no step |
+| Store | PASS: walked in left, right and far left, no step. The front's middle post and the pillar block the other two lines |
+| Walls and roofs | PASS, all measured on the mesh: every roof piece at 0.00, wall pieces at their distance. One drain pipe on a SlimShops goes through a ledge |
+| Plain white at night | None |
+| Frame rate, night, 5 s, level 3 / 21 | City centre 60 / 55, L57 60 / 60, night market 60 / 48. The market has 50 without anything of N3 and the same 48 with all lights off, so no lamp was taken out |
+
+- **Not tested:** phone (planned after this), driving by hand.
+- **Saving:** the owner saves later; also in `2026-12-25_N3_after_ShinbayaPlaces.rbxm` and `2026-12-25_N3_after_CityKit.rbxm`.
+- **Previews:** `Assets/Previews/2026-12-25_shinbaya-places/` 01–09.
+- **Next:** the store's new place, a phone test, then N4.
+
 ## 2026-12-25 — N2: the 39 models for the neon city (branch `map-v2`)
 - **Before:** N1 done and pushed. Only `ServerStorage.CityKit` was added, nothing in the city changed.
 - **Upload:** all 39 models of `ImportCityKit.luau` (private, from `props` `9acf528`), no failures. The picture ids are the ones that came with the FBX, one set per picture for all models. The shared sheets (`Kiri_Lamp_Sheet`, `Kiri_Parking_Sheet`, `Street_Sheet`) had no id in any other kit. Only the train's two `Emissive` pictures were uploaded by themselves. All ids are filled in.

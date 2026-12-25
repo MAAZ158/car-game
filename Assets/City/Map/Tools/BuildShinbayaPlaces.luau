@@ -136,7 +136,15 @@ local function ramp(name: string, a: Vector3, b: Vector3, width: number, y0: num
 		end
 		part(name, Vector3.new(width, 3, (q - p).Magnitude + 0.1), cf * CFrame.new(0, -1.5, 0), color, mat)
 	end
-	return y[n] - ground(b.X, b.Z)
+	-- down from the kerb into the street, foot just under the lowest road surface
+	local out, foot = b + dir * 6, y[n]
+	for _, o in { -0.48, -0.25, 0, 0.25, 0.48 } do
+		foot = math.min(foot, ground(out.X + side.X * o * width, out.Z + side.Z * o * width) - 0.03)
+	end
+	if y[n] - foot > 0.2 and y[n] - foot < 1 then
+		local p, q = b + Vector3.new(0, y[n], 0), out + Vector3.new(0, foot, 0)
+		part(name, Vector3.new(width, 1.2, (q - p).Magnitude), CFrame.lookAt((p + q) / 2, q) * CFrame.new(0, -0.6, 0), color, mat)
+	end
 end
 local garageLevel
 
@@ -204,42 +212,118 @@ for _, l in D.lines do
 	b += Vector3.new(0, ground(b.X, b.Z) + 0.03, 0)
 	part("ParkingLine", Vector3.new(0.4, 0.06, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), Color3.fromRGB(214, 212, 204), M.SmoothPlastic, { CanCollide = false, CanQuery = false })
 end
+-- The buildings collide as plain boxes, up to the railing on the roof and to the farthest ledge. Walls and roofs are measured on the mesh itself.
+local meshes: { [string]: any } = {}
+local function real(building: Model, from: Vector3, ray: Vector3): number? -- how far the nearest visible surface of this building is
+	local best
+	for _, p in building:GetDescendants() do
+		if p:IsA("MeshPart") and p.Transparency < 0.9 then
+			local e = meshes[p.MeshId]
+			if not e then
+				e = game:GetService("AssetService"):CreateEditableMeshAsync(Content.fromUri(p.MeshId))
+				meshes[p.MeshId] = e
+			end
+			local scale = p.Size / p.MeshSize
+			local hit, at = e:RaycastLocal(p.CFrame:PointToObjectSpace(from) / scale, p.CFrame:VectorToObjectSpace(ray) / scale)
+			if hit and at then
+				local far = (p.CFrame:PointToWorldSpace(at * scale) - from).Magnitude
+				best = if best then math.min(best, far) else far
+			end
+		end
+	end
+	return best
+end
+-- nearest and farthest distance over a rectangle of points round a spot; nil where a point finds nothing
+local function spread(building: Model, from: Vector3, ray: Vector3, a: Vector3, b: Vector3): (number?, number?)
+	local near, far = math.huge, -math.huge
+	for _, i in { -1, 0, 1 } do
+		for _, j in { -1, 0, 1 } do
+			local d = real(building, from + a * i + b * j, ray)
+			if not d then
+				return nil, nil
+			end
+			near, far = math.min(near, d), math.max(far, d)
+		end
+	end
+	return near, far
+end
 -- Things on walls: look for the wall from the middle of the lane
-for _, w in D.walls do
+local uneven = { wall = 0, roof = 0 }
+for n, w in D.walls do
 	local dir, kind = Vector3.new(w[3], 0, w[4]), w[5]
 	local y0 = ground(w[1], w[2])
 	local name, height, off = "Shin_WallSet_V" .. kind, ({ 13, 3, 4.5 })[kind], ({ 0.95, 0.4, 0.06 })[kind]
 	local hit = workspace:Raycast(Vector3.new(w[1], y0 + height, w[2]), dir * 28, facade)
 	if hit and math.abs(hit.Normal.Y) < 0.1 and hit.Normal:Dot(-dir) > 0.9 then
-		for k = 0, if kind == 2 then 2 else 0 do
-			local at = Vector3.new(hit.Position.X, y0 + (if kind == 2 then k * 14.28 else height), hit.Position.Z) + hit.Normal * off
-			place(name, CFrame.lookAt(at, at + hit.Normal))
+		local building, along = hit.Instance:FindFirstAncestorOfClass("Model"), hit.Normal:Cross(Vector3.yAxis)
+		local wide, tall = ({ 4.1, 0.3, 3.4 })[kind], ({ 6, 14, 5.2 })[kind]
+		local done = false
+		for _, shift in { 0, 3, -3, 6, -6, 9, -9 } do -- a window frame or a ledge in the way: a little along the wall
+			local spots = {}
+			for k = 0, if kind == 2 then 2 else 0 do
+				local foot = Vector3.new(hit.Position.X, y0 + (if kind == 2 then k * 14.28 else height), hit.Position.Z) + along * shift
+				local near, far = spread(building, foot + hit.Normal * 4 + Vector3.new(0, tall / 2 + 0.2, 0), -hit.Normal * 14, along * wide, Vector3.new(0, tall / 2 - 0.2, 0))
+				if not near or far - near > (if kind == 3 then 0.12 else 0.6) then
+					break
+				end
+				table.insert(spots, foot + hit.Normal * (4 - near + off))
+			end
+			if #spots > 0 then
+				for _, at in spots do
+					place(name, CFrame.lookAt(at, at + hit.Normal))
+				end
+				done = true
+				break
+			end
 		end
-		made.walls += 1
+		made.walls += if done then 1 else 0
+		uneven.wall += if done then 0 else 1
+	end
+	if n % 10 == 0 then
+		task.wait()
 	end
 end
--- Roofs: only where the roof really is flat and at the height the building should have
+-- Roofs: only where the roof really is flat under the whole piece; else a spot close by on the same roof
 local roofed = 0
-for _, r in D.roofs do
+local FOOT = { Shin_RoofSet_V1 = { 5, 2 }, Shin_RoofSet_V2 = { 4.5, 4.5 }, Shin_RoofSet_V3 = { 2.5, 2 }, Shin_Billboard_V1 = { 16, 3 } }
+local taken = {}
+for n, r in D.roofs do
 	local y0, look = ground(r[1], r[2]), Vector3.new(r[3], 0, r[4])
-	local flat, top = true, nil
-	for _, o in { 0, -4, 4 } do
-		local hit = workspace:Raycast(Vector3.new(r[1] - r[4] * o, y0 + r[6] + 60, r[2] + r[3] * o), Vector3.new(0, -90, 0), facade)
-		if not hit or hit.Normal.Y < 0.99 or (top and math.abs(hit.Position.Y - top) > 0.2) then
-			flat = false
-			break
+	local side, foot = Vector3.new(-look.Z, 0, look.X), assert(FOOT[r[5]], "BuildShinbayaPlaces: no foot for " .. r[5])
+	local box = workspace:Raycast(Vector3.new(r[1], y0 + r[6] + 60, r[2]), Vector3.new(0, -90, 0), facade)
+	local done = false
+	if box then
+		local building = box.Instance:FindFirstAncestorOfClass("Model")
+		for _, o in { { 0, 0 }, { 6, 0 }, { -6, 0 }, { 0, -6 }, { 0, 6 }, { 6, -6 }, { -6, -6 }, { 12, 0 }, { -12, 0 }, { 0, -12 }, { 12, -6 }, { -12, -6 } } do
+			local top = Vector3.new(r[1], box.Position.Y + 3, r[2]) + side * o[1] + look * o[2]
+			local near, far = spread(building, top, Vector3.new(0, -30, 0), side * foot[1], look * foot[2])
+			local at = near and top - Vector3.new(0, near, 0)
+			local free = at ~= nil and far - near < 0.25
+			for _, t in taken do
+				if free and (t[1] - at).Magnitude < t[2] + math.max(foot[1], foot[2]) then
+					free = false
+				end
+			end
+			if free then
+				if place(r[5], CFrame.lookAt(at, at + look)) then
+					table.insert(taken, { at, math.max(foot[1], foot[2]) })
+					roofed += 1
+				end
+				done = true
+				break
+			end
 		end
-		top = hit.Position.Y
 	end
-	if flat then
-		local at = Vector3.new(r[1], top, r[2])
-		if place(r[5], CFrame.lookAt(at, at + look)) then
-			roofed += 1
-		end
+	uneven.roof += if done then 0 else 1
+	if n % 5 == 0 then
+		task.wait()
 	end
+end
+for _, e in meshes do
+	e:Destroy()
 end
 local gone = {}
 for n, c in missing do
 	table.insert(gone, n .. " x" .. c)
 end
-return ("BuildShinbayaPlaces: %d models, %d plain parts, %d lights, %d wall spots, %d roofs; missing: %s\nblocked %d:\n%s"):format(made.models, made.parts, made.lamps, made.walls, roofed, if #gone > 0 then table.concat(gone, ", ") else "nothing", #blocked, table.concat(blocked, "\n"))
+return ("BuildShinbayaPlaces: %d models, %d plain parts, %d lights, %d wall spots, %d roofs (not flat: %d walls, %d roofs); missing: %s\nblocked %d:\n%s"):format(made.models, made.parts, made.lamps, made.walls, roofed, uneven.wall, uneven.roof, if #gone > 0 then table.concat(gone, ", ") else "nothing", #blocked, table.concat(blocked, "\n"))
