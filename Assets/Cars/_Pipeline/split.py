@@ -184,6 +184,10 @@ def smooth(f, n):
     return f
 dark = vc.copy(); dark[vc@PW > .2] = .105                       # glass test: paint must not bleed into it
 A = {"N": N, "c": smooth(vc, 4), "p": smooth(vc, 8), "g": smooth(dark, 8)}
+SHEETS = None
+if "sheets" in C:                                                      # opt-in: one smooth surface each for roof, rear window and deck and for the fender tops (sheet.py)
+    import sheet
+    SHEETS = sheet.Sheets(C["sheets"]); P, A["N"], A["on"] = SHEETS.place(P, A["N"])
 
 # ---- cut helper: splits every triangle that a vertex field f crosses at f = 0 ----
 def cut(f, sel=None):
@@ -332,7 +336,10 @@ EDGE = np.unique(tri[(tri >= NEW).any(1)]) if "bonnet_edge" in C else []; LOOK =
 if len(EDGE): EDGE = EDGE[P[EDGE, 1] < reshape.soft(P[EDGE, 0], q["edge"])+.021]          # the edge, its underside and the strip behind it: not reduced
 for q in C.get("flat_panels", []): (P, tri, uv, A, part), look = reshape.panel((P, tri, uv, A, part), q); LOOK.append(look)
 bpy.context.scene["flat_panels"] = json.dumps(LOOK)
-
+if SHEETS:                                                             # what lies on the new surfaces counts as parts of its own (<name>+) until it has its new mesh
+    on = lambda: (A["on"][tri] > .999).all(1)
+    for f in (lambda: SHEETS.full(P[:, 1])-abs(P[:, 0]), lambda: abs(P[:, 0])-SHEETS.line(P[:, 1])-SHEETS.wall): part = part[cut(f(), on())]
+    k = on() & (SHEETS.at(P)[2][tri].min(1) > .999) & np.isin(part, C["sheets"]["parts"]); part[k] = np.char.add(part[k], "+")
 # ---- border lines between the parts ----
 e = np.sort(np.r_[tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]], 1); o3 = np.tile(np.arange(len(tri)), 3); od = np.lexsort((e[:, 1], e[:, 0])); e, o3 = e[od], o3[od]
 same = np.where((e[1:] == e[:-1]).all(1))[0]; bd = e[same[part[o3[same]] != part[o3[same+1]]]]
@@ -363,6 +370,7 @@ ue = np.unique(e, axis=0); dg = np.maximum(np.bincount(ue.ravel(), minlength=len
 for _ in range(30):
     q = np.zeros_like(Dm); np.add.at(q, ue[:, 0], Dm[ue[:, 1]]); np.add.at(q, ue[:, 1], Dm[ue[:, 0]]); Dm = .97*q/dg; Dm[isb] = fix
 P = P+Dm
+if SHEETS: P, A["N"] = SHEETS.back(P, A["N"], A["on"], isb)
 if "smooth_body" in C:                                                 # fewer bumps on the shop-coloured parts (smooth.py)
     import smooth
     body = tri[np.isin(part, ("Paint", "DoorFL", "DoorFR", "DoorRL", "DoorRR", "Tailgate"))]; fixed = isb.copy(); fixed[NEW:] = True
@@ -395,6 +403,7 @@ for q in ARCH: lock |= (abs(q(P)) < .002) & (abs(P[:, 0]) > .7)
 if len(EDGE): lock[EDGE] = True
 fn = np.cross(P[tri[:, 1]]-P[tri[:, 0]], P[tri[:, 2]]-P[tri[:, 0]]); print("border vertices", len(np.unique(bd)), "->", lock.sum(), "flipped faces", ((fn*A["N"][tri].mean(1)).sum(1) < -1e-7).sum())
 
+for a in [str(a)[:-1] for a in np.unique(part) if a.endswith("+")]: (P, tri, uv, A, part), lock = SHEETS.grid((P, tri, uv, A, part), lock, a)
 if RB:
     A["lock"] = lock.astype(float); B = P, tri, uv, A, part; k = np.where((abs(T[..., :3]-BLACK) < 1e-4).all(2)); dark = np.array([(k[1][len(k[0])//2]+.5)/W, (k[0][len(k[0])//2]+.5)/H])
     if "bonnet" in RB: B = rebuild.bonnet(B, RB["bonnet"], CG, dark)

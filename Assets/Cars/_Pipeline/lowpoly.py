@@ -87,6 +87,9 @@ if "even_bonnet" in C:
 if "flat_panels" in C:
     import reshape
     for k in ("Trim", "Tailgate_T"): reshape.shade(out[k].data, json.loads(scn["flat_panels"]))
+if "sheets" in C:
+    import sheet
+    for k in C["sheets"]["parts"]: sheet.Sheets(C["sheets"]).shade(out[k].data)
 # one shared atlas for trim + housings + lights
 grp = [out[k] for k in TARGET if k not in PAINT and k not in ("Glass", "Chrome") and not k.endswith("_G")]
 bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in grp]; bpy.context.view_layer.objects.active = grp[0]
@@ -191,7 +194,9 @@ if BEHIND:                                                             # what sh
         print("LP behind the spokes", r.name, len(f), "faces to the tyre"); bmesh.ops.delete(rb, geom=f, context='FACES'); rb.to_mesh(r.data); wb.to_mesh(w.data)
 from mathutils.bvhtree import BVHTree
 hp = D.objects["HP_All"].data; bv = BVHTree.FromPolygons([v.co for v in hp.vertices], [p.vertices for p in hp.polygons])
-if "modelled" in C: modelled.wheels(modelled.Q["wheels"]); modelled.cabin(); new = modelled.pieces(modelled.body())
+if "wheels" in C.get("modelled", {}): modelled.wheels(modelled.Q["wheels"])
+if "modelled" in C: new = modelled.pieces(modelled.body())
+if "open" in C["cabin"]: modelled.cabin()
 else: doors.cards(D.objects["Interior"]); interior.fit(D.objects["Interior"], D.objects["Interior_Seats"], bv)
 if "HP_New" in D.objects:                                              # rebuild.py: new shapes go in as they are
     me = D.objects["HP_New"].data; doors.add(out["Trim"], [v.co[:] for v in me.vertices], [tuple(p.vertices) for p in me.polygons], [{-1: (.97, .996), -2: (.91, .996)}.get(round(me.uv_layers[0].data[p.loop_start].uv.x), doors.SWATCH) for p in me.polygons], .75 if "panel" in C["rebuild"] else .6); print("LP New", len(me.polygons))

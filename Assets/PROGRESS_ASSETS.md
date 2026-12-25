@@ -3,6 +3,23 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-25 — Hayate: additional Sport car (branch `cars`)
+**Done**
+- `Cars/Hayate/`: a new Sport car that replaces nothing. Two doors with mirrors, a glass hatch hinged at the roof (window, deck and middle of the spoiler), black roof and spoiler. Emblems, red marks and plate text are gone.
+- New and mirrored in place of Meshy's shapes: headlights, taillights with a red bar, grille slats, spoiler, diffuser fins, four exhaust tips, reflectors, cowl. Rims with five split double spokes.
+- All lines were set by hand (`propose` stopped: wheels fused to the body).
+- Three builds. The second one fixed what the first one's previews showed: crumpled spoiler, torn hatch edges, wavy diffuser fins, a hole at the front arch and a dark spot on the right rear fender.
+- The third one, after the owner's review: roof, rear window, deck and fender tops are two new smooth surfaces, the same left and right, with straight thin gaps beside the hatch. New quarter windows with an even black frame, clean pillar edges and intake slots. The door gap at the rear top corner is closed; the door handles now belong to the doors.
+- Pipeline, only used when a car asks for it: `sheets` (`sheet.py`) for such new top surfaces, with the preview `top_rear` (striped reflection, so waves show); `rim_style: split_5spoke`; `modelled` with the library's wheels and the normal interior (`_Pipeline/README.md`).
+
+**Tested**
+- Every check passes: 40 parts, 31,942 triangles, 6.71 studs wide (7.55 with mirrors), Meshy identifiers kept, no branding. The hatch was opened in steps from 0.5 to 60 degrees and touches nothing. Between the builds the cutting and reduction steps were tried out on their own. Approved by the owner. The other cars were not checked (owner rule).
+
+**Problems**
+- Left for Phase 12: small dark flecks along the windscreen pillars (a few more on the left than in build 2), the front top corners of the doors brush the body while they open, a soft crease on the fender tops, slightly ragged outer front intakes, blue flecks inside the cabin, tyres stick out a little (`Cars/Hayate/NOTES.md`). Not tested in Roblox.
+
+**Previews:** `Previews/2026-12-25_hayate/`. **Next:** upload as a new Sport car.
+
 ## 2026-12-24 — Build label: Ryujin, Oni V8 and Raiden 8 are Sport (branch `cars`)
 **Done**
 - "Rarity" is now only our own build label; the game itself has none. `car.json` and `NOTES.md` of Ryujin, Oni V8 and Raiden 8 say Sport instead of Super, and the lines about a Super list are gone. Older entries below keep the old word.

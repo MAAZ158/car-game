@@ -44,6 +44,13 @@ VIEWS = {"front_34": ((-4.2, 5.6, 1.7), M, 50, (), 0), "rear_34": ((4.2, -5.6, 1
          "front": ((0, 7, .6), M, 60, (), 0), "rear": ((0, -7, .8), M, 60, (), 0), "x_jamb": ((-3.4, .5, .9), (-.5, .1, .25), 45, tuple(k for k in A if k in ("Door_FL", "Door_RL")), 0), "x_panel": ((-3.2, 2.6, 1.3), (-.8, -.1, .3), 45, A[:-1], 0),
          "x_boot": ((.8, -4.6, .9), (0, -1.6, .45), 50, A[-1:], 0), "x_hinge": ((-3.2, 3.0, 1.0), (-.95, .6, .25), 70, A[:1], 0), "x_tail": ((-1.6, -3.9, 1.4), (-.3, -2, .6), 60, (), 0), "x_head": ((-1.7, 3.9, .6), (-.4, 2, .3), 60, (), 0), "x_fender": ((-4.4, 3.4, 1.0), (-.95, .55, .28), 75, (), 0), "x_rdoor": ((-4, -2.2, .7), (-.8, -1.1, .3), 70, (), 0)}
 if "modelled" in C: VIEWS.update(grille=((-.95, 3.7, .62), (-.24, 2.3, .17), 75, (), 0), headlight=((-1.45, 3.7, .55), (-.70, 2.1, .22), 90, (), 0), taillight=((1.35, -3.9, .95), (.6, -2.1, .42), 75, (), 0), wheel=((-3.4, 1.75, .10), (-.9, 1.4, .02), 85, (), 0), cabin=((-1.25, -1.55, 1.75), (.05, .25, .35), 40, (), 0), lid=((-.55, -3.6, 1.95), (0, -1.65, .50), 50, (), 0))
+if "sheets" in C: VIEWS["top_rear"] = ((0, -4.3, 2.9), (0, -1.25, .62), 62, (), 0)          # close on the deck under a striped sky: every wave in the surface bends the stripes. The last view: it changes the materials
+def stripes():
+    nt = S.world.node_tree; c, w, r = [nt.nodes.new("ShaderNode"+k) for k in ("TexCoord", "TexWave", "ValToRGB")]; w.bands_direction = 'X'; w.inputs["Scale"].default_value = 2.2
+    for e, p, v in zip(r.color_ramp.elements, (.45, .55), (.12, .97)): e.position = p; e.color = (v, v, v, 1)
+    nt.links.new(c.outputs["Generated"], w.inputs[0]); nt.links.new(w.outputs[1], r.inputs[0]); nt.links.new(r.outputs[0], nt.nodes["Background"].inputs[0])
+    for m in D.materials:
+        if m.node_tree and "Principled BSDF" in m.node_tree.nodes and m.name != "floor": m.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = .06
 if __name__ == "__main__":
     S.render.engine = 'BLENDER_EEVEE'; S.render.resolution_x, S.render.resolution_y = 1600, 900; S.eevee.taa_render_samples = 32; S.view_settings.view_transform = 'AgX'
     S.world = D.worlds.new("w"); S.world.use_nodes = True; S.world.node_tree.nodes["Background"].inputs[0].default_value = (.62, .68, .76, 1); S.world.node_tree.nodes["Background"].inputs[1].default_value = .9
@@ -55,6 +62,7 @@ if __name__ == "__main__":
     for n, (p, t, lens, op, red) in VIEWS.items():
         if (len(arg) > 1 and n not in arg[1:]) or (len(arg) == 1 and n.startswith("x_")): continue
         if was != red: dress(*[(.45, .012, .015), (.75, .48, .10)]*red); was = red
+        if n == "top_rear": stripes()
         for k in OPEN:
             for o in group(k): o.matrix_world = rest[o.name]
         bpy.context.view_layer.update(); ms = {k: pose(k, 1) for k in op}
