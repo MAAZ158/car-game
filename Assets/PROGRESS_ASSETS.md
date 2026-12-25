@@ -3,6 +3,14 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-25 — Gin_Boutique built (branch `props`)
+**Done**
+- `Gin_Boutique` from `GINMON_BUILDINGS.md` with the `/building` kit, after the owner's picture: curved bronze canopy over the shopfront, round-arched windows (V1 two a floor, V2 three), glowing panel strips, rooms: boutique, boutique, gallery.
+**Tested**
+- Factory build: RESULT PASS, V1 3,185 and V2 3,499 of 3,500 triangles. Look render checked. Not tested in Roblox.
+**Problems**
+- Over the limit at first: one theme a floor, rooms 4 m deep, a gallery on top, fewer panes. V2 keeps the V1 stone.
+
 ## 2026-12-25 — Gin_Clock built (branch `props`)
 **Done**
 - `Gin_Clock` from `GINMON_BUILDINGS.md` with the `/building` kit, after the owner's picture: marble and bronze corner building, clock tower with clocks on two sides and a crown of bronze rods, glowing panels, three floors of real rooms (car showroom, watches and lounge, restaurant and office). Mirrored so the glass corner faces +x as the list asks.

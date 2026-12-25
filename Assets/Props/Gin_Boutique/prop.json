@@ -1,0 +1,7 @@
+{"name": "Gin_Boutique", "notes": "Ginmon boutique: marble town shop with a curved bronze canopy, arched windows, glowing panel strips, real rooms on three floors; V2 three arches a floor", "kind": "hard",
+ "size_m": [9.52, 10.08, 12.90], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "outside", "collision": "box"}, {"name": "Panels", "material": "panel", "collision": "none"},
+  {"name": "Rooms", "material": "rooms", "collision": "none"}, {"name": "Trim_Light", "material": "light", "collision": "none", "neon": true}],
+ "materials": {"outside": {"texture": "Gin_Sheet.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "panel": {"texture": "Deal_LightPanel.png", "colour": [1, 1, 1], "normal": 0.6, "metal": 0},
+  "rooms": {"texture": "Room_Sheet.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "light": {"colour": [0.784, 0.471, 0.275]}},
+ "triangles": 3500, "lod_triangles": null, "variants": 2, "tags": [], "approved": true}
