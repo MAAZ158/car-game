@@ -3,6 +3,14 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-25 — Gin_Clock built (branch `props`)
+**Done**
+- `Gin_Clock` from `GINMON_BUILDINGS.md` with the `/building` kit, after the owner's picture: marble and bronze corner building, clock tower with clocks on two sides and a crown of bronze rods, glowing panels, three floors of real rooms (car showroom, watches and lounge, restaurant and office). Mirrored so the glass corner faces +x as the list asks.
+**Tested**
+- Factory build: RESULT PASS, 8,362 of 10,000 triangles. Look render checked. Not tested in Roblox.
+**Problems**
+- The kit's showroom car came out silver, not red.
+
 ## 2026-12-25 — /building: buildings with real rooms from one picture; Gin_Flagship built (branch `props`, owner's Claude)
 **Done**
 - New command `/building` + pasted picture (skill), kit `_Building/building.py`: bays per floor, 13 furnished room themes, glowing panels, marble and bronze or own colours. `/quick` stays for props.

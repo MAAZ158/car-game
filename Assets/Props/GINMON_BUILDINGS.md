@@ -14,7 +14,7 @@ Written by the owner's map Claude, 25 Dec 2026. The owner approved the style wit
 | # | Name | Wide x deep x high | Triangles at most | Used |
 |---|---|---|---|---|
 | 1 ✔ | `Gin_Flagship` | 16.80 x 15.68 x 20.7 | 8,000 | 18 |
-| 2 | `Gin_Clock` | 22.40 x 22.40 x 17.9, tower to 33.6 | 10,000 | 1 |
+| 2 ✔ | `Gin_Clock` | 22.40 x 22.40 x 17.9, tower to 33.6 | 10,000 | 1 |
 | 3 | `Gin_PanelTower` | 12.32 x 12.32 x 26.9 | 5,000 | 34 |
 | 4 | `Gin_Salon` | 14.00 x 10.08 x 17.4 | 4,500 | 77 |
 | 5 | `Gin_Townhouse` | 8.40 x 10.08 x 17.4 | 3,500 | 57 |
