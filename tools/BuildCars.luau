@@ -33,11 +33,12 @@ local STYLE = {
 -- lower in a low car, so head and hat stay under the roof.
 local HEAD_TOP = 2.9 -- [TUNE] head top above the DriveSeat in that pose, SeatOffset Y = 0 (measured 2.91; 3.05 in Roblox's own pose)
 local SEAT_Z = -0.1 -- [TUNE] back against the modelled seat, which is in the same place in every car (measured); -1 was in the steering wheel
+local SEAT_X = { Kitsune = -0.97 } -- its roof narrows a lot: further inward, or a hat comes through the side (measured)
 local HAT = 0.4 -- [TUNE] room kept for hats
 local MAX_DOWN = 0.5 -- [TUNE] deepest seat: feet stay above the car's underside
 for id, spec in require(ServerStorage.Tools.CarSpecs:Clone()) do
 	STYLE[id] = { color = spec.paint, length = spec.length, mesh = id,
-		seatOffset = Vector3.new(-1.32, math.clamp(spec.head - 0.1 - HAT - HEAD_TOP, -MAX_DOWN, 0), SEAT_Z) }
+		seatOffset = Vector3.new(SEAT_X[id] or -1.32, math.clamp(spec.head - 0.1 - HAT - HEAD_TOP, -MAX_DOWN, 0), SEAT_Z) }
 end
 local GLOW = Color3.fromRGB(230, 230, 230) -- the same on every car; CarLook hides it until the owner buys a glow
 
@@ -193,7 +194,7 @@ local function addMesh(m: Model, style, seatCF: CFrame, light)
 		if p.Name == "Body_Paint" or p.Name == "Tailgate" or p.Name:match("^Door_[FR][LR]$") then
 			c.Color = daylight(p.Color, 0.6, 0.86)
 		elseif p.Name:match("^Rim_") then
-			c.Color = daylight(p.Color, 0.35, 0.65) -- grey rims too; light and black ones stay
+			c.Color = daylight(p.Color, 0.35, 0.86) -- grey and silver rims too; white and black ones stay
 		end
 		local kind, wheel = p.Name:match("^(%a+)_(%u%u)$")
 		if kind and WHEEL_PARTS[kind] then

@@ -110,11 +110,14 @@ local function fillTestSave(data)
 	table.sort(ids)
 	data.Cash, data.HasPickedBeginner = 10_000_000, true
 	data.Dealership.Upgrades = { Garage = #u.Garage.Sizes - 1, Floors = u.MaxFloors, Displays = u.MaxFloors * u.DisplaysPerFloor, Staff = true }
-	for i = 1, u.MaxFloors * u.DisplaysPerFloor do
+	local displays = u.MaxFloors * u.DisplaysPerFloor
+	for i = 1, math.max(displays, #ids) do -- more cars than displays: the rest is in the garage
 		local uuid = HttpService:GenerateGUID(false)
 		data.Cars[uuid] = carRecord(ids[(i - 1) % #ids + 1], false)
 		data.Cars[uuid].Customization = { Paint = i % 8 + 1, Rims = (i + 2) % 8 + 1 }
-		data.Dealership.Showroom[tostring(i)] = uuid
+		if i <= displays then
+			data.Dealership.Showroom[tostring(i)] = uuid
+		end
 	end
 end
 
