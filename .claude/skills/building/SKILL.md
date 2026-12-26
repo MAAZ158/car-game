@@ -19,8 +19,8 @@ You describe the building, the kit builds it: about 15 lines of `build.py`. Goal
 - No brands, logos, real shop names, copies of famous buildings, readable words. No account names or emails.
 
 ## 1. Size and name
-`git pull --rebase origin props`, then `grep -i` in `Assets/Props/*.md` (`MIDTOWN_BUILDINGS.md`, `GINMON_BUILDINGS.md`, `SHINBAYA_BUILDINGS.md`, `NEW_PROPS_LIST.md`).
-- **On a list:** name, width, depth, height and variants from there, they win over the picture. **Rooms are always real furniture, also where a list still says "a picture on a flat plane".** **Exception, approved by the owner (26 Dec): Midtown (`Mid_`, `MIDTOWN_BUILDINGS.md`): only the ground floor lobby is furnished, lit windows above.**
+`git pull --rebase origin props`, then `grep -i` in `Assets/Props/*.md` (`TEKKO_BUILDINGS.md`, `MIDTOWN_BUILDINGS.md`, `GINMON_BUILDINGS.md`, `SHINBAYA_BUILDINGS.md`, `NEW_PROPS_LIST.md`).
+- **On a list:** name, width, depth, height and variants from there, they win over the picture. **Rooms are always real furniture, also where a list still says "a picture on a flat plane".** **Exception, approved by the owner (26 Dec): Midtown (`Mid_`, `MIDTOWN_BUILDINGS.md`): only the ground floor lobby is furnished, lit windows above.** **Exception, Tekko Yard (`Tekko_`, `TEKKO_BUILDINGS.md`): factory structures, no rooms and no furniture unless the list says "real room"; the kit `_Building/building.py` only where it fits, round and open shapes get their own `build.py`.**
 - **Not on a list:** a name with the district prefix (`Gin_`, `Shin_`, `Mid_`, `Kita_`, `Tekko_`, `Dock_` ...), real sizes: a floor is 3.5 to 4.5 m, a shop floor 4.5 to 5.5 m.
 - Cream marble, bronze, premium: that is Ginmon, `Gin_`. If the building already exists: a change means edit it; a different design becomes `<Name>_B`.
 - Triangles, `prop.json` `"triangles"`: up to 10 m wide 3,500, up to 15 m 5,000, wider 8,000, a landmark 10,000. Too many: fewer panes, fewer fins, `depth=4`, the top floor `"empty"`.
