@@ -3,6 +3,35 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — G2: the whole of Ginmon (branch `map-v2`). **For the map Claude: four buildings of the layout stood on the roundabout**
+- **Before:** the owner confirmed the save. Backups: `2026-12-26_G2_before.rbxm` (`City`) and the terrain of the box in `ServerStorage.Ginmon_Terrain_before` (its corner in cells: -380, -3, 260).
+- **Built:** 274 of 278 buildings, 160 lamps, 55 trees, 8 roof pieces, 2 fountains, 2 cafes, 795 plain parts, 2,205 pavement and kerb parts pale, nothing missing, tallest foundation 3.3.
+- **Please decide:**
+  1. **The roundabout `RB3_ring` (centre -950, 1108, radius about 120):** `Gin_PanelTower` (-1046, 1204) and (-850, 1159), `Gin_Flagship_V2` (-892, 1213) and `Gin_Flagship_V1` (-795, 1157) stood on its road and closed the south side. Three of them stood there in G1 already; I had missed it. The script now leaves out what stands on a part with the attribute `Drive` and lists it, also 5 lamps. The layout needs new places for them.
+  2. **Old earth on the same ring:** terrain lies up to 2.3 above the road on its west side ((-1088, 1099) and (-1057, 1160)). It was there before G1. A car gets over it with a hard bump. Not changed.
+  3. **Shop fronts:** 47 of 274 still more than 1 above the ground 2 in front (list below). The ground along one front jumps by 2 to 3, and the floor follows its highest point, now also at the clock corner (2.4; it was 0 in G1). Idea: use the middle value and level the strip in front.
+- **Changed in `BuildGinmon.luau`, please keep:** Limestone instead of Concrete (Concrete has 3 cells beside the mountain road at 3714, -2400; Limestone is nowhere on the surface); its colour one step darker, 172, 156, 132, because it looked white in the sun; guard rails don't count as ground; no lamp in the mouths of the hotel forecourt (one stood in the west one); invisible `FrontWall` in the theatre; nothing on roads.
+- **By hand:** blue sign moved to (-948, 1384), at the corner south of the department store. Three guard rails out: `JunctionProps` (-1021.4, 1258.3) length 41 and (-948.2, 1271.7) length 39, `Expressway` (-1020.8, 1278.5) length 9; the ground behind is about 1 lower. In the mouths of forecourt and car park there were no rails or kerbs.
+
+| Check | Result |
+|---|---|
+| Holes | PASS: ground beside buildings at most 1.5 lower than before, none under a foundation, nothing into the tunnel (its roof is 7.6 or more below the floors) |
+| Paving | PASS: pale and warm by day and night |
+| Hotel forecourt | PASS: Kaze in, round the island, out, no hard edge; eight cars parked, nothing in their way |
+| Car park | PASS: up to the roof and out again. Brushed a wall in a tight turn on the way up and once on the way down; the test line was tight there |
+| Theatre | PASS with `FrontWall`: up the steps and along the columns. Without it players walked into the foyer through the window frames beside the door |
+| Garden | Walked in all four directions without getting stuck. Biggest step 1.24, at the east pavement's edge (-559, 2237); north 1.03 |
+| Cafes | `Gin_Cafe` looks at the fountain. `Gin_Cafe_B`: glass to Market Street and to Ginmon Back Street (about two thirds glass, the rest marble) |
+| D07, D08 | PASS: nothing in front of them or on them |
+| Roundabout | PASS: Kaze all the way round at 32, only the bump of point 2 |
+| Frame rate, night, level 3 / 21 | Ginmon Dori 60 / 60, hotel forecourt with eight cars 60 / 60. Measured before the four buildings were taken out |
+
+- **Seen:** from about 450 away the ground shows through the lawn (coarse far terrain, only 0.08 below it); from close it doesn't.
+- **Not tested:** phone, driving by hand.
+- **Previews:** `Assets/Previews/2026-12-26_ginmon/` 01–07.
+- **Fronts more than 1 above:** Townhouse_B_V2 (-1144,2062) 3.2; Department (-899,1315) 3.0; Salon_V2 (-1185,2062) 2.9; Salon_V2 (-1435,2290) 2.8; Salon_V2 (-1345,1596) 2.7; Salon_V2 (-1158,1980) 2.6; Clock (-918,1640) 2.4; PanelTower (-742,1140) 2.4; PanelTower_B (-746,1615) 2.3; Flagship_V1 (-1227,1247) 2.3; Flagship_V1 (-1064,1258) 2.3; Flagship_V1 (-800,1621) 2.2; Boutique_V2 (-595,2123) 2.1; Salon_V2 (-458,1980) 2.1; Department (-822,2455) 2.1; Flagship_V1 (-400,2409) 2.1; PanelTower (-441,2262) 2.0; Salon_V1 (-490,2266) 2.0; Townhouse_V1 (-448,1792) 2.0; Townhouse_V2 (-417,1980) 1.9; Boutique_V1 (-710,1792) 1.9; Salon_V2 (-753,1792) 1.8; Salon_V1 (-1276,1935) 1.8; Salon_V1 (-729,1710) 1.7; Townhouse_V1 (-1447,2062) 1.7; Boutique_V2 (-1150,1935) 1.7; Boutique_V1 (-446,1853) 1.7; Flagship_V1 (-773,1473) 1.6; Flagship_V1 (-1148,2425) 1.6; Townhouse_V2 (-1323,1853) 1.6; PanelTower (-396,2263) 1.6; Townhouse_B_V1 (-1122,1853) 1.6; Boutique_V1 (-720,1935) 1.5; Salon_V2 (-403,1935) 1.5; Salon_V1 (-1163,1853) 1.4; Salon_V1 (-403,1853) 1.4; Salon_V2 (-1368,2205) 1.4; Boutique_V1 (-740,1853) 1.3; Boutique_V2 (-446,1935) 1.3; Salon_V1 (-1447,1792) 1.3; Flagship_V1 (-1447,1604) 1.2; Salon_V1 (-1360,1792) 1.2; Flagship_V1 (-1334,1262) 1.2; Salon_V2 (-407,1792) 1.1; Townhouse_B_V2 (-1318,1935) 1.1; Boutique_V2 (-415,2062) 1.1; Townhouse_V2 (-770,1710) 1.1
+- **Next:** the owner saves; phone test with `TestSave` on.
+
 ## 2026-12-26 — Phone test of G1, Ginmon's test street (branch `map-v2`): good, nothing to fix
 - **Result (owner):** the phone test was great.
 - **Test save:** `TestSave` was already false in the open place and in the file when the owner reported back, and this session had not turned it on for this test. So it is not known whether the published version ran with the test save or with real saves; the owner is asked.

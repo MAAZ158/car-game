@@ -29,7 +29,7 @@ local function ground(x: number, z: number): number -- terrain, or a road or pav
 	local t = workspace:Raycast(Vector3.new(x, 70, z), Vector3.new(0, -140, 0), terrain)
 	local y = if t then t.Position.Y else 20
 	local s = workspace:Raycast(Vector3.new(x, y + 3, z), Vector3.new(0, -6, 0), solid)
-	if s and s.Normal.Y > 0.9 and s.Instance.CanCollide then
+	if s and s.Normal.Y > 0.9 and s.Instance.CanCollide and s.Instance.Name ~= "GuardRail" then
 		y = math.max(y, s.Position.Y)
 	end
 	return y
@@ -93,16 +93,30 @@ local function taken(name: string, cf: CFrame, size: Vector3): boolean
 	return #hit > 0
 end
 
--- 0. Pale stone instead of grey: Concrete is used nowhere else in this map's terrain, so its colour is free
+local offRoad = {} -- fronts of the buildings that were left out
+local function onRoad(name: string, cf: CFrame, w: number, d: number): boolean -- nothing may stand on a road cars drive on (the roundabout north of Market Street)
+	for u = -0.5, 0.5, 0.125 do
+		for v = -0.5, 0.5, 0.125 do
+			local hit = workspace:Raycast(cf * Vector3.new(u * w, 8, v * d), Vector3.new(0, -16, 0), solid)
+			if hit and hit.Instance:GetAttribute("Drive") then
+				table.insert(blocked, ("%s at (%d, %d): on the road, left out"):format(name, cf.X, cf.Z))
+				return true
+			end
+		end
+	end
+	return false
+end
+
+-- 0. Pale stone instead of grey: Limestone is used nowhere else in this map's terrain, so its colour is free (Concrete has 3 cells beside the mountain road at 3714, -2400)
 local X0, Z0, X1, Z1 = -1512, 1044, -340, 2720
 if RADIUS < math.huge then
 	X0, Z0, X1, Z1 = CX - 428, CZ - 428, CX + 428, CZ + 428
 end
-workspace.Terrain:SetMaterialColor(M.Concrete, Color3.fromRGB(190, 178, 158))
+workspace.Terrain:SetMaterialColor(M.Limestone, Color3.fromRGB(172, 156, 132))
 for x = X0, X1 - 1, 256 do
 	for z = Z0, Z1 - 1, 256 do
 		local region = Region3.new(Vector3.new(x, 0, z), Vector3.new(math.min(x + 256, X1), 48, math.min(z + 256, Z1))):ExpandToGrid(4)
-		workspace.Terrain:ReplaceMaterial(region, 4, M.Pavement, M.Concrete)
+		workspace.Terrain:ReplaceMaterial(region, 4, M.Pavement, M.Limestone)
 	end
 	task.wait()
 end
@@ -147,6 +161,10 @@ for _, b in D.buildings do
 	end
 	local at = Vector3.new(x, top + 0.05, z)
 	local cf = CFrame.lookAt(at, at + look)
+	if onRoad(name, cf, s[1], s[2]) then
+		table.insert(offRoad, at + look * s[2] / 2)
+		continue
+	end
 	taken(name, cf, Vector3.new(s[1], s[3] - 4, s[2]))
 	local m = place(name, cf, true)
 	if m then
@@ -176,6 +194,8 @@ for _, b in D.buildings do
 			for _, u in { -45, -15, 15, 45 } do
 				light(part("PorchLamp", Vector3.new(2, 0.3, 2), cf * CFrame.new(u, 49, -36), GOLD, M.Neon, GHOST), 50, 1, 80)
 			end
+			-- invisible front behind the columns: the window frames beside the door are open
+			part("FrontWall", Vector3.new(129, 54, 1), cf * CFrame.new(0, 27, -13), MARBLE, M.SmoothPlastic, { Transparency = 1, CanQuery = false })
 		end
 	end
 	if made.buildings % 25 == 0 then
@@ -185,7 +205,11 @@ end
 
 -- 2. Red carpets with gold edges, from the door to the pavement
 for _, c in D.carpets do
-	if near(c[1], c[2]) then
+	local gone = false
+	for _, p in offRoad do
+		gone = gone or (p.X - c[1]) ^ 2 + (p.Z - c[2]) ^ 2 < 25
+	end
+	if not gone and near(c[1], c[2]) then
 		local look = Vector3.new(c[3], 0, c[4])
 		local a = Vector3.new(c[1], 0, c[2]) + look * 5
 		local y = -math.huge
@@ -206,12 +230,14 @@ end
 
 -- 3. Bronze double lamps
 for _, l in D.lamps do
-	if not near(l[1], l[2]) then
+	local dx = math.abs(l[1] - (D.forecourt[1] + D.forecourt[3]) / 2)
+	local inDrive = math.abs(dx - 72) < 22 and l[2] > D.forecourt[2] - 25 and l[2] < D.forecourt[2] + 3 -- mouths of the hotel forecourt
+	if inDrive or not near(l[1], l[2]) then
 		continue
 	end
 	local at = Vector3.new(l[1], ground(l[1], l[2]), l[2])
 	local cf = CFrame.lookAt(at, at + Vector3.new(l[3], 0, l[4]))
-	if taken("lamp", cf, Vector3.new(1.4, 18, 1.4)) then
+	if onRoad("lamp", cf, 1.4, 1.4) or taken("lamp", cf, Vector3.new(1.4, 18, 1.4)) then
 		continue
 	end
 	made.lamps += 1
@@ -243,7 +269,7 @@ local function planter(x: number, z: number, look: Vector3)
 	end
 	local at = Vector3.new(x, top, z)
 	local cf = CFrame.lookAt(at, at + look)
-	if taken("planter", cf, Vector3.new(7.2, 3, 7.2)) then
+	if onRoad("planter", cf, 7.2, 7.2) or taken("planter", cf, Vector3.new(7.2, 3, 7.2)) then
 		return
 	end
 	made.planters += 1
