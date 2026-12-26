@@ -59,6 +59,17 @@
    "CanCollide": false,
    "CollisionFidelity": "Box",
    "CastShadow": true
+  },
+  "Glow": {
+   "Material": "Neon",
+   "Color": [
+    115,
+    69,
+    41
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
   }
  }
 }

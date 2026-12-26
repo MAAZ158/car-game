@@ -3,6 +3,12 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Gin_Tree: leaves on the lower limbs, dim LED under the rim (branch `props`)
+**Done**
+- Owner: "branches empty from the bottom, fill them with leaves, and hidden dim LED strips at the bottom". Leaf cards now also sit on every limb (6 per point, 5 at the top), outer limb ends further out; new neon part `Glow`: a dim strip hidden under the bronze rim.
+**Tested**
+- Factory build: RESULT PASS, 576 of 600 triangles, crown 4.15 x 4.16 m. Look render checked.
+
 ## 2026-12-26 — Gin_Tree built (branch `props`)
 **Done**
 - `Gin_Tree` from `GINMON_BUILDINGS.md` after the owner's picture ("branches and leaves detailed"): marble planter with bronze rim, hedge and glowing base line; trunk with six limbs, twigs and a leader; crown of 128 leaf cards showing our own gold fan leaves with veins. Every card hangs on a twig end; each card is placed until it lies inside the list's crown limits.

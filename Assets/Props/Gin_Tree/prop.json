@@ -1,7 +1,7 @@
 {"name": "Gin_Tree", "notes": "Ginmon gold ginkgo in a marble planter: bronze rim, hedge, glowing base line, trunk with six limbs and twigs, crown of leaf cards with small fan leaves", "kind": "foliage",
  "size_m": [4.20, 4.20, 6.50], "pivot": "foot", "front": "-Y",
  "parts": [{"name": "Body", "material": "sheet", "collision": "precise"}, {"name": "Leaves", "material": "leaves", "collision": "none"},
-  {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}],
+  {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}, {"name": "Glow", "material": "dim", "collision": "none", "neon": true}],
  "materials": {"sheet": {"texture": "Gin_Tree_Colours.png", "colour": [1, 1, 1], "normal": 0.4, "metal": 0},
-  "leaves": {"texture": "Gin_Tree_Leaves.png", "alpha": true, "colour": [1, 0.8, 0.2], "rough": [0.5, 0.7], "normal": 0.4}, "lamp": {"colour": [0.784, 0.471, 0.275]}},
+  "leaves": {"texture": "Gin_Tree_Leaves.png", "alpha": true, "colour": [1, 0.8, 0.2], "rough": [0.5, 0.7], "normal": 0.4}, "lamp": {"colour": [0.784, 0.471, 0.275]}, "dim": {"colour": [0.45, 0.27, 0.16]}},
  "triangles": 600, "lod_triangles": null, "variants": 1, "tags": ["ginmon", "street", "tree"], "approved": true}
