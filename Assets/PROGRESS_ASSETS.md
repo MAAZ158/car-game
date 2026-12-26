@@ -3,6 +3,16 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Tekko_Furnace built (branch `props`, Maaz's Claude)
+**Done**
+- `Tekko_Furnace` from `TEKKO_BUILDINGS.md` row 2 after Maaz's picture: round blast furnace, five ring platforms with railings, nine thick pipes, glowing band near the foot, stack with red lamps.
+- `_Tekko/tekko.py`: new helpers for round shapes (wall, ring platform, railing, pipe, rib). Useful for chimney, silos, tanks, columns and cooling tower. `Tekko_Sheet` is unchanged, the files are the same as in `Tekko_Hall`.
+**Tested**
+- Factory build: RESULT PASS, 5,000 of 5,000 triangles, size exact. Looked at from all sides by day and night in Blender. Not tested in Roblox or on a phone.
+**Problems**
+- It looks slimmer than the picture, because the list is much taller for its width.
+**Next:** chimney and silos are left in the first batch; agree with the owner who builds them.
+
 ## 2026-12-26 — Tekko_Hall and the shared Tekko_Sheet built (branch `props`, Maaz's Claude)
 **Done**
 - `Tekko_Hall` from `TEKKO_BUILDINGS.md` row 1 after Maaz's picture: steelworks hall you drive through, glowing metal on both sides, six ladles, three yellow cranes, walkways, saw-tooth roof with lit glass, stair towers.

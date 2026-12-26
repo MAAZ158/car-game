@@ -72,6 +72,56 @@ class Plant(Shell):
             for z in ((h, h*.55) if mid else (h,)): self.beam(colour, a-d+Vector((0, 0, z)), b+d+Vector((0, 0, z)), w*.8)
             for i in range(n+1): p = a+(b-a)*i/n; self.post(colour, p.x, p.y, max(0, p.z-.04), p.z+h+.02, w)
     def post(self, colour, x, y, z0, z1, w, d=None, skip="bt"): d = d or w; self.block(colour, (x-w/2, y-d/2, z0), (x+w/2, y+d/2, z1), skip)
+    # ---- round shapes: the middle of a facet looks to the front (-Y); shared corners, so they are shaded smooth. a = angle in degrees, 0 = +X, -90 = front
+    def grid(self, rings, uv, closed=True):
+        """skin over rings of points, from the bottom up, each anticlockwise seen from above; uv(row, facet) -> four corners"""
+        a, n0, n = len(self.f), len(self.v), len(rings[0]); self.v += [Vector(p) for r in rings for p in r]
+        for i in range(len(rings)-1):
+            for j in range(n if closed else n-1): q = (j+1) % n; self.f.append([n0+i*n+j, n0+i*n+q, n0+(i+1)*n+q, n0+(i+1)*n+j]); self.uv.append(uv(i, j))
+        self.solids.append((a, len(self.f)))
+    def circle(self, r, z, n, at=(0, 0)): return [(at[0]+r*cos(-pi/2+2*pi*(j-.5)/n), at[1]+r*sin(-pi/2+2*pi*(j-.5)/n), z) for j in range(n)]
+    def drum(self, rows, n=20, at=(0, 0)):
+        """round wall, open at both ends. rows: (r, z) once, then (r, z, colour, lamps, v): lamps = angles that get the *_lamp strip, 3 facets each"""
+        def uv(i, j):
+            r, z, c = rows[i+1][:3]; L = rows[i+1][3] if len(rows[i+1]) > 3 else (); lo, hi = rows[i+1][4] if len(rows[i+1]) > 4 else (0, 1); w = 2*pi*max(rows[i][0], r)/n
+            if c is None: return [(.5, .5)]*4
+            u = j*round(8*W10*max(1, round(w*n/W10))/W10)/8/n
+            for a in L:
+                d = (j-round((a+90)/360*n)+n//2) % n-n//2
+                if abs(d) < 2: c, u, w = c+"_lamp", .5+(d-.5)*w/W10, w; return [(u, self.at(c, lo)), (u+w/W10, self.at(c, lo)), (u+w/W10, self.at(c, hi)), (u, self.at(c, hi))]
+            k = round(8*max(1, round(w*n/W10)))/8/n; return [(u, self.at(c, lo)), (u+k, self.at(c, lo)), (u+k, self.at(c, hi)), (u, self.at(c, hi))]
+        self.grid([self.circle(r[0], r[1], n, at) for r in rows], uv)
+    def deck(self, r0, r1, z, n=20, at=(0, 0), h=.26, rail=True, step=1):
+        """round platform with its top at z: skirt, underside, railing; r0 = 0: no hole"""
+        I, O = self.circle(r0, z, n, at), self.circle(r1, z, n, at); d = lambda p: (p[0], p[1], z-h); f = []
+        if r0: f += [([I[j], O[j], O[(j+1) % n], I[(j+1) % n]]) for j in range(n)]+[([d(I[(j+1) % n]), d(O[(j+1) % n]), d(O[j]), d(I[j])]) for j in range(n)]
+        else: f += [O, [d(p) for p in O[::-1]]]
+        self.skin([(p, self.uvs("roofing", [c[0] for c in p], [c[1] for c in p])) for p in f]+[([d(O[j]), d(O[(j+1) % n]), O[(j+1) % n], O[j]], self.uvs("girder", [0, 1, 1, 0], [0, 0, h, h])) for j in range(n)])
+        if rail: self.round_rail(r1-.06, z, n, at, step)
+    def round_rail(self, r, z, n, at=(0, 0), step=1, h=1.05, colour="ochre"):
+        """round railing: two flat bars and flat posts, seen from both sides"""
+        for a, b in ((h-.10, h), (h*.5-.04, h*.5+.04)):
+            A, B = self.circle(r, z+a, n, at), self.circle(r, z+b, n, at); F = [[A[j], A[(j+1) % n], B[(j+1) % n], B[j]] for j in range(n)]; u = self.uvs(colour, [0, 1.3, 1.3, 0], [0, 0, .1, .1]); self.skin([(p, u) for p in F]+[(p[::-1], u[::-1]) for p in F])
+        for j in range(0, n, step): x, y, _ = self.circle(r, z, n, at)[j]; d = Vector((at[1]-y, x-at[0])).normalized()*.045; q = [(x-d.x, y-d.y), (x+d.x, y+d.y)]; p = [(*q[0], z-.05), (*q[1], z-.05), (*q[1], z+h), (*q[0], z+h)]; u = self.uvs(colour, [0, .1, .1, 0], [0, 0, 1, 1]); self.skin([(p, u), (p[::-1], u[::-1])])
+    def pipe(self, colour, path, r, n=10, r2=None, side=None):
+        """round pipe along the points, corners mitred, open at both ends; r2: radius at the last point; side: where its first corner looks. Gives that direction at its end back, so a collar can take over the corners"""
+        P = [Vector(p) for p in path]; D = [(b-a).normalized() for a, b in zip(P, P[1:])]; s = side or D[0].orthogonal().normalized(); t = D[0].cross(s); R = []; L = [0]
+        for i, p in enumerate(P):
+            m = (D[max(i-1, 0)]+D[min(i, len(D)-1)]).normalized(); d = D[max(i-1, 0)]; k = []
+            rr = r2 if r2 and i == len(P)-1 else r
+            for j in range(n): q = rr*(cos(2*pi*j/n)*s+sin(2*pi*j/n)*t); k.append(p+q-d*(q.dot(m)/d.dot(m)))      # slide along the pipe onto the mitre
+            R.append(k)
+            if 0 < i < len(D): e = D[i-1].rotation_difference(D[i]); s, t = e@s, e@t
+            if i: L.append(L[-1]+(p-P[i-1]).length)
+        def uv(i, j): a, b = L[i], L[i+1]; q = [self.at(colour, j/n), self.at(colour, (j+1)/n)]; return [(a/W10, q[0]), (a/W10, q[1]), (b/W10, q[1]), (b/W10, q[0])]
+        self.grid(R, uv); return s
+    def rib(self, colour, p, q, a, w=.24, d=.2):
+        """upright rib on a round wall from p to q, a = angle it looks to: an edge, two faces"""
+        o, t = Vector((cos(radians(a)), sin(radians(a)), 0))*d, Vector((-sin(radians(a)), cos(radians(a)), 0))*w/2; p, q = Vector(p), Vector(q); l = (q-p).length; i = o*.4
+        self.skin([([p-t-i, p+o, q+o, q-t-i], self.uvs(colour, [0, 0, l, l], [0, .2, .2, 0])), ([p+o, p+t-i, q+t-i, q+o], self.uvs(colour, [0, 0, l, l], [0, .2, .2, 0]))])
+    def bend(self, a, r0, z, R, z0, q=1.3):
+        """points of a pipe that leaves the furnace at angle a and height z, turns down at radius R and ends at z0"""
+        c, s = cos(radians(a)), sin(radians(a)); return [(c*r, s*r, h) for r, h in ((r0, z), (R-q, z), (R-q*.366, z-q*.366), (R, z-q), (R, z0))]
     def turn(self, since=0):
         """copies every solid added since face number `since`, turned half round the middle"""
         new, uv, m, by = self.f[since:], self.uv[since:], {}, len(self.f)-since; self.solids += [(a+by, b+by) for a, b in self.solids if a >= since]
