@@ -17,7 +17,7 @@ Written by the owner's map Claude, 26 Dec 2026. The owner approved the plan (`Te
 ### First batch (steelworks and main street: the test part)
 | # | Name | Wide x deep x high | Triangles at most | Used | Notes |
 |---|---|---|---|---|---|
-| 1 | `Tekko_Hall` | 33.60 x 72.80 x 23.80 | 9,000 | 1 | **Cars drive through along Y.** Openings at both ends 12.90 wide, 9.50 high. **Free inside, the whole length: 12.90 wide, 9.50 high, no floor.** Inside: on both sides a channel of glowing metal behind a low yellow-black kerb, hanging ladles, crane beam under the roof, a walkway with railing at 6.7 on each side, wall lamps. Saw-tooth roof with lit glass |
+| 1 ✔ | `Tekko_Hall` | 33.60 x 72.80 x 23.80 | 9,000 | 1 | **Cars drive through along Y.** Openings at both ends 12.90 wide, 9.50 high. **Free inside, the whole length: 12.90 wide, 9.50 high, no floor.** Inside: on both sides a channel of glowing metal behind a low yellow-black kerb, hanging ladles, crane beam under the roof, a walkway with railing at 6.7 on each side, wall lamps. Saw-tooth roof with lit glass |
 | 2 | `Tekko_Furnace` | 19.60 x 19.60 x 44.80 | 5,000 | 1 | blast furnace: round, narrower upwards, ring platforms with railings, thick pipes, glowing band near the foot |
 | 3 | `Tekko_Chimney` | 6.16 x 6.16 x 58.80 | 900 | 5 | concrete, red-white bands on the upper half, two ring platforms |
 | 4 | `Tekko_Silos` | 20.16 x 6.16 x 28.56 | 1,500 | 3 | three concrete silos in a row, one walkway over all three, ladder |

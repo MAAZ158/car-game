@@ -1,0 +1,11 @@
+# Tekko_Hall
+Tekko Yard steelworks hall after Maaz's picture (`TEKKO_BUILDINGS.md` row 1). 33.60 x 72.80 x 23.80 m = 120 x 260 x 85 studs, front -Y, pivot at the foot in the middle, one variant.
+- **Lane along Y: 12.94 m wide and 9.52 m high free, the whole length**, checked face by face, hidden links too. **No floor:** the map brings the road.
+- **Outside:** rust red ribbed sheet, grey panels, concrete foot, band of lit windows, lamps with their light on the wall, yellow-black guards at both doors, a yellow stair with a ladder (left of the front, and the same at the back).
+- **Roof:** the picture shows saw teeth from the front and from the side, one roof can't do both. So each end has three gables to the street and the middle has six teeth across with lit glass, seen from inside too.
+- **Inside:** glowing metal in a channel on both sides behind a yellow-black kerb, six ladles, three yellow cranes, walkways at 6.7 m with railings, roof girders, lamps. The fire light on the walls is in the texture.
+- **Differs from the list:** some railing and lamp frames stand above 12 m, because the outline needs them. The red lamps on the ridges are a glowing cell in `Body`, not a `Beacon` part: the list has none for the hall.
+- **Parts:** `Body` 7,420 triangles (precise), `Hot` 562 (Neon 255, 120, 40), `Lamps` 794 (Neon 255, 200, 125). Total 8,776 of 9,000. `Hot` has no collision and hurts nobody; players can climb over the kerb.
+- **`Tekko_Sheet`, new:** the shared texture for all Tekko models, made by `_Tekko/tekko.py`, with cells for the whole list (rust, grey sheet, roofing, concrete, lit and dark windows, steel, yellow, hazard, red and pale bands, pipes, wrecks, ore, engine). **Use it and don't change it:** the file must stay the same in every model. Upload it once. `Tekko_Hall_Palette` is not needed.
+- **Glow, by hand at import** (not in `studio.json`): `EmissiveMaskContent` = `Tekko_Sheet_Emissive`, tint **255, 255, 255**. Start with strength 0.4 by day and 1 at night.
+- Checks passed, not tested in Roblox or on a phone. **Test first:** Roblox makes the precise collision itself and may close part of the lane of such a large mesh. Drive a car through, then walk up the stair. If the lane is blocked: `Body` without collision, and invisible blocks for the walls (x ±6.5 to ±15.7 m, whole length) and the roof (from z 9.6 m up).

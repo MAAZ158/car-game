@@ -3,6 +3,17 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Tekko_Hall and the shared Tekko_Sheet built (branch `props`, Maaz's Claude)
+**Done**
+- `Tekko_Hall` from `TEKKO_BUILDINGS.md` row 1 after Maaz's picture: steelworks hall you drive through, glowing metal on both sides, six ladles, three yellow cranes, walkways, saw-tooth roof with lit glass, stair towers.
+- New kit `_Tekko/tekko.py` with **`Tekko_Sheet`, the shared texture for all 18 Tekko models** (rust sheet, concrete, steel, yellow, windows, hazard, chimney bands, pipes, wrecks ...). Please use it for the next models and don't change it.
+**Tested**
+- Factory build: RESULT PASS, 8,776 of 9,000 triangles, size exact. The lane (12.94 x 9.52 m, whole length) is empty, checked face by face. Looked at from all sides by day and night in Blender. Not tested in Roblox or on a phone.
+**Problems**
+- The picture has roof teeth on the front and on the sides at once, so the ends got gables and the middle got teeth. Red ridge lamps are in `Body`, because the list has no `Beacon` for the hall.
+- `Tekko_PipeRack` was built at the same time with its own colours. It can stay; its yellow and rust may look a little different next to the hall.
+**Next:** agree with the owner who builds furnace, chimney, silos and train.
+
 ## 2026-12-26 — Tekko_PipeRack built, the first Tekko model (branch `props`)
 **Done**
 - `Tekko_PipeRack` from `TEKKO_BUILDINGS.md` row 5, after the owner's picture, built with `quick.py` (a frame with pipes, no rooms). Four coloured pipes on saddles, rusty posts, a walkway with a yellow railing, warm lamps. V1 has one frame in the middle; V2 spans a street with a tower at each end, 10.60 m free below and 17.94 m between the legs.
