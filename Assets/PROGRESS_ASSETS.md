@@ -3,6 +3,15 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Tekko_Silos built (branch `props`, Maaz's Claude)
+**Done**
+- `Tekko_Silos` from `TEKKO_BUILDINGS.md` row 4 after Maaz's picture: three concrete silos with rust-red bands, one walkway over all three, a lower walkway all round with lamp light under it, ladder with platforms at the right end, pipes, doors, two red lamps on top.
+**Tested**
+- Factory build: RESULT PASS, 1,499 of 1,500 triangles, size exact. Looked at from all sides by day and night in Blender. `Tekko_Sheet` is unchanged. Not tested in Roblox or on a phone.
+**Problems**
+- Slimmer than the picture, because the list allows 6.16 m of depth. No ladder cage: the limit is full.
+**Next:** open rows: 7 `Tekko_Tank`, 13 `Tekko_ScrapCrane`, 16 `Tekko_Diner`.
+
 ## 2026-12-26 — Tekko_CarStack built (branch `props`)
 **Done**
 - `Tekko_CarStack` from `TEKKO_BUILDINGS.md` row 15 with `quick.py`, after the owner's picture. Invented wrecked sedans without wheels or glass: V1 two, V2 three, V3 four stacked a little off line, V4 one pressed cube with straps. Faded grimy paint, rust on roof and bonnet, empty wheel wells, a small warm lamp on top.
@@ -10,6 +19,7 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 - Factory build: RESULT PASS for all four variants, 616 / 904 / 1,204 / 184 of 1,500 triangles, box collision. On the way: V3 ran out of colours (fixed); one look round made the bodies deeper, added wheel wells and rust, and muddied the paint. Not tested in Roblox.
 **Next**
 - Remaining Tekko Yard rows.
+
 ## 2026-12-26 — Tekko_Crusher built (branch `props`, Maaz's Claude)
 **Done**
 - `Tekko_Crusher` from `TEKKO_BUILDINGS.md` row 14 after Maaz's picture: yellow press frame with cross braces, press head on four cylinders, open chamber, hazard stripes, red cabin with lit windows on a platform, ladder, main pipe, tanks and pump, red lamp on top.

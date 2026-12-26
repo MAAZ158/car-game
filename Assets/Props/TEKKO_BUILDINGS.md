@@ -22,7 +22,7 @@ Written by the owner's map Claude, 26 Dec 2026. The owner approved the plan (`Te
 | 1 ✔ | `Tekko_Hall` | 33.60 x 72.80 x 23.80 | 9,000 | 1 | **Cars drive through along Y.** Openings at both ends 12.90 wide, 9.50 high. **Free inside, the whole length: 12.90 wide, 9.50 high, no floor.** Inside: on both sides a channel of glowing metal behind a low yellow-black kerb, hanging ladles, crane beam under the roof, a walkway with railing at 6.7 on each side, wall lamps. Saw-tooth roof with lit glass |
 | 2 ✔ | `Tekko_Furnace` | 19.60 x 19.60 x 44.80 | 5,000 | 2 | blast furnace: round, narrower upwards, ring platforms with railings, thick pipes, glowing band near the foot |
 | 3 ✔ | `Tekko_Chimney` | 6.16 x 6.16 x 58.80 | 900 | 11 | concrete, red-white bands on the upper half, two ring platforms |
-| 4 | `Tekko_Silos` | 20.16 x 6.16 x 28.56 | 1,500 | 21 | three concrete silos in a row, one walkway over all three, ladder |
+| 4 ✔ | `Tekko_Silos` | 20.16 x 6.16 x 28.56 | 1,500 | 21 | three concrete silos in a row, one walkway over all three, ladder |
 | 5 ✔ | `Tekko_PipeRack` | `_V1` 9.52 x 5.04 x 11.20, `_V2` 20.16 x 5.04 x 12.60 | 900 / 1,300 | 25 | pipes run along X and **join end to end**: same pipes at the same place at both ends of both versions. V1: one steel frame in the middle. V2 spans a street: legs only at its two ends, 10.60 free below, 17.90 free between the legs |
 | 6 ✔ | `Tekko_Train` | `_V1` 11.20 x 2.91 x 5.88, `_V2` 10.36 x 2.80 x 5.04 | 2,500 / 900 | 1 / 8 | V1 freight engine, faded red with a cream band; V2 open wagon with ore. Length along X, wheels at the foot, no rails |
 
