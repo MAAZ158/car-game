@@ -13,6 +13,13 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 - The picture has roof teeth on the front and on the sides at once, so the ends got gables and the middle got teeth. Red ridge lamps are in `Body`, because the list has no `Beacon` for the hall.
 - `Tekko_PipeRack` was built at the same time with its own colours. It can stay; its yellow and rust may look a little different next to the hall.
 **Next:** agree with the owner who builds furnace, chimney, silos and train.
+## 2026-12-26 — Tekko_Train built (branch `props`)
+**Done**
+- `Tekko_Train` from `TEKKO_BUILDINGS.md` row 6, after the owner's picture, built with `quick.py`. V1 is a worn freight engine: red with a cream band, cab near one end, yellow railings, bogies, lamps and a red beacon. V2 is an open rusty hopper wagon with sloped ends, ribs, ladders and an ore heap with lumps.
+**Tested**
+- Factory build: RESULT PASS, V1 1,354 of 2,500 and V2 898 of 900 triangles. Fixes on the way: end railings and ladders not touching (loose-piece STOP); a buried ore lump; V2 over its limit (fewer ribs, lumps, rungs); an empty Beacon part in V2 stopped the export, so V2 got a red tail marker. Look render checked. Not tested in Roblox.
+**Problems**
+- Plain colours, no rust streaks. Own colour texture, because `Tekko_Sheet` doesn't exist yet.
 
 ## 2026-12-26 — Tekko_PipeRack built, the first Tekko model (branch `props`)
 **Done**

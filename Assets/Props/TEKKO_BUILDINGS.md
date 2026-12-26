@@ -22,7 +22,7 @@ Written by the owner's map Claude, 26 Dec 2026. The owner approved the plan (`Te
 | 3 | `Tekko_Chimney` | 6.16 x 6.16 x 58.80 | 900 | 5 | concrete, red-white bands on the upper half, two ring platforms |
 | 4 | `Tekko_Silos` | 20.16 x 6.16 x 28.56 | 1,500 | 3 | three concrete silos in a row, one walkway over all three, ladder |
 | 5 ✔ | `Tekko_PipeRack` | `_V1` 9.52 x 5.04 x 11.20, `_V2` 20.16 x 5.04 x 12.60 | 900 / 1,300 | 40 | pipes run along X and **join end to end**: same pipes at the same place at both ends of both versions. V1: one steel frame in the middle. V2 spans a street: legs only at its two ends, 10.60 free below, 17.90 free between the legs |
-| 6 | `Tekko_Train` | `_V1` 11.20 x 2.91 x 5.88, `_V2` 10.36 x 2.80 x 5.04 | 2,500 / 900 | 1 / 8 | V1 freight engine, faded red with a cream band; V2 open wagon with ore. Length along X, wheels at the foot, no rails |
+| 6 ✔ | `Tekko_Train` | `_V1` 11.20 x 2.91 x 5.88, `_V2` 10.36 x 2.80 x 5.04 | 2,500 / 900 | 1 / 8 | V1 freight engine, faded red with a cream band; V2 open wagon with ore. Length along X, wheels at the foot, no rails |
 
 ### Second batch
 | # | Name | Wide x deep x high | Triangles at most | Used | Notes |

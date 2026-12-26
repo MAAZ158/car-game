@@ -1,0 +1,5 @@
+{"name": "Tekko_Train", "notes": "Tekko train: V1 worn freight engine, faded red with a cream band, yellow railings, red beacon; V2 open rusty hopper wagon with an ore heap. Length along X, no rails", "kind": "hard",
+ "size_m": [[11.20, 2.91, 5.88], [10.36, 2.80, 5.04]], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "sheet", "collision": "box"}, {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}, {"name": "Beacon", "material": "beacon", "collision": "none", "neon": true}],
+ "materials": {"sheet": {"texture": "Tekko_Train_Colours.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "lamp": {"colour": [1.0, 0.784, 0.49]}, "beacon": {"colour": [1.0, 0.235, 0.176]}},
+ "triangles": 2500, "lod_triangles": null, "variants": 2, "tags": [], "approved": true}

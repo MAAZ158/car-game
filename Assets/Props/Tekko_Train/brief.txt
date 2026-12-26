@@ -1,0 +1,3 @@
+Tekko train after the owner's picture: V1 a worn freight engine, faded red with a cream band, yellow railings, cab at one end, warm lamps and a red beacon; V2 an open rusty hopper wagon heaped with dark ore.
+Tekko Yard industrial district (TEKKO_BUILDINGS.md row 6), length along X, wheels at the foot, no rails.
+V1 11.20 x 2.91 x 5.88 m (2,500 triangles), V2 10.36 x 2.80 x 5.04 m (900).

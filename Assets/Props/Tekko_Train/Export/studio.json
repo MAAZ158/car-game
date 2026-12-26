@@ -1,0 +1,54 @@
+{
+ "prop": "Tekko_Train",
+ "files": [
+  "Tekko_Train_V1.fbx",
+  "Tekko_Train_V2.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Tekko_Train_Colours.png",
+    "NormalMap": "Tekko_Train_Colours_Normal.png",
+    "RoughnessMap": "Tekko_Train_Colours_Rough.png",
+    "MetalnessMap": "Tekko_Train_Colours_Metal.png"
+   }
+  },
+  "Lamps": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    200,
+    125
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Beacon": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    60,
+    45
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": false
+  }
+ }
+}
