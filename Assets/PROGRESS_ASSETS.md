@@ -12,6 +12,13 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 **Problems**
 - It looks slimmer than the picture, because the list is much taller for its width.
 **Next:** chimney and silos are left in the first batch; agree with the owner who builds them.
+## 2026-12-26 — Tekko_Columns built (branch `props`)
+**Done**
+- `Tekko_Columns` from `TEKKO_BUILDINGS.md` row 8 with the `_Tekko` kit and `Tekko_Sheet`, after the owner's picture. Three steel towers (27, 40 and 33 m) on a concrete slab, twelve ring platforms with yellow railings and ladders, pipes between the towers and down to the slab, 36 warm lamps, red lamps on the tops. Railings are cheap lofted rings, because the kit's `rail()` would cost about 320 triangles per platform.
+**Tested**
+- Factory build: RESULT PASS, 3,630 of 5,000 triangles, precise collision. On the first try the platform lamps were loose in `Lamps` (open decks can't carry hidden links), so they now glow from the sheet in `Body`. Look render checked. Not tested in Roblox.
+**Problems**
+- Only one of the three red lamps is in the `Beacon` part (the other two glow from the sheet), for the same reason.
 
 ## 2026-12-26 — Tekko_Hall and the shared Tekko_Sheet built (branch `props`, Maaz's Claude)
 **Done**

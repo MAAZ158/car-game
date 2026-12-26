@@ -28,7 +28,7 @@ Written by the owner's map Claude, 26 Dec 2026. The owner approved the plan (`Te
 | # | Name | Wide x deep x high | Triangles at most | Used | Notes |
 |---|---|---|---|---|---|
 | 7 | `Tekko_Tank` | 15.12 x 15.12 x 10.08 | 1,500 | 10 | round oil tank, outside stairs going round, railing on the roof |
-| 8 | `Tekko_Columns` | 22.40 x 11.20 x 41.00 | 5,000 | 3 | three refinery towers of different height, ring platforms, ladders, pipes between them, many lamps |
+| 8 ✔ | `Tekko_Columns` | 22.40 x 11.20 x 41.00 | 5,000 | 3 | three refinery towers of different height, ring platforms, ladders, pipes between them, many lamps |
 | 9 | `Tekko_Sphere` | 11.76 x 11.76 x 13.44 | 1,400 | 3 | round gas tank on legs, stairs |
 | 10 | `Tekko_CoolingTower` | 29.12 x 29.12 x 42.00 | 2,000 | 2 | curved concrete shell on slanted legs, open at the top |
 | 11 | `Tekko_Turbine` | 53.20 x 21.28 x 26.00 | 3,500 | 1 | long power station hall, tall lit windows, three short stacks |
