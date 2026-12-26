@@ -5,7 +5,7 @@
 -- PARTS = what this run builds: 1 steelworks, steel yard and main street; 2 refinery, oil tanks, trucks; 3 scrapyard, power station, west and coast; 4 north,
 -- gas works, drift pad, east. A run replaces only its own parts. The untouched ground of every part is kept in
 -- ServerStorage.Tekko_Terrain_before and pasted back first, so a rerun starts from the same heights.
-local PARTS = { 1 }
+local PARTS = { 1, 2 }
 assert(game.PlaceId == 101347881120570, "BuildTekko: wrong place, only CarGame_MapV2 (101347881120570)")
 local CS, HS, store = game:GetService("CollectionService"), game:GetService("HttpService"), game:GetService("ServerStorage")
 local mapData = store:WaitForChild("MapV2Data")
@@ -43,7 +43,7 @@ local root = Instance.new("Folder") -- everything of this run; sorted into Part1
 root.Name = "Building"
 root.Parent = district
 local rgb = Color3.fromRGB
-local CONCRETE, DARK, EDGE, PALE2 = rgb(118, 112, 104), rgb(62, 62, 66), rgb(150, 146, 138), rgb(112, 107, 100)
+local CONCRETE, DARK, EDGE, PALE2 = rgb(100, 94, 87), rgb(62, 62, 66), rgb(132, 127, 118), rgb(96, 90, 83)
 local STEEL, YELLOW, BLACK, RED, WHITE, RUST = rgb(104, 108, 114), rgb(196, 152, 48), rgb(34, 34, 38), rgb(168, 52, 42), rgb(206, 203, 196), rgb(122, 78, 56)
 local WARM, HOT, BEACON = rgb(200, 120, 70), rgb(255, 120, 40), rgb(255, 60, 45)
 local made, missing, blocked = { buildings = 0, trees = 0, lamps = 0, parts = 0 }, {}, {}
@@ -207,6 +207,8 @@ end
 
 
 -- 1. Floors: worn concrete round the works, grass between them. Only the material changes, not the height
+-- In the terrain Concrete is used nowhere else but in 3 cells beside the mountain road at (3714, -2400), so its colour is free: worn, oily, warm grey
+workspace.Terrain:SetMaterialColor(M.Concrete, rgb(92, 86, 79))
 local painted = 0
 for _, job in { { D.yard, M.Concrete }, { D.grass, M.Grass } } do
 	for p in wanted do
@@ -446,7 +448,7 @@ local function yardCrane(cf)
 	part("Hook", Vector3.new(9, 2, 4), cf * CFrame.new(24, 21, 0), YELLOW, M.Metal, GHOST)
 end
 local function coil(cf, r, len) -- a steel coil lying on its side
-	local p = part("Coil", Vector3.new(len, r * 2, r * 2), cf, if rng:NextNumber() < 0.7 then rgb(150, 156, 164) else RUST, M.DiamondPlate)
+	local p = part("Coil", Vector3.new(len, r * 2, r * 2), cf, if rng:NextNumber() < 0.7 then rgb(98, 102, 110) else RUST, M.DiamondPlate)
 	p.Shape = Enum.PartType.Cylinder
 	local q = part("CoilHole", Vector3.new(len + 0.1, r * 0.8, r * 0.8), cf, BLACK, M.Metal, GHOST)
 	q.Shape = Enum.PartType.Cylinder
