@@ -129,7 +129,8 @@ for _, b in D.buildings do
 		local rooms = m:FindFirstChild("Rooms")
 		if s[4] and rooms then
 			CS:AddTag(rooms, "GinRooms")
-			part("RoomsFar", Vector3.new(s[1] - 4, s[3] - 6, s[2] - 10), cf * CFrame.new(0, s[3] / 2 - 1, 0), Color3.fromRGB(150, 98, 56), M.Neon, { Transparency = 1, CanCollide = false, CanQuery = false }, m)
+			-- top 8 below the nominal height: the roofs of flagship and panel tower lie 5 to 6 below it. The colour is what the lit rooms look like from far away
+			part("RoomsFar", Vector3.new(s[1] - 4, s[3] - 10, s[2] - 10), cf * CFrame.new(0, s[3] / 2 - 3, 0), Color3.fromRGB(125, 110, 95), M.Neon, { Transparency = 1, CanCollide = false, CanQuery = false }, m)
 		end
 		if name == "Shin_ParkingGarage" then
 			garageY = at.Y
@@ -196,12 +197,22 @@ end
 
 -- 4. Marble planters; the gold tree comes with Gin_Tree
 local function planter(x: number, z: number, look: Vector3)
-	local at = Vector3.new(x, ground(x, z), z)
+	local top, low = -math.huge, math.huge -- the verges slope: stand on the highest point, with a foot down to the lowest
+	for _, u in { -3.4, 0, 3.4 } do
+		for _, v in { -3.4, 0, 3.4 } do
+			local g = ground(x + u * look.Z + v * look.X, z - u * look.X + v * look.Z)
+			top, low = math.max(top, g), math.min(low, g)
+		end
+	end
+	local at = Vector3.new(x, top, z)
 	local cf = CFrame.lookAt(at, at + look)
 	if taken("planter", cf, Vector3.new(7.2, 3, 7.2)) then
 		return
 	end
 	made.planters += 1
+	if top - low > 0.15 then
+		part("PlanterFoot", Vector3.new(7, top - low + 1, 7), cf * CFrame.new(0, -(top - low + 1) / 2, 0), STONE, M.Marble)
+	end
 	if not place("Gin_Tree", cf) then
 		part("Planter", Vector3.new(7.1, 2.5, 7.1), cf * CFrame.new(0, 1.35, 0), MARBLE, M.Marble)
 		part("PlanterGlow", Vector3.new(6.8, 0.2, 6.8), cf * CFrame.new(0, 0.05, 0), GOLD, M.Neon, GHOST)

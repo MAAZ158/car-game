@@ -3,6 +3,35 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — G1: Ginmon's test street (branch `map-v2`). **For the map Claude: some shop floors are high, see below**
+- **Before:** the owner confirmed the save. Backup: `2026-12-26_G1_before.rbxm` (`City`, no terrain). Terrain, streets and other buildings not changed.
+- **Built:** 23 models and 32 pictures uploaded (private), ids in `ImportGinKit.luau`; `MapV2Data.Ginmon`; `ReplicatedStorage.Ginmon.GinRooms`; `BuildGinmon.luau` with `RADIUS = 430`: 98 buildings, 55 lamps, 32 planters with trees, 8 roof pieces, 240 plain parts, nothing missing.
+- **Changed in the scripts, please keep:**
+  - `ImportGinKit.luau`: `Gin_Arcade_V1` comes out of its FBX 5.29 m (18.9 studs) too far back; it is now centred on its ring lamp. V2 was right.
+  - `BuildGinmon.luau`, `RoomsFar`: 4 lower, because it came through the roofs of flagship (roof at 68.2) and panel tower (91.4). Colour 125, 110, 95 instead of 150, 98, 56, which glowed deep orange next to the pale rooms.
+  - `BuildGinmon.luau`, planters: stand on the highest point of their spot with a stone foot (up to 2.7) down to the lowest. The verges slope, so one side hung in the air.
+- **Please look at (left as built):**
+  1. **Shop floors:** the foundation goes to the highest ground under the whole building, so where the ground rises at the back the shop front stands high. Ginmon Dori: 21 of 26 within about 1 stud, five higher: (-1080, 1471) 3.0, (-1345, 1596) 2.8, (-800, 1621) 2.4, (-746, 1615) 1.6, (-1129, 1469) 1.3. All 98: 48 more than 1 above the ground 2 in front; tallest foundation 3.65 (your test: 2.2).
+  2. **Blocked:** the blue `SignBoard` at (-938, 1274) stands directly in front of the department store's window. Two planters left out because of guard rails: (-950, 1288), (-1025, 1275).
+  3. Terrain grass grows through the floor of the department store.
+  4. Red carpets are flat, the verge is not: a corner of the one at (-800, 1593) disappears in the ground.
+  5. Flagships have a narrow bluish strip beside the light panels on the upper floors, visible from close.
+
+| Check | Result |
+|---|---|
+| Sizes, feet at 0, fronts at -Z | PASS, all 23 |
+| Clock corner | PASS: glass and clocks look at Ginmon Dori and Market Street |
+| Rooms from close, night | PASS: furniture lit and easy to see, walls pale but not burnt out |
+| Rooms / warm block | PASS after the two changes: never through a roof or in front of a frame; from about 400 hardly different. Compared with fixed cameras, not while driving away |
+| Glow of the panels | PASS: gold, `GLOW` unchanged |
+| Glass roof | PASS: Kaze at 45 both ways, nothing touched; columns 8 outside the lane, no gap between pieces, glass clear |
+| Trees | PASS: gold from both sides at night; lowest leaves 7.8 above the road (8 asked), no collision |
+| Frame rate, night, middle of the crossing along Ginmon Dori, level 3 / 21 | `GinRooms` on 60 / 53 to 56, off 60 / 54. One first run at level 3 gave 40 while the city was still loading. No gain from `GinRooms` at this spot: 62 to 72 of the 96 buildings are near enough to show their rooms |
+
+- **Not tested:** phone, driving by hand.
+- **Previews:** `Assets/Previews/2026-12-26_ginmon-test/` 01–06.
+- **Next:** the owner saves; phone test with `TestSave` on; then `NEXT_G2.md`.
+
 ## 2026-12-25 — N4: the elevated railway and the train (branch `map-v2`). **For the map Claude: two pillars touch a building**
 - **Before:** the owner confirmed the save; the phone test of N1 to N3 is logged below. Backup: `2026-12-25_N4_before.rbxm` (`City`, no terrain). Terrain not changed.
 - **Built:** `MapV2Data.ShinbayaRail`, `Shinbaya1..2` updated; `ReplicatedStorage.Railway.RailTrain` (client script); `BuildRailway.luau`: 4 buildings out, 95 deck pieces to 3764, 324 plain parts, 47 supports, tallest pillar 27.0, 18 street lamps out (13 expected). `BuildShinbayaPlaces.luau` again: same result as before, nothing blocked.

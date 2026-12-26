@@ -7,39 +7,39 @@ local Assets, store = game:GetService("AssetService"), game:GetService("ServerSt
 local GLOW = { Gin_Sheet = 0.7, Room_Sheet = 0.7, LightPanel = 1 } -- by day and night the same
 local TINT = Color3.fromRGB(255, 214, 158)
 local IMAGES = {
-	Gin_Sheet = 0, -- all ten from Gin_Salon/Export
-	Gin_Sheet_Normal = 0,
-	Gin_Sheet_Rough = 0,
-	Gin_Sheet_Metal = 0,
-	Gin_Sheet_Emissive = 0,
-	Room_Sheet = 0,
-	Room_Sheet_Normal = 0,
-	Room_Sheet_Rough = 0,
-	Room_Sheet_Metal = 0,
-	Room_Sheet_Emissive = 0,
+	Gin_Sheet = 93209202394186, -- all ten from Gin_Salon/Export
+	Gin_Sheet_Normal = 113676142822444,
+	Gin_Sheet_Rough = 101846125652936,
+	Gin_Sheet_Metal = 87391389533470,
+	Gin_Sheet_Emissive = 95727535443158,
+	Room_Sheet = 74388306608705,
+	Room_Sheet_Normal = 139904433271296,
+	Room_Sheet_Rough = 114061933087738,
+	Room_Sheet_Metal = 85822822180054,
+	Room_Sheet_Emissive = 83389629285006,
 	-- the street models, each from its own Export folder
-	Gin_Arcade_Colours = 0,
-	Gin_Arcade_Colours_Normal = 0,
-	Gin_Arcade_Colours_Rough = 0,
-	Gin_Arcade_Colours_Metal = 0,
-	Gin_Arcade_Glass = 0,
-	Gin_Arcade_Glass_Normal = 0,
-	Gin_Arcade_Glass_Rough = 0,
-	Gin_Tree_Colours = 0,
-	Gin_Tree_Colours_Normal = 0,
-	Gin_Tree_Colours_Rough = 0,
-	Gin_Tree_Colours_Metal = 0,
-	Gin_Tree_Leaves = 0,
-	Gin_Tree_Leaves_Normal = 0,
-	Gin_Tree_Leaves_Rough = 0,
-	Gin_Lamp_Colours = 0,
-	Gin_Lamp_Colours_Normal = 0,
-	Gin_Lamp_Colours_Rough = 0,
-	Gin_Lamp_Colours_Metal = 0,
-	Gin_Fountain_Colours = 0,
-	Gin_Fountain_Colours_Normal = 0,
-	Gin_Fountain_Colours_Rough = 0,
-	Gin_Fountain_Colours_Metal = 0,
+	Gin_Arcade_Colours = 140491635775804,
+	Gin_Arcade_Colours_Normal = 95732499606570,
+	Gin_Arcade_Colours_Rough = 120519004321697,
+	Gin_Arcade_Colours_Metal = 121201980315696,
+	Gin_Arcade_Glass = 95251587248793,
+	Gin_Arcade_Glass_Normal = 101759268886076,
+	Gin_Arcade_Glass_Rough = 106730784101504,
+	Gin_Tree_Colours = 73242980291244,
+	Gin_Tree_Colours_Normal = 127584341916968,
+	Gin_Tree_Colours_Rough = 118358768285448,
+	Gin_Tree_Colours_Metal = 133573271420947,
+	Gin_Tree_Leaves = 117330639629279,
+	Gin_Tree_Leaves_Normal = 122747593545108,
+	Gin_Tree_Leaves_Rough = 120409545766167,
+	Gin_Lamp_Colours = 118099467974657,
+	Gin_Lamp_Colours_Normal = 137662931381930,
+	Gin_Lamp_Colours_Rough = 121593965887338,
+	Gin_Lamp_Colours_Metal = 98985884758954,
+	Gin_Fountain_Colours = 99334484869702,
+	Gin_Fountain_Colours_Normal = 125663755385236,
+	Gin_Fountain_Colours_Rough = 134311666445159,
+	Gin_Fountain_Colours_Metal = 105940275869538,
 	LightPanel = 73113451840699, -- as in ImportDealKit
 	LightPanel_Normal = 81123791345245,
 	LightPanel_Rough = 108049456189911,
@@ -47,29 +47,29 @@ local IMAGES = {
 	LightPanel_Emissive = 128917794365179,
 }
 local MODELS = { -- file name on branch props = name in the kit
-	Gin_Boutique_V1 = 0,
-	Gin_Boutique_V2 = 0,
-	Gin_Cafe = 0,
-	Gin_Cafe_B = 0,
-	Gin_Clock = 0,
-	Gin_Department = 0,
-	Gin_Flagship_V1 = 0,
-	Gin_Flagship_V2 = 0,
-	Gin_Hotel = 0,
-	Gin_PanelTower = 0,
-	Gin_PanelTower_B = 0,
-	Gin_Salon_V1 = 0,
-	Gin_Salon_V2 = 0,
-	Gin_Theatre = 0,
-	Gin_Townhouse_V1 = 0,
-	Gin_Townhouse_V2 = 0,
-	Gin_Townhouse_B_V1 = 0,
-	Gin_Townhouse_B_V2 = 0,
-	Gin_Arcade_V1 = 0,
-	Gin_Arcade_V2 = 0,
-	Gin_Fountain = 0,
-	Gin_Lamp = 0,
-	Gin_Tree = 0,
+	Gin_Boutique_V1 = 76177077822154,
+	Gin_Boutique_V2 = 100690646582444,
+	Gin_Cafe = 133077506414665,
+	Gin_Cafe_B = 128755500914427,
+	Gin_Clock = 106351057989724,
+	Gin_Department = 134260048186494,
+	Gin_Flagship_V1 = 89754916804750,
+	Gin_Flagship_V2 = 135783713778602,
+	Gin_Hotel = 99391992223782,
+	Gin_PanelTower = 100250815380219,
+	Gin_PanelTower_B = 111355901526626,
+	Gin_Salon_V1 = 123242988177993,
+	Gin_Salon_V2 = 117459820676030,
+	Gin_Theatre = 106051551767376,
+	Gin_Townhouse_V1 = 86482040085248,
+	Gin_Townhouse_V2 = 134759947293707,
+	Gin_Townhouse_B_V1 = 101704002294954,
+	Gin_Townhouse_B_V2 = 102351833922191,
+	Gin_Arcade_V1 = 97004289385728,
+	Gin_Arcade_V2 = 95119119685348,
+	Gin_Fountain = 134676079138003,
+	Gin_Lamp = 71191247801232,
+	Gin_Tree = 110443798408282,
 }
 local PRECISE = { Gin_Theatre = true } -- players walk up its steps
 -- Street models: part = { picture, collision, colour }; no picture = neon
@@ -155,6 +155,13 @@ for name, id in MODELS do
 			p.Material, p.Color = Enum.Material.Neon, d and d[3] or Color3.fromRGB(200, 120, 70)
 		end
 		p.Parent = m
+	end
+	local ring = m:FindFirstChild("Ring")
+	if ring then -- Gin_Arcade_V1 comes in 5.29 m too far back; the ring lamp hangs in the middle of the piece
+		local off = ring.Position * Vector3.new(1, 0, 1)
+		for _, p in m:GetChildren() do
+			p.Position -= off
+		end
 	end
 	m.WorldPivot = CFrame.new()
 	m:ScaleTo(1 / 0.28)
