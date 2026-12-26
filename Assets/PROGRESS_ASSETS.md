@@ -3,6 +3,17 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Mid_Step built (branch `props`, Maaz's Claude)
+**Done**
+- `Mid_Step` from `MIDTOWN_BUILDINGS.md` after Maaz's picture: four glass blocks getting narrower, three terraces with glass railings and shrubs, lobby with bronze frames and real furniture, stone at the back.
+- `_Midtown/midtown.py`: lobby, terrace and shrub are now shared helpers for the other towers.
+- `Mid_Sheet` got two green cells for the shrubs. **`Mid_Round` was exported again with the same file; if `Mid_Sheet`, its `_Emissive` or `_Rough` was already uploaded, upload it again.** Nothing else in it changed, `Mid_Round` looks the same.
+**Tested**
+- Factory build: RESULT PASS, 3,946 of 4,000 triangles, size exact. `Mid_Round` built again: RESULT PASS. All `Mid_Sheet` and `Room_Sheet` files are identical in both. Looked at from all sides by day and night in Blender. Not tested in Roblox or on a phone.
+**Problems**
+- Railings are painted glass, not see-through (no extra part, no transparency). Window bars above the lowest block are painted on the glass, because of the triangle limit.
+**Next:** Slab, Office, Twin, Gate, Exchange, Sky Tower, one picture each.
+
 ## 2026-12-26 — Mid_Round built, shared Mid_Sheet made (branch `props`, Maaz's Claude)
 **Done**
 - `Mid_Round` from `MIDTOWN_BUILDINGS.md` after Maaz's picture: dark blue glass with round corners, silver rings and canopy band, high glass lobby with real furniture, stone at the back. Lit windows show only light, no furniture shapes (Maaz's wish).
