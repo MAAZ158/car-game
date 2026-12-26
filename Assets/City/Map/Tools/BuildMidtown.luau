@@ -92,11 +92,19 @@ local function taken(name, cf, size)
 	end
 	return #hit > 0
 end
-local function highest(x0, z0, x1, z1)
+-- Old raised earth, 2.3 high, lies under the north-west corner: a stone terrace covers it, so the square stays level with the streets
+local TERRACE = { x0 = -277, z0 = 1221, x1 = -201, z1 = 1302 }
+local function onTerrace(x, z)
+	return x >= TERRACE.x0 and x <= TERRACE.x1 and z >= TERRACE.z0 and z <= TERRACE.z1
+end
+local function highest(x0, z0, x1, z1, skip)
 	local y = -math.huge
 	for i = 0, 12 do
 		for k = 0, 12 do
-			y = math.max(y, ground(x0 + (x1 - x0) * i / 12, z0 + (z1 - z0) * k / 12))
+			local x, z = x0 + (x1 - x0) * i / 12, z0 + (z1 - z0) * k / 12
+			if not (skip and onTerrace(x, z)) then
+				y = math.max(y, ground(x, z))
+			end
 		end
 	end
 	return y
@@ -107,8 +115,16 @@ end
 
 -- 1. Pale stone: the square and the court between the twin towers
 local P, Q = D.plaza, D.court
-local PY, QY = highest(P.x0, P.z0, P.x1, P.z1) + 0.1, highest(Q.x0, Q.z0, Q.x1, Q.z1) + 0.1
+local PY, QY = highest(P.x0, P.z0, P.x1, P.z1, true) + 0.1, highest(Q.x0, Q.z0, Q.x1, Q.z1) + 0.1
 slab("Plaza", P.x0, P.z0, P.x1, P.z1, PY, 3, PALE, M.Limestone)
+local TY = highest(TERRACE.x0, TERRACE.z0, TERRACE.x1, TERRACE.z1) + 0.1
+slab("Terrace", TERRACE.x0, TERRACE.z0, TERRACE.x1, TERRACE.z1, TY, 4, PALE, M.Limestone)
+do -- steps down to the boulevard, over the whole front
+	local n = math.ceil((TY - PY) / 0.5)
+	for i = 1, n - 1 do
+		slab("TerraceStep", TERRACE.x0, TERRACE.z1, TERRACE.x1, TERRACE.z1 + (n - i) * 1.2, PY + (TY - PY) * i / n, (TY - PY) / n, if i % 2 == 0 then PALE else EDGE, M.Limestone)
+	end
+end
 slab("Court", Q.x0, Q.z0, Q.x1, Q.z1, QY, 3, PALE, M.Limestone)
 local WHITE = rgb(228, 228, 224)
 local B = D.boulevard
@@ -141,7 +157,9 @@ for i, q in B.parts do -- four lanes, level with the stone
 	end
 end
 local function base(x, z)
-	if x > P.x0 and x < P.x1 and z > P.z0 and z < P.z1 then
+	if onTerrace(x, z) then
+		return TY
+	elseif x > P.x0 and x < P.x1 and z > P.z0 and z < P.z1 then
 		return PY
 	elseif x > Q.x0 and x < Q.x1 and z > Q.z0 and z < Q.z1 then
 		return QY
@@ -149,11 +167,53 @@ local function base(x, z)
 	return ground(x, z)
 end
 -- Aprons: from the stone down to the street, 11 % at most
-local aprons = {}
+local aprons, kerbs = {}, {}
+local removed = store:FindFirstChild("Midtown_Removed") or Instance.new("Folder")
+removed.Name, removed.Parent = "Midtown_Removed", store
+local KERB = { StreetKerb = true, KerbBevel = true, GuardRail = true }
+local function openKerb(mid, dir, side, w) -- cuts kerbs and rails out of a mouth; the originals go to Midtown_Removed
+	for _, p in workspace:GetPartBoundsInBox(CFrame.lookAt(mid, mid + dir), Vector3.new(w - 0.5, 12, 26), others) do
+		if KERB[p.Name] then
+			local alongX = p.Size.X > p.Size.Z
+			local axis, len = if alongX then p.CFrame.RightVector else p.CFrame.LookVector, math.max(p.Size.X, p.Size.Z)
+			if math.abs(axis:Dot(side)) < 0.9 then
+				continue
+			end
+			axis *= math.sign(axis:Dot(side))
+			local c = (p.Position - mid):Dot(side)
+			for _, q in { { c - len / 2, -w / 2 }, { w / 2, c + len / 2 } } do
+				if q[2] - q[1] > 0.2 then
+					local k = p:Clone()
+					k.Size = if alongX then Vector3.new(q[2] - q[1], p.Size.Y, p.Size.Z) else Vector3.new(p.Size.X, p.Size.Y, q[2] - q[1])
+					k.CFrame = p.CFrame + axis * ((q[1] + q[2]) / 2 - c)
+					k.Parent = p.Parent
+				end
+			end
+			table.insert(kerbs, ("%s (%.1f, %.1f) length %.0f"):format(p.Name, p.Position.X, p.Position.Z, len))
+			p.Parent = removed
+		end
+	end
+end
+local function toRoad(from, dir, side, w) -- how far it is to the road, over the whole width
+	local far = 0
+	for _, u in { -0.49, -0.25, 0, 0.25, 0.49 } do
+		for d = 0, 10, 0.25 do
+			local q = from + dir * d + side * (u * w)
+			local s = workspace:Raycast(Vector3.new(q.X, 22, q.Z), up * -8, solid)
+			if s and s.Instance:GetAttribute("RoadId") and s.Instance.Parent.Name ~= "JunctionProps" then
+				far = math.max(far, d)
+				break
+			end
+		end
+	end
+	return far
+end
 for _, a in D.aprons do
 	local p0, p1, w = Vector3.new(a[1], 0, a[2]), Vector3.new(a[3], 0, a[4]), a[5]
 	local dir = (p1 - p0).Unit
 	local side = dir:Cross(up)
+	openKerb(Vector3.new(a[3], PY, a[4]), dir, side, w)
+	p1 += dir * (toRoad(p1, dir, side, w) + 0.8)
 	local n = math.ceil((p1 - p0).Magnitude / 3)
 	local step, y = (p1 - p0).Magnitude / n, {}
 	for k = 0, n do
@@ -164,6 +224,9 @@ for _, a in D.aprons do
 		end
 	end
 	y[0] = base(a[1] - dir.X * 2, a[2] - dir.Z * 2) + 0.06
+	for k = 1, n - 1 do -- straight from the stone to the road, no dip in the ditch between them
+		y[k] = math.max(y[k], y[0] + (y[n] - y[0]) * k / n)
+	end
 	for k = 1, n do
 		y[k] = math.max(y[k], y[k - 1] - 0.11 * step)
 	end
@@ -238,12 +301,13 @@ do
 			local speed = math.sqrt(2 * 45 * high)
 			local e = Instance.new("ParticleEmitter")
 			e.Texture = "rbxasset://textures/particles/smoke_main.dds"
-			e.Color = ColorSequence.new(rgb(205, 226, 242))
-			e.LightEmission, e.LightInfluence, e.Rate = 0.25, 0.6, 16
+			e.Color = ColorSequence.new(rgb(214, 234, 248))
+			e.LightEmission, e.LightInfluence, e.Rate = 0.25, 0.6, 28
 			e.Speed, e.Lifetime = NumberRange.new(speed * 0.96, speed), NumberRange.new(2 * speed / 45 * 0.92)
-			e.Acceleration, e.SpreadAngle = Vector3.new(0, -45, 0), Vector2.new(1.5, 1.5)
-			e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(0.5, 1.5), NumberSequenceKeypoint.new(1, 2.2) })
-			e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(0.6, 0.45), NumberSequenceKeypoint.new(1, 1) })
+			e.Acceleration, e.SpreadAngle = Vector3.new(0, -45, 0), Vector2.new(2.5, 2.5)
+			e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(0.5, 0.95), NumberSequenceKeypoint.new(1, 1.1) })
+			e.Squash = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.8), NumberSequenceKeypoint.new(0.5, 1.1), NumberSequenceKeypoint.new(1, 1.8) }) -- long drops, not puffs of smoke
+			e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(0.5, 0.3), NumberSequenceKeypoint.new(0.9, 0.55), NumberSequenceKeypoint.new(1, 1) })
 			e.EmissionDirection = Enum.NormalId.Top
 			e.Parent = nozzle
 		end
@@ -280,7 +344,7 @@ for _, q in D.bays do -- x, z from, z to, side of the aisle
 end
 for _, q in D.benches do
 	local at = Vector3.new(q[1], PY, q[2])
-	place("Street_Bench_Stone", CFrame.lookAt(at, at + Vector3.new(q[3], 0, 0)))
+	place("Street_Bench_Wood", CFrame.lookAt(at, at + Vector3.new(q[3], 0, 0)))
 end
 
 -- 5. Glass pavilions: cafes with counter and tables, metro entrances (for the look only, nothing below)
@@ -294,7 +358,9 @@ for _, q in D.cafes do
 	part("CafeGlow", Vector3.new(46.2, 0.25, 30.2), c * CFrame.new(0, 12.7, 0), WARM, M.Neon, GHOST)
 	for _, x in { -20, -10, 0, 10, 20 } do
 		for _, z in { -12, 12 } do
-			part("CafePost", Vector3.new(0.6, 12.6, 0.6), c * CFrame.new(x, 6.4, z), STEEL, M.Metal)
+			if x ~= 0 or z < 0 then -- none in the middle of the door
+				part("CafePost", Vector3.new(0.6, 12.6, 0.6), c * CFrame.new(x, 6.4, z), STEEL, M.Metal)
+			end
 		end
 	end
 	part("CafeGlass", Vector3.new(40, 12.4, 0.3), c * CFrame.new(0, 6.4, -12), GLASS, M.Glass, CLEAR)
@@ -325,6 +391,7 @@ for _, q in D.metro do
 	local c = CFrame.new(q[1], PY, q[2]) -- 18 x 38, open in the south (+Z)
 	part("MetroRoof", Vector3.new(20, 0.9, 40), c * CFrame.new(0, 12, 0), EDGE, M.SmoothPlastic)
 	part("MetroGlow", Vector3.new(20.2, 0.25, 40.2), c * CFrame.new(0, 11.5, 0), BLUE, M.Neon, GHOST)
+	part("MetroCeiling", Vector3.new(19, 0.3, 39), c * CFrame.new(0, 11.3, 0), PALE2, M.SmoothPlastic, GHOST) -- only the edge glows
 	for _, x in { -9, 9 } do
 		part("MetroGlass", Vector3.new(0.3, 11.4, 38), c * CFrame.new(x, 5.8, 0), GLASS, M.Glass, CLEAR)
 		part("MetroRim", Vector3.new(1, 1.2, 38), c * CFrame.new(x, 0.5, 0), EDGE, M.Marble)
@@ -374,6 +441,9 @@ for _, t in D.planters do
 	local at = Vector3.new(t[1], base(t[1], t[2]), t[2])
 	if not taken("tree", CFrame.new(at), Vector3.new(9, 3, 9)) then
 		cylinder("Planter", 9, 2.2, at, EDGE, M.Marble)
+		if onTerrace(t[1], t[2]) then -- hangs over the steps
+			cylinder("PlanterFoot", 9, TY - PY, at - up * (TY - PY), EDGE, M.Marble)
+		end
 		cylinder("PlanterGlow", 9.5, 0.25, at, BLUE, M.Neon, GHOST)
 		cylinder("Soil", 8, 0.2, at + up * 2.1, rgb(66, 92, 54), M.Grass, GHOST)
 		treeAt(at.X, at.Y + 2, at.Z)
@@ -390,7 +460,7 @@ local gone = {}
 for n, c in missing do
 	table.insert(gone, n .. " x" .. c)
 end
-local msg = ("BuildMidtown: %d of %d towers, %d trees, %d lamps, %d parts; missing: %s\nsquare at %.2f, court at %.2f; aprons end above the street by: %s\nfloor more than 0.8 above the ground in front: %s\nblocked %d:\n%s"):format(
+local msg = ("BuildMidtown: kerb cut: " .. (if #kerbs > 0 then table.concat(kerbs, "; ") else "none") .. "\n%d of %d towers, %d trees, %d lamps, %d parts; missing: %s\nsquare at %.2f, court at %.2f; aprons end above the street by: %s\nfloor more than 0.8 above the ground in front: %s\nblocked %d:\n%s"):format(
 	made.buildings, #D.buildings, made.trees, made.lamps, made.parts, if #gone > 0 then table.concat(gone, ", ") else "nothing", PY, QY, table.concat(aprons, ", "),
 	if #steps > 0 then table.concat(steps, "; ") else "none", #blocked, table.concat(blocked, "\n"))
 print(msg)

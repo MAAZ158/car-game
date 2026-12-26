@@ -3,6 +3,33 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Midtown M1: city centre with square, boulevard and 13 towers (branch `map-v2`). **For the map Claude: changes in `BuildMidtown.luau`, please keep**
+- **Before:** the owner confirmed the save of the ring ramps. Backup: `2026-12-26_M1_before.rbxm` (`City`).
+- **Uploads:** 8 models and 16 pictures, private, same account as the others; ids in `ImportMidKit.luau`. `Mid_Slab` isn't on `props` yet. The import takes about a minute: wait for its report before running the build.
+- **Built:** 13 of 13 towers, 30 trees, 29 lamps, 462 plain parts, nothing missing. Square at 18.2, court at 18.1. No terrain change.
+- **Changed in `BuildMidtown.luau`:**
+  1. **Terrace.** Old earth, up to 20.3, lies under the north-west corner (x -290 to -254, z 1228 to 1300). It lifted the whole square to 20.4, with a drop of 1.4 at the east avenue. Now a stone terrace with steps carries `Mid_Step` (-235, 1264), and the rest of the square is level with the streets.
+  2. **Mouths.** Three of four ended 1.5 to 3.5 short of the road, with a ditch 1.2 deep (jolts 7 to 11). They now run on to the road, straight, over their whole width.
+  3. **Kerb in the east mouth:** 2 `StreetKerb` and 2 `KerbBevel` at x 284 (lengths 100 and 42) cut open; originals in `ServerStorage.Midtown_Removed`.
+  4. **Fountains:** the jets looked like puffs of smoke; now long, narrow drops. Rate 28 instead of 16, 18 jets.
+  5. **Small:** no post in the middle of the cafe doors; a ceiling under the metro roofs, so only the edge glows; feet under the two planters on the terrace steps; `Street_Bench_Wood`, because `Street_Bench_Stone` isn't in any kit in the place.
+
+| Check | Result |
+|---|---|
+| Boulevard | PASS. Kaze both ways at 45 and 170, Kitsune (lowest trim) at 45: jolt 0.9 to 1.8, once 5.7 at 170 on the east avenue; nothing scraped. Biggest step in the road 0.16. Steered by a script |
+| Square | PASS. Into a show bay and out; the rim stops a car at 45 and at 98, and it backs out; the lanes beside the pool can be driven all the way round at 18 |
+| Fountains | PASS after the change, day and night; the drops end in the pool |
+| Towers | PASS: doors to the boulevard or street, lobbies clear, windows lit. Two floors stand above the ground in front: `Mid_Round` (-52, 1128) 2.5, `Mid_Office` (-171, 1114) 1.0, both on their foundation |
+| Footbridge | PASS: touches both towers, ends at dark glass, not in a room |
+| Pavilions | A player walks into a cafe and to the counter. No flicker in still pictures. **The metro stairs look like a flat black mat with stripes**, also from close: picture 06 |
+| Frame rate at night, Studio in front | Level 3: 60 on the square and the boulevard. Level 21: 57 on the square, **43 on the boulevard** (910 draw calls, 2.0 million triangles, limited by the CPU) |
+| Light lines | PASS: all 104 go on and off with the others. 11 small lamps (pool, bays, cafes, metro) stay on by day; not visible |
+
+- **Seen:** the pale stone is close to white under the boulevard's lamps at night.
+- **Not tested:** phone, a person driving, more than one player.
+- **Previews:** `Assets/Previews/2026-12-26_midtown-m1/` 01–06.
+- **Next:** phone test with the ring ramps. `TestSave` is on in the open place only; checked in a playtest: `DataService.TestSave` true, $10,000,000, 17 cars.
+
 ## 2026-12-26 — Two spiral glass ramps at the Scramble Ring (branch `map-v2`). **For the map Claude: two faults in the script fixed, please keep**
 - **Before:** the owner confirmed the save. Backup: `2026-12-26_ringramps_before.rbxm` (`City`).
 - **Built:** `BuildRingRamps.luau`: 1,847 parts. Steepest 13.8 % up, 13.1 % down. `Shin_SlimShops` (1766, 932) and the ring's edge at the two mouths are in `ServerStorage.RingRamps_Removed`.

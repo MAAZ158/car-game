@@ -8,24 +8,24 @@ local WHITE, WARM = Color3.new(1, 1, 1), Color3.fromRGB(255, 214, 158)
 local GLOW = { Mid_Sheet = { 0.7, WHITE }, Mid_Office_Outside = { 0.7, WHITE }, Room_Sheet = { 0.7, WARM }, LightPanel = { 1, WARM } } -- by day and night the same
 local IMAGES = {
 	-- the same file in all towers: upload once, from Mid_Round/Export
-	Mid_Sheet = 0,
-	Mid_Sheet_Normal = 0,
-	Mid_Sheet_Rough = 0,
-	Mid_Sheet_Metal = 0,
-	Mid_Sheet_Emissive = 0,
+	Mid_Sheet = 134372609731177,
+	Mid_Sheet_Normal = 115459446048960,
+	Mid_Sheet_Rough = 70508033495294,
+	Mid_Sheet_Metal = 95916468283845,
+	Mid_Sheet_Emissive = 101338434602618,
 	-- from Mid_Office/Export
-	Mid_Office_Outside = 0,
-	Mid_Office_Outside_Normal = 0,
-	Mid_Office_Outside_Rough = 0,
-	Mid_Office_Outside_Metal = 0,
-	Mid_Office_Outside_Emissive = 0,
+	Mid_Office_Outside = 119657093836546,
+	Mid_Office_Outside_Normal = 88888464373588,
+	Mid_Office_Outside_Rough = 120738521585975,
+	Mid_Office_Outside_Metal = 82205010014287,
+	Mid_Office_Outside_Emissive = 73276854567765,
 	-- Zelkova_Tree/Export
-	Zelkova_Bark = 0,
-	Zelkova_Bark_Normal = 0,
-	Zelkova_Bark_Rough = 0,
-	Zelkova_Leaves = 0,
-	Zelkova_Leaves_Normal = 0,
-	Zelkova_Leaves_Rough = 0,
+	Zelkova_Bark = 103815415813254,
+	Zelkova_Bark_Normal = 87190396951760,
+	Zelkova_Bark_Rough = 75522901140483,
+	Zelkova_Leaves = 116053820469357,
+	Zelkova_Leaves_Normal = 126935623879345,
+	Zelkova_Leaves_Rough = 111547491458412,
 	-- already uploaded for Ginmon (ImportGinKit); same files
 	Room_Sheet = 74388306608705,
 	Room_Sheet_Normal = 139904433271296,
@@ -42,15 +42,15 @@ local BOX, HULL, PRECISE = Enum.CollisionFidelity.Box, Enum.CollisionFidelity.Hu
 local BLUE, GOLD = Color3.fromRGB(120, 165, 200), Color3.fromRGB(255, 189, 107) -- light lines as in the owner's pictures
 -- fit = collision of the Body, trim = colour of the light lines
 local MODELS = { -- file name on branch props = name in the kit
-	Mid_Round = { id = 0, fit = BOX, trim = BLUE },
+	Mid_Round = { id = 119912129187208, fit = BOX, trim = BLUE },
 	Mid_Slab = { id = 0, fit = BOX, trim = BLUE },
-	Mid_Office = { id = 0, fit = BOX, trim = BLUE, sheet = "Mid_Office_Outside" },
-	Mid_Step = { id = 0, fit = BOX, trim = BLUE },
-	Mid_Twin = { id = 0, fit = PRECISE, trim = BLUE },
-	Mid_Gate = { id = 0, fit = PRECISE, trim = GOLD },
-	Mid_Exchange = { id = 0, fit = BOX, trim = BLUE },
-	Mid_SkyTower = { id = 0, fit = HULL, trim = GOLD },
-	Zelkova_Tree_V3 = { id = 0, tree = true },
+	Mid_Office = { id = 78164055191365, fit = BOX, trim = BLUE, sheet = "Mid_Office_Outside" },
+	Mid_Step = { id = 140454769110809, fit = BOX, trim = BLUE },
+	Mid_Twin = { id = 110562719315941, fit = PRECISE, trim = BLUE },
+	Mid_Gate = { id = 139251223327856, fit = PRECISE, trim = GOLD },
+	Mid_Exchange = { id = 107480385725170, fit = BOX, trim = BLUE },
+	Mid_SkyTower = { id = 91719230911723, fit = HULL, trim = GOLD },
+	Zelkova_Tree_V3 = { id = 112856508987300, tree = true },
 }
 local MAPS = { Panels = "LightPanel", Rooms = "Room_Sheet", Trunk = "Zelkova_Bark", Branches = "Zelkova_Bark", Leaves = "Zelkova_Leaves" }
 local LEAF = Color3.fromRGB(117, 148, 48)
