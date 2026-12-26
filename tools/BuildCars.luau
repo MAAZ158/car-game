@@ -26,8 +26,6 @@ local chassis = ServerStorage.ChassisSource["A-Chassis 1.7.2"]
 
 -- Looks only. Length is body length (wheelbase is fixed at 10), Height is the cabin height.
 local STYLE = {
-	PacerHatch = { color = Color3.fromRGB(70, 140, 220), length = 14, height = 2.0 },
-	RookWagon = { color = Color3.fromRGB(120, 130, 110), length = 16, height = 2.2, wagon = true },
 	VantaCoupe = { color = Color3.fromRGB(200, 30, 50), length = 15, height = 1.7 },
 	KestrelGT = { color = Color3.fromRGB(30, 160, 120), length = 15.5, height = 1.5 },
 	NyxSpectre = { color = Color3.fromRGB(25, 25, 35), length = 16, height = 1.3 },

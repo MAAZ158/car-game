@@ -11,18 +11,17 @@ local cars = {
 	-- remapped on load (DataService.RemapRetired). Mesh body (Assets/Cars/Civic_Type_R on asset-pipeline).
 	{ Id = "KazeRS", Name = "Kaze RS", Rarity = "Stock", BaseValue = 800, IsBeginner = true,
 		TopSpeed = 110, Acceleration = 7.5, Handling = 5, Braking = 5, Weight = 1150, DriftAbility = 5 },
-	{ Id = "PacerHatch", Name = "Pacer Hatch", Rarity = "Stock", BaseValue = 1200, IsBeginner = true,
-		TopSpeed = 110, Acceleration = 7.0, Handling = 4, Braking = 5, Weight = 1200, DriftAbility = 4 },
-	{ Id = "RookWagon", Name = "Rook Wagon", Rarity = "Stock", BaseValue = 1500, IsBeginner = true,
-		TopSpeed = 110, Acceleration = 8.0, Handling = 4, Braking = 4, Weight = 1300, DriftAbility = 3 },
+	-- Shinobi replaced the Pacer Hatch and Kuro the Rook Wagon (owner, 2026-12-26): same Stock slots and values.
+	{ Id = "Shinobi", Name = "Shinobi", Rarity = "Stock", BaseValue = 1200, IsBeginner = true,
+		TopSpeed = 110, Acceleration = 7.0, Handling = 5, Braking = 5, Weight = 1300, DriftAbility = 6 },
+	{ Id = "Kuro", Name = "Kuro", Rarity = "Stock", BaseValue = 1500, IsBeginner = true,
+		TopSpeed = 110, Acceleration = 6.8, Handling = 4, Braking = 4, Weight = 1450, DriftAbility = 6 },
 	{ Id = "VantaCoupe", Name = "Vanta Coupe", Rarity = "Street", BaseValue = 6000, IsBeginner = false,
 		TopSpeed = 135, Acceleration = 5.5, Handling = 6, Braking = 6, Weight = 1350, DriftAbility = 6 },
 	{ Id = "KestrelGT", Name = "Kestrel GT", Rarity = "Sport", BaseValue = 22000, IsBeginner = false,
 		TopSpeed = 160, Acceleration = 4.5, Handling = 7, Braking = 7, Weight = 1400, DriftAbility = 6 },
 	{ Id = "NyxSpectre", Name = "Nyx Spectre", Rarity = "Super", BaseValue = 60000, IsBeginner = false,
 		TopSpeed = 185, Acceleration = 3.8, Handling = 8, Braking = 8, Weight = 1450, DriftAbility = 7 },
-	{ Id = "Kurokami", Name = "Kurokami", Rarity = "Super", BaseValue = 80000, IsBeginner = false,
-		TopSpeed = 195, Acceleration = 3.5, Handling = 8, Braking = 8, Weight = 1575, DriftAbility = 6 },
 	{ Id = "AurexZenith", Name = "Aurex Zenith", Rarity = "Hyper", BaseValue = 180000, IsBeginner = false,
 		TopSpeed = 210, Acceleration = 3.2, Handling = 9, Braking = 9, Weight = 1500, DriftAbility = 7 },
 }
