@@ -5,7 +5,7 @@
 -- PARTS = what this run builds: 1 steelworks, steel yard and main street; 2 refinery, oil tanks, trucks; 3 scrapyard, power station, west and coast; 4 north,
 -- gas works, drift pad, east. A run replaces only its own parts. The untouched ground of every part is kept in
 -- ServerStorage.Tekko_Terrain_before and pasted back first, so a rerun starts from the same heights.
-local PARTS = { 1, 2 }
+local PARTS = { 3 }
 assert(game.PlaceId == 101347881120570, "BuildTekko: wrong place, only CarGame_MapV2 (101347881120570)")
 local CS, HS, store = game:GetService("CollectionService"), game:GetService("HttpService"), game:GetService("ServerStorage")
 local mapData = store:WaitForChild("MapV2Data")
@@ -53,7 +53,13 @@ local terrain, solid, others = RaycastParams.new(), RaycastParams.new(), Overlap
 terrain.FilterType, terrain.FilterDescendantsInstances, terrain.IgnoreWater = Enum.RaycastFilterType.Include, { workspace.Terrain }, true
 solid.FilterType, solid.FilterDescendantsInstances = Enum.RaycastFilterType.Exclude, { workspace.Terrain, root }
 others.FilterType, others.FilterDescendantsInstances = Enum.RaycastFilterType.Exclude, { workspace.Terrain, root }
+local FLOORS = {} -- big smooth floors of this district: everything on them stands on their height
 local function ground(x, z) -- terrain, or a road or pavement slab up to 3 above it
+	for _, f in FLOORS do
+		if x >= f.x0 and x <= f.x1 and z >= f.z0 and z <= f.z1 then
+			return f.a * x + f.b * z + f.c
+		end
+	end
 	local t = workspace:Raycast(Vector3.new(x, 70, z), Vector3.new(0, -140, 0), terrain)
 	local y = if t then t.Position.Y else 18
 	local s = workspace:Raycast(Vector3.new(x, y + 3, z), Vector3.new(0, -6, 0), solid)
@@ -237,6 +243,69 @@ do -- no grass under the track: its blades would stand up through the rails
 		end
 	end
 end
+
+-- 1b. Smooth floors: flat terrain only comes in steps of 2, which jolt. A yard made for chases gets one sloping slab with ramps all round
+local floors = {}
+for _, q in D.floors or {} do
+	if wanted[q[1]] then
+		local x0, z0, x1, z1 = q[3], q[4], q[5], q[6]
+		local mx, mz = (x0 + x1) / 2, (z0 + z1) / 2
+		local n, sy, sx, sz, sxx, szz = 0, 0, 0, 0, 0, 0 -- plane through the ground (the grid is even, so x and z don't mix)
+		for i = 0, 24 do
+			for k = 0, 12 do
+				local x, z = x0 + (x1 - x0) * i / 24, z0 + (z1 - z0) * k / 12
+				local y = ground(x, z)
+				n, sy = n + 1, sy + y
+				sx, sxx = sx + (x - mx) * y, sxx + (x - mx) ^ 2
+				sz, szz = sz + (z - mz) * y, szz + (z - mz) ^ 2
+			end
+		end
+		local a, b = math.clamp(sx / sxx, -0.03, 0.03), math.clamp(sz / szz, -0.03, 0.03)
+		local f = { x0 = x0, z0 = z0, x1 = x1, z1 = z1, a = a, b = b, c = sy / n + 0.2 - a * mx - b * mz }
+		local function h(x, z)
+			return f.a * x + f.b * z + f.c
+		end
+		local px, pz = Vector3.new(1, a, 0).Unit, Vector3.new(0, b, 1).Unit
+		local ny = pz:Cross(px).Unit
+		local cf = CFrame.fromMatrix(Vector3.new(mx, h(mx, mz), mz), px, ny, px:Cross(ny))
+		-- the ground above it goes, 1.6 deeper than the floor's top, so that no cell stays standing
+		air(cf * CFrame.new(0, 5 - 1.6, 0), Vector3.new(x1 - x0 - 3, 10, z1 - z0 - 3))
+		task.wait(0.5)
+		part("YardFloor", Vector3.new((x1 - x0) / px.X, 4, (z1 - z0) / pz.Z), cf * CFrame.new(0, -2, 0), rgb(92, 86, 79), M.Concrete):SetAttribute("Drive", true)
+		local worst = 0
+		local function ramp(p, q2, out) -- from the edge p..q2 down or up to the ground 10 further out
+			local y = 0
+			for _, t in { 0.1, 0.5, 0.9 } do
+				local at = p:Lerp(q2, t) + out * 11
+				y += ground(at.X, at.Z) / 3
+			end
+			local m = p:Lerp(q2, 0.5)
+			local top = m + up * h(m.X, m.Z)
+			local low = Vector3.new(m.X, y + 0.05, m.Z) + out * 10
+			worst = math.max(worst, math.abs(top.Y - low.Y))
+			local along = ((q2 + up * h(q2.X, q2.Z)) - (p + up * h(p.X, p.Z)))
+			local cfr = CFrame.lookAt((top + low) / 2, low)
+			if low.Y > top.Y - 0.2 then -- the ground outside is higher: the cut runs up to it
+				air(cfr * CFrame.new(0, 2.5, 0), Vector3.new(along.Magnitude, 6, (low - top).Magnitude))
+			end
+			part("YardRamp", Vector3.new(along.Magnitude + 0.3, 3, (low - top).Magnitude + 0.2), cfr * CFrame.new(0, -1.5, 0), PALE2, M.Concrete)
+		end
+		local nx, nz = math.round((x1 - x0) / 20), math.round((z1 - z0) / 20)
+		for i = 1, nx do
+			local u, v = x0 + (x1 - x0) * (i - 1) / nx, x0 + (x1 - x0) * i / nx
+			ramp(Vector3.new(u, 0, z0), Vector3.new(v, 0, z0), Vector3.new(0, 0, -1))
+			ramp(Vector3.new(u, 0, z1), Vector3.new(v, 0, z1), Vector3.new(0, 0, 1))
+		end
+		for i = 1, nz do
+			local u, v = z0 + (z1 - z0) * (i - 1) / nz, z0 + (z1 - z0) * i / nz
+			ramp(Vector3.new(x0, 0, u), Vector3.new(x0, 0, v), Vector3.new(-1, 0, 0))
+			ramp(Vector3.new(x1, 0, u), Vector3.new(x1, 0, v), Vector3.new(1, 0, 0))
+		end
+		table.insert(FLOORS, f)
+		table.insert(floors, ("%s, slope %.1f %% by %.1f %%, steepest ramp %.1f high on 10"):format(q[2], a * 100, b * 100, worst))
+	end
+end
+task.wait(0.5)
 
 -- 2. Streets and the lane through the steelworks: asphalt that follows the ground, 10 % at most. fixed = { from, to, height }: level inside a hall
 local lanes = {}
@@ -986,8 +1055,8 @@ for n, c in count do
 	table.insert(list, n .. " " .. c)
 end
 table.sort(list)
-local msg = ("BuildTekko, parts %s: %s\n%d big pieces, %d trees, %d lamps (%d left out), %d fence pieces, %d plain parts, %d strips of ground painted; missing: %s\nhall floor %s; streets: %s\nkerbs opened: %s\nblocked %d:\n%s"):format(
+local msg = ("BuildTekko, parts %s: %s\n%d big pieces, %d trees, %d lamps (%d left out), %d fence pieces, %d plain parts, %d strips of ground painted; missing: %s\nhall floor %s; streets: %s\nfloors: %s\nkerbs opened: %s\nblocked %d:\n%s"):format(
 	table.concat(PARTS, ", "), table.concat(list, ", "), made.buildings, made.trees, made.lamps, lampsOut, fences, made.parts, painted, if #gone > 0 then table.concat(gone, ", ") else "nothing",
-	if hallY then ("%.2f"):format(hallY) else "not in this run", table.concat(lanes, "; "), if #kerbs > 0 then table.concat(kerbs, "; ") else "none", #blocked, table.concat(blocked, "\n"))
+	if hallY then ("%.2f"):format(hallY) else "not in this run", table.concat(lanes, "; "), if #floors > 0 then table.concat(floors, "; ") else "none", if #kerbs > 0 then table.concat(kerbs, "; ") else "none", #blocked, table.concat(blocked, "\n"))
 print(msg)
 return msg
