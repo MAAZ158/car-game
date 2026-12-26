@@ -3,6 +3,17 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Mid_Round built, shared Mid_Sheet made (branch `props`, Maaz's Claude)
+**Done**
+- `Mid_Round` from `MIDTOWN_BUILDINGS.md` after Maaz's picture: dark blue glass with round corners, silver rings and canopy band, high glass lobby with real furniture, stone at the back. Lit windows show only light, no furniture shapes (Maaz's wish).
+- New small kit `_Midtown/midtown.py` for all eight towers: `Mid_Sheet` (blue glass floors with lit windows, a pale glass floor for the `_B` versions, stone, silver, roof, helipad and railing colours, with glow map) and a rounded glass shell. Furniture and `Room_Sheet` still come from `_Building/building.py`, which is unchanged.
+**Tested**
+- Factory build: RESULT PASS, 3,416 of 3,500 triangles, size exact. Looked at from all sides by day and night in Blender. `Room_Sheet` compared with `Gin_Flagship`: same pixels. Not tested in Roblox or on a phone.
+**Problems**
+- The list wins over the picture: 12 floors with a ring at every fourth (picture: every third), stone instead of glass at the back.
+- Glow tint for `Mid_Sheet` must be white, not the warm Ginmon tint (`Mid_Round/NOTES.md`).
+**Next:** the other seven towers, one picture each. Please use the same `Mid_Sheet`, unchanged.
+
 ## 2026-12-26 — Gin_Cafe closer to the picture (branch `props`)
 **Done**
 - The owner sent the cafe picture again. Changes: the left side is now glass too (glass on three sides, only the back is marble), half the armchairs in the second row are cream, and two trees in white pots stand beside the counter.

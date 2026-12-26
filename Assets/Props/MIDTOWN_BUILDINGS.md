@@ -15,7 +15,7 @@ Written by the owner's map Claude, 26 Dec 2026. The owner approved the style wit
 
 | # | Name | Wide x deep x high | Triangles at most | Used |
 |---|---|---|---|---|
-| 1 | `Mid_Round` | 15.68 x 15.68 x 50.4, rounded corners, a silver ring at every fourth floor | 3,500 | 26 |
+| 1 ✔ | `Mid_Round` | 15.68 x 15.68 x 50.4, rounded corners, a silver ring at every fourth floor | 3,500 | 26 |
 | 2 | `Mid_Slab` | 21.28 x 12.88 x 58.8, tall and slim, vertical silver fins | 3,500 | 26 |
 | 3 | `Mid_Office` | 16.80 x 12.88 x 30.8, more pale stone | 3,000 | 23 |
 | 4 | `Mid_Step` | 16.80 x 16.80 x 70.0, three steps getting narrower, glass railing on each terrace | 4,000 | 11 |

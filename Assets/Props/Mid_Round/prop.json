@@ -1,0 +1,5 @@
+{"name": "Mid_Round", "notes": "Midtown tower: dark blue glass with round corners, a silver ring at every fourth floor, silver canopy band, high glass lobby with real furniture", "kind": "hard",
+ "size_m": [15.68, 15.68, 50.40], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "outside", "collision": "box"}, {"name": "Rooms", "material": "rooms", "collision": "none"}, {"name": "Trim_Light", "material": "light", "collision": "none", "neon": true}],
+ "materials": {"outside": {"texture": "Mid_Sheet.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "rooms": {"texture": "Room_Sheet.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "light": {"colour": [0.471, 0.647, 0.784]}},
+ "triangles": 3500, "lod_triangles": null, "variants": 1, "tags": [], "approved": true}
