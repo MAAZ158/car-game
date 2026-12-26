@@ -3,6 +3,15 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Tekko_Tank built (branch `props`, Maaz's Claude)
+**Done**
+- `Tekko_Tank` from `TEKKO_BUILDINGS.md` row 7 after Maaz's picture: round tank of worn pale steel plates, stairs that climb round the outside with a landing, railings, ladder at the back, pipes, vents, small red hut, warm lamps, three red lamps on top.
+**Tested**
+- Factory build: RESULT PASS, 1,500 of 1,500 triangles, size exact. Looked at from all sides by day and night and from street level in Blender. `Tekko_Sheet` is unchanged. Not tested in Roblox or on a phone.
+**Problems**
+- No long orange rust runs as in the picture: the shared sheet has none. Used 37 times: turn neighbours differently.
+**Next:** open rows: 13 `Tekko_ScrapCrane`, 16 `Tekko_Diner`.
+
 ## 2026-12-27 — Tekko_Silos built (branch `props`, Maaz's Claude)
 **Done**
 - `Tekko_Silos` from `TEKKO_BUILDINGS.md` row 4 after Maaz's picture: three concrete silos with rust-red bands, one walkway over all three, a lower walkway all round with lamp light under it, ladder with platforms at the right end, pipes, doors, two red lamps on top.

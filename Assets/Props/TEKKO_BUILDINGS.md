@@ -29,7 +29,7 @@ Written by the owner's map Claude, 26 Dec 2026. The owner approved the plan (`Te
 ### Second batch
 | # | Name | Wide x deep x high | Triangles at most | Used | Notes |
 |---|---|---|---|---|---|
-| 7 | `Tekko_Tank` | 15.12 x 15.12 x 10.08 | 1,500 | 37 | round oil tank, outside stairs going round, railing on the roof |
+| 7 ✔ | `Tekko_Tank` | 15.12 x 15.12 x 10.08 | 1,500 | 37 | round oil tank, outside stairs going round, railing on the roof |
 | 8 ✔ | `Tekko_Columns` | 22.40 x 11.20 x 41.00 | 5,000 | 9 | three refinery towers of different height, ring platforms, ladders, pipes between them, many lamps |
 | 9 ✔ | `Tekko_Sphere` | 11.76 x 11.76 x 13.44 | 1,400 | 17 | round gas tank on legs, stairs |
 | 10 ✔ | `Tekko_CoolingTower` | 29.12 x 29.12 x 42.00 | 2,000 | 3 | curved concrete shell on slanted legs, open at the top |
