@@ -1,0 +1,5 @@
+{"name": "Gin_Fountain", "notes": "Ginmon fountain, no water (owner): round marble basin with bronze rims and a glowing base line, two bronze bowls on columns, spout on top", "kind": "hard",
+ "size_m": [6.00, 6.00, 2.60], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "sheet", "collision": "hull"}, {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}, {"name": "BowlLamp", "material": "lamp", "collision": "none", "neon": true}],
+ "materials": {"sheet": {"texture": "Gin_Fountain_Colours.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "lamp": {"colour": [0.784, 0.471, 0.275]}},
+ "triangles": 900, "lod_triangles": null, "variants": 1, "tags": ["ginmon", "square"], "approved": true}

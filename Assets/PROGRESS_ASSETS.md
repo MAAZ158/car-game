@@ -3,6 +3,14 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Gin_Fountain built (branch `props`)
+**Done**
+- `Gin_Fountain` from `GINMON_BUILDINGS.md` after the owner's picture, **without water** as the owner asked: marble basin with a dry floor, bronze foot band and rim, glowing lines round the basin and the middle bowl, two bronze bowls on columns, spout.
+**Tested**
+- Factory build: RESULT PASS, 848 of 900 triangles. Look render checked; one fix (the foot light dipped into the basin wall). Not tested in Roblox.
+**Problems**
+- No `Water` part although the list planned one (owner's word). Marble plain, no veins.
+
 ## 2026-12-26 — Gin_Tree: leaves on the lower limbs, dim LED under the rim (branch `props`)
 **Done**
 - Owner: "branches empty from the bottom, fill them with leaves, and hidden dim LED strips at the bottom". Leaf cards now also sit on every limb (6 per point, 5 at the top), outer limb ends further out; new neon part `Glow`: a dim strip hidden under the bronze rim.
