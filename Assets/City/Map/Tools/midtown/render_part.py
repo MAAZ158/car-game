@@ -22,8 +22,8 @@ W_,H_=1400,850
 f=tgt-eye;f/=np.linalg.norm(f);r=np.cross(f,[0,1,0]);r/=np.linalg.norm(r);u=np.cross(r,f);k=W_/2/math.tan(math.radians(fov/2))
 for q in L:
     n=q[2];v=list(map(float,q[3:]))
-    if n=='CrashWall' or n=='DeckLight' or n=='SculptureLight':continue
-    boxf(v[:3],v[3:6],v[6:9],v[9:12],v[12:15],(150,205,255) if n in('UnderLight','ColumnGlow','StrandGlow','SculptureGlow','PlanterGlow') else tuple(v[15:]),.28 if n=='RailGlass' else 1)
+    if n=='CrashWall' or n.endswith('Light') or n=='SculptureLight':continue
+    boxf(v[:3],v[3:6],v[6:9],v[9:12],v[12:15],(150,205,255) if n in('UnderLight','ColumnGlow','StrandGlow','SculptureGlow','PlanterGlow','PoolGlow','JetGlow','LawnGlow','BayGlow','MetroGlow','CafeGlow','BridgeGlow') else tuple(v[15:]),.28 if n in('CafeGlass','MetroGlass','BridgeGlass','PoolWater','MetroGate') else 1)
 
 KT=dict(Mid_SkyTower=(86,86,360),Mid_Twin=(190,60,230),Mid_Slab=(76,46,210),Mid_Step=(60,60,250),Mid_Round=(56,56,180),Mid_Office=(60,46,110))
 def tower(x,y,z,fx,fz,w,d,h,rnd=False):

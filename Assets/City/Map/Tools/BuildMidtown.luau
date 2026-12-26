@@ -1,11 +1,11 @@
 --!nocheck
--- Midtown M1: the plaza with the glass ring, the sky tower, the twin towers and the towers around them. Run in EDIT mode in CarGame_MapV2.
--- Reads ServerStorage.MapV2Data.Midtown (Data/midtown.json as text); towers and tree come from ServerStorage.MidKit, lamps from MapKit.
+-- Midtown M1, the city centre: main square with fountains, boulevard, sky tower, twin towers and the towers around them. Run in EDIT mode in CarGame_MapV2.
+-- Reads ServerStorage.MapV2Data.Midtown (Data/midtown.json as text); towers and tree come from ServerStorage.MidKit, lamps from MapKit, benches from CityKit.
 -- Streets, pavements and terrain are not changed. A rerun replaces everything it made.
 assert(game.PlaceId == 101347881120570, "BuildMidtown: wrong place, only CarGame_MapV2 (101347881120570)")
 local CS, HS, store = game:GetService("CollectionService"), game:GetService("HttpService"), game:GetService("ServerStorage")
 local D = HS:JSONDecode(store:WaitForChild("MapV2Data"):WaitForChild("Midtown").Value)
-local kits = { assert(store:FindFirstChild("MidKit"), "BuildMidtown: no MidKit"), store:FindFirstChild("MapKit") }
+local kits = { assert(store:FindFirstChild("MidKit"), "BuildMidtown: no MidKit"), store:FindFirstChild("MapKit"), store:FindFirstChild("CityKit") }
 local TAG, M = "MapV2Midtown", Enum.Material
 for _, old in CS:GetTagged(TAG) do
 	old:Destroy()
@@ -105,12 +105,41 @@ local function slab(name, x0, z0, x1, z1, y --[[top]], h, color, mat, more)
 	return part(name, Vector3.new(x1 - x0, h, z1 - z0), CFrame.new((x0 + x1) / 2, y - h / 2, (z0 + z1) / 2), color, mat, more)
 end
 
--- 1. Pale stone: the plaza and the court between the twin towers
+-- 1. Pale stone: the square and the court between the twin towers
 local P, Q = D.plaza, D.court
 local PY, QY = highest(P.x0, P.z0, P.x1, P.z1) + 0.1, highest(Q.x0, Q.z0, Q.x1, Q.z1) + 0.1
 slab("Plaza", P.x0, P.z0, P.x1, P.z1, PY, 3, PALE, M.Limestone)
 slab("Court", Q.x0, Q.z0, Q.x1, Q.z1, QY, 3, PALE, M.Limestone)
-slab("CourtLane", Q.x0, Q.lane[1], Q.x1, Q.lane[2], QY + 0.06, 1, DARK, M.Asphalt):SetAttribute("Drive", true)
+local WHITE = rgb(228, 228, 224)
+local B = D.boulevard
+local function line(x0, z0, x1, z1, y)
+	slab("RoadLine", x0, z0, x1, z1, y + 0.03, 0.05, WHITE, M.SmoothPlastic, GHOST)
+end
+for i, q in B.parts do -- four lanes, level with the stone
+	local y = (if i == 1 then PY else QY) + 0.06
+	local road = slab("Boulevard", q[1], B.z[1], q[2], B.z[2], y, 1, DARK, M.Asphalt)
+	road:SetAttribute("Drive", true)
+	road:SetAttribute("RoadId", "mid_boulevard")
+	local mid = (B.z[1] + B.z[2]) / 2
+	for _, u in { -0.7, 0.7 } do
+		line(q[1] + 16, mid + u - 0.2, q[2] - 16, mid + u + 0.2, y)
+	end
+	for x = q[1] + 18, q[2] - 24, 14 do
+		for _, u in { -11, 11 } do
+			line(x, mid + u - 0.2, x + 6, mid + u + 0.2, y)
+		end
+	end
+	for _, u in { B.z[1] + 0.4, B.z[2] - 0.4 } do
+		slab("KerbLine", q[1], u - 0.4, q[2], u + 0.4, y + 0.02, 0.1, EDGE, M.Limestone, GHOST)
+	end
+	for _, x in B.zebra do
+		if x > q[1] and x < q[2] then
+			for z = B.z[1] + 2, B.z[2] - 4, 5 do
+				line(x - 5, z, x + 5, z + 2.6, y)
+			end
+		end
+	end
+end
 local function base(x, z)
 	if x > P.x0 and x < P.x1 and z > P.z0 and z < P.z1 then
 		return PY
@@ -188,255 +217,170 @@ for _, b in D.buildings do
 	end
 end
 
--- 3. The glass ring over the plaza
-local G = D.ring
-local C, TOP = Vector3.new(G.c[1], 0, G.c[2]), PY + G.up
-local RIN, ROUT, LANE = G.inner, G.outer, G.lane
-local R, W = 32, 24 -- spirals: radius of the middle line, width
-local FLAT, RUN = math.rad(78) * R, (G.up / 0.15) / 0.93
-local NO_BOUNCE = PhysicalProperties.new(0.7, 0.3, 0, 1, 100)
-local ring = Instance.new("Folder")
-ring.Name, ring.Parent = "GlassRing", root
-local function flatDist(p)
-	return ((p - C) * Vector3.new(1, 0, 1)).Magnitude
-end
-local walkStart = Vector3.new(D.walk[1][1], 0, D.walk[1][2])
-local spirals = {}
-for _, q in D.spirals do
-	local t = math.rad(q.th)
-	table.insert(spirals, { q = q, t = t, H = C + Vector3.new(math.cos(t), 0, math.sin(t)) * (G.merge + R) })
-end
-local function open(p) -- the mouths of both spirals
-	for _, q in spirals do
-		local d = (p - q.H) * Vector3.new(1, 0, 1)
-		local a = q.q.s * (math.atan2(d.Z, d.X) - q.t - math.pi)
-		a = (a + math.pi) % (2 * math.pi) - math.pi
-		if a > 0 and a < math.rad(75) and d.Magnitude > R - W / 2 and d.Magnitude < R + W / 2 - 0.4 then
-			return true
-		end
-	end
-	return false
-end
--- One piece of a railing along a line: pale edge, clear glass, steel rail, invisible wall. cf: on the deck's edge, Z along it; out: +1 if local X points away from the deck
-local function railing(cf, len, out, tall, F)
-	part("Band", Vector3.new(0.9, 3.4, len), cf * CFrame.new(0, -0.6, 0), EDGE, M.SmoothPlastic, nil, F)
-	part("RailGlass", Vector3.new(0.3, 4, len), cf * CFrame.new(0, 3.1, 0), GLASS, M.Glass, { Transparency = 0.5 }, F)
-	part("RailTop", Vector3.new(0.5, 0.35, len), cf * CFrame.new(0, 5.25, 0), STEEL, M.Metal, nil, F)
-	part("CrashWall", Vector3.new(2, tall, len + 0.4), cf * CFrame.new(out * 1.45, tall / 2 - 1, 0), EDGE, M.SmoothPlastic, { Transparency = 1, CustomPhysicalProperties = NO_BOUNCE }, F)
-end
-local function frame(a, r, y) -- X outwards, Z along the way of the cars (clockwise from above)
-	local out = Vector3.new(math.cos(a), 0, math.sin(a))
-	return CFrame.fromMatrix(C + out * r + up * y, out, up, out:Cross(up))
-end
-for k = 0, 35 do
-	local a, half = math.rad(k * 10), math.tan(math.rad(5))
-	local d = part("Deck", Vector3.new(ROUT - RIN, 2, 2 * ROUT * half + 0.2), frame(a, (RIN + ROUT) / 2, TOP - 1), DARK, M.Concrete, nil, ring)
-	d:SetAttribute("Drive", true)
-	d:SetAttribute("RoadId", "mid_ring")
-	for _, u in { { RIN + 1.8, BLUE }, { ROUT - 1.8, BLUE } } do
-		part("UnderLight", Vector3.new(0.5, 0.2, 2 * u[1] * half + 0.1), frame(a, u[1], TOP - 2.1), u[2], M.Neon, GHOST, ring)
-	end
-	part("LaneEdge", Vector3.new(0.5, 0.05, 2 * LANE * half + 0.1), frame(a, LANE, TOP + 0.03), rgb(235, 235, 235), M.SmoothPlastic, GHOST, ring)
-end
-local openings = 0
-for k = 0, 71 do -- inner edge
-	local a, half = math.rad(k * 5 + 2.5), math.tan(math.rad(2.5))
-	railing(frame(a, RIN, TOP), 2 * RIN * half + 0.1, -1, 40, ring)
-end
-local function shut(deg, size) -- outer edge from deg on
-	local a, len = math.rad(deg + size / 2), 2 * ROUT * math.tan(math.rad(size / 2))
-	for _, dr in { 0, 2.6 } do
-		for _, dz in { -0.5, 0.5 } do
-			if open(frame(a, ROUT + dr, 0) * Vector3.new(0, 0, dz * len)) then
-				return false
-			end
-		end
-	end
-	return (frame(a, ROUT, 0).Position - walkStart).Magnitude > 5.2
-end
-for k = 0, 71 do -- outer edge: 5 degrees each, beside an opening 1 degree, so that the mouths end cleanly
-	local all = true
-	for i = 0, 4 do
-		all = all and shut(k * 5 + i, 1)
-	end
-	for i = 0, if all then 0 else 4 do
-		local size = if all then 5 else 1
-		if shut(k * 5 + i, size) then
-			railing(frame(math.rad(k * 5 + i + size / 2), ROUT, TOP), 2 * ROUT * math.tan(math.rad(size / 2)) + 0.1, 1, 40, ring)
-		else
-			openings += 1
-		end
-	end
-end
-for k = 0, 27 do -- parking bays at the inner glass
-	part("BayLine", Vector3.new(LANE - RIN - 3, 0.05, 0.4), frame(math.rad(k * 360 / 28), (LANE + RIN) / 2 + 1, TOP + 0.03), rgb(235, 235, 235), M.SmoothPlastic, GHOST, ring)
-end
-for k = 0, 7 do
-	local a = math.rad(22.5 + 45 * k)
-	local out = Vector3.new(math.cos(a), 0, math.sin(a))
-	local foot = C + out * G.columns + up * PY
-	cylinder("Column", 6, G.up - 4, foot, EDGE, M.SmoothPlastic, nil, ring)
-	cylinder("ColumnGlow", 7, 0.25, foot, BLUE, M.Neon, GHOST, ring)
-	part("ColumnArm", Vector3.new(30, 2, 5), frame(a, 63, TOP - 3), EDGE, M.SmoothPlastic, nil, ring)
-	light(part("PlazaLight", Vector3.new(1.6, 0.3, 1.6), frame(a, 72, TOP - 4.2), WARM, M.Neon, GHOST, ring), 44, 1.4, 140)
-	for _, sx in { -1, 1 } do -- arrows; +Z is the way of the cars
-		part("Arrow", Vector3.new(0.7, 0.05, 5), frame(a, (LANE + ROUT) / 2, TOP + 0.03) * CFrame.new(sx * 1.5, 0, 0) * CFrame.Angles(0, sx * math.rad(-40), 0), rgb(235, 235, 235), M.SmoothPlastic, GHOST, ring)
-	end
-	light(part("DeckLight", Vector3.one * 0.4, frame(a, RIN + 2, TOP + 6), WARM, M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false }, ring), 34, 0.7)
-end
-
--- 4. The two small spirals
-local report = {}
-for _, sp in spirals do
-	local q, H = sp.q, sp.H
-	local F = Instance.new("Folder")
-	F.Name, F.Parent = "Spiral" .. q.name, root
-	local arc = math.rad(q.ang) * R
-	local L = arc + q.e
-	local function flat(d) -- point, direction down, outwards
-		local a = sp.t + math.pi + q.s * math.min(d, arc) / R
-		local out = Vector3.new(math.cos(a), 0, math.sin(a))
-		local dir = Vector3.new(-math.sin(a), 0, math.cos(a)) * q.s
-		return H + out * R + dir * math.max(0, d - arc), dir, out
-	end
-	local top, foot = TOP - 0.04, PY + 0.06
-	local function h(d)
-		local t, e = math.clamp((d - FLAT) / RUN, 0, 1), 0.07
-		local f = if t < e then t * t / (2 * e) elseif t < 1 - e then t - e / 2 else 1 - e - (1 - t) ^ 2 / (2 * e)
-		return top + (foot - top) * f / (1 - e)
-	end
-	local function piece(d0, d1, off)
-		local p0, _, o0 = flat(d0)
-		local p1, _, o1 = flat(d1)
-		local a, b = p0 + o0 * off + up * h(d0), p1 + o1 * off + up * h(d1)
-		return CFrame.lookAt((a + b) / 2, b), (b - a).Magnitude
-	end
-	local ds = math.rad(5) * R
-	local n = math.ceil(L / ds)
-	local cf0 = piece(0, ds, 0)
-	local _, _, o = flat(ds / 2)
-	local ox = if cf0.RightVector:Dot(o) > 0 then 1 else -1
-	local steep = 0
-	for k = 0, n - 1 do
-		local d0, d1 = k * ds, math.min((k + 1) * ds, L)
-		local cf, len = piece(d0, d1, 0)
-		steep = math.max(steep, (h(d0) - h(d1)) / (d1 - d0))
-		local p = part("Deck", Vector3.new(W - 0.4, 1.6, if d1 <= arc + 0.1 then len * (R + W / 2) / R + 0.15 else len + 0.15), cf * CFrame.new(0, -0.8, 0), DARK, M.Concrete, nil, F)
-		p:SetAttribute("Drive", true)
-		p:SetAttribute("RoadId", "mid_spiral_" .. string.lower(q.name))
-	end
-	for k = 0, n - 1, 2 do
-		local d0, d1 = k * ds, math.min((k + 2) * ds, L)
-		if d1 - d0 < 1 then
-			continue
-		end
-		local y = h((d0 + d1) / 2)
-		for _, side in { 1, -1 } do
-			local cf, len = piece(d0, d1, side * W / 2)
-			if (y > TOP - 3 and flatDist(cf.Position) < ROUT + 0.5) or y - foot < 1.6 then
-				continue
-			end
-			-- where the ring or the first turn lies above, the wall ends inside that deck
-			local tall = if d1 / R < math.rad(290) then 40 else math.max(2, TOP - 1 - y)
-			railing(cf, len + 0.15, ox * side, tall, F)
-		end
-		if y - foot > 12 then
-			local cf, len = piece(d0, d1, W / 2 - 1.6)
-			part("UnderLight", Vector3.new(0.5, 0.2, len + 0.1), cf * CFrame.new(0, -1.7, 0), BLUE, M.Neon, GHOST, F)
-		end
-		if k % 12 == 6 then
-			local cf = piece(d0, d1, 0)
-			if q.s == 1 then
-				cf *= CFrame.Angles(0, math.pi, 0)
-			end
-			for _, sx in { 1, -1 } do
-				part("Arrow", Vector3.new(0.7, 0.06, 5), cf * CFrame.new(sx * 1.5, 0.05, 0) * CFrame.Angles(0, sx * math.rad(40), 0), rgb(240, 240, 240), M.SmoothPlastic, GHOST, F)
-			end
-		end
-	end
-	cylinder("Column", 7, G.up - 3, H + up * PY, EDGE, M.SmoothPlastic, nil, F)
-	for d = math.rad(20) * R, math.rad(300) * R, math.rad(60) * R do
-		local y = h(d) - 2.3
-		if y - foot > 3 then
-			local _, _, out = flat(d)
-			local mid = H + out * ((R + 5) / 2) + up * y
-			part("Arm", Vector3.new(2, 1.4, R + 5), CFrame.lookAt(mid, mid + out), EDGE, M.SmoothPlastic, nil, F)
-		end
-	end
-	table.insert(report, ("%s: column (%.1f, %.1f), steepest %.1f %%"):format(q.name, H.X, H.Z, steep * 100))
-end
-
--- 5. Sculpture in the middle: three twisted silver strands, one of them glows
-cylinder("SculptureBase", 26, 1.4, C + up * PY, EDGE, M.Marble)
-cylinder("SculptureGlow", 27, 0.3, C + up * PY, BLUE, M.Neon, GHOST)
-cylinder("SculptureStep", 18, 2.4, C + up * PY, EDGE, M.Marble)
-for s = 0, 2 do
-	local function at(t)
-		local a, r = s * 2 * math.pi / 3 + t * 1.5 * math.pi, 7.5 - 5 * math.sin(t * math.pi) + 2 * t
-		return C + Vector3.new(math.cos(a) * r, PY + 2.2 + t * 44, math.sin(a) * r)
-	end
-	for i = 0, 27 do
-		local a, b = at(i / 28), at((i + 1) / 28)
-		local cf, len = CFrame.lookAt((a + b) / 2, b), (b - a).Magnitude + 0.5
-		part("Strand", Vector3.new(1.5, 1.5, len), cf, SILVER, M.Metal, { CanQuery = false })
-		if s == 0 then
-			part("StrandGlow", Vector3.new(0.5, 1.7, len), cf, BLUE, M.Neon, GHOST)
-		end
-	end
-end
-light(part("SculptureLight", Vector3.one * 0.4, CFrame.new(C + up * (PY + 14)), WARM, M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false }), 50, 1.2)
-
--- 6. Curved glass walkway to the twin tower, on foot
+-- 3. Fountain pool in line with the sky tower
+local W = D.pool
 do
-	local w = D.walk
-	local a, b, c = Vector3.new(w[1][1], TOP, w[1][2]), Vector3.new(w[2][1], TOP, w[2][2]), Vector3.new(w[3][1], TOP, w[3][2])
-	local function at(t)
-		return a:Lerp(b, t):Lerp(b:Lerp(c, t), t)
+	local x0, z0, x1, z1 = W[1], W[2], W[3], W[4]
+	for _, q in { { x0 - 2, z0 - 2, x1 + 2, z0 }, { x0 - 2, z1, x1 + 2, z1 + 2 }, { x0 - 2, z0, x0, z1 }, { x1, z0, x1 + 2, z1 } } do
+		slab("PoolRim", q[1], q[2], q[3], q[4], PY + 1.3, 1.4, EDGE, M.Marble)
 	end
-	for i = 0, 15 do
-		local p, q = at(i / 16), at((i + 1) / 16)
-		local cf, len = CFrame.lookAt((p + q) / 2, q), (q - p).Magnitude
-		part("WalkDeck", Vector3.new(9.6, 1.2, len + 0.4), cf * CFrame.new(0, -0.65, 0), PALE, M.Limestone)
-		part("UnderLight", Vector3.new(0.5, 0.2, len + 0.1), cf * CFrame.new(0, -1.3, 0), BLUE, M.Neon, GHOST)
-		for _, s in { -1, 1 } do
-			local cutoff = if i == 0 then 1.6 else 0 -- the first piece starts on the ring's deck: its railing begins at the ring's edge
-			railing(cf * CFrame.new(s * 5, 0, -cutoff / 2), len + 0.3 - cutoff, s, 12, root)
+	slab("PoolFloor", x0, z0, x1, z1, PY + 0.2, 0.3, rgb(34, 66, 96), M.SmoothPlastic)
+	slab("PoolWater", x0, z0, x1, z1, PY + 0.9, 0.2, rgb(90, 140, 175), M.Glass, { Transparency = 0.35, Reflectance = 0.15, CanCollide = false, CanQuery = false })
+	for _, q in { { x0, z0, x0 + 0.3, z1 }, { x1 - 0.3, z0, x1, z1 } } do
+		slab("PoolGlow", q[1], q[2], q[3], q[4], PY + 0.75, 0.3, BLUE, M.Neon, GHOST)
+	end
+	for k = 0, 8 do -- two rows of jets, highest in the middle
+		local high = 9 + 11 * math.sin(math.pi * (k + 0.5) / 9)
+		for _, u in { -6, 6 } do
+			local at = Vector3.new((x0 + x1) / 2 + u, PY + 0.95, z0 + 9 + k * (z1 - z0 - 18) / 8)
+			cylinder("JetGlow", 2.6, 0.2, at, BLUE, M.Neon, GHOST)
+			local nozzle = part("Jet", Vector3.new(0.6, 0.4, 0.6), CFrame.new(at + up * 0.3), STEEL, M.Metal, GHOST)
+			local speed = math.sqrt(2 * 45 * high)
+			local e = Instance.new("ParticleEmitter")
+			e.Texture = "rbxasset://textures/particles/smoke_main.dds"
+			e.Color = ColorSequence.new(rgb(205, 226, 242))
+			e.LightEmission, e.LightInfluence, e.Rate = 0.25, 0.6, 16
+			e.Speed, e.Lifetime = NumberRange.new(speed * 0.96, speed), NumberRange.new(2 * speed / 45 * 0.92)
+			e.Acceleration, e.SpreadAngle = Vector3.new(0, -45, 0), Vector2.new(1.5, 1.5)
+			e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(0.5, 1.5), NumberSequenceKeypoint.new(1, 2.2) })
+			e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(0.6, 0.45), NumberSequenceKeypoint.new(1, 1) })
+			e.EmissionDirection = Enum.NormalId.Top
+			e.Parent = nozzle
 		end
 	end
-	for _, s in { -1.7, 1.7 } do -- no cars
-		cylinder("Bollard", 0.8, 3, at(0.03) + (at(0.04) - at(0.03)).Unit:Cross(up) * s, STEEL, M.Metal)
+	for _, z in { z0 + 18, (z0 + z1) / 2, z1 - 18 } do
+		light(part("PoolLight", Vector3.one * 0.4, CFrame.new((x0 + x1) / 2, PY + 5, z), WARM, M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false }), 40, 0.9)
 	end
-	for _, t in { 0.24, 0.84 } do
-		local p = at(t)
-		local g = base(p.X, p.Z)
-		if workspace:Raycast(p - up * 4, up * -40, solid) then
-			local hit = workspace:Raycast(p - up * 4, up * -40, solid)
-			if hit.Instance:GetAttribute("Drive") then
-				table.insert(blocked, ("walkway column at (%d, %d): on the road, left out"):format(p.X, p.Z))
-				continue
-			end
+end
+
+-- 4. Lawns, show parking, benches
+local function treeAt(x, y, z)
+	if place("Zelkova_Tree_V3", CFrame.new(x, y, z) * CFrame.Angles(0, x * 1.7 + z, 0), 0.6) then
+		made.trees += 1
+	end
+end
+for _, q in D.lawns do
+	slab("LawnEdge", q[1], q[2], q[3], q[4], PY + 1, 1.2, EDGE, M.Marble)
+	slab("Lawn", q[1] + 1.2, q[2] + 1.2, q[3] - 1.2, q[4] - 1.2, PY + 1.15, 0.4, rgb(74, 108, 60), M.Grass)
+	slab("LawnGlow", q[1] - 0.15, q[2] - 0.15, q[3] + 0.15, q[4] + 0.15, PY + 0.25, 0.2, BLUE, M.Neon, GHOST)
+end
+for _, t in D.lawn_trees do
+	treeAt(t[1], PY + 1.1, t[2])
+end
+for _, q in D.bays do -- x, z from, z to, side of the aisle
+	slab("ShowFloor", q[1] - 12, q[2], q[1] + 12, q[3], PY + 0.05, 0.3, PALE2, M.Limestone, { CanCollide = false })
+	for z = q[2], q[3], 12 do
+		slab("BayLine", q[1] - 12, z - 0.2, q[1] + 12, z + 0.2, PY + 0.09, 0.1, WHITE, M.SmoothPlastic, GHOST)
+	end
+	local x = q[1] - q[4] * 11.6 -- light line at the back of the bays
+	slab("BayGlow", x - 0.25, q[2], x + 0.25, q[3], PY + 0.12, 0.1, BLUE, M.Neon, GHOST)
+	for _, z in { q[2] + 15, q[3] - 15 } do
+		light(part("BayLight", Vector3.one * 0.4, CFrame.new(q[1], PY + 11, z), WARM, M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false }), 30, 0.8)
+	end
+end
+for _, q in D.benches do
+	local at = Vector3.new(q[1], PY, q[2])
+	place("Street_Bench_Stone", CFrame.lookAt(at, at + Vector3.new(q[3], 0, 0)))
+end
+
+-- 5. Glass pavilions: cafes with counter and tables, metro entrances (for the look only, nothing below)
+local WOOD, BRONZE = rgb(134, 92, 58), rgb(120, 92, 62)
+local CLEAR = { Transparency = 0.7, CastShadow = false }
+for _, q in D.cafes do
+	local c = CFrame.new(q[1], PY, q[2]) -- 40 x 24, door in the south (+Z)
+	part("CafeFloor", Vector3.new(42, 0.3, 26), c * CFrame.new(0, 0.1, 0), rgb(150, 118, 84), M.WoodPlanks)
+	part("CafeRoof", Vector3.new(46, 1.1, 30), c * CFrame.new(0, 13.2, 0), EDGE, M.SmoothPlastic)
+	part("CafeCeiling", Vector3.new(39, 0.3, 23), c * CFrame.new(0, 12.5, 0), WOOD, M.Wood, GHOST)
+	part("CafeGlow", Vector3.new(46.2, 0.25, 30.2), c * CFrame.new(0, 12.7, 0), WARM, M.Neon, GHOST)
+	for _, x in { -20, -10, 0, 10, 20 } do
+		for _, z in { -12, 12 } do
+			part("CafePost", Vector3.new(0.6, 12.6, 0.6), c * CFrame.new(x, 6.4, z), STEEL, M.Metal)
 		end
-		cylinder("Column", 4, p.Y - 1.2 - g, Vector3.new(p.X, g, p.Z), EDGE, M.SmoothPlastic)
 	end
-	local door = CFrame.lookAt(c, c - Vector3.xAxis) * CFrame.new(0, 0, 0.5)
-	part("DoorFrame", Vector3.new(11, 11, 4), door * CFrame.new(0, 5.5, 1.5), STEEL, M.Metal)
-	part("Door", Vector3.new(9, 9.5, 4), door * CFrame.new(0, 4.75, 1.3), WARM, M.Neon, GHOST)
+	part("CafeGlass", Vector3.new(40, 12.4, 0.3), c * CFrame.new(0, 6.4, -12), GLASS, M.Glass, CLEAR)
+	for _, x in { -13, 13 } do -- the door between them stays open
+		part("CafeGlass", Vector3.new(14, 12.4, 0.3), c * CFrame.new(x, 6.4, 12), GLASS, M.Glass, CLEAR)
+	end
+	for _, x in { -20, 20 } do
+		part("CafeGlass", Vector3.new(0.3, 12.4, 24), c * CFrame.new(x, 6.4, 0), GLASS, M.Glass, CLEAR)
+	end
+	part("Counter", Vector3.new(20, 3.4, 2.6), c * CFrame.new(0, 1.9, -7), WOOD, M.Wood)
+	part("CounterTop", Vector3.new(20.6, 0.3, 3.2), c * CFrame.new(0, 3.75, -7), EDGE, M.Marble)
+	part("CounterGlow", Vector3.new(19, 0.2, 0.2), c * CFrame.new(0, 0.6, -5.6), WARM, M.Neon, GHOST)
+	part("CakeCase", Vector3.new(5, 1.6, 2), c * CFrame.new(-6, 4.7, -7), WARM, M.Neon, GHOST)
+	part("CoffeeMachine", Vector3.new(3, 2, 1.8), c * CFrame.new(5, 4.9, -7), SILVER, M.Metal)
+	for _, x in { -14, -6, 6, 14 } do
+		local t = c * CFrame.new(x, 0.25, if math.abs(x) > 10 then 3 else 1)
+		cylinder("Table", 3.4, 0.25, (t * CFrame.new(0, 2.5, 0)).Position, EDGE, M.Marble)
+		cylinder("TableLeg", 0.4, 2.5, t.Position, STEEL, M.Metal, GHOST)
+		for _, u in { -2.8, 2.8 } do
+			cylinder("Stool", 1.7, 1.7, (t * CFrame.new(u, 0, 0)).Position, BRONZE, M.Leather)
+		end
+		part("Pendant", Vector3.new(0.9, 0.9, 0.9), t * CFrame.new(0, 8.4, 0), WARM, M.Neon, { CanCollide = false, CanQuery = false, Shape = Enum.PartType.Ball })
+		part("PendantRod", Vector3.new(0.12, 3.6, 0.12), t * CFrame.new(0, 10.5, 0), STEEL, M.Metal, GHOST)
+	end
+	light(part("CafeLight", Vector3.one * 0.4, c * CFrame.new(0, 10, 0), WARM, M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false }), 34, 1.3)
+end
+for _, q in D.metro do
+	local c = CFrame.new(q[1], PY, q[2]) -- 18 x 38, open in the south (+Z)
+	part("MetroRoof", Vector3.new(20, 0.9, 40), c * CFrame.new(0, 12, 0), EDGE, M.SmoothPlastic)
+	part("MetroGlow", Vector3.new(20.2, 0.25, 40.2), c * CFrame.new(0, 11.5, 0), BLUE, M.Neon, GHOST)
+	for _, x in { -9, 9 } do
+		part("MetroGlass", Vector3.new(0.3, 11.4, 38), c * CFrame.new(x, 5.8, 0), GLASS, M.Glass, CLEAR)
+		part("MetroRim", Vector3.new(1, 1.2, 38), c * CFrame.new(x, 0.5, 0), EDGE, M.Marble)
+		for _, z in { -19, -6.3, 6.3, 19 } do
+			part("MetroPost", Vector3.new(0.6, 11.6, 0.6), c * CFrame.new(x, 5.8, z), STEEL, M.Metal)
+		end
+	end
+	part("MetroGlass", Vector3.new(18, 11.4, 0.3), c * CFrame.new(0, 5.8, -19), GLASS, M.Glass, CLEAR)
+	-- the stairs down are painted: dark floor with edges that get darker; a glass barrier keeps players out
+	part("StairDark", Vector3.new(14, 0.1, 26), c * CFrame.new(0, 0.06, -4), rgb(14, 15, 18), M.SmoothPlastic, GHOST)
+	for i = 0, 11 do
+		local v = 120 - i * 9
+		part("StairEdge", Vector3.new(14, 0.06, 0.5), c * CFrame.new(0, 0.14, 8 - i * 2.1), rgb(v, v, v + 4), M.SmoothPlastic, GHOST)
+	end
+	part("MetroGate", Vector3.new(14, 3.6, 0.4), c * CFrame.new(0, 1.8, 10), GLASS, M.Glass, { Transparency = 0.5 })
+	part("MetroGate", Vector3.new(14.4, 0.3, 0.6), c * CFrame.new(0, 3.7, 10), STEEL, M.Metal)
+	light(part("MetroLight", Vector3.one * 0.4, c * CFrame.new(0, 9.5, 0), WARM, M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false }), 30, 1.1)
+end
+
+-- 6. Closed glass footbridge over the avenue, from tower to tower
+do
+	local q = D.bridge
+	local y, len, mid = PY + q.up, q.x1 - q.x0, (q.x0 + q.x1) / 2
+	part("BridgeFloor", Vector3.new(len, 1.4, 12), CFrame.new(mid, y - 0.7, q.z), EDGE, M.SmoothPlastic)
+	part("BridgeRoof", Vector3.new(len, 0.9, 13), CFrame.new(mid, y + 11.4, q.z), EDGE, M.SmoothPlastic)
+	part("BridgeCeiling", Vector3.new(len, 0.2, 1.2), CFrame.new(mid, y + 10.8, q.z), WARM, M.Neon, GHOST)
+	for _, s in { -1, 1 } do
+		part("BridgeGlass", Vector3.new(len, 11, 0.3), CFrame.new(mid, y + 5.5, q.z + s * 6), GLASS, M.Glass, { Transparency = 0.6 })
+		part("BridgeGlow", Vector3.new(len, 0.25, 0.5), CFrame.new(mid, y - 1.5, q.z + s * 5.2), BLUE, M.Neon, GHOST)
+		for i = 0, 8 do
+			part("BridgePost", Vector3.new(0.6, 11, 0.6), CFrame.new(q.x0 + 0.5 + (len - 1) * i / 8, y + 5.5, q.z + s * 6), STEEL, M.Metal, GHOST)
+		end
+	end
+	for _, x in q.posts do
+		local g = base(x, q.z)
+		local hit = workspace:Raycast(Vector3.new(x, y - 4, q.z), up * -40, solid)
+		if hit and hit.Instance:GetAttribute("Drive") then
+			table.insert(blocked, ("bridge post at (%d, %d): on the road, left out"):format(x, q.z))
+		else
+			cylinder("BridgeColumn", 3.6, y - 1.4 - g, Vector3.new(x, g, q.z), EDGE, M.SmoothPlastic)
+		end
+	end
 end
 
 -- 7. Trees in pale planters, lamps on the avenues
-for _, t in D.trees do
+for _, t in D.planters do
 	local at = Vector3.new(t[1], base(t[1], t[2]), t[2])
 	if not taken("tree", CFrame.new(at), Vector3.new(9, 3, 9)) then
 		cylinder("Planter", 9, 2.2, at, EDGE, M.Marble)
 		cylinder("PlanterGlow", 9.5, 0.25, at, BLUE, M.Neon, GHOST)
 		cylinder("Soil", 8, 0.2, at + up * 2.1, rgb(66, 92, 54), M.Grass, GHOST)
-		if place("Zelkova_Tree_V3", CFrame.new(at + up * 2) * CFrame.Angles(0, t[1] * 1.7 + t[2], 0), 0.6) then
-			made.trees += 1
-		end
+		treeAt(at.X, at.Y + 2, at.Z)
 	end
 end
 for _, l in D.lamps do
-	local at = Vector3.new(l[1], ground(l[1], l[2]), l[2])
+	local at = Vector3.new(l[1], base(l[1], l[2]), l[2])
 	local cf = CFrame.lookAt(at, at + Vector3.new(l[3], 0, l[4]))
 	if not taken("lamp", cf, Vector3.new(1.4, 14, 1.4)) and place("Streetlight_Single", cf) then
 		made.lamps += 1
@@ -446,8 +390,8 @@ local gone = {}
 for n, c in missing do
 	table.insert(gone, n .. " x" .. c)
 end
-local msg = ("BuildMidtown: %d of %d towers, %d trees, %d lamps, %d parts; missing: %s\nplaza at %.2f, court at %.2f, ring deck at %.2f, %d of 360 edge pieces open; aprons end above the street by: %s\n%s\nfloor more than 0.8 above the ground in front: %s\nblocked %d:\n%s"):format(
-	made.buildings, #D.buildings, made.trees, made.lamps, made.parts, if #gone > 0 then table.concat(gone, ", ") else "nothing", PY, QY, TOP, openings, table.concat(aprons, ", "), table.concat(report, "\n"),
+local msg = ("BuildMidtown: %d of %d towers, %d trees, %d lamps, %d parts; missing: %s\nsquare at %.2f, court at %.2f; aprons end above the street by: %s\nfloor more than 0.8 above the ground in front: %s\nblocked %d:\n%s"):format(
+	made.buildings, #D.buildings, made.trees, made.lamps, made.parts, if #gone > 0 then table.concat(gone, ", ") else "nothing", PY, QY, table.concat(aprons, ", "),
 	if #steps > 0 then table.concat(steps, "; ") else "none", #blocked, table.concat(blocked, "\n"))
 print(msg)
 return msg
