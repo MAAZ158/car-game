@@ -3,6 +3,14 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Gin_Salon built (branch `props`)
+**Done**
+- `Gin_Salon` from `GINMON_BUILDINGS.md` with the `/building` kit, after the owner's picture: glass middle between marble pilasters, glowing panel strips and bronze fins, shopfront with a canopy band. Rooms: boutique, lounge, gallery, top floor empty. V2 two windows a floor.
+**Tested**
+- Factory build: RESULT PASS, V1 4,394 and V2 4,220 of 4,500 triangles. Look render checked. Not tested in Roblox.
+**Problems**
+- Lobby, restaurant and cafe rooms were too heavy (6,408); lighter themes and an empty top floor. Cream marble instead of the picture's white.
+
 ## 2026-12-26 — Gin_PanelTower and Gin_PanelTower_B built (branch `props`)
 **Done**
 - `Gin_PanelTower` from `GINMON_BUILDINGS.md` with the `/building` kit, after the owner's pictures: one tall glowing bronze panel over five floors beside a column of glass rooms, glass shopfront with fins and a canopy band. Rooms: boutique, lounge, three galleries, top floor empty.
