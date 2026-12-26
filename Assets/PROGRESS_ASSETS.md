@@ -3,6 +3,15 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Tekko_Crusher built (branch `props`, Maaz's Claude)
+**Done**
+- `Tekko_Crusher` from `TEKKO_BUILDINGS.md` row 14 after Maaz's picture: yellow press frame with cross braces, press head on four cylinders, open chamber, hazard stripes, red cabin with lit windows on a platform, ladder, main pipe, tanks and pump, red lamp on top.
+**Tested**
+- Factory build: RESULT PASS, 997 of 1,000 triangles, size exact. Looked at from all sides by day and night in Blender. `Tekko_Sheet` is unchanged. Not tested in Roblox or on a phone.
+**Problems**
+- The limit is full: beams without flanges, square pipes. Used once on the map, so about 1,500 triangles would allow both, if the owner wants it.
+**Next:** the remaining Tekko Yard rows.
+
 ## 2026-12-26 — Tekko_Pylon built (branch `props`)
 **Done**
 - `Tekko_Pylon` from `TEKKO_BUILDINGS.md` row 18 with `quick.py`, after the owner's picture. A lattice power pylon: four rusty legs on concrete feet, diagonal braces, three cross arms with yellow railings, a warm lamp under each arm tip and a red lamp on top. No wires.
