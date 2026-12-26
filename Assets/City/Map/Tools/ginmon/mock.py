@@ -1,7 +1,7 @@
 import json,subprocess;from base import *
 x0,z0,n,m=-1560,990,330,460
 grid=[round(gy(x0+i*4,z0+j*4),2) for j in range(m) for i in range(n)]
-data=open(D+'ginmon.json').read();src=open('/home/claude/car-game/Assets/City/Map/Tools/BuildGinmon.luau').read().replace('--!nocheck','').replace('local RADIUS = 430','local RADIUS = RR')
+data=open(D+'ginmon.json').read();src=open('/home/claude/car-game/Assets/City/Map/Tools/BuildGinmon.luau').read().replace('--!nocheck','').replace('local RADIUS = math.huge','local RADIUS = RR')
 pre='''
 local G={'''+','.join(map(str,grid))+'''}
 local function gy(x,z) local i=math.clamp(math.floor((x-(%d))/4),0,%d) local j=math.clamp(math.floor((z-(%d))/4),0,%d) return G[j*%d+i+1] end
@@ -26,7 +26,7 @@ OUT={} BLD={}
 Instance={new=function(k) local o={ClassName=k} o.SetAttribute=function() end if k=="Part" then OUT[#OUT+1]=o end return o end}
 RaycastParams={new=function() return {} end} OverlapParams=RaycastParams
 local kitm={FindFirstChild=function(_,n) return {Clone=function() local m={Name=n} m.PivotTo=function(_,cf) BLD[#BLD+1]={n,cf} end m.GetDescendants=function() return {} end m.FindFirstChild=function() return {} end return m end} end}
-local T={} workspace={Terrain=T,City={},Raycast=function(_,o,d,p) if p.IgnoreWater then return {Position=v(o.X,gy(o.X,o.Z),o.Z)} end end,GetPartBoundsInBox=function() return {} end}
+CUTS={} local T={FillBlock=function(_,cf,sz) CUTS[#CUTS+1]=sz.Y end,SetMaterialColor=function() end,ReplaceMaterial=function() end} Region3={new=function(a,b) return {ExpandToGrid=function(self) return self end} end} workspace={Terrain=T,City={GetDescendants=function() return {} end},Raycast=function(_,o,d,p) if p.IgnoreWater then return {Position=v(o.X,gy(o.X,o.Z),o.Z)} end end,GetPartBoundsInBox=function() return {} end}
 task={wait=function() end}
 local J=(function() local s=DATA local i=1
  local function ws() i=s:find("%S",i) or i end local val
@@ -39,7 +39,7 @@ game={PlaceId=101347881120570,GetService=function(_,k) return sv[k] end}
 '''
 tail='''
 local c={} for _,o in OUT do c[o.Name]=(c[o.Name] or 0)+1 end local s="" for k,v in c do s..=k.."="..v.." " end print(s) local q={} for _,b in BLD do q[b[1]]=(q[b[1]] or 0)+1 if b[1]:find("Arcade") or b[1]:find("Cafe") or b[1]:find("Fountain") then print(b[1],b[2].X,b[2].Y,b[2].Z) end end for k,v in q do print(k,v) end
-local f=0 for _,o in OUT do if o.Name=="Foundation" then f=math.max(f,o.Size.Y) end end print("tallest foundation",f)
+local f=0 for _,o in OUT do if o.Name=="Foundation" then f=math.max(f,o.Size.Y) end end print("tallest foundation",f,"cuts",#CUTS,"thickest",#CUTS>0 and math.max(unpack(CUTS)))
 for _,o in OUT do if o.Name=="Forecourt" or o.Name=="Lawn" or o.Name=="ArcadeRidge" or o.Name=="ForecourtDrive" or o.Name=="ParkingDrive" then print(o.Name,o.CFrame.X,o.CFrame.Y+o.Size.Y/2,o.CFrame.Z,"slope",o.CFrame.y.Y) end end'''
 for R in('430','math.huge'):
     open('s.luau','w').write('DATA=[==['+data+']==]\nRR='+R+'\n'+pre+'\nlocal function run()\n'+src+'\nend\nprint(run())\n'+tail)

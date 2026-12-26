@@ -1,8 +1,8 @@
 --!nocheck
 -- G2/G3: Ginmon, the premium district. Run in EDIT mode in CarGame_MapV2. Reads ServerStorage.MapV2Data.Ginmon (Data/ginmon.json as text); buildings come
--- from ServerStorage.GinKit, the car park from CityKit. Streets and terrain are not changed. A rerun replaces everything it made.
+-- from ServerStorage.GinKit, the car park from CityKit. Streets keep their shape; pavements become pale stone and the ground inside buildings is cut out. A rerun replaces everything it made.
 -- Gin_Lamp, Gin_Tree, Gin_Fountain and Gin_Arcade have plain stand-ins, used only if the model is not in the kit.
-local RADIUS = 430 -- around Ginmon Crossing: 430 = the test street, math.huge = the whole district
+local RADIUS = math.huge -- around Ginmon Crossing: 430 = the test street, math.huge = the whole district
 assert(game.PlaceId == 101347881120570, "BuildGinmon: wrong place, only CarGame_MapV2 (101347881120570)")
 local CS, H, store = game:GetService("CollectionService"), game:GetService("HttpService"), game:GetService("ServerStorage")
 local D = H:JSONDecode(store:WaitForChild("MapV2Data"):WaitForChild("Ginmon").Value)
@@ -93,11 +93,36 @@ local function taken(name: string, cf: CFrame, size: Vector3): boolean
 	return #hit > 0
 end
 
+-- 0. Pale stone instead of grey: Concrete is used nowhere else in this map's terrain, so its colour is free
+local X0, Z0, X1, Z1 = -1512, 1044, -340, 2720
+if RADIUS < math.huge then
+	X0, Z0, X1, Z1 = CX - 428, CZ - 428, CX + 428, CZ + 428
+end
+workspace.Terrain:SetMaterialColor(M.Concrete, Color3.fromRGB(190, 178, 158))
+for x = X0, X1 - 1, 256 do
+	for z = Z0, Z1 - 1, 256 do
+		local region = Region3.new(Vector3.new(x, 0, z), Vector3.new(math.min(x + 256, X1), 48, math.min(z + 256, Z1))):ExpandToGrid(4)
+		workspace.Terrain:ReplaceMaterial(region, 4, M.Pavement, M.Concrete)
+	end
+	task.wait()
+end
+local stones = 0
+for _, p in workspace.City:GetDescendants() do
+	if p:IsA("BasePart") and (p.Name == "Pavement" or p.Name == "StreetKerb" or p.Name == "KerbBevel" or p.Name == "CornerPatch") then
+		local q = p.Position
+		if q.X > X0 and q.X < X1 and q.Z > Z0 and q.Z < Z1 then
+			p.Color = if p.Name == "Pavement" or p.Name == "CornerPatch" then Color3.fromRGB(190, 178, 158) else Color3.fromRGB(214, 204, 186)
+			stones += 1
+		end
+	end
+end
+
 -- 1. Buildings. FAR: the warm block behind the windows for far away (GinRooms.client.luau); the single big ones always show their rooms
 local SIZE = { Gin_Flagship = { 60, 56, 74, true }, Gin_PanelTower = { 44, 44, 96, true }, Gin_Salon = { 50, 36, 62, true }, Gin_Boutique = { 34, 36, 46, true },
 	Gin_Townhouse = { 30, 36, 62, true }, Gin_Clock = { 80, 80, 64 }, Gin_Hotel = { 200, 80, 104 }, Gin_Theatre = { 130, 90, 60 }, Gin_Department = { 130, 70, 80 },
 	Shin_ParkingGarage = { 150, 100, 44 } }
 local garageY
+local cut = 0
 for _, b in D.buildings do
 	local name, x, z, look = b[1], b[2], b[3], Vector3.new(b[4], 0, b[5])
 	if not near(x, z) then
@@ -110,11 +135,14 @@ for _, b in D.buildings do
 		end
 	end
 	local side = Vector3.new(-look.Z, 0, look.X)
-	local top, low = -math.huge, math.huge
-	for _, u in { -0.5, 0, 0.5 } do
-		for _, v in { -0.5, 0, 0.5 } do
+	local top, low, back = -math.huge, math.huge, -math.huge -- the shop floor follows the pavement in front; higher ground behind is cut away below
+	for _, u in { -0.5, -0.25, 0, 0.25, 0.5 } do
+		for _, v in { -0.5, 0, 0.5, 0.5 + 2 / s[2] } do
 			local g = ground(x + side.X * u * s[1] + look.X * v * s[2], z + side.Z * u * s[1] + look.Z * v * s[2])
-			top, low = math.max(top, g), math.min(low, g)
+			low, back = math.min(low, g), math.max(back, g)
+			if v >= 0.5 then
+				top = math.max(top, g)
+			end
 		end
 	end
 	local at = Vector3.new(x, top + 0.05, z)
@@ -123,8 +151,10 @@ for _, b in D.buildings do
 	local m = place(name, cf, true)
 	if m then
 		made.buildings += 1
-		if top - low > 0.15 then
-			part("Foundation", Vector3.new(s[1] - 0.6, top - low + 1, s[2] - 1.2), cf * CFrame.new(0, -(top - low + 1) / 2, 0), STONE, M.Marble)
+		part("Foundation", Vector3.new(s[1] - 0.6, top - low + 2, s[2] - 1.2), cf * CFrame.new(0, -(top - low + 2) / 2, 0), STONE, M.Marble)
+		if back > top - 0.6 then -- ground inside the building: out, but not in the first 4 studs behind the front
+			workspace.Terrain:FillBlock(cf * CFrame.new(0, back - top + 3, 1.5), Vector3.new(s[1] - 3, 2 * (back - top) + 6, s[2] - 5), M.Air)
+			cut += 1
 		end
 		local rooms = m:FindFirstChild("Rooms")
 		if s[4] and rooms then
@@ -158,9 +188,16 @@ for _, c in D.carpets do
 	if near(c[1], c[2]) then
 		local look = Vector3.new(c[3], 0, c[4])
 		local a = Vector3.new(c[1], 0, c[2]) + look * 5
-		local y = ground(a.X, a.Z)
+		local y = -math.huge
+		for _, u in { -0.5, 0, 0.5 } do
+			for _, v in { -5, 0, 5 } do
+				y = math.max(y, ground(a.X - look.Z * u * c[5] + look.X * v, a.Z + look.X * u * c[5] + look.Z * v))
+			end
+		end
 		local cf = CFrame.lookAt(Vector3.new(a.X, y + 0.06, a.Z), Vector3.new(a.X, y + 0.06, a.Z) + look)
 		part("Carpet", Vector3.new(c[5], 0.12, 10), cf, Color3.fromRGB(150, 16, 26), M.Fabric, GHOST)
+		part("CarpetStep", Vector3.new(c[5] + 1, 3, 10.4), cf * CFrame.new(0, -1.57, 0), MARBLE, M.Marble)
+		light(part("DoorLight", Vector3.one * 0.4, cf * CFrame.new(0, 13, 2), GOLD, M.Neon, { Transparency = 1, CanCollide = false, CanQuery = false }), 34, 0.8)
 		for _, u in { -1, 1 } do
 			part("CarpetEdge", Vector3.new(0.4, 0.14, 10), cf * CFrame.new(u * (c[5] / 2 - 0.5), 0.01, 0), Color3.fromRGB(196, 150, 70), M.Metal, GHOST)
 		end
@@ -180,7 +217,7 @@ for _, l in D.lamps do
 	made.lamps += 1
 	local model = place("Gin_Lamp", cf)
 	if model then
-		light(model:FindFirstChild("Lamps"), 38, 1.3, 130)
+		light(model:FindFirstChild("Lamps"), 48, 1.6, 140)
 	else
 		cylinder("LampFoot", 1.5, 1.6, at, BRONZE, M.Metal)
 		cylinder("LampPole", 0.55, 17, at, BRONZE, M.Metal, { CanCollide = false })
@@ -383,5 +420,5 @@ local gone = {}
 for n, c in missing do
 	table.insert(gone, n .. " x" .. c)
 end
-return ("BuildGinmon: %d buildings, %d lamps, %d planters, %d plain parts; missing: %s\nblocked %d:\n%s"):format(made.buildings, made.lamps, made.planters, made.parts,
+return ("BuildGinmon: %d buildings (ground cut out of %d), %d pavement parts pale, %d lamps, %d planters, %d plain parts; missing: %s\nblocked %d:\n%s"):format(made.buildings, cut, stones, made.lamps, made.planters, made.parts,
 	if #gone > 0 then table.concat(gone, ", ") else "nothing", #blocked, table.concat(blocked, "\n"))
