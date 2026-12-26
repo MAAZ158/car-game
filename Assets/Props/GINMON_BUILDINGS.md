@@ -19,7 +19,7 @@ Written by the owner's map Claude, 25 Dec 2026. The owner approved the style wit
 | 4 ✔ | `Gin_Salon` | 14.00 x 10.08 x 17.4 | 4,500 | 77 |
 | 5 ✔ | `Gin_Townhouse` | 8.40 x 10.08 x 17.4 | 3,500 | 57 |
 | 6 ✔ | `Gin_Boutique` | 9.52 x 10.08 x 12.9 | 3,500 | 75 |
-| 7 | `Gin_Office` | 16.80 x 14.00 x 25.2 | 6,000 | 16 |
+| 7 ✔ | `Gin_Office` | 16.80 x 14.00 x 25.2 | 6,000 | 16 |
 | 8 ✔ | `Gin_Department` | 36.40 x 19.60 x 22.4 | 10,000 | 2 |
 | 9 ✔ | `Gin_Hotel` | 56.00 x 22.40 x 29.1 | 12,000 | 1 |
 | 10 ✔ | `Gin_Theatre` | 36.40 x 25.20 x 16.8 | 8,000 | 1 |
