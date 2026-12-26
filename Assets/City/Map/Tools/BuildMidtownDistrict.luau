@@ -210,17 +210,29 @@ for _, b in D.buildings do
 		air(cf * CFrame.new(0, (high - top) / 2 + 1.5, 0), Vector3.new(s[1] - 4, high - top + 3, s[2] - 4))
 		cut += 1
 	end
-	air(cf * CFrame.new(0, 3, -s[2] / 2 - 2), Vector3.new(s[1], 6, 6))
+	-- cutting terrain away also lowers flat ground by about 1, so only where it is too high in front; the doorstep then covers the cut
+	local step = 6
+	if front[9] > top + 0.2 then
+		air(cf * CFrame.new(0, 3, -s[2] / 2 - 2), Vector3.new(s[1], 6, 6))
+		step = 11
+		for u = -0.5, 0.5, 0.125 do
+			local q = cf * Vector3.new(u * s[1], 4, -s[2] / 2 - 10)
+			local hit = workspace:Raycast(q, up * -8, solid)
+			if hit and hit.Instance:GetAttribute("Drive") then
+				step = 6
+			end
+		end
+	end
 	if name == "Mid_Gate" then
 		for _, u in { -40, 40 } do
 			part("Foundation", Vector3.new(38, top - low + 2, 58), cf * CFrame.new(u, -(top - low + 2) / 2 - 0.01, 0), PALE2, M.Limestone)
-			part("Threshold", Vector3.new(40, 3, 6), cf * CFrame.new(u, -1.62, -s[2] / 2 - 2), PALE2, M.Limestone)
+			part("Threshold", Vector3.new(40, 3, step), cf * CFrame.new(u, -1.52, -s[2] / 2 + 1 - step / 2), PALE2, M.Limestone)
 			-- the frames beside the passage have no panes: nobody gets in between them
 			part("LobbyWall", Vector3.new(35, 19, 56), cf * CFrame.new(u * 40.75 / 40, 9.5, 0), PALE2, M.SmoothPlastic, { Transparency = 1, CanQuery = false })
 		end
 	else
 		part("Foundation", Vector3.new(s[1] - 1.5, top - low + 2, s[2] - 1.5), cf * CFrame.new(0, -(top - low + 2) / 2 - 0.01, 0), PALE2, M.Limestone)
-		part("Threshold", Vector3.new(s[1], 3, 6), cf * CFrame.new(0, -1.62, -s[2] / 2 - 2), PALE2, M.Limestone)
+		part("Threshold", Vector3.new(s[1], 3, step), cf * CFrame.new(0, -1.52, -s[2] / 2 + 1 - step / 2), PALE2, M.Limestone)
 	end
 	lobby(model, name, cf, s)
 	if name == "Shin_ParkingGarage" then
@@ -271,7 +283,7 @@ local function lane(name, P, w, startY)
 	for _, q in S do
 		q.y = -math.huge
 		local side = q.dir:Cross(up)
-		for _, u in { -0.5, -0.25, 0, 0.25, 0.5 } do
+		for _, u in { -0.47, -0.25, 0, 0.25, 0.47 } do -- not at 0.5: the kerb left beside the mouth starts there
 			for _, v in { -2, 0, 2 } do
 				local at = q.p + side * (u * w) + q.dir * v
 				local g = ground(at.X, at.Z)
@@ -284,6 +296,7 @@ local function lane(name, P, w, startY)
 	if startY then
 		S[1].y = math.max(S[1].y, startY)
 	end
+	local y0, y1 = S[1].y, S[#S].y
 	for _ = 1, 4 do
 		for i = 2, #S do
 			local step = if S[i].first then 0 else (S[i].p - S[i - 1].p).Magnitude
@@ -299,6 +312,33 @@ local function lane(name, P, w, startY)
 			end
 		end
 	end
+	-- the ends stay level with the street: near them the lane cuts into higher ground instead of rising above the road
+	S[1].y, S[#S].y = y0, y1
+	for i = 2, #S do
+		S[i].y = math.min(S[i].y, S[i - 1].y + (if S[i].first then 0 else 0.1 * (S[i].p - S[i - 1].p).Magnitude))
+	end
+	for i = #S - 1, 1, -1 do
+		S[i].y = math.min(S[i].y, S[i + 1].y + (if S[i + 1].first then 0 else 0.1 * (S[i + 1].p - S[i].p).Magnitude))
+	end
+	local dug = false
+	for i = 2, #S do -- ground that would come up through the asphalt goes
+		local a, b = S[i - 1].p + up * S[i - 1].y, S[i].p + up * S[i].y
+		local side, high = S[i].dir:Cross(up), false
+		for _, u in { -0.48, -0.24, 0, 0.24, 0.48 } do
+			for k = 0, 4 do
+				local q = a:Lerp(b, k / 4) + side * (u * w)
+				local t = workspace:Raycast(q + up * 6, up * -8, terrain)
+				high = high or (t ~= nil and t.Position.Y > q.Y - 0.05)
+			end
+		end
+		if high and (b - a).Magnitude > 0.5 then
+			air(CFrame.lookAt((a + b) / 2, b) * CFrame.new(0, 1.5, 0), Vector3.new(w - 1, 7, (b - a).Magnitude))
+			dug = true
+		end
+	end
+	if dug then
+		task.wait(0.5)
+	end
 	local function piece(a, b, y0, y1)
 		local s, e = a + up * y0, b + up * y1
 		local cf = CFrame.lookAt((s + e) / 2, e)
@@ -307,6 +347,23 @@ local function lane(name, P, w, startY)
 		d:SetAttribute("Drive", true)
 		d:SetAttribute("RoadId", name)
 		return cf, len
+	end
+	local function shoulder(edge, u, len) -- where the ground beside the lane is lower, a stone slope of 8 leads down to it
+		local low, drive = math.huge, false
+		for _, v in { -0.5, 0, 0.5 } do
+			for _, out in { 1.5, 8 } do
+				local q = edge * Vector3.new(u * out, 0, v * len)
+				local hit = workspace:Raycast(q + up * 4, up * -12, solid)
+				drive = drive or (hit ~= nil and hit.Instance:GetAttribute("Drive") == true)
+				low = math.min(low, ground(q.X, q.Z))
+			end
+		end
+		local drop = edge.Y - low
+		if drop > 0.8 and drop < 6 and not drive then
+			local a, b = edge.Position - up * 0.05, (edge * CFrame.new(u * 8, 0, 0)).Position - up * (drop + 0.1)
+			local cf = CFrame.lookAt((a + b) / 2, b)
+			part("LaneShoulder", Vector3.new(len + 0.1, 1, (b - a).Magnitude), cf * CFrame.new(0, -0.5, 0), PALE2, M.Limestone)
+		end
 	end
 	local steep = 0
 	for i = 2, #S do
@@ -321,6 +378,7 @@ local function lane(name, P, w, startY)
 			local cf, len = piece(a.p, b.p, a.y, b.y)
 			for _, u in { -1, 1 } do
 				part("LaneEdge", Vector3.new(0.6, 0.1, len + 0.1), cf * CFrame.new(u * (w / 2 - 0.4), 0.03, 0), EDGE, M.Limestone, GHOST)
+				shoulder(cf * CFrame.new(u * w / 2, 0, 0), u, len)
 			end
 			if i % 2 == 0 and w < 40 then
 				part("RoadLine", Vector3.new(0.4, 0.05, len), cf * CFrame.new(0, 0.03, 0), rgb(228, 228, 224), M.SmoothPlastic, GHOST)

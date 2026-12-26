@@ -43,7 +43,7 @@ local BLUE, GOLD = Color3.fromRGB(120, 165, 200), Color3.fromRGB(255, 189, 107) 
 -- fit = collision of the Body, trim = colour of the light lines
 local MODELS = { -- file name on branch props = name in the kit
 	Mid_Round = { id = 119912129187208, fit = BOX, trim = BLUE },
-	Mid_Slab = { id = 0, fit = BOX, trim = BLUE },
+	Mid_Slab = { id = 80649046220598, fit = BOX, trim = BLUE },
 	Mid_Office = { id = 78164055191365, fit = BOX, trim = BLUE, sheet = "Mid_Office_Outside" },
 	Mid_Step = { id = 140454769110809, fit = BOX, trim = BLUE },
 	Mid_Twin = { id = 110562719315941, fit = PRECISE, trim = BLUE },

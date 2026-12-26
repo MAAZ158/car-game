@@ -3,6 +3,33 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Midtown M2: the rest of the district, four corrections in the city centre (branch `map-v2`). **For the map Claude: changes in both build scripts, please keep**
+- **Phone test of M1 and the ring ramps:** smooth, nothing to fix (owner). `TestSave` was off again and the place saved before this step. Backups: `2026-12-26_M2_before.rbxm` (`City`), `2026-12-26_MidtownDistrict_Terrain_before.rbxm` (the untouched ground).
+- **Upload:** `Mid_Slab` (private, same account), id in `ImportMidKit.luau`.
+- **Built:** 81 of 81 buildings, 30 trees, 124 lamps, 1,442 plain parts; nothing missing, nothing left out, no clash with D22, the tunnel or a road. Tallest foundation 3.6. City centre: 11 of 11 towers.
+- **Kerbs opened** at the three east mouths, (287, 1866), (286, 2014) and (277, 800): 18 pieces, originals in `ServerStorage.MidtownDistrict_Removed`.
+- **Changed in `BuildMidtownDistrict.luau`:**
+  1. **Rut at the doorsteps.** Clearing the strip in front of the doors also took about 1 off flat ground. It is now cleared only where the ground is more than 0.2 too high, and the doorstep then covers the cut. No floor is more than 0.55 off the ground in front (before: 9 above 1).
+  2. **Lips of 0.48 at the three east mouths** (jolts 3.3 and 4.4): the height was measured at the lane's very edge, on the kerb left standing beside it. Now measured just inside.
+  3. **Lanes 3 and 4** still ended 0.41 and 0.28 above the road because of the 10 % limit. The ends now stay level with the street and the lane cuts into the higher ground. All ends 0.08 to 0.13.
+  4. **Stone slopes (`LaneShoulder`)** where the asphalt hung over lower ground, up to 2.6 at the start of lane 4.
+- **Changed in `BuildMidtown.luau`:** the cut for the metro shaft is 4 wider; old earth bulged through its walls. Before that rebuild the untouched ground was pasted back and the copy then made anew, as the task says.
+
+| Check | Result |
+|---|---|
+| Lanes, Kaze at 45, steered by a script | PASS: all six both ways, and through the gate tower; jolt 0.6 to 1.5, nothing touched. When it cut the corner at (150, 2014) or (-140, 2690) it brushed the planter there, (130, 2029) and (-120, 2673): they stand close to the bend |
+| Car park | PASS at 13: in, up one floor, down and out, nothing touched. The turn on to the ramp is tight: at 18 it hits the wall. Driven before the last two rebuilds, which didn't change it |
+| Ground | PASS: no trench or hole round the towers, nothing open into the Ginmon tunnel. The five biggest differences (2.0 to 2.6) are natural slopes. Terrain shows 0.2 above the very edge of lane 3 at (276, 2001) |
+| Metro stairs | PASS after the change: a player walks down and up, no terrain in either shaft, two bollards stop the car |
+| Lobbies | PASS: `GinRooms` handles all 86; the switch at 353 studs is hardly visible in still pictures. Not judged while driving |
+| Frame rate at night, Studio in front | Level 3: 60 on the boulevard and in front of the gate tower. Level 21: **46 on the boulevard** (43 before), **49 at the gate tower**; limited by the CPU. Above the limits, so no shadows switched off |
+| Pale stone at night | PASS: warm grey, no longer white |
+| Light lines and lamps | PASS: 437 lines switch, all lights of the district too; 13 small lamps of the city centre stay on by day, as before |
+
+- **Not tested:** phone, a person driving, more than one player.
+- **Previews:** `Assets/Previews/2026-12-26_midtown-m2/` 01–05.
+- **Next:** phone test. `TestSave` is on in the open place only; checked in a playtest after the last rebuild: `DataService.TestSave` true, $10,000,000, 17 cars.
+
 ## 2026-12-26 — Midtown M1: city centre with square, boulevard and 13 towers (branch `map-v2`). **For the map Claude: changes in `BuildMidtown.luau`, please keep**
 - **Before:** the owner confirmed the save of the ring ramps. Backup: `2026-12-26_M1_before.rbxm` (`City`).
 - **Uploads:** 8 models and 16 pictures, private, same account as the others; ids in `ImportMidKit.luau`. `Mid_Slab` isn't on `props` yet. The import takes about a minute: wait for its report before running the build.

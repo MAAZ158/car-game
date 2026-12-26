@@ -423,7 +423,8 @@ for _, q in D.metro do
 	part("MetroGlass", Vector3.new(18, 11.4, 0.3), c * CFrame.new(0, 5.8, -19), GLASS, M.Glass, CLEAR)
 	-- a real stairwell: 16 steps down to a landing with a closed shutter
 	local deep, mid = HOLE.deep, (HOLE.z0 + HOLE.z1) / 2
-	workspace.Terrain:FillBlock(c * CFrame.new(0, -deep / 2, mid), Vector3.new(HOLE.x * 2 + 2, deep + 2, HOLE.z1 - HOLE.z0 + 2), M.Air)
+	-- 4 wider than the walls: terrain cells are 4 studs, a tighter cut bulges through them. The square's stone covers the gap
+	workspace.Terrain:FillBlock(c * CFrame.new(0, -deep / 2 - 1, mid), Vector3.new(HOLE.x * 2 + 10, deep + 4, HOLE.z1 - HOLE.z0 + 10), M.Air)
 	for _, x in { -1, 1 } do
 		part("MetroWall", Vector3.new(1, deep + 0.8, HOLE.z1 - HOLE.z0 + 1), c * CFrame.new(x * (HOLE.x + 0.5), -(deep + 0.8) / 2 - 0.05, mid), PALE2, M.Limestone)
 		part("MetroRail", Vector3.new(0.3, 3.4, HOLE.z1 - HOLE.z0 - 3), c * CFrame.new(x * (HOLE.x + 0.4), 1.7, mid - 1.5), GLASS, M.Glass, { Transparency = 0.5 })

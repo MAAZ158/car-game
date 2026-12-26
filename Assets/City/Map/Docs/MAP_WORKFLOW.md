@@ -258,7 +258,8 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 | N4 | `shinbaya_rail.json` | Elevated railway (3,764 long) with one station and a train that runs on every player's device (`RailTrain.client.luau`); four corner buildings out | all checks pass; two pillars touch a building a little |
 | G1 to G3 | `ginmon.json` | Ginmon: 276 premium buildings (`ServerStorage.GinKit`), hotel, theatre, car park, garden, glass roof, gold wall panels, pale paving; the script pastes `Ginmon_Terrain_before` back first; rooms hidden far away (`GinRooms.client.luau`) | roundabout and drives pass; 15 shop fronts more than 1 above the pavement; phone test of G1 good, of G2 and G3 open |
 | Ring ramps | none | Two spiral glass ramps at the Scramble Ring, one up, one down (`BuildRingRamps.luau`; run it after `BuildScrambleRing`) | drive at 30 and 45, mouths, streets, camera and night pass; phone test open |
-| Midtown M1 | `midtown.json` | City centre: square with fountains, boulevard, 13 glass towers (`ImportMidKit.luau`, then `BuildMidtown.luau`; kit in `ServerStorage.MidKit`) | boulevard, square, towers, footbridge pass; metro stairs look flat; phone test open |
+| Midtown M1 | `midtown.json` | City centre: square with fountains, boulevard, 13 glass towers (`ImportMidKit.luau`, then `BuildMidtown.luau`; kit in `ServerStorage.MidKit`) | boulevard, square, towers, footbridge pass; phone test good |
+| Midtown M2 | `midtown_district.json` | Rest of the district: 81 buildings, gate tower, car park, 6 lanes (`BuildMidtownDistrict.luau`, always after `BuildMidtown`); real metro stairs, warmer stone | lanes, car park, metro, lobbies, lights pass; 46 fps on the boulevard at level 21; phone test open |
 
 ### M4b results
 Data v5.4: two temple courts (`M001`, `M011`) on level terraces, and `M008`'s shortcut now clear of D36's pad. 131,706 parts. The court wall stood
