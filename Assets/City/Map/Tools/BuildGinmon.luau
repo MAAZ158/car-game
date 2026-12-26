@@ -107,6 +107,29 @@ local function onRoad(name: string, cf: CFrame, w: number, d: number): boolean -
 	return false
 end
 
+-- The untouched ground comes back first, so a rerun starts from the same heights
+local before = store:FindFirstChild("Ginmon_Terrain_before")
+if before then
+	workspace.Terrain:PasteRegion(before, Vector3int16.new(-380, -3, 260), true)
+end
+-- Old earth on the roundabout north of Market Street
+local ring = 0
+for _, p in workspace.City:GetDescendants() do
+	if p:IsA("Part") and p:GetAttribute("Drive") and p.CFrame.UpVector.Y > 0.9 and (p.Position - Vector3.new(-950, p.Position.Y, 1108)).Magnitude < 150 then
+		local t = p.CFrame * CFrame.new(0, p.Size.Y / 2, 0)
+		for _, u in { -0.45, 0, 0.45 } do
+			for _, v in { -0.45, 0, 0.45 } do
+				local at = t * Vector3.new(u * p.Size.X, 0, v * p.Size.Z)
+				local hit = workspace:Raycast(at + Vector3.new(0, 12, 0), Vector3.new(0, -11.95, 0), terrain)
+				if hit then
+					workspace.Terrain:FillBlock(CFrame.new(at + Vector3.new(0, 4, 0)) * t.Rotation, Vector3.new(math.min(p.Size.X, 10), 8, math.min(p.Size.Z, 10)), M.Air)
+					ring += 1
+				end
+			end
+		end
+	end
+end
+
 -- 0. Pale stone instead of grey: Limestone is used nowhere else in this map's terrain, so its colour is free (Concrete has 3 cells beside the mountain road at 3714, -2400)
 local X0, Z0, X1, Z1 = -1512, 1044, -340, 2720
 if RADIUS < math.huge then
@@ -149,16 +172,22 @@ for _, b in D.buildings do
 		end
 	end
 	local side = Vector3.new(-look.Z, 0, look.X)
-	local top, low, back = -math.huge, math.huge, -math.huge -- the shop floor follows the pavement in front; higher ground behind is cut away below
+	local top, low, back = -math.huge, math.huge, -math.huge -- higher ground inside is cut away below
 	for _, u in { -0.5, -0.25, 0, 0.25, 0.5 } do
 		for _, v in { -0.5, 0, 0.5, 0.5 + 2 / s[2] } do
 			local g = ground(x + side.X * u * s[1] + look.X * v * s[2], z + side.Z * u * s[1] + look.Z * v * s[2])
 			low, back = math.min(low, g), math.max(back, g)
-			if v >= 0.5 then
-				top = math.max(top, g)
-			end
 		end
 	end
+	-- the shop floor is level with the pavement: the middle value of nine points 5 studs in front (single bumps don't count)
+	local line = {}
+	for i = 0, 8 do
+		local u = (i / 8 - 0.5) * 0.94 * s[1]
+		line[i + 1] = ground(x + side.X * u + look.X * (s[2] / 2 + 5), z + side.Z * u + look.Z * (s[2] / 2 + 5))
+	end
+	table.sort(line)
+	top = line[5]
+	low = math.min(low, top)
 	local at = Vector3.new(x, top + 0.05, z)
 	local cf = CFrame.lookAt(at, at + look)
 	if onRoad(name, cf, s[1], s[2]) then
@@ -170,7 +199,10 @@ for _, b in D.buildings do
 	if m then
 		made.buildings += 1
 		part("Foundation", Vector3.new(s[1] - 0.6, top - low + 2, s[2] - 1.2), cf * CFrame.new(0, -(top - low + 2) / 2, 0), STONE, M.Marble)
-		if back > top - 0.6 then -- ground inside the building: out, but not in the first 4 studs behind the front
+		-- a level strip of pale stone in front of the whole shop
+		workspace.Terrain:FillBlock(cf * CFrame.new(0, 3, -s[2] / 2 - 1), Vector3.new(s[1] - 1, 6, 9), M.Air)
+		part("Threshold", Vector3.new(s[1], 3, 6), cf * CFrame.new(0, -1.62, -s[2] / 2 - 2), Color3.fromRGB(172, 156, 132), M.Limestone)
+		if back > top - 0.6 then -- ground inside the building: out
 			workspace.Terrain:FillBlock(cf * CFrame.new(0, back - top + 3, 1.5), Vector3.new(s[1] - 3, 2 * (back - top) + 6, s[2] - 5), M.Air)
 			cut += 1
 		end
@@ -200,6 +232,32 @@ for _, b in D.buildings do
 	end
 	if made.buildings % 25 == 0 then
 		task.wait()
+	end
+end
+
+-- 1b. Gold panels in bronze frames on blank side walls that look at a street. The panel is the glowing face of the panel tower, made smaller
+local tower = kits[1]:FindFirstChild("Gin_PanelTower")
+local face = tower and tower:FindFirstChild("Panels")
+local panels = 0
+if face then
+	local turn = tower:GetPivot():ToObjectSpace(face.CFrame).Rotation
+	assert(face.Size.Y > face.Size.X and face.Size.X > face.Size.Z, "BuildGinmon: the panel's axes are not width, height, depth")
+	for _, g in D.gables do
+		if not near(g[1], g[2]) then
+			continue
+		end
+		local n = Vector3.new(g[3], 0, g[4])
+		local at = Vector3.new(g[1], ground(g[1] + n.X * 3, g[2] + n.Z * 3), g[2])
+		local w, h = g[5] * 0.42, g[6] * 0.56
+		local cf = CFrame.lookAt(at, at + n) * CFrame.new(0, g[6] * 0.36 + h / 2, -0.25)
+		local p = face:Clone()
+		p.Size, p.CFrame, p.CanQuery = Vector3.new(w, h, face.Size.Z), cf * turn, false
+		p.Parent = root
+		for _, u in { -1, 1 } do
+			part("PanelFrame", Vector3.new(0.9, h + 1.8, 0.9), cf * CFrame.new(u * (w / 2 + 0.45), 0, 0), BRONZE, M.Metal, GHOST)
+			part("PanelFrame", Vector3.new(w + 1.8, 0.9, 0.9), cf * CFrame.new(0, u * (h / 2 + 0.45), 0), BRONZE, M.Metal, GHOST)
+		end
+		panels += 1
 	end
 end
 
@@ -418,6 +476,7 @@ local G = D.garden
 if near(G.c[1], G.c[2]) then
 	local x0, z0, x1, z1 = -872, 2189, -564, 2284
 	local y = highest(x0, z0, x1, z1) + 0.1
+	workspace.Terrain:FillBlock(CFrame.new((x0 + x1) / 2, y + 0.5, (z0 + z1) / 2), Vector3.new(x1 - x0 - 6, 7, z1 - z0 - 6), M.Air) -- nothing shows through from far away
 	slab("Lawn", x0, z0, x1, z1, y, Color3.fromRGB(74, 108, 60), M.Grass)
 	slab("Path", x0, G.c[2] - 6, x1, G.c[2] + 6, y + 0.12, STONE, M.Marble)
 	slab("Path", G.c[1] - 6, z0, G.c[1] + 6, z1, y + 0.12, STONE, M.Marble)
@@ -446,5 +505,5 @@ local gone = {}
 for n, c in missing do
 	table.insert(gone, n .. " x" .. c)
 end
-return ("BuildGinmon: %d buildings (ground cut out of %d), %d pavement parts pale, %d lamps, %d planters, %d plain parts; missing: %s\nblocked %d:\n%s"):format(made.buildings, cut, stones, made.lamps, made.planters, made.parts,
+return ("BuildGinmon: %d buildings (ground cut out of %d), %d pavement parts pale, %d gold wall panels, %d spots of earth off the roundabout, %d lamps, %d planters, %d plain parts; missing: %s\nblocked %d:\n%s"):format(made.buildings, cut, stones, panels, ring, made.lamps, made.planters, made.parts,
 	if #gone > 0 then table.concat(gone, ", ") else "nothing", #blocked, table.concat(blocked, "\n"))
