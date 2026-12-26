@@ -115,6 +115,7 @@ Five hints when it guesses wrong, after `propose <Car>` (without them nothing ch
     - `clean_glass_edges.inner`, `.lean`: how close to the middle the side windows reach (default 0.55 m) and how far they face sideways (default 0.5). Too strict, and the window frames come out torn.
     - `"last": true` on a speck: painted once more after the window edges, so no body colour is left on the frames.
     - `cabin.shoulder_drop`: metres, like 0.03. Where the door's skin lies flat, its inner side and the jamb go down instead of sideways.
+    - `cabin.door_depth`: metres, default 0.05. How far the door's inner side lies behind its skin below the window. More (0.08) for a door that is hollow in the middle, else the inner side comes through.
     - `clean_arch.wall` 1.0 and `clean_arch.low`: keep the arch liner below a low bonnet and above the sill.
     - `rim_style` `"ten_spoke"`.
   - For an angular car of flat panels (example: `Kurokami/car.json`):

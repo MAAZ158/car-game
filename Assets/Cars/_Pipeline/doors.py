@@ -200,7 +200,7 @@ def build(out, interior):
                 for t in ((a, b, d), (a, d, e)): q = np.cross(pv[t[1]]-pv[t[0]], pv[t[2]]-pv[t[0]]); pf.append(t if q@(pv[list(t)].mean(0)-c) > 0 else t[::-1])
         if ring: add(interior, pv, pf)
         for nm, objs in zip(names, sets):
-            dp = lambda v, N: drop(np.stack([-s*np.interp(v[:, 2], [b0, b1], [.05, .02]), 0*v[:, 0], 0*v[:, 0]], 1), 0*v, N, v)
+            dp = lambda v, N: drop(np.stack([-s*np.interp(v[:, 2], [b0, b1], [CB.get("door_depth", .05), .02]), 0*v[:, 0], 0*v[:, 0]], 1), 0*v, N, v)
             q = seams.D.get("mirror"); mirror = (lambda c: (c[:, 1] > q["y"][0]) & (c[:, 1] < q["y"][1]) & (c[:, 2] < q["z"][1]) & (c[:, 2] > q["z"][0]) & (abs(c[:, 0]) > q["x"]-(c[:, 2]-q["z"][0]-.06)*.3)) if nm[4] == "F" and q else None
             # the mirror test may only touch the black part, never the paint
             if mirror:

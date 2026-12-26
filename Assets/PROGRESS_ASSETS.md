@@ -3,6 +3,21 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Kurotora: additional Super car (branch `cars`)
+**Done**
+- `Cars/Kurotora/`: a new Super car that replaces nothing. Two doors with mirrors; the engine cover opens with the black rear wing. Branding is gone, the plate is blank.
+- New in place of Meshy's shapes: headlights, all grilles with their honeycomb, taillights, diffuser with fins, exhaust frames, wing, front lip, side blades, door windows with their frame, inner edges of the wheel arches. Rims with five split spokes. All lines were measured by hand (wheels fused to the body), so there is no check sheet.
+- Two builds: the second one brought the front lip, new side blades and door windows, closed the light slits at the wheel arches and set the exhaust tips further in.
+- Pipeline, only used when a car asks for it: `cabin.door_depth` (how far the door's inner side lies behind its skin, `_Pipeline/README.md`).
+
+**Tested**
+- Every check passes: 39 parts, 31,898 triangles of 32,000, 7.02 studs wide (7.24 with mirrors), Meshy identifiers kept, no branding. Approved by the owner. The other cars were not checked (owner rule).
+
+**Problems**
+- Left for Phase 12: the left door's trim briefly brushes the body at about 7 degrees while opening, and the small flaws in `Cars/Kurotora/NOTES.md`. Not tested in Roblox.
+
+**Previews:** `Previews/2026-12-26_kurotora/`. **Next:** upload as a new Super car.
+
 ## 2026-12-26 — Arashikage: additional Super car (branch `cars`)
 **Done**
 - `Cars/Arashikage/`: a new Super car that replaces nothing. Two doors with mirrors; the engine cover opens with the ducktail and the big black rear wing. Branding and the side stripe are gone, the plate is blank.
