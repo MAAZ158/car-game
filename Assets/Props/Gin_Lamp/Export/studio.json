@@ -1,0 +1,45 @@
+{
+ "prop": "Gin_Lamp",
+ "files": [
+  "Gin_Lamp.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "ginmon",
+  "street"
+ ],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "PreciseConvexDecomposition",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Gin_Lamp_Colours.png",
+    "NormalMap": "Gin_Lamp_Colours_Normal.png",
+    "RoughnessMap": "Gin_Lamp_Colours_Rough.png",
+    "MetalnessMap": "Gin_Lamp_Colours_Metal.png"
+   }
+  },
+  "Lamps": {
+   "Material": "Neon",
+   "Color": [
+    200,
+    120,
+    70
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}

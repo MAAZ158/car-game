@@ -3,6 +3,14 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Gin_Lamp built (branch `props`)
+**Done**
+- `Gin_Lamp` from `GINMON_BUILDINGS.md` after the owner's picture: bronze pole on a round foot, arm with two square lanterns (glowing boxes under wide sloped roofs).
+**Tested**
+- Factory build: RESULT PASS, 216 of 250 triangles. Look render checked. Not tested in Roblox.
+**Problems**
+- No lantern frame bars and a cone instead of the ball on top (triangle limit for 166 lamps).
+
 ## 2026-12-26 — Gin_Arcade built (branch `props`)
 **Done**
 - `Gin_Arcade` after the list's new size (26 Dec) and the owner's picture: glass roof over a street, arched on bronze ribs and purlins, side beams with light lines, ring lamp. V1 two front columns, V2 four. Cars drive through: only the columns (and side beams) collide.

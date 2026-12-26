@@ -1,0 +1,5 @@
+{"name": "Gin_Lamp", "notes": "Ginmon double street lamp: bronze pole on a round foot, arm with two square lanterns along x, warm light", "kind": "hard",
+ "size_m": [1.80, 0.55, 5.60], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "bronze", "collision": "precise"}, {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}],
+ "materials": {"bronze": {"texture": "Gin_Lamp_Colours.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0.8}, "lamp": {"colour": [0.784, 0.471, 0.275]}},
+ "triangles": 250, "lod_triangles": null, "variants": 1, "tags": ["ginmon", "street"], "approved": true}
