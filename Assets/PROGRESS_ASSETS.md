@@ -3,6 +3,15 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Mid_SkyTower built (branch `props`, Maaz's Claude)
+**Done**
+- `Mid_SkyTower` from `MIDTOWN_BUILDINGS.md` after Maaz's picture: round glass tower, lit viewing deck, terrace with a glass railing, helipad with 18 lamps (`Helipad_Light`), round lobby with real furniture.
+**Tested**
+- Factory build: RESULT PASS, 6,996 of 7,000 triangles, size exact. `Mid_Sheet` and `Room_Sheet` are the same files as in `Mid_Gate`. Looked at from all sides by day and night in Blender. Not tested in Roblox or on a phone.
+**Problems**
+- Two things differ from the list, **owner please decide:** light lines are warm gold like the picture and `Mid_Gate` (one colour to change), and `Body` has Hull collision, because a box would be an invisible wall up to 7 m in front of the round glass.
+**Next:** `Mid_Slab`, the last tower on the list.
+
 ## 2026-12-26 — Mid_Gate built (branch `props`, Maaz's Claude)
 **Done**
 - `Mid_Gate` from `MIDTOWN_BUILDINGS.md` after Maaz's picture: two rounded glass wings, middle set back, warm lit passage for the road, two lobbies with real furniture, windows lit where the picture has them.

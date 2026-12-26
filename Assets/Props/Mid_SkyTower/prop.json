@@ -1,0 +1,5 @@
+{"name": "Mid_SkyTower", "notes": "Midtown sky tower: round shaft of dark blue glass, lit viewing deck, terrace with a glass railing, helipad on the roof, round glass lobby with real furniture", "kind": "hard",
+ "size_m": [24.08, 24.08, 100.80], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "outside", "collision": "hull"}, {"name": "Rooms", "material": "rooms", "collision": "none"}, {"name": "Trim_Light", "material": "light", "collision": "none", "neon": true}, {"name": "Helipad_Light", "material": "pad_light", "collision": "none", "neon": true}],
+ "materials": {"outside": {"texture": "Mid_Sheet.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "rooms": {"texture": "Room_Sheet.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "light": {"colour": [1.0, 0.74, 0.42]}, "pad_light": {"colour": [1.0, 0.82, 0.55]}},
+ "triangles": 7000, "lod_triangles": null, "variants": 1, "tags": [], "approved": true}

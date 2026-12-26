@@ -1,0 +1,70 @@
+{
+ "prop": "Mid_SkyTower",
+ "files": [
+  "Mid_SkyTower.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Mid_Sheet.png",
+    "NormalMap": "Mid_Sheet_Normal.png",
+    "RoughnessMap": "Mid_Sheet_Rough.png",
+    "MetalnessMap": "Mid_Sheet_Metal.png"
+   }
+  },
+  "Rooms": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Room_Sheet.png",
+    "NormalMap": "Room_Sheet_Normal.png",
+    "RoughnessMap": "Room_Sheet_Rough.png",
+    "MetalnessMap": "Room_Sheet_Metal.png"
+   }
+  },
+  "Trim_Light": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    189,
+    107
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Helipad_Light": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    209,
+    140
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}
