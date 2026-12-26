@@ -27,6 +27,18 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-26 — Phone test with all 17 cars (branch `cars-in-game`, task cars-phone-test): good
+**Result (owner):** "test over and it was good". No problems named; no details per car and no frame rate given.
+
+**Before the test**
+- `BuildCars` rebuilt Kitsune, Arashikage, Kurotora, Kurokami, Shogin, Ryūjin and Raiden 8. Backup: `2026-12-26_cars-phone-test_before.rbxm`.
+- Playtest with `TestSave` on: `DataService.TestSave` true, $10,000,000, 17 different cars (16 on displays, one in the garage).
+- The hat is inside the Kitsune (only the flag on top still shows). Rims of Arashikage, Kurotora and Kurokami are light silver, less white than before.
+
+**After the test:** `TestSave` off again in the open place. The owner published CarGame_MapV2 himself; the version online still has the test save on, so real saves are not touched.
+
+**Next:** the owner saves the place and doesn't publish.
+
 ## 2026-12-26 — The four Super cars, the driver's seat in every car (branch `cars-in-game`, task cars-super)
 **Done** (CarGame_MapV2 only, nothing published)
 - Uploaded 4 models and 16 paint maps (same owner as before); ids in `tools/CarAssets.luau`. `ImportCar` passed all checks on the first run for Kitsune, Arashikage, Kurotora and Kurokami; no check changed.
