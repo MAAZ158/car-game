@@ -3,6 +3,14 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Tekko_Turbine built (branch `props`)
+**Done**
+- `Tekko_Turbine` from `TEKKO_BUILDINGS.md` row 11 with the `_Tekko` kit, after the owner's picture. A long hall with rust-red walls between steel piers, low and tall lit windows in every bay, a big door, gables and a roof railing, three stacks with red lamps, and platforms with pipes and ladders at both ends. Walls are built from `Plant.sheet` faces, as in `Tekko_Hall`.
+**Tested**
+- Factory build: RESULT PASS, 2,094 of 3,500 triangles, box collision. On the way: two vector mistakes in `build.py`, and the end-platform lamp touched only the wall, so it now stands on a post. Look render checked. Not tested in Roblox.
+**Problems**
+- The list's two extra colour maps (rust red, grey-green) aren't made: `Tekko_Sheet` has one look. Open question for the map Claude.
+
 ## 2026-12-26 — Tekko_Chimney built (branch `props`, Maaz's Claude)
 **Done**
 - `Tekko_Chimney` from `TEKKO_BUILDINGS.md` row 3 after Maaz's picture: concrete chimney, five red and white bands on the upper half, two ring platforms with yellow railings, ladder with a landing, warm lamps, two red lamps on top. `Tekko_Sheet` and the `_Tekko` kit are unchanged.
