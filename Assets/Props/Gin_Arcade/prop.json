@@ -1,0 +1,7 @@
+{"name": "Gin_Arcade", "notes": "Ginmon glass arcade piece over a street: arched glass roof on bronze ribs and side beams, ring lamp, light lines; repeats along y; V1 two columns at the front end, V2 four (last piece)", "kind": "hard",
+ "size_m": [11.76, 11.20, 9.80], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Column_L", "material": "bronze", "collision": "precise"}, {"name": "Column_R", "material": "bronze", "collision": "precise"}, {"name": "Body", "material": "bronze", "collision": "none"},
+  {"name": "Glass", "material": "glass", "collision": "none"}, {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}, {"name": "Ring", "material": "lamp", "collision": "none", "neon": true}],
+ "materials": {"bronze": {"texture": "Gin_Arcade_Colours.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0.8},
+  "glass": {"texture": "Gin_Arcade_Glass.png", "alpha": true, "colour": [1, 1, 1], "rough": 0.1}, "lamp": {"colour": [0.784, 0.471, 0.275]}},
+ "triangles": 900, "lod_triangles": null, "variants": 2, "tags": ["ginmon", "street"], "approved": true}

@@ -3,6 +3,14 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Gin_Arcade built (branch `props`)
+**Done**
+- `Gin_Arcade` after the list's new size (26 Dec) and the owner's picture: glass roof over a street, arched on bronze ribs and purlins, side beams with light lines, ring lamp. V1 two front columns, V2 four. Cars drive through: only the columns (and side beams) collide.
+**Tested**
+- Factory build: RESULT PASS, V1 748 and V2 884 of 900 triangles; keep-out box proves nothing under 6.5 m in the road. Look render checked. Not tested in Roblox.
+**Problems**
+- Separate parts per side (`Column_L`, `Column_R`) and a separate `Ring`, because every part must hang together. Arch made of 6 straight steps.
+
 ## 2026-12-26 — Gin_Office built (branch `props`)
 **Done**
 - `Gin_Office` from `GINMON_BUILDINGS.md` with the `/building` kit, after the owner's picture: wide glass middle and narrow glass bay between marble pilasters, one tall panel strip, glass lobby with a canopy band. Rooms: boutique, lounge, two galleries, two top floors empty.

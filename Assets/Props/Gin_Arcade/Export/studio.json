@@ -1,0 +1,109 @@
+{
+ "prop": "Gin_Arcade",
+ "files": [
+  "Gin_Arcade_V1.fbx",
+  "Gin_Arcade_V2.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "ginmon",
+  "street"
+ ],
+ "parts": {
+  "Column_L": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "PreciseConvexDecomposition",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Gin_Arcade_Colours.png",
+    "NormalMap": "Gin_Arcade_Colours_Normal.png",
+    "RoughnessMap": "Gin_Arcade_Colours_Rough.png",
+    "MetalnessMap": "Gin_Arcade_Colours_Metal.png"
+   }
+  },
+  "Column_R": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "PreciseConvexDecomposition",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Gin_Arcade_Colours.png",
+    "NormalMap": "Gin_Arcade_Colours_Normal.png",
+    "RoughnessMap": "Gin_Arcade_Colours_Rough.png",
+    "MetalnessMap": "Gin_Arcade_Colours_Metal.png"
+   }
+  },
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Gin_Arcade_Colours.png",
+    "NormalMap": "Gin_Arcade_Colours_Normal.png",
+    "RoughnessMap": "Gin_Arcade_Colours_Rough.png",
+    "MetalnessMap": "Gin_Arcade_Colours_Metal.png"
+   }
+  },
+  "Glass": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Gin_Arcade_Glass.png",
+    "NormalMap": "Gin_Arcade_Glass_Normal.png",
+    "RoughnessMap": "Gin_Arcade_Glass_Rough.png",
+    "AlphaMode": "Transparency"
+   },
+   "DoubleSided": true
+  },
+  "Lamps": {
+   "Material": "Neon",
+   "Color": [
+    200,
+    120,
+    70
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Ring": {
+   "Material": "Neon",
+   "Color": [
+    200,
+    120,
+    70
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}
