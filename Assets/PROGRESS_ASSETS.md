@@ -3,6 +3,14 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Mid_Exchange built (branch `props`)
+**Done**
+- `Mid_Exchange` from `MIDTOWN_BUILDINGS.md` row 7 with the `_Midtown` kit, after the owner's picture. A rounded glass building with a 7 m lobby: open frames, marble piers on the front, real furniture (reception, lifts, sofas, plants, ring lamp). A light band runs all round over the lobby. Above it two floors of dark blue glass with a silver ring and a silver roof edge. The lobby is in `build.py`, because the kit's `lobby()` only fits square towers.
+**Tested**
+- Factory build: RESULT PASS, 3,546 of 5,000 triangles. On the first try a plant stood outside the curved floor (loose-piece STOP), so it was moved in. Look render checked. Not tested in Roblox.
+**Problems**
+- The light band is soft silver-blue as the list says; the picture's is warm.
+
 ## 2026-12-26 — Mid_Twin built (branch `props`)
 **Done**
 - `Mid_Twin` from `MIDTOWN_BUILDINGS.md` row 5 with the `_Midtown` kit, after the owner's picture. Two rounded glass towers, each 16.80 x 16.80 x 64.4 m, 19.60 m apart. Each has a bronze glass lobby with real furniture, 16 floors with lit windows from `Mid_Sheet`, silver lines and rings. Two curved glass bridges, undersides at 24 and 46 m. Each tower is built in the middle and then moved to x = -18.2 and 18.2; the bridges are made of quads in `build.py`.

@@ -1,0 +1,5 @@
+{"name": "Mid_Exchange", "notes": "Midtown exchange: low rounded building, high glass lobby with marble piers and real furniture, light band all round, two floors of dark blue glass with silver rings", "kind": "hard",
+ "size_m": [33.60, 23.52, 19.60], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "outside", "collision": "box"}, {"name": "Rooms", "material": "rooms", "collision": "none"}, {"name": "Trim_Light", "material": "light", "collision": "none", "neon": true}],
+ "materials": {"outside": {"texture": "Mid_Sheet.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "rooms": {"texture": "Room_Sheet.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "light": {"colour": [0.471, 0.647, 0.784]}},
+ "triangles": 5000, "lod_triangles": null, "variants": 1, "tags": [], "approved": true}

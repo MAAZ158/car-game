@@ -21,7 +21,7 @@ Written by the owner's map Claude, 26 Dec 2026. The owner approved the style wit
 | 4 ✔ | `Mid_Step` | 16.80 x 16.80 x 70.0, three steps getting narrower, glass railing on each terrace | 4,000 | 11 |
 | 5 ✔ | `Mid_Twin` | 53.20 x 16.80 x 64.4: two towers, each 16.80 wide, 19.60 free between them; two curved glass bridges, undersides at 24 and 46 | 7,000 | 2 |
 | 6 | `Mid_Gate` | 33.60 x 16.80 x 42.0; passage in the middle for a road, 11.20 wide and 11.20 high, straight through | 5,000 | 1 |
-| 7 | `Mid_Exchange` | 33.60 x 23.52 x 19.6, rounded, a light band all round | 5,000 | 1 |
+| 7 ✔ | `Mid_Exchange` | 33.60 x 23.52 x 19.6, rounded, a light band all round | 5,000 | 1 |
 | 8 | `Mid_SkyTower` | round, 24.08 across, 100.8 high; glass viewing deck near the top, helipad on the roof, no helicopter | 7,000 | 1 |
 
 - The sizes are the largest footprint, canopies included.
