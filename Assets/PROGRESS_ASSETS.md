@@ -3,6 +3,14 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Tekko_PipeRack built, the first Tekko model (branch `props`)
+**Done**
+- `Tekko_PipeRack` from `TEKKO_BUILDINGS.md` row 5, after the owner's picture, built with `quick.py` (a frame with pipes, no rooms). Four coloured pipes on saddles, rusty posts, a walkway with a yellow railing, warm lamps. V1 has one frame in the middle; V2 spans a street with a tower at each end, 10.60 m free below and 17.94 m between the legs.
+**Tested**
+- Factory build: RESULT PASS, V1 894 of 900 and V2 1,282 of 1,300 triangles, precise collision. Fixes on the way: the pipes floated (loose-piece STOP), so they now rest on saddles and on each other; flanges and one V2 post frame came out for the limits. Look render checked. Not tested in Roblox.
+**Problems**
+- **List conflict, for the map Claude:** V1 and V2 can't join each other. V1 is only 11.20 m high, so its pipes can't sit above V2's 10.60 m clearance. Each version joins itself; the pipes are 1.5 m lower in V1. The shared `Tekko_Sheet` doesn't exist yet, so this prop has its own colour texture.
+
 ## 2026-12-26 — Mid_Slab built (branch `props`)
 **Done**
 - `Mid_Slab` from `MIDTOWN_BUILDINGS.md` row 2 with the `_Midtown` kit, after the owner's picture. A tall slim rounded glass tower with 42 vertical silver fins up past the roof, a line at every floor and 14 floors of lit windows. The 6 m lobby has bronze frames, marble piers and real furniture. The lobby code comes from `Mid_Exchange`, sized for this tower.
