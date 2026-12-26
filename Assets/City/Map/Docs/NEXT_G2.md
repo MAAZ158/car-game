@@ -2,7 +2,7 @@
 
 Written by the owner's map Claude, 26 Dec 2026. **Only when the owner says the phone test of G1 was good.** Rules as in `NEXT.md` (G1). Backup `2026-12-26_G2_before.rbxm`.
 
-1. Import again if `GinKit` has got new models (`Gin_Street_V1` lamp, `_V2` planter with gold tree, `_V3` fountain, `_V4` cafe): the build uses them by itself instead of the plain ones.
+1. Import again if `GinKit` has got new models (`Gin_Lamp`, `Gin_Tree`, `Gin_Fountain`, `Gin_Cafe`): the build uses them by itself instead of the plain ones.
 2. `BuildGinmon.luau` with `RADIUS = math.huge`. In my test: 278 buildings, 166 lamps, 56 planters, 2,120 plain parts, tallest foundation 2.6.
 3. Guard rails and kerbs in the two mouths of the hotel's forecourt (x -684 and -540, z about 2,355 to 2,375) and in the car park's drive (x -1300, same z): take out only the pieces inside the mouths, list them.
 

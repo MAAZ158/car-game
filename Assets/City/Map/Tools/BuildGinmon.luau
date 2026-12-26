@@ -1,8 +1,8 @@
 --!nocheck
 -- G2/G3: Ginmon, the premium district. Run in EDIT mode in CarGame_MapV2. Reads ServerStorage.MapV2Data.Ginmon (Data/ginmon.json as text); buildings come
 -- from ServerStorage.GinKit, the car park from CityKit. Streets and terrain are not changed. A rerun replaces everything it made.
--- Lamps, planters, arcade, fountain, carpets and paving are plain parts until the models exist: GinKit.Gin_Street_V1 (lamp), _V2 (planter with tree),
--- _V3 (fountain) and _V4 (cafe) are used as soon as they are in the kit.
+-- Lamps, planters, arcade, fountain, carpets and paving are plain parts until the models exist: GinKit.Gin_Lamp, Gin_Tree (planter with gold tree),
+-- Gin_Fountain and Gin_Cafe are used as soon as they are in the kit.
 local RADIUS = 430 -- around Ginmon Crossing: 430 = the test street, math.huge = the whole district
 assert(game.PlaceId == 101347881120570, "BuildGinmon: wrong place, only CarGame_MapV2 (101347881120570)")
 local CS, H, store = game:GetService("CollectionService"), game:GetService("HttpService"), game:GetService("ServerStorage")
@@ -178,7 +178,7 @@ for _, l in D.lamps do
 		continue
 	end
 	made.lamps += 1
-	if not place("Gin_Street_V1", cf) then
+	if not place("Gin_Lamp", cf) then
 		cylinder("LampFoot", 1.5, 1.6, at, BRONZE, M.Metal)
 		cylinder("LampPole", 0.55, 17, at, BRONZE, M.Metal, { CanCollide = false })
 		part("LampArm", Vector3.new(6.4, 0.4, 0.4), cf * CFrame.new(0, 16.6, 0), BRONZE, M.Metal, GHOST)
@@ -192,7 +192,7 @@ for _, l in D.lamps do
 	end
 end
 
--- 4. Marble planters; the gold tree comes with Gin_Street_V2
+-- 4. Marble planters; the gold tree comes with Gin_Tree
 local function planter(x: number, z: number, look: Vector3)
 	local at = Vector3.new(x, ground(x, z), z)
 	local cf = CFrame.lookAt(at, at + look)
@@ -200,7 +200,7 @@ local function planter(x: number, z: number, look: Vector3)
 		return
 	end
 	made.planters += 1
-	if not place("Gin_Street_V2", cf) then
+	if not place("Gin_Tree", cf) then
 		part("Planter", Vector3.new(7.1, 2.5, 7.1), cf * CFrame.new(0, 1.35, 0), MARBLE, M.Marble)
 		part("PlanterGlow", Vector3.new(6.8, 0.2, 6.8), cf * CFrame.new(0, 0.05, 0), GOLD, M.Neon, GHOST)
 		part("Hedge", Vector3.new(6, 1.4, 6), cf * CFrame.new(0, 3, 0), Color3.fromRGB(58, 92, 50), M.Grass, GHOST)
@@ -262,7 +262,7 @@ local function highest(x0: number, z0: number, x1: number, z1: number): number
 	return y
 end
 local function fountain(at: Vector3)
-	if place("Gin_Street_V3", CFrame.new(at)) then
+	if place("Gin_Fountain", CFrame.new(at)) then
 		return
 	end
 	cylinder("FountainRim", 22, 2.2, at, MARBLE, M.Marble)
@@ -336,7 +336,7 @@ if near(G.c[1], G.c[2]) then
 		local p = Vector3.new(G.c[1], y + 0.2, G.c[2]) + out * 21
 		place("Street_Bench_Wood", CFrame.lookAt(p, p - out))
 	end
-	place("Gin_Street_V4", CFrame.lookAt(Vector3.new(G.cafe[1], y, G.cafe[2]), Vector3.new(G.cafe[1] + G.cafe[3], y, G.cafe[2] + G.cafe[4])))
+	place("Gin_Cafe", CFrame.lookAt(Vector3.new(G.cafe[1], y, G.cafe[2]), Vector3.new(G.cafe[1] + G.cafe[3], y, G.cafe[2] + G.cafe[4])))
 end
 
 -- 8. Drive of the car park
