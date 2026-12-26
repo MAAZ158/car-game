@@ -3,6 +3,31 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — G3: last corrections for Ginmon (branch `map-v2`)
+- **Before:** the owner confirmed the save of G2. Backup: `2026-12-26_G3_before.rbxm` (`City`, no terrain). `Ginmon_Terrain_before` kept.
+- **Built:** new `ginmon.json` in `MapV2Data.Ginmon`; `BuildGinmon.luau`: 276 buildings, 157 lamps, 52 trees, 54 gold wall panels, 1,294 plain parts, nothing missing. Blocked: only two lamps on the road, (-818, 1042) and (-805, 1115), left out.
+- **Changed in `BuildGinmon.luau`, please keep:**
+  1. **Waits after terrain changes.** Raycasts see changed terrain only about 3 frames later. Without a wait, a rerun measured the heights on the ground of the run before, and the earth on the roundabout came back. Now 0.5 s after the paste and after every cutting pass; two runs in a row give the same heights.
+  2. **Earth on the roundabout:** cut every 4 studs in four passes, each a little deeper into the thickness of the road. With 3 x 3 cuts per road piece strips up to 2.1 high stayed.
+  3. **`GardenStep`:** there was a ditch 4 wide and 1.2 deep between the lawn and the east pavement; a marble strip at lawn height closes it.
+
+| Check | Result |
+|---|---|
+| Wall panels | PASS, three looked at from close: they face outwards, pattern not visibly stretched. All 54 lie 0.3 in front of the wall, the frame covers that; nothing stands in front of them. No flicker seen in still pictures |
+| Shop fronts | 15 of 276 still more than 1 above the ground 7 in front (47 before); five looked at, level with their strip. List below |
+| Strip to pavement | No trench: dips of 0.6 to 1.2 at 18 shops, the deepest at the car park |
+| Roundabout | PASS: no earth on it (0 of 3,564 points), no hole beside it. Kaze at 40: two laps, one each way, without a bump. An earlier lap had one jolt at (-864, 1198) after swerving 5.7 off the line; the road has no step there and it didn't come back. Both new buildings clear of the road |
+| Garden's east edge | PASS after the marble strip: 0.2 |
+| Hand changes | PASS: blue sign at (-948, 1384), the three guard rails are still out |
+| Holes | PASS: none under a foundation, nothing into the tunnel. Ground beside buildings at most 2.6 lower than before |
+| Frame rate at night | **Not measured:** Studio was in the background (held at 15). Ginmon Dori draws about the same as in G2 (517 draw calls, 704,000 triangles at level 21; G2: 501 and 699,000), which ran at 60 |
+
+- **Fronts more than 1 above:** PanelTower (-431, 1610) 2.6; Flagship (-1334, 1262) 2.2; PanelTower (-1394, 1598) 2.2; Flagship (-1148, 2425) 2.2; Salon (-490, 2266) 1.6; PanelTower (-1043, 2415) 1.3; PanelTower (-441, 2262) 1.3; 1.1 to 1.2: Flagship (-394, 2522), PanelTower (-1439, 1266), Salon (-1338, 2290), Salon (-1390, 1258), Flagship (-400, 2409), car park (-1300, 2470), Flagship (-388, 2680), Flagship (-886, 1471).
+- **Seen:** old earth still lies on the green island of the roundabout in three patches. Not asked for, left as it is.
+- **Not tested:** phone, driving by hand.
+- **Previews:** `Assets/Previews/2026-12-26_ginmon-g3/` 01–03.
+- **Next:** the owner saves; phone test with `TestSave` on.
+
 ## 2026-12-26 — G2: the whole of Ginmon (branch `map-v2`). **For the map Claude: four buildings of the layout stood on the roundabout**
 - **Before:** the owner confirmed the save. Backups: `2026-12-26_G2_before.rbxm` (`City`) and the terrain of the box in `ServerStorage.Ginmon_Terrain_before` (its corner in cells: -380, -3, 260).
 - **Built:** 274 of 278 buildings, 160 lamps, 55 trees, 8 roof pieces, 2 fountains, 2 cafes, 795 plain parts, 2,205 pavement and kerb parts pale, nothing missing, tallest foundation 3.3.
@@ -34,7 +59,7 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 
 ## 2026-12-26 — Phone test of G1, Ginmon's test street (branch `map-v2`): good, nothing to fix
 - **Result (owner):** the phone test was great.
-- **Test save:** `TestSave` was already false in the open place and in the file when the owner reported back, and this session had not turned it on for this test. So it is not known whether the published version ran with the test save or with real saves; the owner is asked.
+- **Test save:** it was on in the published version: the owner had the $10 million and the 16 cars. So no real save was used. When the owner reported back, `TestSave` was already false again in the open place.
 - **Next:** the owner saves; then `NEXT_G2.md`.
 
 ## 2026-12-26 — G1: Ginmon's test street (branch `map-v2`). **For the map Claude: some shop floors are high, see below**

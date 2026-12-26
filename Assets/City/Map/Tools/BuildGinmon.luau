@@ -111,23 +111,27 @@ end
 local before = store:FindFirstChild("Ginmon_Terrain_before")
 if before then
 	workspace.Terrain:PasteRegion(before, Vector3int16.new(-380, -3, 260), true)
+	task.wait(0.5) -- raycasts see changed terrain only some frames later
 end
 -- Old earth on the roundabout north of Market Street
 local ring = 0
-for _, p in workspace.City:GetDescendants() do
-	if p:IsA("Part") and p:GetAttribute("Drive") and p.CFrame.UpVector.Y > 0.9 and (p.Position - Vector3.new(-950, p.Position.Y, 1108)).Magnitude < 150 then
-		local t = p.CFrame * CFrame.new(0, p.Size.Y / 2, 0)
-		for _, u in { -0.45, 0, 0.45 } do
-			for _, v in { -0.45, 0, 0.45 } do
-				local at = t * Vector3.new(u * p.Size.X, 0, v * p.Size.Z)
-				local hit = workspace:Raycast(at + Vector3.new(0, 12, 0), Vector3.new(0, -11.95, 0), terrain)
-				if hit then
-					workspace.Terrain:FillBlock(CFrame.new(at + Vector3.new(0, 4, 0)) * t.Rotation, Vector3.new(math.min(p.Size.X, 10), 8, math.min(p.Size.Z, 10)), M.Air)
-					ring += 1
+for pass = 0, 3 do -- terrain comes in steps of 4, so where earth is left the next pass cuts a little deeper into the thickness of the road
+	for _, p in workspace.City:GetDescendants() do
+		if p:IsA("Part") and p:GetAttribute("Drive") and p.CFrame.UpVector.Y > 0.9 and (p.Position - Vector3.new(-950, p.Position.Y, 1108)).Magnitude < 150 then
+			local t = p.CFrame * CFrame.new(0, p.Size.Y / 2, 0)
+			local nu, nv = math.ceil(p.Size.X / 4), math.ceil(p.Size.Z / 4)
+			for i = 0, nu do
+				for k = 0, nv do
+					local at = t * Vector3.new((i / nu - 0.5) * 0.98 * p.Size.X, 0, (k / nv - 0.5) * 0.98 * p.Size.Z)
+					if workspace:Raycast(at + Vector3.new(0, 12, 0), Vector3.new(0, -11.98, 0), terrain) then
+						workspace.Terrain:FillBlock(CFrame.new(at + Vector3.new(0, 4 - pass, 0)) * t.Rotation, Vector3.new(6, 9, 6), M.Air)
+						ring += 1
+					end
 				end
 			end
 		end
 	end
+	task.wait(0.5)
 end
 
 -- 0. Pale stone instead of grey: Limestone is used nowhere else in this map's terrain, so its colour is free (Concrete has 3 cells beside the mountain road at 3714, -2400)
@@ -478,6 +482,7 @@ if near(G.c[1], G.c[2]) then
 	local y = highest(x0, z0, x1, z1) + 0.1
 	workspace.Terrain:FillBlock(CFrame.new((x0 + x1) / 2, y + 0.5, (z0 + z1) / 2), Vector3.new(x1 - x0 - 6, 7, z1 - z0 - 6), M.Air) -- nothing shows through from far away
 	slab("Lawn", x0, z0, x1, z1, y, Color3.fromRGB(74, 108, 60), M.Grass)
+	slab("GardenStep", x1, z0, x1 + 5.2, z1, y, STONE, M.Marble) -- closes the ditch between lawn and pavement
 	slab("Path", x0, G.c[2] - 6, x1, G.c[2] + 6, y + 0.12, STONE, M.Marble)
 	slab("Path", G.c[1] - 6, z0, G.c[1] + 6, z1, y + 0.12, STONE, M.Marble)
 	cylinder("Round", 52, 0.2, Vector3.new(G.c[1], y, G.c[2]), STONE, M.Marble)

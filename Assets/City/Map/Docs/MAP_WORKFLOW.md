@@ -256,6 +256,7 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 | N1 | `shinbaya_lanes.json` | 30 lanes and 5 paved courtyards between the buildings of Shinbaya, ramps at all 60 mouths | mouths at most 13%, all drives pass; two glass towers narrow a lane |
 | N2, N3 | `shinbaya_places.json` | 39 models imported (`ServerStorage.CityKit`); garage, courts, store, night market, drift yard, garden, car park, wall and roof pieces placed | all checks pass; store moved clear of the elevated road, two towers moved off the lanes, 146 kerbs (`FixShinbayaLaneSides.luau`, run between lanes and places) |
 | N4 | `shinbaya_rail.json` | Elevated railway (3,764 long) with one station and a train that runs on every player's device (`RailTrain.client.luau`); four corner buildings out | all checks pass; two pillars touch a building a little |
+| G1 to G3 | `ginmon.json` | Ginmon: 276 premium buildings (`ServerStorage.GinKit`), hotel, theatre, car park, garden, glass roof, gold wall panels, pale paving; the script pastes `Ginmon_Terrain_before` back first; rooms hidden far away (`GinRooms.client.luau`) | roundabout and drives pass; 15 shop fronts more than 1 above the pavement; phone test of G1 good, of G2 and G3 open |
 
 ### M4b results
 Data v5.4: two temple courts (`M001`, `M011`) on level terraces, and `M008`'s shortcut now clear of D36's pad. 131,706 parts. The court wall stood
