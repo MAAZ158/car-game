@@ -27,6 +27,30 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-26 — Two new cars: Fujin (Super) and Shiden (Hyper) (branch `cars-in-game`, task cars-fujin-shiden)
+**Done** (CarGame_MapV2 only, nothing published)
+- Uploaded 2 models and 8 paint maps (same owner as before); ids in `tools/CarAssets.luau`. `ImportCar` passed all checks on the first run for both (40 parts each); no check changed.
+- `BuildCars` built only these two. The Aurex Zenith template is removed: 18 cars. Backups: `2026-12-26_cars-fujin-shiden_before.rbxm` and `_after.rbxm`.
+- No tuning needed, `SEAT_X` stays as it was.
+
+**Tested** (solo, test save in memory only; off again and not committed)
+- **Real keys, flat plate:** spawn, drive, steer, brake, reverse. No body part moves out of place, tyres on the ground, no grey or untextured part. Lowest trim of the Shiden 0.16 above the ground; on the Fujin nothing hangs lower than its rims.
+- **Paint:** changes body, both doors and tailgate, nothing else, and goes back.
+- **Night:** head and tail lamps glow on both.
+- **Driver in the Shiden:** head and hair under the roof and inside the side windows, hat and shoulder pet hidden, no leg or shoe below the car. After getting out both are back.
+- **Driver in the Fujin:** hat visible and inside the roof.
+- **Road edge in Ginmon** (`ginmon_back`, 1.1 high), with the Kaze as comparison: off it and back on at 35 (scripted steering), and up it from a standstill with the real W key. None got stuck.
+- **Test save:** 18 different cars, no Aurex Zenith.
+
+**Seen, not changed**
+- **A car standing with its nose right against the 1.4 high edge of `ginmon_dori`** (about (-885, 1583)) can't climb it from a standstill. All three do this, the Kaze too. Backing out works (tried with Kaze and Shiden).
+- **Red suspension springs** show through windscreen and rear window from above, in the new cars and in Kurokami and Kitsune.
+- **Fujin:** the flag on the test avatar's hat pokes through the roof and the shoulder pet through the door, as in the other low cars.
+
+**Not tested:** phones, driving in the city by hand, other avatars.
+
+**Next:** the owner saves the place and doesn't publish. Previews: `Assets/Previews/2026-12-26_cars-fujin-shiden/` 01–05.
+
 ## 2026-12-26 — Phone test with all 17 cars (branch `cars-in-game`, task cars-phone-test): good
 **Result (owner):** "test over and it was good". No problems named; no details per car and no frame rate given.
 
