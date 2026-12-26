@@ -23,7 +23,7 @@ Written by the owner's map Claude, 25 Dec 2026. The owner approved the style wit
 | 8 ✔ | `Gin_Department` | 36.40 x 19.60 x 22.4 | 10,000 | 2 |
 | 9 ✔ | `Gin_Hotel` | 56.00 x 22.40 x 29.1 | 12,000 | 1 |
 | 10 ✔ | `Gin_Theatre` | 36.40 x 25.20 x 16.8 | 8,000 | 1 |
-| 11 | `Gin_Arcade` | **new use and size, 26 Dec:** glass roof over a street, cars drive through. Piece 11.76 wide x 11.20 long x 9.8 high, repeats along y, open at both ends, no floor. Columns only at the outer edges (x at least 5.5 from the middle), at y -5.6, 0; free height under the roof at least 6.5. Glass as its own part `Glass`. Only the columns have collision | 900 | 8 |
+| 11 | `Gin_Arcade` | **new use and size, 26 Dec:** glass roof over a street, cars drive through. Piece 11.76 wide x 11.20 long x 9.8 high, repeats along y, open at both ends, no floor. Two variants: **V1** with two columns at the front end only (y -5.6), **V2** (the last piece of the row) with four, one in every corner. Columns only at the outer edges (x at least 5.5 from the middle), none in between; arched roof and ring lamp as in the owner's picture, the lamp's lowest point at least 6.5 above the ground; free height under the roof at least 6.5. Glass as its own part `Glass`. Only the columns have collision | 900 | 8 |
 | 12 | `Gin_Street` | variants: V1 double lamp 5.6 high; V2 marble planter 2.0 x 2.0 x 0.7 with a gold ginkgo, 6.5 high in all; V3 fountain 6.0 across, 2.6 high; V4 garden cafe 11.20 x 7.84 x 5.0 | 250 / 600 / 900 / 700 | 60 / 70 / 2 / 1 |
 
 `Gin_Street`: the tree (`Leaves`, gold) and the lanterns (`Lamps`, Neon 200, 120, 70) are their own parts. V1 and V2 stand many times: keep them light.
