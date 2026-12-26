@@ -3,6 +3,43 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Tekko Yard T2: refinery, oil tanks, truck depot, lorry park (branch `map-v2`). **For the map Claude: changes in `BuildTekko.luau`, please keep**
+- **Before:** the owner confirmed the save. Backup: `2026-12-27_T2_before.rbxm` (`City`). `TestSave` was off.
+- **Built (`PARTS = { 1, 2 }`):** 41 big pieces, 10 trees, 119 lamps (1 left out, on the rails), 153 fence pieces, 2,158 plain parts; nothing missing, nothing blocked.
+- **Kerbs opened** at the lorry lane's south end, around (-2750, 3112): 6 pieces, originals in `ServerStorage.Tekko_Removed`.
+- **Ground colour:** `Concrete` is now (92, 86, 79), as in your script. Only 3 terrain cells outside Tekko use it: (3698, 198, -2354), (3714, 202, -2402), (3726, 198, -2350).
+- **Changed in `BuildTekko.luau`:**
+  1. **Pipelines didn't meet.** Each piece took its own height. Pieces that touch, also round a corner, now share one; V1 is raised by 5 (it is 40 high, V2 45). New `PipeCorner` with a roof where two lines meet at (-3621, 2830) and (-3300, 2990).
+  2. **Lorries** stood up to 1.3 in the air or 0.7 in the ground. They now stand on their axles and move up to 4 along their length to find the flattest place.
+  3. **Oil tank foundations** narrower (1 wider than the tank instead of 5): some gaps were about 5, less than a car. Now at least 9.8.
+  4. **Two own lanes** (`YARD_LANES`), because Roblox makes flat ground in steps of 2, which jolt: `tekko_lorry_lane` (15 wide, x -2746, z 2893 to 3113) and `tekko_tank_lane` (10 wide, (-3466, 2979) to (-3459, 3167)). Fences and lamps keep off them; one fence piece at (-3468, 2993) is gone.
+  5. **Lane ends:** the search for the street started at a fixed height and missed higher streets; it now starts from the local ground.
+  6. **`FuelRamp`:** a concrete ramp over the 2-stud ledge north of the fuel stop.
+
+| Check | Result |
+|---|---|
+| Part 1 again, Kaze at 45, steered by a script | PASS: hall lane jolt 0.4, crossing 0.3, no ground through any lane |
+| Ground by day and night | Dark and worn, not black. **Steps of 2 remain in the yards away from the lanes** |
+| Main street under both pipelines, at 45 | PASS: jolt 0.3, nothing touched |
+| Lorry park, at 45 | PASS both ways: jolt 0.8 and 1.2. Round the fuel stop 1.6 (8.1 before the ramp) |
+| Between the oil tanks | Lane at 45: jolt 2.0 and 1.9; once it brushed a tank and a fence end when the script cut the bend. Weaving at 30: west half jolt 2.2, nothing touched; east half jolt 4.5, brushed two tanks, not stopped. Tight there: gaps 9.8 to 11.2, the car is 7.15 wide |
+| Invisible walls | None met on any of these drives |
+| Level crossing | PASS: rails right across, 0.14 above the road |
+| Workshop | PASS: in and out of all three doors at 20, jolt 1.0 to 4.5. Furniture shows at 300, the warm block at 420 |
+| Lorries | PASS: wheels on the ground, none in another, none on a road |
+| Pipelines | PASS: they meet, no leg on a road, at least 36.6 free over the street |
+| Frame rate at night, Studio in front | 60 at level 3 and level 21: middle of the main street, lorry park, tank yard. The first look at the tank yard at level 21 gave 24 (worst 86 ms); three more right after gave 60 |
+| Lamps | PASS: all 273 lamp pieces off by day, on at night. 12 lights stay on by day: 9 in the hall and at the furnace, 3 in the workshop |
+| Spawn points | (-2419, 2927) is free. At (-3347, 2648) a street lamp stands 12 away, about 7 from the pad's edge; left |
+
+- **Known:** the halls at (-2962, 2750) and (-2560, 2760) stand on a slope: foundation up to 4.7 high on one side, ground up to 3.8 higher on the other. Old city streets have edges up to 2.2 high beside the yards.
+- **Not tested:** phone, a person driving, more than one player.
+- **Previews:** `Assets/Previews/2026-12-27_tekko-t2/` 01–06.
+- **Next:** phone test; `TestSave` is on in the open place for it, checked in a playtest after the last build ($10,000,000, 18 cars).
+
+## 2026-12-27 — Phone test of Tekko T1 (branch `map-v2`): good
+- **Result (owner):** good, nothing to fix. `TestSave` was off again and the place saved before T2.
+
 ## 2026-12-27 — Tekko Yard T1: steelworks, steel yard, main street (branch `map-v2`). **For the map Claude: changes in both scripts, please keep**
 - **Before:** the owner confirmed the save. Backup: `2026-12-26_T1_before.rbxm` (`City`). `TestSave` was off.
 - **Upload:** 23 models and 27 pictures (private, same account), also those for the later parts; ids in `ImportTekkoKit.luau`. Kit: 27 models, all sizes as in `SIZE`. Still without id: `Tekko_ScrapCrane`, `Tekko_Diner` (not on `props` yet).

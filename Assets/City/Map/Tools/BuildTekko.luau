@@ -195,7 +195,7 @@ local function toRoad(from, dir, side, w) -- how far it is to the road, over the
 	for _, u in { -0.49, -0.25, 0, 0.25, 0.49 } do
 		for d = 0, 10, 0.25 do
 			local q = from + dir * d + side * (u * w)
-			local s = workspace:Raycast(Vector3.new(q.X, 22, q.Z), up * -8, solid)
+			local s = workspace:Raycast(Vector3.new(q.X, ground(q.X, q.Z) + 4, q.Z), up * -8, solid)
 			if s and s.Instance:GetAttribute("RoadId") and s.Instance.Parent.Name ~= "JunctionProps" then
 				far = math.max(far, d)
 				break
@@ -255,7 +255,12 @@ local function street(name, P, w, fixed)
 	-- a street may slope across the mouth: there the lane tilts with it (roll > 0: the right side is higher) and gets level again further in
 	local function meet(i, j, forward)
 		local p, side = V[i] + (V[i] - V[j]).Unit * 0.7, forward:Cross(up) * (w * 0.4)
-		local a, b = ground(p.X - side.X, p.Z - side.Z), ground(p.X + side.X, p.Z + side.Z)
+		local function top(q) -- the street itself, also where it lies more than 3 above the terrain
+			local g = ground(q.X, q.Z)
+			local hit = workspace:Raycast(Vector3.new(q.X, g + 6, q.Z), up * -8, solid)
+			return if isRoad(hit) then hit.Position.Y else g
+		end
+		local a, b = top(p - side), top(p + side)
 		return (a + b) / 2 + 0.08, math.atan((b - a) / (w * 0.8))
 	end
 	local y1, roll1 = meet(1, 2, (V[2] - V[1]).Unit)
@@ -420,7 +425,8 @@ local function foot(kind, cf, low, high)
 		air(cf * CFrame.new(0, (high - cf.Y) / 2 + 1.5, 0), Vector3.new(s[1] - 2, high - cf.Y + 3, s[2] - 2))
 	end
 	if ROUND[kind] then
-		cylinder("Foot", s[1] + 5, h, cf.Position - up * h, CONCRETE, M.Concrete)
+		cylinder("Foot", s[1] + (if kind == "Tank" then 1 else 5), h, -- slim under the oil tanks: cars weave between them
+			 cf.Position - up * h, CONCRETE, M.Concrete)
 	else
 		part("Foot", Vector3.new(s[1] + 5, h, s[2] + 5), cf * CFrame.new(0, -h / 2, 0), CONCRETE, M.Concrete)
 	end
@@ -522,7 +528,29 @@ local function lying(kind, names, len)
 	end
 end
 lying("Stack", { "Tekko_CarStack_V1", "Tekko_CarStack_V2", "Tekko_CarStack_V2", "Tekko_CarStack_V3" }, 14)
-lying("Truck", { "Tekko_Truck_V1", "Tekko_Truck_V2", "Tekko_Truck_V3" }, 40)
+function BUILD.Truck(x, z, a) -- stands on its axles: the front one at -15.7 along local X, the middle of the two at the back at 9.9
+	local best, off = nil, math.huge
+	for _, shift in { 0, -2, 2, -4, 4 } do -- up to 4 along its own length, to where all wheels stand best
+		local flat = CFrame.new(x, 0, z) * CFrame.Angles(0, math.rad(a), 0) * CFrame.new(shift, 0, 0)
+		local function axle(u)
+			local l, r = flat * Vector3.new(u, 0, -3.5), flat * Vector3.new(u, 0, 3.5)
+			return flat * Vector3.new(u, 0, 0) + up * (ground(l.X, l.Z) + ground(r.X, r.Z)) / 2
+		end
+		local p, q = axle(-15.7), axle(9.9)
+		local cf = CFrame.lookAt(p, q) * CFrame.new(0, 0, -15.7) * CFrame.Angles(0, math.pi / 2, 0)
+		local worst = 0
+		for _, u in { -15.7, 7.8, 12 } do
+			for _, v in { -3.5, 3.5 } do
+				local w = cf * Vector3.new(u, 0, v)
+				worst = math.max(worst, math.abs(w.Y - ground(w.X, w.Z)))
+			end
+		end
+		if worst < off - 0.1 then
+			best, off = cf, worst
+		end
+	end
+	place("Tekko_Truck_V" .. rng:NextInteger(1, 3), best)
+end
 function BUILD.Cube(x, z, a)
 	local cf = tiltAt(x, z, a, 24)
 	for i = -1, 1 do
@@ -562,6 +590,15 @@ function BUILD.Big(kind, x, z, a)
 		part("TowerBeacon", Vector3.one * 2, cf * CFrame.new(0, 110, 0), BEACON, M.Neon, GHOST)
 	elseif kind == "Fuel" then
 		foot(kind, cf, low, high)
+		for _, v in { -1, 1 } do -- the ground beside it is a step higher or lower: a ramp over the whole length
+			local out = cf * Vector3.new(0, 0, v * (d / 2 + 6.5))
+			local rise = ground(out.X, out.Z) - cf.Y
+			if rise > 0.8 and rise < 4 then
+				local a, b = cf * Vector3.new(0, 0, v * (d / 2 - 7.5)), out + up * (rise + 0.05)
+				local r = CFrame.lookAt((a + b) / 2, b)
+				part("FuelRamp", Vector3.new(w + 5, 1, (b - a).Magnitude), r * CFrame.new(0, -0.5, 0), CONCRETE, M.Concrete)
+			end
+		end
 		part("FuelRoof", Vector3.new(80, 2.6, 44), cf * CFrame.new(0, 21.3, 0), WHITE, M.Metal)
 		part("FuelBand", Vector3.new(80.4, 0.7, 44.4), cf * CFrame.new(0, 21.3, 0), RED, M.Metal, GHOST)
 		for _, u in { -26, 0, 26 } do
@@ -649,10 +686,27 @@ task.wait(0.5)
 if hallY then
 	street("tekko_hall_lane", H.lane, 30, { H.x0, H.x1, hallY + 0.08 })
 end
-for _, s in D.streets do
-	if wanted[s[1]] then
-		street(s[2], s[4], s[3])
+-- Flat terrain only comes in steps of 2, and the yards lie on several of them: through the two yards made for driving goes a lane, flush with the streets
+local YARD_LANES = {
+	{ 2, "tekko_lorry_lane", 15, { { -2746, 2893 }, { -2746, 3113 } } },
+	{ 2, "tekko_tank_lane", 10, { { -3466, 2979 }, { -3464, 3022 }, { -3471, 3050 }, { -3460, 3078 }, { -3458, 3102 }, { -3459, 3167 } } },
+}
+for _, list in { D.streets, YARD_LANES } do
+	for _, s in list do
+		if wanted[s[1]] then
+			street(s[2], s[4], s[3])
+		end
 	end
+end
+local own = RaycastParams.new()
+own.FilterType, own.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { root }
+local function onLane(a, b) -- does the line from a to b cross one of our own streets?
+	for t = 0, 1, 0.1 do
+		if isRoad(workspace:Raycast(a:Lerp(b, t) + up * 6, up * -12, own)) then
+			return true
+		end
+	end
+	return false
 end
 for _, q in D.items do
 	if wanted[q[1]] and BUILD[q[2]] then
@@ -662,16 +716,21 @@ for _, q in D.items do
 end
 task.wait(0.5)
 
--- 4. Pipelines: the pieces of one line share one height, so the pipes meet
+-- 4. Pipelines: all pieces that touch, round corners too, share one height, so the pipes meet
 do
-	local groups, last = {}, nil
+	local groups, corners = {}, {}
 	for _, q in D.pipes do
-		if last and math.abs(last[5] - q[5]) < 1 and (Vector3.new(last[3], 0, last[4]) - Vector3.new(q[3], 0, q[4])).Magnitude < 73 then
-			table.insert(groups[#groups], q)
-		else
-			table.insert(groups, { q })
+		local mine = { q }
+		for i = #groups, 1, -1 do
+			for _, t in groups[i] do
+				if (Vector3.new(t[3], 0, t[4]) - Vector3.new(q[3], 0, q[4])).Magnitude < 73 then
+					table.move(groups[i], 1, #groups[i], #mine + 1, mine)
+					table.remove(groups, i)
+					break
+				end
+			end
 		end
-		last = q
+		table.insert(groups, mine)
 	end
 	for _, g in groups do
 		local y = -math.huge
@@ -679,9 +738,24 @@ do
 			local d = CFrame.Angles(0, math.rad(q[5]), 0).RightVector * (if q[2] == "Pipe_V2" then 34 else 0)
 			y = math.max(y, ground(q[3] + d.X, q[4] + d.Z), ground(q[3] - d.X, q[4] - d.Z))
 		end
+		for i, q in g do -- a box where two lines meet at a corner
+			for k = i + 1, #g do
+				local t = g[k]
+				if math.abs(math.sin(math.rad(q[5] - t[5]))) > 0.9 and (Vector3.new(t[3], 0, t[4]) - Vector3.new(q[3], 0, q[4])).Magnitude < 73 then
+					local alongX, alongZ = if math.abs(math.cos(math.rad(q[5]))) > 0.9 then q else t, if math.abs(math.cos(math.rad(q[5]))) > 0.9 then t else q
+					if wanted[q[1]] and not corners[alongX[4] .. "," .. alongZ[3]] then
+						corners[alongX[4] .. "," .. alongZ[3]] = true
+						local at = CFrame.new(alongZ[3], y + 39.5, alongX[4])
+						part("PipeCorner", Vector3.new(26, 9, 26), at, rgb(150, 92, 62), M.CorrodedMetal)
+						part("PipeCornerRoof", Vector3.new(28, 0.8, 28), at * CFrame.new(0, 4.9, 0), EDGE, M.CorrodedMetal)
+					end
+				end
+			end
+		end
 		for _, q in g do
 			if wanted[q[1]] then
 				local v2 = q[2] == "Pipe_V2"
+				local y = if v2 then y else y + 5 -- V1 is 40 high, V2 45
 				local cf = CFrame.new(q[3], y, q[4]) * CFrame.Angles(0, math.rad(q[5]), 0)
 				place(if v2 then "Tekko_PipeRack_V2" else "Tekko_PipeRack_V1", cf)
 				for _, u in if v2 then { -34, 34 } else { 0 } do -- feet down to the ground
@@ -832,7 +906,7 @@ for _, f in D.fences do
 	if wanted[f[1]] then
 		local a, b = Vector3.new(f[2], ground(f[2], f[3]), f[3]), Vector3.new(f[4], ground(f[4], f[5]), f[5])
 		local cf, len = CFrame.lookAt((a + b) / 2, b), (b - a).Magnitude
-		if not taken("fence", cf, Vector3.new(0.6, 6, len - 2)) then
+		if not onLane(a, b) and not taken("fence", cf, Vector3.new(0.6, 6, len - 2)) then
 			part("FenceMesh", Vector3.new(0.2, 7.4, len), cf * CFrame.new(0, 4.2, 0), rgb(138, 144, 152), M.DiamondPlate, { Transparency = 0.55 })
 			part("FenceRail", Vector3.new(0.35, 0.35, len), cf * CFrame.new(0, 8.1, 0), STEEL, M.Metal, GHOST)
 			for _, v in { -0.5, 0 } do
@@ -874,7 +948,7 @@ for _, l in D.lamps do
 		local at = Vector3.new(l[2], ground(l[2], l[3]), l[3])
 		local cf = CFrame.lookAt(at, at + Vector3.new(l[4], 0, l[5]))
 		local onTrack = math.abs(l[3] - D.track[3]) < 9 and l[2] > D.track[1] and l[2] < D.track[2]
-		if onTrack or onRoad("lamp", cf, 1.4, 1.4) or taken("lamp", cf, Vector3.new(1.4, 14, 1.4)) then
+		if onTrack or onLane(at, at) or onRoad("lamp", cf, 1.4, 1.4) or taken("lamp", cf, Vector3.new(1.4, 14, 1.4)) then
 			lampsOut += 1
 		elseif place("Streetlight_Single", cf) then
 			made.lamps += 1
