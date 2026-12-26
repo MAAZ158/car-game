@@ -8,7 +8,7 @@ local DriverPoseController = {}
 
 -- [TUNE] degrees about each joint's X axis. Roblox's own pose is hip 90, knee -90, the rest 0.
 -- Waist: + leans back. Hip: + lifts the thigh to the front. Knee: - bends the shin back down.
-local POSE = { Waist = 15, Neck = -15, LeftHip = 95, RightHip = 95, LeftKnee = -40, RightKnee = -40 }
+local POSE = { Waist = 15, Neck = -15, LeftHip = 105, RightHip = 105, LeftKnee = -20, RightKnee = -20 }
 
 local TURN = {}
 for name, degrees in POSE do

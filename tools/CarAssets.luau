@@ -24,4 +24,28 @@ return {
 		Door_FR = 132853229953624,
 		Tailgate = 106395671428221,
 	} },
+	KuroRyu = { model = 125219959820149, maps = {
+		Body_Paint = 83451519848409,
+		Door_FL = 75980234420388,
+		Door_FR = 97442550104707,
+		Tailgate = 105235641794517,
+	} },
+	KaminariGT = { model = 137884735145967, maps = {
+		Body_Paint = 93870518814695,
+		Door_FL = 115738047612663,
+		Door_FR = 135559490820387,
+		Tailgate = 70834655245945,
+	} },
+	OniR = { model = 92198246154569, maps = {
+		Body_Paint = 93902003822684,
+		Door_FL = 138027526736854,
+		Door_FR = 99877306270255,
+		Tailgate = 110107405450202,
+	} },
+	Shogin = { model = 86954448954640, maps = {
+		Body_Paint = 103068591410737,
+		Door_FL = 87303451727612,
+		Door_FR = 122135242068335,
+		Tailgate = 134856273719843,
+	} },
 }

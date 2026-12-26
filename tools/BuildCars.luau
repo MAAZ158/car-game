@@ -33,7 +33,7 @@ local STYLE = {
 -- Mesh cars (tools/CarSpecs.luau, imported by tools/ImportCar.luau). The driver sits on the modelled left-hand seat,
 -- behind the wheel (VehicleService applies SeatOffset to the SeatWeld), in the low pose of DriverPoseController, and
 -- lower in a low car, so head and hat stay under the roof.
-local HEAD_TOP = 3.0 -- [TUNE] head top above the DriveSeat in that pose, SeatOffset Y = 0 (calculated; 3.05 in Roblox's own pose)
+local HEAD_TOP = 2.9 -- [TUNE] head top above the DriveSeat in that pose, SeatOffset Y = 0 (measured 2.91; 3.05 in Roblox's own pose)
 local HAT = 0.4 -- [TUNE] room kept for hats
 local MAX_DOWN = 0.5 -- [TUNE] deepest seat: feet stay above the car's underside
 for id, spec in require(ServerStorage.Tools.CarSpecs:Clone()) do

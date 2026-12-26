@@ -27,6 +27,31 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-26 — The four Street cars and the low driving pose (branch `cars-in-game`, task cars-street)
+**Done** (CarGame_MapV2 only, nothing published)
+- Uploaded 4 models and 16 paint maps (same owner as the Stock cars); ids in `tools/CarAssets.luau`. `ImportCar` passed all checks on the first run for Kuro Ryū, Kaminari GT, Oni R and Shogin; no check changed.
+- `BuildCars` built the four and rebuilt the Kuro. The `VantaCoupe` template is removed. Backups: `2026-12-26_cars-street_before.rbxm` and `_after.rbxm`.
+- `HEAD_TOP` = **2.9** (measured 2.91 in the Kaze RS with the seat not lowered; was 3.0). Seats: Kuro 0.24 lower, Oni R 0.02 lower, the others not lowered.
+- Pose: hips 105 (was 95), knees -20 (was -40), one round of tuning. No joint bent the wrong way.
+
+**Tested** (test save in memory only; off again and not committed)
+- **The four cars, real keys, flat plate:** spawn, drive, steer, brake, reverse. No body part moves out of place, tyres on the ground, no grey or untextured part. Lowest part 0.20 / 0.28 / 0.21 / 0.21 above the ground (Kuro Ryū / Kaminari GT / Oni R / Shogin).
+- **Paint:** changes body, both doors and tailgate, nothing else, and goes back.
+- **Night:** head and tail lamps glow on all four.
+- **Pose in the Kuro:** no shoe under the sill, head under the roof, nothing through the bonnet. Gone after getting out. The other player's screen shows the same joint angles (2 players).
+- **City, scripted steering, five roads per car, about 90 s each:** Shinbaya kerbs at 28, the Ginmon road edge at 35, the sharpest bump in the road data (torii_lane) at 45, a 13% slope and the ring road ramp at 60. Neither car got stuck. Measured on the real underside of the mesh:
+  - Kuro: 0.27 into the road at most, only for a moment at the Ginmon road edge; nothing on the other four.
+  - Oni R: 0.57 at most, front lip, when driving off and back onto the road edge in Ginmon (about 1 stud high). 0.18 on a kerb, 0.27 on the bump, 0.15 on the slope, nothing on the ramp.
+- **2 players, 3 rams on a moving stolen Kuro (40), set up again each time:** 3 of 3 counted (HP 100 -> 70), two by projection and one by touch.
+
+**Seen**
+- The test avatar's long coat still hangs a little under the Kuro's sill, and the flag on its hat comes through the roof.
+- Oni R and Shogin are silver but look nearly white in the game's daylight; the Kaminari GT is white.
+
+**Not tested:** phones, driving in the city by hand.
+
+**Next:** the owner saves the place.
+
 ## 2026-12-26 — The three Stock cars: Kaze RS (new body), Shinobi, Kuro (branch `cars-in-game`, task cars-stock)
 **Done** (CarGame_MapV2 only, nothing published)
 - Uploaded 3 models and 14 paint maps (same owner as the old Kaze body); ids in `tools/CarAssets.luau`. `ImportCar` passed all its checks on the first run for all three, no check changed.
