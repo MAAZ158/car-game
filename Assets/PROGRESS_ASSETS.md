@@ -13,6 +13,13 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 - The list wins over the picture: 12 floors with a ring at every fourth (picture: every third), stone instead of glass at the back.
 - Glow tint for `Mid_Sheet` must be white, not the warm Ginmon tint (`Mid_Round/NOTES.md`).
 **Next:** the other seven towers, one picture each. Please use the same `Mid_Sheet`, unchanged.
+## 2026-12-26 — Mid_Office built, the first Midtown tower (branch `props`)
+**Done**
+- `Mid_Office` from `MIDTOWN_BUILDINGS.md` row 3 with the `/building` kit, after the owner's picture. Glass lobby (6 m) with real furniture on three sides. Above it seven floors of dark blue glass with silver mullions and floor rings, pale stone pillars, and lit panes in warm cream and silver-blue, no rooms (as the list says).
+**Tested**
+- Factory build: RESULT PASS, 2,898 of 3,000 triangles, after four tries. The first was 4,152: the office floors are now one wall with one ring per floor, stacked lit panes are merged, the lobby has fewer panes, and the kit's lobby light lines are off. Look render checked. Not tested in Roblox.
+**Problems**
+- Corners are square, not rounded (the kit builds boxes). About a quarter of the windows are lit, not a third. Its colours are in its own `Mid_Office_Outside` texture, because the shared `Mid_Sheet` doesn't exist yet.
 
 ## 2026-12-26 — Gin_Cafe closer to the picture (branch `props`)
 **Done**

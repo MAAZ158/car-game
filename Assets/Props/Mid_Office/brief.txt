@@ -1,0 +1,3 @@
+Midtown office tower after the owner's picture: dark blue glass, pale stone pillars, silver line at every floor, high clear glass lobby with real furniture.
+Midtown business district (MIDTOWN_BUILDINGS.md row 3), stands free, seen from all sides.
+16.80 x 12.88 x 30.8 m, lobby 6 m, seven office floors, 3,000 triangles.
