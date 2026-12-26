@@ -1,0 +1,76 @@
+{
+ "prop": "Gin_PanelTower_B",
+ "files": [
+  "Gin_PanelTower_B.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Gin_Sheet.png",
+    "NormalMap": "Gin_Sheet_Normal.png",
+    "RoughnessMap": "Gin_Sheet_Rough.png",
+    "MetalnessMap": "Gin_Sheet_Metal.png"
+   }
+  },
+  "Panels": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Deal_LightPanel.png",
+    "NormalMap": "Deal_LightPanel_Normal.png",
+    "RoughnessMap": "Deal_LightPanel_Rough.png",
+    "MetalnessMap": "Deal_LightPanel_Metal.png"
+   }
+  },
+  "Rooms": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Room_Sheet.png",
+    "NormalMap": "Room_Sheet_Normal.png",
+    "RoughnessMap": "Room_Sheet_Rough.png",
+    "MetalnessMap": "Room_Sheet_Metal.png"
+   }
+  },
+  "Trim_Light": {
+   "Material": "Neon",
+   "Color": [
+    200,
+    120,
+    70
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}

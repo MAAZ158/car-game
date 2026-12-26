@@ -3,6 +3,15 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Gin_PanelTower and Gin_PanelTower_B built (branch `props`)
+**Done**
+- `Gin_PanelTower` from `GINMON_BUILDINGS.md` with the `/building` kit, after the owner's pictures: one tall glowing bronze panel over five floors beside a column of glass rooms, glass shopfront with fins and a canopy band. Rooms: boutique, lounge, three galleries, top floor empty.
+- `Gin_PanelTower_B`: the same in dark veined marble (`wall2` of the shared `Gin_Sheet`), from the owner's second picture.
+**Tested**
+- Factory builds: RESULT PASS, 4,780 of 5,000 triangles each. Look renders checked. Not tested in Roblox.
+**Problems**
+- Office, hotel and jewellery rooms were too heavy (6,076); lighter themes and an empty top floor. Five upper floors instead of the picture's four (list height 26.9 m).
+
 ## 2026-12-26 — Gin_Townhouse_B built (branch `props`)
 **Done**
 - `Gin_Townhouse_B` after the owner's picture: the Gin_Townhouse design in dark veined marble (the dark `wall2` marble of the shared `Gin_Sheet`, no new texture), same panel strips, fins, lamps, canopy band and rooms.
