@@ -27,6 +27,30 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-26 — The four Super cars, the driver's seat in every car (branch `cars-in-game`, task cars-super)
+**Done** (CarGame_MapV2 only, nothing published)
+- Uploaded 4 models and 16 paint maps (same owner as before); ids in `tools/CarAssets.luau`. `ImportCar` passed all checks on the first run for Kitsune, Arashikage, Kurotora and Kurokami; no check changed.
+- `BuildCars` rebuilt all 17 cars; the Nyx Spectre is gone. Backups: `2026-12-26_cars-super_before.rbxm` and `_after.rbxm`.
+- `SEAT_Z` stays **-0.1**, no tuning.
+
+**Tested** (solo, test save in memory only; off again and not committed)
+- **The four cars, real keys, flat plate:** spawn, drive, steer, brake, reverse. No body part moves out of place, tyres on the ground, no grey or untextured part.
+- **Paint:** changes body, both doors and tailgate, nothing else, and goes back.
+- **Night:** head and tail lamps glow on all four.
+- **Driver in Oni V8, Kurokami, Kitsune, Kuro, Kaze RS:** against the seat back, behind the steering wheel and not in it, no shoe or leg below the car. Head and hat inside in four of them; **not in the Kitsune**, see below.
+- **Rims by day:** Oni V8 dark grey; Hayate medium grey, clearly darker than before.
+- **Getting out** (Kitsune): the player stands 6.7 beside the car.
+
+**Seen, not changed**
+- **Kitsune: an ordinary hat sticks out through the side of the roof,** which narrows a lot there. Tried live: the seat 0.35 further inward (X -0.97 instead of -1.32) puts the hat inside; 0.2 lower or 0.5 further forward doesn't. Only this car needs it, so `SEAT_Z` can't fix it.
+- **Kurokami and Oni V8:** a corner of the test avatar's long coat comes through the door, in the Kurokami also a fingertip. A shoulder pet pokes through in the low cars, and the flag on top of the hat in most.
+- **Kitsune's lowest trim** is 0.01 above the ground (bounding box, flat plate), as low as the Oni V8. Not driven in the city in this task.
+- **Light rims** of Arashikage, Kurotora and Kurokami look nearly white by day; light silver in the previews.
+
+**Not tested:** phones, the city, 2 players.
+
+**Next:** the owner saves the place.
+
 ## 2026-12-26 — Spawn alerts show the distance again (branch `garage-paint`, merged into `cars-in-game`, task spawn-distance-1)
 **Done:** every spawn banner shows the live distance from your character to the alert zone (not the exact spot), on foot and driving, e.g. "Kuro · 671 studs". One change in `SpawnAlertController.luau`. The merge had no conflicts.
 

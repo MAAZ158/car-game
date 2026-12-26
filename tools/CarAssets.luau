@@ -78,4 +78,28 @@ return {
 		Door_FR = 79433821494614,
 		Tailgate = 114794845745205,
 	} },
+	Kitsune = { model = 127943822244466, maps = {
+		Body_Paint = 103395046185510,
+		Door_FL = 103015033892327,
+		Door_FR = 115790258401182,
+		Tailgate = 106341765543007,
+	} },
+	Arashikage = { model = 90149615784832, maps = {
+		Body_Paint = 133531211396124,
+		Door_FL = 85635318026372,
+		Door_FR = 90621563556351,
+		Tailgate = 113903127553192,
+	} },
+	Kurotora = { model = 110623733116848, maps = {
+		Body_Paint = 85021099622733,
+		Door_FL = 126668041478324,
+		Door_FR = 89404279320145,
+		Tailgate = 132546042097079,
+	} },
+	Kurokami = { model = 112003294281805, maps = {
+		Body_Paint = 137834384352291,
+		Door_FL = 101912696430929,
+		Door_FR = 139973253090806,
+		Tailgate = 94507759902069,
+	} },
 }
