@@ -3,6 +3,11 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Phone test of Ginmon (G2 and G3, branch `map-v2`): good, nothing to fix
+- **Result (owner):** "all good", as the answer to four questions: $10 million and 16 cars there, Ginmon smooth and right, nothing else wrong. The new cars were in the same test.
+- **How:** published CarGame_MapV2 with `TestSave` on, checked in a playtest before publishing (`DataService.TestSave` true, $10,000,000, 16 cars). Real saves not touched. Afterwards `TestSave` off again in the open place; the version online still has it on.
+- **No numbers:** the owner gave no frame rate; G3's was not measured in Studio either.
+
 ## 2026-12-26 — G3: last corrections for Ginmon (branch `map-v2`)
 - **Before:** the owner confirmed the save of G2. Backup: `2026-12-26_G3_before.rbxm` (`City`, no terrain). `Ginmon_Terrain_before` kept.
 - **Built:** new `ginmon.json` in `MapV2Data.Ginmon`; `BuildGinmon.luau`: 276 buildings, 157 lamps, 52 trees, 54 gold wall panels, 1,294 plain parts, nothing missing. Blocked: only two lamps on the road, (-818, 1042) and (-805, 1115), left out.
