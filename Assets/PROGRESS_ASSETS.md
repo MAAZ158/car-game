@@ -3,6 +3,14 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Tekko_Sphere built (branch `props`)
+**Done**
+- `Tekko_Sphere` from `TEKKO_BUILDINGS.md` row 9 with the `_Tekko` kit (`drum`, `deck`, `round_rail`), after the owner's picture. A weathered steel sphere on six braced legs, platforms round the middle and on top with yellow railings, a two-flight stair, six lamps on poles, and a red lamp on the top nozzle.
+**Tested**
+- Factory build: RESULT PASS, 1,388 of 1,400 triangles, hull collision. The first build was too narrow (11.06 m), so the middle platform was widened to 5.85 m. The sphere first used the ribbed rust strip and looked like a red barrel, so it now uses the weathered sheet strip. Look render checked. Not tested in Roblox.
+**Problems**
+- The red lamp is the sheet's `beacon` colour in `Body`, because the list has no `Beacon` part for the sphere.
+
 ## 2026-12-26 — Tekko_Furnace built (branch `props`, Maaz's Claude)
 **Done**
 - `Tekko_Furnace` from `TEKKO_BUILDINGS.md` row 2 after Maaz's picture: round blast furnace, five ring platforms with railings, nine thick pipes, glowing band near the foot, stack with red lamps.

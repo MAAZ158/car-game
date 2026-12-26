@@ -1,0 +1,5 @@
+{"name": "Tekko_Sphere", "notes": "Tekko gas sphere: rusty steel sphere on six legs, platform round the middle and on top with yellow railings, two-flight stair, lamps on poles, red lamp on top", "kind": "hard",
+ "size_m": [11.76, 11.76, 13.44], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "factory", "collision": "hull"}, {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}],
+ "materials": {"factory": {"texture": "Tekko_Sheet.png", "colour": [1, 1, 1], "normal": 0.45, "metal": 0}, "lamp": {"colour": [1.0, 0.784, 0.49]}},
+ "triangles": 1400, "lod_triangles": null, "variants": 1, "tags": [], "approved": true}
