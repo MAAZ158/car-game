@@ -61,9 +61,10 @@ for _, g in GONE do
 end
 
 -- 2. The openings in the ring's outer railing and crash wall
-local function inOpening(p)
+local function inOpening(p, asIs) -- asIs: the point itself, else its place on the ring's edge
 	local r = rOf(p)
-	local ex, ez = CX + (p.X - CX) / r * R_OUT, CZ + (p.Z - CZ) / r * R_OUT
+	local at = if asIs then r else R_OUT
+	local ex, ez = CX + (p.X - CX) / r * at, CZ + (p.Z - CZ) / r * at
 	for _, q in RAMPS do
 		local t = math.rad(q.th)
 		local hx, hz = CX + math.cos(t) * (MERGE + R), CZ + math.sin(t) * (MERGE + R)
@@ -85,7 +86,13 @@ for _, p in ring:GetChildren() do
 		local keep, hit = {}, false
 		for i = 1, n do
 			local z = -len / 2 + (i - 0.5) * len / n
-			if inOpening((p.CFrame * CFrame.new(0, 0, z)).Position) then
+			local open = inOpening((p.CFrame * CFrame.new(0, 0, z)).Position)
+			if p.Name == "CrashWall" then -- thick: its corners must not stand in the opening either
+				for _, sx in { 0.5, -0.5 } do
+					open = open or inOpening((p.CFrame * CFrame.new(sx * p.Size.X, 0, z)).Position, true)
+				end
+			end
+			if open then
 				hit = true
 			else
 				table.insert(keep, i)
@@ -188,6 +195,9 @@ for _, q in RAMPS do
 			g.CastShadow = false
 			make(F, "RailTop", Vector3.new(0.5, 0.35, len), cf * CFrame.new(0, 5.25, 0), STEEL, M.Metal)
 			local tall = if d1 < 2 * math.pi * R - 6 then 100 else 16 -- further down the next turn is above
+			if y < TOP - 10 and rOf(cf.Position) < R_OUT + 6 then
+				tall = math.min(tall, TOP - 3 - y) -- ends inside the ring's deck: a taller one stands invisible on the ring's road
+			end
 			local w = make(F, "CrashWall", Vector3.new(2, tall, len + 0.5), cf * CFrame.new(ox * side * 1.45, tall / 2 - 1, 0), STONE, M.SmoothPlastic)
 			w.Transparency, w.CastShadow, w.CustomPhysicalProperties = 1, false, NO_BOUNCE
 		end

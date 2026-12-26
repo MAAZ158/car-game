@@ -3,6 +3,31 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Two spiral glass ramps at the Scramble Ring (branch `map-v2`). **For the map Claude: two faults in the script fixed, please keep**
+- **Before:** the owner confirmed the save. Backup: `2026-12-26_ringramps_before.rbxm` (`City`).
+- **Built:** `BuildRingRamps.luau`: 1,847 parts. Steepest 13.8 % up, 13.1 % down. `Shin_SlimShops` (1766, 932) and the ring's edge at the two mouths are in `ServerStorage.RingRamps_Removed`.
+- **In the way:** only the ring's own railing right beside each mouth, (1787, 1249) and (1776, 985); it belongs there. Nothing moved by hand; no building, road or railway part is touched.
+- **Changed in `BuildRingRamps.luau`:**
+  1. **Invisible walls on the ring's road.** The safety wall of the first turn is 100 tall; one turn lower it came up through the ring's deck. 16 pieces; Kaze stopped dead at (1776, 1222). Under the ring the walls now end inside its deck.
+  2. **Corner in the down mouth.** The ring's crash wall is 6 thick, and only its middle was tested: a corner stood about 3 inside the ramp's outer edge at (1798, 948). Its corners are now tested too.
+
+| Check | Result |
+|---|---|
+| Drive at 30 (Kaze, steered by a script) | PASS up, along the ring and down, nothing scraped except the corner of point 2, before its fix. Biggest jolt 3.4, at the opposite kerb: my line ran straight on across the street |
+| Drive at 45 (after both fixes) | PASS up, 1 lap and the piece between the mouths, down, and round the corner into `sb_106`. Biggest jolt 1.5, nothing touched, never slowed by anything |
+| Up with real key taps | PASS: 24 on average, up to 35, jolt 1.2. Brushed the glass, because the test taps the keys about 0.25 s late |
+| Mouths | PASS: no gap in the walls (720 directions from 5 points per mouth). 16 pushes past the mouths and into the corners at up to 170: nothing fell off, every car got free |
+| Cars tip over when pushed | Yes, when a script keeps pressing them against the railing at speed. It happens the same on the ring far from the ramps, so it isn't the ramps |
+| Streets | PASS: lowest `sb_106` 17.0, `sb_107` 17.8, `sb_112` 27.6, `sb_108` 16.3, `sb_098` 17.0. No spot under 14 but the down ramp's own street end |
+| Camera | Calm: 22 to 26 behind the car, one small jump (25 to 23) per run, at (1780, 58, 1001) under the ring |
+| Night | PASS: all 141 light pieces and 16 lamps go on and off with the others. Ramp glass and ring glass never lie in one plane, no flicker in still pictures |
+| Ring lamps | PASS: 18 posts, none without its lamp, no lamp without a post |
+
+- **Seen:** the down ramp meets `sb_106` head-on, with `Shin_NeonCorner` right across the street: brake and turn there.
+- **Not tested:** phone, a person driving, frame rate, other cars than Kaze.
+- **Previews:** `Assets/Previews/2026-12-26_ring-ramps/` 01–05.
+- **Next:** the owner saves; phone test with the next one.
+
 ## 2026-12-26 — Phone test of Ginmon (G2 and G3, branch `map-v2`): good, nothing to fix
 - **Result (owner):** "all good", as the answer to four questions: $10 million and 16 cars there, Ginmon smooth and right, nothing else wrong. The new cars were in the same test.
 - **How:** published CarGame_MapV2 with `TestSave` on, checked in a playtest before publishing (`DataService.TestSave` true, $10,000,000, 16 cars). Real saves not touched. Afterwards `TestSave` off again in the open place; the version online still has it on.
