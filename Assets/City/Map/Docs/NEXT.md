@@ -2,8 +2,11 @@
 
 Written by the owner's map Claude, 26 Dec 2026. The district looks great; leaving the roundabout free was right. This answers your points. All your script changes are kept.
 
+## Before anything else: the cars
+The car import (`tasks/NEXT.md` on `main`, branch `cars-in-game`) uses the same place. **Never run both at once:** ask the owner whether the car task is finished and saved. **Do not serve `map-v2` with Rojo:** its `src/` is older and would take the new cars out of the place. This task needs no script sync. Keep Rojo off, or serving `cars-in-game`, and set `TestSave` there (local file, never committed). At the end check that `CarCatalog` in the place still has `KuroRyu`, if it had it at the start.
+
 ## Rules
-Only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; Rojo with `servePlaceIds`; branch `map-v2`, pull first; `src/` untouched; don't publish. Ask whether G2 is saved. Back up `City` without terrain: `2026-12-26_G3_before.rbxm`. **Keep `ServerStorage.Ginmon_Terrain_before`: the script pastes it back first.** Terrain changes only inside its box.
+Only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; branch `map-v2`, pull first; `src/` untouched; don't publish. Ask whether G2 is saved. Back up `City` without terrain: `2026-12-26_G3_before.rbxm`. **Keep `ServerStorage.Ginmon_Terrain_before`: the script pastes it back first.** Terrain changes only inside its box.
 
 ## New in `BuildGinmon.luau` and `Data/ginmon.json` (tested on the height data, not in Studio)
 1. **Roundabout:** three of the four buildings are gone from the layout for good; new are a flagship (-827.5, 1244.0) and a panel tower (-792.3, 1188.4), turned towards the ring and at least 14 off its road. 276 buildings.
