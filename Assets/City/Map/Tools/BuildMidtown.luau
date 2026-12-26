@@ -15,8 +15,8 @@ root.Name = "Midtown"
 CS:AddTag(root, TAG)
 root.Parent = workspace.City
 local rgb = Color3.fromRGB
-local PALE, PALE2, DARK = rgb(196, 194, 188), rgb(170, 170, 168), rgb(70, 70, 76)
-local EDGE, STEEL, GLASS, SILVER, BLUE, WARM = rgb(222, 219, 212), rgb(95, 98, 104), rgb(170, 190, 205), rgb(190, 195, 202), rgb(120, 165, 200), rgb(200, 120, 70)
+local PALE, PALE2, DARK = rgb(160, 155, 146), rgb(142, 139, 133), rgb(70, 70, 76)
+local EDGE, STEEL, GLASS, SILVER, BLUE, WARM = rgb(202, 197, 188), rgb(95, 98, 104), rgb(170, 190, 205), rgb(190, 195, 202), rgb(120, 165, 200), rgb(200, 120, 70)
 local made, missing, blocked = { buildings = 0, trees = 0, lamps = 0, parts = 0 }, {}, {}
 local up = Vector3.yAxis
 
@@ -116,7 +116,18 @@ end
 -- 1. Pale stone: the square and the court between the twin towers
 local P, Q = D.plaza, D.court
 local PY, QY = highest(P.x0, P.z0, P.x1, P.z1, true) + 0.1, highest(Q.x0, Q.z0, Q.x1, Q.z1) + 0.1
-slab("Plaza", P.x0, P.z0, P.x1, P.z1, PY, 3, PALE, M.Limestone)
+local HOLE = { x = 7, z0 = -17, z1 = 10, deep = 12 } -- stairwells of the metro entrances, measured from the pavilion's middle
+do -- the square's stone, open over the two stairwells
+	local mz = D.metro[1][2]
+	local a, b = mz + HOLE.z0, mz + HOLE.z1
+	slab("Plaza", P.x0, P.z0, P.x1, a, PY, 3, PALE, M.Limestone)
+	slab("Plaza", P.x0, b, P.x1, P.z1, PY, 3, PALE, M.Limestone)
+	local xs = { D.metro[1][1], D.metro[2][1] }
+	table.sort(xs)
+	slab("Plaza", P.x0, a, xs[1] - HOLE.x, b, PY, 3, PALE, M.Limestone)
+	slab("Plaza", xs[1] + HOLE.x, a, xs[2] - HOLE.x, b, PY, 3, PALE, M.Limestone)
+	slab("Plaza", xs[2] + HOLE.x, a, P.x1, b, PY, 3, PALE, M.Limestone)
+end
 local TY = highest(TERRACE.x0, TERRACE.z0, TERRACE.x1, TERRACE.z1) + 0.1
 slab("Terrace", TERRACE.x0, TERRACE.z0, TERRACE.x1, TERRACE.z1, TY, 4, PALE, M.Limestone)
 do -- steps down to the boulevard, over the whole front
@@ -247,6 +258,14 @@ end
 -- 2. Towers
 local SIZE = { Mid_SkyTower = { 86, 86, 360 }, Mid_Twin = { 190, 60, 230 }, Mid_Slab = { 76, 46, 210 }, Mid_Step = { 60, 60, 250 }, Mid_Round = { 56, 56, 180 }, Mid_Office = { 60, 46, 110 },
 	Mid_Gate = { 120, 60, 150 }, Mid_Exchange = { 120, 84, 70 } }
+local LOBBY = { Mid_Round = true, Mid_Slab = true, Mid_Step = true, Mid_Office = true }
+local function lobby(m, name, cf, s) -- GinRooms.client.luau hides the furnished lobby far away and shows this plain warm block instead
+	local rooms = m:FindFirstChild("Rooms")
+	if rooms and LOBBY[name] then
+		CS:AddTag(rooms, "GinRooms")
+		part("RoomsFar", Vector3.new(s[1] - 8, 18, s[2] - 12), cf * CFrame.new(0, 10, 0), rgb(125, 110, 95), M.Neon, { Transparency = 1, CanCollide = false, CanQuery = false }, m)
+	end
+end
 local steps = {}
 for _, b in D.buildings do
 	local name, x, z, look, s = b[1], b[2], b[3], Vector3.new(b[4], 0, b[5]), SIZE[b[1]]
@@ -262,8 +281,10 @@ for _, b in D.buildings do
 	local at = Vector3.new(x, top + 0.05, z)
 	local cf = CFrame.lookAt(at, at + look)
 	taken(name, cf, Vector3.new(s[1], 30, s[2]))
-	if place(name, cf) then
+	local model = place(name, cf)
+	if model then
 		made.buildings += 1
+		lobby(model, name, cf, s)
 		if name == "Mid_SkyTower" then
 			cylinder("Foundation", 70, top - low + 2, at - up * (top - low + 2.01), PALE2, M.Limestone)
 		elseif name == "Mid_Twin" then
@@ -400,14 +421,27 @@ for _, q in D.metro do
 		end
 	end
 	part("MetroGlass", Vector3.new(18, 11.4, 0.3), c * CFrame.new(0, 5.8, -19), GLASS, M.Glass, CLEAR)
-	-- the stairs down are painted: dark floor with edges that get darker; a glass barrier keeps players out
-	part("StairDark", Vector3.new(14, 0.1, 26), c * CFrame.new(0, 0.06, -4), rgb(14, 15, 18), M.SmoothPlastic, GHOST)
-	for i = 0, 11 do
-		local v = 120 - i * 9
-		part("StairEdge", Vector3.new(14, 0.06, 0.5), c * CFrame.new(0, 0.14, 8 - i * 2.1), rgb(v, v, v + 4), M.SmoothPlastic, GHOST)
+	-- a real stairwell: 16 steps down to a landing with a closed shutter
+	local deep, mid = HOLE.deep, (HOLE.z0 + HOLE.z1) / 2
+	workspace.Terrain:FillBlock(c * CFrame.new(0, -deep / 2, mid), Vector3.new(HOLE.x * 2 + 2, deep + 2, HOLE.z1 - HOLE.z0 + 2), M.Air)
+	for _, x in { -1, 1 } do
+		part("MetroWall", Vector3.new(1, deep + 0.8, HOLE.z1 - HOLE.z0 + 1), c * CFrame.new(x * (HOLE.x + 0.5), -(deep + 0.8) / 2 - 0.05, mid), PALE2, M.Limestone)
+		part("MetroRail", Vector3.new(0.3, 3.4, HOLE.z1 - HOLE.z0 - 3), c * CFrame.new(x * (HOLE.x + 0.4), 1.7, mid - 1.5), GLASS, M.Glass, { Transparency = 0.5 })
+		part("MetroHandrail", Vector3.new(0.4, 0.3, HOLE.z1 - HOLE.z0 - 3), c * CFrame.new(x * (HOLE.x + 0.4), 3.5, mid - 1.5), STEEL, M.Metal)
+		part("MetroLine", Vector3.new(0.15, 0.3, HOLE.z1 - HOLE.z0 - 5), c * CFrame.new(x * (HOLE.x - 0.05), -deep + 9, mid - 2), WARM, M.Neon, GHOST)
+		cylinder("Bollard", 0.9, 3, (c * CFrame.new(x * 2.4, 0, HOLE.z1 + 3)).Position, STEEL, M.Metal) -- no cars
 	end
-	part("MetroGate", Vector3.new(14, 3.6, 0.4), c * CFrame.new(0, 1.8, 10), GLASS, M.Glass, { Transparency = 0.5 })
-	part("MetroGate", Vector3.new(14.4, 0.3, 0.6), c * CFrame.new(0, 3.7, 10), STEEL, M.Metal)
+	part("MetroRail", Vector3.new(HOLE.x * 2, 3.4, 0.3), c * CFrame.new(0, 1.7, HOLE.z0 - 0.3), GLASS, M.Glass, { Transparency = 0.5 })
+	part("MetroWall", Vector3.new(HOLE.x * 2 + 2, deep + 0.8, 1), c * CFrame.new(0, -(deep + 0.8) / 2 - 0.05, HOLE.z0 - 0.5), PALE2, M.Limestone)
+	part("MetroWall", Vector3.new(HOLE.x * 2 + 2, deep + 0.8, 1), c * CFrame.new(0, -(deep + 0.8) / 2 - 0.05, HOLE.z1 + 0.5), PALE2, M.Limestone)
+	part("MetroFloor", Vector3.new(HOLE.x * 2, 1, HOLE.z1 - HOLE.z0), c * CFrame.new(0, -deep - 0.5, mid), PALE2, M.Limestone)
+	for i = 1, 15 do
+		local y = -deep * i / 16
+		part("Stair", Vector3.new(HOLE.x * 2, deep + y + 0.01, 1.35), c * CFrame.new(0, (y - deep) / 2, HOLE.z1 - (i - 0.5) * 1.35), if i % 2 == 0 then PALE else PALE2, M.Limestone)
+	end
+	part("Shutter", Vector3.new(10, 8.6, 0.3), c * CFrame.new(0, -deep + 4.3, HOLE.z0 + 0.2), STEEL, M.DiamondPlate)
+	part("ShutterLine", Vector3.new(10.6, 0.3, 0.4), c * CFrame.new(0, -deep + 8.9, HOLE.z0 + 0.3), BLUE, M.Neon, GHOST)
+	light(part("StairLight", Vector3.one * 0.4, c * CFrame.new(0, -3.5, HOLE.z0 + 7), WARM, M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false }), 26, 1.2)
 	light(part("MetroLight", Vector3.one * 0.4, c * CFrame.new(0, 9.5, 0), WARM, M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false }), 30, 1.1)
 end
 

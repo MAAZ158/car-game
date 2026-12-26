@@ -22,10 +22,10 @@ W_,H_=1400,850
 f=tgt-eye;f/=np.linalg.norm(f);r=np.cross(f,[0,1,0]);r/=np.linalg.norm(r);u=np.cross(r,f);k=W_/2/math.tan(math.radians(fov/2))
 for q in L:
     n=q[2];v=list(map(float,q[3:]))
-    if n=='CrashWall' or n.endswith('Light') or n=='SculptureLight':continue
+    if n in('RoomsFar','LobbyWall') or n=='CrashWall' or n.endswith('Light') or n=='SculptureLight':continue
     boxf(v[:3],v[3:6],v[6:9],v[9:12],v[12:15],(150,205,255) if n in('UnderLight','ColumnGlow','StrandGlow','SculptureGlow','PlanterGlow','PoolGlow','JetGlow','LawnGlow','BayGlow','MetroGlow','CafeGlow','BridgeGlow') else tuple(v[15:]),.28 if n in('CafeGlass','MetroGlass','BridgeGlass','PoolWater','MetroGate') else 1)
 
-KT=dict(Mid_SkyTower=(86,86,360),Mid_Twin=(190,60,230),Mid_Slab=(76,46,210),Mid_Step=(60,60,250),Mid_Round=(56,56,180),Mid_Office=(60,46,110))
+KT=dict(Mid_SkyTower=(86,86,360),Mid_Twin=(190,60,230),Mid_Slab=(76,46,210),Mid_Step=(60,60,250),Mid_Round=(56,56,180),Mid_Office=(60,46,110),Mid_Exchange=(120,84,70),Mid_Gate=(120,60,150),Shin_ParkingGarage=(150,100,45))
 def tower(x,y,z,fx,fz,w,d,h,rnd=False):
     f_=np.array([fx,fz]);s_=np.array([-fz,fx]);c_=np.array([x,z])
     q=Point(x,z).buffer(w/2,12) if rnd else Polygon([c_+s_*a*w/2+f_*e*d/2 for a,e in((-1,-1),(1,-1),(1,1),(-1,1))]).buffer(-6).buffer(6,3)
@@ -41,6 +41,9 @@ for l in open('t/mo.txt'):
             if n=='Mid_Twin':
                 for uu in(-65,65): tower(x+uu,y,z,fx,fz,60,60,h)
                 boxf((x,y+90,z),(1,0,0),(0,1,0),(0,0,1),(76,6,10),(175,200,215));boxf((x,y+168,z),(1,0,0),(0,1,0),(0,0,1),(76,6,10),(175,200,215))
+            elif n=='Mid_Gate':
+                for uu in(-40,40): tower(x+uu,y,z,fx,fz,40,60,150)
+                boxf((x,y+95,z),(1,0,0),(0,1,0),(0,0,1),(44,108,48),(52,74,118))
             else: tower(x,y,z,fx,fz,w,d,h,n=='Mid_SkyTower')
         elif n=='Zelkova_Tree_V3':
             poly(Point(x,z).buffer(.6,3),y,y+10,(110,90,70))
@@ -57,12 +60,12 @@ def pr(p): d=p-eye;zz=d@f;return ((W_/2+k*(d@r)/zz)*SS,(H_/2-k*(d@u)/zz)*SS,zz)
 op,tr_=[],[]
 from shapely.ops import triangulate
 from ramp0 import rd
-for b in [(r_,l_,l_.buffer(r_['width']/2)) for r_,l_ in rd if r_['mode'] in('ground','bridge') and l_.distance(Point(-20,1330))<600]:
+for b in [(r_,l_,l_.buffer(r_['width']/2)) for r_,l_ in rd if r_['mode'] in('ground','bridge') and l_.distance(Point(-20,1330))<1500]:
     for pg in getattr(b[2],'geoms',[b[2]]):
         for t in triangulate(pg):
             if pg.contains(t.centroid): F.append(([np.array([a,18.0,zz]) for a,zz in t.exterior.coords[:3]],np.array([0,1,0]),(46,48,58),1))
 for ax in np.arange(-900,900,100):
-    for az in np.arange(600,2100,100): F.append(([np.array([ax,17.6,az]),np.array([ax+100,17.6,az]),np.array([ax+100,17.6,az+100]),np.array([ax,17.6,az+100])],np.array([0,1,0]),(104,102,104),1))
+    for az in np.arange(300,3000,100): F.append(([np.array([ax,17.6,az]),np.array([ax+100,17.6,az]),np.array([ax+100,17.6,az+100]),np.array([ax,17.6,az+100])],np.array([0,1,0]),(104,102,104),1))
 for pts,n,col,al in F:
     if al==1 and n@(eye-pts[0])<=0: continue
     glow=col==(150,205,255)
