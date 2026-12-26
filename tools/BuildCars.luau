@@ -34,7 +34,7 @@ local STYLE = {
 -- Mesh cars (tools/CarSpecs.luau, imported by tools/ImportCar.luau). The driver sits on the modelled left-hand seat,
 -- behind the wheel (VehicleService applies SeatOffset to the SeatWeld), and lower in a low car, so the head stays
 -- under the roof.
-local DRIVER_TOP = 4.0 -- [TUNE] top of a seated driver's head above the DriveSeat with SeatOffset Y = 0
+local DRIVER_TOP = 3.15 -- [TUNE] a seated R15 driver's head top above the DriveSeat with SeatOffset Y = 0 (measured 3.05) + 0.1
 for id, spec in require(ServerStorage.Tools.CarSpecs:Clone()) do
 	STYLE[id] = { color = spec.paint, length = spec.length, mesh = id,
 		seatOffset = Vector3.new(-1.32, math.min(0, spec.roof - 0.15 - DRIVER_TOP), -1) }

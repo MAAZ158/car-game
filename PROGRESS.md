@@ -27,6 +27,30 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-26 — The three Stock cars: Kaze RS (new body), Shinobi, Kuro (branch `cars-in-game`, task cars-stock)
+**Done** (CarGame_MapV2 only, nothing published)
+- Uploaded 3 models and 14 paint maps (same owner as the old Kaze body); ids in `tools/CarAssets.luau`. `ImportCar` passed all its checks on the first run for all three, no check changed.
+- `BuildCars` rebuilt the three. The `PacerHatch` and `RookWagon` templates are removed. Backups: `2026-12-26_cars-stock_before.rbxm` and `_after.rbxm`.
+- `DRIVER_TOP` = **3.15** (was 4.0). Measured on an R15 avatar with the seat not lowered: head top 3.05, feet -1.01, ground -1.2. Only the Kuro lowers its seat (0.09): head 2.96 under a roof of 3.09-3.15, feet -1.10.
+
+**Tested** (test save in memory only; off again and not committed)
+- **Driving, real keys:** straight, steering, brake, reverse. Wheels turn, no part moves out of place (0.001 at most), lowest trim 0.51 / 0.28 / 0.12 above the ground (Kaze / Shinobi / Kuro).
+- **Paint shop in the garage:** all paint parts change and keep their lines; glass, trim and tyres don't change. Rims, underglow and headlight colour work.
+- **Night / day:** lamps glow at night; no grey or untextured part by day.
+- **Showroom:** tyres exactly on the floor, cars level.
+- **New player:** the pick shows the three cars; a real click on Kuro gave a Kuro.
+- **RemapRetired:** painted Pacer Hatch -> Shinobi, Rook Wagon -> Kuro, colours kept; a second run changes nothing.
+- **2 players:** Kuro stolen through the prompt and unlock bar, chase started, the first of 3 scripted rams counted (100 -> 90 HP). The other two didn't count; the target had moved and it wasn't looked into.
+- **Cost, 16 Kuro against 16 old Kaze RS** (body meshes only, measured with 160 and divided by 10): about +0.2 ms against +0.5 ms CPU per frame, about +3 MB against +5 MB memory; 464k against 866k triangles. GPU time and fps say nothing here: Studio was in the background at 15 fps. The Kuro's five textures come on top once (2.75 million pixels) and were not in the memory figure.
+
+**Seen**
+- Tall hats go through the Kuro's roof, and the driver's shoe shows under the sill: the avatar is taller than the cabin. Needs a lower sitting pose, not a seat height.
+- The Kuro's trim is only 0.12 above the ground, so it may touch on bumps; only tested on a flat plate.
+
+**Not tested:** phones, driving in the city, the other placeholder cars.
+
+**Next:** the owner saves the place.
+
 ## 2026-12-25 — Paint in the garage, rarities hidden (branch `garage-paint`, task garage-paint-1)
 **Done**
 - **Paint in the garage:** the customization shop building and its SORA upgrade are gone (no refunds). Your own car parked in your garage now shows two buttons, **Store** and **Customize**. Own cars no longer store themselves when you drive in; stolen cars still do. Underglow is off until you apply one.
