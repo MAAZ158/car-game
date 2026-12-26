@@ -36,7 +36,7 @@ local cars = {
 		TopSpeed = 160, Acceleration = 4.4, Handling = 7, Braking = 7, Weight = 1550, DriftAbility = 5 },
 	{ Id = "Hayate", Name = "Hayate", Rarity = "Sport", BaseValue = 30000, IsBeginner = false,
 		TopSpeed = 170, Acceleration = 3.9, Handling = 8, Braking = 8, Weight = 1650, DriftAbility = 5 },
-	-- Kitsune replaced the Nyx Spectre; the other three are new. Values and stats are placeholders.
+	-- Kitsune replaced the Nyx Spectre; the other Super cars are new. Values and stats are placeholders.
 	{ Id = "Kitsune", Name = "Kitsune", Rarity = "Super", BaseValue = 60000, IsBeginner = false,
 		TopSpeed = 190, Acceleration = 3.6, Handling = 9, Braking = 8, Weight = 1420, DriftAbility = 7 },
 	{ Id = "Arashikage", Name = "Arashikage", Rarity = "Super", BaseValue = 65000, IsBeginner = false,
@@ -45,7 +45,10 @@ local cars = {
 		TopSpeed = 190, Acceleration = 3.6, Handling = 8, Braking = 8, Weight = 1600, DriftAbility = 6 },
 	{ Id = "Kurokami", Name = "Kurokami", Rarity = "Super", BaseValue = 80000, IsBeginner = false,
 		TopSpeed = 195, Acceleration = 3.5, Handling = 8, Braking = 8, Weight = 1575, DriftAbility = 6 },
-	{ Id = "AurexZenith", Name = "Aurex Zenith", Rarity = "Hyper", BaseValue = 180000, IsBeginner = false,
+	{ Id = "Fujin", Name = "Fujin", Rarity = "Super", BaseValue = 75000, IsBeginner = false,
+		TopSpeed = 195, Acceleration = 3.5, Handling = 9, Braking = 9, Weight = 1385, DriftAbility = 6 },
+	-- Shiden replaced the Aurex Zenith.
+	{ Id = "Shiden", Name = "Shiden", Rarity = "Hyper", BaseValue = 180000, IsBeginner = false,
 		TopSpeed = 210, Acceleration = 3.2, Handling = 9, Braking = 9, Weight = 1500, DriftAbility = 7 },
 }
 
