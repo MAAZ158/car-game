@@ -34,7 +34,7 @@ Written by the owner's map Claude, 26 Dec 2026. The owner approved the plan (`Te
 | 9 ✔ | `Tekko_Sphere` | 11.76 x 11.76 x 13.44 | 1,400 | 17 | round gas tank on legs, stairs |
 | 10 ✔ | `Tekko_CoolingTower` | 29.12 x 29.12 x 42.00 | 2,000 | 3 | curved concrete shell on slanted legs, open at the top |
 | 11 ✔ | `Tekko_Turbine` | 53.20 x 21.28 x 26.00 | 3,500 | 21 | long power station hall, tall lit windows, three short stacks |
-| 12 | `Tekko_Workshop` | 42.00 x 14.56 x 10.64 | 6,000 | 9 | **real room:** car workshop at the scrapyard, three open doors 6.20 wide, 5.60 high in the front, car lifts, tool walls, tyres, warm lamps; blank lit sign |
+| 12 ✔ | `Tekko_Workshop` | 42.00 x 14.56 x 10.64 | 6,000 | 9 | **real room:** car workshop at the scrapyard, three open doors 6.20 wide, 5.60 high in the front, car lifts, tool walls, tyres, warm lamps; blank lit sign |
 | 13 | `Tekko_ScrapCrane` | 29.40 x 16.80 x 19.00 | 1,500 | 1 | yellow gantry crane, round magnet holding a wreck; 12.00 free between the legs |
 | 14 | `Tekko_Crusher` | 9.52 x 6.16 x 10.64 | 1,000 | 1 | yellow hydraulic car press with hazard stripes |
 | 15 | `Tekko_CarStack` | 4.76 x 2.52 x 2.60 / 3.90 / 5.20 / 1.90 | 1,500 each | 100 | wrecked cars, invented models without wheels or glass: `_V1` two, `_V2` three, `_V3` four on top of each other, `_V4` one pressed cube 2.52 wide |

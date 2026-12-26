@@ -11,6 +11,16 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 **Next**
 - Remaining Tekko Yard rows.
 
+## 2026-12-26 — Tekko_Workshop built (branch `props`, Maaz's Claude)
+**Done**
+- `Tekko_Workshop` from `TEKKO_BUILDINGS.md` row 12 after Maaz's picture: red hall with three gables, three open doors 6.20 x 5.60 m, a real garage inside with car lifts, tool boards, benches and tyres, blank lit sign, platforms with ladders at both ends.
+- **The two extra colour maps, rust red and grey-green:** `Tekko_Sheet_Red.png` and `Tekko_Sheet_Green.png`, made by the new `tekko_tones()` in `_Tekko/tekko.py`. **`Tekko_Turbine` can use the same two files**, no new build needed: swap the ColorMap. That answers the open question in its entry. `Tekko_Sheet` is unchanged.
+**Tested**
+- Factory build: RESULT PASS, 5,988 of 6,000 triangles, size exact, nothing stands in the doors. Looked at from all sides by day and night in Blender, and in all three colours. The two colours were not looked at on `Tekko_Turbine`. Not tested in Roblox or on a phone.
+**Problems**
+- Precise collision could make the doors tighter: drive a car through each one at import (fallback in its NOTES). Lifts and furniture have no collision.
+**Next:** `Tekko_Silos` is the last model of the first batch.
+
 ## 2026-12-26 — Tekko_Turbine built (branch `props`)
 **Done**
 - `Tekko_Turbine` from `TEKKO_BUILDINGS.md` row 11 with the `_Tekko` kit, after the owner's picture. A long hall with rust-red walls between steel piers, low and tall lit windows in every bay, a big door, gables and a roof railing, three stacks with red lamps, and platforms with pipes and ladders at both ends. Walls are built from `Plant.sheet` faces, as in `Tekko_Hall`.

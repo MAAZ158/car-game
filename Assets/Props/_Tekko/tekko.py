@@ -40,7 +40,12 @@ def tekko_sheet():
     for k, c, r, m, g in (("beacon", (255, 58, 40), .4, 0, 1.), ("lampglow", (255, 206, 132), .4, 0, 1.), ("melt", (255, 128, 36), .5, 0, 1.), ("iron", (84, 74, 68), .7, .3, .06), ("steelbare", (128, 128, 128), .5, .5, .05), ("rubber", (28, 27, 27), .9, 0, .03), ("ore", (84, 52, 38), .95, 0, .04), ("coal", (30, 29, 31), .9, 0, .03),
                           ("pipe_red", (140, 46, 34), .6, .1, .05), ("pipe_blue", (56, 92, 120), .6, .1, .05), ("pipe_green", (72, 104, 78), .6, .1, .05), ("pipe_pale", (168, 162, 148), .6, .1, .05), ("tank", (176, 172, 162), .7, .1, .05), ("loco_red", (142, 42, 32), .5, .1, .05), ("loco_pale", (214, 196, 158), .5, 0, .06), ("wire", (62, 58, 56), .8, 0, .04),
                           ("wreck_red", (138, 50, 40), .7, .1, .05), ("wreck_blue", (62, 86, 116), .7, .1, .05), ("wreck_green", (78, 104, 78), .7, .1, .05), ("wreck_ochre", (176, 130, 48), .7, .1, .05), ("wreck_pale", (178, 174, 164), .7, .1, .05), ("wreck_grey", (104, 106, 110), .7, .1, .05), ("hollow", (17, 16, 16), .9, 0, .02), ("sign", (255, 224, 168), .5, 0, .85)): s.flat(k, c, r, m, g, 32)
-    assert s.y >= 64, "Tekko_Sheet: strips reach the flat cells"; s.n = 16; s.write(.45)        # room for 40 more 32 px cells; a new one only while no model is finished
+    assert s.y >= 64, "Tekko_Sheet: strips reach the flat cells"; s.n = 16; s.write(.45); return s        # room for 40 more 32 px cells; a new one only while no model is finished
+
+def tekko_tones(s):
+    """Tekko_Sheet_Red and Tekko_Sheet_Green: other colours for the ribbed wall sheet (strips rust and rust_lamp), all else as in Tekko_Sheet; for "versions" in prop.json (Turbine, Workshop)"""
+    q = [np.s_[REG[k][2]:REG[k][2]+REG[k][4]] for k in ("rust", "rust_lamp")]; base = s.px[q[0]]; light = s.px[q[1]]-base; k = base.mean(-1, keepdims=True); k = k/k.mean()
+    for name, c in (("Red", (.40, .185, .105)), ("Green", (.215, .275, .235))): px = s.px.copy(); new = np.array(c)*k*.85+base*.15; px[q[0]] = np.clip(new, 0, 1); px[q[1]] = np.clip(new+light, 0, 1); write_png(os.path.join(TEX, "Tekko_Sheet_%s.png" % name), px)
 
 class Plant(Shell):
     """a Shell with upright walls: ribs, seams and lamp light always stand upright"""

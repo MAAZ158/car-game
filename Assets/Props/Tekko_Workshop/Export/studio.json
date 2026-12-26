@@ -1,0 +1,63 @@
+{
+ "prop": "Tekko_Workshop",
+ "files": [
+  "Tekko_Workshop.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "PreciseConvexDecomposition",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Tekko_Sheet.png",
+    "NormalMap": "Tekko_Sheet_Normal.png",
+    "RoughnessMap": "Tekko_Sheet_Rough.png",
+    "MetalnessMap": "Tekko_Sheet_Metal.png"
+   },
+   "ColorMapVersions": [
+    "Tekko_Sheet_Red.png",
+    "Tekko_Sheet_Green.png"
+   ]
+  },
+  "Rooms": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Room_Sheet.png",
+    "NormalMap": "Room_Sheet_Normal.png",
+    "RoughnessMap": "Room_Sheet_Rough.png",
+    "MetalnessMap": "Room_Sheet_Metal.png"
+   }
+  },
+  "Lamps": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    200,
+    125
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}
