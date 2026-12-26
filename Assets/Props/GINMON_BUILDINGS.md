@@ -26,7 +26,7 @@ Written by the owner's map Claude, 25 Dec 2026. The owner approved the style wit
 | 12 ✔ | `Gin_Lamp` | 1.80 x 0.55 x 5.6, lanterns left and right (x), foot at most 0.45 wide | 250 | 166 |
 | 13 ✔ | `Gin_Tree` | planter 2.0 x 2.0 x 0.7, gold ginkgo 6.5 high in all, crown at most 4.2 wide, lowest leaves 2.4 above the ground | 600 | 56 |
 | 14 ✔ | `Gin_Fountain` | 6.0 across, 2.6 high | 900 | 2 |
-| 15 | `Gin_Cafe` | 11.20 x 7.84 x 5.0, real furniture inside (`/building` rooms) | 3,000 | 1 |
+| 15 ✔ | `Gin_Cafe` | 11.20 x 7.84 x 5.0, real furniture inside (`/building` rooms) | 3,000 | 1 |
 
 12 to 15 replace the old `Gin_Street` set, one picture each. Own parts: the gold leaves of `Gin_Tree` (`Leaves`), lanterns and light lines (`Lamps`, Neon 200, 120, 70), the water of `Gin_Fountain` (`Water`). 12 and 13 stand many times: keep them light. Collision: the pole and foot of 12, the planter and trunk of 13, box or precise; leaves none.
 

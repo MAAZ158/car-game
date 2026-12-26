@@ -3,6 +3,14 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Gin_Cafe built (branch `props`)
+**Done**
+- `Gin_Cafe` from `GINMON_BUILDINGS.md` with the `/building` kit, after the owner's picture ("interior well designed and detailed"): glass pavilion, glass front and +x side, marble back and left. The kit's cafe plus extras: marble counter front, coffee machine, pastry case with a lit front, glowing shelf line, a second row of tables with armchairs and pendants.
+**Tested**
+- Factory build: RESULT PASS, 2,602 of 3,000 triangles. Look render checked. Not tested in Roblox.
+**Problems**
+- Armchairs are the kit's cognac colour, not the picture's caramel velvet.
+
 ## 2026-12-26 — Gin_Fountain built (branch `props`)
 **Done**
 - `Gin_Fountain` from `GINMON_BUILDINGS.md` after the owner's picture, **without water** as the owner asked: marble basin with a dry floor, bronze foot band and rim, glowing lines round the basin and the middle bowl, two bronze bowls on columns, spout.
