@@ -1,33 +1,32 @@
-# NEXT: G3, the last corrections for Ginmon, then the phone test. About 20 minutes
+# NEXT: two small spiral ramps for the Scramble Ring. About 20 minutes
 
-Written by the owner's map Claude, 26 Dec 2026. The district looks great; leaving the roundabout free was right. This answers your points. All your script changes are kept.
-
-## Before anything else: the cars
-The car import (`tasks/NEXT.md` on `main`, branch `cars-in-game`) uses the same place. **Never run both at once:** ask the owner whether the car task is finished and saved. **Do not serve `map-v2` with Rojo:** its `src/` is older and would take the new cars out of the place. This task needs no script sync. Keep Rojo off, or serving `cars-in-game`, and set `TestSave` there (local file, never committed). At the end check that `CarCatalog` in the place still has `KuroRyu`, if it had it at the start.
+Written by the owner's map Claude, 26 Dec 2026. Today the ring over the Shinbaya crossing can only be reached from the expressway. The owner wants small round glass ramps, as in his Midtown picture: one up, one down. Plan: `Assets/Previews/2026-12-26_ring-ramps-plan/Ring_ramps_plan.jpg`.
 
 ## Rules
-Only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; branch `map-v2`, pull first; `src/` untouched; don't publish. Ask whether G2 is saved. Back up `City` without terrain: `2026-12-26_G3_before.rbxm`. **Keep `ServerStorage.Ginmon_Terrain_before`: the script pastes it back first.** Terrain changes only inside its box.
+Only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; branch `map-v2`, pull first; `src/` untouched; don't publish. **Never at the same time as a car task, and don't serve `map-v2` with Rojo** (its `src/` is older than the cars in the place); this task needs no sync. Ask whether the last work is saved. Backup: `2026-12-26_ringramps_before.rbxm` (`City`).
 
-## New in `BuildGinmon.luau` and `Data/ginmon.json` (tested on the height data, not in Studio)
-1. **Roundabout:** three of the four buildings are gone from the layout for good; new are a flagship (-827.5, 1244.0) and a panel tower (-792.3, 1188.4), turned towards the ring and at least 14 off its road. 276 buildings.
-2. **Old earth on the ring:** cut away above the road parts with `Drive` within 150 of (-950, 1108).
-3. **Shop floors:** the middle value of nine points 5 in front; a level strip of pale stone (`Threshold`, 6 deep) lies before every shop, bumps above it are cut.
-4. **Blank side walls to a street** (54) get a gold panel in a bronze frame: the `Panels` face of `Gin_PanelTower`, made smaller.
-5. **Lawn:** the ground under it goes, so nothing shows through from far away.
+## Build
+Run `Tools/BuildRingRamps.luau` in edit mode. No data to load. A rerun replaces the ramps. If `BuildScrambleRing` is ever run again, run this one after it.
 
-## Steps
-Put the new `ginmon.json` into `MapV2Data.Ginmon`, run `BuildGinmon.luau`. My test: 276 buildings, 159 lamps, 52 trees, 54 wall panels, 1,283 plain parts, tallest foundation 2.9.
+| | Up | Down |
+|---|---|---|
+| Column | (1769.7, 1260.5) | (1759.6, 971.1) |
+| Street end | (1758.2, 1293.5), on `sb_107` | (1722.1, 943.1), on `sb_106` |
+| Turns, steepest | 2.4, 13.8 % | 2.4, 13.1 % |
+
+Middle line radius 34, 26 wide, one-way, about 27 between two turns. One small shop goes, `Shin_SlimShops` (1766, 932), and pieces of the ring's outer railing and crash wall at the two mouths; all of it is kept in `ServerStorage.RingRamps_Removed`.
+Tested outside Studio with a copy of the ring's edge: about 1,850 parts. Not tested: real surroundings, driving.
+
+## Fix what the report lists
+The script prints what is still in the way of the cars. Move or take out small things (lamps, signs, kerb pieces, plants, yard things; originals into `RingRamps_Removed`), log each. **Don't take out a building, a road or the railway: stop and write it down.**
 
 ## Checks (only these)
-- **Wall panels:** they face outwards, lie on the wall without a gap or flicker, the pattern is not stretched badly (three close pictures). If the face is turned wrongly, correct `turn`.
-- Shop fronts: list what is still more than 1 above the pavement; look at five of them. No trench between the strip and the pavement.
-- Roundabout: Kaze all the way round at 40, no bump, no hole; both new buildings clear of the road.
-- Garden's east edge: if the step is still above 1, one more marble step there.
-- Your hand changes are still there: blue sign, three guard rails.
-- Frame rate at night, level 3 and 21: Ginmon Dori.
-
-## Phone test
-As before: the owner saves; `TestSave = true` in the open place only, **check in a playtest that `DataService.TestSave` is true**; he publishes **CarGame_MapV2** and closes the old servers; afterwards `TestSave` off, save, don't publish. If the owner says he had his own money and cars in the last phone test, find out why before he publishes again.
+1. **Drive** up the up ramp with Kaze at 30 and 45, half a lap on the ring, down the down ramp. No jolt at the street, at the mouth, or between pieces; no scraping on the arms of the turn above. If 30 is not comfortable, say so with numbers.
+2. **Mouths:** the crash wall is open over the ramp's full width and closed right beside it. Push a car at top speed along the ring's outer edge past both mouths, and into the corner between ring and column: it must not fall off or get stuck.
+3. **Streets:** `sb_106`, `sb_107`, `sb_112` stay passable beside and under the ramps (at least 14 clear; list lower spots).
+4. **Camera** inside the spiral: does it jump against the deck above? Report it, don't change `src/`.
+5. **Night:** the warm line under the deck goes on and off with the others. Glass doesn't flicker where ramp and ring meet.
+6. The ring's lamps: none left without a post at the mouths.
 
 ## Finish
-Pictures in `Assets/Previews/2026-12-26_ginmon-g3/`: a corner with a wall panel by night, the roundabout from above, one shop front. Log, one line in `MAP_WORKFLOW.md`, commit, push. Report.
+Pictures in `Assets/Previews/2026-12-26_ring-ramps/`: both ramps from outside, one from the driver's view, one by night, one mouth from above. Log, one line in `MAP_WORKFLOW.md`, commit, push. Ask the owner to save. Report.
