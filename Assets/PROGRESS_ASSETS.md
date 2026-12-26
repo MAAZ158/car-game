@@ -3,6 +3,14 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Mid_Slab built (branch `props`)
+**Done**
+- `Mid_Slab` from `MIDTOWN_BUILDINGS.md` row 2 with the `_Midtown` kit, after the owner's picture. A tall slim rounded glass tower with 42 vertical silver fins up past the roof, a line at every floor and 14 floors of lit windows. The 6 m lobby has bronze frames, marble piers and real furniture. The lobby code comes from `Mid_Exchange`, sized for this tower.
+**Tested**
+- Factory build: RESULT PASS, 3,068 of 3,500 triangles. Look render checked; one more build to make the lobby frames bronze as in the picture. Not tested in Roblox.
+**Problems**
+- None known. No `_B` version yet.
+
 ## 2026-12-26 — Mid_SkyTower built (branch `props`, Maaz's Claude)
 **Done**
 - `Mid_SkyTower` from `MIDTOWN_BUILDINGS.md` after Maaz's picture: round glass tower, lit viewing deck, terrace with a glass railing, helipad with 18 lamps (`Helipad_Light`), round lobby with real furniture.

@@ -1,0 +1,5 @@
+{"name": "Mid_Slab", "notes": "Midtown slab tower: tall slim rounded tower of dark blue glass with vertical silver fins, high glass lobby with marble piers and real furniture", "kind": "hard",
+ "size_m": [21.28, 12.88, 58.80], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "outside", "collision": "box"}, {"name": "Rooms", "material": "rooms", "collision": "none"}, {"name": "Trim_Light", "material": "light", "collision": "none", "neon": true}],
+ "materials": {"outside": {"texture": "Mid_Sheet.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "rooms": {"texture": "Room_Sheet.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "light": {"colour": [0.471, 0.647, 0.784]}},
+ "triangles": 3500, "lod_triangles": null, "variants": 1, "tags": [], "approved": true}
