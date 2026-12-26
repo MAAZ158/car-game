@@ -11,6 +11,13 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 **Problems**
 - Much slimmer than the picture: its shape would need about 13 m of width, the list allows 6.16 m. No ladder cage, because of the triangle limit.
 **Next:** the silos are the last model of the first batch.
+## 2026-12-26 — Tekko_CoolingTower built (branch `props`)
+**Done**
+- `Tekko_CoolingTower` from `TEKKO_BUILDINGS.md` row 10 with the `_Tekko` kit, after the owner's picture. A curved shell of weathered plates on twelve pairs of slanted legs, open at the top with an inner wall and a dark floor. A walkway with a railing and ten lamps runs round the foot; a ladder with four platforms and lamps goes up one side, with a red lamp at the top.
+**Tested**
+- Factory build: RESULT PASS, 1,922 of 2,000 triangles, hull collision. On the first try the ladder rungs followed the shell's curve instead of the straight rails (loose-piece STOP). Look render checked. Not tested in Roblox.
+**Problems**
+- None known.
 
 ## 2026-12-26 — Tekko_Sphere built (branch `props`)
 **Done**
