@@ -1,6 +1,6 @@
--- World car spawns on the client: an alert banner per spawn (the car's name; during its countdown also the time and top bid), a
--- see-through ring on the ground at the alert zone (not the exact spot), and the bid panel, which shows while
--- you're on foot next to the car during its countdown. The server checks every bid (CarSpawnService).
+-- World car spawns on the client: an alert banner per spawn (the car's name and the distance to its alert zone; during its
+-- countdown also the time and top bid), a see-through ring on the ground at the alert zone (not the exact spot), and the bid
+-- panel, which shows while you're on foot next to the car during its countdown. The server checks every bid (CarSpawnService).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -269,8 +269,12 @@ local function refresh()
 		e.ring.Transparency = if Settings.Get("SpawnAlerts") then 0.3 else 1
 	end
 	local bidId: number? = nil
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	for id, e in entries do
 		local text = e.info.name
+		if root then -- on foot or driving; to the alert zone, not the exact spot
+			text ..= (" · %d studs"):format((root.Position - e.info.zone).Magnitude)
+		end
 		local left = e.timeLeft and math.max(0, e.timeLeft - (os.clock() - e.at))
 		if left then
 			text ..= ("  ·  %ds  ·  %s"):format(math.ceil(left),
