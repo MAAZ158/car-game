@@ -1,8 +1,7 @@
 --!nocheck
 -- G2/G3: Ginmon, the premium district. Run in EDIT mode in CarGame_MapV2. Reads ServerStorage.MapV2Data.Ginmon (Data/ginmon.json as text); buildings come
 -- from ServerStorage.GinKit, the car park from CityKit. Streets and terrain are not changed. A rerun replaces everything it made.
--- Lamps, planters, arcade, fountain, carpets and paving are plain parts until the models exist: GinKit.Gin_Lamp, Gin_Tree (planter with gold tree),
--- Gin_Fountain and Gin_Cafe are used as soon as they are in the kit.
+-- Gin_Lamp, Gin_Tree, Gin_Fountain and Gin_Arcade have plain stand-ins, used only if the model is not in the kit.
 local RADIUS = 430 -- around Ginmon Crossing: 430 = the test street, math.huge = the whole district
 assert(game.PlaceId == 101347881120570, "BuildGinmon: wrong place, only CarGame_MapV2 (101347881120570)")
 local CS, H, store = game:GetService("CollectionService"), game:GetService("HttpService"), game:GetService("ServerStorage")
@@ -178,7 +177,10 @@ for _, l in D.lamps do
 		continue
 	end
 	made.lamps += 1
-	if not place("Gin_Lamp", cf) then
+	local model = place("Gin_Lamp", cf)
+	if model then
+		light(model:FindFirstChild("Lamps"), 38, 1.3, 130)
+	else
 		cylinder("LampFoot", 1.5, 1.6, at, BRONZE, M.Metal)
 		cylinder("LampPole", 0.55, 17, at, BRONZE, M.Metal, { CanCollide = false })
 		part("LampArm", Vector3.new(6.4, 0.4, 0.4), cf * CFrame.new(0, 16.6, 0), BRONZE, M.Metal, GHOST)
@@ -214,7 +216,27 @@ end
 
 -- 5. Glass roof over Tsukimi Street: cars drive through under it
 local A = D.arcade
-if near((A[1] + A[2]) / 2, A[3]) then
+local glassRoof = near((A[1] + A[2]) / 2, A[3])
+if glassRoof and kits[1]:FindFirstChild("Gin_Arcade_V1") then -- pieces of 40, fronts to the west; the last one has columns at both ends
+	local n = math.floor((A[2] - A[1]) / 40)
+	local x0, y = (A[1] + A[2]) / 2 - n * 20, math.huge
+	for i = 0, n do
+		for _, s in { -20, 20 } do
+			y = math.min(y, ground(x0 + i * 40, A[3] + s))
+		end
+	end
+	for i = 1, n do
+		local at = Vector3.new(x0 + i * 40 - 20, y, A[3])
+		for _, s in { -20, 20 } do
+			taken("arcade column", CFrame.new(at.X - 20, y, A[3] + s), Vector3.new(1, 16, 1))
+		end
+		local m = place(if i == n then "Gin_Arcade_V2" else "Gin_Arcade_V1", CFrame.lookAt(at, at - Vector3.xAxis), true)
+		local ring = m and m:FindFirstChild("Ring")
+		if ring then
+			light(ring, 34, 0.9)
+		end
+	end
+elseif glassRoof then
 	local n = math.round((A[2] - A[1]) / 20)
 	local step, base = (A[2] - A[1]) / n, -math.huge
 	for i = 0, n do
@@ -336,7 +358,10 @@ if near(G.c[1], G.c[2]) then
 		local p = Vector3.new(G.c[1], y + 0.2, G.c[2]) + out * 21
 		place("Street_Bench_Wood", CFrame.lookAt(p, p - out))
 	end
-	place("Gin_Cafe", CFrame.lookAt(Vector3.new(G.cafe[1], y, G.cafe[2]), Vector3.new(G.cafe[1] + G.cafe[3], y, G.cafe[2] + G.cafe[4])))
+	for _, c in G.cafes do -- the open one looks at the fountain, the other one stands on the street corner
+		local at = Vector3.new(c[2], y + 0.05, c[3])
+		place(c[1], CFrame.lookAt(at, at + Vector3.new(c[4], 0, c[5])), true)
+	end
 end
 
 -- 8. Drive of the car park

@@ -17,6 +17,29 @@ local IMAGES = {
 	Room_Sheet_Rough = 0,
 	Room_Sheet_Metal = 0,
 	Room_Sheet_Emissive = 0,
+	-- the street models, each from its own Export folder
+	Gin_Arcade_Colours = 0,
+	Gin_Arcade_Colours_Normal = 0,
+	Gin_Arcade_Colours_Rough = 0,
+	Gin_Arcade_Colours_Metal = 0,
+	Gin_Arcade_Glass = 0,
+	Gin_Arcade_Glass_Normal = 0,
+	Gin_Arcade_Glass_Rough = 0,
+	Gin_Tree_Colours = 0,
+	Gin_Tree_Colours_Normal = 0,
+	Gin_Tree_Colours_Rough = 0,
+	Gin_Tree_Colours_Metal = 0,
+	Gin_Tree_Leaves = 0,
+	Gin_Tree_Leaves_Normal = 0,
+	Gin_Tree_Leaves_Rough = 0,
+	Gin_Lamp_Colours = 0,
+	Gin_Lamp_Colours_Normal = 0,
+	Gin_Lamp_Colours_Rough = 0,
+	Gin_Lamp_Colours_Metal = 0,
+	Gin_Fountain_Colours = 0,
+	Gin_Fountain_Colours_Normal = 0,
+	Gin_Fountain_Colours_Rough = 0,
+	Gin_Fountain_Colours_Metal = 0,
 	LightPanel = 73113451840699, -- as in ImportDealKit
 	LightPanel_Normal = 81123791345245,
 	LightPanel_Rough = 108049456189911,
@@ -26,6 +49,8 @@ local IMAGES = {
 local MODELS = { -- file name on branch props = name in the kit
 	Gin_Boutique_V1 = 0,
 	Gin_Boutique_V2 = 0,
+	Gin_Cafe = 0,
+	Gin_Cafe_B = 0,
 	Gin_Clock = 0,
 	Gin_Department = 0,
 	Gin_Flagship_V1 = 0,
@@ -40,8 +65,23 @@ local MODELS = { -- file name on branch props = name in the kit
 	Gin_Townhouse_V2 = 0,
 	Gin_Townhouse_B_V1 = 0,
 	Gin_Townhouse_B_V2 = 0,
+	Gin_Arcade_V1 = 0,
+	Gin_Arcade_V2 = 0,
+	Gin_Fountain = 0,
+	Gin_Lamp = 0,
+	Gin_Tree = 0,
 }
 local PRECISE = { Gin_Theatre = true } -- players walk up its steps
+-- Street models: part = { picture, collision, colour }; no picture = neon
+local PRECISE_, HULL = Enum.CollisionFidelity.PreciseConvexDecomposition, Enum.CollisionFidelity.Hull
+local BRONZE = { "Gin_Arcade_Colours" }
+local SPECIAL = {
+	Gin_Arcade = { Column_L = { "Gin_Arcade_Colours", PRECISE_ }, Column_R = { "Gin_Arcade_Colours", PRECISE_ }, Body = BRONZE, Glass = { "Gin_Arcade_Glass" }, Lamps = {}, Ring = {} },
+	Gin_Tree = { Body = { "Gin_Tree_Colours", PRECISE_ }, Leaves = { "Gin_Tree_Leaves", nil, Color3.fromRGB(255, 204, 51) }, Lamps = {}, Glow = { nil, nil, Color3.fromRGB(115, 69, 41) } },
+	Gin_Lamp = { Body = { "Gin_Lamp_Colours", PRECISE_ }, Lamps = {} },
+	Gin_Fountain = { Body = { "Gin_Fountain_Colours", HULL }, Lamps = {}, BowlLamp = {} },
+}
+local CLEAR = { Gin_Arcade_Glass = true, Gin_Tree_Leaves = true }
 local MAPS = { Body = "Gin_Sheet", Panels = "LightPanel", Rooms = "Room_Sheet" }
 
 local kit = store:FindFirstChild("GinKit") or Instance.new("Folder")
@@ -64,8 +104,16 @@ local function appearance(p: MeshPart, map: string) -- surfaces with the same pi
 	else
 		s = Instance.new("SurfaceAppearance")
 		s.Name = map
-		s.ColorMap, s.NormalMap, s.RoughnessMap, s.MetalnessMap = url(map), url(map .. "_Normal"), url(map .. "_Rough"), url(map .. "_Metal")
-		s.EmissiveMaskContent, s.EmissiveStrength, s.EmissiveTint = Content.fromUri(url(map .. "_Emissive")), GLOW[map], TINT
+		s.ColorMap, s.NormalMap, s.RoughnessMap = url(map), url(map .. "_Normal"), url(map .. "_Rough")
+		if IMAGES[map .. "_Metal"] then
+			s.MetalnessMap = url(map .. "_Metal")
+		end
+		if GLOW[map] then
+			s.EmissiveMaskContent, s.EmissiveStrength, s.EmissiveTint = Content.fromUri(url(map .. "_Emissive")), GLOW[map], TINT
+		end
+		if CLEAR[map] then
+			s.AlphaMode = Enum.AlphaMode.Transparency
+		end
 		prototypes[map] = s
 	end
 	s.Parent = p
@@ -78,25 +126,33 @@ for name, id in MODELS do
 		table.insert(waiting, name)
 		continue
 	end
+	local special
+	for k, v in SPECIAL do
+		if name:sub(1, #k) == k then
+			special = v
+		end
+	end
 	local m, count = Instance.new("Model"), 0
 	m.Name = name
 	for _, raw in game:GetObjects("rbxassetid://" .. id)[1]:GetDescendants() do
 		if not raw:IsA("MeshPart") then
 			continue
 		end
-		assert(MAPS[raw.Name] or raw.Name == "Trim_Light", name .. " has an unexpected part " .. raw.Name)
+		local d = special and special[raw.Name]
+		assert(d or not special and (MAPS[raw.Name] or raw.Name == "Trim_Light"), name .. " has an unexpected part " .. raw.Name)
 		count += 1
-		local body = raw.Name == "Body"
-		local fit = if body and PRECISE[name] then Enum.CollisionFidelity.PreciseConvexDecomposition else Enum.CollisionFidelity.Box
+		local body = if d then d[2] ~= nil else raw.Name == "Body" -- has collision
+		local map = if d then d[1] else MAPS[raw.Name]
+		local fit = if d and d[2] then d[2] elseif body and PRECISE[name] then Enum.CollisionFidelity.PreciseConvexDecomposition else Enum.CollisionFidelity.Box
 		-- Automatic: far away Roblox shows fewer triangles by itself
 		local p = Assets:CreateMeshPartAsync(Content.fromUri(raw.MeshId), { CollisionFidelity = fit, RenderFidelity = Enum.RenderFidelity.Automatic })
 		p.Name, p.Size, p.CFrame, p.PivotOffset = raw.Name, raw.Size, raw.CFrame, raw.PivotOffset
 		p.Anchored, p.CanTouch, p.CanCollide, p.CanQuery, p.CastShadow = true, false, body, body, body
-		if MAPS[raw.Name] then
-			p.Material, p.Color = Enum.Material.SmoothPlastic, Color3.new(1, 1, 1)
-			appearance(p, MAPS[raw.Name])
+		if map then
+			p.Material, p.Color, p.DoubleSided = Enum.Material.SmoothPlastic, d and d[3] or Color3.new(1, 1, 1), CLEAR[map] == true
+			appearance(p, map)
 		else
-			p.Material, p.Color = Enum.Material.Neon, Color3.fromRGB(200, 120, 70)
+			p.Material, p.Color = Enum.Material.Neon, d and d[3] or Color3.fromRGB(200, 120, 70)
 		end
 		p.Parent = m
 	end
