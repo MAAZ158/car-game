@@ -260,6 +260,7 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 | Ring ramps | none | Two spiral glass ramps at the Scramble Ring, one up, one down (`BuildRingRamps.luau`; run it after `BuildScrambleRing`) | drive at 30 and 45, mouths, streets, camera and night pass; phone test open |
 | Midtown M1 | `midtown.json` | City centre: square with fountains, boulevard, 13 glass towers (`ImportMidKit.luau`, then `BuildMidtown.luau`; kit in `ServerStorage.MidKit`) | boulevard, square, towers, footbridge pass; phone test good |
 | Midtown M2 | `midtown_district.json` | Rest of the district: 81 buildings, gate tower, car park, 6 lanes (`BuildMidtownDistrict.luau`, always after `BuildMidtown`); real metro stairs, warmer stone | lanes, car park, metro, lobbies, lights pass; 46 fps on the boulevard at level 21; phone test good |
+| Tekko Yard T1 | `tekko.json` | Steelworks you can drive through, furnace, chimneys, steel yard, freight train (`ImportTekkoKit.luau`, then `BuildTekko.luau` with `PARTS = { 1 }`; kit in `ServerStorage.TekkoKit`) | hall, crossing, smoke, lamps pass; 60 fps at level 3 and 21; phone test open |
 
 ### M4b results
 Data v5.4: two temple courts (`M001`, `M011`) on level terraces, and `M008`'s shortcut now clear of D36's pad. 131,706 parts. The court wall stood

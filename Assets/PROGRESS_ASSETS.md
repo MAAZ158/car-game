@@ -3,6 +3,41 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Tekko Yard T1: steelworks, steel yard, main street (branch `map-v2`). **For the map Claude: changes in both scripts, please keep**
+- **Before:** the owner confirmed the save. Backup: `2026-12-26_T1_before.rbxm` (`City`). `TestSave` was off.
+- **Upload:** 23 models and 27 pictures (private, same account), also those for the later parts; ids in `ImportTekkoKit.luau`. Kit: 27 models, all sizes as in `SIZE`. Still without id: `Tekko_ScrapCrane`, `Tekko_Diner` (not on `props` yet).
+- **Data:** `MapV2Data.Tekko1` to `Tekko3`; `MidtownDistrict` renewed.
+- **Built (part 1):** 10 big pieces, engine with six wagons, 51 fence pieces, 35 lamps, 989 plain parts; nothing missing, nothing blocked, no kerb to open. Hall floor 18.15 (18.9 in your test), lane 3.2 %.
+- **Midtown:** the two planters with their trees at (130, 2029) and (-120, 2673) are in `ServerStorage.MidtownDistrict_Removed`.
+- **Changed in `BuildTekko.luau`:**
+  1. **City roads weren't recognised.** The script looked for `Drive`, but the city's roads only carry `RoadId`. New `isRoad()`, used for the crossing, lamps, pipeline legs and lane slopes. **Midtown's script has the same `Drive` test; not changed, nothing seen there.**
+  2. **Level crossing over `tekko_cross`:** gravel and sleepers lay on the street (jolt 6.2). The rails now lie flush in it, and the track climbs away from it with 3 % at most; higher ground beside it is cut.
+  3. **Lane mouths:** both streets slope sideways there (0.9 over the lane's width in the east), so the level lane end stood 0.6 proud. The lane now tilts with the street and levels out within 96. About 0.1 high along the whole edge.
+  4. **Ground through the asphalt** near the east mouth (up to 0.2): a terrain cell that the cut only just touches isn't lowered. A second cut, 2 deeper, runs only where ground still shows.
+  5. **Grass on the track:** blades stood up through the rails; the strip under the track is Concrete now.
+  6. **Lamp on the rails** at (-3749, 2890): left out.
+  7. **Glowing metal** no longer goes off by day. Lights in the hall and at the furnace 0.8 instead of 2, range 44.
+  8. **Smoke** bigger and denser (size 13, life 15); rate still 2 and 3.
+- **Changed in `ImportTekkoKit.luau`:** ids; `Hot` is (255, 84, 16), because (255, 120, 40) looked yellow in the game.
+
+| Check | Result |
+|---|---|
+| Through the hall at 45, Kaze steered by a script | PASS both ways, jolt 0.6 and 1.4 to 2.1 (the higher one entering from the east). 10 off the middle on either side: 1.0 and 1.4. Nothing touched, no invisible wall |
+| Widest car | The Kaze itself is the widest of the 18 (7.15) |
+| Hall floor | PASS: the foot lies 0.08 under the asphalt |
+| Models | PASS: right way round, none sunk or floating, wagons within 0.03 of the rails, engine in the east looking east, pipes meet, no leg on a road |
+| Level crossing | PASS after the change: 0.3 and 0.2. Part 1 only has the western half of the rails; the rest comes with part 2 |
+| Smoke | PASS by day and by night: soft, grey, brownish at the furnace |
+| Glow | PASS after the change: orange, not blinding |
+| Ground colours | No hard steps. **`Concrete` (152, 152, 152) looks nearly white by day and pale lilac at night, very clean for a steelworks.** Not changed, because it counts for the whole map: please decide |
+| Fences | PASS: none across a street, the lane or D12's drive |
+| Frame rate at night, Studio in front | 60 at level 3 and at level 21: main street from both ends, and in the hall. Measured before the crossing was changed |
+| Lamps | PASS: 89 lamp pieces go off by day and on at night; 9 lights of the hall and the furnace stay on |
+
+- **Not tested:** phone, a person driving, more than one player.
+- **Previews:** `Assets/Previews/2026-12-26_tekko-t1/` 01–05.
+- **Next:** phone test; `TestSave` is on in the open place for it, checked in a playtest after the last build ($10,000,000, 18 cars).
+
 ## 2026-12-26 — Phone test of Midtown M2 (branch `map-v2`): good
 - **Result (owner, through the map Claude's NEXT.md):** good, nothing to fix.
 - `TestSave` is off in the open place (checked) and the owner has saved it.

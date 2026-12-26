@@ -106,7 +106,7 @@ local function place(name, cf, scale)
 	end
 	m:PivotTo(cf)
 	for _, p in m:GetDescendants() do
-		if p:IsA("BasePart") and p.Material == M.Neon and not p:GetAttribute("NeonColor") then
+		if p:IsA("BasePart") and p.Material == M.Neon and p.Name ~= "Hot" and not p:GetAttribute("NeonColor") then -- Hot: glowing metal, by day too
 			p:SetAttribute("NeonColor", p.Color)
 			CS:AddTag(p, "StreetLight")
 		end
@@ -150,11 +150,15 @@ removed.Name, removed.Parent = "Tekko_Removed", store
 local function air(cf, size)
 	workspace.Terrain:FillBlock(cf, size, M.Air)
 end
+local NOROAD = { StreetKerb = true, KerbBevel = true, GuardRail = true }
+local function isRoad(hit) -- own streets carry Drive, the city's roads only RoadId
+	return hit ~= nil and not NOROAD[hit.Instance.Name] and (hit.Instance:GetAttribute("Drive") == true or hit.Instance:GetAttribute("RoadId") ~= nil)
+end
 local function onRoad(name, cf, w, d) -- nothing may stand on a road cars drive on
 	for u = -0.5, 0.5, 0.125 do
 		for v = -0.5, 0.5, 0.125 do
 			local hit = workspace:Raycast(cf * Vector3.new(u * w, 8, v * d), Vector3.new(0, -16, 0), solid)
-			if hit and hit.Instance:GetAttribute("Drive") then
+			if isRoad(hit) then
 				table.insert(blocked, ("%s at (%d, %d): on the road, left out"):format(name, cf.X, cf.Z))
 				return true
 			end
@@ -221,6 +225,17 @@ for _, job in { { D.yard, M.Concrete }, { D.grass, M.Grass } } do
 	end
 end
 
+do -- no grass under the track: its blades would stand up through the rails
+	local x0, x1, z = D.track[1] - 6, D.track[2] + 6, D.track[3]
+	local a, b = if wanted[1] then x0 else -3724, if wanted[2] then x1 else -3724
+	if a < b then
+		local region = Region3.new(Vector3.new(a, -12, z - 8), Vector3.new(b, 60, z + 8)):ExpandToGrid(4)
+		for _, from in { M.Grass, M.LeafyGrass } do
+			workspace.Terrain:ReplaceMaterial(region, 4, from, M.Concrete)
+		end
+	end
+end
+
 -- 2. Streets and the lane through the steelworks: asphalt that follows the ground, 10 % at most. fixed = { from, to, height }: level inside a hall
 local lanes = {}
 local function street(name, P, w, fixed)
@@ -235,6 +250,14 @@ local function street(name, P, w, fixed)
 		return V[i] + dir * (toRoad(V[i], dir, side, w) + 0.8)
 	end
 	V[1], V[#V] = mouth(1, 2), mouth(#V, #V - 1)
+	-- a street may slope across the mouth: there the lane tilts with it (roll > 0: the right side is higher) and gets level again further in
+	local function meet(i, j, forward)
+		local p, side = V[i] + (V[i] - V[j]).Unit * 0.7, forward:Cross(up) * (w * 0.4)
+		local a, b = ground(p.X - side.X, p.Z - side.Z), ground(p.X + side.X, p.Z + side.Z)
+		return (a + b) / 2 + 0.08, math.atan((b - a) / (w * 0.8))
+	end
+	local y1, roll1 = meet(1, 2, (V[2] - V[1]).Unit)
+	local y2, roll2 = meet(#V, #V - 1, (V[#V] - V[#V - 1]).Unit)
 	local S, run = {}, 0
 	for i = 1, #V - 1 do
 		local d = V[i + 1] - V[i]
@@ -251,6 +274,12 @@ local function street(name, P, w, fixed)
 			q.y = math.max(q.y, ground(q.p.X + side.X * u * w, q.p.Z + side.Z * u * w) + 0.08)
 		end
 		q.fix = i == 1 or i == #S
+		q.y = if i == 1 then y1 elseif i == #S then y2 else q.y
+		local r1, r2 = 96, 96
+		if fixed then -- level inside the hall
+			r1, r2 = math.min(96, fixed[1] - 6 - S[1].p.X), math.min(96, S[#S].p.X - fixed[2] - 6)
+		end
+		q.roll = roll1 * math.max(0, 1 - q.s / r1) + roll2 * math.max(0, 1 - (run - q.s) / r2)
 		if fixed and q.p.X > fixed[1] - 6 and q.p.X < fixed[2] + 6 then
 			q.y, q.fix = fixed[3], true
 		end
@@ -274,28 +303,31 @@ local function street(name, P, w, fixed)
 			end
 		end
 	end
-	for i = 2, #S do -- ground that would come up through the asphalt goes
-		local a, b = S[i - 1].p + up * S[i - 1].y, S[i].p + up * S[i].y
-		local side, high = S[i].dir:Cross(up), false
-		for _, u in { -0.48, -0.24, 0, 0.24, 0.48 } do
-			for k = 0, 4 do
-				local q = a:Lerp(b, k / 4) + side * (u * w)
-				local t = workspace:Raycast(q + up * 8, up * -10, terrain)
-				high = high or (t ~= nil and t.Position.Y > q.Y - 0.05)
+	for _, deeper in { 0, 2 } do -- ground that would come up through the asphalt goes; a cell that is only just touched stays, so a second, deeper cut there
+		for i = 2, #S do
+			local a, b = S[i - 1].p + up * S[i - 1].y, S[i].p + up * S[i].y
+			local roll = (S[i - 1].roll + S[i].roll) / 2
+			local side, high = S[i].dir:Cross(up) + up * math.tan(roll), false
+			for _, u in { -0.48, -0.24, 0, 0.24, 0.48 } do
+				for k = 0, 4 do
+					local q = a:Lerp(b, k / 4) + side * (u * w)
+					local t = workspace:Raycast(q + up * 8, up * -10, terrain)
+					high = high or (t ~= nil and t.Position.Y > q.Y - 0.05)
+				end
+			end
+			if high then
+				air(CFrame.lookAt((a + b) / 2, b) * CFrame.Angles(0, 0, roll) * CFrame.new(0, 2.5 - deeper / 2, 0), Vector3.new(w - 1, 9 + deeper, (b - a).Magnitude))
 			end
 		end
-		if high then
-			air(CFrame.lookAt((a + b) / 2, b) * CFrame.new(0, 2.5, 0), Vector3.new(w - 1, 9, (b - a).Magnitude))
-		end
+		task.wait(0.5)
 	end
-	task.wait(0.5)
 	local function shoulder(edge, u, len) -- where the ground beside the lane is lower, a stone slope of 8 leads down to it
 		local low, drive = math.huge, false
 		for _, v in { -0.5, 0, 0.5 } do
 			for _, out in { 1.5, 8 } do
 				local q = edge * Vector3.new(u * out, 0, v * len)
 				local hit = workspace:Raycast(q + up * 4, up * -12, solid)
-				drive = drive or (hit ~= nil and hit.Instance:GetAttribute("Drive") == true)
+				drive = drive or isRoad(hit)
 				low = math.min(low, ground(q.X, q.Z))
 			end
 		end
@@ -310,7 +342,7 @@ local function street(name, P, w, fixed)
 	for i = 2, #S do
 		local a, b = S[i - 1].p + up * S[i - 1].y, S[i].p + up * S[i].y
 		steep = math.max(steep, math.abs(a.Y - b.Y) / (S[i].s - S[i - 1].s))
-		local cf, len = CFrame.lookAt((a + b) / 2, b), (b - a).Magnitude
+		local cf, len = CFrame.lookAt((a + b) / 2, b) * CFrame.Angles(0, 0, (S[i - 1].roll + S[i].roll) / 2), (b - a).Magnitude
 		local turn = math.max(math.acos(math.clamp(S[i].dir:Dot(S[i - 1].dir), -1, 1)), if S[i + 1] then math.acos(math.clamp(S[i].dir:Dot(S[i + 1].dir), -1, 1)) else 0)
 		local d = part("Street", Vector3.new(w, 2, len + 0.1 + w * math.tan(turn / 2)), cf * CFrame.new(0, -1, 0), DARK, M.Asphalt)
 		d:SetAttribute("Drive", true)
@@ -564,16 +596,16 @@ function BUILD.Big(kind, x, z, a)
 				for _, u in { -36, 36 } do
 					local g = part("Glow", Vector3.one * 0.4, cf * CFrame.new(u, 12, v), HOT, M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false })
 					local l = Instance.new("PointLight")
-					l.Color, l.Range, l.Brightness, l.Shadows, l.Parent = rgb(255, 140, 60), 48, 2, false, g
+					l.Color, l.Range, l.Brightness, l.Shadows, l.Parent = rgb(255, 140, 60), 44, 0.8, false, g
 				end
 			end
 		elseif m and kind == "Furnace" then
 			local g = part("Glow", Vector3.one * 0.4, cf * CFrame.new(0, 14, -42), HOT, M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false })
 			local l = Instance.new("PointLight")
-			l.Color, l.Range, l.Brightness, l.Shadows, l.Parent = rgb(255, 140, 60), 50, 2, false, g
-			smoke(cf.Position + up * 158, 9, 2, 8, 13, rgb(150, 122, 106), 0.6)
+			l.Color, l.Range, l.Brightness, l.Shadows, l.Parent = rgb(255, 140, 60), 44, 0.8, false, g
+			smoke(cf.Position + up * 158, 13, 2, 15, 13, rgb(150, 122, 106), 0.45)
 		elseif m and kind == "Chimney" then
-			smoke(cf.Position + up * 209, 9, 3, 11, 14, rgb(150, 150, 158), 0.55)
+			smoke(cf.Position + up * 209, 13, 3, 15, 14, rgb(150, 150, 158), 0.4)
 		elseif m and kind == "Cooling" then
 			smoke(cf.Position + up * 148, 34, 2.5, 12, 15, rgb(206, 208, 214), 0.6)
 		elseif m and kind == "Workshop" then
@@ -656,7 +688,7 @@ do
 						local g0 = ground(p.X, p.Z)
 						part("PipeFoot", Vector3.new(4, y - g0 + 2, 4), CFrame.new(p.X, (y + g0) / 2 - 0.95, p.Z), CONCRETE, M.Concrete)
 						local hit = workspace:Raycast(Vector3.new(p.X, y + 6, p.Z), up * -16, solid)
-						if hit and hit.Instance:GetAttribute("Drive") then
+						if isRoad(hit) then
 							table.insert(blocked, ("leg of a pipeline on the road at (%d, %d)"):format(p.X, p.Z))
 						end
 					end
@@ -671,13 +703,46 @@ local trackY = {}
 do
 	local x0, x1, z = D.track[1], D.track[2], D.track[3]
 	local n = math.round((x1 - x0) / 11)
+	local pin = {} -- level crossings: there the rails lie flush in the street
 	for i = 0, n do
-		trackY[i] = ground(x0 + i * 11, z) + 0.25
+		local x = x0 + i * 11
+		trackY[i] = ground(x, z) + 0.25
+		local hit = workspace:Raycast(Vector3.new(x, trackY[i] + 4, z), up * -8, solid)
+		if isRoad(hit) then
+			trackY[i], pin[i] = hit.Position.Y - 0.92, true
+		end
 	end
 	for _ = 1, 40 do -- a railway has no bumps
 		for i = 1, n - 1 do
-			trackY[i] = trackY[i] * 0.5 + (trackY[i - 1] + trackY[i + 1]) * 0.25
+			if not pin[i] then
+				trackY[i] = trackY[i] * 0.5 + (trackY[i - 1] + trackY[i + 1]) * 0.25
+			end
 		end
+	end
+	for i = 1, n do -- and climbs away from a crossing with 3 % at most
+		trackY[i] = if pin[i] then trackY[i] else math.min(trackY[i], trackY[i - 1] + 0.33)
+	end
+	for i = n - 1, 0, -1 do
+		trackY[i] = if pin[i] then trackY[i] else math.min(trackY[i], trackY[i + 1] + 0.33)
+	end
+	for _, deeper in { 0, 2 } do -- higher ground beside a crossing is cut down to the track
+		for i = 1, n do
+			local a, b = Vector3.new(x0 + (i - 1) * 11, trackY[i - 1] + 0.3, z), Vector3.new(x0 + i * 11, trackY[i] + 0.3, z)
+			local mid, high = (a + b) / 2, false
+			if (wanted[1] and mid.X < -3724) or (wanted[2] and mid.X >= -3724) then
+				for _, v in { -6, 0, 6 } do
+					for k = 0, 2 do
+						local q = a:Lerp(b, k / 2) + Vector3.new(0, 0, v)
+						local t = workspace:Raycast(q + up * 8, up * -10, terrain)
+						high = high or (t ~= nil and t.Position.Y > q.Y)
+					end
+				end
+				if high then
+					air(CFrame.lookAt(mid, b) * CFrame.new(0, 3.5 - deeper / 2, 0), Vector3.new(14, 8 + deeper, (b - a).Magnitude))
+				end
+			end
+		end
+		task.wait(0.5)
 	end
 	for i = 1, n do
 		local a, b = Vector3.new(x0 + (i - 1) * 11, trackY[i - 1], z), Vector3.new(x0 + i * 11, trackY[i], z)
@@ -685,7 +750,7 @@ do
 		if (wanted[1] and mid.X < -3724) or (wanted[2] and mid.X >= -3724) then
 			local cf, len = CFrame.lookAt(mid, b), (b - a).Magnitude + 0.05
 			local hit = workspace:Raycast(mid + up * 6, up * -12, solid)
-			local crossing = hit ~= nil and hit.Instance:GetAttribute("Drive")
+			local crossing = isRoad(hit)
 			local y = if crossing then hit.Position.Y - mid.Y - 0.42 else 0
 			if not crossing then
 				part("Ballast", Vector3.new(14, 2.4, len), cf * CFrame.new(0, -0.9, 0), rgb(94, 88, 82), M.Pebble)
@@ -806,7 +871,8 @@ for _, l in D.lamps do
 	if wanted[l[1]] then
 		local at = Vector3.new(l[2], ground(l[2], l[3]), l[3])
 		local cf = CFrame.lookAt(at, at + Vector3.new(l[4], 0, l[5]))
-		if onRoad("lamp", cf, 1.4, 1.4) or taken("lamp", cf, Vector3.new(1.4, 14, 1.4)) then
+		local onTrack = math.abs(l[3] - D.track[3]) < 9 and l[2] > D.track[1] and l[2] < D.track[2]
+		if onTrack or onRoad("lamp", cf, 1.4, 1.4) or taken("lamp", cf, Vector3.new(1.4, 14, 1.4)) then
 			lampsOut += 1
 		elseif place("Streetlight_Single", cf) then
 			made.lamps += 1
