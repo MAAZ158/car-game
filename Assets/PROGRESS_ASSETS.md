@@ -3,6 +3,10 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Phone test of Midtown M2 (branch `map-v2`): good
+- **Result (owner, through the map Claude's NEXT.md):** good, nothing to fix.
+- `TestSave` is off in the open place (checked) and the owner has saved it.
+
 ## 2026-12-26 — Midtown M2: the rest of the district, four corrections in the city centre (branch `map-v2`). **For the map Claude: changes in both build scripts, please keep**
 - **Phone test of M1 and the ring ramps:** smooth, nothing to fix (owner). `TestSave` was off again and the place saved before this step. Backups: `2026-12-26_M2_before.rbxm` (`City`), `2026-12-26_MidtownDistrict_Terrain_before.rbxm` (the untouched ground).
 - **Upload:** `Mid_Slab` (private, same account), id in `ImportMidKit.luau`.
