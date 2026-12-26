@@ -241,7 +241,7 @@ def paintfield():
     if "splitter" in C: lip = P[:, 1] > C["splitter"][0]; f[lip] = np.minimum(f[lip], (P[lip, 2]-C["splitter"][1])*8)          # black all the way round
     for sy in (1, -1):
         r = np.hypot(P[:, 1]-1.4*sy, P[:, 2]); ax = -(A["N"][:, 1]*(P[:, 1]-1.4*sy)+A["N"][:, 2]*P[:, 2])/(r+1e-9)
-        if "arch_lip" in C: k = r < .43; f[k] = np.minimum(f[k], np.minimum(.5-ax[k], 8*(abs(P[k, 0])-C["arch_lip"]))); continue          # no steps in the field: a smooth edge where the fender turns inwards
+        if "arch_lip" in C: k = (r < C.get("arch_reach", .43)) & (abs(P[:, 0]) > C.get("arch_inner", 0)); f[k] = np.minimum(f[k], np.minimum(.5-ax[k], 8*(abs(P[k, 0])-C["arch_lip"]))); continue          # no steps in the field: a smooth edge where the fender turns inwards
         w = (r < .43) & (abs(P[:, 0]) < .985) & ((ax > .5) | ((abs(P[:, 0]) < .9) & (ax > .1)) | (abs(P[:, 0]) < .72)); f[w] = -abs(f[w])-.05
     for d, ok, band in zones(P, A["N"]): k = ok & (d > -band); f[k] = -8*d[k]
     for b in C["specks"]:

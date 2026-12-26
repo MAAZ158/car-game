@@ -3,6 +3,21 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Shiden: Hyper car (branch `cars`)
+**Done**
+- `Cars/Shiden/`: the Hyper car that takes the place of the Aurex Zenith placeholder. Two doors with mirrors; the rear window opens, hinged at the roof. The gaps between the cabin and the rear wings are really open. One shop colour, no stripes. Branding is gone, the plate is blank.
+- New in place of Meshy's shapes: headlights, grille with a closed tunnel behind it, front splitter, bonnet vent panels, side intakes, door windows with their frame, rear window, taillights with their panels, two round exhausts in the middle, diffuser with fins, inner edges of the wheel arches. Rims with five split spokes. All lines were measured by hand (wheels fused to the body), so there is no check sheet.
+- Two builds: the second one closed holes in the front end, cleaned up the rear window's frame and made the third brake light whole.
+- Pipeline, only used when a car asks for it: `arch_reach` and `arch_inner` (limits for `arch_lip`), `edge_flaps` (cuts off folded slivers at a door's edge), `cabin.door_inner` (triangles of a door's inner panel) (`_Pipeline/README.md`).
+
+**Tested**
+- Every check passes: 40 parts, 31,842 triangles of 32,000, 7.15 studs wide (7.48 with mirrors), Meshy identifiers kept, no branding. Approved by the owner. The other cars were not checked (owner rule).
+
+**Problems**
+- Left for Phase 12: a ragged top edge inside the door windows, the doors' trim and the rear window's frame brush the body while opening (fully open they touch nothing), and the small flaws in `Cars/Shiden/NOTES.md`. The lowest car so far (3.85 studs): check the driver's head. Not tested in Roblox.
+
+**Previews:** `Previews/2026-12-26_shiden/`. **Next:** upload in place of the Aurex Zenith placeholder.
+
 ## 2026-12-26 — Fujin: additional Super car (branch `cars`)
 **Done**
 - `Cars/Fujin/`: a new Super car that replaces nothing. Two doors with mirrors; the rear window opens, hinged at the roof. One shop colour, no stripes. Branding is gone, the plate is blank.

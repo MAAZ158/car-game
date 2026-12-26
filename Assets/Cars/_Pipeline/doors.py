@@ -209,7 +209,7 @@ def build(out, interior):
             if "swing_gap" in C: gap(objs)
             if "mirror" in objs[0].data.attributes:                    # a mirror in the body colour is part of the door's skin: it gets no inner side
                 me = objs[0].data; own = np.array([p.center for p, a in zip(me.polygons, me.attributes["mirror"].data) if a.value]); black = mirror or (lambda c: np.zeros(len(c), bool)); mirror = lambda c, own=own, black=black: black(c) | (abs(c[:, None]-own).max(2).min(1) < 1e-4)
-            shell(objs, objs[1], objs[2], dp, mirror, 250); origin(objs, hinges["Door_"+nm[4:]])
+            shell(objs, objs[1], objs[2], dp, mirror, CB.get("door_inner", 250)); origin(objs, hinges["Door_"+nm[4:]])
     # ---- tailgate ----
     T = seams.T; d0, d1 = b0+.02, b1+.02
     if "Tailgate_T" not in out:                                        # a plain boot lid: its inner panel still needs a trim part

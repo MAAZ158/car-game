@@ -218,6 +218,15 @@ if "HP_New" in D.objects:                                              # rebuild
 for o in [o for o in D.objects if o.name.startswith("HP_")]: D.objects.remove(o)
 if "exhaust" in C: doors.exhaust(out)
 doors.build(out, D.objects["Interior"])
+if "edge_flaps" in C:                                                  # opt-in, metres: swing_gap can fold the narrow triangles at a door's edge over; those slivers look inwards and would turn the shading of the whole edge, so they go
+    for k in ("DoorFL", "DoorFR"):
+        me = out[k].data; F = np.array([p.vertices[:] for p in me.polygons]); g = np.array([p.normal*p.area for p in me.polygons]); own = np.zeros((len(me.vertices), 3)); [np.add.at(own, F[:, i], g) for i in range(3)]; keep = np.array([c.vector for c in me.corner_normals]); at = {}
+        for l, q in zip(me.loops, keep): at.setdefault(l.vertex_index, []).append(q)
+        big = np.array([max((me.vertices[a].co-me.vertices[b].co).length for a, b in p.edge_keys) for p in me.polygons]); b2 = np.array([p.area for p in me.polygons])/big*2; name = [kc(v.co) for v in me.vertices]; X = np.array([v.co for v in me.vertices]); C2 = X[F].mean(1); gone = np.zeros(len(F), bool); skin = np.array([not a.value for a in me.attributes["mirror"].data]) if "mirror" in me.attributes else np.ones(len(F), bool)          # not the mirrors: thin on purpose
+        for i in np.where((b2 < C["edge_flaps"]) & skin)[0]: near = (np.linalg.norm(C2-C2[i], axis=1) < .08) & (b2 > b2[i]) & skin; m = g[near].sum(0); gone[i] = near.any() and g[i]@m < -.2*np.linalg.norm(g[i])*np.linalg.norm(m)
+        Old = collections.namedtuple("Old", "index loops verts"); me_old = [Old(p.index, tuple(p.loop_indices), tuple(p.vertices)) for p in me.polygons]; bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.faces[i] for i in np.where(gone)[0]], context='FACES'); bm.to_mesh(me); bm.free(); me.update()
+        own = np.zeros_like(own); [np.add.at(own, F[~gone][:, i], g[~gone]) for i in range(3)]; own_at = {name[v]: own[v]/np.linalg.norm(own[v]) for v in range(len(own)) if own[v].any()}; hit = {name[v] for v in F[gone].flat}; was = {(name[v], kc(C2[p.index])): keep[l] for p in me_old for l, v in zip(p.loops, p.verts)}
+        me.normals_split_custom_set([tuple(own_at[kc(me.vertices[v].co)] if kc(me.vertices[v].co) in hit else was[kc(me.vertices[v].co), kc(c)]) for p, c in zip(me.polygons, C2[~gone]) for v in p.vertices]); me.update(); print("edge flaps", k, gone.sum())
 if "modelled" in C: modelled.put(new)
 tot = 0
 for o in D.objects:
