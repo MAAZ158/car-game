@@ -7,15 +7,16 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 **Done**
 - `Cars/Kurokami/`: a new Super car that replaces nothing. Two doors with mirrors, a body-colour engine cover hinged at the roof, closed black roof. Branding is gone, the plate is blank.
 - New in place of Meshy's shapes: headlights, front intakes with nets, the whole rear end, engine windows. Rims with ten split spokes. All lines were measured by hand (wheels fused to the body), so there is no check sheet.
+- Updated 2026-12-26 with a second build: the bonnet's front seam is an even curve, the ragged edges inside the side windows are gone, a black wall behind the seats closes the cabin, and the unneeded part `Chrome` is gone.
 - Pipeline, only used when a car asks for it: `facets` (sharp creases between flat panels) and `rim_style: y_spoke` (`_Pipeline/README.md`).
 
 **Tested**
-- Every check passes: 39 parts, 31,045 triangles, 7.04 studs wide (7.53 with mirrors), Meshy identifiers kept, no branding. Approved by the owner. The other cars were not checked (owner rule).
+- Every check passes: 38 parts, 31,133 triangles, 7.04 studs wide (7.53 with mirrors), Meshy identifiers kept, no branding. Approved by the owner. The other cars were not checked (owner rule).
 
 **Problems**
-- Left for Phase 12: wavy front seam of the bonnet, small ragged edges inside the side windows, doors and engine cover brush the body while they open, and the points in `Cars/Kurokami/NOTES.md`. Not tested in Roblox.
+- Left for Phase 12: tiny blue flecks at the rear edge of the side windows, doors and engine cover brush the black frame while they open, and the other points in `Cars/Kurokami/NOTES.md`. Not tested in Roblox.
 
-**Previews:** `Previews/2026-12-25_kurokami/`. **Next:** upload as a new Super car. Idea for later: doors that open upwards.
+**Previews:** `Previews/2026-12-26_kurokami/` (first build: `Previews/2026-12-25_kurokami/`). **Next:** upload as a new Super car. Idea for later: doors that open upwards.
 
 ## 2026-12-25 — Kitsune: additional Super car (branch `cars`)
 **Done**
