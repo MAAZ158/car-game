@@ -1,0 +1,53 @@
+{
+ "prop": "Tekko_Pylon",
+ "files": [
+  "Tekko_Pylon.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "PreciseConvexDecomposition",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Tekko_Pylon_Colours.png",
+    "NormalMap": "Tekko_Pylon_Colours_Normal.png",
+    "RoughnessMap": "Tekko_Pylon_Colours_Rough.png",
+    "MetalnessMap": "Tekko_Pylon_Colours_Metal.png"
+   }
+  },
+  "Lamps": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    200,
+    125
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Beacon": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    60,
+    45
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}

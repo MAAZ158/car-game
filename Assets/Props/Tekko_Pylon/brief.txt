@@ -1,0 +1,3 @@
+Tekko_Pylon: lattice power pylon on four concrete feet, three cross arms with yellow railings, warm lamps hanging at the arm tips, red lamp on top. No wires.
+Tekko Yard (TEKKO_BUILDINGS.md row 18), used 9 times, all sides seen.
+19.04 x 6.72 x 36.40 m, at most 900 triangles, arms along X.

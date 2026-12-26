@@ -3,6 +3,14 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Tekko_Pylon built (branch `props`)
+**Done**
+- `Tekko_Pylon` from `TEKKO_BUILDINGS.md` row 18 with `quick.py`, after the owner's picture. A lattice power pylon: four rusty legs on concrete feet, diagonal braces, three cross arms with yellow railings, a warm lamp under each arm tip and a red lamp on top. No wires.
+**Tested**
+- Factory build: RESULT PASS, 896 of 900 triangles, precise collision. The first build had 948, so the two leg lamps went and the red lamp has 6 sides. Look render checked. Not tested in Roblox.
+**Problems**
+- Simpler than the picture because of the 900-triangle limit: fewer braces, railings without posts, no walkways.
+
 ## 2026-12-26 — Tekko_Truck built (branch `props`)
 **Done**
 - `Tekko_Truck` from `TEKKO_BUILDINGS.md` row 17 with `quick.py`, after the owner's picture. A parked box lorry: a flat cab with a visor, grille and lamps, a ribbed box body with rear doors, three axles. V1 red, V2 blue, V3 cream.
