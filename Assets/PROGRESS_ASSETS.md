@@ -3,6 +3,14 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Tekko_Truck built (branch `props`)
+**Done**
+- `Tekko_Truck` from `TEKKO_BUILDINGS.md` row 17 with `quick.py`, after the owner's picture. A parked box lorry: a flat cab with a visor, grille and lamps, a ribbed box body with rear doors, three axles. V1 red, V2 blue, V3 cream.
+**Tested**
+- Factory build: RESULT PASS for all three variants, 1,376 of 1,800 triangles each, box collision. On the way: the axles got spring boxes, the box body was lowered onto the chassis, and the rear lamps were lengthened to touch the box. Look render checked. Not tested in Roblox.
+**Next**
+- Remaining Tekko Yard rows.
+
 ## 2026-12-26 — Tekko_Turbine built (branch `props`)
 **Done**
 - `Tekko_Turbine` from `TEKKO_BUILDINGS.md` row 11 with the `_Tekko` kit, after the owner's picture. A long hall with rust-red walls between steel piers, low and tall lit windows in every bay, a big door, gables and a roof railing, three stacks with red lamps, and platforms with pipes and ladders at both ends. Walls are built from `Plant.sheet` faces, as in `Tekko_Hall`.

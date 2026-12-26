@@ -1,0 +1,44 @@
+{
+ "prop": "Tekko_Truck",
+ "files": [
+  "Tekko_Truck_V1.fbx",
+  "Tekko_Truck_V2.fbx",
+  "Tekko_Truck_V3.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Tekko_Truck_Colours.png",
+    "NormalMap": "Tekko_Truck_Colours_Normal.png",
+    "RoughnessMap": "Tekko_Truck_Colours_Rough.png",
+    "MetalnessMap": "Tekko_Truck_Colours_Metal.png"
+   }
+  },
+  "Lamps": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    200,
+    125
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}
