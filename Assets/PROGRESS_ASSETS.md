@@ -3,6 +3,20 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Arashikage: additional Super car (branch `cars`)
+**Done**
+- `Cars/Arashikage/`: a new Super car that replaces nothing. Two doors with mirrors; the engine cover opens with the ducktail and the big black rear wing. Branding and the side stripe are gone, the plate is blank.
+- New in place of Meshy's shapes: headlights, bonnet vents, front net, light bar, the whole rear bumper, ribs on the engine cover, ducktail, wing, roof fins, blades at the wheels. Rims with ten slim spokes. All lines were measured by hand (wheels fused to the body), so there is no check sheet.
+- Two builds: the second one closed an uneven slot in the ducktail and cleaned up the bonnet vents. No pipeline changes.
+
+**Tested**
+- Every check passes: 39 parts, 31,269 triangles, 7.06 studs wide (7.40 with mirrors), Meshy identifiers kept, no branding. Doors and engine cover touch nothing, even while opening. Approved by the owner. The other cars were not checked (owner rule).
+
+**Problems**
+- Left for Phase 12: small flaws at the bonnet vents, rear wheel edge, front panel line, light bar and inside the rear side windows (`Cars/Arashikage/NOTES.md`). Not tested in Roblox.
+
+**Previews:** `Previews/2026-12-26_arashikage/`. **Next:** upload as a new Super car.
+
 ## 2026-12-25 — Kurokami: additional Super car (branch `cars`)
 **Done**
 - `Cars/Kurokami/`: a new Super car that replaces nothing. Two doors with mirrors, a body-colour engine cover hinged at the roof, closed black roof. Branding is gone, the plate is blank.
