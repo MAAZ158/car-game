@@ -3,6 +3,16 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Mid_Gate built (branch `props`, Maaz's Claude)
+**Done**
+- `Mid_Gate` from `MIDTOWN_BUILDINGS.md` after Maaz's picture: two rounded glass wings, middle set back, warm lit passage for the road, two lobbies with real furniture, windows lit where the picture has them.
+**Tested**
+- Factory build: RESULT PASS, 4,949 of 5,000 triangles, size exact. Passage of 40 x 40 studs checked in the finished file: nothing in it. `Mid_Sheet` and `Room_Sheet` are the same files as in `Mid_Step`. Looked at from all sides by day and night in Blender. Not tested in Roblox or on a phone.
+**Problems**
+- Two things follow the picture and not the list, **owner please decide:** light lines are warm gold (one colour to change), and the back has lobby glass, not stone.
+- Precise collision is not tested: drive a car through, and see if players get into the lobbies between the window bars (`NOTES.md` has the size for invisible blocks).
+**Next:** Slab and Sky Tower, one picture each.
+
 ## 2026-12-26 — Mid_Exchange built (branch `props`)
 **Done**
 - `Mid_Exchange` from `MIDTOWN_BUILDINGS.md` row 7 with the `_Midtown` kit, after the owner's picture. A rounded glass building with a 7 m lobby: open frames, marble piers on the front, real furniture (reception, lifts, sofas, plants, ring lamp). A light band runs all round over the lobby. Above it two floors of dark blue glass with a silver ring and a silver roof edge. The lobby is in `build.py`, because the kit's `lobby()` only fits square towers.

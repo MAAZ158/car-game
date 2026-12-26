@@ -1,0 +1,5 @@
+{"name": "Mid_Gate", "notes": "Midtown gate building: two rounded wings of dark blue glass, a middle that sits back, a passage for the road 11.20 x 11.20 m with warm light, two glass lobbies with real furniture", "kind": "hard",
+ "size_m": [33.60, 16.80, 42.00], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "outside", "collision": "precise"}, {"name": "Rooms", "material": "rooms", "collision": "none"}, {"name": "Trim_Light", "material": "light", "collision": "none", "neon": true}],
+ "materials": {"outside": {"texture": "Mid_Sheet.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "rooms": {"texture": "Room_Sheet.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "light": {"colour": [1.0, 0.74, 0.42]}},
+ "triangles": 5000, "lod_triangles": null, "variants": 1, "tags": [], "approved": true}
