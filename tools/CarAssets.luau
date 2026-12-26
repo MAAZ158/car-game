@@ -48,4 +48,34 @@ return {
 		Door_FR = 122135242068335,
 		Tailgate = 134856273719843,
 	} },
+	Raikou = { model = 89771363064726, maps = {
+		Body_Paint = 86018084401566,
+		Door_FL = 105093777120549,
+		Door_FR = 107919225220030,
+		Tailgate = 123411841287668,
+	} },
+	Ryujin = { model = 87954565037052, maps = {
+		Body_Paint = 82383295084021,
+		Door_FL = 110728837281900,
+		Door_FR = 91317743519697,
+		Tailgate = 133903743671278,
+	} },
+	OniV8 = { model = 105656309437687, maps = {
+		Body_Paint = 112561413918637,
+		Door_FL = 115632314536620,
+		Door_FR = 82358638222457,
+		Tailgate = 127157336865505,
+	} },
+	Raiden8 = { model = 104586825200384, maps = {
+		Body_Paint = 95602956919914,
+		Door_FL = 93399075965567,
+		Door_FR = 113528831933479,
+		Tailgate = 94465365327934,
+	} },
+	Hayate = { model = 91346428142461, maps = {
+		Body_Paint = 122879224769122,
+		Door_FL = 87788086379586,
+		Door_FR = 79433821494614,
+		Tailgate = 114794845745205,
+	} },
 }

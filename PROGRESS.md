@@ -27,6 +27,29 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-26 — The five Sport cars, silver paint, credits page (branch `cars-in-game`, task cars-sport)
+**Done** (CarGame_MapV2 only, nothing published)
+- Uploaded 5 models and 20 paint maps (same owner as before); ids in `tools/CarAssets.luau`. `ImportCar` passed all checks on the first run for Raikou, Ryūjin, Oni V8, Raiden 8 and Hayate; no check changed.
+- `BuildCars` built the five and rebuilt Oni R and Shogin in the darker silver. The `KestrelGT` template is removed. Backups: `2026-12-26_cars-sport_before.rbxm` and `_after.rbxm`.
+- `SILVER` stays **0.65**, no tuning needed.
+
+**Tested** (solo, test save in memory only; off again and not committed)
+- **The five cars, real keys, flat plate:** spawn, drive, steer, brake, reverse. No body part moves out of place, tyres on the ground, no grey or untextured part.
+- **Paint:** changes body, both doors and tailgate, nothing else, and goes back.
+- **Night:** head and tail lamps glow on all five.
+- **Driver in the Oni V8 and Raiden 8:** head under the roof line, no shoe below, nothing through the bonnet.
+- **Silver by day:** Oni R, Shogin, Ryūjin and Oni V8 are clearly silver next to the white Kaminari GT.
+- **Credits page:** opens from SORA, Guide, Start with a real click; all text fits. `Guides.Check()` and `TestRarityText` find nothing.
+
+**Seen, not changed**
+- **Oni V8:** an ordinary hat comes out through the windscreen. The driver sits ahead of the modelled seat, because every car uses the same seat Z (-1). Tried live: 0.9 further back (Z -0.1) puts the hat inside; only the flag on top still shows. Needs a seat Z per car in `CarSpecs`.
+- **Very low trim:** Oni V8 0.02 and Hayate 0.05 above the ground (bounding box, flat plate; the Kuro has 0.12). They may touch on bumps; not driven in the city in this task.
+- **Rims** of the Hayate and Oni V8 look lighter by day than in the previews: the same daylight effect as the silver paint.
+
+**Not tested:** phones, the city, 2 players.
+
+**Next:** the owner saves the place.
+
 ## 2026-12-26 — The four Street cars and the low driving pose (branch `cars-in-game`, task cars-street)
 **Done** (CarGame_MapV2 only, nothing published)
 - Uploaded 4 models and 16 paint maps (same owner as the Stock cars); ids in `tools/CarAssets.luau`. `ImportCar` passed all checks on the first run for Kuro Ryū, Kaminari GT, Oni R and Shogin; no check changed.
