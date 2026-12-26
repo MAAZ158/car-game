@@ -54,7 +54,8 @@ local profiles: { [Player]: any } = {}
 local DataService = { TestSave = TEST_SAVE }
 
 -- Cars taken out of the game -> the car that replaced them (owner: 2026-12-14 and 2026-12-26).
-local RETIRED = { BoltMini = "KazeRS", PacerHatch = "Shinobi", RookWagon = "Kuro", VantaCoupe = "KuroRyu" }
+local RETIRED = { BoltMini = "KazeRS", PacerHatch = "Shinobi", RookWagon = "Kuro", VantaCoupe = "KuroRyu",
+	KestrelGT = "Raikou" }
 
 -- Rewrites retired car ids in a profile: car records (uuid, look, value fields and history kept), Collection,
 -- Profile stats and the trade log. Idempotent (safe on every load). Returns how many car records changed.

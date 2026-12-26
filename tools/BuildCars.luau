@@ -26,7 +26,6 @@ local chassis = ServerStorage.ChassisSource["A-Chassis 1.7.2"]
 
 -- Looks only. Length is body length (wheelbase is fixed at 10), Height is the cabin height.
 local STYLE = {
-	KestrelGT = { color = Color3.fromRGB(30, 160, 120), length = 15.5, height = 1.5 },
 	NyxSpectre = { color = Color3.fromRGB(25, 25, 35), length = 16, height = 1.3 },
 	AurexZenith = { color = Color3.fromRGB(235, 235, 240), length = 16.5, height = 1.2 },
 }
@@ -173,6 +172,14 @@ if not folder then
 	folder.Parent = ReplicatedStorage
 end
 
+-- Silver paint looks white in the game's daylight (seen on Oni R and Shogin), so silver is built darker. White cars and
+-- real colours stay as they are.
+local SILVER = 0.65 -- [TUNE] brightness kept
+local function daylight(paint: Color3): Color3
+	local h, s, v = paint:ToHSV()
+	return if s < 0.15 and v > 0.6 and v < 0.86 then Color3.fromHSV(h, s, v * SILVER) else paint
+end
+
 local WHEEL_PARTS = { Tyre = true, Rim = true, BrakeDisc = true, Caliper = true }
 
 -- Puts the mesh body of a STYLE.mesh car into m (see the header).
@@ -183,6 +190,9 @@ local function addMesh(m: Model, style, seatCF: CFrame, light)
 		c.CFrame = seatCF * p.CFrame
 		c.Anchored, c.Massless = true, true -- Initialize welds and unanchors
 		c.CanCollide, c.CanTouch, c.CanQuery = false, false, false
+		if p.Name == "Body_Paint" or p.Name == "Tailgate" or p.Name:match("^Door_[FR][LR]$") then
+			c.Color = daylight(p.Color)
+		end
 		local kind, wheel = p.Name:match("^(%a+)_(%u%u)$")
 		if kind and WHEEL_PARTS[kind] then
 			c.Name = kind

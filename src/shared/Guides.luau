@@ -162,6 +162,13 @@ Guides.Topics = {
 		"Looks only: no extra speed or value. A sold or stolen car goes back to its normal look.",
 	} },
 
+	-- Required by the licences of the car models and the map data: keep it while either is in the game.
+	{ Id = "Credits", Version = 1, Tab = "Start", Icon = "📜", Title = "Credits", Color = PURPLE, Steps = {
+		"Car models: 3D models generated with Meshy, edited by us. Licence: CC BY 4.0, creativecommons.org/licenses/by/4.0",
+		"Map data: © OpenStreetMap contributors. Licence: ODbL, openstreetmap.org/copyright",
+		"Thank you to everyone who made these. All cars in the game have made-up names.",
+	} },
+
 	-- 🔜 Soon
 	{ Id = "Racing", Version = 1, Tab = "Soon", Icon = "🏎️", Title = "Racing", Color = GOLD, Soon = "Race other players across the city." },
 	{ Id = "Travel", Version = 1, Tab = "Soon", Icon = "🧭", Title = "Travel", Color = CYAN, Soon = "Get around the city fast." },
