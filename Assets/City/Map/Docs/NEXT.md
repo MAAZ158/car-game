@@ -1,24 +1,29 @@
-# NEXT: N4: the elevated railway and the train. About 30 minutes
+# NEXT: G1, Ginmon's buildings and the test street. About 30 minutes
 
-Written by the owner's map Claude, 25 Dec 2026. The owner approved the plan (`Assets/Previews/2026-12-25_railway-plan/Railway_plan.jpg`): one station, the train is scenery, **and the four buildings on the bend may be deleted** (Shin_Hotel (2699, 1632), Shin_NeonCorner (2694, 1686), Shin_NeonShops (2654, 1698) and (2684, 1594)). **The phone test of N1 to N3 was smooth, nothing to fix: please log that.**
+Written by the owner's map Claude, 26 Dec 2026. The owner approved style and layout (`Assets/Previews/2026-12-25_ginmon-plan/Ginmon_final_layout.jpg`). First 98 buildings round Ginmon Crossing and a phone test; `NEXT_G2.md` builds the rest.
 
 ## Rules
-Only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; Rojo with `servePlaceIds`; branch `map-v2`, pull first; `src/` untouched; don't publish. Ask whether the last work was saved. Back up `City` without terrain: `2026-12-25_N4_before.rbxm`. Terrain is not changed. Delete nothing but the four buildings and the street lamps the script lists.
+Only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; Rojo with `servePlaceIds`; branch `map-v2`, pull first; `src/` untouched; don't publish. Ask whether the last work (railway) is saved. Back up `City` without terrain: `2026-12-26_G1_before.rbxm`. No street, terrain or other building is changed.
 
 ## Steps
-1. `Data/shinbaya_rail.json` as text into `ServerStorage.MapV2Data.ShinbayaRail`. Update `MapV2Data.Shinbaya1..n` from `Data/shinbaya_buildings.json` (four buildings fewer). `BuildShinbaya` is **not** run again.
-2. Make a `Script` with `RunContext = Client` named `RailTrain` in a folder `ReplicatedStorage.Railway`; its source is `Tools/RailTrain.client.luau`.
-3. Run `Tools/BuildRailway.luau`. In my test on the height data: 95 deck pieces, 321 plain parts, 47 supports, tallest pillar 25.6; in the place also 4 buildings out and up to about 13 street lamps out. Both scripts compile; **the train script has never run**, so read it first.
-4. Run `BuildShinbayaPlaces.luau` again, so no wall or roof piece hangs where a building stood.
+1. From branch `props` (read only), upload as private, 1 m = 1 stud: the 16 FBX files of the 11 `Gin_*` models, and **ten pictures once** from `Gin_Salon/Export`: `Gin_Sheet` and `Room_Sheet`, each with `_Normal`, `_Rough`, `_Metal`, `_Emissive` (I compared them: the same in every model). `Deal_LightPanel` is already there as `LightPanel`. `_Palette` is not needed.
+2. Fill the ids into `Tools/ImportGinKit.luau` and run it.
+3. `Data/ginmon.json` as text into `ServerStorage.MapV2Data.Ginmon`.
+4. A `Script` with `RunContext = Client` named `GinRooms` in a new folder `ReplicatedStorage.Ginmon`, source `Tools/GinRooms.client.luau`. It hides the furnished rooms beyond 380 studs and shows a warm block behind the windows instead.
+5. Run `Tools/BuildGinmon.luau` as it is (`RADIUS = 430`). In my test on the height data: 98 buildings, 55 lamps, 34 planters, 819 plain parts, tallest foundation 2.2. All scripts compile; **they have never run in Studio.**
 
 ## Checks (only these)
-- The blocked list. Signs and bracket lamps that touch the deck: move or shorten, tell me which. A building or a pillar of the ring road: stop and tell me.
-- **Station:** the open side of the four platforms looks at the track, stairs reach the ground, a player walks up. If they look the wrong way, turn them by 180° in the script. Close gaps between the platforms of more than 1 with a plain slab. Ground where the four buildings stood: paved or plain, no hole, no leftover foundation.
-- **Train,** ride along with the camera for one whole trip there and back: wheels on the rails, no wall or platform touched on the bend (0.6 free by my calculation), stops with its middle at the station, both ends stop before the wall, red lamps only at the back, no jump when it turns round. The same place on two clients. Neon on at night.
-- Under the ring road (about 2,700 along the line): masts and train free of the deck above.
-- **Cars:** Kaze at 60 through the north street and both sides of the south avenue under the whole line: no pillar in a lane; junctions free.
-- Flicker on the bend where deck pieces overlap.
-- Frame rate at night, level 3 and 21, 5 s: north street, station with the train in it. More than 5 under the values before: switch off shadows of the deck pieces first.
+- **Sizes** from the importer: Flagship 60 x 56 x 74, PanelTower 44 x 44 x 96, Salon 50 x 36 x 62, Boutique 34 x 36 x 46, Townhouse 30 x 36 x 62, Clock 80 x 80 x 120, Department 130 x 70 x 80, Theatre 130 x 90 x 60, Hotel 200 x 80 x 104. Feet at 0, fronts at -Z.
+- **Clock corner:** glass and clocks look at Ginmon Dori **and** Market Street. If they look away from Market Street, mirror nothing: tell me.
+- Blocked list: signals, signs and rails that stand in a building: tell me which. Lamps and planters that are blocked are left out by the script.
+- Shop floors: at most 1 step from the pavement at three places on Ginmon Dori.
+- **Rooms:** stand 20 from a flagship by night: furniture lit, not white. Drive away: rooms change to the warm block without a hole you can look through; at 400 away the change is hardly visible. The block never shows in front of a window frame. If it does, make it less deep.
+- Glow: panels gold, not white. If too strong, lower `GLOW` in the importer and in the kit.
+- Glass roof over Tsukimi Street: Kaze at 45 through it, both ways; columns not in the lane.
+- Frame rate at night, level 3 and 21, 5 s: middle of the crossing looking along Ginmon Dori; once with `GinRooms` on, once off.
+
+## Phone test (with the owner)
+As last time: the owner saves; `TestSave = true` in the open place only; he publishes **CarGame_MapV2**; afterwards `TestSave` off, save, don't publish.
 
 ## Finish
-Pictures in `Assets/Previews/2026-12-25_railway/`: station with train by night, north street from a car, south avenue, the bend from above, under the ring road. File → Save (ask the owner). Entry in `Assets/PROGRESS_ASSETS.md`, one line in `MAP_WORKFLOW.md`, commit, push. Report. Then a phone test as last time: `TestSave` on, publish CarGame_MapV2 only, `TestSave` off again, save.
+Pictures by night and one by day in `Assets/Previews/2026-12-26_ginmon-test/`: Ginmon Dori at eye level, clock corner, a flagship from close, under the glass roof, from above. Filled-in ids, entry in `Assets/PROGRESS_ASSETS.md`, commit, push. Report.

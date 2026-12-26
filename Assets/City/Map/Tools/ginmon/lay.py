@@ -34,7 +34,7 @@ def row(b,f,mix,lim=26,lo=None,hi=None):
         if not done: a+=2
 def blk(x,z): return [b for b in bl if b.contains(Point(x,z))][0]
 N,S_,E_,W_=(0,-1),(0,1),(1,0),(-1,0)
-DORI=['Flagship','Lantern','Flagship'];MARK=['Department','Office','Flagship'];SMALL=['Salon','Boutique','Salon','Townhouse'];BACK=['Office','Salon','Lantern']
+DORI=['Flagship','Lantern','Flagship','Salon'];MARK=['Flagship','Lantern','Flagship'];SMALL=['Salon','Boutique','Salon','Townhouse'];BACK=['Lantern','Salon','Flagship']
 # landmark corners at the crossing
 def corner(x,z,k,f): 
     b=blk(x,z);w,d,_=KIT[k];best=None

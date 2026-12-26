@@ -1,0 +1,351 @@
+--!nocheck
+-- G2/G3: Ginmon, the premium district. Run in EDIT mode in CarGame_MapV2. Reads ServerStorage.MapV2Data.Ginmon (Data/ginmon.json as text); buildings come
+-- from ServerStorage.GinKit, the car park from CityKit. Streets and terrain are not changed. A rerun replaces everything it made.
+-- Lamps, planters, arcade, fountain, carpets and paving are plain parts until the models exist: GinKit.Gin_Street_V1 (lamp), _V2 (planter with tree),
+-- _V3 (fountain) and _V4 (cafe) are used as soon as they are in the kit.
+local RADIUS = 430 -- around Ginmon Crossing: 430 = the test street, math.huge = the whole district
+assert(game.PlaceId == 101347881120570, "BuildGinmon: wrong place, only CarGame_MapV2 (101347881120570)")
+local CS, H, store = game:GetService("CollectionService"), game:GetService("HttpService"), game:GetService("ServerStorage")
+local D = H:JSONDecode(store:WaitForChild("MapV2Data"):WaitForChild("Ginmon").Value)
+local kits = { assert(store:FindFirstChild("GinKit"), "BuildGinmon: no GinKit"), store:FindFirstChild("CityKit") }
+local TAG, M, CX, CZ = "MapV2Ginmon", Enum.Material, -960, 1538
+for _, old in CS:GetTagged(TAG) do
+	old:Destroy()
+end
+local root = Instance.new("Folder")
+root.Name = "Ginmon"
+CS:AddTag(root, TAG)
+root.Parent = workspace.City
+local MARBLE, BRONZE, STONE, GOLD = Color3.fromRGB(226, 216, 198), Color3.fromRGB(150, 104, 58), Color3.fromRGB(176, 166, 150), Color3.fromRGB(200, 120, 70)
+local made, missing, blocked = { buildings = 0, parts = 0, lamps = 0, planters = 0 }, {}, {}
+local function near(x: number, z: number): boolean
+	return (x - CX) ^ 2 + (z - CZ) ^ 2 < RADIUS ^ 2
+end
+
+local terrain, solid, others = RaycastParams.new(), RaycastParams.new(), OverlapParams.new()
+terrain.FilterType, terrain.FilterDescendantsInstances, terrain.IgnoreWater = Enum.RaycastFilterType.Include, { workspace.Terrain }, true
+solid.FilterType, solid.FilterDescendantsInstances = Enum.RaycastFilterType.Exclude, { workspace.Terrain, root }
+others.FilterType, others.FilterDescendantsInstances = Enum.RaycastFilterType.Exclude, { workspace.Terrain, root }
+local function ground(x: number, z: number): number -- terrain, or a road or pavement slab up to 3 above it
+	local t = workspace:Raycast(Vector3.new(x, 70, z), Vector3.new(0, -140, 0), terrain)
+	local y = if t then t.Position.Y else 20
+	local s = workspace:Raycast(Vector3.new(x, y + 3, z), Vector3.new(0, -6, 0), solid)
+	if s and s.Normal.Y > 0.9 and s.Instance.CanCollide then
+		y = math.max(y, s.Position.Y)
+	end
+	return y
+end
+local GHOST = { CanCollide = false, CanQuery = false }
+local function part(name: string, size: Vector3, cf: CFrame, color: Color3, mat: Enum.Material, more: { [string]: any }?, parent: Instance?)
+	local p = Instance.new("Part")
+	p.Name, p.Anchored, p.CanTouch, p.Size, p.CFrame, p.Color, p.Material, p.CastShadow = name, true, false, size, cf, color, mat, false
+	p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+	for k, v in more or {} do
+		p[k] = v
+	end
+	if mat == M.Neon then
+		p:SetAttribute("NeonColor", color)
+		CS:AddTag(p, "StreetLight")
+	end
+	p.Parent = parent or root
+	made.parts += 1
+	return p
+end
+local function cylinder(name: string, d: number, h: number, at: Vector3 --[[foot]], color: Color3, mat: Enum.Material, more: { [string]: any }?)
+	local p = part(name, Vector3.new(h, d, d), CFrame.new(at + Vector3.new(0, h / 2, 0)) * CFrame.Angles(0, 0, math.pi / 2), color, mat, more)
+	p.Shape = Enum.PartType.Cylinder
+	return p
+end
+local function light(parent: BasePart, range: number, bright: number, angle: number?)
+	local l = Instance.new(if angle then "SpotLight" else "PointLight")
+	l.Range, l.Brightness, l.Color, l.Shadows = range, bright, Color3.fromRGB(255, 196, 128), false
+	if angle then
+		l.Face, l.Angle = Enum.NormalId.Bottom, angle
+	end
+	l.Parent = parent
+end
+local function place(name: string, cf: CFrame, wanted: boolean?): Model?
+	local src
+	for _, k in kits do
+		src = src or k:FindFirstChild(name)
+	end
+	if not src then
+		if wanted then
+			missing[name] = (missing[name] or 0) + 1
+		end
+		return nil
+	end
+	local m = src:Clone()
+	m:PivotTo(cf)
+	for _, p in m:GetDescendants() do
+		if p:IsA("BasePart") and p.Material == M.Neon and not p:GetAttribute("NeonColor") then
+			p:SetAttribute("NeonColor", p.Color)
+			CS:AddTag(p, "StreetLight")
+		end
+	end
+	m.Parent = root
+	return m
+end
+local function taken(name: string, cf: CFrame, size: Vector3): boolean
+	local hit = workspace:GetPartBoundsInBox(cf * CFrame.new(0, size.Y / 2 + 1.5, 0), size * 0.96, others)
+	if #hit > 0 then
+		table.insert(blocked, ("%s at (%d, %d): %s"):format(name, cf.X, cf.Z, hit[1]:GetFullName()))
+	end
+	return #hit > 0
+end
+
+-- 1. Buildings. FAR: the warm block behind the windows for far away (GinRooms.client.luau); the single big ones always show their rooms
+local SIZE = { Gin_Flagship = { 60, 56, 74, true }, Gin_PanelTower = { 44, 44, 96, true }, Gin_Salon = { 50, 36, 62, true }, Gin_Boutique = { 34, 36, 46, true },
+	Gin_Townhouse = { 30, 36, 62, true }, Gin_Clock = { 80, 80, 64 }, Gin_Hotel = { 200, 80, 104 }, Gin_Theatre = { 130, 90, 60 }, Gin_Department = { 130, 70, 80 },
+	Shin_ParkingGarage = { 150, 100, 44 } }
+local garageY
+for _, b in D.buildings do
+	local name, x, z, look = b[1], b[2], b[3], Vector3.new(b[4], 0, b[5])
+	if not near(x, z) then
+		continue
+	end
+	local s
+	for k, v in SIZE do
+		if name:sub(1, #k) == k then
+			s = v
+		end
+	end
+	local side = Vector3.new(-look.Z, 0, look.X)
+	local top, low = -math.huge, math.huge
+	for _, u in { -0.5, 0, 0.5 } do
+		for _, v in { -0.5, 0, 0.5 } do
+			local g = ground(x + side.X * u * s[1] + look.X * v * s[2], z + side.Z * u * s[1] + look.Z * v * s[2])
+			top, low = math.max(top, g), math.min(low, g)
+		end
+	end
+	local at = Vector3.new(x, top + 0.05, z)
+	local cf = CFrame.lookAt(at, at + look)
+	taken(name, cf, Vector3.new(s[1], s[3] - 4, s[2]))
+	local m = place(name, cf, true)
+	if m then
+		made.buildings += 1
+		if top - low > 0.15 then
+			part("Foundation", Vector3.new(s[1] - 0.6, top - low + 1, s[2] - 1.2), cf * CFrame.new(0, -(top - low + 1) / 2, 0), STONE, M.Marble)
+		end
+		local rooms = m:FindFirstChild("Rooms")
+		if s[4] and rooms then
+			CS:AddTag(rooms, "GinRooms")
+			part("RoomsFar", Vector3.new(s[1] - 4, s[3] - 6, s[2] - 10), cf * CFrame.new(0, s[3] / 2 - 1, 0), Color3.fromRGB(150, 98, 56), M.Neon, { Transparency = 1, CanCollide = false, CanQuery = false }, m)
+		end
+		if name == "Shin_ParkingGarage" then
+			garageY = at.Y
+			for _, floor in { 10, 23, 36 } do
+				for _, u in { -40, 40 } do
+					local p = part("LightSpot", Vector3.one * 0.4, cf * CFrame.new(u, floor, 0), GOLD, M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false })
+					light(p, 50, 0.7)
+					p:SetAttribute("NeonColor", GOLD)
+					CS:AddTag(p, "StreetLight")
+				end
+			end
+		elseif name == "Gin_Theatre" then -- warm light on the columns
+			for _, u in { -45, -15, 15, 45 } do
+				light(part("PorchLamp", Vector3.new(2, 0.3, 2), cf * CFrame.new(u, 49, -36), GOLD, M.Neon, GHOST), 50, 1, 80)
+			end
+		end
+	end
+	if made.buildings % 25 == 0 then
+		task.wait()
+	end
+end
+
+-- 2. Red carpets with gold edges, from the door to the pavement
+for _, c in D.carpets do
+	if near(c[1], c[2]) then
+		local look = Vector3.new(c[3], 0, c[4])
+		local a = Vector3.new(c[1], 0, c[2]) + look * 5
+		local y = ground(a.X, a.Z)
+		local cf = CFrame.lookAt(Vector3.new(a.X, y + 0.06, a.Z), Vector3.new(a.X, y + 0.06, a.Z) + look)
+		part("Carpet", Vector3.new(c[5], 0.12, 10), cf, Color3.fromRGB(150, 16, 26), M.Fabric, GHOST)
+		for _, u in { -1, 1 } do
+			part("CarpetEdge", Vector3.new(0.4, 0.14, 10), cf * CFrame.new(u * (c[5] / 2 - 0.5), 0.01, 0), Color3.fromRGB(196, 150, 70), M.Metal, GHOST)
+		end
+	end
+end
+
+-- 3. Bronze double lamps
+for _, l in D.lamps do
+	if not near(l[1], l[2]) then
+		continue
+	end
+	local at = Vector3.new(l[1], ground(l[1], l[2]), l[2])
+	local cf = CFrame.lookAt(at, at + Vector3.new(l[3], 0, l[4]))
+	if taken("lamp", cf, Vector3.new(1.4, 18, 1.4)) then
+		continue
+	end
+	made.lamps += 1
+	if not place("Gin_Street_V1", cf) then
+		cylinder("LampFoot", 1.5, 1.6, at, BRONZE, M.Metal)
+		cylinder("LampPole", 0.55, 17, at, BRONZE, M.Metal, { CanCollide = false })
+		part("LampArm", Vector3.new(6.4, 0.4, 0.4), cf * CFrame.new(0, 16.6, 0), BRONZE, M.Metal, GHOST)
+		for _, u in { -2.9, 2.9 } do
+			part("LampCap", Vector3.new(1.9, 0.35, 1.9), cf * CFrame.new(u, 16.2, 0), BRONZE, M.Metal, GHOST)
+			local g = part("Lantern", Vector3.new(1.3, 2, 1.3), cf * CFrame.new(u, 15, 0), GOLD, M.Neon, GHOST)
+			if u > 0 then
+				light(g, 38, 1.3, 130)
+			end
+		end
+	end
+end
+
+-- 4. Marble planters; the gold tree comes with Gin_Street_V2
+local function planter(x: number, z: number, look: Vector3)
+	local at = Vector3.new(x, ground(x, z), z)
+	local cf = CFrame.lookAt(at, at + look)
+	if taken("planter", cf, Vector3.new(7.2, 3, 7.2)) then
+		return
+	end
+	made.planters += 1
+	if not place("Gin_Street_V2", cf) then
+		part("Planter", Vector3.new(7.1, 2.5, 7.1), cf * CFrame.new(0, 1.35, 0), MARBLE, M.Marble)
+		part("PlanterGlow", Vector3.new(6.8, 0.2, 6.8), cf * CFrame.new(0, 0.05, 0), GOLD, M.Neon, GHOST)
+		part("Hedge", Vector3.new(6, 1.4, 6), cf * CFrame.new(0, 3, 0), Color3.fromRGB(58, 92, 50), M.Grass, GHOST)
+	end
+end
+for _, p in D.planters do
+	if near(p[1], p[2]) then
+		planter(p[1], p[2], Vector3.new(p[3], 0, p[4]))
+	end
+end
+
+-- 5. Glass roof over Tsukimi Street: cars drive through under it
+local A = D.arcade
+if near((A[1] + A[2]) / 2, A[3]) then
+	local n = math.round((A[2] - A[1]) / 20)
+	local step, base = (A[2] - A[1]) / n, -math.huge
+	for i = 0, n do
+		base = math.max(base, ground(A[1] + i * step, A[3]))
+	end
+	local eave, ridge, half = base + 25, base + 33, 20.6
+	local slope = math.atan2(ridge - eave, half)
+	local len = math.sqrt(half ^ 2 + (ridge - eave) ^ 2)
+	for i = 0, n do
+		local x = A[1] + i * step
+		for _, s in { -1, 1 } do
+			local z = A[3] + s * half
+			local g = ground(x, z)
+			if not taken("arcade column", CFrame.new(x, g, z), Vector3.new(1, 16, 1)) then
+				cylinder("ArcadeColumn", 1.1, eave - g, Vector3.new(x, g, z), BRONZE, M.Metal)
+			end
+			part("ArcadeRib", Vector3.new(0.7, 0.9, len), CFrame.new(x, (eave + ridge) / 2, A[3] + s * half / 2) * CFrame.Angles(s * slope, 0, 0), BRONZE, M.Metal, GHOST)
+		end
+		if i % 2 == 1 then
+			part("ArcadeRod", Vector3.new(0.2, 5, 0.2), CFrame.new(x, ridge - 2.5, A[3]), BRONZE, M.Metal, GHOST)
+			local l = cylinder("ArcadeLamp", 5, 0.5, Vector3.new(x, ridge - 5.5, A[3]), GOLD, M.Neon, GHOST)
+			light(l, 34, 0.9)
+		end
+	end
+	local mid = (A[1] + A[2]) / 2
+	for _, s in { -1, 1 } do
+		part("ArcadeGlass", Vector3.new(A[2] - A[1], 0.25, len), CFrame.new(mid, (eave + ridge) / 2 + 0.5, A[3] + s * half / 2) * CFrame.Angles(s * slope, 0, 0), Color3.fromRGB(222, 206, 176), M.Glass, { Transparency = 0.72, CanQuery = false })
+		part("ArcadeBeam", Vector3.new(A[2] - A[1], 1, 1), CFrame.new(mid, eave, A[3] + s * half), BRONZE, M.Metal, GHOST)
+		part("ArcadeLine", Vector3.new(A[2] - A[1], 0.25, 0.25), CFrame.new(mid, eave - 0.7, A[3] + s * (half - 0.4)), GOLD, M.Neon, GHOST)
+	end
+	part("ArcadeRidge", Vector3.new(A[2] - A[1], 0.9, 0.9), CFrame.new(mid, ridge, A[3]), BRONZE, M.Metal, GHOST)
+end
+
+-- A flat slab over uneven ground; y = its top
+local function slab(name: string, x0: number, z0: number, x1: number, z1: number, y: number, color: Color3, mat: Enum.Material)
+	return part(name, Vector3.new(x1 - x0, 3, z1 - z0), CFrame.new((x0 + x1) / 2, y - 1.5, (z0 + z1) / 2), color, mat)
+end
+local function highest(x0: number, z0: number, x1: number, z1: number): number
+	local y = -math.huge
+	for i = 0, 8 do
+		for k = 0, 8 do
+			y = math.max(y, ground(x0 + (x1 - x0) * i / 8, z0 + (z1 - z0) * k / 8))
+		end
+	end
+	return y
+end
+local function fountain(at: Vector3)
+	if place("Gin_Street_V3", CFrame.new(at)) then
+		return
+	end
+	cylinder("FountainRim", 22, 2.2, at, MARBLE, M.Marble)
+	cylinder("FountainWater", 20, 0.2, at + Vector3.new(0, 2.05, 0), Color3.fromRGB(110, 170, 190), M.Glass, { Transparency = 0.25, CanCollide = false })
+	cylinder("FountainGlow", 22.6, 0.25, at, GOLD, M.Neon, GHOST)
+	cylinder("FountainFoot", 4, 6, at, MARBLE, M.Marble)
+	cylinder("FountainBowl", 11, 0.9, at + Vector3.new(0, 5, 0), MARBLE, M.Marble)
+	cylinder("FountainFoot", 2, 9, at, BRONZE, M.Metal)
+	cylinder("FountainBowl", 5.4, 0.7, at + Vector3.new(0, 8.4, 0), BRONZE, M.Metal)
+end
+-- A drive from (x, za) at height ya down or up to the ground at zb, 11 % at most
+local function drive(name: string, x: number, za: number, zb: number, w: number, ya: number)
+	local dir = math.sign(zb - za)
+	local n = math.max(2, math.ceil(math.abs(zb - za) / 6))
+	local step, y = math.abs(zb - za) / n, {}
+	for k = 0, n do
+		y[k] = -math.huge
+		for _, u in { -0.48, -0.25, 0, 0.25, 0.48 } do
+			y[k] = math.max(y[k], ground(x + u * w, za + dir * k * step) + 0.08)
+		end
+	end
+	y[0] = math.max(y[0], ya)
+	for k = 1, n do
+		y[k] = math.max(y[k], y[k - 1] - 0.11 * step)
+	end
+	for k = n - 1, 0, -1 do
+		y[k] = math.max(y[k], y[k + 1] - 0.11 * step)
+	end
+	for k = 1, n do
+		local p, q = Vector3.new(x, y[k - 1], za + dir * (k - 1) * step), Vector3.new(x, y[k], za + dir * k * step)
+		part(name, Vector3.new(w, 2.4, (q - p).Magnitude + 0.1), CFrame.lookAt((p + q) / 2, q) * CFrame.new(0, -1.2, 0), Color3.fromRGB(58, 56, 56), M.Asphalt)
+	end
+	for _, q in workspace:GetPartBoundsInBox(CFrame.new(x, ya + 4, (za + zb) / 2), Vector3.new(w - 1, 6, math.abs(zb - za)), others) do
+		table.insert(blocked, ("%s: %s"):format(name, q:GetFullName()))
+	end
+end
+
+-- 6. The hotel's forecourt: in and out on both sides, round island with a fountain. Meeting place for expensive cars
+local F = D.forecourt
+if near((F[1] + F[3]) / 2, (F[2] + F[4]) / 2) then
+	local y = highest(F[1], F[2], F[3], F[4] + 3) + 0.1
+	slab("Forecourt", F[1], F[2], F[3], F[4] + 3, y, STONE, M.Marble)
+	local c = Vector3.new((F[1] + F[3]) / 2, y, (F[2] + F[4]) / 2)
+	cylinder("IslandEdge", 40, 1, c, MARBLE, M.Marble)
+	cylinder("Island", 38, 1.2, c, Color3.fromRGB(70, 104, 58), M.Grass)
+	fountain(c + Vector3.new(0, 1.1, 0))
+	for _, s in { -1, 1 } do
+		drive("ForecourtDrive", c.X + s * 72, F[2] + 1, F[2] - 23, 40, y)
+		for _, dz in { -36, -12, 12, 36 } do -- a row of bays on both sides
+			part("BayLine", Vector3.new(24, 0.06, 0.4), CFrame.new(c.X + s * 86, y + 0.03, c.Z + dz), Color3.fromRGB(196, 150, 70), M.Metal, GHOST)
+		end
+	end
+end
+
+-- 7. Garden: lawn, paths, fountain, trees in planters, benches, cafe
+local G = D.garden
+if near(G.c[1], G.c[2]) then
+	local x0, z0, x1, z1 = -872, 2189, -564, 2284
+	local y = highest(x0, z0, x1, z1) + 0.1
+	slab("Lawn", x0, z0, x1, z1, y, Color3.fromRGB(74, 108, 60), M.Grass)
+	slab("Path", x0, G.c[2] - 6, x1, G.c[2] + 6, y + 0.12, STONE, M.Marble)
+	slab("Path", G.c[1] - 6, z0, G.c[1] + 6, z1, y + 0.12, STONE, M.Marble)
+	cylinder("Round", 52, 0.2, Vector3.new(G.c[1], y, G.c[2]), STONE, M.Marble)
+	fountain(Vector3.new(G.c[1], y + 0.2, G.c[2]))
+	for _, t in G.trees do
+		planter(t[1], t[2], Vector3.zAxis)
+	end
+	for k = 0, 5 do
+		local a = math.pi / 6 + k * math.pi / 3
+		local out = Vector3.new(math.cos(a), 0, math.sin(a))
+		local p = Vector3.new(G.c[1], y + 0.2, G.c[2]) + out * 21
+		place("Street_Bench_Wood", CFrame.lookAt(p, p - out))
+	end
+	place("Gin_Street_V4", CFrame.lookAt(Vector3.new(G.cafe[1], y, G.cafe[2]), Vector3.new(G.cafe[1] + G.cafe[3], y, G.cafe[2] + G.cafe[4])))
+end
+
+-- 8. Drive of the car park
+if garageY then
+	drive("ParkingDrive", D.drive[1], D.drive[2], D.drive[4], 48, garageY)
+end
+local gone = {}
+for n, c in missing do
+	table.insert(gone, n .. " x" .. c)
+end
+return ("BuildGinmon: %d buildings, %d lamps, %d planters, %d plain parts; missing: %s\nblocked %d:\n%s"):format(made.buildings, made.lamps, made.planters, made.parts,
+	if #gone > 0 then table.concat(gone, ", ") else "nothing", #blocked, table.concat(blocked, "\n"))
