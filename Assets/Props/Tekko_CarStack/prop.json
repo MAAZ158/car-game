@@ -1,0 +1,5 @@
+{"name": "Tekko_CarStack", "notes": "Tekko scrapyard wrecks: invented rusty cars without wheels or glass, V1 two, V2 three, V3 four stacked, V4 one pressed cube with straps; a small warm lamp on top. Cars along X", "kind": "hard",
+ "size_m": [[4.76, 2.52, 2.60], [4.76, 2.52, 3.90], [4.76, 2.52, 5.20], [2.52, 2.52, 1.90]], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "sheet", "collision": "box"}, {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}],
+ "materials": {"sheet": {"texture": "Tekko_CarStack_Colours.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "lamp": {"colour": [1.0, 0.784, 0.49]}},
+ "triangles": 1500, "lod_triangles": null, "variants": 4, "tags": [], "approved": true}

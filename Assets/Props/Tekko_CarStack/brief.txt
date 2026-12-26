@@ -1,0 +1,3 @@
+Tekko_CarStack: wrecked cars at the scrapyard, invented models without wheels or glass, rusty faded paint, a warm lamp on top. V1 two cars, V2 three, V3 four stacked; V4 one pressed cube.
+Tekko Yard (TEKKO_BUILDINGS.md row 15), used 100 times.
+4.76 x 2.52 x 2.60 / 3.90 / 5.20 m; V4 2.52 x 2.52 x 1.90 m. At most 1,500 triangles each, cars along X.
