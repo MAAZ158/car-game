@@ -86,8 +86,8 @@ end
 function H.Pair(carA: string?, carB: string?, gap: number?): (Model, Model)
 	local base = H.Spot()
 	local half = (gap or 140) / 2
-	local a = H.Place(Players.Player1, carA or "VantaCoupe", base * CFrame.new(0, 0, -half) * CFrame.Angles(0, math.pi, 0))
-	local b = H.Place(Players.Player2, carB or "VantaCoupe", base * CFrame.new(0, 0, half))
+	local a = H.Place(Players.Player1, carA or "KuroRyu", base * CFrame.new(0, 0, -half) * CFrame.Angles(0, math.pi, 0))
+	local b = H.Place(Players.Player2, carB or "KuroRyu", base * CFrame.new(0, 0, half))
 	seatBoth(a, b)
 	return a, b
 end
@@ -95,10 +95,10 @@ end
 -- T-bone: Player2's car sideways, Player1's car `dist` studs away aimed at its hull's middle (lateral: offset).
 function H.TBone(carA: string?, carB: string?, dist: number?, lateral: number?): (Model, Model)
 	local base = H.Spot()
-	local b = H.Place(Players.Player2, carB or "VantaCoupe", base * CFrame.Angles(0, -math.pi / 2, 0))
+	local b = H.Place(Players.Player2, carB or "KuroRyu", base * CFrame.Angles(0, -math.pi / 2, 0))
 	local h = b.CarHull.Position
 	local aim = CFrame.new(h.X, base.Y, h.Z) * base.Rotation * CFrame.new(lateral or 0, 0, -(dist or 70))
-	local a = H.Place(Players.Player1, carA or "VantaCoupe", aim * CFrame.Angles(0, math.pi, 0))
+	local a = H.Place(Players.Player1, carA or "KuroRyu", aim * CFrame.Angles(0, math.pi, 0))
 	seatBoth(a, b)
 	return a, b
 end

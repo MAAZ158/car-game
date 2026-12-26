@@ -11,7 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local CollectionService = game:GetService("CollectionService")
 
-local CarCatalog = require(ReplicatedStorage.Shared.CarCatalog)
+local CarCatalog = require(ReplicatedStorage.Shared.CarCatalog:Clone()) -- a clone: Studio caches a required module
 -- Attribute "Only" = "KazeRS,Kurokami": rebuild only those, keep the rest. None = rebuild every car (the CarModels
 -- folder is replaced):
 --   local t = game.ServerStorage.Tools.BuildCars:Clone(); t:SetAttribute("Only", "KazeRS"); return require(t)
@@ -26,18 +26,19 @@ local chassis = ServerStorage.ChassisSource["A-Chassis 1.7.2"]
 
 -- Looks only. Length is body length (wheelbase is fixed at 10), Height is the cabin height.
 local STYLE = {
-	VantaCoupe = { color = Color3.fromRGB(200, 30, 50), length = 15, height = 1.7 },
 	KestrelGT = { color = Color3.fromRGB(30, 160, 120), length = 15.5, height = 1.5 },
 	NyxSpectre = { color = Color3.fromRGB(25, 25, 35), length = 16, height = 1.3 },
 	AurexZenith = { color = Color3.fromRGB(235, 235, 240), length = 16.5, height = 1.2 },
 }
 -- Mesh cars (tools/CarSpecs.luau, imported by tools/ImportCar.luau). The driver sits on the modelled left-hand seat,
--- behind the wheel (VehicleService applies SeatOffset to the SeatWeld), and lower in a low car, so the head stays
--- under the roof.
-local DRIVER_TOP = 3.15 -- [TUNE] a seated R15 driver's head top above the DriveSeat with SeatOffset Y = 0 (measured 3.05) + 0.1
+-- behind the wheel (VehicleService applies SeatOffset to the SeatWeld), in the low pose of DriverPoseController, and
+-- lower in a low car, so head and hat stay under the roof.
+local HEAD_TOP = 3.0 -- [TUNE] head top above the DriveSeat in that pose, SeatOffset Y = 0 (calculated; 3.05 in Roblox's own pose)
+local HAT = 0.4 -- [TUNE] room kept for hats
+local MAX_DOWN = 0.5 -- [TUNE] deepest seat: feet stay above the car's underside
 for id, spec in require(ServerStorage.Tools.CarSpecs:Clone()) do
 	STYLE[id] = { color = spec.paint, length = spec.length, mesh = id,
-		seatOffset = Vector3.new(-1.32, math.min(0, spec.roof - 0.15 - DRIVER_TOP), -1) }
+		seatOffset = Vector3.new(-1.32, math.clamp(spec.roof - 0.15 - HAT - HEAD_TOP, -MAX_DOWN, 0), -1) }
 end
 local GLOW = Color3.fromRGB(230, 230, 230) -- the same on every car; CarLook hides it until the owner buys a glow
 
