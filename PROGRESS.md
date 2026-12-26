@@ -27,6 +27,11 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-26 — Phone test of the new cars and Ginmon (branch `cars-in-game`): good, nothing to fix
+- **Result (owner):** "all good", as the answer to four questions: $10 million and 16 cars there, Ginmon smooth and right, Oni V8 and Hayate not scraping or getting stuck, nothing else wrong.
+- **How:** published CarGame_MapV2 with `TestSave` on, checked in a playtest before publishing (`DataService.TestSave` true, $10,000,000, 16 cars). Real saves not touched. Afterwards `TestSave` off again in the open place; the version online still has it on.
+- **Still open from cars-sport, known before the test:** the hat through the Oni V8's windscreen, and the light rims.
+
 ## 2026-12-26 — The five Sport cars, silver paint, credits page (branch `cars-in-game`, task cars-sport)
 **Done** (CarGame_MapV2 only, nothing published)
 - Uploaded 5 models and 20 paint maps (same owner as before); ids in `tools/CarAssets.luau`. `ImportCar` passed all checks on the first run for Raikou, Ryūjin, Oni V8, Raiden 8 and Hayate; no check changed.
