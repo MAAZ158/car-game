@@ -27,6 +27,19 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-26 — Spawn alerts show the distance again (branch `garage-paint`, merged into `cars-in-game`, task spawn-distance-1)
+**Done:** every spawn banner shows the live distance from your character to the alert zone (not the exact spot), on foot and driving, e.g. "Kuro · 671 studs". One change in `SpawnAlertController.luau`. The merge had no conflicts.
+
+**Tested** (CarGame_MapV2, solo, test save in memory only, off again)
+- **Distance:** spawned through the dev panel's command. Driving towards a Kuro it went 671 -> 37 studs; an Aurex Zenith showed its distance in the same drive. Always the real distance to the zone, a few studs behind at 60 because it refreshes 10 times a second.
+- **Entrance:** the Kuro slides in; the Aurex Zenith also pops, flashes and shines three times.
+- **Bid panel:** opens on foot next to the car; a real click on BID counted. The longest text (distance, time, top bid, name) fits.
+- `TestRarityText`: OK, 78 scripts.
+
+**Not tested:** phone screens.
+
+**Next:** the owner saves the place.
+
 ## 2026-12-26 — Phone test of the new cars and Ginmon (branch `cars-in-game`): good, nothing to fix
 - **Result (owner):** "all good", as the answer to four questions: $10 million and 16 cars there, Ginmon smooth and right, Oni V8 and Hayate not scraping or getting stuck, nothing else wrong.
 - **How:** published CarGame_MapV2 with `TestSave` on, checked in a playtest before publishing (`DataService.TestSave` true, $10,000,000, 16 cars). Real saves not touched. Afterwards `TestSave` off again in the open place; the version online still has it on.
