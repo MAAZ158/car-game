@@ -12,14 +12,20 @@ local ServerStorage = game:GetService("ServerStorage")
 local CollectionService = game:GetService("CollectionService")
 
 local CarCatalog = require(ReplicatedStorage.Shared.CarCatalog)
--- nil = rebuild every car (the CarModels folder is replaced). A set of ids = rebuild only those, keep the rest.
+-- Attribute "Only" = "KazeRS,Kurokami": rebuild only those, keep the rest. None = rebuild every car (the CarModels
+-- folder is replaced):
+--   local t = game.ServerStorage.Tools.BuildCars:Clone(); t:SetAttribute("Only", "KazeRS"); return require(t)
 local ONLY: { [string]: boolean }? = nil
+if script:GetAttribute("Only") then
+	ONLY = {}
+	for id in script:GetAttribute("Only"):gmatch("[%w_]+") do
+		ONLY[id] = true
+	end
+end
 local chassis = ServerStorage.ChassisSource["A-Chassis 1.7.2"]
 
 -- Looks only. Length is body length (wheelbase is fixed at 10), Height is the cabin height.
 local STYLE = {
-	-- Driver sits on the modelled left-hand seat, behind the wheel (VehicleService applies SeatOffset to the SeatWeld).
-	KazeRS = { color = Color3.fromRGB(235, 235, 235), length = 16.5, mesh = "KazeRS", seatOffset = Vector3.new(-1.32, 0, -1) },
 	PacerHatch = { color = Color3.fromRGB(70, 140, 220), length = 14, height = 2.0 },
 	RookWagon = { color = Color3.fromRGB(120, 130, 110), length = 16, height = 2.2, wagon = true },
 	VantaCoupe = { color = Color3.fromRGB(200, 30, 50), length = 15, height = 1.7 },
@@ -27,6 +33,14 @@ local STYLE = {
 	NyxSpectre = { color = Color3.fromRGB(25, 25, 35), length = 16, height = 1.3 },
 	AurexZenith = { color = Color3.fromRGB(235, 235, 240), length = 16.5, height = 1.2 },
 }
+-- Mesh cars (tools/CarSpecs.luau, imported by tools/ImportCar.luau). The driver sits on the modelled left-hand seat,
+-- behind the wheel (VehicleService applies SeatOffset to the SeatWeld), and lower in a low car, so the head stays
+-- under the roof.
+local DRIVER_TOP = 4.0 -- [TUNE] top of a seated driver's head above the DriveSeat with SeatOffset Y = 0
+for id, spec in require(ServerStorage.Tools.CarSpecs:Clone()) do
+	STYLE[id] = { color = spec.paint, length = spec.length, mesh = id,
+		seatOffset = Vector3.new(-1.32, math.min(0, spec.roof - 0.15 - DRIVER_TOP), -1) }
+end
 local GLOW = Color3.fromRGB(230, 230, 230) -- the same on every car; CarLook hides it until the owner buys a glow
 
 local TUNE_PATCH = [==[

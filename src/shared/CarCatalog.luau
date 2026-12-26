@@ -21,6 +21,8 @@ local cars = {
 		TopSpeed = 160, Acceleration = 4.5, Handling = 7, Braking = 7, Weight = 1400, DriftAbility = 6 },
 	{ Id = "NyxSpectre", Name = "Nyx Spectre", Rarity = "Super", BaseValue = 60000, IsBeginner = false,
 		TopSpeed = 185, Acceleration = 3.8, Handling = 8, Braking = 8, Weight = 1450, DriftAbility = 7 },
+	{ Id = "Kurokami", Name = "Kurokami", Rarity = "Super", BaseValue = 80000, IsBeginner = false,
+		TopSpeed = 195, Acceleration = 3.5, Handling = 8, Braking = 8, Weight = 1575, DriftAbility = 6 },
 	{ Id = "AurexZenith", Name = "Aurex Zenith", Rarity = "Hyper", BaseValue = 180000, IsBeginner = false,
 		TopSpeed = 210, Acceleration = 3.2, Handling = 9, Braking = 9, Weight = 1500, DriftAbility = 7 },
 }
