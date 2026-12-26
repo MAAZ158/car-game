@@ -3,6 +3,14 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Mid_Twin built (branch `props`)
+**Done**
+- `Mid_Twin` from `MIDTOWN_BUILDINGS.md` row 5 with the `_Midtown` kit, after the owner's picture. Two rounded glass towers, each 16.80 x 16.80 x 64.4 m, 19.60 m apart. Each has a bronze glass lobby with real furniture, 16 floors with lit windows from `Mid_Sheet`, silver lines and rings. Two curved glass bridges, undersides at 24 and 46 m. Each tower is built in the middle and then moved to x = -18.2 and 18.2; the bridges are made of quads in `build.py`.
+**Tested**
+- Factory build: RESULT PASS, 6,888 of 7,000 triangles, precise collision. First the bridge ends stopped short of the glass (a loose-piece STOP); then it was 7,236, so the modelled window bars came out. Look render checked. Not tested in Roblox.
+**Problems**
+- The picture has three bridges and longer towers; the list wins (two bridges, square towers).
+
 ## 2026-12-26 — Mid_Step built (branch `props`, Maaz's Claude)
 **Done**
 - `Mid_Step` from `MIDTOWN_BUILDINGS.md` after Maaz's picture: four glass blocks getting narrower, three terraces with glass railings and shrubs, lobby with bronze frames and real furniture, stone at the back.

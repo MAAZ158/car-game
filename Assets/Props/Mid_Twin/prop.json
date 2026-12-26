@@ -1,0 +1,5 @@
+{"name": "Mid_Twin", "notes": "Midtown twin towers: two rounded dark blue glass towers, silver rings, bronze glass lobbies with real furniture, two curved glass bridges; the gap stays free for a road", "kind": "hard",
+ "size_m": [53.20, 16.80, 64.40], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "outside", "collision": "precise"}, {"name": "Rooms", "material": "rooms", "collision": "none"}, {"name": "Trim_Light", "material": "light", "collision": "none", "neon": true}],
+ "materials": {"outside": {"texture": "Mid_Sheet.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "rooms": {"texture": "Room_Sheet.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "light": {"colour": [0.471, 0.647, 0.784]}},
+ "triangles": 7000, "lod_triangles": null, "variants": 1, "tags": [], "approved": true}
