@@ -1,0 +1,64 @@
+{
+ "prop": "Gin_Tree",
+ "files": [
+  "Gin_Tree.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "ginmon",
+  "street",
+  "tree"
+ ],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "PreciseConvexDecomposition",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Gin_Tree_Colours.png",
+    "NormalMap": "Gin_Tree_Colours_Normal.png",
+    "RoughnessMap": "Gin_Tree_Colours_Rough.png",
+    "MetalnessMap": "Gin_Tree_Colours_Metal.png"
+   }
+  },
+  "Leaves": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    204,
+    51
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Gin_Tree_Leaves.png",
+    "NormalMap": "Gin_Tree_Leaves_Normal.png",
+    "RoughnessMap": "Gin_Tree_Leaves_Rough.png",
+    "AlphaMode": "Transparency"
+   },
+   "DoubleSided": true
+  },
+  "Lamps": {
+   "Material": "Neon",
+   "Color": [
+    200,
+    120,
+    70
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}

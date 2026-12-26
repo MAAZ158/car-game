@@ -3,6 +3,14 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Gin_Tree built (branch `props`)
+**Done**
+- `Gin_Tree` from `GINMON_BUILDINGS.md` after the owner's picture ("branches and leaves detailed"): marble planter with bronze rim, hedge and glowing base line; trunk with six limbs, twigs and a leader; crown of 128 leaf cards showing our own gold fan leaves with veins. Every card hangs on a twig end; each card is placed until it lies inside the list's crown limits.
+**Tested**
+- Factory build: RESULT PASS, 574 of 600 triangles, crown 4.10 x 4.08 m, top 6.49 m, lowest leaves 2.4 m. Look render checked. Not tested in Roblox.
+**Problems**
+- Detail is limited by the 600-triangle limit (56 trees): limbs are 4-5 sided, leaves are cards. Leaves need DoubleSided in Roblox.
+
 ## 2026-12-26 — Gin_Lamp built (branch `props`)
 **Done**
 - `Gin_Lamp` from `GINMON_BUILDINGS.md` after the owner's picture: bronze pole on a round foot, arm with two square lanterns (glowing boxes under wide sloped roofs).
