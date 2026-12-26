@@ -3,6 +3,11 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Phone test of G1, Ginmon's test street (branch `map-v2`): good, nothing to fix
+- **Result (owner):** the phone test was great.
+- **Test save:** `TestSave` was already false in the open place and in the file when the owner reported back, and this session had not turned it on for this test. So it is not known whether the published version ran with the test save or with real saves; the owner is asked.
+- **Next:** the owner saves; then `NEXT_G2.md`.
+
 ## 2026-12-26 — G1: Ginmon's test street (branch `map-v2`). **For the map Claude: some shop floors are high, see below**
 - **Before:** the owner confirmed the save. Backup: `2026-12-26_G1_before.rbxm` (`City`, no terrain). Terrain, streets and other buildings not changed.
 - **Built:** 23 models and 32 pictures uploaded (private), ids in `ImportGinKit.luau`; `MapV2Data.Ginmon`; `ReplicatedStorage.Ginmon.GinRooms`; `BuildGinmon.luau` with `RADIUS = 430`: 98 buildings, 55 lamps, 32 planters with trees, 8 roof pieces, 240 plain parts, nothing missing.
