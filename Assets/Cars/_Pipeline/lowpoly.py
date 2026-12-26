@@ -135,11 +135,11 @@ def save(a, name):
     i = D.images.new(name, a.shape[1], a.shape[0], alpha=True); i.alpha_mode = 'STRAIGHT'; i.pixels.foreach_set(a.astype(np.float32).reshape(-1)); i.filepath_raw = os.path.join(TEXDIR, name+".png"); i.file_format = 'PNG'; i.save(); return i
 PLAIN = C["paint"].get("plain")                                        # opt-in: nothing baked shows, the paint is even and the trim plain black
 def drawn(o, uv, H, q):
-    """how dark each texel of the part is under a thin line {"top": [[|x|, y], ...] or "side": [[y, z], ...], "width": metres}"""
+    """how dark each texel of the part is under a thin line {"top": [[|x|, y], ...] or "side": [[y, z], ...], "width": metres, "z": [low, high] (opt-in): only at this height}"""
     a = np.zeros((H, H)); k, (i, j) = (2, (0, 1)) if "top" in q else (0, (1, 2)); L = np.array(q.get("top") or q["side"], float); flat = lambda X: np.stack([abs(X[:, i]) if i == 0 else X[:, i], X[:, j]], 1); w = q["width"]/2
     for p in o.data.polygons:
         X = np.array([o.data.vertices[v].co for v in p.vertices]); f = flat(X)
-        if abs(p.normal[k]) < .3 or (f.max(0) < L.min(0)-.01).any() or (f.min(0) > L.max(0)+.01).any(): continue
+        if abs(p.normal[k]) < .3 or ("z" in q and not q["z"][0] < X[:, 2].mean() < q["z"][1]) or (f.max(0) < L.min(0)-.01).any() or (f.min(0) > L.max(0)+.01).any(): continue
         t = np.array([uv[l].uv for l in p.loop_indices])*H; yy, xx = texels(t/H, H, 1); b = (np.c_[xx+.5, yy+.5]-t[0])@np.linalg.pinv(t[1:]-t[0]); c = flat(X[0]+b@(X[1:]-X[0])); m = np.sqrt(p.area/max(abs(np.cross(t[1]-t[0], t[2]-t[0]))/2, 1e-6)); d = np.full(len(c), 9.)          # m: metres a texel
         for u, v in zip(L[:-1], L[1:]): e = v-u; d = np.minimum(d, np.linalg.norm(c-u-np.clip((c-u)@e/(e@e), 0, 1)[:, None]*e, axis=1))
         a[yy, xx] = np.maximum(a[yy, xx], .85*np.clip((max(w, .8*m)-d)/m+.5, 0, 1))

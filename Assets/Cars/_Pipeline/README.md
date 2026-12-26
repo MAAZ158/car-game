@@ -104,7 +104,7 @@ Five hints when it guesses wrong, after `propose <Car>` (without them nothing ch
     - `cutaway`: what goes to make room: a `box` with a polygon. Faces that look down under the car stay. Stops when it touches nothing.
     - `patches`: a badge or a ragged edge is cut out along a polygon and filled with one smooth surface through the skin around it. `skip`: a polygon whose points do not count for that surface. `through`: points [x, y, z] of the right side it must go through.
     - `wheels`: wheel centres and radii measured by hand, for wheels fused to the body with the front ones steered. `propose` cannot read such a car, so every line in its `car.json` is set by hand.
-    - `paint.plain`: nothing of Meshy's painting stays. Black comes only from specks with `cut`. `paint.lines`: thin dark lines (`top` in (|x|, y) or `side` in (y, z), `width`).
+    - `paint.plain`: nothing of Meshy's painting stays. Black comes only from specks with `cut`. `paint.lines`: thin dark lines (`top` in (|x|, y) or `side` in (y, z), `width`; `z` [low, high] keeps a `top` line off what lies below it).
     - `cabin.open`: a roadster, no shared firewall, boot or roof lining, and no door frame above this height.
     - `tailgate.black`: the whole lid is black in every shop colour. `tailgate.rear`: its straight rear end (y).
     - `mirrors.pull`: `[|x|, share]`: what of the mirrors lies farther out than |x| is pulled in to this share.

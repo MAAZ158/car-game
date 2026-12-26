@@ -3,6 +3,21 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Fujin: additional Super car (branch `cars`)
+**Done**
+- `Cars/Fujin/`: a new Super car that replaces nothing. Two doors with mirrors; the rear window opens, hinged at the roof. One shop colour, no stripes. Branding is gone, the plate is blank.
+- New in place of Meshy's shapes: headlights, front intakes with honeycomb, front side fins, door windows with their frame, side skirts, round taillights, black band under the spoiler, exhausts, diffuser with fins, rain light, inner edges of the wheel arches. Rims with ten slim spokes. All lines were measured by hand (wheels fused to the body), so there is no check sheet.
+- Two builds: the second one closed a gap under the roof and a slit at the sill, gave the doors a clean lower edge with new side skirts, and removed dark specks on the front lip and a faint ring on the left front wing.
+- Pipeline, only used when a car asks for it: `z` on a `paint.lines` entry keeps a line off what lies below it (`_Pipeline/README.md`).
+
+**Tested**
+- Every check passes: 40 parts, 31,977 triangles of 32,000, 6.95 studs wide (7.50 with mirrors), Meshy identifiers kept, no branding. Approved by the owner. The other cars were not checked (owner rule).
+
+**Problems**
+- Left for Phase 12: the doors' trim and the rear window's frame briefly brush the body while opening (fully open they touch nothing), and the small flaws in `Cars/Fujin/NOTES.md`. Not tested in Roblox.
+
+**Previews:** `Previews/2026-12-26_fujin/`. **Next:** upload as a new Super car.
+
 ## 2026-12-26 — Kurotora: additional Super car (branch `cars`)
 **Done**
 - `Cars/Kurotora/`: a new Super car that replaces nothing. Two doors with mirrors; the engine cover opens with the black rear wing. Branding is gone, the plate is blank.
