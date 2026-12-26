@@ -60,12 +60,14 @@ def run(x,z,a,kinds):
     d=np.array([math.cos(math.radians(a)),math.sin(math.radians(a))]);p=np.array([x,z],float)
     for k in kinds:
         L=72 if k==2 else 34;c=p+d*L/2;PIPES.append(('Pipe_V%d'%k,round(c[0],1),round(c[1],1),a));geo.append(affinity.translate(affinity.rotate(box(-L/2,-9,L/2,9),a,origin=(0,0)),*c));items.append(('PIPE',*c,a));p=p+d*L
-run(-3962,2830,0,[1]*6+[2]+[1]*2);run(-3621,2840,90,[2,2,1]);run(-3300,2832,90,[2,2]) ;run(-3545,3112,90,[1,2,1,1]);run(-3190,2990,180,[1]*3)
+run(-3860,2830,0,[1]*3+[2]+[1]*2);run(-3621,2840,90,[2,2,1]);run(-3300,2832,90,[2,2]) ;run(-3545,3112,90,[1,2,1,1]);run(-3190,2990,180,[1]*3)
 geo.append(TR);items.append(('Track',0,0,0))
 # steelworks: the big hall lies along the street, furnace and chimneys behind each other, not in a row
-put('Hall',-4124,2749,90);put('Furnace',-3942,2752);put('Chimney',-3880,2690);put('Chimney',-3838,2712);put('Chimney',-3799,2692)
-put('Silos',-3835,2786,8);put('Silos',-3795,2745,98);put('Water',-3905,2862)
-fill(Zn['steel'],'Coal',2,0,6,(-3960,2850));fill(Zn['steel'],'Coils',2,0,8,(-4200,2850));fill(Zn['steel'],'Pallets',3,0,6)
+put('Hall',-4124,2748,90)
+HL=box(-3994,2731,-3735,2765);geo.append(HL);items.append(('PIPE',0,0,0));HT=box(-3790,2712,-3758,2733);geo.append(HT);items.append(('PIPE',0,0,0))   # the way out of the hall to the cross street stays free
+put('Furnace',-3944,2811);put('Chimney',-3950,2704);put('Chimney',-3902,2711);put('Chimney',-3858,2697)
+put('Silos',-3838,2788,6);put('Water',-3788,2794);fill(Zn['steel'],'Silos',1,4,8,(-3800,2700))
+fill(Zn['steel'],'Coal',2,0,6,(-4040,2850));fill(Zn['steel'],'Coils',2,0,8,(-4200,2850));fill(Zn['steel'],'Pallets',3,0,6)
 # steel yard: rolling mill, crane, coils
 put('YardCrane',-4006,3012,3);put('Coils',-4050,3011,3,True);put('Coils',-3975,3014,3,True);put('Turbine',-3985,3094,4)
 fill(Zn['yard'],'Coils',5,4,8,(-3850,3010));fill(Zn['yard'],'Silos',1,4,8);fill(Zn['yard'],'Pallets',4,4,6)
@@ -120,4 +122,51 @@ for p,q in zip(PIPES,pg):
     if p[0]=='Pipe_V1' and q.intersects(road): print('pipe leg on road',p)
 bad=[(items[i][:3]) for i in range(len(items)) if geo[i].intersects(road)]
 print('on road',bad);C_=collections.Counter(i[0] for i in items);print(C_,sum(C_.values()))
-import pickle;pickle.dump(dict(pipes=PIPES,items=items,geo=geo,new=NEW,track=TRACK,walk=walk,road=road,free=free,zones=Zn),open('/home/claude/tek/lay.pkl','wb'))
+# fences: pieces of 20 along the blocks, with openings
+fences=[]
+allg=unary_union([g.buffer(3) for g in geo]+[g.buffer(3) for g in pg]+[HL.buffer(4),HT.buffer(3),box(-4320,2729,-3700,2767),plots.buffer(20),spawn])
+for z in('steel','yard','ref','oil','scrap','power','gas','depot'):
+    P_=Zn[z].intersection(free).buffer(-3).simplify(4)
+    for p in getattr(P_,'geoms',[P_]):
+        if p.area<8000: continue
+        L=p.exterior;d=random.uniform(0,60)
+        while d<L.length-20:
+            on=random.uniform(90,190);e=min(d+on,L.length)
+            while d+20<=e:
+                q0,q1=L.interpolate(d),L.interpolate(d+20);sg=LineString([q0,q1])
+                if sg.length>18.5 and not sg.intersects(allg) and not sg.intersects(TR.buffer(-3)): fences.append([round(v,1) for v in(q0.x,q0.y,q1.x,q1.y)])
+                d+=20
+            d=e+random.uniform(44,90)
+lamps=[]
+for r,l in RS+[({'width':44,'id':'new%d'%i},l) for i,l in enumerate(NEW)]:
+    if r['id'] in('nishi_1','ginmon_ug','ginmon_x1'): continue
+    for sg in(-1,1):
+        for d in np.arange(20 if sg>0 else 56,l.length-10,78):
+            A,B=[np.array(l.interpolate(d+o).coords[0]) for o in(0,2)];t=(B-A)/np.hypot(*(B-A));n=np.array([-t[1],t[0]])*sg;q=A+n*(r['width']/2+2.4);pt=Point(q)
+            if not B4.contains(pt) or pt.distance(road)<1.5 or pt.distance(HL)<4 or box(-4320,2728,-3700,2768).contains(pt) or any(pt.distance(g)<2.5 for g in geo+pg) or pt.distance(plots)<1 or any(math.hypot(q[0]-m[0],q[1]-m[1])<34 for m in lamps): continue
+            lamps.append([round(v,2) for v in(*q,*(-n))])
+yard=unary_union([q.buffer(26) for q,i in zip(geo,items) if i[0] not in('Tree','Pylon')]+[HL.buffer(10)]).buffer(14).buffer(-22).intersection(land)
+PART={1:[[-4308,2624,-3724,3188]],2:[[-3724,2624,-2428,3188]],3:[[-4748,3188,-3224,4000],[-4748,2392,-4308,3188]],4:[[-4308,2392,-2080,2624],[-3224,3188,-2080,4000],[-2428,2624,-2080,3188]]}
+def part(x,z): return next((k for k,v in PART.items() for b in v if b[0]<=x<b[2] and b[1]<=z<b[3]),None)
+def runs(poly):
+    out={k:[] for k in PART}
+    pp=prep(poly)
+    for k,v in PART.items():
+        for x0,z0,x1,z1 in v:
+            for z in range(z0,z1,4):
+                st=None
+                for x in range(x0,x1+4,4):
+                    on=x<x1 and pp.contains(Point(x+2,z+2))
+                    if on and st is None: st=x
+                    if not on and st is not None: out[k].append([z,st,x]);st=None
+    return out
+grass=free.difference(yard).difference(walk.buffer(3))
+data=dict(parts=PART,yard=runs(yard.difference(road.buffer(6))),grass=runs(grass),items=[[part(x,z),n,float(x),float(z),float(a)] for n,x,z,a in items],pipes=[[part(x,z),n,float(x),float(z),a] for n,x,z,a in PIPES],fences=[[part(f[0],f[1]),*f] for f in fences],lamps=[[part(l[0],l[1]),*[float(v) for v in l]] for l in lamps])
+data['streets']=[[3,'tekko_cross_s',44,[[round(x,1),round(z,1)] for x,z in NEW[0].difference(unary_union([l.buffer(r['width']/2-.5) for r,l in RS])).coords]],[4,'tekko_gas_st',44,[[round(x,1),round(z,1)] for x,z in NEW[1].difference(unary_union([l.buffer(r['width']/2-.5) for r,l in RS])).coords]]]
+hr=[l for r,l in RS if r['id']=='tekko_loop'][0];cr=[l for r,l in RS if r['id']=='tekko_cross'][0]
+xl=max(p.x for p in getattr(hr.intersection(LineString([(-4400,2748),(-4200,2748)])),'geoms',[hr.intersection(LineString([(-4400,2748),(-4200,2748)]))]));xc=cr.intersection(LineString([(-3900,2748),(-3600,2748)])).x
+data['hall']=dict(part=1,x0=-4254,x1=-3994,z=2748,lane=[[xl+23.5,2748],[xc-23.5,2748]]);data['track']=[-4262,-3184,2889];data['train']=[-3962,2889]
+import pickle;pickle.dump(dict(pipes=PIPES,items=items,geo=geo,new=NEW,track=TRACK,fences=fences,lamps=lamps,data=data,walk=walk,road=road,free=free,zones=Zn),open('/home/claude/tek/lay.pkl','wb'))
+
+json.dump(data,open(D+'tekko.json','w'),separators=(',',':'));print(len(fences),'fences',len(lamps),'lamps',data['hall'],{k:len(v) for k,v in data['yard'].items()},collections.Counter(i[0] for i in data['items']),[i for i in data['items'] if i[0] is None])
+import os;print(os.path.getsize(D+'tekko.json'))
