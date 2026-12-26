@@ -3,6 +3,14 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Gin_Townhouse_B built (branch `props`)
+**Done**
+- `Gin_Townhouse_B` after the owner's picture: the Gin_Townhouse design in dark veined marble (the dark `wall2` marble of the shared `Gin_Sheet`, no new texture), same panel strips, fins, lamps, canopy band and rooms.
+**Tested**
+- Factory build: RESULT PASS, V1 3,470 and V2 3,304 of 3,500 triangles. Look render checked. Not tested in Roblox.
+**Problems**
+- Dark marble is warm brown-grey, a bit browner than the picture. Top floor empty (triangle limit), as in Gin_Townhouse.
+
 ## 2026-12-26 — Gin_Department built, Gin_Hotel corrected (branch `props`, Maaz's Claude)
 **Done**
 - `Gin_Department` from `GINMON_BUILDINGS.md`, after Maaz's picture: rounded glass corners, three tall glowing panels between marble, bronze canopy band, shop hall, four floors of corner rooms.
