@@ -23,8 +23,11 @@ Written by the owner's map Claude, 25 Dec 2026. The owner approved the style wit
 | 8 ✔ | `Gin_Department` | 36.40 x 19.60 x 22.4 | 10,000 | 2 |
 | 9 ✔ | `Gin_Hotel` | 56.00 x 22.40 x 29.1 | 12,000 | 1 |
 | 10 ✔ | `Gin_Theatre` | 36.40 x 25.20 x 16.8 | 8,000 | 1 |
-| 11 | `Gin_Arcade` | piece 6.72 x 11.20 x 8.4, repeats along y, open at both ends | 500 | 10 |
+| 11 | `Gin_Arcade` | **new use and size, 26 Dec:** glass roof over a street, cars drive through. Piece 11.76 wide x 11.20 long x 9.8 high, repeats along y, open at both ends, no floor. Columns only at the outer edges (x at least 5.5 from the middle), at y -5.6, 0; free height under the roof at least 6.5. Glass as its own part `Glass`. Only the columns have collision | 900 | 8 |
 | 12 | `Gin_Street` | variants: V1 double lamp 5.6 high; V2 marble planter 2.0 x 2.0 x 0.7 with a gold ginkgo, 6.5 high in all; V3 fountain 6.0 across, 2.6 high; V4 garden cafe 11.20 x 7.84 x 5.0 | 250 / 600 / 900 / 700 | 60 / 70 / 2 / 1 |
+
+`Gin_Street`: the tree (`Leaves`, gold) and the lanterns (`Lamps`, Neon 200, 120, 70) are their own parts. V1 and V2 stand many times: keep them light.
+
 
 - The sizes are the largest footprint, awnings and steps included. **Nothing sticks out**: the buildings stand 1.4 studs apart.
 - Buildings stand in rows, so the sides of 3 to 7 are plain marble. The backs stay simple: marble and a few windows.
