@@ -3,6 +3,15 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-26 — Tekko_Chimney built (branch `props`, Maaz's Claude)
+**Done**
+- `Tekko_Chimney` from `TEKKO_BUILDINGS.md` row 3 after Maaz's picture: concrete chimney, five red and white bands on the upper half, two ring platforms with yellow railings, ladder with a landing, warm lamps, two red lamps on top. `Tekko_Sheet` and the `_Tekko` kit are unchanged.
+**Tested**
+- Factory build: RESULT PASS, 891 of 900 triangles, size exact, box collision. Looked at from all sides by day and night in Blender. Not tested in Roblox or on a phone.
+**Problems**
+- Much slimmer than the picture: its shape would need about 13 m of width, the list allows 6.16 m. No ladder cage, because of the triangle limit.
+**Next:** the silos are the last model of the first batch.
+
 ## 2026-12-26 — Tekko_Sphere built (branch `props`)
 **Done**
 - `Tekko_Sphere` from `TEKKO_BUILDINGS.md` row 9 with the `_Tekko` kit (`drum`, `deck`, `round_rail`), after the owner's picture. A weathered steel sphere on six braced legs, platforms round the middle and on top with yellow railings, a two-flight stair, six lamps on poles, and a red lamp on the top nozzle.

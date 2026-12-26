@@ -1,0 +1,5 @@
+{"name": "Tekko_Chimney", "notes": "Tekko Yard chimney: tall concrete stack, red and white bands on the upper half, two ring platforms with yellow railings, ladder with a small landing, warm lamps, red lamps on top", "kind": "hard",
+ "size_m": [6.16, 6.16, 58.80], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "factory", "collision": "box"}, {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}, {"name": "Beacon", "material": "beacon", "collision": "none", "neon": true}],
+ "materials": {"factory": {"texture": "Tekko_Sheet.png", "colour": [1, 1, 1], "normal": 0.45, "metal": 0}, "lamp": {"colour": [1.0, 0.784, 0.49]}, "beacon": {"colour": [1.0, 0.235, 0.176]}},
+ "triangles": 900, "lod_triangles": null, "variants": 1, "tags": [], "approved": true}
