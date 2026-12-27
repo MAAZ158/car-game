@@ -42,6 +42,11 @@ def prof(n,ctrl=None):
         for _ in range(400): y[1:-1]=.5*y[1:-1]+.25*(y[:-2]+y[2:])
         y[0],y[-1]=y0,y1
     else: y=np.interp(s/S,[c[0] for c in ctrl],[c[1] for c in ctrl]);y=gaussian_filter(y,2,mode='nearest')
+    for e in(0,-1): # an end at a street that exists starts at that street's height
+        if EX.distance(Point(p[e]))<26:
+            r=range(len(p)) if e==0 else range(len(p)-1,-1,-1);k=next((q for q in r if EX.distance(Point(p[q]))>1.5),e) if EX.distance(Point(p[e]))<1.5 else e
+            i_=min(ex,key=lambda q:ex[q].distance(Point(p[k])));A_=gl[i_]['points'];l_=line[i_];ry=np.interp(l_.project(Point(p[k])),np.r_[0,np.cumsum([math.hypot(b[0]-a[0],b[-1]-a[-1]) for a,b in zip(A_,A_[1:])])],[a[1] for a in A_])
+            y=y+(ry-y[k])*np.clip(1-np.abs(s-s[k])/80,0,1)
     RD[n]=(w,p,s,y);return y
 def on(n,x,z):
     w,p,s,y=RD[n];return float(np.interp(LP[n].project(Point(x,z)),s,y))
