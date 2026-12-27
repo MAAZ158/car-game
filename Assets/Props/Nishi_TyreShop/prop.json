@@ -1,0 +1,5 @@
+{"name": "Nishi_TyreShop", "notes": "Nishi tyre shop: grey corrugated steel and grey panels on a concrete base, flat gable roof, big yellow awning over two open car bays, tyre racks outside and inside, real workshop with tool board, benches and tyres, blank sign, wall units, pipes, warm lamps", "kind": "hard",
+ "size_m": [15.40, 9.80, 6.16], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "house", "collision": "precise"}, {"name": "Rooms", "material": "rooms", "collision": "none"}, {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}],
+ "materials": {"house": {"texture": "Nishi_Sheet.png", "colour": [1, 1, 1], "normal": 0.45, "metal": 0}, "rooms": {"texture": "Room_Sheet.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "lamp": {"colour": [1.0, 0.784, 0.49]}},
+ "triangles": 4500, "lod_triangles": null, "variants": 1, "tags": [], "approved": true}

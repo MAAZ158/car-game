@@ -48,6 +48,11 @@ def nishi_sheet(tones=()):
     for key, k in (("brush_a", 1), ("brush_b", 2)):                     # washing brush, one blue and yellow band: ragged strands
         r = np.random.RandomState(k); lo, hi = 9+r.randint(-4, 5, 32), 22+r.randint(-4, 5, 32); y1 = np.mgrid[0:32, 0:32][0]; yel = (y1 >= lo) & (y1 < hi) ^ (r.rand(32, 32) < .02)
         s.flat(key, None, .95, 0, .10, 32, np.where(yel[..., None], C((.80, .655, .250)), C((.130, .345, .520)))*(r.uniform(.62, 1.15, 32)[None, :]*r.uniform(.90, 1.08, (32, 32)))[..., None])
+    y, x = np.mgrid[0:32, 0:32]; r = np.random.RandomState(5)               # tyres: tread across one tyre (upwards), across four tyres, side; yellow awning cloth
+    def tread(v): lug = ((x+np.where(v > .5, 4, 0)) % 8 < 1.5) & (np.abs(v-.5) > .18); return np.where((np.abs(np.abs(v-.5)-.17) < .045) | lug | (np.abs(v-.5) > .46), .055, .165+.10*np.exp(-((np.abs(v-.5)-.36)/.07)**2))[..., None]*C((1., .98, .97))
+    s.flat("tread", None, .85, 0, .04, 32, tread((y+.5)/32)); s.flat("tread4", None, .85, 0, .04, 32, tread(((y+.5)/8) % 1)*np.where(y % 8 < 1, .35, 1)[..., None])
+    q = np.hypot(x-15.5, y-15.5)/15.5; s.flat("tyreface", None, .85, 0, .04, 32, np.where(q < .50, .035, np.where(q < .60, .34, np.where(np.abs(q-.80) < .035, .20, .125)))[..., None]*C((1., .98, .97)))
+    k = (.90+.10*np.sin(x*pi/31))*(.90+.12*r.rand(32)[None, :])*(1-.22*np.exp(-y/2.5)); a = mix(C((.905, .735, .370))*k[..., None], (.66, .52, .30), np.clip((n(32, 40, 3, 511)[:, :32]-.62)*1.6, 0, .35)); s.flat("cloth_yellow", None, .95, 0, .12, 32, a)
     assert s.y >= 64, "Nishi_Sheet: strips reach the flat cells (%d)" % s.y; s.n = 16; s.write(.45)      # new 32 px cells only at the end; a new one only while no model is finished
     for name, swap in tones:
         px = s.px.copy()

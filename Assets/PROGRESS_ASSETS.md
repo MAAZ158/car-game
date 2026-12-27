@@ -3,6 +3,16 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Nishi_TyreShop built (branch `props`, Maaz's Claude)
+**Done**
+- `Nishi_TyreShop` from `NISHI_BUILDINGS.md` row 7 after Maaz's picture: grey steel shop with a big yellow awning, two open car bays, racks full of tyres, real workshop inside.
+- `Nishi_Sheet`: four new cells (tyres, yellow cloth). The copies in `Nishi_Garage_B`, `Nishi_House` and `Nishi_CarWash` are updated; they use none of the new cells, their meshes are unchanged.
+**Tested**
+- Factory build: RESULT PASS, 4,478 of 4,500 triangles, size exact, both bays free (every face checked). Looked at from all sides, from the street and from inside, by day and night in Blender. The three other models rebuilt: RESULT PASS, only the new cells differ in their textures. Not tested in Roblox or on a phone.
+**Problems**
+- The sign says "wheel shop" in katakana (Maaz's wish); the list wants blank signs. How to take it out: `Nishi_TyreShop/NOTES.md`.
+**Next:** the next Nishi model, when Maaz sends the picture.
+
 ## 2026-12-27 — Nishi_StartLights built (branch `props`)
 **Done**
 - `Nishi_StartLights` from `NISHI_BUILDINGS.md` row 12 with `quick.py`, after the owner's picture. Drag race start light pole: steel post on a concrete foot, two columns of lamps (three amber, one green, one red) that look the same from both sides, staging bulbs on two cross bars, junction box. Lamp parts `Amber`, `Green`, `Red` for the race script.
