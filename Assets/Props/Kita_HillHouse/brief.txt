@@ -1,0 +1,3 @@
+Kita slope house: stone ground floor with a small garage door, outside stone stair with a wooden rail up to a wooden balcony and the house door, two floors of dark timber and cream plaster above, tiled gable roof with wide eaves.
+Kita lantern hill (KITA_BUILDINGS.md row 2), used about 35 times, turned and repeated.
+8.40 x 8.40 x 9.52 m with the eaves, at most 1,500 triangles, two colour maps.

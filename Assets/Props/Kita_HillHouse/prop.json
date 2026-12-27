@@ -1,0 +1,5 @@
+{"name": "Kita_HillHouse", "notes": "Kita slope house: stone ground floor with a small grey garage door and a wall unit, outside stone stair with a wooden rail up to a wooden balcony and the house door, two floors of dark timber and cream plaster, small tiled roof over the balcony, upper balcony rail, tiled gable roof with wide eaves, paper lantern. Colour maps dark wood (Kita_Sheet) and honey wood (version)", "kind": "hard",
+ "size_m": [8.40, 8.40, 9.52], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "house", "collision": "box"}, {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}],
+ "materials": {"house": {"texture": "Kita_Sheet.png", "colour": [1, 1, 1], "normal": 0.45, "metal": 0, "versions": ["Kita_Sheet_Honey.png"]}, "lamp": {"colour": [1.0, 0.745, 0.431]}},
+ "triangles": 1500, "lod_triangles": null, "variants": 1, "tags": [], "approved": true}

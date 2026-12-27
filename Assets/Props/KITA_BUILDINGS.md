@@ -19,7 +19,7 @@ Sizes include the eaves. The stone walls that level the ground under a house are
 | # | Name | Wide x deep x high | Triangles at most | Used about | Notes |
 |---|---|---|---|---|---|
 | 1 ✔ | `Kita_House` | 7.28 x 8.96 x 7.28 | 1,200 | 60 | two-storey wooden town house, lattice front, small tiled roof over the ground floor, main gable roof. `_V2` other front, same size. Three colour maps: dark wood, honey wood, cream plaster |
-| 2 | `Kita_HillHouse` | 8.40 x 8.40 x 9.52 | 1,500 | 35 | slope house: stone ground floor with a small garage door and an outside stair up to the house door, above it two light floors of wood and plaster with a wooden balcony. Two colour maps |
+| 2 ✔ | `Kita_HillHouse` | 8.40 x 8.40 x 9.52 | 1,500 | 35 | slope house: stone ground floor with a small garage door and an outside stair up to the house door, above it two light floors of wood and plaster with a wooden balcony. Two colour maps |
 | 3 | `Kita_Bar` | 4.76 x 5.88 x 6.16 | 2,500 | 16 | **real room downstairs:** tiny bar, counter with five stools, bottle shelf, warm lamp; sliding door open, short cloth curtain above it, one round red lantern. `_V2` other front, same size. Two colour maps |
 
 ### Second batch: special places, once each

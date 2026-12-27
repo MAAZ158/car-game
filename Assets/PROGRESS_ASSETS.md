@@ -13,6 +13,15 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 - **For the owner** (in `ASK_BEFORE_IMPORT.md`): the second part `Stairs`, the hatch, and one test climb.
 - `Kita_House` was pushed meanwhile and not touched: its sheet copies (also Honey and Cream) lack the new cells but it uses none of them. For the shared plain `Kita_Sheet` upload the newest copy.
 **Next:** the next Kita model, when Maaz sends the picture.
+## 2026-12-27 — Kita_HillHouse built (branch `props`)
+**Done**
+- `Kita_HillHouse` from `KITA_BUILDINGS.md` row 2 after the owner's picture: stone ground floor with garage door, outside stone stair up to a wooden front balcony, two floors of timber and plaster, small tiled roof, upper balcony, tiled gable roof, lantern. `_Kita` kit, shared `Kita_Sheet`, honey version.
+**Tested**
+- Factory build: RESULT PASS, 1,408 of 1,500 triangles, 8.44 x 8.49 x 9.65 m, no loose pieces. Look render by day, night, back and close; one correction (stone ground floor faced in three bands, the stones were stretched). Not tested in Roblox.
+**Problems**
+- Gable roof instead of the picture's hip-and-gable, to stay within the triangles.
+**Next**
+- `Kita_Bar`.
 
 ## 2026-12-27 — Kita_House built (branch `props`)
 **Done**
