@@ -3,6 +3,9 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Phone test of "Hidden in the distance" (branch `map-v2`): good
+- **Result (owner):** good. `TestSave` is off again in the open place (checked); the owner still has to save it.
+
 ## 2026-12-27 — Hidden in the distance: Ginmon and trees (branch `map-v2`). **For the map Claude: limits and one addition in `TagFarHide.luau`, please keep**
 - **Before:** the owner's phone test of T4 was good, no stutter on the main street looking east. `TestSave` off (checked), the owner confirmed the save. Backup: `2026-12-27_far_before.rbxm` (`City`).
 - **Done:** `FarHide` in `ReplicatedStorage.MapV2Client` (Script, RunContext Client). `TagFarHide.luau` prints: **trees 898, signs 270, Ginmon 1742; too tall, always shown: Gin_Clock 1**. Both `FuelRoof` in `City.Tekko` are (112, 106, 98).
