@@ -1,0 +1,5 @@
+{"name": "Nishi_Factory", "notes": "Nishi small two-storey workshop: corrugated sheet on a concrete base, gable roof, closed roller door, office windows above, outside stairs at the right end, wall units, meters, pipes. Colour maps grey (Nishi_Sheet), grey-green and cream (versions)", "kind": "hard",
+ "size_m": [16.80, 8.40, 8.12], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "house", "collision": "hull"}],
+ "materials": {"house": {"texture": "Nishi_Sheet.png", "colour": [1, 1, 1], "normal": 0.45, "metal": 0, "versions": ["Nishi_Sheet_GreyGreen.png", "Nishi_Sheet_Cream.png"]}},
+ "triangles": 1800, "lod_triangles": null, "variants": 1, "tags": [], "approved": true}

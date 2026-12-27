@@ -3,6 +3,16 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Nishi_Factory built (branch `props`)
+**Done**
+- `Nishi_Factory` from `NISHI_BUILDINGS.md` row 2 after the owner's picture: two-storey corrugated workshop, roller door, lit office windows, outside steel stair at the right end, wall units, meters, pipes. `_Nishi` kit, shared `Nishi_Sheet` with grey-green and cream versions.
+**Tested**
+- Factory build: RESULT PASS, 1,226 of 1,800 triangles, 16.79 x 8.42 x 8.12 m, no loose pieces. Look render by day, night, back and close. Not tested in Roblox.
+**Problems**
+- First builds stopped on a loose pipe and on size; pipes now start inside the slab, footprint trimmed.
+**Next**
+- More rows of `NISHI_BUILDINGS.md`.
+
 ## 2026-12-27 — Nishi_TyreShop built (branch `props`, Maaz's Claude)
 **Done**
 - `Nishi_TyreShop` from `NISHI_BUILDINGS.md` row 7 after Maaz's picture: grey steel shop with a big yellow awning, two open car bays, racks full of tyres, real workshop inside.
