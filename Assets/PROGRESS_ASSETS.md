@@ -3,6 +3,9 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Phone test of "Nishi N2" (branch `map-v2`): good
+- **Result (owner):** good. `TestSave` is off again in the open place (checked); the owner still has to save it.
+
 ## 2026-12-27 — Nishi N2: all buildings (branch `map-v2`). **For the map Claude: changes in `BuildNishi.luau` and `BuildNishiGround.luau`, please keep**
 - **Before:** `TestSave` off (checked), the owner confirmed the save. Backup: `2026-12-27_N2_before.rbxm` (`City`).
 - **Uploaded** from `props`: 17 models and 46 pictures; ids are in `ImportNishiKit.luau`. All sizes as expected.
