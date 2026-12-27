@@ -3,6 +3,14 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Nishi_Garage built (branch `props`)
+**Done**
+- `Nishi_Garage` from `NISHI_BUILDINGS.md` row 1 with `quick.py`, after the owner's picture: the first Nishi model. A tuning garage with corrugated walls on a concrete base, gable roof, two open doors (4.20 x 3.64) with awnings, blank sign, pipes and wall units. Real room: two car lifts, tool walls, tool chests, bench, engine on a stand, tyres, shelf. V1 rust red, V2 teal, V3 ochre.
+**Tested**
+- Factory build: RESULT PASS for all three variants, 1,876 of 4,500 triangles, precise collision, keep-out boxes keep each bay free for a car. On the way: first build was 10.40 m deep (awnings), walls moved in. Look render checked. Not tested in Roblox.
+**Problems**
+- The shared `Nishi_Sheet` doesn't exist yet; this garage has its own texture. Inside is dim at night without a PointLight.
+
 ## 2026-12-27 — Tekko_Diner built (branch `props`, Maaz's Claude)
 **Done**
 - `Tekko_Diner` from `TEKKO_BUILDINGS.md` row 16 after Maaz's picture: cream walls with red stripes, faded red metal roof, glass front, real room (booths, chequered floor, counter with seven stools, open kitchen), lit sign on a pole with a red lamp.

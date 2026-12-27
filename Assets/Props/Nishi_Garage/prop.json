@@ -1,0 +1,5 @@
+{"name": "Nishi_Garage", "notes": "Nishi tuning garage: corrugated steel walls on a concrete base, gable roof, two open roller doors with awnings, blank sign, pipes, wall units; real room with two car lifts, tool walls, chests, bench, engine on a stand, tyres. V1 rust red, V2 teal, V3 ochre", "kind": "hard",
+ "size_m": [12.60, 9.80, 6.72], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "sheet", "collision": "precise"}, {"name": "Rooms", "material": "sheet", "collision": "none"}, {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}],
+ "materials": {"sheet": {"texture": "Nishi_Garage_Colours.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "lamp": {"colour": [1.0, 0.784, 0.49]}},
+ "triangles": 4500, "lod_triangles": null, "variants": 3, "tags": [], "approved": true}

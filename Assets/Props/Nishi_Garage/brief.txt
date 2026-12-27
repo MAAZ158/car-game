@@ -1,0 +1,3 @@
+Nishi_Garage: small tuning garage, corrugated steel walls on a concrete base, gable roof, two open roller doors with awnings, blank sign; real room inside with two car lifts, tool walls, tool chests, workbench, engine on a stand, tyres, shelves.
+Nishi (NISHI_BUILDINGS.md row 1), used about 20 times; V1 rust red, V2 teal, V3 ochre.
+12.60 x 9.80 x 6.72 m, at most 4,500 triangles, doors 4.20 wide and 3.64 high in the front (-Y).
