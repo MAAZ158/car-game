@@ -3,6 +3,17 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Nishi_ParkingTower built (branch `props`, Maaz's Claude)
+**Done**
+- `Nishi_ParkingTower` from `NISHI_BUILDINGS.md` row 9 after Maaz's picture: slim corrugated tower with a tall lit window strip, seven cars on platforms, roller door, braced steel frame and ladder at the back.
+- Blue-grey colour map `Nishi_Sheet_Tower_Blue` (the approved look); grey with the plain sheet.
+- `Nishi_Sheet`: three new cells (cars). The copies in `Nishi_Garage_B`, `Nishi_House`, `Nishi_CarWash` and `Nishi_TyreShop` are updated; they use none of the new cells, their meshes are unchanged.
+**Tested**
+- Factory build: RESULT PASS, 2,443 of 2,500 triangles, size exact. Looked at from all sides and from the street, by day and night in Blender. The four other models rebuilt: RESULT PASS, only the new cells differ in their textures. Not tested in Roblox or on a phone.
+**Problems**
+- The sign says "parking" in katakana (Maaz's wish); the list wants blank signs. How to take it out: `Nishi_ParkingTower/NOTES.md`.
+**Next:** the next Nishi model, when Maaz sends the picture.
+
 ## 2026-12-27 — Nishi_Factory built (branch `props`)
 **Done**
 - `Nishi_Factory` from `NISHI_BUILDINGS.md` row 2 after the owner's picture: two-storey corrugated workshop, roller door, lit office windows, outside steel stair at the right end, wall units, meters, pipes. `_Nishi` kit, shared `Nishi_Sheet` with grey-green and cream versions.

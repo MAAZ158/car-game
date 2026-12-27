@@ -1,0 +1,5 @@
+{"name": "Nishi_ParkingTower", "notes": "Nishi automatic parking tower: corrugated steel walls on a concrete foot (blue-grey with the version Nishi_Sheet_Tower_Blue), tall narrow window strip with invented cars on platforms in warm light, roller door with canopy, blank sign, steel frame with braces and ladder at the back, roof railing, roof house", "kind": "hard",
+ "size_m": [9.52, 9.52, 30.80], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "house", "collision": "box"}, {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}],
+ "materials": {"house": {"texture": "Nishi_Sheet.png", "colour": [1, 1, 1], "normal": 0.45, "metal": 0, "versions": ["Nishi_Sheet_Tower_Blue.png"]}, "lamp": {"colour": [1.0, 0.784, 0.49]}},
+ "triangles": 2500, "lod_triangles": null, "variants": 1, "tags": [], "approved": true}

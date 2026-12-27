@@ -1,0 +1,45 @@
+{
+ "prop": "Nishi_ParkingTower",
+ "files": [
+  "Nishi_ParkingTower.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Nishi_Sheet.png",
+    "NormalMap": "Nishi_Sheet_Normal.png",
+    "RoughnessMap": "Nishi_Sheet_Rough.png",
+    "MetalnessMap": "Nishi_Sheet_Metal.png"
+   },
+   "ColorMapVersions": [
+    "Nishi_Sheet_Tower_Blue.png"
+   ]
+  },
+  "Lamps": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    200,
+    125
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}

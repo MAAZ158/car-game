@@ -53,6 +53,11 @@ def nishi_sheet(tones=()):
     s.flat("tread", None, .85, 0, .04, 32, tread((y+.5)/32)); s.flat("tread4", None, .85, 0, .04, 32, tread(((y+.5)/8) % 1)*np.where(y % 8 < 1, .35, 1)[..., None])
     q = np.hypot(x-15.5, y-15.5)/15.5; s.flat("tyreface", None, .85, 0, .04, 32, np.where(q < .50, .035, np.where(q < .60, .34, np.where(np.abs(q-.80) < .035, .20, .125)))[..., None]*C((1., .98, .97)))
     k = (.90+.10*np.sin(x*pi/31))*(.90+.12*r.rand(32)[None, :])*(1-.22*np.exp(-y/2.5)); a = mix(C((.905, .735, .370))*k[..., None], (.66, .52, .30), np.clip((n(32, 40, 3, 511)[:, :32]-.62)*1.6, 0, .35)); s.flat("cloth_yellow", None, .95, 0, .12, 32, a)
+    for key, c in (("car_white", (.86, .82, .74)), ("car_blue", (.42, .52, .60)), ("car_red", (.66, .27, .20))):      # right half of an invented car seen from the front, x from its middle: face up to row 18, windscreen above
+        y, x = np.mgrid[0:32, 0:32]; a = C(c)*(.72+.30*np.clip(y/18, 0, 1)-.10*(x/31)**2)[..., None]; e = np.full((32, 32), .30)
+        def put(m, col, g): a[m] = col; e[m] = g
+        put(y < 3, (.07, .07, .07), .05); put((y >= 8) & (y < 13) & (x < 15), (.10, .10, .11), .10); put((y == 10) & (x < 15), (.42, .41, .39), .25); put((y >= 4) & (y < 7) & (x < 6), (.88, .86, .78), .40); put((y >= 9) & (y < 14) & (x > 18) & (x < 30), (1., .93, .76), .75); put((y == 7) | (y == 17), np.array(c)*.45, .15)
+        w = (y >= 18) & (y < 30) & (x < 28); put(w, (.17, .20, .21), .15); put(w & (y > 25), (.40, .37, .31), .25); s.flat(key, None, .35, 0, e, 32, a)
     assert s.y >= 64, "Nishi_Sheet: strips reach the flat cells (%d)" % s.y; s.n = 16; s.write(.45)      # new 32 px cells only at the end; a new one only while no model is finished
     for name, swap in tones:
         px = s.px.copy()
@@ -75,6 +80,11 @@ def lathe(part, c, rows, at=(0, 0), n=8, top=None):
     """round upright thing in one flat colour; rows (r, z) from the bottom up; top: colour of a flat lid"""
     g = [part.circle(r, z, n, at) for r, z in rows]; part.grid(g, lambda i, j: part.uvs(c, *F0(4)))
     if top: part.skin([flat(part, top, g[-1])])
+def stroke(pts, w):
+    """brush line of a letter, even width (w = half), mitred corners -> four-cornered pieces"""
+    q = [Vector(p) for p in pts]; d = [(b-a).normalized() for a, b in zip(q, q[1:])]; l, r = [], []
+    for i, p in enumerate(q): e, g = d[max(i-1, 0)], d[min(i, len(d)-1)]; n = Vector((-e.y-g.y, e.x+g.x)).normalized(); n *= w/max(.5, n.dot(Vector((-e.y, e.x)))); l.append(p+n); r.append(p-n)
+    return [(r[i], r[i+1], l[i+1], l[i]) for i in range(len(d))]
 class House:
     """four outside walls at x0, x1, yf, yb. A place is (face, a, o, z): face f k l r = front, back, left, right; a: x or y in the world; o: metres in front of the wall"""
     def __init__(self, B, x0, x1, yf, yb): self.B, self.x0, self.x1, self.yf, self.yb = B, x0, x1, yf, yb
