@@ -1,0 +1,3 @@
+Nishi_Danchi: long old concrete apartment block, five floors, balconies with railings along the front (some laundry, plants, wall units), three stairwells at the back, two water tanks and a pump hut on the roof; lit windows, no rooms.
+Nishi (NISHI_BUILDINGS.md row 4), used 4 times, all sides seen.
+47.60 x 9.80 x 16.80 m, at most 5,000 triangles, hull collision.

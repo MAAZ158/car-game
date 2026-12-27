@@ -3,6 +3,14 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Nishi_Danchi built (branch `props`)
+**Done**
+- `Nishi_Danchi` from `NISHI_BUILDINGS.md` row 4 with `quick.py`, after the owner's picture. A long old apartment block: five floors, balconies with railings along the whole front (laundry, plants, wall units), window strips at the back, three stairwell towers, two water tanks and a pump hut on the roof, a quarter of the windows lit.
+**Tested**
+- Factory build: RESULT PASS first time, 4,360 of 5,000 triangles, hull collision. Look render checked. Not tested in Roblox.
+**Problems**
+- Own texture until the shared `Nishi_Sheet` exists (as `Nishi_Garage`).
+
 ## 2026-12-27 — Nishi_Garage built (branch `props`)
 **Done**
 - `Nishi_Garage` from `NISHI_BUILDINGS.md` row 1 with `quick.py`, after the owner's picture: the first Nishi model. A tuning garage with corrugated walls on a concrete base, gable roof, two open doors (4.20 x 3.64) with awnings, blank sign, pipes and wall units. Real room: two car lifts, tool walls, tool chests, bench, engine on a stand, tyres, shelf. V1 rust red, V2 teal, V3 ochre.

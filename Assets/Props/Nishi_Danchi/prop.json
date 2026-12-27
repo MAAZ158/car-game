@@ -1,0 +1,5 @@
+{"name": "Nishi_Danchi", "notes": "Nishi old apartment block: worn pale concrete, five floors, balconies with railings along the front (laundry, plants, wall units), three stairwells at the back, two water tanks and a pump hut on the roof, lit windows", "kind": "hard",
+ "size_m": [47.60, 9.80, 16.80], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "sheet", "collision": "hull"}, {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}],
+ "materials": {"sheet": {"texture": "Nishi_Danchi_Colours.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "lamp": {"colour": [1.0, 0.784, 0.49]}},
+ "triangles": 5000, "lod_triangles": null, "variants": 1, "tags": [], "approved": true}
