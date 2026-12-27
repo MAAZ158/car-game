@@ -24,7 +24,7 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 | Hill road over the lookout at 45, both ways | PASS: jolt 1.8 and 1.9. My test driver cuts a bend and brushes the low wall |
 | Hill road faster | Crest of the lookout at 70: no take-off. At 70 to 100 my test driver leaves the road in the bends, so nothing certain about the bends at that speed |
 | Tunnel at 60, both ways | PASS: jolt 1.2 |
-| Tunnel at full speed (111 and 120) | Jolt 1.5 westwards end to end, **2.1 at the seam to `market_st` when coming in from there; left as it is** |
+| Tunnel at full speed (111 and 120) | Jolt 1.5 driving east, **2.1 at the seam to `market_st` when coming in from there, driving west; left as it is** |
 | 12 lanes at 45, alley at 20 | PASS: highest jolt 1.6, no touch |
 | Stairs on foot, all flights up and down | PASS after change 3 |
 | Car at the lantern stairs, head on at 40 | Bollards stop it |
