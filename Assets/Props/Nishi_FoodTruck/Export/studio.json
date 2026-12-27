@@ -1,0 +1,98 @@
+{
+ "prop": "Nishi_FoodTruck",
+ "files": [
+  "Nishi_FoodTruck.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Nishi_Sheet.png",
+    "NormalMap": "Nishi_Sheet_Normal.png",
+    "RoughnessMap": "Nishi_Sheet_Rough.png",
+    "MetalnessMap": "Nishi_Sheet_Metal.png"
+   },
+   "ColorMapVersions": [
+    "Nishi_Sheet_Truck_Red.png",
+    "Nishi_Sheet_Truck_Yellow.png",
+    "Nishi_Sheet_Truck_Blue.png"
+   ]
+  },
+  "Graffiti": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Nishi_FoodTruck_Graffiti.png",
+    "NormalMap": "Nishi_FoodTruck_Graffiti_Normal.png",
+    "RoughnessMap": "Nishi_FoodTruck_Graffiti_Rough.png",
+    "AlphaMode": "Transparency"
+   },
+   "DoubleSided": true
+  },
+  "Lamps": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    200,
+    125
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Neon_Pink": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    51,
+    140
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Neon_Cyan": {
+   "Material": "Neon",
+   "Color": [
+    26,
+    217,
+    242
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Neon_Yellow": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    189,
+    41
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}

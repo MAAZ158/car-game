@@ -3,6 +3,16 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Nishi_FoodTruck built (branch `props`, Maaz's Claude)
+**Done**
+- `Nishi_FoodTruck` from `NISHI_BUILDINGS.md` row 11 after Maaz's picture: boxy van with open hatch, lit kitchen and awning; at Maaz's wish with katakana graffiti, rainbow art all round, neon tubes and coloured bulbs. Three colour maps (red, yellow, blue).
+- `Nishi_Sheet`: five new cells. The copies in `Nishi_Garage_B`, `Nishi_House`, `Nishi_CarWash`, `Nishi_TyreShop` and `Nishi_ParkingTower` are updated; they use none of the new cells, their meshes are unchanged.
+**Tested**
+- Factory build: RESULT PASS, 1,998 of 2,000 triangles, size exact. Looked at from all sides and from the street, by day and night in Blender, all three colours. The five other models rebuilt: RESULT PASS, only the new cells differ in their textures. Not tested in Roblox or on a phone.
+**Problems**
+- **For the owner** (in `ASK_BEFORE_IMPORT.md`): neon and lettering are against the list's style rules. How to make it calmer: `Nishi_FoodTruck/NOTES.md`.
+**Next:** all 13 rows of `NISHI_BUILDINGS.md` are built.
+
 ## 2026-12-27 — Nishi_Playground built (branch `props`)
 **Done**
 - `Nishi_Playground` from `NISHI_BUILDINGS.md` row 13 after the owner's picture: slide tower with yellow roof, stairs, bridge to a round climbing dome, two swings on an A-frame. `quick.py`, own colour sheet.

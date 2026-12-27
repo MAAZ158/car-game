@@ -34,7 +34,7 @@ Written by the owner's map Claude, 27 Dec 2026. The owner approved the plan (`Ni
 ### Small things, with `/quick`
 | # | Name | Wide x deep x high | Triangles at most | Used | Notes |
 |---|---|---|---|---|---|
-| 11 | `Nishi_FoodTruck` | 5.88 x 2.24 x 3.08 | 2,000 | 6 | boxy food truck, open hatch with counter and awning on the long side (front -Y), warm light inside. Three colour maps: red, yellow, blue. Invented model |
+| 11 ✔ | `Nishi_FoodTruck` | 5.88 x 2.24 x 3.08 | 2,000 | 6 | boxy food truck, open hatch with counter and awning on the long side (front -Y), warm light inside. Three colour maps: red, yellow, blue. Invented model |
 | 12 ✔ | `Nishi_StartLights` | 0.84 x 0.84 x 3.64 | 500 | 1 | drag race start light pole: two rows of round lamps, the same from both sides. Part names `Amber`, `Green`, `Red` for the lamps, so that a script can switch them |
 | 13 ✔ | `Nishi_Playground` | 9.80 x 7.00 x 3.64 | 2,500 | 2 | slide tower, two swings, a round climbing dome, on no floor |
 

@@ -5,7 +5,7 @@ from math import floor; from tekko import *                                     
 
 def nishi_sheet(tones=()):
     """Nishi_Sheet: the same file for every model. Never change it once a model is finished.
-    tones: (name, {strip: other strip of the same height, or (r, g, b) that multiplies its colour}) -> Nishi_Sheet_<name>, the sheet with those strips swapped, for "versions" in prop.json"""
+    tones: (name, {strip: other strip of the same height, or (r, g, b) or a picture (h, G, 3) that multiplies its colour}) -> Nishi_Sheet_<name>, the sheet with those strips swapped, for "versions" in prop.json"""
     s = Sheet("Nishi_Sheet"); X = lambda h: np.mgrid[0:h, 0:G]; n = lambda h, a, b, k: soft(G, h, a, b, k); C = lambda c: np.array(c)[None, None, :]; J = lambda x, m: (x*W10/G) % m < .035      # J: joint every m metres
     def mix(c, d, k): k = np.clip(k, 0, 1)[..., None]; return c*(1-k)+C(d)*k
     def corr(h, c, k, count=45, worn=1., rusty=(.44, .25, .15)):
@@ -58,11 +58,17 @@ def nishi_sheet(tones=()):
         def put(m, col, g): a[m] = col; e[m] = g
         put(y < 3, (.07, .07, .07), .05); put((y >= 8) & (y < 13) & (x < 15), (.10, .10, .11), .10); put((y == 10) & (x < 15), (.42, .41, .39), .25); put((y >= 4) & (y < 7) & (x < 6), (.88, .86, .78), .40); put((y >= 9) & (y < 14) & (x > 18) & (x < 30), (1., .93, .76), .75); put((y == 7) | (y == 17), np.array(c)*.45, .15)
         w = (y >= 18) & (y < 30) & (x < 28); put(w, (.17, .20, .21), .15); put(w & (y > 25), (.40, .37, .31), .25); s.flat(key, None, .35, 0, e, 32, a)
+    y, x = np.mgrid[0:32, 0:32]; r = np.random.RandomState(9); q, w = np.hypot(x-15.5, y-15.5)/15.5, np.arctan2(y-15.5, x-15.5)      # food truck: window glass, steel wheel with round holes, wooden board (grain runs sideways)
+    a = C((.455, .485, .475))*(.62+.50*y/31+.20*(np.abs(x+y*.6-26) < 3.5))[..., None]; a = np.where(((np.hypot((x-21)/5.5, (y-3)/8) < 1) & (y < 12))[..., None], a*.62, a); s.flat("glass_van", None, .12, .1, .06, 32, a)
+    k = .46+.12*(q > .88)-.14*(np.abs(q-.84) < .05)+.10*np.exp(-((q-.42)/.08)**2)-.16*(np.abs(q-.30) < .04); k = np.where((np.abs(q-.65) < .10) & (np.abs((w*8/(2*pi)) % 1-.5) < .27), .07, k); k = np.where((np.abs(q-.42) < .05) & (np.abs((w*5/(2*pi)) % 1-.5) < .13), .22, k)
+    s.flat("wheel_van", None, .6, .3, .05, 32, mix((k*(.90+.16*r.rand(32, 32)))[..., None]*C((1., .97, .92)), (.42, .27, .18), np.clip(n(32, 90, 3, 521)[:, :32]*1.6-1., 0, .4)))
+    k = .84+.055*np.sin(y*1.15+1.2*np.sin(x*.20))+.10*r.rand(32)[:, None]+.05*r.rand(32, 32)-.22*(y % 16 < 1); s.flat("board", None, .75, 0, .08, 32, C((.590, .440, .300))*k[..., None])
+    s.flat("glow_pink", (255, 70, 150), .4, 0, .95, 32); s.flat("glow_cyan", (50, 215, 235), .4, 0, .95, 32)      # coloured bulbs
     assert s.y >= 64, "Nishi_Sheet: strips reach the flat cells (%d)" % s.y; s.n = 16; s.write(.45)      # new 32 px cells only at the end; a new one only while no model is finished
     for name, swap in tones:
         px = s.px.copy()
         for a, b in swap.items():
-            if isinstance(b, tuple): _, _, y0, _, h, _ = REG[a]; px[y0:y0+h] = np.clip(s.px[y0:y0+h]*np.array(b), 0, 1); continue
+            if isinstance(b, (tuple, np.ndarray)): _, _, y0, _, h, _ = REG[a]; px[y0:y0+h] = np.clip(s.px[y0:y0+h]*np.array(b), 0, 1); continue
             (_, _, y0, _, h, _), (_, _, y1, _, h1, _) = REG[a], REG[b]; assert h == h1; px[y0:y0+h] = s.px[y1:y1+h] if h > 32 or a.startswith("corr") else px[y0:y0+h]
         write_png(os.path.join(TEX, "Nishi_Sheet_%s.png" % name), px)
     return s
