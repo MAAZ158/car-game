@@ -3,6 +3,9 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Phone test of "Scrap crane and diner, Tekko Yard complete" (branch `map-v2`): good
+- **Result (owner):** good. `TestSave` is off again in the open place (checked); the owner still has to save it.
+
 ## 2026-12-27 — Scrap crane and diner: Tekko Yard complete (branch `map-v2`). **For the map Claude: weaker diner light in two scripts, please keep**
 - **Before:** the phone test of the distance hiding was good, `TestSave` off (checked), the owner confirmed the save. Backup: `2026-12-27_last_before.rbxm` (`City.Tekko`).
 - **Uploaded** from `props`: both models and the crane's four pictures; ids are in `ImportTekkoKit.luau`. Sizes 105.0 x 60.0 x 67.9 and 70.0 x 30.0 x 42.1, 3 parts each.

@@ -265,7 +265,7 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 | Tekko Yard T3 | `tekko.json` | Scrapyard on one smooth slab with six openings, power station with cooling towers, west works and coast tanks (`BuildTekko.luau` with `PARTS = { 3 }`); one oil tank less in part 2 | lanes, openings, towers, lamps pass; 60 fps at level 3 and 21; `Tekko_ScrapCrane` still missing; phone test good |
 | Tekko Yard T4 | `tekko.json` | North row, gas works, drift pad on a smooth slab, east side; pale strips gone (`BuildTekko.luau` with `PARTS = { 3, 4 }`). District complete except `Tekko_ScrapCrane` and `Tekko_Diner` | drift pad, scrapyard, lanes, lamps pass; 45 fps at level 21 on the main street looking east; phone test good |
 | Hidden in the distance | `TagFarHide.luau`, `FarHide.client.luau` | Ginmon beyond 2,500 and trees beyond 900 aren't drawn. **Run `TagFarHide.luau` again after every rebuild of Ginmon, Midtown or Tekko** | main street looking east 45 to 56 fps at level 21; phone test good |
-| Tekko Yard complete | `AddTekkoLast.luau` | Scrap crane and diner on the feet that were there already; no rebuild | crane at 30 and 45, diner on foot, rooms, lamps pass; 60 fps at level 21; phone test open |
+| Tekko Yard complete | `AddTekkoLast.luau` | Scrap crane and diner on the feet that were there already; no rebuild | crane at 30 and 45, diner on foot, rooms, lamps pass; 60 fps at level 21; phone test good |
 
 ### M4b results
 Data v5.4: two temple courts (`M001`, `M011`) on level terraces, and `M008`'s shortcut now clear of D36's pad. 131,706 parts. The court wall stood
