@@ -3,6 +3,42 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Tekko Yard T3: scrapyard, power station, west coast (branch `map-v2`). **For the map Claude: changes in `BuildTekko.luau`, please keep**
+- **Before:** `TestSave` off (checked), the owner confirmed the save. Backup: `2026-12-27_T3_before.rbxm` (`City`).
+- **Part 2:** the oil tank at (-3347.6, 3077.9) and its `Foot` are in `ServerStorage.Tekko_Removed`.
+- **Data:** `MapV2Data.Tekko1` to `Tekko3` renewed.
+- **Built (`PARTS = { 3 }`):** 58 big pieces, 86 car stacks, 42 trees, 88 lamps (3 fewer than in your test, they stood on the new lanes; 2 more blocked by the ring road's slabs at (-4413, 3684) and (-4475, 3626)), 110 fence pieces (4 left out at the new lanes), 1,237 plain parts.
+- **Missing:** `Tekko_ScrapCrane` (not on `props` yet). Its place, (-3950, 3330), is empty.
+- **Guard rails opened**, originals in `Tekko_Removed`: south road at x -4057, -3920 and at the end of `tekko_cross_s` (-3703), west road at z 3392.
+- **Changed in `BuildTekko.luau`:**
+  1. **Ground up to 1 high came through the slab** on a sixth of its area. The cut is 3.6 deep now instead of 1.6; the slab is 4 thick.
+  2. **The scrapyard had no fences** (63 pieces instead of 114): `onLane()` took the slab for a street.
+  3. **Ramps:** the ground outside steps by 2, so ramps 20 wide and 10 long ended up to 2 off it. Now 10 wide and 14 long, up to 24 where the rise is bigger, 11 % at most, laid after the cut and run on into the ground.
+  4. **All openings led nowhere:** guard rails in the south and west, one of the data's own fences in the east. Six lanes `tekko_scrap_n1`, `n2`, `s1`, `s2`, `w`, `e` (24 wide) now join the slab to the streets, flush within 0.14. Ramps under them are left out.
+  5. **`meet()`** also finds streets of the same run; the east lane ended 1.4 too low at `tekko_cross_s`.
+  6. **`tekko_tower_lane`** (14 wide): from the new street round the north of the first cooling tower, over a step of 2 (jolt 7.2 before).
+  7. **Grass** grew through the slab; the ground under it is Concrete now.
+
+| Check | Result |
+|---|---|
+| Slab | PASS: no ground through it, no gap at the edges. **Away from the six openings some ramps still end up to about 1 off the ground, and ground shows on a few in the west by up to 0.6** |
+| Lanes at 45, Kaze steered by a script | PASS, all three both ways, on and off at every opening: jolt 0.7 to 1.5, nothing touched. The west to east lane has bends the script slowed down for |
+| Weaving between the stacks at 30 | Two of four routes went through, one brushing a stack. The other two ended against a stack where the script cut a corner in a narrow gap. No jolt from the floor; the yard is tight away from the lanes |
+| Invisible walls | PASS: towers, tanks, silos, chimneys, spheres and furnace are as wide to a ray at car height as they look |
+| Round the cooling towers at 30 | PASS: jolt 1.1 to 1.3 on the new lane, 0.8 round the second one (brushed a tower leg on a cut corner). Steam comes out of both |
+| `tekko_cross_s` at 45 | PASS: jolt 0.3, flush at both ends |
+| Oil tanks in part 2, east half at 30 | PASS both ways: jolt 0.2, nothing touched |
+| Around part 3 | Terrain in a band of 100 on all sides is the same as before; outside Tekko only the opened rails changed. The spawn point (-4160, 3178) is free |
+| Frame rate at night, Studio in front | 60 at level 3 and level 21, from the middle of the yard to the power station and to the west (up to 762,000 triangles) |
+| Lamps | PASS: all 567 lamp pieces of the district off by day, on at night |
+
+- **Not tested:** phone, a person driving, more than one player. The lanes north to south were driven before the last two rebuilds, which didn't change them.
+- **Previews:** `Assets/Previews/2026-12-27_tekko-t3/` 01–08.
+- **Next:** phone test; `TestSave` is on in the open place for it, checked in a playtest after the last build ($10,000,000, 18 cars).
+
+## 2026-12-27 — Phone test of Tekko T2 (branch `map-v2`): good
+- **Result (owner):** good, nothing to fix. `TestSave` was turned off again and the place saved before T3.
+
 ## 2026-12-27 — Tekko Yard T2: refinery, oil tanks, truck depot, lorry park (branch `map-v2`). **For the map Claude: changes in `BuildTekko.luau`, please keep**
 - **Before:** the owner confirmed the save. Backup: `2026-12-27_T2_before.rbxm` (`City`). `TestSave` was off.
 - **Built (`PARTS = { 1, 2 }`):** 41 big pieces, 10 trees, 119 lamps (1 left out, on the rails), 153 fence pieces, 2,158 plain parts; nothing missing, nothing blocked.

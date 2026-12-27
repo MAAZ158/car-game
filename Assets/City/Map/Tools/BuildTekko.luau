@@ -268,47 +268,72 @@ for _, q in D.floors or {} do
 		local px, pz = Vector3.new(1, a, 0).Unit, Vector3.new(0, b, 1).Unit
 		local ny = pz:Cross(px).Unit
 		local cf = CFrame.fromMatrix(Vector3.new(mx, h(mx, mz), mz), px, ny, px:Cross(ny))
-		-- the ground above it goes, 1.6 deeper than the floor's top, so that no cell stays standing
-		air(cf * CFrame.new(0, 5 - 1.6, 0), Vector3.new(x1 - x0 - 3, 10, z1 - z0 - 3))
+		-- the ground above it goes, 3.6 deeper than the floor's top (4 thick): with 1.6 the steps of 2 still came up to 1 through it
+		for _, from in { M.Grass, M.LeafyGrass } do -- blades would stand up through the floor and the ramps
+			workspace.Terrain:ReplaceMaterial(Region3.new(Vector3.new(x0 - 10, -12, z0 - 10), Vector3.new(x1 + 10, 60, z1 + 10)):ExpandToGrid(4), 4, from, M.Concrete)
+		end
+		air(cf * CFrame.new(0, 5 - 3.6, 0), Vector3.new(x1 - x0 - 3, 10, z1 - z0 - 3))
 		task.wait(0.5)
 		part("YardFloor", Vector3.new((x1 - x0) / px.X, 4, (z1 - z0) / pz.Z), cf * CFrame.new(0, -2, 0), rgb(92, 86, 79), M.Concrete):SetAttribute("Drive", true)
 		local worst = 0
-		local function ramp(p, q2, out) -- from the edge p..q2 down or up to the ground 10 further out
-			local y = 0
-			for _, t in { 0.1, 0.5, 0.9 } do
-				local at = p:Lerp(q2, t) + out * 11
-				y += ground(at.X, at.Z) / 3
-			end
+		local function ramp(p, q2, out, build) -- from the edge p..q2 down or up to the ground 14 further out; longer where that is more than 1.4 up or down
 			local m = p:Lerp(q2, 0.5)
 			local top = m + up * h(m.X, m.Z)
-			local low = Vector3.new(m.X, y + 0.05, m.Z) + out * 10
-			worst = math.max(worst, math.abs(top.Y - low.Y))
-			local along = ((q2 + up * h(q2.X, q2.Z)) - (p + up * h(p.X, p.Z)))
-			local cfr = CFrame.lookAt((top + low) / 2, low)
-			if low.Y > top.Y - 0.2 then -- the ground outside is higher: the cut runs up to it
-				air(cfr * CFrame.new(0, 2.5, 0), Vector3.new(along.Magnitude, 6, (low - top).Magnitude))
+			local reach, low = 14, nil
+			for _ = 1, 2 do
+				local y = 0
+				for _, t in { 0.1, 0.5, 0.9 } do
+					local at = p:Lerp(q2, t) + out * (reach + 1)
+					y += ground(at.X, at.Z) / 3
+				end
+				low = Vector3.new(m.X, y + 0.05, m.Z) + out * reach
+				reach = math.clamp(math.abs(top.Y - y) * 10, 14, 24)
 			end
-			part("YardRamp", Vector3.new(along.Magnitude + 0.3, 3, (low - top).Magnitude + 0.2), cfr * CFrame.new(0, -1.5, 0), PALE2, M.Concrete)
+			reach = ((low - top) * Vector3.new(1, 0, 1)).Magnitude
+			local along = ((q2 + up * h(q2.X, q2.Z)) - (p + up * h(p.X, p.Z)))
+			local cfr, len = CFrame.lookAt((top + low) / 2, low), (low - top).Magnitude
+			local shows = false -- first round (build = false): only cut. The cut also pulls down the ground at the foot, so the ramps are laid on what is left
+			for u = -0.45, 0.45, 0.15 do
+				for v = -0.5, 0.35, 0.05 do
+					local at = cfr * Vector3.new(u * along.Magnitude, 0, -v * len)
+					local t = workspace:Raycast(at + up * 8, up * -16, terrain)
+					shows = shows or (t ~= nil and t.Position.Y > at.Y - 0.02)
+				end
+			end
+			if shows then -- ground over the ramp goes, 2 deep; not in the last 5, so that the ground it runs out on stays whole
+				air(cfr * CFrame.new(0, 2, 2.5), Vector3.new(along.Magnitude, 8, len - 5))
+			end
+			if not build then
+				return
+			end
+			worst = math.max(worst, math.abs(top.Y - low.Y) / reach * 100)
+			local more = if low.Y < top.Y then 4 else 0 -- a ramp that goes down runs on into the ground, over any dip at its foot
+			part("YardRamp", Vector3.new(along.Magnitude + 0.3, 3, len + 0.2 + more), cfr * CFrame.new(0, -1.5, -more / 2), PALE2, M.Concrete)
 		end
-		local nx, nz = math.round((x1 - x0) / 20), math.round((z1 - z0) / 20)
-		for i = 1, nx do
-			local u, v = x0 + (x1 - x0) * (i - 1) / nx, x0 + (x1 - x0) * i / nx
-			ramp(Vector3.new(u, 0, z0), Vector3.new(v, 0, z0), Vector3.new(0, 0, -1))
-			ramp(Vector3.new(u, 0, z1), Vector3.new(v, 0, z1), Vector3.new(0, 0, 1))
-		end
-		for i = 1, nz do
-			local u, v = z0 + (z1 - z0) * (i - 1) / nz, z0 + (z1 - z0) * i / nz
-			ramp(Vector3.new(x0, 0, u), Vector3.new(x0, 0, v), Vector3.new(-1, 0, 0))
-			ramp(Vector3.new(x1, 0, u), Vector3.new(x1, 0, v), Vector3.new(1, 0, 0))
+		local nx, nz = math.round((x1 - x0) / 10), math.round((z1 - z0) / 10) -- 10 wide: the ground outside steps by 2
+		for _, build in { false, true } do
+			for i = 1, nx do
+				local u, v = x0 + (x1 - x0) * (i - 1) / nx, x0 + (x1 - x0) * i / nx
+				ramp(Vector3.new(u, 0, z0), Vector3.new(v, 0, z0), Vector3.new(0, 0, -1), build)
+				ramp(Vector3.new(u, 0, z1), Vector3.new(v, 0, z1), Vector3.new(0, 0, 1), build)
+			end
+			for i = 1, nz do
+				local u, v = z0 + (z1 - z0) * (i - 1) / nz, z0 + (z1 - z0) * i / nz
+				ramp(Vector3.new(x0, 0, u), Vector3.new(x0, 0, v), Vector3.new(-1, 0, 0), build)
+				ramp(Vector3.new(x1, 0, u), Vector3.new(x1, 0, v), Vector3.new(1, 0, 0), build)
+			end
+			task.wait(0.5)
 		end
 		table.insert(FLOORS, f)
-		table.insert(floors, ("%s, slope %.1f %% by %.1f %%, steepest ramp %.1f high on 10"):format(q[2], a * 100, b * 100, worst))
+		table.insert(floors, ("%s, slope %.1f %% by %.1f %%, steepest ramp %.0f %%"):format(q[2], a * 100, b * 100, worst))
 	end
 end
 task.wait(0.5)
 
 -- 2. Streets and the lane through the steelworks: asphalt that follows the ground, 10 % at most. fixed = { from, to, height }: level inside a hall
 local lanes = {}
+local mine = RaycastParams.new()
+mine.FilterType, mine.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { root }
 local function street(name, P, w, fixed)
 	local V = {}
 	for i, p in P do
@@ -326,7 +351,8 @@ local function street(name, P, w, fixed)
 		local p, side = V[i] + (V[i] - V[j]).Unit * 0.7, forward:Cross(up) * (w * 0.4)
 		local function top(q) -- the street itself, also where it lies more than 3 above the terrain
 			local g = ground(q.X, q.Z)
-			local hit = workspace:Raycast(Vector3.new(q.X, g + 6, q.Z), up * -8, solid)
+			local from = Vector3.new(q.X, g + 6, q.Z)
+			local hit = workspace:Raycast(from, up * -8, mine) or workspace:Raycast(from, up * -8, solid) -- mine: a street of this run
 			return if isRoad(hit) then hit.Position.Y else g
 		end
 		local a, b = top(p - side), top(p + side)
@@ -759,6 +785,14 @@ end
 local YARD_LANES = {
 	{ 2, "tekko_lorry_lane", 15, { { -2746, 2893 }, { -2746, 3113 } } },
 	{ 2, "tekko_tank_lane", 10, { { -3466, 2979 }, { -3464, 3022 }, { -3471, 3050 }, { -3460, 3078 }, { -3458, 3102 }, { -3459, 3167 } } },
+	-- the scrapyard's openings: from the floor to the street, through its guard rail
+	{ 3, "tekko_scrap_n1", 24, { { -4229, 3246 }, { -4230, 3217 } } },
+	{ 3, "tekko_scrap_n2", 24, { { -3999, 3246 }, { -3998, 3217 } } },
+	{ 3, "tekko_scrap_s1", 24, { { -4060, 3568 }, { -4054, 3597 } } },
+	{ 3, "tekko_scrap_s2", 24, { { -3921, 3568 }, { -3918, 3597 } } },
+	{ 3, "tekko_scrap_w", 24, { { -4360, 3392 }, { -4392, 3392 } } },
+	{ 3, "tekko_scrap_e", 24, { { -3774, 3365 }, { -3738.6, 3363 } } },
+	{ 3, "tekko_tower_lane", 14, { { -3700.5, 3352 }, { -3686, 3343 }, { -3677, 3330 }, { -3674.7, 3312.7 }, { -3668, 3296.5 }, { -3657.4, 3282.6 }, { -3643.5, 3272 }, { -3627.3, 3265.3 }, { -3610, 3263 }, { -3592.7, 3265.3 }, { -3576.5, 3272 }, { -3562.6, 3282.6 }, { -3552, 3296.5 }, { -3545.3, 3312.7 }, { -3543, 3330 }, { -3543, 3352 } } }, -- from the new street round the first cooling tower
 }
 for _, list in { D.streets, YARD_LANES } do
 	for _, s in list do
@@ -767,11 +801,28 @@ for _, list in { D.streets, YARD_LANES } do
 		end
 	end
 end
+do -- no ramp under these lanes: it could come up through the asphalt
+	local ramps, on = {}, OverlapParams.new()
+	for _, p in root:GetChildren() do
+		if p.Name == "YardRamp" then
+			table.insert(ramps, p)
+		end
+	end
+	on.FilterType, on.FilterDescendantsInstances = Enum.RaycastFilterType.Include, ramps
+	for _, p in root:GetChildren() do
+		if p.Name == "Street" and (p:GetAttribute("RoadId") :: string):find("tekko_scrap_", 1, true) then
+			for _, q in workspace:GetPartBoundsInBox(p.CFrame, p.Size + up * 8, on) do
+				q:Destroy()
+			end
+		end
+	end
+end
 local own = RaycastParams.new()
 own.FilterType, own.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { root }
 local function onLane(a, b) -- does the line from a to b cross one of our own streets?
 	for t = 0, 1, 0.1 do
-		if isRoad(workspace:Raycast(a:Lerp(b, t) + up * 6, up * -12, own)) then
+		local hit = workspace:Raycast(a:Lerp(b, t) + up * 6, up * -12, own)
+		if isRoad(hit) and hit.Instance.Name ~= "YardFloor" then -- the scrapyard's own fences stand on its floor
 			return true
 		end
 	end
