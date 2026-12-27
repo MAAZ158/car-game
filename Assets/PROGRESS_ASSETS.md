@@ -3,6 +3,38 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Nishi N1: streets, river, park, lots (branch `map-v2`). **For the map Claude: changes in `BuildNishiGround.luau`, please keep; the frame rate is still open**
+- **Before:** phone test of Tekko Yard good, `TestSave` off (checked), the owner confirmed the save. Backup: `2026-12-27_N1_before.rbxm` (`City`).
+- **Built:** 32 streets (steepest 2.5 %), 188 lot tiles, 46 river sections, 132 trees, 52 lamps, 3,508 plain parts, nothing missing. All street ends are between -0.03 and 0.14 from the planned height.
+- **Moved to `ServerStorage.Nishi_Removed`:** 10 `StreetKerb`, 10 `KerbBevel`, 8 `GuardRail` (opened mouths) and one `Streetlight_Single` of Tekko part 4 at (-2269, 2582), which stood in the drag strip.
+- **Changed in `BuildNishiGround.luau`:**
+  1. **Green instead of concrete.** The pale Pavement lay under the whole district, not only beside the streets, so everything turned grey, the park too. It is `LeafyGrass` now, as in the approved plan. The old `Grass` is `LeafyGrass` as well (on the farmland side only around the strip): its blades stood up through the river road and the strip.
+  2. **Pond, ramps, river, river walk:** dug wider and deeper. A 4-stud cell that is only partly dug keeps ground on top: the pond was filled 1 above the water, the ramps had up to 7 on them. `RampWall` is 3 thick instead of 1.6, outwards.
+  3. **Slanted mouths:** `toRoad` looks 16 ahead instead of 10; `nishi_lane_9` needed 11 and ended 0.79 too low.
+  4. **`LaneShoulder` over the river** is removed: the slopes of the river road hung up to 10 into the channel.
+  5. **`RampLanding`:** a landing behind each ramp; its edge stood up to 0.9 above the ground (jolt 6, now 1.9).
+  6. **Start and finish line 60 further north (`EARLY`).** From 105 the Kaze needs about 125 to stop, the street came 100 after the finish; now it is 160. **Put N2's start lights and pit garages to match.**
+  7. **Floodlights:** range 110, brightness 2.5 instead of 60 and 2. They hang 53 high and hardly reached the ground.
+  8. The bench in line with the park ramp is left out; a `Streetlight_Single` in the way of a street goes to `Nishi_Removed`.
+
+| Check | Result |
+|---|---|
+| Kaze at 45: main lane, middle street, river road, all 15 numbered lanes except 14, five lot entrances | PASS: highest jolt 1.5, most below 0.5, no touch |
+| River: park ramp, channel, all three bridges, east ramp, and back | PASS: jolt 1.9, no speed drop; the ramp walls were brushed in the turn |
+| Railings from the river road | Hold. The car was slow there (8 and 19), not at 45 |
+| Ginmon tunnel at 80 | PASS |
+| Terrain through streets, lots, paths, channel | None, except up to 0.44 at the edge of `nishi_lane_11`'s mouth and 0.24 at the channel's edge |
+| Drag strip | 105 to 110 at the finish; braking distance above |
+| Night, level 21 | Street and park lamps warm; car park lit after change 7 |
+| Farmland, Tekko's east side, Ginmon's first row | Look as before; the pale ground in front of Ginmon is green |
+| **Frame rate at level 3 and 21** | **Not measured:** the owner needed the PC, Studio wasn't in front |
+
+- **Seen, not changed:** the river road's walk reaches 2 over the channel wall, so the railing stands in the middle of it (walk edge 15 from the river's middle, wall 17, railing 19). One end of a slope still shows over the river's edge.
+- **Test save:** in the last playtest `TestSave` true, $10,000,000, 18 cars. It is on in the open place for the phone test. After that playtest the script ran once more, only to remove slopes over the river.
+- **Not tested:** `nishi_lane_14`, a phone, a person driving, more than one player.
+- **Pictures:** `Assets/Previews/2026-12-27_nishi-n1/`.
+- **Next:** frame rate, the owner's phone test (chase through the river, narrow lanes, drag strip), then `TestSave` off.
+
 ## 2026-12-27 — Phone test of "Scrap crane and diner, Tekko Yard complete" (branch `map-v2`): good
 - **Result (owner):** good. `TestSave` is off again in the open place (checked); the owner still has to save it.
 
