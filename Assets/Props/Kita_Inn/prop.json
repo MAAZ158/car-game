@@ -1,0 +1,5 @@
+{"name": "Kita_Inn", "notes": "Kita landmark: old wooden inn of five floors, each smaller than the one below, blue-grey tiled eave and red balcony rail round every floor, rows of paper lanterns, every window lit, real lobby on the ground floor", "kind": "hard",
+ "size_m": [17.36, 15.12, 23.24], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "inn", "collision": "precise"}, {"name": "Lanterns", "material": "inn", "collision": "none"}, {"name": "Rooms", "material": "room", "collision": "none"}, {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}],
+ "materials": {"inn": {"texture": "Kita_Sheet.png", "colour": [1, 1, 1], "normal": 0.45, "metal": 0}, "room": {"texture": "Room_Sheet.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "lamp": {"colour": [1.0, 0.745, 0.431]}},
+ "triangles": 10000, "lod_triangles": null, "variants": 1, "tags": [], "approved": true}

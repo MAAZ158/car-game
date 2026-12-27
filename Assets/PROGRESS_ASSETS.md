@@ -3,6 +3,16 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Kita_Inn built (branch `props`, Maaz's Claude)
+**Done**
+- `Kita_Inn` from `KITA_BUILDINGS.md` row 4 after Maaz's picture: five wooden floors with tiled eaves, red rails and rows of paper lanterns, hip-and-gable roof, all four sides finished, real lobby.
+- New kit `_Kita/kita.py` with the shared `Kita_Sheet` (and its glow map) for all Kita models.
+**Tested**
+- Factory build: RESULT PASS, 9,604 of 10,000 triangles, size exact. Looked at from all sides, from the street and inside the lobby, by day and night in Blender. Not tested in Roblox or on a phone.
+**Problems**
+- **For the owner** (in `ASK_BEFORE_IMPORT.md`): the lanterns are an own textured part instead of Neon; lantern rows on the sides need a higher triangle limit.
+**Next:** the next Kita model, when Maaz sends the picture.
+
 ## 2026-12-27 — Nishi_FoodTruck built (branch `props`, Maaz's Claude)
 **Done**
 - `Nishi_FoodTruck` from `NISHI_BUILDINGS.md` row 11 after Maaz's picture: boxy van with open hatch, lit kitchen and awning; at Maaz's wish with katakana graffiti, rainbow art all round, neon tubes and coloured bulbs. Three colour maps (red, yellow, blue).
