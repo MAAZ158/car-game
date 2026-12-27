@@ -1,11 +1,11 @@
 # Nishi (sizes and rules: NISHI_BUILDINGS.md): the shared Nishi_Sheet and helpers for small workshops and homes. Real rooms: furniture and Room_Sheet come from _Building/building.py.
 # In Nishi_<Name>/build.py:  sys.path.insert(0, <.../_Nishi>); from nishi import *; nishi_sheet(); inside(); B, R, L = Plant("Body"), Plant("Rooms"), Plant("Lamps"); H = House(B, X0, X1, YF, YB)
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_Tekko"))
-from tekko import *                                                     # only Plant and the maths, not Tekko_Sheet
+from math import floor; from tekko import *                                                     # only Plant and the maths, not Tekko_Sheet
 
 def nishi_sheet(tones=()):
     """Nishi_Sheet: the same file for every model. Never change it once a model is finished.
-    tones: (name, {strip: other strip of the same height}) -> Nishi_Sheet_<name>, the sheet with those strips swapped, for "versions" in prop.json"""
+    tones: (name, {strip: other strip of the same height, or (r, g, b) that multiplies its colour}) -> Nishi_Sheet_<name>, the sheet with those strips swapped, for "versions" in prop.json"""
     s = Sheet("Nishi_Sheet"); X = lambda h: np.mgrid[0:h, 0:G]; n = lambda h, a, b, k: soft(G, h, a, b, k); C = lambda c: np.array(c)[None, None, :]; J = lambda x, m: (x*W10/G) % m < .035      # J: joint every m metres
     def mix(c, d, k): k = np.clip(k, 0, 1)[..., None]; return c*(1-k)+C(d)*k
     def corr(h, c, k, count=45, worn=1., rusty=(.44, .25, .15)):
@@ -21,8 +21,9 @@ def nishi_sheet(tones=()):
         y, x = X(h); v = y/h; a = C(c)*((.88+.15*n(h, 14, 3, k)+.07*n(h, 34, 6, k+1)) if wide else (.80+.20*n(h, 40, 4, k)+.14*n(h, 130, 3, k+1)+.08*n(h, 256, 24, k+2)))[..., None]; d = np.clip(n(h, 46 if wide else 110, 1, k+3)*1.8-.9, 0, 1)*np.clip(v*1.5-.25*n(h, 90, 1, k+4), 0, 1)
         a = a*(1-drip*d-.26*np.exp(-v/.10)*(.5+n(h, 60, 2, k+5)))[..., None]; return np.where(J(x, j)[..., None], a*.72, a)
     s.strip("concrete", 64, W10, wall(64, (.690, .665, .600), 301, 2.5, .34), .9, 0, .5, .05)
-    for i, (key, c) in enumerate((("plaster_cream", (.850, .775, .630)), ("plaster_grey", (.640, .640, .620)), ("plaster_brown", (.535, .405, .310)))): s.strip(key, 48, W10, wall(48, c, 321+10*i, 5., .16, True), .85, 0, .5, .05)
-    y, x = X(48); g = ((x*96/G) % 1 < .10) | (y % 8 < 1); t = np.random.RandomState(7).rand(6, 96)[(y//8) % 6, (x*96//G) % 96]; a = C((.640, .500, .395))*(.82+.26*t)[..., None]; s.strip("tilewall", 48, W10, np.where(g[..., None], C((.50, .45, .40)), a), .35, 0, np.where(g, .2, .7), .05)
+    for i, (key, c) in enumerate((("plaster_cream", (.900, .850, .745)), ("plaster_grey", (.690, .690, .675)), ("plaster_brown", (.600, .470, .370)))):      # one storey high, clean, a thin line where two storeys meet
+        y, x = X(48); v = y/48; k = 321+10*i; a = C(c)*(.93+.06*n(48, 10, 2, k)+.05*n(48, 26, 4, k+1)-.09*np.clip(n(48, 60, 1, k+2)*2-1.1, 0, 1)*v-.07*np.exp(-v/.08))[..., None]; s.strip(key, 48, W10, np.where((y > 46)[..., None], a*.80, a), .85, 0, .5, .05)
+    y, x = X(48); g = ((x*40/G) % 1 < .05) | (y % 6 < 1); k = np.random.RandomState(7).rand(8, 40)[(y//6) % 8, (x*40//G) % 40]; a = C((.845, .785, .670))*(.88+.12*k)[..., None]*(.94+.10*n(48, 30, 2, 8))[..., None]; s.strip("tilewall", 48, W10, np.where(g[..., None], C((.60, .55, .47)), a), .45, 0, np.where(g, .2, .7), .05)      # tiles .25 x .12 m, 8 rows = TILE m
     q = (y % 6)/6; a = C((.610, .625, .630))*(.80+.22*n(48, 50, 3, 361))[..., None]*(.72+.42*q)[..., None]; a = mix(a, (.45, .28, .18), np.clip((n(48, 90, 3, 362)-.66)*2.5, 0, .7)); s.strip("roller", 48, W10, np.where((y % 6 < 1)[..., None], a*.55, a), .55, .3, q, .05)
     def panes(h, on, k):                                                # only light behind the glass, no furniture (Maaz)
         y, x = X(h); w = G//PANES; r = np.random.RandomState(k); a = r.uniform(.80, 1, PANES)[x//w]; m = .5*n(h, 60, 2, k)+.5*n(h, 20, 2, k+1); f = x % w; b = (f < 4) | (f >= w-3) | (y < 2) | (y >= h-2); q = a*(.72+.45*m)
@@ -38,15 +39,27 @@ def nishi_sheet(tones=()):
                           ("paint_red", (184, 52, 40), .35, .1, .06), ("paint_yellow", (226, 164, 44), .35, .1, .06), ("paint_blue", (48, 92, 150), .35, .1, .06), ("paint_white", (224, 218, 204), .35, .1, .06), ("paint_black", (36, 37, 40), .35, .1, .04), ("paint_green", (62, 110, 84), .35, .1, .06), ("paint_orange", (208, 104, 42), .35, .1, .06), ("paint_silver", (158, 162, 166), .3, .4, .06),
                           ("awn_red", (168, 58, 46), .9, 0, .07), ("awn_green", (74, 118, 90), .9, 0, .07), ("awn_cream", (222, 206, 172), .9, 0, .08), ("awn_blue", (72, 104, 138), .9, 0, .07), ("wash_white", (222, 220, 212), .95, 0, .07), ("wash_blue", (118, 148, 178), .95, 0, .07), ("wash_pink", (204, 146, 138), .95, 0, .07), ("wash_yellow", (222, 188, 112), .95, 0, .07),
                           ("plant", (62, 104, 52), .9, 0, .05), ("plant2", (92, 134, 62), .9, 0, .05), ("pot", (156, 92, 62), .9, 0, .05), ("bristle_blue", (58, 104, 164), .95, 0, .08), ("bristle_red", (180, 62, 50), .95, 0, .08), ("pin_white", (236, 230, 216), .3, 0, .20), ("pin_red", (190, 44, 36), .3, 0, .20), ("carglass", (40, 48, 56), .1, .1, .05), ("asphalt", (74, 74, 77), .9, 0, .03), ("sand", (196, 170, 122), .95, 0, .05)): s.flat(k, c, r, m, g, 32)
-    assert s.y >= 64, "Nishi_Sheet: strips reach the flat cells (%d)" % s.y; s.n = 16; s.write(.45)      # room for 22 more 32 px cells; a new one only while no model is finished
+    # pictures in single cells, for art(): one window pane each (a slider = the same cell twice, mirrored), front door. Only light and curtains behind the glass (Maaz)
+    y, x = np.mgrid[0:32, 0:32]; v = y/31; fr = (x < 2) | (y < 2) | (y > 29) | (x > 30); warm = C((1., .765, .455))*(.66+.34*np.exp(-((v-.62)/.38)**2-((x-20)/16)**2))[..., None]; dark = C((.235, .285, .280))*(.80+.35*np.clip((x+y)/62, 0, 1))[..., None]; cur = x < 12; fold = (.80+.16*np.sin(x*1.9))[..., None]
+    def cell(key, c, e, rough=.3): s.flat(key, None, rough, 0, np.where(fr, .05, e), 32, np.where(fr[..., None], C((.40, .385, .365)), np.clip(c, 0, 1)))
+    cell("pane_curtain", np.where(cur[..., None], C((.86, .80, .70))*fold, warm), np.where(cur, .34, .85)); cell("pane_lit", warm, .85); cell("pane_dark", dark, .05, .15)
+    cell("pane_slats", C((.52, .52, .50))*np.where(y % 4 < 1, .45, .75+.10*(y % 4))[..., None], .05, .6); cell("pane_bars", np.where((x % 5 < 2)[..., None], C((.66, .63, .57)), dark*.8), .05, .5)
+    q = np.abs(x-19) < 3; q = q & (y > 4) & (y < 28); a = C((.500, .465, .425))*(.93+.07*np.sin(x*1.3))[..., None]; a = np.where(q[..., None], warm*.9, a); a = np.where(((np.abs(x-6) < 1) & (y > 10) & (y < 19))[..., None], C((.80, .78, .74)), a); s.flat("door_home", None, .5, 0, np.where(q, .7, .05), 32, a)
+    assert s.y >= 64, "Nishi_Sheet: strips reach the flat cells (%d)" % s.y; s.n = 16; s.write(.45)      # new 32 px cells only at the end; a new one only while no model is finished
     for name, swap in tones:
         px = s.px.copy()
-        for a, b in swap.items(): (_, _, y0, _, h, _), (_, _, y1, _, h1, _) = REG[a], REG[b]; assert h == h1; px[y0:y0+h] = s.px[y1:y1+h] if h > 32 or a.startswith("corr") else px[y0:y0+h]
+        for a, b in swap.items():
+            if isinstance(b, tuple): _, _, y0, _, h, _ = REG[a]; px[y0:y0+h] = np.clip(s.px[y0:y0+h]*np.array(b), 0, 1); continue
+            (_, _, y0, _, h, _), (_, _, y1, _, h1, _) = REG[a], REG[b]; assert h == h1; px[y0:y0+h] = s.px[y1:y1+h] if h > 32 or a.startswith("corr") else px[y0:y0+h]
         write_png(os.path.join(TEX, "Nishi_Sheet_%s.png" % name), px)
     return s
 
 F0 = lambda n: ([0]*n, [0]*n)                                           # for uvs() of flat colours
 def flat(part, c, pts): return pts, part.uvs(c, *F0(len(pts)))
+TILE = .96                                                              # metres that the 8 rows of "tilewall" cover upwards
+def art(part, key, pts, flip=False):
+    """a picture cell on four points (lower left, lower right, upper right, upper left seen from outside)"""
+    _, x, y, w, h, _ = REG[key]; a, b, c, d = (x+.5)/G, (x+w-.5)/G, (y+.5)/G, (y+h-.5)/G; a, b = (b, a) if flip else (a, b); return pts, [(a, c), (b, c), (b, d), (a, d)]
 def tube(part, c, path, r=.05, n=6, r2=None):
     """round pipe in one flat colour with mitred corners"""
     k = len(part.uv); part.pipe("roofing", path, r, n, r2); part.uv[k:] = [part.uvs(c, *F0(4)) for _ in part.uv[k:]]
@@ -66,17 +79,26 @@ class House:
         """box on a wall; skip "w": the side at the wall"""
         p, q = self.at(face, a0, o0, z0), self.at(face, a1, o1, z1); (part or self.B).block(c, tuple(map(min, p, q)), tuple(map(max, p, q)), skip.replace("w", {"f": "k", "k": "f", "l": "r", "r": "l"}[face]))
     def quad(self, face, c, a0, a1, o, z0, z1): p = [self.at(face, a, o, z) for a, z in ((a0, z0), (a1, z0), (a1, z1), (a0, z1))]; self.B.skin([flat(self.B, c, p if face in "fr" else p[::-1])])
+    def tiles(self, face, a0, a1, z0, z1, o=0):
+        """tiled wall; the rows are cut at the same heights on every face, so they meet round corners"""
+        z = z0
+        while z < z1-.005:
+            n = floor((z-.48)/TILE+1e-6); lo = .48+n*TILE; e = min(z1, lo+TILE); p, q = self.at(face, a0, o, 0)[:2], self.at(face, a1, o, 0)[:2]; self.B.skin([self.B.sheet("tilewall", *((q, p) if face in "kl" else (p, q)), z, e, v=((z-lo)/TILE, (e-lo)/TILE))]); z = e
+    def window(self, face, a0, a1, z0, z1, panes, o=0, d=.05, c="zinc", skip="w"):
+        """frame and panes in picture cells, from left to right seen from outside; a cell name with "-" in front is mirrored"""
+        self.box(face, c, a0-.05, a1+.05, o-.01, o+d, z0-.05, z1+.05, skip); n = len(panes); s = -1 if face in "kl" else 1; b = a1 if s < 0 else a0; w = s*(a1-a0)/n
+        self.B.skin([art(self.B, k.lstrip("-"), [self.at(face, a, o+d+.004, z) for a, z in ((b+i*w, z0), (b+(i+1)*w, z0), (b+(i+1)*w, z1), (b+i*w, z1))], k[0] == "-") for i, k in enumerate(panes)])
     def louvre(self, face, a, z, w=.78, h=.78):
         self.box(face, "zinc", a-w/2, a+w/2, -.01, .06, z-h/2, z+h/2, "w"); n = 5
         for i in range(n): y = z-h/2+.08+(h-.16)*i/n; self.quad(face, "hollow", a-w/2+.07, a+w/2-.07, .064, y+.02, y+(h-.16)/n-.02)
-    def ac(self, face, a, z, w=1.10, h=.80, d=.42, gap=.06, foot=True):
+    def ac(self, face, a, z, w=1.10, h=.80, d=.42, gap=.06, foot=True, n=14):
         """wall unit with its fan; z: its foot"""
-        self.box(face, "ac", a-w/2, a+w/2, gap, gap+d, z, z+h, ""); o = gap+d+.006; c = a-w*.17; r = h*.38; ring = [self.at(face, c+r*cos(2*pi*(i+.5)/14), o, z+h/2+r*sin(2*pi*(i+.5)/14)) for i in range(14)]
+        self.box(face, "ac", a-w/2, a+w/2, gap, gap+d, z, z+h, "w" if gap < 0 else ""); o = gap+d+.006; c = a-w*.17; r = h*.38; ring = [self.at(face, c+r*cos(2*pi*(i+.5)/n), o, z+h/2+r*sin(2*pi*(i+.5)/n)) for i in range(n)]
         if face in "kl": ring = ring[::-1]
         self.B.skin([flat(self.B, "steel_dk", ring)]); self.quad(face, "ac", c-r*.24, c+r*.24, o+.003, z+h/2-r*.24, z+h/2+r*.24); self.quad(face, "zinc", a+w*.27, a+w*.42, o, z+h*.18, z+h*.82)
         if foot:
             for s in (-1, 1): self.box(face, "steel_dk", a+s*w*.32-.03, a+s*w*.32+.03, -.01, gap+d, z-.07, z+.01, "w")
-    def meter(self, face, a, z, w=.42, h=.62, d=.20): self.box(face, "zinc", a-w/2, a+w/2, -.01, d, z, z+h, "w")
+    def meter(self, face, a, z, w=.42, h=.62, d=.20, c="zinc"): self.box(face, c, a-w/2, a+w/2, -.01, d, z, z+h, "w")
     def pipe(self, face, pts, r=.045, o=.10, c="steel_dk", n=5): tube(self.B, c, [self.at(face, a, o, z) for a, z in pts], r, n)
     def lamp(self, face, a, z, w=.40):
         """small hood with a lit underside over a door"""
