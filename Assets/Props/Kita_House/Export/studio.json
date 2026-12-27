@@ -1,0 +1,47 @@
+{
+ "prop": "Kita_House",
+ "files": [
+  "Kita_House_V1.fbx",
+  "Kita_House_V2.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Kita_Sheet.png",
+    "NormalMap": "Kita_Sheet_Normal.png",
+    "RoughnessMap": "Kita_Sheet_Rough.png",
+    "MetalnessMap": "Kita_Sheet_Metal.png"
+   },
+   "ColorMapVersions": [
+    "Kita_Sheet_Honey.png",
+    "Kita_Sheet_Cream.png"
+   ]
+  },
+  "Lamps": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    190,
+    110
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}

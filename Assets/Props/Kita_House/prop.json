@@ -1,0 +1,5 @@
+{"name": "Kita_House", "notes": "Kita two-storey wooden town house: dark timber frame on cream plaster, lattice windows and paper sliding doors in front, small tiled roof over the ground floor, blue-grey tiled gable roof, paper lantern by the door, bench; V2 other front. Colour maps dark wood (Kita_Sheet), honey wood and cream plaster (versions)", "kind": "hard",
+ "size_m": [7.28, 8.96, 7.28], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "house", "collision": "box"}, {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}],
+ "materials": {"house": {"texture": "Kita_Sheet.png", "colour": [1, 1, 1], "normal": 0.45, "metal": 0, "versions": ["Kita_Sheet_Honey.png", "Kita_Sheet_Cream.png"]}, "lamp": {"colour": [1.0, 0.745, 0.431]}},
+ "triangles": 1200, "lod_triangles": null, "variants": 2, "tags": [], "approved": true}

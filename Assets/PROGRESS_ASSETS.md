@@ -3,6 +3,16 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Kita_House built (branch `props`)
+**Done**
+- `Kita_House` from `KITA_BUILDINGS.md` row 1 after the owner's picture: two-storey wooden town house, timber frame on cream plaster, lattice and paper front, small tiled roof over the ground floor, tiled gable roof, lantern, bench. V2 other front. `_Kita` kit, shared `Kita_Sheet`; versions `Kita_Sheet_Honey` and `Kita_Sheet_Cream` made in its `build.py`.
+**Tested**
+- Factory build: RESULT PASS for both variants, 861 and 753 of 1,200 triangles, 7.24 x 8.90 x 7.24 m, no loose pieces. Look render by day, night, back and close, both fronts. Not tested in Roblox.
+**Problems**
+- Bench and lanterns first stood loose; bench legs reach the stone step, lanterns hang from the floor beam.
+**Next**
+- `Kita_HillHouse`, `Kita_Bar`.
+
 ## 2026-12-27 — Kita_Salon built (branch `props`, Maaz's Claude)
 **Done**
 - `Kita_Salon` from `KITA_BUILDINGS.md` row 6 after Maaz's picture: old wooden house with board walls, tiled roofs, open window front, all four sides finished; real pink room with three chairs, round mirrors, wash basin, sofa and warm bulbs. At Maaz's wish "Nasreen parlour" in katakana on the sign.
