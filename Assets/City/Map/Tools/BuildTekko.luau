@@ -5,7 +5,7 @@
 -- PARTS = what this run builds: 1 steelworks, steel yard and main street; 2 refinery, oil tanks, trucks; 3 scrapyard, power station, west and coast; 4 north,
 -- gas works, drift pad, east. A run replaces only its own parts. The untouched ground of every part is kept in
 -- ServerStorage.Tekko_Terrain_before and pasted back first, so a rerun starts from the same heights.
-local PARTS = { 3 }
+local PARTS = { 3, 4 }
 assert(game.PlaceId == 101347881120570, "BuildTekko: wrong place, only CarGame_MapV2 (101347881120570)")
 local CS, HS, store = game:GetService("CollectionService"), game:GetService("HttpService"), game:GetService("ServerStorage")
 local mapData = store:WaitForChild("MapV2Data")
@@ -240,6 +240,23 @@ do -- no grass under the track: its blades would stand up through the rails
 		local region = Region3.new(Vector3.new(a, -12, z - 8), Vector3.new(b, 60, z + 8)):ExpandToGrid(4)
 		for _, from in { M.Grass, M.LeafyGrass } do
 			workspace.Terrain:ReplaceMaterial(region, 4, from, M.Concrete)
+		end
+	end
+end
+
+-- 1a. The strips beside the old streets are pale Pavement and look like snow at night: worn concrete in the whole district, not at the dealerships
+for _, rects in D.parts do
+	for _, r in rects do
+		for x = math.floor(r[1] / 64) * 64, r[3], 64 do
+			for z = math.floor(r[2] / 64) * 64, r[4], 64 do
+				local cx, cz = x + 32, z + 32
+				if (math.abs(cx + 4192) > 180 or math.abs(cz - 3103) > 180) and (math.abs(cx + 2940) > 180 or math.abs(cz - 3250) > 180) then
+					local a, b = Vector3.new(math.max(x, r[1]), -12, math.max(z, r[2])), Vector3.new(math.min(x + 64, r[3]), 60, math.min(z + 64, r[4]))
+					if b.X - a.X >= 4 and b.Z - a.Z >= 4 then
+						workspace.Terrain:ReplaceMaterial(Region3.new(a, b):ExpandToGrid(4), 4, M.Pavement, M.Concrete)
+					end
+				end
+			end
 		end
 	end
 end
@@ -710,7 +727,18 @@ function BUILD.Big(kind, x, z, a)
 			end
 		end
 	elseif kind == "Drift" then
-		foot(kind, cf, low, high)
+		local at, onFloor = cf.Position, false
+		for _, f in FLOORS do
+			if at.X >= f.x0 and at.X <= f.x1 and at.Z >= f.z0 and at.Z <= f.z1 then -- lies flat on the sloping floor
+				onFloor = true
+				local px, pz = Vector3.new(1, f.a, 0).Unit, Vector3.new(0, f.b, 1).Unit
+				local ny = pz:Cross(px).Unit
+				cf = CFrame.fromMatrix(Vector3.new(at.X, ground(at.X, at.Z), at.Z), px, ny, px:Cross(ny))
+			end
+		end
+		if not onFloor then
+			foot(kind, cf, low, high)
+		end
 		part("DriftPad", Vector3.new(w + 4, 1, d + 4), cf * CFrame.new(0, -0.4, 0), DARK, M.Asphalt):SetAttribute("Drive", true)
 		for i = 0, 47 do
 			local t = i * math.pi / 24
@@ -793,6 +821,11 @@ local YARD_LANES = {
 	{ 3, "tekko_scrap_w", 24, { { -4360, 3392 }, { -4392, 3392 } } },
 	{ 3, "tekko_scrap_e", 24, { { -3774, 3365 }, { -3738.6, 3363 } } },
 	{ 3, "tekko_tower_lane", 14, { { -3700.5, 3352 }, { -3686, 3343 }, { -3677, 3330 }, { -3674.7, 3312.7 }, { -3668, 3296.5 }, { -3657.4, 3282.6 }, { -3643.5, 3272 }, { -3627.3, 3265.3 }, { -3610, 3263 }, { -3592.7, 3265.3 }, { -3576.5, 3272 }, { -3562.6, 3282.6 }, { -3552, 3296.5 }, { -3545.3, 3312.7 }, { -3543, 3330 }, { -3543, 3352 } } }, -- from the new street round the first cooling tower
+	-- the drift pad's openings: two to the new street, one north to the loop, one south to the coast highway
+	{ 4, "tekko_drift_w1", 24, { { -2748, 3396 }, { -2796, 3398 } } },
+	{ 4, "tekko_drift_w2", 24, { { -2748, 3530 }, { -2780.5, 3531 } } },
+	{ 4, "tekko_drift_n", 24, { { -2600, 3288 }, { -2601, 3240 }, { -2600, 3188 } } },
+	{ 4, "tekko_drift_s", 24, { { -2600, 3544 }, { -2600, 3600 } } },
 }
 for _, list in { D.streets, YARD_LANES } do
 	for _, s in list do
@@ -810,7 +843,7 @@ do -- no ramp under these lanes: it could come up through the asphalt
 	end
 	on.FilterType, on.FilterDescendantsInstances = Enum.RaycastFilterType.Include, ramps
 	for _, p in root:GetChildren() do
-		if p.Name == "Street" and (p:GetAttribute("RoadId") :: string):find("tekko_scrap_", 1, true) then
+		if p.Name == "Street" and (p:GetAttribute("RoadId") :: string):find("^tekko_[sd]%a+_") then
 			for _, q in workspace:GetPartBoundsInBox(p.CFrame, p.Size + up * 8, on) do
 				q:Destroy()
 			end
