@@ -3,6 +3,16 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Kita_LanternPost built (branch `props`)
+**Done**
+- `Kita_LanternPost` from `KITA_BUILDINGS.md` row 12 after the owner's picture: dark wooden post on a stone foot, square paper lantern, tiny tiled gable roof. `quick.py`, own colour sheet.
+**Tested**
+- Factory build: RESULT PASS, 136 of 150 triangles, 0.70 x 0.70 x 2.66 m exact, no loose pieces. Look render by day, night, back and close. Not tested in Roblox.
+**Problems**
+- Lattice, bracket and iron bands left out to stay under 150 triangles.
+**Next**
+- Remaining Kita rows.
+
 ## 2026-12-27 — Kita_TunnelGate built (branch `props`)
 **Done**
 - `Kita_TunnelGate` from `KITA_BUILDINGS.md` row 11 after the owner's picture: brick tunnel front, stone arch ring and keystone, plaster band with timber posts, small tiled roof, two wall lanterns. `quick.py`, own colour sheet, brick courses laid level on every face.

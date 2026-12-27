@@ -1,0 +1,5 @@
+{"name": "Kita_LanternPost", "notes": "Kita lantern post: dark wooden post on a stone foot, square paper lantern with a wooden frame on the front, tiny blue-grey tiled gable roof", "kind": "hard",
+ "size_m": [0.70, 0.70, 2.66], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "sheet", "collision": "box"}, {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}],
+ "materials": {"sheet": {"texture": "Kita_LanternPost_Colours.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "lamp": {"colour": [1.0, 0.745, 0.431]}},
+ "triangles": 150, "lod_triangles": null, "variants": 1, "tags": [], "approved": true}

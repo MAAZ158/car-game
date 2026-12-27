@@ -1,0 +1,42 @@
+{
+ "prop": "Kita_LanternPost",
+ "files": [
+  "Kita_LanternPost.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Kita_LanternPost_Colours.png",
+    "NormalMap": "Kita_LanternPost_Colours_Normal.png",
+    "RoughnessMap": "Kita_LanternPost_Colours_Rough.png",
+    "MetalnessMap": "Kita_LanternPost_Colours_Metal.png"
+   }
+  },
+  "Lamps": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    190,
+    110
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}
