@@ -770,6 +770,15 @@ function BUILD.Big(kind, x, z, a)
 			smoke(cf.Position + up * 209, 13, 3, 15, 14, rgb(150, 150, 158), 0.4)
 		elseif m and kind == "Cooling" then
 			smoke(cf.Position + up * 148, 34, 2.5, 12, 15, rgb(206, 208, 214), 0.6)
+		elseif m and kind == "Diner" then -- the same as in AddTekkoLast.luau
+			local rooms = m:FindFirstChild("Rooms")
+			if rooms then
+				CS:AddTag(rooms, "GinRooms")
+				part("RoomsFar", rooms.Size * Vector3.new(0.94, 0.7, 0.86), rooms.CFrame, rgb(150, 122, 88), M.Neon, { Transparency = 1, CanCollide = false, CanQuery = false }, m)
+				for _, u in { -0.28, 0.28 } do
+					light(part("DinerLight", Vector3.one * 0.4, rooms.CFrame * CFrame.new(rooms.Size.X * u, rooms.Size.Y * 0.3, 0), WARM, M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false }), 30, 0.9)
+				end
+			end
 		elseif m and kind == "Workshop" then
 			local rooms = m:FindFirstChild("Rooms")
 			if rooms then
