@@ -1,0 +1,5 @@
+{"name": "Kita_Bar", "notes": "Kita tiny bar in an old two-storey wooden house: open sliding door with a short dark cloth curtain, round red paper lantern, lattice window, bench, small tiled roof with a blank board, tiled gable roof; real bar room downstairs with counter, five stools, bottle shelves and a warm lamp; V2 other front. Colour maps dark wood (Kita_Sheet) and honey wood (version)", "kind": "hard",
+ "size_m": [4.76, 5.88, 6.16], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "house", "collision": "precise"}, {"name": "Rooms", "material": "room", "collision": "none"}, {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}],
+ "materials": {"house": {"texture": "Kita_Sheet.png", "colour": [1, 1, 1], "normal": 0.45, "metal": 0, "versions": ["Kita_Sheet_Honey.png"]}, "room": {"texture": "Room_Sheet.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "lamp": {"colour": [1.0, 0.745, 0.431]}},
+ "triangles": 2500, "lod_triangles": null, "variants": 2, "tags": [], "approved": true}

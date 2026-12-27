@@ -1,0 +1,3 @@
+Kita tiny bar in an old two-storey wooden house: open sliding door with a short dark cloth curtain, round red lantern, lattice window, bench, small tiled roof with a blank board, gable roof. Real bar room downstairs: counter, five stools, bottle shelves, warm lamp. V2 other front.
+Kita lantern hill (KITA_BUILDINGS.md row 3), used about 16 times.
+4.76 x 5.88 x 6.16 m with the eaves, at most 2,500 triangles, two colour maps.

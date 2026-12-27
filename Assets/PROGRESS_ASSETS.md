@@ -3,6 +3,16 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Kita_Bar built (branch `props`)
+**Done**
+- `Kita_Bar` from `KITA_BUILDINGS.md` row 3 after the owner's picture: tiny bar in an old two-storey wooden house, open sliding door with a short cloth curtain, round red lantern, lattice window, bench, small tiled roof with a blank board. Real bar room: counter, five stools, bottle shelves, pendant lamp. V2 mirrored front. `_Kita` kit, shared `Kita_Sheet`, honey version.
+**Tested**
+- Factory build: RESULT PASS for both variants, 1,540 of 2,500 triangles, 4.92 x 5.96 x 6.16 m, door kept free, no loose pieces. Look render by day, night, inside and back; one correction (the cloth curtain was missing). Not tested in Roblox.
+**Problems**
+- The doorway is free up to 2.22 m under the cloth curtain (lintel 2.80 m).
+**Next**
+- Remaining Kita rows.
+
 ## 2026-12-27 — Kita_FireTower built (branch `props`, Maaz's Claude)
 **Done**
 - `Kita_FireTower` from `KITA_BUILDINGS.md` row 7 after Maaz's picture: red wooden tower on four leaning legs, crossed braces, stairs with landings inside, gallery with rail, closed room with lit windows, bell, tiled roof. Can be climbed through a hatch behind the room.
