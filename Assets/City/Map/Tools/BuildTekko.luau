@@ -89,9 +89,9 @@ local function cylinder(name, d, h, at --[[foot]], color, mat, more, parent)
 	p.Shape = Enum.PartType.Cylinder
 	return p
 end
-local function light(parent, range, bright, angle)
+local function light(parent, range, bright, angle, color)
 	local l = Instance.new(if angle then "SpotLight" else "PointLight")
-	l.Range, l.Brightness, l.Color, l.Shadows = range, bright, rgb(255, 214, 160), false
+	l.Range, l.Brightness, l.Color, l.Shadows = range, bright, color or rgb(255, 214, 160), false
 	if angle then
 		l.Face, l.Angle = Enum.NormalId.Bottom, angle
 	end
@@ -776,7 +776,7 @@ function BUILD.Big(kind, x, z, a)
 				CS:AddTag(rooms, "GinRooms")
 				part("RoomsFar", rooms.Size * Vector3.new(0.94, 0.7, 0.86), rooms.CFrame, rgb(150, 122, 88), M.Neon, { Transparency = 1, CanCollide = false, CanQuery = false }, m)
 				for _, u in { -0.28, 0.28 } do
-					light(part("DinerLight", Vector3.one * 0.4, rooms.CFrame * CFrame.new(rooms.Size.X * u, rooms.Size.Y * 0.3, 0), WARM, M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false }), 30, 0.9)
+					light(part("DinerLight", Vector3.one * 0.4, rooms.CFrame * CFrame.new(rooms.Size.X * u, rooms.Size.Y * 0.3, 0), WARM, M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false }), 30, 0.35, nil, rgb(255, 180, 60)) -- weak and warm: the walls are nearly white and burn out
 				end
 			end
 		elseif m and kind == "Workshop" then

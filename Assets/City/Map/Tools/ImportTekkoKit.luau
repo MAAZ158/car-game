@@ -42,10 +42,10 @@ local IMAGES = {
 	Tekko_Pylon_Colours_Rough = 128246403171264,
 	Tekko_Pylon_Colours_Metal = 108197520983007,
 	-- Tekko_ScrapCrane/Export
-	Tekko_ScrapCrane_Colours = 0,
-	Tekko_ScrapCrane_Colours_Normal = 0,
-	Tekko_ScrapCrane_Colours_Rough = 0,
-	Tekko_ScrapCrane_Colours_Metal = 0,
+	Tekko_ScrapCrane_Colours = 129988839730002,
+	Tekko_ScrapCrane_Colours_Normal = 80463048594656,
+	Tekko_ScrapCrane_Colours_Rough = 127441606986877,
+	Tekko_ScrapCrane_Colours_Metal = 85579844794007,
 	-- already uploaded for Ginmon (ImportGinKit); same files
 	Room_Sheet = 74388306608705,
 	Room_Sheet_Normal = 139904433271296,
@@ -70,7 +70,7 @@ local MODELS = { -- file name on branch props = name in the kit
 	Tekko_Sphere = { id = 132245683892882, fit = HULL },
 	Tekko_CoolingTower = { id = 132029817942159, fit = HULL },
 	Tekko_Workshop = { id = 73611225848479, fit = PRECISE, colours = true },
-	Tekko_ScrapCrane = { id = 0, fit = PRECISE, sheet = "Tekko_ScrapCrane_Colours" },
+	Tekko_ScrapCrane = { id = 119023385536752, fit = PRECISE, sheet = "Tekko_ScrapCrane_Colours" },
 	Tekko_Crusher = { id = 118684342815731, fit = BOX },
 	Tekko_CarStack_V1 = { id = 72454979352733, fit = BOX, sheet = "Tekko_CarStack_Colours" },
 	Tekko_CarStack_V2 = { id = 109918316972193, fit = BOX, sheet = "Tekko_CarStack_Colours" },
@@ -79,7 +79,7 @@ local MODELS = { -- file name on branch props = name in the kit
 	Tekko_Truck_V1 = { id = 112870611866308, fit = BOX, sheet = "Tekko_Truck_Colours" },
 	Tekko_Truck_V2 = { id = 81860766185973, fit = BOX, sheet = "Tekko_Truck_Colours" },
 	Tekko_Truck_V3 = { id = 76170894896337, fit = BOX, sheet = "Tekko_Truck_Colours" },
-	Tekko_Diner = { id = 0, fit = PRECISE },
+	Tekko_Diner = { id = 125814020959011, fit = PRECISE },
 	Tekko_Pylon = { id = 72413268778758, fit = PRECISE, sheet = "Tekko_Pylon_Colours" },
 }
 local NEON = { Hot = Color3.fromRGB(255, 84, 16), Lamps = Color3.fromRGB(255, 200, 125), Beacon = Color3.fromRGB(255, 60, 45) }

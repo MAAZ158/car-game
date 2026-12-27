@@ -3,6 +3,27 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Scrap crane and diner: Tekko Yard complete (branch `map-v2`). **For the map Claude: weaker diner light in two scripts, please keep**
+- **Before:** the phone test of the distance hiding was good, `TestSave` off (checked), the owner confirmed the save. Backup: `2026-12-27_last_before.rbxm` (`City.Tekko`).
+- **Uploaded** from `props`: both models and the crane's four pictures; ids are in `ImportTekkoKit.luau`. Sizes 105.0 x 60.0 x 67.9 and 70.0 x 30.0 x 42.1, 3 parts each.
+- **`AddTekkoLast.luau`:** both on their feet (12.64 and 12.60), nothing in their boxes. The district wasn't built again.
+- **Changed, `AddTekkoLast.luau` and `BuildTekko.luau`:** the diner's two lights are 0.35 with (255, 180, 60) instead of 0.9 with (255, 214, 160). The walls are nearly white and burned out at high graphics. `light()` in `BuildTekko.luau` takes a colour for this; that script was only compiled, not run.
+
+| Check | Result |
+|---|---|
+| Crane, through under it at 45, both ways | PASS: no touch, no speed drop |
+| Crane, round and between the legs at 30 | PASS: no touch; probe blocks find only the legs, sills and ladder solid |
+| Diner: door, counter, behind the counter, booths, out again | PASS on foot |
+| Windows without glass | In and out of the front windows and in at the side: never stuck. A car at 45 into the front stops outside. **No glass put in** |
+| Rooms | Furniture at 320 studs, warm block at 420; nothing sticks out |
+| Lamps | Neon lamps and red crane lamps off by day, on at night. **On all day:** the diner's two room lights, and its sign and sign lamps, which are glowing colours of `Tekko_Sheet` |
+| Night, level 21 | 60 fps in front of the diner (742,000 triangles), 60 in the scrapyard towards the crane (801,000) and west |
+
+- **Test save:** in the last playtest `TestSave` true, $10,000,000, 18 cars. It is on in the open place for the phone test.
+- **Not tested:** a phone, a person driving, more than one player.
+- **Pictures:** `Assets/Previews/2026-12-27_tekko-last/`.
+- **Next:** the owner's phone test (under the crane, into the diner, drift beside it at night), then `TestSave` off.
+
 ## 2026-12-27 — Phone test of "Hidden in the distance" (branch `map-v2`): good
 - **Result (owner):** good. `TestSave` is off again in the open place (checked); the owner still has to save it.
 

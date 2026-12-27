@@ -55,7 +55,7 @@ for _, q in LAST do
 		for _, u in { -0.28, 0.28 } do
 			local at = ghost("DinerLight", Vector3.one * 0.4, rooms.CFrame * CFrame.new(rooms.Size.X * u, rooms.Size.Y * 0.3, 0), Color3.fromRGB(200, 120, 70), Enum.Material.SmoothPlastic, m)
 			local l = Instance.new("PointLight")
-			l.Range, l.Brightness, l.Color, l.Shadows, l.Parent = 30, 0.9, Color3.fromRGB(255, 214, 160), false, at
+			l.Range, l.Brightness, l.Color, l.Shadows, l.Parent = 30, 0.35, Color3.fromRGB(255, 180, 60), false, at -- weak and warm: the walls are nearly white and burn out
 		end
 	end
 	m.Parent = home
