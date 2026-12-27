@@ -18,6 +18,10 @@ if not district then
 	CS:AddTag(district, TAG)
 	district.Parent = workspace.City
 end
+local houses = district:FindFirstChild("Buildings") -- they would count as ground here, and the terrain under them is pasted back: run BuildNishi afterwards
+if houses then
+	houses:Destroy()
+end
 local old = district:FindFirstChild("Ground")
 if old then
 	old:Destroy()
@@ -214,6 +218,7 @@ for _, s in D.streets do
 		end
 	end
 end
+openKerb(V3(-1847, 28, 1219), V3(0, 0, -1), V3(1, 0, 0), 26) -- the car wash's way in from the north
 local function fix(x, z)
 	local d, best = 0, 0
 	for _, f in fixes do
@@ -312,7 +317,7 @@ for _, s in D.streets do
 				local out = w / 2
 				if s.c == 0 and bit32.btest(f, k * 4) then
 					clear(cf * CFrame.new(u * (w / 2 + 3.5), 0, 0), 7, len)
-					part("Walk", V3(7, 2, len + 0.1 + over * 0.6), cf * CFrame.new(u * (w / 2 + 3.4), -0.96, 0), PAVE, M.Pavement)
+					part("Walk", V3(7, 2, len + 0.1 + over * 0.6), cf * CFrame.new(u * (w / 2 + 3.4), -0.96, 0), PAVE, M.Pavement):SetAttribute("Trim", if s.id:find("river") then true else nil)
 					out += 6.9
 				end
 				shoulder(cf * CFrame.new(u * out, 0, 0), u, len)
@@ -428,8 +433,15 @@ for i, r in D.river do
 	for _, p in root:GetChildren() do -- the river was dug after the streets: their slopes would hang over it
 		if p.Name == "LaneShoulder" then
 			local q = cf:PointToObjectSpace(p.Position)
-			if math.abs(q.X) < 19 and math.abs(q.Z) < len / 2 + 16 then
+			if math.abs(q.X) < 22 and math.abs(q.Z) < len / 2 + 16 then
 				p:Destroy()
+			end
+		elseif p:GetAttribute("Trim") then -- the walk of the river road ends at the channel wall, 17 from the middle, not 2 above the water
+			local q = cf:PointToObjectSpace(p.Position)
+			if math.abs(q.X) < 20 and math.abs(q.Z) < len / 2 + 2 then
+				p.Size -= V3(2, 0, 0)
+				p.CFrame *= CFrame.new(math.sign(q.X * cf.RightVector:Dot(p.CFrame.RightVector)), 0, 0)
+				p:SetAttribute("Trim", nil)
 			end
 		end
 	end

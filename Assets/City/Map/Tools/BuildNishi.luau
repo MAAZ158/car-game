@@ -181,7 +181,7 @@ for i, q in D.items do
 			far.Parent = m
 			local n = if rooms.Size.X > 90 then 2 else 1
 			for k = 1, n do
-				light(rooms.CFrame * CFrame.new(if n == 1 then 0 else (k * 2 - 3) * rooms.Size.X * 0.25, rooms.Size.Y * 0.28, 0), 30, 0.4) -- weak and warm, as in the diner
+				light(rooms.CFrame * CFrame.new(if n == 1 then 0 else (k * 2 - 3) * rooms.Size.X * 0.25, rooms.Size.Y * 0.28, 0), 30, if kind == "Bowling" then 0.15 else 0.4) -- weak and warm, as in the diner; the hall is nearly white inside
 			end
 		end
 	end
@@ -190,11 +190,63 @@ for i, q in D.items do
 	end
 end
 
+local function aside(x, z, r) -- poles and machines stand beside streets, walks and paths, not on them
+	local function onWay(px, pz)
+		for _, o in { { 0, 0 }, { r, 0 }, { -r, 0 }, { 0, r }, { 0, -r } } do
+			local hit = workspace:Raycast(V3(px + o[1], 60, pz + o[2]), up * -80, streets)
+			if hit and (hit.Instance.Name == "Street" or hit.Instance.Name == "Walk" or hit.Instance.Name == "Path" or hit.Instance.Name == "RiverWalk") then
+				return true
+			end
+		end
+		return false
+	end
+	for d = 0, 8 do
+		for a = 0, 315, 45 do
+			local px, pz = x + d * math.cos(math.rad(a)), z + d * math.sin(math.rad(a))
+			if not onWay(px, pz) then
+				return px, pz
+			end
+		end
+	end
+	return x, z
+end
+
 -- 2. Yards: concrete from the street to the front { street x, z, y, front x, z, y, width, 1 = cars drive over it }
 for _, q in D.yards do
 	local hit = workspace:Raycast(V3(q[1], q[3] + 5, q[2]), up * -10, streets) or workspace:Raycast(V3(q[1], q[3] + 5, q[2]), up * -10, solid)
 	local a = V3(q[1], if hit and math.abs(hit.Position.Y - q[3]) < 2 then hit.Position.Y + 0.02 else q[3], q[2])
 	local b = V3(q[4], q[6], q[5])
+	local out = ((a - b) * V3(1, 0, 1)).Unit
+	if not isRoad(hit) then -- beside the old streets the yard ended in the grass, up to 16 before the road: on to the road
+		local far, y = 0, nil
+		for _, u in { -0.45, 0, 0.45 } do
+			for d = 0, 20, 0.25 do
+				local p = a + out * d + out:Cross(up) * (u * q[7])
+				local r = workspace:Raycast(p + up * 5, up * -10, solid)
+				if isRoad(r) then
+					if d > far then
+						far = d
+					end
+					y = math.max(y or -99, r.Position.Y)
+					break
+				end
+			end
+		end
+		if y then
+			a = V3(a.X, y + 0.04, a.Z) + out * (far + 0.5)
+		end
+	end
+	if q[8] == 1 then -- level with the building's floor, some lie 0.36 above their foot
+		local floor = RaycastParams.new()
+		floor.FilterType, floor.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { root }
+		for _, u in { -8, 8 } do
+			local r = workspace:Raycast(b - out * 3 + out:Cross(up) * u + up * 3, up * -5, floor)
+			if r and r.Instance.Name == "Body" and r.Position.Y > b.Y and r.Position.Y < b.Y + 0.6 then
+				b = V3(b.X, r.Position.Y - 0.02, b.Z)
+				break
+			end
+		end
+	end
 	local cf, len = CFrame.lookAt((a + b) / 2, b), (b - a).Magnitude
 	clear(cf, q[7], len)
 	part("Yard", V3(q[7], 2, len + 0.4), cf * CFrame.new(0, -1, 0), if q[8] == 1 then rgb(106, 101, 95) else PAVE, if q[8] == 1 then M.Concrete else M.Pavement):SetAttribute("Drive", if q[8] == 1 then true else nil)
@@ -230,7 +282,7 @@ do
 	local c, t = D.column, D.ramp[1][3]
 	local foot = land(c[1], c[2]) - 2
 	cylinder("RampColumn", 14, t - foot - 2, V3(c[1], foot, c[2]), CONCRETE, M.Concrete)
-	for _, d in { 45, 135, 225, 315 } do
+	for _, d in { 45, 225, 315 } do -- not at 135: the lower end of the ramp runs through there
 		local x, z = c[1] + math.cos(math.rad(d)) * 38.2, c[2] + math.sin(math.rad(d)) * 38.2
 		local f = land(x, z) - 1
 		cylinder("RampPost", 2, t - f - 2, V3(x, f, z), EDGE, M.Concrete)
@@ -261,6 +313,7 @@ for _, w in D.walls do -- 1 block wall, 2 hedge
 	end
 end
 for _, v in D.vend do
+	v[1], v[2] = aside(v[1], v[2], 2.4)
 	place("Kiri_VendingMachine", CFrame.new(v[1], math.max(v[3] - 0.1, land(v[1], v[2])), v[2]) * CFrame.Angles(0, math.rad(v[4]), 0))
 end
 for _, b in D.beds do
@@ -281,6 +334,7 @@ local poles = 0
 for _, row in D.poles do
 	local last
 	for _, q in row do
+		q[1], q[2] = aside(q[1], q[2], 0.9)
 		local at = V3(q[1], land(q[1], q[2]), q[2])
 		local cf = CFrame.lookAt(at, at + V3(q[3], 0, q[4]))
 		cylinder("Pole", 1.2, 33, at - up, rgb(122, 118, 110), M.Concrete)

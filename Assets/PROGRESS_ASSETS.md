@@ -3,6 +3,46 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Nishi N2: all buildings (branch `map-v2`). **For the map Claude: changes in `BuildNishi.luau` and `BuildNishiGround.luau`, please keep**
+- **Before:** `TestSave` off (checked), the owner confirmed the save. Backup: `2026-12-27_N2_before.rbxm` (`City`).
+- **Uploaded** from `props`: 17 models and 46 pictures; ids are in `ImportNishiKit.luau`. All sizes as expected.
+- **Built:** 172 of 172 buildings, 106 trees, 57 poles, 939 plain parts, nothing missing, no building on a street. `TagFarHide` run again (1,612 tree parts).
+- **Changed in `BuildNishi.luau`:**
+  1. **Yards reach the road.** Beside the old streets they started 2 to 3 before the front; up to 16 of grass and a ditch (1.3 to 2.6 deep) lay between. They now run on to the road.
+  2. **Yards end level with the building's floor.** Tyre shops, `Nishi_Garage_B` and others have their floor 0.36 above the foot. Jolts went from 3.8 to 1.1 at most.
+  3. **Ramp post at 135 degrees left out:** it stood in the middle of the ramp's lower straight and blocked it.
+  4. **Poles and vending machines** move aside (`aside`) when they would stand on a street, walk or path: 3 poles, 1 machine.
+  5. **Bowling hall:** room lights 0.15 instead of 0.4, it was nearly white inside.
+- **Changed in `BuildNishiGround.luau`:**
+  1. The river road's walk ends at the channel wall (17); no slope hangs over the river any more.
+  2. The kerb at the car wash's north way in is open (8 pieces more in `Nishi_Removed`).
+  3. It removes `City.Nishi.Buildings` first, they counted as ground. **After it always run `BuildNishi`, then `TagFarHide`.**
+
+| Check | Result |
+|---|---|
+| Garages (V1, V2, V3, B in three colours, two each where there are two) and both bays of three tyre shops at 20 | PASS: 18 drives, all get in. Jolt 2.4 at the two pit garages of design B beside the strip (floor 0.36 above the lot, no yard) |
+| Car wash end to end at 30, both ways | PASS: jolt 0.5 |
+| Round ramp to the parking roof at 22, up and down | PASS: jolt 0.5; the wall was brushed once. The gap in the roof wall is on the west side |
+| All lanes at 45, `nishi_lane_14` too, main lane, middle street, river road, lot entrances | PASS: highest jolt 1.6, no touch |
+| Meet car park: west entrance, past the trucks, to the bays and the south | PASS at 30 |
+| River railing at 45 (open from N1) | Holds |
+| Lamps | 0 of 2,356 on by day, all on at night |
+| Looking in: bowling hall, parts store, used car office, tyre shop | Good after change 5 |
+
+**Frame rate at night, Studio in front (open from N1)**
+
+| Place | Level 21 | Level 3 |
+|---|---|---|
+| Main lane north from the bridge | 56 fps, 1,255,000 triangles | 60 |
+| Meet car park | 59 fps, 1,624,000 triangles | 60 |
+| Park | 58 fps, 1,332,000 triangles | 60 |
+
+- **Seen, not changed:** many sign boards are blank (bowling hall, parts store, used car office, car wash). One corner of a house foot at (-1783, 1482) has ground 1 above it, under the house.
+- **Test save:** in the last playtest `TestSave` true, $10,000,000, 18 cars. It is on in the open place for the phone test.
+- **Not tested:** a phone, a person driving, more than one player, other cars than the Kaze.
+- **Pictures:** `Assets/Previews/2026-12-27_nishi-n2/`.
+- **Next:** the owner's phone test (parking roof, car wash, chase through the lanes, meet car park at night), then `TestSave` off.
+
 ## 2026-12-27 — Phone test of "Nishi N1" (branch `map-v2`): good
 - **Result (owner):** good. `TestSave` is off again in the open place (checked); the owner still has to save it.
 - **Still open:** the frame rate at level 3 and 21 in the park and on the bridge, with Studio in front.
