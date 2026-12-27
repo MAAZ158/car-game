@@ -11,6 +11,15 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 **Problems**
 - **For the owner** (in `ASK_BEFORE_IMPORT.md`): real lights must be placed by hand at import; red and green stage lights; one extra sheet.
 **Next:** `Kita_Arcade` (new plan of the owner) and `Kita_TeaHouse`, when Maaz sends the pictures.
+## 2026-12-27 — Kita_Arcade built (branch `props`)
+**Done**
+- `Kita_Arcade` from `KITA_BUILDINGS.md` row 5 (changed by the owner) after the owner's picture: old three-storey timber house on a corner turned into a retro arcade, ground floor open front and left, pink and cyan tubes, glowing upper windows with machine outlines, giant joystick with a red ball. Real arcade room: 21 machines, two racing seats, three claw machines, counter, drinks machine. `_Kita` kit, shared `Kita_Sheet` unchanged.
+**Tested**
+- Factory build: RESULT PASS, 5,407 of 9,000 triangles, 17.08 x 14.08 x 14.53 m, no loose pieces. Look render by day, night, inside, upper floor and back; one correction (window bars on the glowing windows). Not tested in Roblox.
+**Problems**
+- The upper floors have no rooms; the glow comes from neon panels behind the windows.
+**Next**
+- Remaining Kita rows.
 
 ## 2026-12-27 — Kita_BathHouse built (branch `props`, Maaz's Claude)
 **Done**

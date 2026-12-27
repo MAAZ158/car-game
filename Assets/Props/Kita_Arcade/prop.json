@@ -1,0 +1,7 @@
+{"name": "Kita_Arcade", "notes": "Kita retro arcade: old three-storey timber house on a corner, ground floor open on the front and left side, tiled skirt roofs with pink light tubes, cyan tubes under the big upper windows that glow pink and cyan with machine outlines, tiled gable roof, giant joystick with a glowing red ball; real arcade room downstairs: two rows of machines, two racing seats, claw machines, counter, drinks machine", "kind": "hard",
+ "size_m": [16.80, 14.00, 14.56], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "house", "collision": "precise"}, {"name": "Rooms", "material": "room", "collision": "none"}, {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true},
+           {"name": "Neon_Pink", "material": "pink", "collision": "none", "neon": true}, {"name": "Neon_Cyan", "material": "cyan", "collision": "none", "neon": true}, {"name": "Neon_Red", "material": "red", "collision": "none", "neon": true}],
+ "materials": {"house": {"texture": "Kita_Sheet.png", "colour": [1, 1, 1], "normal": 0.45, "metal": 0}, "room": {"texture": "Room_Sheet.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "lamp": {"colour": [1.0, 0.745, 0.431]},
+               "pink": {"colour": [1.0, 0.27, 0.70]}, "cyan": {"colour": [0.20, 0.85, 0.95]}, "red": {"colour": [1.0, 0.16, 0.12]}},
+ "triangles": 9000, "lod_triangles": null, "variants": 1, "tags": [], "approved": true}
