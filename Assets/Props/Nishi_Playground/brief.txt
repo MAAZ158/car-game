@@ -1,0 +1,3 @@
+Old neighbourhood playground: slide tower with yellow roof, two swings on an A-frame, a round climbing dome, worn red, yellow and blue paint.
+Nishi district (NISHI_BUILDINGS.md row 13), stands on the ground with no floor of its own.
+9.80 x 7.00 x 3.64 m, at most 2,500 triangles.

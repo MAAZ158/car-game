@@ -1,0 +1,48 @@
+{
+ "prop": "Nishi_Playground",
+ "files": [
+  "Nishi_Playground.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "PreciseConvexDecomposition",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Nishi_Playground_Colours.png",
+    "NormalMap": "Nishi_Playground_Colours_Normal.png",
+    "RoughnessMap": "Nishi_Playground_Colours_Rough.png",
+    "MetalnessMap": "Nishi_Playground_Colours_Metal.png"
+   }
+  },
+  "Swings": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Nishi_Playground_Colours.png",
+    "NormalMap": "Nishi_Playground_Colours_Normal.png",
+    "RoughnessMap": "Nishi_Playground_Colours_Rough.png",
+    "MetalnessMap": "Nishi_Playground_Colours_Metal.png"
+   }
+  }
+ }
+}

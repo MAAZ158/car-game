@@ -3,6 +3,16 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Nishi_Playground built (branch `props`)
+**Done**
+- `Nishi_Playground` from `NISHI_BUILDINGS.md` row 13 after the owner's picture: slide tower with yellow roof, stairs, bridge to a round climbing dome, two swings on an A-frame. `quick.py`, own colour sheet.
+**Tested**
+- Factory build: RESULT PASS, 2,040 of 2,500 triangles, 9.86 x 6.86 x 3.64 m, no loose pieces. Look render by day, night, back and close. Not tested in Roblox.
+**Problems**
+- Bridge and swing beam first stood loose; cross bars between the tower posts now hold them. Stairs lengthened for the depth.
+**Next**
+- More rows of `NISHI_BUILDINGS.md`.
+
 ## 2026-12-27 — Nishi_ParkingTower built (branch `props`, Maaz's Claude)
 **Done**
 - `Nishi_ParkingTower` from `NISHI_BUILDINGS.md` row 9 after Maaz's picture: slim corrugated tower with a tall lit window strip, seven cars on platforms, roller door, braced steel frame and ladder at the back.

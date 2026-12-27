@@ -1,0 +1,5 @@
+{"name": "Nishi_Playground", "notes": "Nishi old playground: slide tower with a yellow gable roof, stairs, a short bridge to a round climbing dome, two swings on a beam with an A-frame, worn red, yellow and blue steel, concrete feet, no floor", "kind": "hard",
+ "size_m": [9.80, 7.00, 3.64], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "sheet", "collision": "precise"}, {"name": "Swings", "material": "sheet", "collision": "none"}],
+ "materials": {"sheet": {"texture": "Nishi_Playground_Colours.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}},
+ "triangles": 2500, "lod_triangles": null, "variants": 1, "tags": [], "approved": true}
