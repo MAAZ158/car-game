@@ -3,6 +3,13 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Nishi_PartsMall built (branch `props`)
+**Done**
+- `Nishi_PartsMall` from `NISHI_BUILDINGS.md` row 6 with `quick.py`, after the owner's picture. A low car parts store: grey and rust-orange corrugated walls, heavy concrete edge, long glass front, blank sign. Real room in the front half: rim walls, tyre stacks, shelves, counter, lit ceiling. Roof: free parking deck at 6.44 m with stall lines, 1.40 m wall round it, 8.40 m gap in the left side for the ramp.
+**Tested**
+- Factory build: RESULT PASS, 2,656 of 7,000 triangles, precise collision, glass with box collision, keep-out box over the deck. One look round: lower ceiling with lights, lit strips, lighter glass. Not tested in Roblox.
+**Problems**
+- The picture's stair hut on the roof is left out (list: no things on the deck). The inside stays dim without PointLights. Own texture until `Nishi_Sheet` exists.
 ## 2026-12-27 — Nishi_Garage_B built, shared Nishi_Sheet (branch `props`, Maaz's Claude)
 **Done**
 - `Nishi_Garage_B` after Maaz's picture: second design of the tuning garage (`NISHI_BUILDINGS.md` row 1), three colour maps. Both garages were built at the same time; the owner's `Nishi_Garage` is not changed.

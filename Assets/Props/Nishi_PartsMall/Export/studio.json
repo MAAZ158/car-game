@@ -1,0 +1,77 @@
+{
+ "prop": "Nishi_PartsMall",
+ "files": [
+  "Nishi_PartsMall.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "PreciseConvexDecomposition",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Nishi_PartsMall_Colours.png",
+    "NormalMap": "Nishi_PartsMall_Colours_Normal.png",
+    "RoughnessMap": "Nishi_PartsMall_Colours_Rough.png",
+    "MetalnessMap": "Nishi_PartsMall_Colours_Metal.png"
+   }
+  },
+  "Glass": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Nishi_PartsMall_Glass.png",
+    "NormalMap": "Nishi_PartsMall_Glass_Normal.png",
+    "RoughnessMap": "Nishi_PartsMall_Glass_Rough.png",
+    "AlphaMode": "Transparency"
+   },
+   "DoubleSided": true
+  },
+  "Rooms": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Nishi_PartsMall_Colours.png",
+    "NormalMap": "Nishi_PartsMall_Colours_Normal.png",
+    "RoughnessMap": "Nishi_PartsMall_Colours_Rough.png",
+    "MetalnessMap": "Nishi_PartsMall_Colours_Metal.png"
+   }
+  },
+  "Lamps": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    200,
+    125
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}
