@@ -6,10 +6,10 @@ pol=Polygon;hard=unary_union([EX.buffer(15),CAR.buffer(5),FOOT.buffer(3)])
 # places
 place={}
 def A(k,g): place[k]=g
-A('lookout',TOPP);A('inn',box(-1405,-372,-1343,-318));A('salon',box(-1420,-262,-1372,-200));A('arcade',box(-1418,-494,-1376,-464))
+A('lookout',TOPP);A('inn',box(-1405,-372,-1343,-318));A('salon',box(-1420,-262,-1372,-200));A('arcade',box(-1598,-734,-1538,-666))
 A('temple',box(-1640,-592,-1556,-540));A('tea',box(-1905,-985,-1690,-855).difference(CAR.buffer(8)));A('plum',box(-1960,-180,-1800,-95).difference(hard));A('dealer',box(-1770,-795,-1645,-668));A('bath',box(-1470,-985,-1395,-905));A('music',box(-1215,-985,-1100,-880));A('play',box(-1370,-740,-1318,-690));A('market',box(-1475,-835,-1395,-635))
 D20=(-1707,-729)
-res=unary_union([place[k].buffer(6) for k in('lookout','inn','salon','tea','plum','dealer','bath','music','play','temple')])
+res=unary_union([place[k].buffer(6) for k in('lookout','inn','salon','tea','plum','dealer','bath','music','play','temple','arcade')])
 yk=LineString(next(p for n,w,p,k in L if n=='yokocho'))
 bs=[tuple(map(float,t.split(',')[:5])) for t in open('osm_kita.txt').read().split()]
 HO=[]
@@ -17,7 +17,7 @@ def add(q,k,h):
     if any(q.intersection(o[0]).area>.1*q.area for o in HO): return False
     HO.append((q,k,h));return True
 R_=lambda x,z,w,d,a=0:affinity.rotate(box(x-w/2,z-d/2,x+w/2,z+d/2),a)
-sp=[(R_(-1374,-346,58,46,0),'inn',58),(R_(-1396,-232,34,28,0),'salon',20),(R_(-1396,-479,34,26),'arcade',22),(R_(-1600,-569,50,42),'temple',36),(R_(-1428,-946,58,60),'bath',34),(R_(-1158,-932,84,76),'music',36),(R_(-1800,-925,42,30),'tea',18),(R_(-1283,-352,20,20),'tower',74),(R_(-1707,-752,54,60),'dealer',36)]
+sp=[(R_(-1374,-346,58,46,0),'inn',58),(R_(-1396,-232,34,28,0),'salon',20),(R_(-1569,-700,50,60),'arcade',40),(R_(-1600,-569,50,42),'temple',36),(R_(-1428,-946,58,60),'bath',34),(R_(-1158,-932,84,76),'music',36),(R_(-1800,-925,42,30),'tea',18),(R_(-1283,-352,20,20),'tower',74),(R_(-1707,-752,54,60),'dealer',36)]
 for q,k,h in sp: HO.append((q,k,h))
 # tiny bars on both sides of the lantern alley
 t=8
@@ -134,7 +134,7 @@ for n,w,p,k in L:
 def tx(s,x,y,sz,b=0,col=(1,1,1)): g.new_path();g.select_font_face('DejaVu Sans',0,b);g.set_font_size(sz);g.set_source_rgb(*col);g.move_to(x,y);g.show_text(s);g.new_path()
 def num(n,X,Y,r):
     g.new_path();g.arc(X,Y,r,0,7);g.set_source_rgb(.78,.2,.16);g.fill_preserve();g.set_source_rgb(1,1,1);g.set_line_width(2.2);g.stroke();g.select_font_face('DejaVu Sans',0,1);g.set_font_size(r*1.05);e=g.text_extents(str(n));tx(str(n),X-e[2]/2-e[0],Y+r*.38,r*1.05,1)
-IT=[('Lantern stairs','wide stone stairs straight up the hill','',(-1452,-318)),('Hillside inn','five wooden floors, every window lit','',(-1374,-346)),('Lookout and fire tower','parking on top, view over the city lights','',(-1270,-330)),('Hill road','winds up one side and fast down','the other, for drift races',(-1160,-190)),('Old tunnel','brick, lanterns; a chase goes straight','through the hill',(-1190,-444)),('Hidden arcade','plain door by the tunnel mouth,','neon rooms inside the hill',(-1396,-478)),('Cozy salon','warm little hair salon in a quiet','courtyard halfway up the stairs',(-1396,-216)),('Lantern alley','tiny bars, just wide enough to walk','or for one brave driver',(-1440,-720)),('Temple','on the main slope, red gate','',(-1600,-569)),('Tea garden','pond, red bridge, tea house, maples','',(-1836,-890)),('Plum garden','little pond, pink trees','',(-1890,-120)),('Bath house','tall chimney, tiled roof, steam','',(-1428,-946)),('Live music hall','small stage, blank posters','',(-1158,-932)),('Dealership','stands here already','',(-1707,-729))]
+IT=[('Lantern stairs','wide stone stairs straight up the hill','',(-1452,-318)),('Hillside inn','five wooden floors, every window lit','',(-1374,-346)),('Lookout and fire tower','parking on top, view over the city lights','',(-1270,-330)),('Hill road','winds up one side and fast down','the other, for drift races',(-1160,-190)),('Old tunnel','brick, lanterns; a chase goes straight','through the hill',(-1190,-444)),('Retro arcade','three open floors of machines,','neon on old wood, by the crossing',(-1569,-700)),('Cozy salon','warm little hair salon in a quiet','courtyard halfway up the stairs',(-1396,-216)),('Lantern alley','tiny bars, just wide enough to walk','or for one brave driver',(-1440,-720)),('Temple','on the main slope, red gate','',(-1600,-569)),('Tea garden','pond, red bridge, tea house, maples','',(-1836,-890)),('Plum garden','little pond, pink trees','',(-1890,-120)),('Bath house','tall chimney, tiled roof, steam','',(-1428,-946)),('Live music hall','small stage, blank posters','',(-1158,-932)),('Dealership','stands here already','',(-1707,-729))]
 for k,(a,b,d,(x,z)) in enumerate(IT,1): num(k,(x-x0)*S,(z-z0)*S,18)
 px=(x1-x0)*S;g.rectangle(px,0,PW,Hh);g.set_source_rgb(.11,.09,.11);g.fill();G=(.84,.8,.78)
 tx('Kita',px+34,72,48,1);tx('The lantern hill, after a real old quarter in Tokyo',px+34,106,18.5,0,G);y=156
