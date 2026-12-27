@@ -215,6 +215,175 @@ local function fix(x, z)
 	return d
 end
 
+-- Ends that are not at an old street: at the lookout the road runs on into the yard, flush with it; at another street of Kita the lane lies in the
+-- surface of that street until its whole width has left it, and goes back to its own height over 60
+local function near(m, x, z) -- street m at the piece nearest to x, z: distance from its middle, height of its surface there (goes on beyond the edge)
+	local best, h = math.huge, 0
+	for i = 2, #m.p do
+		local a, b = m.p[i - 1], m.p[i]
+		local dx, dz = b[1] - a[1], b[2] - a[2]
+		local len = math.sqrt(dx * dx + dz * dz)
+		local t = math.clamp(((x - a[1]) * dx + (z - a[2]) * dz) / (len * len), 0, 1)
+		local ox, oz = x - a[1] - dx * t, z - a[2] - dz * t
+		local d = math.sqrt(ox * ox + oz * oz)
+		if d < best then
+			local ya, yb = a[3] + fix(a[1], a[2]), b[3] + fix(b[1], b[2])
+			best, h = d, ya + (yb - ya) * t + ((a[4] + b[4]) / 2) * ((oz * dx - ox * dz) / len)
+		end
+	end
+	return best, h
+end
+local function flip(s) -- the same street from its other end
+	local P, F = {}, {}
+	for i = #s.p, 1, -1 do
+		local q = s.p[i]
+		table.insert(P, { q[1], q[2], q[3], -q[4] })
+	end
+	for i = #s.p - 1, 1, -1 do
+		table.insert(F, s.f[i])
+	end
+	s.p, s.f = P, F
+end
+local function lift(P, from, delta, roll) -- moves the points after `from` by delta, less and less over 60
+	local run = 0
+	for i = from + 1, #P do
+		run += math.sqrt((P[i][1] - P[i - 1][1]) ^ 2 + (P[i][2] - P[i - 1][2]) ^ 2)
+		local t = math.max(0, 1 - run / 60)
+		t = t * t * (3 - 2 * t) -- soft at both ends
+		P[i][3] += delta * t
+		P[i][4] = P[i][4] * (1 - t) + roll * t
+	end
+end
+local joined = {}
+local function start(s)
+	local P = s.p
+	local a, b = P[1], P[2]
+	for _, y in D.yards do
+		if y[6] == 3 and a[1] > y[1] - 3 and a[1] < y[3] + 3 and a[2] > y[2] - 3 and a[2] < y[4] + 3 then
+			local d = V3(a[1] - b[1], 0, a[2] - b[2]).Unit * 14
+			local top = y[5] - 0.04
+			local delta = top - a[3] - fix(a[1], a[2])
+			a[3], a[4] = a[3] + delta, 0
+			lift(P, 1, delta, 0)
+			table.insert(P, 1, { a[1] + d.X, a[2] + d.Z, top - fix(a[1] + d.X, a[2] + d.Z), 0 })
+			table.insert(s.f, 1, 0)
+			table.insert(joined, ("%s at the lookout %.2f"):format(s.id, delta))
+			return
+		end
+	end
+	local main, least
+	for _, m in D.streets do
+		if m ~= s and not m.t then
+			local d = near(m, a[1], a[2])
+			if d < m.w / 2 + 8 and (not least or d < least) then
+				main, least = m, d
+			end
+		end
+	end
+	if not main then
+		return
+	end
+	local back = V3(a[1] - b[1], 0, a[2] - b[2]).Unit
+	for d = 8, 2, -2 do -- begin further inside the main street: no gap where they meet at a slant
+		local qx, qz = a[1] + back.X * d, a[2] + back.Z * d
+		if near(main, qx, qz) < main.w / 2 - 2 then
+			table.insert(P, 1, { qx, qz, a[3], a[4] })
+			table.insert(s.f, 1, 0)
+			break
+		end
+	end
+	local new, i, along, len, out = {}, 1, 0, 0, false
+	local x, z, y, rx, rz
+	repeat
+		local p, q = P[i], P[i + 1]
+		len = math.sqrt((q[1] - p[1]) ^ 2 + (q[2] - p[2]) ^ 2)
+		local t = along / len
+		x, z, y = p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t, p[3] + (q[3] - p[3]) * t
+		rx, rz = -(q[2] - p[2]) / len, (q[1] - p[1]) / len
+		local h = s.w / 2
+		out = near(main, x + rx * h, z + rz * h) > main.w / 2 + 0.3 and near(main, x - rx * h, z - rz * h) > main.w / 2 + 0.3
+		local _, m = near(main, x, z)
+		local _, r = near(main, x + rx * 5, z + rz * 5)
+		local _, l = near(main, x - rx * 5, z - rz * 5)
+		table.insert(new, { x, z, m - 0.05 - fix(x, z), (r - l) / 10 })
+		if out then
+			break
+		end
+		along += 4
+		while along >= len and i < #P - 1 do
+			along -= len
+			i += 1
+			len = math.sqrt((P[i + 1][1] - P[i][1]) ^ 2 + (P[i + 1][2] - P[i][2]) ^ 2)
+		end
+	until #new > 14
+	local last = #new
+	local delta = new[last][3] - y
+	local F = table.create(last - 1, 0)
+	for j = i + 1, #P do
+		if j > i + 1 or math.sqrt((P[j][1] - x) ^ 2 + (P[j][2] - z) ^ 2) > 1 then
+			table.insert(new, P[j])
+			table.insert(F, s.f[j - 1])
+		end
+	end
+	lift(new, last, delta, new[last][4])
+	s.p, s.f = new, F
+	table.insert(joined, ("%s at %s %.2f"):format(s.id, main.id, delta))
+end
+for _, s in D.streets do -- a hump of more than 8 % between two pieces gets flatter
+	for _ = 1, if s.t then 0 else 2 do
+		for i = 2, #s.p - 1 do
+			local a, q, b = s.p[i - 1], s.p[i], s.p[i + 1]
+			local l1, l2 = math.sqrt((q[1] - a[1]) ^ 2 + (q[2] - a[2]) ^ 2), math.sqrt((q[1] - b[1]) ^ 2 + (q[2] - b[2]) ^ 2)
+			local ya, y, yb = a[3] + fix(a[1], a[2]), q[3] + fix(q[1], q[2]), b[3] + fix(b[1], b[2])
+			if math.abs((yb - y) / l2 - (y - ya) / l1) > 0.08 then
+				local d = (ya + (yb - ya) * l1 / (l1 + l2) - y) / 2
+				q[3] += d
+				table.insert(joined, ("hump %s (%.0f, %.0f) %.2f"):format(s.id, q[1], q[2], d))
+			end
+		end
+	end
+end
+for _, s in D.streets do
+	if s.e[1] == 0 then
+		start(s)
+	end
+	if s.e[2] == 0 then
+		flip(s)
+		start(s)
+		flip(s)
+	end
+end
+local function onStreet(x, z, margin) -- height of the street here, nil beside the streets
+	for _, m in D.streets do
+		if not m.t then
+			local d, h = near(m, x, z)
+			if d < m.w / 2 + margin then
+				return h
+			end
+		end
+	end
+	return nil
+end
+local function free(a, b, margin) -- the parts of a wall from a to b that stand on no street
+	local list, from = {}, nil
+	local n = math.max(1, math.ceil((b - a).Magnitude / 0.5))
+	for i = 0, n do
+		local q = a:Lerp(b, i / n)
+		if onStreet(q.X, q.Z, margin) then
+			if from and i - 1 - from > 2 then
+				table.insert(list, { a:Lerp(b, from / n), a:Lerp(b, (i - 1) / n) })
+			end
+			from = nil
+		else
+			from = from or i
+		end
+	end
+	if from and n - from > (if from == 0 then 0 else 2) then
+		table.insert(list, { a:Lerp(b, from / n), b })
+	end
+	return list
+end
+
 -- 2. The surface. Heights on a grid of 8 (two letters each), D.ok = runs of columns that may change
 local text = store.MapV2Data:WaitForChild("KitaHeights").Value
 local X0, Z0, GN, GM, LOW, SPAN = table.unpack(D.grid)
@@ -289,7 +458,7 @@ end
 for _, t in D.steps do
 	local h = V3(t[5], 0, t[6]) * (t[4] / 2 + 1)
 	local at = V3(t[1], t[3], t[2])
-	under(at - h, at + h, t[7] / 2 + 1, 1.3, 0.8)
+	under(at - h, at + h, t[7] / 2 + 1, 2.2, 0.8)
 end
 for _, y in D.yards do
 	columns(y[1], y[2], y[3] - 0.1, y[4] - 0.1, function(k)
@@ -388,8 +557,8 @@ end
 local function clear(cf, w, len, top) -- ground that would come up through a slab goes
 	for _, deeper in { 0, 2, 4 } do
 		local high = false
-		for _, u in { -0.48, -0.24, 0, 0.24, 0.48 } do
-			for _, v in { -0.48, -0.24, 0, 0.24, 0.48 } do
+		for u = -0.48, 0.481, 0.12 do
+			for v = -0.48, 0.481, 0.12 do
 				local q = cf * V3(u * w, 0, v * len)
 				high = high or land(q.X, q.Z) > q.Y - 0.05
 			end
@@ -397,7 +566,7 @@ local function clear(cf, w, len, top) -- ground that would come up through a sla
 		if not high then
 			return
 		end
-		air(cf * CFrame.new(0, (top or 9) / 2 - 2 - deeper / 2, 0), V3(w - 1, (top or 9) + deeper, len))
+		air(cf * CFrame.new(0, (top or 9) / 2 - 2 - deeper / 2, 0), V3(w + 1, (top or 9) + deeper, len))
 		if deeper < 4 then
 			task.wait()
 		end
@@ -455,9 +624,7 @@ for _, s in D.streets do
 		local cf = CFrame.lookAt((a + b) / 2, b) * CFrame.Angles(0, 0, roll)
 		local mid = (a.X + b.X) / 2
 		local covered = s.t and mid > D.gates[1][1] - 8 and mid < D.gates[2][1] + 8
-		if not covered then -- there the hill lies on top
-			clear(cf, w, len)
-		end
+		clear(cf, if s.t then w + 4 else w, len, if covered then 6 else nil) -- tunnel road: into the walls, no earth through the bricks; the hill above stays
 		for _, p in workspace:GetPartBoundsInBox(cf * CFrame.new(0, 4, 0), V3(w - 1, 5, len), others) do
 			local lamp = p:FindFirstAncestor("Streetlight_Single")
 			if lamp and not lamp:IsDescendantOf(removed) then
@@ -492,15 +659,53 @@ for _, s in D.streets do
 	end
 	task.wait()
 end
+for _, p in root:GetChildren() do -- a slope beside one street must not lie on the next
+	if p.Name == "LaneShoulder" then
+		for _, u in { -0.45, -0.15, 0.15, 0.45 } do
+			for _, v in { -0.45, 0, 0.45 } do
+				local q = p.CFrame * V3(u * p.Size.X, 0.5, v * p.Size.Z)
+				local h = p.Parent and onStreet(q.X, q.Z, -0.5)
+				if h and q.Y > h then
+					p:Destroy()
+				end
+			end
+		end
+	end
+end
 
 -- 4. Stairs
 for _, t in D.steps do
 	local at = V3(t[1], t[3], t[2])
-	part("Step", V3(t[7], 2.4, t[4] + 0.5), CFrame.lookAt(at, at + V3(t[5], 0, t[6])) * CFrame.new(0, -1.2, 0), STEP, M.Slate)
+	local cf = CFrame.lookAt(at, at + V3(t[5], 0, t[6]))
+	clear(cf, t[7] + 1, t[4], 6)
+	part("Step", V3(t[7], 2.4, t[4] + 0.5), cf * CFrame.new(0, -1.2, 0), STEP, M.Slate)
+end
+task.wait(1) -- the ground dug for the stairs
+local mine = RaycastParams.new()
+mine.FilterType, mine.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { root, workspace.Terrain }
+for _, t in D.steps do -- where one flight meets another the rise can be too high to walk: half a step more
+	for _, u in { -1, 1 } do
+		local dir = V3(t[5], 0, t[6]) * u
+		local edge = V3(t[1], t[3], t[2]) + dir * (t[4] / 2)
+		local q = edge + dir
+		local hit = workspace:Raycast(q + up * 6, up * -9.5, mine)
+		local rise = if hit and hit.Instance.Name == "Step" then hit.Position.Y - t[3] else 0
+		if rise > 1.35 and rise < 3 then
+			local at = edge - dir + up * (rise / 2 - 1.2)
+			part("Step", V3(t[7], 2.4, 2), CFrame.lookAt(at, at + dir), STEP, M.Slate)
+			table.insert(joined, ("half step (%.0f, %.0f)"):format(at.X, at.Z))
+		elseif hit and hit.Instance == workspace.Terrain and t[3] - hit.Position.Y > 1.35 and t[3] - hit.Position.Y < 3 then -- the same down to the pavement
+			local at = V3(q.X, (t[3] + hit.Position.Y) / 2 - 1.2, q.Z)
+			part("Step", V3(t[7], 2.4, 2), CFrame.lookAt(at, at + dir), STEP, M.Slate)
+			table.insert(joined, ("half step (%.0f, %.0f)"):format(at.X, at.Z))
+		end
+	end
 end
 for _, q in D.walls do
-	local a, b = V3(q[1], q[3] + 1.5, q[2]), V3(q[4], q[6] + 1.5, q[5])
-	part("StairWall", V3(1.2, 4.6, (b - a).Magnitude + 0.3), CFrame.lookAt((a + b) / 2, b) * CFrame.new(0, -2.3, 0), STONE, M.Slate)
+	for _, k in free(V3(q[1], q[3] + 1.5, q[2]), V3(q[4], q[6] + 1.5, q[5]), 0.8) do
+		local a, b = k[1], k[2]
+		part("StairWall", V3(1.2, 4.6, (b - a).Magnitude + 0.3), CFrame.lookAt((a + b) / 2, b) * CFrame.new(0, -2.3, 0), STONE, M.Slate)
+	end
 end
 for _, q in D.bollards do
 	cylinder("Bollard", 1.2, 3.2, V3(q[1], ground(q[1], q[2]) - 0.2, q[2]), STONE, M.Slate)
@@ -515,7 +720,9 @@ for i, t in D.tunnel do
 			part("TunnelWall", V3(4, 24, len + 0.1), cf * CFrame.new(u, 9.5, 0), BRICK, M.Brick)
 			part("TunnelFoot", V3(0.5, 2.6, len + 0.1), cf * CFrame.new(u - math.sign(u) * 2.1, 1.2, 0), STONE, M.Slate, GHOST)
 		end
-		part("TunnelRoof", V3(36, 3, len + 0.1), cf * CFrame.new(0, 20.5, 0), BRICK, M.Brick)
+		local first, last = D.tunnel[i - 1][7] ~= 1, D.tunnel[i + 1][7] ~= 1 -- there it goes on into the gate
+		local more = if first or last then 4 else 0
+		part("TunnelRoof", V3(36, 4.5, len + 0.1 + more), cf * CFrame.new(0, 19.75, if first then 2 elseif last then -2 else 0), BRICK, M.Brick) -- no earth through the ceiling
 		for _, u in { -1, 1 } do -- slanted corners: it looks vaulted
 			part("TunnelRoof", V3(8, 1, len + 0.1), cf * CFrame.new(u * 11.6, 16.8, 0) * CFrame.Angles(0, 0, math.rad(-45 * u)), BRICK, M.Brick)
 		end
@@ -553,12 +760,14 @@ for _, y in D.yards do
 	end
 end
 for _, q in D.rail do
-	local a, b = V3(q[1], q[5], q[2]), V3(q[3], q[5], q[4])
-	local cf, len = CFrame.lookAt((a + b) / 2, b), (b - a).Magnitude
-	part("LookoutWall", V3(1.6, 4.2, len + 1.6), cf * CFrame.new(0, 0.6, 0), STONE, M.Slate)
-	part("LookoutRail", V3(0.5, 0.5, len), cf * CFrame.new(0, 4.2, 0), WOOD, M.Wood)
-	for _, v in { -0.5, 0, 0.5 } do
-		part("LookoutPost", V3(0.6, 1.6, 0.6), cf * CFrame.new(0, 3.3, v * (len - 0.6)), WOOD, M.Wood)
+	for _, k in free(V3(q[1], q[5], q[2]), V3(q[3], q[5], q[4]), 1) do -- open where the hill road comes in
+		local a, b = k[1], k[2]
+		local cf, len = CFrame.lookAt((a + b) / 2, b), (b - a).Magnitude
+		part("LookoutWall", V3(1.6, 4.2, len + 0.8), cf * CFrame.new(0, 0.6, 0), STONE, M.Slate)
+		part("LookoutRail", V3(0.5, 0.5, len), cf * CFrame.new(0, 4.2, 0), WOOD, M.Wood)
+		for _, v in { -0.5, 0, 0.5 } do
+			part("LookoutPost", V3(0.6, 1.6, 0.6), cf * CFrame.new(0, 3.3, v * (len - 0.6)), WOOD, M.Wood)
+		end
 	end
 end
 for _, q in D.bays do
@@ -609,7 +818,22 @@ end
 local lamps, posts = 0, 0
 for _, l in D.lamps do
 	local yard = l[1] > D.yards[1][1] - 1 and l[1] < D.yards[4][3] + 1 and l[2] > D.yards[1][2] - 1 and l[2] < D.yards[4][4] + 1
-	if place("Kiri_Lamp_DoubleArm", CFrame.new(l[1], if yard then D.yards[1][5] else land(l[1], l[2]) - 0.1, l[2]) * CFrame.Angles(0, math.rad(l[3]), 0)) then
+	local x, z = l[1], l[2]
+	local r = 0
+	while onStreet(x, z, if r == 0 then 1.5 else 5) and r < 30 do -- a lamp in a mouth moves to the nearest free place
+		r += 1
+		for k = 0, 15 do
+			local px, pz = l[1] + math.cos(k * math.pi / 8) * r, l[2] + math.sin(k * math.pi / 8) * r
+			if not onStreet(px, pz, 5) and (not yard or px > D.yards[1][1] + 2 and pz > D.yards[1][2] + 2) then
+				x, z = px, pz
+				break
+			end
+		end
+	end
+	if r > 0 then
+		table.insert(joined, ("lamp (%.0f, %.0f) to (%.0f, %.0f)"):format(l[1], l[2], x, z))
+	end
+	if place("Kiri_Lamp_DoubleArm", CFrame.new(x, if yard then D.yards[1][5] else land(x, z) - 0.1, z) * CFrame.Angles(0, math.rad(l[3]), 0)) then
 		lamps += 1
 	end
 end
@@ -617,6 +841,10 @@ for i, q in D.posts do
 	local m = place("Kita_LanternPost", CFrame.new(q[1], q[3], q[2]) * CFrame.Angles(0, math.rad(q[4]), 0))
 	if m then
 		posts += 1
+		local gap = q[3] - land(q[1], q[2])
+		if gap > 0.4 and gap < 8 then -- half beside the slab: a stone foot down to the ground
+			part("PostFoot", V3(2.4, gap + 0.5, 2.4), CFrame.new(q[1], q[3] - (gap + 0.5) / 2 - 0.02, q[2]) * CFrame.Angles(0, math.rad(q[4]), 0), STONE, M.Slate)
+		end
 		if i % 3 == 0 then -- not every one: phones
 			local p = part("PostLight", V3(0.4, 0.4, 0.4), CFrame.new(q[1], q[3] + 7, q[2]), WARM, M.Neon, { CanCollide = false, CanQuery = false, Transparency = 1 }, m)
 			light(p, 22, 0.8, nil, rgb(255, 186, 112))
@@ -632,7 +860,7 @@ local function join(t)
 	table.sort(list)
 	return if #list > 0 then table.concat(list, "; ") else "none"
 end
-local msg = ("BuildKitaGround: %d streets, steepest %.1f %%, %d ground columns, lowered by %.1f at most, raised by %.1f; %d steps, %d tunnel pieces, %d lamps, %d lantern posts, %d plain parts; missing: %s\nends, measured minus planned height: %s\nkerbs opened: %s\nin the way of the streets: %s\nstood in the blocks before (look at these, maybe they are under the hill now): %s"):format(
-	#D.streets, steep * 100, changed, -deepest, highest, #D.steps, #D.tunnel, lamps, posts, made.parts, join(missing), join(ends), join(kerbs), join(inway), join(buried))
+local msg = ("BuildKitaGround: %d streets, steepest %.1f %%, %d ground columns, lowered by %.1f at most, raised by %.1f; %d steps, %d tunnel pieces, %d lamps, %d lantern posts, %d plain parts; missing: %s\nends, measured minus planned height: %s\njoined, moved by: %s\nkerbs opened: %s\nin the way of the streets: %s\nstood in the blocks before (look at these, maybe they are under the hill now): %s"):format(
+	#D.streets, steep * 100, changed, -deepest, highest, #D.steps, #D.tunnel, lamps, posts, made.parts, join(missing), join(ends), join(joined), join(kerbs), join(inway), join(buried))
 print(msg)
 return msg

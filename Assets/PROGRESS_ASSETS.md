@@ -3,6 +3,45 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Kita K1: hill, roads, stairs, tunnel (branch `map-v2`). **For the map Claude: changes in `BuildKitaGround.luau`, please keep**
+- **Before:** `TestSave` off (checked), the owner confirmed the save. Backup: `2026-12-27_K1_before.rbxm` (`City`; the untouched terrain is in `ServerStorage.Kita_Terrain_before`, 16 regions).
+- **Uploaded** from `props`: 3 models, 12 pictures; ids are in `ImportKitaKit.luau`. Sizes as expected.
+- **First look:** only old streets, their kerbs and the dealership D20 stood in Kita's area, nothing inside the blocks that change.
+- **Built:** 16 streets, 46,468 ground columns (up to 38.5 higher, 11.6 lower), 163 steps, 34 tunnel pieces, 81 lamps, 69 lantern posts, 2,141 plain parts, nothing missing. `TagFarHide` run again.
+- **Changed in `BuildKitaGround.luau`:**
+  1. **Lookout:** the hill road ended 0.9 (up) and 1.4 (down) below the yard, and the wall stood in both mouths. The road now runs flush into the yard; walls and rails leave the street free (`free`).
+  2. **Lanes that join a sloping street of Kita** were flat and up to 2.0 too low. They now lie in that street's surface until they have left it, then go back to their own height over 60 (`start`, `near`, `lift`). Moved: `hill_east` 2.01, `nw_2` -1.56, `ne_2` -0.65, `nw_3` -0.63, `temple_s` 0.63, `hill_north` 0.47, `temple_w` 0.29. **Steepest place is now 15.3 % (before 11.8).**
+  3. **Stairs:** grass lay on many steps, it is dug out. Three rises of 2.0 to 2.3 (foot of the lantern stairs, foot of the stair at (-1372, -110), where the third stair meets the lantern stairs) have half a step more. Stair walls stop at the streets.
+  4. **Tunnel:** earth hung through the ceiling (63 of 5,009 points), lay at the road's edge and came through the bricks of the west cutting. Road bed dug clean, roof 1.5 thicker downwards (18 clear) and run on into the gates. 0 points now.
+  5. **One lamp** of the data, (-1331, -368), stood in the hill road's mouth: lamps on a street move to the nearest free place, now (-1331, -347).
+  6. **Hump** in `hill_north` at (-1028, -559) lowered by 0.64: the jolt there went from 2.3 to 1.1.
+  7. Slopes (`LaneShoulder`) that would lie on another street go; ground is checked more closely and dug half a stud wider than the slab; lantern posts beside a slab have a stone foot.
+
+| Check | Result |
+|---|---|
+| Ground on roads, yards, steps | None on steps and yards; 18 points up to 0.4 at the very edge of six lanes |
+| Ends at old streets | Level within 0.3, one corner of `ne_1` 0.35; kerbs and rails open (15 originals in `Kita_Removed`) |
+| Hill road over the lookout at 45, both ways | PASS: jolt 1.8 and 1.9. My test driver cuts a bend and brushes the low wall |
+| Hill road faster | Crest of the lookout at 70: no take-off. At 70 to 100 my test driver leaves the road in the bends, so nothing certain about the bends at that speed |
+| Tunnel at 60, both ways | PASS: jolt 1.2 |
+| Tunnel at full speed (111 and 120) | Jolt 1.5 westwards end to end, **2.1 at the seam to `market_st` when coming in from there; left as it is** |
+| 12 lanes at 45, alley at 20 | PASS: highest jolt 1.6, no touch |
+| Stairs on foot, all flights up and down | PASS after change 3 |
+| Car at the lantern stairs, head on at 40 | Bollards stop it |
+| Lamps | 0 on by day, all on at night. Tunnel warm, not white |
+
+| Frame rate at night, Studio in front | Level 21 | Level 3 |
+|---|---|---|
+| Lookout to the west | 60 fps, 730,000 triangles | 60 |
+| Lookout to the south | 60 fps, 368,000 triangles | 60 |
+| Foot of the lantern stairs | 60 fps | 60 |
+| In the tunnel | 60 fps | 60 |
+
+- One first reading to the west at level 21 was 15 fps (Studio not in front for a moment); the repeat gave 60. Measured before changes 4, 6 and the last steps and stone feet (about 70 parts more).
+- **Not tested:** phone (comes with the houses), a person driving, other cars than Kaze, several players.
+- `TestSave` is off again (checked). Pictures: `Assets/Previews/2026-12-27_kita-k1/`.
+- **Next:** the owner saves (does not publish); then the houses of Kita (K2).
+
 ## 2026-12-27 — Phone test of "Nishi N2" (branch `map-v2`): good
 - **Result (owner):** good. `TestSave` is off again in the open place (checked); the owner still has to save it.
 

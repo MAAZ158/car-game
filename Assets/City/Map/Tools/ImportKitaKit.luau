@@ -8,26 +8,26 @@ local Assets, store = game:GetService("AssetService"), game:GetService("ServerSt
 local WHITE = Color3.new(1, 1, 1)
 local IMAGES = {
 	-- Kita_TunnelGate/Export
-	Kita_TunnelGate_Colours = 0,
-	Kita_TunnelGate_Colours_Normal = 0,
-	Kita_TunnelGate_Colours_Rough = 0,
-	Kita_TunnelGate_Colours_Metal = 0,
+	Kita_TunnelGate_Colours = 119467043558378,
+	Kita_TunnelGate_Colours_Normal = 109284443983464,
+	Kita_TunnelGate_Colours_Rough = 95276187374468,
+	Kita_TunnelGate_Colours_Metal = 110662772517793,
 	-- Kita_LanternPost/Export
-	Kita_LanternPost_Colours = 0,
-	Kita_LanternPost_Colours_Normal = 0,
-	Kita_LanternPost_Colours_Rough = 0,
-	Kita_LanternPost_Colours_Metal = 0,
+	Kita_LanternPost_Colours = 121158346736033,
+	Kita_LanternPost_Colours_Normal = 82527395862646,
+	Kita_LanternPost_Colours_Rough = 87494700737287,
+	Kita_LanternPost_Colours_Metal = 111303098357699,
 	-- Kita_RedBridge/Export
-	Kita_RedBridge_Colours = 0,
-	Kita_RedBridge_Colours_Normal = 0,
-	Kita_RedBridge_Colours_Rough = 0,
-	Kita_RedBridge_Colours_Metal = 0,
+	Kita_RedBridge_Colours = 115524305977430,
+	Kita_RedBridge_Colours_Normal = 121761426113043,
+	Kita_RedBridge_Colours_Rough = 74539367159965,
+	Kita_RedBridge_Colours_Metal = 132553047852953,
 }
 local BOX, PRECISE = Enum.CollisionFidelity.Box, Enum.CollisionFidelity.PreciseConvexDecomposition
 local MODELS = { -- file name on branch props = name in the kit; ghost = parts without collision
-	Kita_TunnelGate = { id = 0, fit = BOX, sheet = "Kita_TunnelGate_Colours", ghost = { Top = true } },
-	Kita_LanternPost = { id = 0, fit = BOX, sheet = "Kita_LanternPost_Colours" },
-	Kita_RedBridge = { id = 0, fit = PRECISE, sheet = "Kita_RedBridge_Colours" },
+	Kita_TunnelGate = { id = 122885827839767, fit = BOX, sheet = "Kita_TunnelGate_Colours", ghost = { Top = true } },
+	Kita_LanternPost = { id = 90989061720358, fit = BOX, sheet = "Kita_LanternPost_Colours" },
+	Kita_RedBridge = { id = 136806086187751, fit = PRECISE, sheet = "Kita_RedBridge_Colours" },
 }
 local NEON = { Lamps = Color3.fromRGB(255, 190, 110) }
 
