@@ -5,7 +5,7 @@ Written by the owner's map Claude, 27 Dec 2026. The owner approved the plan (`Ki
 ## Style, the same for all
 - An old quarter on a hill: stone lanes, stairs, wooden houses, small bars, a big inn. Cosy, a little old, well cared for.
 - Dark brown wood, cream plaster, blue-grey tiled roofs with wide eaves, wooden lattice, paper windows, grey stone foundations. Red only for gates, the inn and the fire tower.
-- **At night warm lantern light,** windows amber. No harsh white. **No neon outside anywhere; only the inside of the arcade is neon.**
+- **At night warm lantern light,** windows amber. No harsh white. **Neon only on the arcade, nowhere else.**
 - No lettering, logos, real companies, copies of real buildings or of buildings from films and games. Signs and lanterns are blank.
 - One shared `Kita_Sheet` for all (two woods, cream plaster, roof tiles, lattice, paper windows lit and dark, stone, brick, red paint), with emissive. Make it with the first model.
 
@@ -26,7 +26,7 @@ Sizes include the eaves. The stone walls that level the ground under a house are
 | # | Name | Wide x deep x high | Triangles at most | Notes |
 |---|---|---|---|---|
 | 4 ✔ | `Kita_Inn` | 17.36 x 15.12 x 23.24 | 10,000 | **landmark:** old inn of five wooden floors, each smaller than the one below, a balcony with red rail and a tiled eave round every floor, rows of lanterns, every window lit. Own invented design. **Real room on the ground floor:** lobby with desk, stairs, low seats. Seen from all sides |
-| 5 | `Kita_Arcade` | 15.68 x 9.52 x 4.20 | 8,000 | **real room, seen only from inside:** hidden arcade in the hill. Closed box (floor, walls, ceiling 3.36 high inside), one doorway 1.68 wide, 2.52 high in the middle of the front, with a plain grey steel door standing open (part `Door`, no collision). Dark walls, pink and cyan light lines, two rows of arcade machines with blank coloured screens, two racing seats, claw machine, counter, drinks machine. Paths at least 1.96 wide. The outside of the box is never seen: plain |
+| 5 | `Kita_Arcade` | 16.80 x 14.00 x 14.56 | 9,000 | **Changed by the owner, 27 Dec: a normal arcade on the main street, not hidden any more.** Own invented design: old three-storey timber house turned into a retro arcade. The whole ground floor is open to the street, front and **left side (corner building, seen from the front)**; pink and cyan light tubes along beams and eaves, a big arcade joystick with a glowing red ball on the roof, 11.20 high without it. **Real room downstairs:** two rows of arcade machines with blank coloured screens, two racing seats, claw machines beside the entrance, counter, drinks machine, paths at least 1.96 wide. Upper floors: big windows in the sheet with coloured light and machine outlines. Back plain |
 | 6 ✔ | `Kita_Salon` | 9.52 x 7.84 x 6.16 | 4,500 | **real room:** cosy hair salon in an old wooden house, wide window front, three chairs with round mirrors, wash basin, small sofa, plants, warm bulbs, pale pink and wood |
 | 7 ✔ | `Kita_FireTower` | 7.28 x 7.28 x 26.04 | 3,000 | old red wooden fire watch tower on four slightly leaning legs, crossed braces, closed lantern room with lit windows, tiled roof. **Can be climbed:** stairs inside the legs, at least 1.40 wide, steps at most 0.28 high, with landings; platform at 19.60 with a rail 1.12 high |
 | 8 ✔ | `Kita_BathHouse` | 16.24 x 16.80 x 21.00 | 7,000 | old public bath, 9.52 high without the chimney; curved gable over the entrance, blue-grey tiles, tall slim brick chimney at the back right. **Real room:** entrance with shoe lockers, behind it one large tiled bath with a painted hill on the wall |
@@ -46,6 +46,6 @@ Sizes include the eaves. The stone walls that level the ground under a house are
 `Kiri_ModernHouse`, `Kiri_RowHouse`, `Kiri_OldHouse`, `Kiri_Shop`, `Kiri_CornerStore`, `Kiri_Apartment`, `Kiri_TempleHall`, `Kiri_Torii`, `Kiri_Lantern_Chochin`, `Kiri_Lamp_Shrine`, `Kiri_Lamp_DoubleArm`, `Kiri_VendingMachine`, `Cart_*`, `Street_Bench_Wood`, `Road_CurveMirror`, bamboo, maple, pine, `Sakura_Tree_B` (plum garden), bushes, rocks. **Don't build these again.**
 
 ## Parts
-`Body` (collision: precise for 3 to 11 and 13; box for 1, 2, 12), `Rooms` (no collision) where it says real room, `Lamps` (Neon 255, 190, 110, no collision). `Kita_Arcade` also `Neon_Pink` and `Neon_Cyan` (Neon, no collision).
+`Body` (collision: precise for 3 to 11 and 13; box for 1, 2, 12), `Rooms` (no collision) where it says real room, `Lamps` (Neon 255, 190, 110, no collision). `Kita_Arcade` also `Neon_Pink`, `Neon_Cyan` and `Neon_Red` (Neon, no collision).
 
 Hill, roads, stairs, tunnel tube, walls, ponds, lookout car park and strings of lanterns are built by the map script.
