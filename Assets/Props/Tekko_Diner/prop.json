@@ -1,0 +1,5 @@
+{"name": "Tekko_Diner", "notes": "Tekko Yard truckers' diner: cream walls with red stripes, faded red metal roof, glass front with warm light, real room inside (booths, counter with seven stools, open kitchen), lit sign with the Japanese word for diner on a pole with a red lamp on top", "kind": "hard",
+ "size_m": [19.60, 8.40, 11.80], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "factory", "collision": "precise"}, {"name": "Rooms", "material": "rooms", "collision": "none"}, {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}],
+ "materials": {"factory": {"texture": "Tekko_Sheet.png", "colour": [1, 1, 1], "normal": 0.45, "metal": 0}, "rooms": {"texture": "Room_Sheet.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "lamp": {"colour": [1.0, 0.784, 0.49]}},
+ "triangles": 5000, "lod_triangles": null, "variants": 1, "tags": [], "approved": true}

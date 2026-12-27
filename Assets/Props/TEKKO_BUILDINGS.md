@@ -38,7 +38,7 @@ Written by the owner's map Claude, 26 Dec 2026. The owner approved the plan (`Te
 | 13 ✔ | `Tekko_ScrapCrane` | 29.40 x 16.80 x 19.00 | 1,500 | 1 | yellow gantry crane, round magnet holding a wreck; 12.00 free between the legs |
 | 14 ✔ | `Tekko_Crusher` | 9.52 x 6.16 x 10.64 | 1,000 | 1 | yellow hydraulic car press with hazard stripes |
 | 15 ✔ | `Tekko_CarStack` | 4.76 x 2.52 x 2.60 / 3.90 / 5.20 / 1.90 | 1,500 each | 100 | wrecked cars, invented models without wheels or glass: `_V1` two, `_V2` three, `_V3` four on top of each other, `_V4` one pressed cube 2.52 wide |
-| 16 | `Tekko_Diner` | 19.60 x 8.40 x 5.32 | 5,000 | 1 | **real room:** truckers' diner, counter, stools, booths; glass front, faded red roof, blank lit sign on a pole at one end inside the footprint, up to 11.80 high |
+| 16 ✔ | `Tekko_Diner` | 19.60 x 8.40 x 5.32 | 5,000 | 1 | **real room:** truckers' diner, counter, stools, booths; glass front, faded red roof, blank lit sign on a pole at one end inside the footprint, up to 11.80 high |
 | 17 ✔ | `Tekko_Truck` | 13.44 x 2.60 x 4.20 | 1,800 | 33 | parked box lorry, invented; three colour maps: red, blue, cream. Length along X |
 | 18 ✔ | `Tekko_Pylon` | 19.04 x 6.72 x 36.40 | 900 | 9 | lattice power pylon, three cross arms, no wires |
 

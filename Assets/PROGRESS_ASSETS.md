@@ -3,6 +3,16 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Tekko_Diner built (branch `props`, Maaz's Claude)
+**Done**
+- `Tekko_Diner` from `TEKKO_BUILDINGS.md` row 16 after Maaz's picture: cream walls with red stripes, faded red metal roof, glass front, real room (booths, chequered floor, counter with seven stools, open kitchen), lit sign on a pole with a red lamp.
+**Tested**
+- Factory build: RESULT PASS, 4,995 of 5,000 triangles, size exact. Looked at from all sides, from the street and from inside, by day and night in Blender. `Tekko_Sheet` and `Room_Sheet` are unchanged. Not tested in Roblox or on a phone.
+**Problems**
+- **For the owner:** the list wants a blank sign; Maaz asked for the Japanese word for "diner" on it. The fan units and the chimney stand up to 1.04 m above the 5.32 m roof, as in the picture.
+- Windows are open frames, the list has no glass part. Test at import: walk through the door (precise collision).
+**Next:** all 18 Tekko models are built.
+
 ## 2026-12-27 — Tekko_ScrapCrane built (branch `props`)
 **Done**
 - `Tekko_ScrapCrane` from `TEKKO_BUILDINGS.md` row 13 with `quick.py`, after the owner's picture. A worn yellow gantry crane: A-frame ends on concrete feet, box girders with a walkway and railing, a trolley, a lit cab, a ladder, and a round magnet holding a rusty wreck. Warm lamps, red lamps on the top corners.
