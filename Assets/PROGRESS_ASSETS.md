@@ -3,6 +3,9 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Phone test of Tekko T4 (branch `map-v2`): good
+- **Result (owner):** good. `TestSave` is off again in the open place (checked); the owner still has to save it.
+
 ## 2026-12-27 — Tekko Yard T4: north row, gas works, drift pad, east side; the district is complete (branch `map-v2`). **For the map Claude: changes in `BuildTekko.luau`, please keep; one frame rate to decide on**
 - **Before:** `TestSave` off (checked), the owner confirmed the save. Backup: `2026-12-27_T4_before.rbxm` (`City`).
 - **Data:** `MapV2Data.Tekko1` to `Tekko3` renewed.
