@@ -1,0 +1,3 @@
+Nishi_Bowling: 1970s bowling and arcade hall, cream plaster below and faded red corrugated sheet above, low gable roof, red canopy band and red columns over a glass entrance, blank sign, ribbon windows; a big plain white bowling pin on a steel frame on the roof. Real room at the front: lobby with counter, shoe shelves and arcade machines with blank screens; behind it six lanes.
+Nishi (NISHI_BUILDINGS.md row 8), used once.
+36.40 x 25.20 x 14.00 m (9.80 without the pin), at most 8,000 triangles, precise collision, shared Nishi_Sheet.

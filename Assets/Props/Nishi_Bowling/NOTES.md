@@ -1,0 +1,8 @@
+# Nishi_Bowling
+1970s bowling and arcade hall after the owner's picture (`NISHI_BUILDINGS.md` row 8). 36.40 x 25.20 x 14.00 m = 130 x 90 x 50 studs (built 36.60 x 25.00), 9.80 m to the ridge, the pin to 14.00. Front -Y, pivot at the foot. Kit `_Nishi/nishi.py`: shared `Nishi_Sheet` (Body), `Room_Sheet` (Rooms), own `Nishi_Bowling_Glass.png` for the entrance glass.
+- **Outside:** cream plaster below, faded red corrugated sheet above, low gable roof (ridge along X) with gutters. Front: glass entrance between red columns under a red canopy band with lamps, blank sign, lit ribbon window, two lower windows, louvre, two wall units. Sides: gables, two lit windows, door with lamp, meters, pipes. Back: steel stair to an upper door, two big ducts, wall units, two doors with lamps, louvres.
+- **Roof:** a big plain white bowling pin on a braced steel frame, roof units and vents.
+- **Real room:** lobby at the front with eight arcade machines (blank lit screens) facing the entrance, counter with shoe shelves, sofas; behind it six lanes with gutters, ten pins each, ball returns, benches, score screens, pinsetter hood; steel columns, ceiling with light panels.
+- **Parts:** 6,752 of 8,000 triangles. `Body` 1,996 (precise collision), `Glass` 12 (box collision, closes the entrance), `Rooms` 4,038 (no collision), `Lamps` 706 (Neon 255, 200, 125).
+- **Glow at import:** `Nishi_Sheet_Emissive` on `Body` (ribbon and side windows, door lamps) and `Room_Sheet_Emissive` on `Rooms` as `EmissiveMaskContent`, strength 0.4 by day, 1 at night. `Rooms` may be left out far away.
+- Checks passed. Not tested in Roblox.

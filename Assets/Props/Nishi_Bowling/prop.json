@@ -1,0 +1,5 @@
+{"name": "Nishi_Bowling", "notes": "Nishi 1970s bowling and arcade hall: cream plaster below, faded red corrugated sheet above, low gable roof, red canopy and columns, glass entrance, blank sign, big white bowling pin on the roof; real room: lobby with counter and arcade machines, six lanes behind", "kind": "hard",
+ "size_m": [36.40, 25.20, 14.00], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "house", "collision": "precise"}, {"name": "Glass", "material": "glass", "collision": "box"}, {"name": "Rooms", "material": "rooms", "collision": "none"}, {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}],
+ "materials": {"house": {"texture": "Nishi_Sheet.png", "colour": [1, 1, 1], "normal": 0.45, "metal": 0}, "glass": {"texture": "Nishi_Bowling_Glass.png", "alpha": true}, "rooms": {"texture": "Room_Sheet.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "lamp": {"colour": [1.0, 0.784, 0.49]}},
+ "triangles": 8000, "lod_triangles": null, "variants": 1, "tags": [], "approved": true}

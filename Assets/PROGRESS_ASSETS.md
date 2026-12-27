@@ -3,6 +3,11 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Nishi_Bowling built (branch `props`)
+**Done**
+- `Nishi_Bowling` from `NISHI_BUILDINGS.md` row 8 with the `_Nishi` kit and shared `Nishi_Sheet`, after the owner's picture. A 1970s bowling hall: cream plaster below, red corrugated sheet above, low gable roof, red canopy and columns over a glass entrance, blank sign, ribbon window, big white pin on a steel frame on the roof. Real room: lobby with arcade machines, counter, shoe shelves; six lanes with pins, ball returns, benches and score screens.
+**Tested**
+- Factory build: RESULT PASS, 6,752 of 8,000 triangles, precise collision, glass with box collision. On the way: posts for the stair railing, a stacked wall unit, a roof unit grille and four hall columns to tie the room together. One look round: machines and counter moved into the entrance view. Not tested in Roblox.
 ## 2026-12-27 — Nishi_House built (branch `props`, Maaz's Claude)
 **Done**
 - `Nishi_House` from `NISHI_BUILDINGS.md` row 3 after Maaz's picture: V1 the picture, V2 other front, three colour maps (cream, grey, brown).
