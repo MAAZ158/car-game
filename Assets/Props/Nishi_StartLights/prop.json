@@ -1,0 +1,5 @@
+{"name": "Nishi_StartLights", "notes": "Nishi drag race start light pole: steel post on a concrete foot, two columns of lamps (three amber, one green, one red), lit through on both sides, staging bulbs on two cross bars; parts Amber, Green and Red for the race script", "kind": "hard",
+ "size_m": [0.84, 0.84, 3.64], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "sheet", "collision": "box"}, {"name": "Amber", "material": "amber", "collision": "none", "neon": true}, {"name": "Green", "material": "green", "collision": "none", "neon": true}, {"name": "Red", "material": "red", "collision": "none", "neon": true}, {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}],
+ "materials": {"sheet": {"texture": "Nishi_StartLights_Colours.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "amber": {"colour": [1.0, 0.66, 0.16]}, "green": {"colour": [0.16, 0.9, 0.3]}, "red": {"colour": [1.0, 0.16, 0.12]}, "lamp": {"colour": [1.0, 0.92, 0.78]}},
+ "triangles": 500, "lod_triangles": null, "variants": 1, "tags": [], "approved": true}

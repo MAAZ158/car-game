@@ -1,0 +1,75 @@
+{
+ "prop": "Nishi_StartLights",
+ "files": [
+  "Nishi_StartLights.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Nishi_StartLights_Colours.png",
+    "NormalMap": "Nishi_StartLights_Colours_Normal.png",
+    "RoughnessMap": "Nishi_StartLights_Colours_Rough.png",
+    "MetalnessMap": "Nishi_StartLights_Colours_Metal.png"
+   }
+  },
+  "Amber": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    168,
+    41
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Green": {
+   "Material": "Neon",
+   "Color": [
+    41,
+    230,
+    76
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Red": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    41,
+    31
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  },
+  "Lamps": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    235,
+    199
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}

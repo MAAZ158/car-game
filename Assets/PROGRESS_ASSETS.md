@@ -3,6 +3,12 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Nishi_StartLights built (branch `props`)
+**Done**
+- `Nishi_StartLights` from `NISHI_BUILDINGS.md` row 12 with `quick.py`, after the owner's picture. Drag race start light pole: steel post on a concrete foot, two columns of lamps (three amber, one green, one red) that look the same from both sides, staging bulbs on two cross bars, junction box. Lamp parts `Amber`, `Green`, `Red` for the race script.
+**Tested**
+- Factory build: RESULT PASS, 500 of 500 triangles, box collision. On the way: post and staging bulbs moved up to touch the bars; the base plate went to stay within 500. Look render checked. Not tested in Roblox.
+
 ## 2026-12-27 — Nishi_UsedCars built (branch `props`)
 **Done**
 - `Nishi_UsedCars` from `NISHI_BUILDINGS.md` row 10 with the `_Nishi` kit and shared `Nishi_Sheet`, after the owner's picture. Low office of a used car lot: cream corrugated walls, glass front with double door, wide flat mustard roof edge with a blank lit band, wall units, meters, pipes. Real room: desk, chairs, cabinet, key board, sofas, coffee table, plants.
