@@ -3,8 +3,42 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Tekko Yard T4: north row, gas works, drift pad, east side; the district is complete (branch `map-v2`). **For the map Claude: changes in `BuildTekko.luau`, please keep; one frame rate to decide on**
+- **Before:** `TestSave` off (checked), the owner confirmed the save. Backup: `2026-12-27_T4_before.rbxm` (`City`).
+- **Data:** `MapV2Data.Tekko1` to `Tekko3` renewed.
+- **Built (`PARTS = { 3, 4 }`):** 113 big pieces, 86 car stacks, 162 trees (4 stood on a new lane), 191 lamps, 135 fence pieces, 2,478 plain parts. Drift floor slope 0.2 % by 0.3 %. The two lamps at the ring road's slabs are blocked as in T3.
+- **Missing:** `Tekko_ScrapCrane` and `Tekko_Diner` (neither on `props`). Their places are empty.
+- **Opened**, originals in `Tekko_Removed`: guard rails on the coast highway at x -2813 (`tekko_gas_st`) and x -2600, on the road west of the gas works at (-3165, 3410); kerbs on the loop at (-2832, 3174) and (-2600, 3186).
+- **Pale strips:** they are `Pavement` (checked beside the main street, the west road and the loop), so 1a stayed as it was.
+- **Changed in `BuildTekko.luau`:**
+  1. **Car stacks 0.55 deeper.** The model stands on a narrow dark underbody, so the lowest car hung about 0.6 over the floor. It lies on it now.
+  2. **`tekko_gas_lane`** (12 wide): from `tekko_gas_st` through the gas works, between the spheres, to the road in the west. Without it a step of 2 in the middle jolts 6.6.
+  3. **`tekko_east_lane`** (14 wide): between the two eastern halls, (-2380, 2879) to (-2297, 3062); jolt 3.6 before.
+  4. **Trees** keep off the script's own lanes, as fences and lamps do.
+
+| Check | Result |
+|---|---|
+| Weaving between the stacks at 30, Kaze steered by a script | PASS: six planned routes got through, two of them brushing a stack (jolt up to 2.4 there). Four earlier tries stopped or bumped because their routes were badly chosen |
+| Gaps between stacks | As promised: 5.3 or less (no car tries), or 12.5 and more. Between pressed cars also 9.8 |
+| Car stacks on the floor | PASS after the change |
+| Drift pad at 45 | PASS on all four lanes: jolt 1.2 to 1.7. Circles inside the ring 0.1, outside 0.8, through an opening 0.8. Fuel stop 0.4 |
+| `tekko_gas_st` at 45 | PASS: jolt 0.4, flush within 0.08 at both ends |
+| Gas works and east side at 30 | PASS on the new lanes: 0.9 and 1.3 at most, nothing touched |
+| North row at 30 | Good along the halls (jolt 0.8); the script ended against guard rails and a tree on badly chosen routes |
+| South yards (z above 3690) | A guard rail runs along the whole coast highway there, so no car gets in. Inside one step jolts 4.9; no lane added |
+| Pale strips | PASS: gone by day and by night |
+| Around the district | Terrain north, south, east and west of it and at D12 is the same as before. **Beside D13 the data puts grass where Pavement was, up to the plot's edge**; the dealership itself is untouched |
+| Frame rate at night, drift pad | 60 at level 3; 53 and 56 at level 21 |
+| Frame rate at night, main street | **Looking east 45 at level 21, below 50.** Looking west 60. Level 3 not reliable: 50 once, then Studio slowed itself to 15 after losing focus |
+| Lamps | PASS: all 777 lamp pieces off by day, on at night |
+
+- **What costs most in that view** (each group hidden in turn; 1.9 million triangles): **Ginmon 565,000**, Zelkova trees 304,000, lorries 43,000, street lamps 21,000, columns, workshops and junction props 17,000 each. In T2 this street had 418,000 triangles, from another spot. Nothing changed, as the task says.
+- **Not tested:** phone, a person driving, more than one player. The drift pad and scrapyard were driven before the last two rebuilds, which didn't change them.
+- **Previews:** `Assets/Previews/2026-12-27_tekko-t4/` 01–08.
+- **Next:** phone test; `TestSave` is on in the open place for it, checked in a playtest after the last build ($10,000,000, 18 cars).
+
 ## 2026-12-27 — Phone test of Tekko T3 (branch `map-v2`): good
-- **Result (owner):** good. `TestSave` is off again in the open place (checked); the owner still has to save it.
+- **Result (owner):** good. `TestSave` is off again in the open place (checked); the owner has saved it.
 
 ## 2026-12-27 — Tekko Yard T3: scrapyard, power station, west coast (branch `map-v2`). **For the map Claude: changes in `BuildTekko.luau`, please keep**
 - **Before:** `TestSave` off (checked), the owner confirmed the save. Backup: `2026-12-27_T3_before.rbxm` (`City`).

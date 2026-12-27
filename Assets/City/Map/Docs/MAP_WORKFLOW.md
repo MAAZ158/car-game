@@ -263,6 +263,7 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 | Tekko Yard T1 | `tekko.json` | Steelworks you can drive through, furnace, chimneys, steel yard, freight train (`ImportTekkoKit.luau`, then `BuildTekko.luau` with `PARTS = { 1 }`; kit in `ServerStorage.TekkoKit`) | hall, crossing, smoke, lamps pass; 60 fps at level 3 and 21; phone test good |
 | Tekko Yard T2 | `tekko.json` | Refinery, oil tanks, truck depot with workshop, lorry park with fuel stop, pipelines over the main street (`BuildTekko.luau` with `PARTS = { 1, 2 }`) | main street, lanes, workshop, lorries, lamps pass; 60 fps at level 3 and 21; tight between the eastern tanks; phone test good |
 | Tekko Yard T3 | `tekko.json` | Scrapyard on one smooth slab with six openings, power station with cooling towers, west works and coast tanks (`BuildTekko.luau` with `PARTS = { 3 }`); one oil tank less in part 2 | lanes, openings, towers, lamps pass; 60 fps at level 3 and 21; `Tekko_ScrapCrane` still missing; phone test good |
+| Tekko Yard T4 | `tekko.json` | North row, gas works, drift pad on a smooth slab, east side; pale strips gone (`BuildTekko.luau` with `PARTS = { 3, 4 }`). District complete except `Tekko_ScrapCrane` and `Tekko_Diner` | drift pad, scrapyard, lanes, lamps pass; 45 fps at level 21 on the main street looking east; phone test open |
 
 ### M4b results
 Data v5.4: two temple courts (`M001`, `M011`) on level terraces, and `M008`'s shortcut now clear of D36's pad. 131,706 parts. The court wall stood

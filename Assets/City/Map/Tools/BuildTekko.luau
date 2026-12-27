@@ -636,7 +636,7 @@ function BUILD.Mast(x, z, a)
 end
 local function lying(kind, names, len)
 	BUILD[kind] = function(x, z, a)
-		place(names[rng:NextInteger(1, #names)], tiltAt(x, z, a, len) * CFrame.new(0, -0.05, 0))
+		place(names[rng:NextInteger(1, #names)], tiltAt(x, z, a, len) * CFrame.new(0, -0.6, 0)) -- the narrow underbody goes into the floor, so that the lowest car lies on it
 	end
 end
 lying("Stack", { "Tekko_CarStack_V1", "Tekko_CarStack_V2", "Tekko_CarStack_V2", "Tekko_CarStack_V3" }, 14)
@@ -826,6 +826,8 @@ local YARD_LANES = {
 	{ 4, "tekko_drift_w2", 24, { { -2748, 3530 }, { -2780.5, 3531 } } },
 	{ 4, "tekko_drift_n", 24, { { -2600, 3288 }, { -2601, 3240 }, { -2600, 3188 } } },
 	{ 4, "tekko_drift_s", 24, { { -2600, 3544 }, { -2600, 3600 } } },
+	{ 4, "tekko_gas_lane", 12, { { -2849.6, 3352 }, { -2925, 3354 }, { -2995, 3362 }, { -3040, 3376 }, { -3069, 3384 }, { -3096, 3394 }, { -3120, 3408 }, { -3163, 3410 } } }, -- through the gas works, between the spheres
+	{ 4, "tekko_east_lane", 14, { { -2380, 2879 }, { -2322, 2879 }, { -2304, 2886 }, { -2297, 2906 }, { -2297, 2940 }, { -2297, 3062 } } }, -- between the two eastern halls, over the step of 2
 }
 for _, list in { D.streets, YARD_LANES } do
 	for _, s in list do
@@ -862,7 +864,8 @@ local function onLane(a, b) -- does the line from a to b cross one of our own st
 	return false
 end
 for _, q in D.items do
-	if wanted[q[1]] and BUILD[q[2]] then
+	local at = Vector3.new(q[3], ground(q[3], q[4]), q[4])
+	if wanted[q[1]] and BUILD[q[2]] and not (q[2] == "Tree" and (onLane(at - Vector3.xAxis * 3, at + Vector3.xAxis * 3) or onLane(at - Vector3.zAxis * 3, at + Vector3.zAxis * 3))) then
 		BUILD[q[2]](q[3], q[4], q[5])
 		count[q[2]] = (count[q[2]] or 0) + 1
 	end
