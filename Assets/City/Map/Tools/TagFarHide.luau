@@ -25,7 +25,7 @@ local function tag(m, limit, group)
 	end
 end
 for _, m in workspace.City:GetDescendants() do
-	if m:IsA("Model") and (m.Name == "Zelkova_Tree_V3" or m.Name == "Gin_Tree") then
+	if m:IsA("Model") and (m.Name == "Zelkova_Tree_V3" or m.Name == "Gin_Tree" or ((m.Name == "Maple_Tree" or m.Name == "Pine_Tree") and m:FindFirstAncestor("Nishi") ~= nil)) then
 		tag(m, TREE, "trees")
 	end
 end
