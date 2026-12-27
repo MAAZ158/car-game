@@ -3,6 +3,17 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Kita_BathHouse built (branch `props`, Maaz's Claude)
+**Done**
+- `Kita_BathHouse` from `KITA_BUILDINGS.md` row 8 after Maaz's picture: old public bath with curved gable over the entrance, tall brick chimney and a real bath room (lockers, nine washing places, two tiled baths, painted hill). After the first look Maaz asked for more light at night: 12 paper lanterns and lit amber windows.
+- `Kita_Sheet`: two new cells. The copies in `Kita_Inn`, `Kita_Salon` and `Kita_FireTower` are updated; they use none of them. New own room sheet `Kita_Bath_Sheet`.
+**Tested**
+- Factory build: RESULT PASS, 6,987 of 7,000 triangles, size exact. Looked at from all sides, from the street and in the room in Blender, by day and night. `Kita_Inn`, `Kita_Salon` and `Kita_FireTower` rebuilt: RESULT PASS, only the new cells differ. Not tested in Roblox or on a phone.
+**Problems**
+- **For the owner** (in `ASK_BEFORE_IMPORT.md`): the light on walls and ground in the night pictures comes from point lights that must be placed by hand at import; one extra sheet.
+- The owner's Kita models were not touched: their sheet copies lack the two new cells but use none of them.
+**Next:** the next Kita model, when Maaz sends the picture.
+
 ## 2026-12-27 — Kita_LanternPost built (branch `props`)
 **Done**
 - `Kita_LanternPost` from `KITA_BUILDINGS.md` row 12 after the owner's picture: dark wooden post on a stone foot, square paper lantern, tiny tiled gable roof. `quick.py`, own colour sheet.

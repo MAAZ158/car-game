@@ -1,0 +1,5 @@
+{"name": "Kita_BathHouse", "notes": "Old public bath: plaster and timber walls, blue-grey tiled hip-and-gable roof with a front gable, curved gable over the entrance, tall brick chimney, lean-tos at the back; real room with shoe lockers, clothes lockers, two tiled baths, painted hill, nine washing places", "kind": "hard",
+ "size_m": [16.24, 16.80, 21.00], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "house", "collision": "precise"}, {"name": "Rooms", "material": "room", "collision": "none"}, {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}],
+ "materials": {"house": {"texture": "Kita_Sheet.png", "colour": [1, 1, 1], "normal": 0.45, "metal": 0}, "room": {"texture": "Kita_Bath_Sheet.png", "colour": [1, 1, 1], "normal": 0.35, "metal": 0}, "lamp": {"colour": [1.0, 0.745, 0.431]}},
+ "triangles": 7000, "lod_triangles": null, "variants": 1, "tags": [], "approved": true}
