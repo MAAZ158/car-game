@@ -1,0 +1,5 @@
+{"name": "Kita_FireTower", "notes": "Old red wooden fire watch tower: four leaning legs with crossed braces, brown stairs with landings inside, gallery with rail, closed lantern room with lit windows, bronze bell, tiled roof with turned-up corners", "kind": "hard",
+ "size_m": [7.28, 7.28, 26.04], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "tower", "collision": "precise"}, {"name": "Stairs", "material": "tower", "collision": "precise"}],
+ "materials": {"tower": {"texture": "Kita_Sheet.png", "colour": [1, 1, 1], "normal": 0.45, "metal": 0}},
+ "triangles": 3000, "lod_triangles": null, "variants": 1, "tags": [], "approved": true}

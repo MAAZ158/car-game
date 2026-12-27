@@ -3,6 +3,17 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Kita_FireTower built (branch `props`, Maaz's Claude)
+**Done**
+- `Kita_FireTower` from `KITA_BUILDINGS.md` row 7 after Maaz's picture: red wooden tower on four leaning legs, crossed braces, stairs with landings inside, gallery with rail, closed room with lit windows, bell, tiled roof. Can be climbed through a hatch behind the room.
+- `Kita_Sheet`: three new cells and a row of weathered red paint. The copies in `Kita_Inn` and `Kita_Salon` are updated; they use none of them.
+**Tested**
+- Factory build: RESULT PASS, 2,990 of 3,000 triangles, size exact. A check in `build.py` walks the whole climb: 1.40 m wide steps, at least 2.80 m headroom. Looked at from all sides, from the street and on the stairs in Blender, by day and night. `Kita_Inn` and `Kita_Salon` rebuilt: RESULT PASS, only the new cells differ. Not tested in Roblox or on a phone.
+**Problems**
+- **For the owner** (in `ASK_BEFORE_IMPORT.md`): the second part `Stairs`, the hatch, and one test climb.
+- `Kita_House` was pushed meanwhile and not touched: its sheet copies (also Honey and Cream) lack the new cells but it uses none of them. For the shared plain `Kita_Sheet` upload the newest copy.
+**Next:** the next Kita model, when Maaz sends the picture.
+
 ## 2026-12-27 — Kita_House built (branch `props`)
 **Done**
 - `Kita_House` from `KITA_BUILDINGS.md` row 1 after the owner's picture: two-storey wooden town house, timber frame on cream plaster, lattice and paper front, small tiled roof over the ground floor, tiled gable roof, lantern, bench. V2 other front. `_Kita` kit, shared `Kita_Sheet`; versions `Kita_Sheet_Honey` and `Kita_Sheet_Cream` made in its `build.py`.

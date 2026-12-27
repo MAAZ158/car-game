@@ -1,0 +1,48 @@
+{
+ "prop": "Kita_FireTower",
+ "files": [
+  "Kita_FireTower.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "PreciseConvexDecomposition",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Kita_Sheet.png",
+    "NormalMap": "Kita_Sheet_Normal.png",
+    "RoughnessMap": "Kita_Sheet_Rough.png",
+    "MetalnessMap": "Kita_Sheet_Metal.png"
+   }
+  },
+  "Stairs": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "PreciseConvexDecomposition",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Kita_Sheet.png",
+    "NormalMap": "Kita_Sheet_Normal.png",
+    "RoughnessMap": "Kita_Sheet_Rough.png",
+    "MetalnessMap": "Kita_Sheet_Metal.png"
+   }
+  }
+ }
+}
