@@ -3,6 +3,17 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Nishi_Garage_B built, shared Nishi_Sheet (branch `props`, Maaz's Claude)
+**Done**
+- `Nishi_Garage_B` after Maaz's picture: second design of the tuning garage (`NISHI_BUILDINGS.md` row 1), three colour maps. Both garages were built at the same time; the owner's `Nishi_Garage` is not changed.
+- The shared `Nishi_Sheet` for all Nishi models, made by `_Nishi/nishi.py`.
+**Tested**
+- Factory build: RESULT PASS, 4,210 of 4,500 triangles, size exact. Looked at from all sides, from the street and from inside, by day and night in Blender, teal and ochre from two views. Not tested in Roblox or on a phone.
+**Problems**
+- **For the owner** (in `ASK_BEFORE_IMPORT.md`): which garage, or both? And which Nishi models do you make next, so nothing is built twice?
+- `Nishi_Garage` and `Nishi_Danchi` still have their own textures; they could now use `Nishi_Sheet`.
+**Next:** the next Nishi model, when Maaz sends the picture.
+
 ## 2026-12-27 — Nishi_Danchi built (branch `props`)
 **Done**
 - `Nishi_Danchi` from `NISHI_BUILDINGS.md` row 4 with `quick.py`, after the owner's picture. A long old apartment block: five floors, balconies with railings along the whole front (laundry, plants, wall units), window strips at the back, three stairwell towers, two water tanks and a pump hut on the roof, a quarter of the windows lit.

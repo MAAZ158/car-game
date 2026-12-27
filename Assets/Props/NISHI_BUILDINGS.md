@@ -16,7 +16,7 @@ Written by the owner's map Claude, 27 Dec 2026. The owner approved the plan (`Ni
 ### First batch: used most
 | # | Name | Wide x deep x high | Triangles at most | Used about | Notes |
 |---|---|---|---|---|---|
-| 1 ✔ | `Nishi_Garage` | 12.60 x 9.80 x 6.72 | 4,500 | 20 | **real room:** tuning garage, two open doors 4.20 wide, 3.64 high in the front, free floor for one car behind each door, car lift, tool wall, engine on a stand, tyres. Corrugated walls, flat gable roof. Three colour maps: rust red, teal, ochre |
+| 1 ✔ | `Nishi_Garage` | 12.60 x 9.80 x 6.72 | 4,500 | 20 | **real room:** tuning garage, two open doors 4.20 wide, 3.64 high in the front, free floor for one car behind each door, car lift, tool wall, engine on a stand, tyres. Corrugated walls, flat gable roof. Three colour maps: rust red, teal, ochre. Second design: `Nishi_Garage_B`, with the shared `Nishi_Sheet` |
 | 2 | `Nishi_Factory` | 16.80 x 8.40 x 8.12 | 1,800 | 25 | small two-storey workshop, closed roller door, office windows above, outside stairs at one end, wall units, pipe. Three colour maps: grey, grey-green, cream |
 | 3 | `Nishi_House` | 6.16 x 8.96 x 9.24 | 1,200 | 45 | narrow three-floor Tokyo house, garage space for one small car at the bottom, balcony, wall unit. `_V2` other front, same size. Three colour maps: cream, grey, brown |
 | 4 ✔ | `Nishi_Danchi` | 47.60 x 9.80 x 16.80 | 5,000 | 4 | long old apartment block, five floors, balconies along the whole front (some with laundry, plants), three stairwells at the back, water tanks on the roof |
