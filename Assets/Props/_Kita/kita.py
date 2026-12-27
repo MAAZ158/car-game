@@ -44,7 +44,19 @@ def kita_sheet():
     for key, c in (("lantern", (.965, .895, .745)), ("lantern_red", (.80, .20, .13))): m = (.80+.20*np.sin(pi*v))*np.where(y % 4 == 0, .84, 1); s.flat(key, None, .8, 0, np.where(e, .04, m), 32, np.where(e[..., None], C((.14, .115, .10)), C(c)*m[..., None]))
     k = (.62+.46*np.exp(-((v-.55)/.42)**2))*(.90+.10*np.sin(pi*x/31)); s.flat("in_wall", None, .9, 0, np.clip(k*.62, 0, 1), 32, C((.835, .640, .400))*k[..., None])      # lamp-lit plaster of a room
     a = grain(48, (.330, .240, .175), 161)[:32, :32]; q = np.hypot(x-15.5, y-15.5); a = np.where((np.abs(q-11) < 1.6)[..., None], a*.55, a); s.flat("carving", None, .8, 0, .05, 32, np.where((q < 4)[..., None], a*1.5, a))
-    assert s.y >= 128, "Kita_Sheet: strips reach the flat cells (%d)" % s.y; s.n = 16; s.write(.45); return s      # 4 rows of 32 cells, most still free
+    # ---- since Kita_Salon: windows of lived-in houses (one sash each, the second sash = the same cell mirrored), plants, wall units
+    y, x = np.mgrid[0:32, 0:32]; v = y/31; fr = (x < 2) | (y < 2) | (y > 29) | (x > 30); bar = fr | (np.abs(x-20) < 1) | (np.abs(y-21) < 1); cur = x < 11; fold = (.80+.18*np.sin(x*1.9))[..., None]; warm = C((1., .760, .440))*(.64+.36*np.exp(-((v-.60)/.42)**2-((x-22)/18)**2))[..., None]; dark = C((.250, .285, .285))*(.75+.45*np.clip((x+y)/62, 0, 1))[..., None]; oak = C((.300, .220, .160))
+    def cell(key, c, e, b=fr): s.flat(key, None, .35, 0, np.where(b, .05, e), 32, np.where(b[..., None], oak, np.clip(c, 0, 1)))
+    cell("sash_lit", np.where(cur[..., None], C((.90, .84, .74))*fold, warm), np.where(cur, .40, .90), bar); cell("sash_curtain", np.where(cur[..., None], C((.80, .77, .70))*fold, dark), np.where(cur, .12, .06)); cell("sash_dark", dark, .06)
+    b = fr | (x % 5 < 2); cell("sash_bars", dark*.9, .06, b); cell("sash_bars_lit", warm*.92, .85, b)
+    k = (.80+.24*np.exp(-((v-.55)/.45)**2))*(.96+.04*np.sin(x*.7)); s.flat("in_pink", None, .9, 0, np.clip(k*.50, 0, 1), 32, C((.930, .690, .640))*k[..., None])      # lamp-lit pink wall
+    s.flat("mirror", None, .1, .1, .42, 32, C((.800, .770, .790))*(.80+.22*np.clip((x*.6+y)/50, 0, 1)+.08*(np.abs(x+y*.7-30) < 4))[..., None])
+    q = np.hypot(x-12, y-15.5); a = np.where((q < 10.5)[..., None], C((.23, .235, .23))*(1+.5*(np.abs(q % 3-1.5) < .6))[..., None], C((.800, .785, .735))*(.96+.04*v)[..., None]); a = np.where((q < 2.5)[..., None], C((.70, .69, .65)), a); s.flat("fan", None, .55, 0, .05, 32, np.where(((x == 25) | (y < 1))[..., None], a*.7, a))
+    for k, c, r, g in (("unit", (206, 201, 188), .55, .05), ("terracotta", (172, 98, 66), .9, .05), ("potwhite", (214, 208, 196), .7, .05), ("leafa", (74, 112, 58), .9, .06), ("leafb", (104, 142, 74), .9, .06), ("signboard", (198, 148, 98), .75, .45)): s.flat(k, c, r, 0, g, 32)
+    a = C((.625, .620, .575))*(.86+.16*n(32, 90, 5, 171)[:, :32]+.10*np.random.RandomState(12).rand(32, 32))[..., None]; s.flat("cement", None, .95, 0, .04, 32, a)
+    H = 32; y, x = X(H); q = np.random.RandomState(13).rand(3, 64)[:, x[0]//16]; w = C((.455, .350, .265))*(.82+.28*q[0]+.16*n(H, 512, 3, 181)-.12*np.clip(1-y/H*2.2, 0, 1)*n(H, 40, 2, 182))[..., None]; w = mix(w, (.500, .335, .250), np.clip(q[1]*1.6-1.10, 0, .4)); w = mix(w, (.420, .385, .340), np.clip(q[2]*1.6-1.05, 0, .5)); j = x % 16 < 1.5      # upright weathered boards .16 m wide, one storey high: the fourth row of cells
+    u = np.s_[96:128]; s.px[u] = np.where(j[..., None], w*.55, w); s.r[u] = .85; s.h[u] = np.where(j, .15, .6); s.e[u] = .05; REG["siding"] = (s.name, 0, 96, G, 32, 10.24); assert s.n <= 96, "Kita_Sheet: cells reach the boards"
+    assert s.y >= 128, "Kita_Sheet: strips reach the flat cells (%d)" % s.y; s.n = 16; s.write(.45); return s      # 3 rows of 32 cells, then the row of boards
 
 F0 = lambda n: ([0]*n, [0]*n)
 class Wood(Plant):

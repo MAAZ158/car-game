@@ -3,6 +3,17 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Kita_Salon built (branch `props`, Maaz's Claude)
+**Done**
+- `Kita_Salon` from `KITA_BUILDINGS.md` row 6 after Maaz's picture: old wooden house with board walls, tiled roofs, open window front, all four sides finished; real pink room with three chairs, round mirrors, wash basin, sofa and warm bulbs. At Maaz's wish "Nasreen parlour" in katakana on the sign.
+- `Kita_Sheet`: 15 new cells and a row of upright boards. The copy in `Kita_Inn` is updated; it uses none of them, its mesh is unchanged.
+**Tested**
+- Factory build: RESULT PASS, 4,496 of 4,500 triangles, size exact. Looked at from all sides, from the street and inside, by day and night in Blender. `Kita_Inn` rebuilt: RESULT PASS, only the new cells differ in its textures. Not tested in Roblox or on a phone.
+**Problems**
+- **For the owner** (in `ASK_BEFORE_IMPORT.md`): the lettering is against the list's style rules.
+- Its glow needs another tint than `Kita_Inn`: see `Kita_Salon/NOTES.md`.
+**Next:** the next Kita model, when Maaz sends the picture.
+
 ## 2026-12-27 — Kita_Inn built (branch `props`, Maaz's Claude)
 **Done**
 - `Kita_Inn` from `KITA_BUILDINGS.md` row 4 after Maaz's picture: five wooden floors with tiled eaves, red rails and rows of paper lanterns, hip-and-gable roof, all four sides finished, real lobby.

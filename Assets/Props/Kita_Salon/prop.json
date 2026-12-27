@@ -1,0 +1,5 @@
+{"name": "Kita_Salon", "notes": "Kita hair salon in an old wooden house: board walls, plaster bands, tiled gable roof and tiled eave over a wide open window front, real pink room with three chairs, round mirrors, wash basin, sofa, plants and warm bulbs", "kind": "hard",
+ "size_m": [9.52, 7.84, 6.16], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "house", "collision": "precise"}, {"name": "Rooms", "material": "room", "collision": "none"}, {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}],
+ "materials": {"house": {"texture": "Kita_Sheet.png", "colour": [1, 1, 1], "normal": 0.45, "metal": 0}, "room": {"texture": "Room_Sheet.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "lamp": {"colour": [1.0, 0.745, 0.431]}},
+ "triangles": 4500, "lod_triangles": null, "variants": 1, "tags": [], "approved": true}
