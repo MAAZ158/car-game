@@ -3,6 +3,10 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Phone test of "Nishi N1" (branch `map-v2`): good
+- **Result (owner):** good. `TestSave` is off again in the open place (checked); the owner still has to save it.
+- **Still open:** the frame rate at level 3 and 21 in the park and on the bridge, with Studio in front.
+
 ## 2026-12-27 — Nishi N1: streets, river, park, lots (branch `map-v2`). **For the map Claude: changes in `BuildNishiGround.luau`, please keep; the frame rate is still open**
 - **Before:** phone test of Tekko Yard good, `TestSave` off (checked), the owner confirmed the save. Backup: `2026-12-27_N1_before.rbxm` (`City`).
 - **Built:** 32 streets (steepest 2.5 %), 188 lot tiles, 46 river sections, 132 trees, 52 lamps, 3,508 plain parts, nothing missing. All street ends are between -0.03 and 0.14 from the planned height.
