@@ -45,6 +45,9 @@ def nishi_sheet(tones=()):
     cell("pane_curtain", np.where(cur[..., None], C((.86, .80, .70))*fold, warm), np.where(cur, .34, .85)); cell("pane_lit", warm, .85); cell("pane_dark", dark, .05, .15)
     cell("pane_slats", C((.52, .52, .50))*np.where(y % 4 < 1, .45, .75+.10*(y % 4))[..., None], .05, .6); cell("pane_bars", np.where((x % 5 < 2)[..., None], C((.66, .63, .57)), dark*.8), .05, .5)
     q = np.abs(x-19) < 3; q = q & (y > 4) & (y < 28); a = C((.500, .465, .425))*(.93+.07*np.sin(x*1.3))[..., None]; a = np.where(q[..., None], warm*.9, a); a = np.where(((np.abs(x-6) < 1) & (y > 10) & (y < 19))[..., None], C((.80, .78, .74)), a); s.flat("door_home", None, .5, 0, np.where(q, .7, .05), 32, a)
+    for key, k in (("brush_a", 1), ("brush_b", 2)):                     # washing brush, one blue and yellow band: ragged strands
+        r = np.random.RandomState(k); lo, hi = 9+r.randint(-4, 5, 32), 22+r.randint(-4, 5, 32); y1 = np.mgrid[0:32, 0:32][0]; yel = (y1 >= lo) & (y1 < hi) ^ (r.rand(32, 32) < .02)
+        s.flat(key, None, .95, 0, .10, 32, np.where(yel[..., None], C((.80, .655, .250)), C((.130, .345, .520)))*(r.uniform(.62, 1.15, 32)[None, :]*r.uniform(.90, 1.08, (32, 32)))[..., None])
     assert s.y >= 64, "Nishi_Sheet: strips reach the flat cells (%d)" % s.y; s.n = 16; s.write(.45)      # new 32 px cells only at the end; a new one only while no model is finished
     for name, swap in tones:
         px = s.px.copy()

@@ -24,7 +24,7 @@ Written by the owner's map Claude, 27 Dec 2026. The owner approved the plan (`Ni
 ### Second batch: special places, once or twice each
 | # | Name | Wide x deep x high | Triangles at most | Used | Notes |
 |---|---|---|---|---|---|
-| 5 | `Nishi_CarWash` | 11.76 x 33.60 x 7.00 | 5,000 | 1 | **Cars drive through along Y.** Openings at both ends 6.16 wide, 4.48 high. **Free inside, the whole length: 6.16 wide, 4.48 high, no floor.** At the sides between the opening and the walls: big upright brushes, water pipes, soft light arches (their feet outside the free space) |
+| 5 ✔ | `Nishi_CarWash` | 11.76 x 33.60 x 7.00 | 5,000 | 1 | **Cars drive through along Y.** Openings at both ends 6.16 wide, 4.48 high. **Free inside, the whole length: 6.16 wide, 4.48 high, no floor.** At the sides between the opening and the walls: big upright brushes, water pipes, soft light arches (their feet outside the free space) |
 | 6 ✔ | `Nishi_PartsMall` | 42.00 x 23.52 x 7.84 | 7,000 | 1 | **real room, front half only:** car parts store with rims, tyres and shelves behind a long glass front. **The roof is a parking deck at 6.44, flat and free, solid;** wall round it 1.40 high with one gap 8.40 wide in the **left** side (seen from the front), for the round ramp that the map script builds. No things on the deck |
 | 7 | `Nishi_TyreShop` | 15.40 x 9.80 x 6.16 | 4,500 | 3 | **real room:** wide open front, tyre racks inside and outside, two car bays free, big awning |
 | 8 ✔ | `Nishi_Bowling` | 36.40 x 25.20 x 14.00 | 8,000 | 1 | 1970s bowling and arcade hall, 9.80 high without the sign; a big plain bowling pin on the roof. **Real room at the front:** lobby with counter and arcade machines (blank screens), behind it six lanes |
