@@ -15,7 +15,7 @@ Only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; branch `ma
 5. Look at what it returns, then the checks. Run `TagFarHide.luau` again.
 
 ## What it builds
-172 buildings: 54 `Nishi_House`, 54 Kirigaoka houses and flats, 17 factories, 13 garages, 9 corner stores and more, set by hand rules along the streets, all fronts to the street, at slightly different distances and angles. **Never everything in one line: that is wanted.** Also 144 yards, 106 trees, garden walls, vegetable beds, 57 poles with wires, a shrine with a red gate.
+172 buildings: 54 `Nishi_House`, 54 Kirigaoka houses and flats, 17 factories, 18 garages, 9 corner stores and more, set by hand rules along the streets, all fronts to the street, at slightly different distances and angles. **Never everything in one line: that is wanted.** Also 144 yards, 106 trees, garden walls, vegetable beds, 57 poles with wires, a shrine with a red gate.
 - **Danchi and PartsMall stand at scale 0.9,** otherwise they don't fit.
 - **Parts mall:** the gap in the roof wall must be on its **west** side. A round ramp (one and a quarter turns, 20 wide, 6.6 %) leads up to it from `nishi_mall_w`. If the gap is on the east side, the model is mirrored: tell me, don't turn it.
 - **Room lights** are weak and warm (0.4), after your change in the diner.
