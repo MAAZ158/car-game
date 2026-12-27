@@ -47,6 +47,7 @@ def wheel(q):
         s = np.array(q["thin"], float); band(turn(np.c_[s[:, 0], 0*s[:, 0]], a+np.pi/n), s[:, 1], False, "silver")
     band(np.concatenate(loop)[::-1], np.concatenate(wid)[::-1], True, "silver")
     turned(S, q["cap"], "silver", 20, True); turned(B, q["hub"], "black", 16); turned(B, q["barrel"], "black", cap=True); turned(B, q["tyre"], "black")
+    if "lip" in q: turned(S, q["lip"], "silver")                       # opt-in: a silver ring round the spokes
     for m, name in ((S, "silver"), (B, "black")):
         print("modelled wheel,", name, sum(map(len, m.f)), "triangles")
     return S, B
@@ -141,4 +142,4 @@ def cabin():
     import bmesh
     me = bpy.data.objects["Interior"].data; co = np.array([v.co for v in me.vertices]); keep = {i for q in loose(me) if len(q) > 4 and co[q, 1].min() > .3 and co[q, 0].max() < -.1 for i in q}
     if not keep: raise SystemExit("STOP: no steering wheel found in the shared interior")
-    bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.verts[i] for i in range(len(co)) if i not in keep], context='VERTS'); bm.to_mesh(me); bm.free(); o = bpy.data.objects["Interior_Seats"]; m = o.data.materials[0]; o.data = bpy.data.meshes.new("Interior_Seats"); o.data.materials.append(m)
+    bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.verts[i] for i in range(len(co)) if i not in keep], context='VERTS'); bmesh.ops.translate(bm, vec=(0, 0, -C["cabin"].get("wheel_drop", 0)), verts=bm.verts) if "wheel_drop" in C["cabin"] else None; bm.to_mesh(me); bm.free(); o = bpy.data.objects["Interior_Seats"]; m = o.data.materials[0]; o.data = bpy.data.meshes.new("Interior_Seats"); o.data.materials.append(m)

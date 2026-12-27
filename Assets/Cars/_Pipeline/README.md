@@ -107,6 +107,10 @@ Five hints when it guesses wrong, after `propose <Car>` (without them nothing ch
     - `paint.plain`: nothing of Meshy's painting stays. Black comes only from specks with `cut`. `paint.lines`: thin dark lines (`top` in (|x|, y) or `side` in (y, z), `width`; `z` [low, high] keeps a `top` line off what lies below it).
     - `cabin.door_inner`: triangles of a door's inner panel (default 250). Raise it for a deeply creased door whose panel cuts through the skin.
     - `edge_flaps`: metres, like 0.012. `swing_gap` can fold the narrow triangles at a door's edge over; slivers narrower than this that look inwards are cut off, or they darken the edge. Example: Shiden.
+    - `cut_wheels`: true cuts out wheels that are loose like fused ones, so the arches get the clean edge and liner of `clean_arch`. Needs `wheels`. Example for this and the next three: Puroton.
+    - `caliper_colour`: `[r, g, b]` for the calipers, which show between the spokes of open rims. `modelled.wheels.lip`: a silver ring round the spokes.
+    - `cabin.wheel_drop`: metres the shared steering wheel goes down, for a lower dash.
+    - A piece whose part is `Body_Paint` takes the shop colour (a wing, a piece of deck). `faces` (1 or -1) on a `patch`: which way it looks.
     - `cabin.open`: a roadster, no shared firewall, boot or roof lining, and no door frame above this height.
     - `tailgate.black`: the whole lid is black in every shop colour. `tailgate.rear`: its straight rear end (y).
     - `mirrors.pull`: `[|x|, share]`: what of the mirrors lies farther out than |x| is pulled in to this share.

@@ -169,7 +169,9 @@ for k in PAINT:
         al[:] = 0
         for q in C["paint"].get("lines", []) if k != "Tailgate" else (): ln = np.maximum(ln, drawn(out[k], uvl, H, q))
         if k == "Tailgate" and C["tailgate"].get("black"): ln[:] = 1   # a black panel in every shop colour
-    ov[..., :3] = .02; ov[..., 3] = np.maximum(al*fr, ln); save(ov, NAME.get(k, k).replace("_Paint", "")+"_Overlay")
+    ov[..., :3] = .02; ov[..., 3] = np.maximum(al*fr, ln)
+    if "modelled" in C and k == "Paint" and any(b[0] == "Body_Paint" for q in modelled.Q["pieces"] for b in q["bands"]): ov[int(.996*H)-2:, :, 3] = 0          # a new piece in the shop colour (like a wing) takes its colour from this strip: nothing dark there
+    save(ov, NAME.get(k, k).replace("_Paint", "")+"_Overlay")
 t = px(it)[..., :3]; k = np.clip((t@PW-C["paint"].get("clean_trim", .06))/.1, 0, 1)[..., None]*(abs(PW.sum()) < 1e-6 or "clean_trim" in C["paint"]); t = t*(1-k)+np.array(C["black"])*k     # no paint colour left in the trim
 t[..., 1:] = np.minimum(t[..., 1:], t[..., :1]+.012)                   # and no bluish cast (edge fringes, the panel in the lower grille)
 if PLAIN: t[:] = C["black"]
@@ -202,6 +204,9 @@ if RIMS:                                                               # one bri
 if BEHIND:                                                             # what shows between the spokes is dark, so they stand out
     import bmesh
     for m in {o.data.materials[0] for o in t.objects if o.name.startswith(("BrakeDisc_", "Caliper_"))}: next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = (*BEHIND, 1)
+    if "caliper_colour" in C:                                          # opt-in [r, g, b]: calipers in a colour of their own that shows between the spokes
+        m = D.materials.new("Caliper"); m.use_nodes = True; next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = (*C["caliper_colour"], 1)
+        for o in t.objects: o.name.startswith("Caliper_") and (o.data.materials.clear(), o.data.materials.append(m))
     for r in [o for o in t.objects if o.name.startswith("Rim_")]:      # the barrel, not the outer lip: it still turns with the wheel, but has the tyre's colour
         w = D.objects["Tyre_"+r.name[-2:]]; X = lambda p: abs((r.matrix_world@p).x); lim = max(X(v.co) for v in r.data.vertices)-.1; R = lambda p: (p.y**2+p.z**2)**.5
         rb, wb = bmesh.new(), bmesh.new(); rb.from_mesh(r.data); wb.from_mesh(w.data); f = [q for q in rb.faces if X(q.calc_center_median()) < lim and R(q.calc_center_median()) > .2]; M = w.matrix_world.inverted()@r.matrix_world

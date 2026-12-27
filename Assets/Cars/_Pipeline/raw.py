@@ -28,6 +28,7 @@ for x in bpy.data.objects:                                             # a wheel
     if x != body and .85 < d[1]/(d[2]+1e-9) < 1.18 and .10 < d[1]/L < .25 and abs(m[0]) > .25*(hi[0]-lo[0]):
         k = ("F" if m[1] > (lo[1]+hi[1])/2 else "R")+("R" if m[0] > 0 else "L")
         if k not in wheels or d[1] > wheels[k][2]: wheels[k] = (x.name, m, d[1], a, b)
+if C.get("cut_wheels"): wheels = {}                                     # opt-in: loose wheels are cut out like fused ones, so the arches get the clean edge and liner of clean_arch; needs "wheels"
 bpy.context.scene["fused"] = len(wheels) < 4
 if len(wheels) < 4:                                                    # fused to the body: wheels.py cuts them out, or stops
     import wheels as fused

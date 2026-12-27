@@ -3,6 +3,21 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Puroton: additional Hyper car (branch `cars`)
+**Done**
+- `Cars/Puroton/`: a new Hyper car that replaces nothing. Open top with a clear windscreen in a black frame; two doors with mirrors; the black engine cover opens, hinged behind the headrests. The rear wing stays on the body. One shop colour, no stripes. Branding is gone, the plate is blank.
+- New in place of Meshy's shapes: rims and tyres, lamps, windscreen, cabin, front lip and mouth, front intakes with frames, side intakes, diffuser with fins, rear wing and the deck under it, the engine cover's grilles, pipes and ribs. Acid green calipers. All lines were measured by hand, so there is no check sheet.
+- Two builds: the second one gave the front intakes clean frames, closed the gap behind the rear wheel, removed a long splinter by the diffuser, evened the deck under the wing and gave the headrest hoops a clean black edge.
+- Pipeline, only used when a car asks for it: `cut_wheels`, `caliper_colour`, `modelled.wheels.lip`, `cabin.wheel_drop`, `faces` on a `patch`, and new pieces in the shop colour (`Body_Paint`) (`_Pipeline/README.md`).
+
+**Tested**
+- Every check passes: 39 parts, 34,953 triangles of 36,000 (this car's own limit, for its open cabin and rims), 7.05 studs wide, also with the mirrors, Meshy identifiers kept, no branding. Approved by the owner. The other cars were not checked (owner rule).
+
+**Problems**
+- Left for Phase 12: the doors' trim and the engine cover's trim brush the body while opening (fully open they touch nothing), and the small flaws in `Cars/Puroton/NOTES.md`. The windscreen frame is low: check the driver's view. Not tested in Roblox.
+
+**Previews:** `Previews/2026-12-27_puroton/`. **Next:** upload as a new Hyper car.
+
 ## 2026-12-26 — Shiden: Hyper car (branch `cars`)
 **Done**
 - `Cars/Shiden/`: the Hyper car that takes the place of the Aurex Zenith placeholder. Two doors with mirrors; the rear window opens, hinged at the roof. The gaps between the cabin and the rear wings are really open. One shop colour, no stripes. Branding is gone, the plate is blank.

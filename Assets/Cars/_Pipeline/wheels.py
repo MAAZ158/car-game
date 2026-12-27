@@ -47,7 +47,7 @@ def cut(o):
         tyre |= (rad > .85*r) & (rad < r) & (X > a) & (X < b) & (C[:, 2] < z-.5*r); tab[k] = ("", np.array([s*(x0+x1)/2, y, z]), 2*r, np.array([min(s*a, s*b), y-R, z-R]), np.array([max(s*a, s*b), y+R, z+R]))
         if "wheels" in CAR and k[0] in arch:                            # a big fender triangle that only starts inside the arch stays (split.py trims it exactly); what hangs below the sill is steered tyre
             far = np.hypot(P[F][..., 1]-cy, P[F][..., 2]-cz).max(1) > g; q = np.cross(P[F[:, 1]]-P[F[:, 0]], P[F[:, 2]]-P[F[:, 0]]); near = (abs(C[:, 1]-cy) < 1.5*g) & (X > a) & (X < b)
-            kill &= ~(near & far & (abs(q[:, 0]) > .6*np.linalg.norm(q, axis=1)) & (rad > r)); kill |= near & (C[:, 2] < z-.645*r)
+            kill &= ~(near & far & (abs(q[:, 0]) > .6*np.linalg.norm(q, axis=1)) & (rad > r)); kill |= near & (C[:, 2] < z-.645*r) & (not CAR.get("cut_wheels"))
     kill0 = kill.copy(); lab = islands(F[~kill], len(P)); ids = np.where(~kill)[0]; od = np.argsort(lab); ids, lab = ids[od], lab[od]
     for part in np.split(ids, np.where(np.diff(lab))[0]+1):            # crumbs of the wheels that are loose now
         q = P[F[part]].reshape(-1, 3); kill[part] |= any((q > t[3]-e).all() and (q < t[4]+e).all() for k, t in tab.items() for e in [m*(1+CAR.get("wheel_cut_margin", {}).get(k[0], 0)/MARGIN)])
