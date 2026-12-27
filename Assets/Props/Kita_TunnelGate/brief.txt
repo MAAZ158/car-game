@@ -1,0 +1,3 @@
+Front of an old brick road tunnel on the Kita hill: brick piers on stone feet, stone arch ring with keystone, plaster band with timber posts, small tiled roof on top, two wall lanterns.
+Kita (KITA_BUILDINGS.md row 11), twice; the tunnel tube behind it comes from the map script. No floor.
+12.32 x 1.68 x 8.40 m, opening free 7.84 wide, 4.48 high at the sides, 5.32 in the middle; at most 1,000 triangles.

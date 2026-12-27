@@ -36,7 +36,7 @@ Sizes include the eaves. The stone walls that level the ground under a house are
 ### Small things, with `/quick`
 | # | Name | Wide x deep x high | Triangles at most | Used about | Notes |
 |---|---|---|---|---|---|
-| 11 | `Kita_TunnelGate` | 12.32 x 1.68 x 8.40 | 1,000 | 2 | front of an old brick road tunnel, stone arch, two lanterns. **Opening free: 7.84 wide, at least 4.48 high at the sides and 5.32 in the middle.** No floor |
+| 11 ✔ | `Kita_TunnelGate` | 12.32 x 1.68 x 8.40 | 1,000 | 2 | front of an old brick road tunnel, stone arch, two lanterns. **Opening free: 7.84 wide, at least 4.48 high at the sides and 5.32 in the middle.** No floor |
 | 12 | `Kita_LanternPost` | 0.70 x 0.70 x 2.66 | 150 | 250 | short dark wooden post with a square paper lantern under a tiny roof. Very light, it is used most of all |
 | 13 | `Kita_RedBridge` | 3.36 x 11.20 x 2.80 | 1,000 | 1 | red arched garden bridge, walked along Y, path 2.24 wide, 1.40 high in the middle, smooth |
 

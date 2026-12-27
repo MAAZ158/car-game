@@ -1,0 +1,5 @@
+{"name": "Kita_TunnelGate", "notes": "Kita tunnel front: red brick piers on stone feet, stone arch ring with keystone over a free opening 7.84 wide, plaster band with timber posts, small blue-grey tiled roof, two warm wall lanterns; no floor", "kind": "hard",
+ "size_m": [12.32, 1.68, 8.40], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Left", "material": "sheet", "collision": "box"}, {"name": "Right", "material": "sheet", "collision": "box"}, {"name": "Top", "material": "sheet", "collision": "none"}, {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}],
+ "materials": {"sheet": {"texture": "Kita_TunnelGate_Colours.png", "colour": [1, 1, 1], "normal": 0.4, "metal": 0}, "lamp": {"colour": [1.0, 0.745, 0.431]}},
+ "triangles": 1000, "lod_triangles": null, "variants": 1, "tags": [], "approved": true}

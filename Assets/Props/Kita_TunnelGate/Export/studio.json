@@ -1,0 +1,76 @@
+{
+ "prop": "Kita_TunnelGate",
+ "files": [
+  "Kita_TunnelGate.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Left": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Kita_TunnelGate_Colours.png",
+    "NormalMap": "Kita_TunnelGate_Colours_Normal.png",
+    "RoughnessMap": "Kita_TunnelGate_Colours_Rough.png",
+    "MetalnessMap": "Kita_TunnelGate_Colours_Metal.png"
+   }
+  },
+  "Right": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Kita_TunnelGate_Colours.png",
+    "NormalMap": "Kita_TunnelGate_Colours_Normal.png",
+    "RoughnessMap": "Kita_TunnelGate_Colours_Rough.png",
+    "MetalnessMap": "Kita_TunnelGate_Colours_Metal.png"
+   }
+  },
+  "Top": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Kita_TunnelGate_Colours.png",
+    "NormalMap": "Kita_TunnelGate_Colours_Normal.png",
+    "RoughnessMap": "Kita_TunnelGate_Colours_Rough.png",
+    "MetalnessMap": "Kita_TunnelGate_Colours_Metal.png"
+   }
+  },
+  "Lamps": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    190,
+    110
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}

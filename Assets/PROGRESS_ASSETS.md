@@ -3,6 +3,16 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Kita_TunnelGate built (branch `props`)
+**Done**
+- `Kita_TunnelGate` from `KITA_BUILDINGS.md` row 11 after the owner's picture: brick tunnel front, stone arch ring and keystone, plaster band with timber posts, small tiled roof, two wall lanterns. `quick.py`, own colour sheet, brick courses laid level on every face.
+**Tested**
+- Factory build: RESULT PASS, 828 of 1,000 triangles, 12.36 x 1.70 x 8.40 m, free opening kept (keep-out boxes), no loose pieces. Look render by day, night, back and close; one correction (brick courses ran upright). Not tested in Roblox.
+**Problems**
+- The list's opening (4.48 at the sides) needs a flatter arch than the picture's half circle.
+**Next**
+- Remaining Kita rows.
+
 ## 2026-12-27 — Kita_House_B built (branch `props`)
 **Done**
 - `Kita_House_B`, a second design of `Kita_House` after the owner's picture (same size and limit): timber frame on cream plaster, lattice panel bands, paper doors, lattice window, lantern, bench, tiled roofs front and back, tiled hood over the upper window, blank board. `_Kita` kit, shared `Kita_Sheet`, honey and cream versions.
