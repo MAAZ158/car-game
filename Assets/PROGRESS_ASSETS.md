@@ -3,6 +3,15 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Kita_TeaHouse built (branch `props`, Maaz's Claude)
+**Done**
+- `Kita_TeaHouse` from `KITA_BUILDINGS.md` row 10 after Maaz's picture: low tea house with a tiled hip-and-gable roof, railed veranda all round and open paper doors; real tea room with straw mats, sunken hearth, alcove with a scroll, shelves, two low tables, cushions and a round paper lamp. Lanterns on the front, the back and the four corners. Own room sheet `Kita_Tea_Sheet`; `Kita_Sheet` was not changed.
+**Tested**
+- Factory build: RESULT PASS, 3,443 of 3,500 triangles, size exact. Looked at from all sides, from the street and in the room in Blender, by day and night. Not tested in Roblox or on a phone.
+**Problems**
+- **For the owner** (in `ASK_BEFORE_IMPORT.md`): real lights must be placed by hand at import; one extra sheet. The deck is lower than in the picture because of the 0.28 m floor limit.
+**Next:** every row of the Kita list is built; import and tests in Roblox.
+
 ## 2026-12-27 — Kita_MusicHall built (branch `props`, Maaz's Claude)
 **Done**
 - `Kita_MusicHall` from `KITA_BUILDINGS.md` row 9 after Maaz's picture: old brick and timber storehouse with a blue corrugated roof and a canopy with bulbs, real concert room with stage, drums, speakers, light truss, mixing desk and bar. Lamps on all four sides. Own sheet `Kita_Hall_Sheet`; `Kita_Sheet` was not changed.

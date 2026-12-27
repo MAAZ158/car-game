@@ -1,0 +1,5 @@
+{"name": "Kita_TeaHouse", "notes": "Low tea house: cream plaster and dark timber, blue-grey tiled hip-and-gable roof, railed wooden veranda all round, open paper doors at the front, open side door; real room with straw mats, sunken hearth, alcove with a blank scroll, shelves, two low tables, cushions, round paper lamp", "kind": "hard",
+ "size_m": [11.76, 8.40, 5.04], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "house", "collision": "precise"}, {"name": "Rooms", "material": "room", "collision": "none"}, {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}],
+ "materials": {"house": {"texture": "Kita_Sheet.png", "colour": [1, 1, 1], "normal": 0.45, "metal": 0}, "room": {"texture": "Kita_Tea_Sheet.png", "colour": [1, 1, 1], "normal": 0.35, "metal": 0}, "lamp": {"colour": [1.0, 0.745, 0.431]}},
+ "triangles": 3500, "lod_triangles": null, "variants": 1, "tags": [], "approved": true}
