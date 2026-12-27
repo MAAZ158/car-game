@@ -3,6 +3,9 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Phone test of Tekko T3 (branch `map-v2`): good
+- **Result (owner):** good. `TestSave` is off again in the open place (checked); the owner still has to save it.
+
 ## 2026-12-27 — Tekko Yard T3: scrapyard, power station, west coast (branch `map-v2`). **For the map Claude: changes in `BuildTekko.luau`, please keep**
 - **Before:** `TestSave` off (checked), the owner confirmed the save. Backup: `2026-12-27_T3_before.rbxm` (`City`).
 - **Part 2:** the oil tank at (-3347.6, 3077.9) and its `Foot` are in `ServerStorage.Tekko_Removed`.
