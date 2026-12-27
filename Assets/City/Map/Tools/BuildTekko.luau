@@ -711,7 +711,7 @@ function BUILD.Big(kind, x, z, a)
 				part("FuelRamp", Vector3.new(w + 5, 1, (b - a).Magnitude), r * CFrame.new(0, -0.5, 0), CONCRETE, M.Concrete)
 			end
 		end
-		part("FuelRoof", Vector3.new(80, 2.6, 44), cf * CFrame.new(0, 21.3, 0), WHITE, M.Metal)
+		part("FuelRoof", Vector3.new(80, 2.6, 44), cf * CFrame.new(0, 21.3, 0), rgb(112, 106, 98), M.Metal)
 		part("FuelBand", Vector3.new(80.4, 0.7, 44.4), cf * CFrame.new(0, 21.3, 0), RED, M.Metal, GHOST)
 		for _, u in { -26, 0, 26 } do
 			light(part("FuelLight", Vector3.new(10, 0.3, 4), cf * CFrame.new(u, 19.9, 0), WARM, M.Neon, GHOST), 40, 1.3, 140)

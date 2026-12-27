@@ -1,0 +1,45 @@
+--!nocheck
+-- Edit mode, CarGame_MapV2 only. Tags what FarHide.client.luau may leave out in the distance. Safe to run again; changes nothing but the tag and one attribute.
+-- Not tagged: anything tall (it makes the skyline), roads, ground, plain parts that stand alone.
+assert(game.PlaceId == 101347881120570, "TagFarHide: wrong place")
+local CS = game:GetService("CollectionService")
+local TAG = "FarHide"
+local TREE, HOUSE, TALL = 900, 1500, 110 -- studs from the camera; models higher than TALL always stay
+for _, p in CS:GetTagged(TAG) do
+	CS:RemoveTag(p, TAG)
+	p:SetAttribute("FarAt", nil)
+end
+local count, tall = {}, {}
+local function tag(m, limit, group)
+	local _, size = m:GetBoundingBox()
+	if size.Y > TALL then
+		tall[m.Name] = (tall[m.Name] or 0) + 1
+		return
+	end
+	for _, p in m:GetDescendants() do
+		if p:IsA("BasePart") then
+			CS:AddTag(p, TAG)
+			p:SetAttribute("FarAt", limit)
+			count[group] = (count[group] or 0) + 1
+		end
+	end
+end
+for _, m in workspace.City:GetDescendants() do
+	if m:IsA("Model") and (m.Name == "Zelkova_Tree_V3" or m.Name == "Gin_Tree") then
+		tag(m, TREE, "trees")
+	end
+end
+for _, m in workspace.City.Ginmon:GetDescendants() do
+	if m:IsA("Model") and m.Name:sub(1, 4) == "Gin_" and m.Name ~= "Gin_Tree" then
+		tag(m, HOUSE, "Ginmon")
+	end
+end
+local list = {}
+for k, n in count do
+	table.insert(list, k .. " " .. n)
+end
+local high = {}
+for k, n in tall do
+	table.insert(high, k .. " " .. n)
+end
+print("TagFarHide: parts tagged: " .. table.concat(list, ", ") .. "; too tall, always shown: " .. (if #high > 0 then table.concat(high, ", ") else "none"))
