@@ -1,0 +1,3 @@
+Kita two-storey wooden town house, second design of Kita_House: timber frame on cream plaster, lattice panel bands, paper doors, lattice window, lantern, bench, small tiled roofs front and back, tiled hood over the upper window, blank board, gable roof to the front.
+Kita lantern hill, mixed with Kita_House (KITA_BUILDINGS.md row 1).
+7.28 x 8.96 x 7.28 m with the eaves, at most 1,200 triangles, colour maps dark wood, honey wood, cream plaster.

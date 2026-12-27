@@ -3,6 +3,16 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Kita_House_B built (branch `props`)
+**Done**
+- `Kita_House_B`, a second design of `Kita_House` after the owner's picture (same size and limit): timber frame on cream plaster, lattice panel bands, paper doors, lattice window, lantern, bench, tiled roofs front and back, tiled hood over the upper window, blank board. `_Kita` kit, shared `Kita_Sheet`, honey and cream versions.
+**Tested**
+- Factory build: RESULT PASS, 915 of 1,200 triangles, 7.24 x 8.91 x 7.24 m, no loose pieces. Look render by day, night, back and close; one correction (back lantern moved off the door). Not tested in Roblox.
+**Problems**
+- None.
+**Next**
+- Remaining Kita rows.
+
 ## 2026-12-27 — Kita_Bar built (branch `props`)
 **Done**
 - `Kita_Bar` from `KITA_BUILDINGS.md` row 3 after the owner's picture: tiny bar in an old two-storey wooden house, open sliding door with a short cloth curtain, round red lantern, lattice window, bench, small tiled roof with a blank board. Real bar room: counter, five stools, bottle shelves, pendant lamp. V2 mirrored front. `_Kita` kit, shared `Kita_Sheet`, honey version.
