@@ -1,0 +1,5 @@
+{"name": "Kita_RedBridge", "notes": "Kita red arched garden bridge: smooth wooden deck 2.24 wide rising to 1.40, red edge beams, red posts with two rails, stone ends with a step, four small wooden lantern posts", "kind": "hard",
+ "size_m": [3.36, 11.20, 2.80], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "sheet", "collision": "precise"}, {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}],
+ "materials": {"sheet": {"texture": "Kita_RedBridge_Colours.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "lamp": {"colour": [1.0, 0.745, 0.431]}},
+ "triangles": 1000, "lod_triangles": null, "variants": 1, "tags": [], "approved": true}

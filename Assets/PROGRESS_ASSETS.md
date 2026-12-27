@@ -13,6 +13,15 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 - **For the owner** (in `ASK_BEFORE_IMPORT.md`): the light on walls and ground in the night pictures comes from point lights that must be placed by hand at import; one extra sheet.
 - The owner's Kita models were not touched: their sheet copies lack the two new cells but use none of them.
 **Next:** the next Kita model, when Maaz sends the picture.
+## 2026-12-27 — Kita_RedBridge built (branch `props`)
+**Done**
+- `Kita_RedBridge` from `KITA_BUILDINGS.md` row 13 after the owner's picture: red arched garden bridge, smooth plank deck 2.24 wide rising to 1.40, red posts and rails, stone ends with a step, four lantern posts. `quick.py`, own colour sheet.
+**Tested**
+- Factory build: RESULT PASS, 910 of 1,000 triangles, 3.38 x 11.20 x 2.80 m, no loose pieces. Look render by day, night, back and close. First run was too wide, too low and over the limit (lantern roofs narrower, lantern posts taller, five posts a side). Not tested in Roblox.
+**Problems**
+- Lantern posts are taller than in the picture to reach the list's height.
+**Next**
+- Remaining Kita rows.
 
 ## 2026-12-27 — Kita_LanternPost built (branch `props`)
 **Done**
