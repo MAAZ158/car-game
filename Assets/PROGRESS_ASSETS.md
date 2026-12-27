@@ -3,6 +3,14 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Tekko_ScrapCrane built (branch `props`)
+**Done**
+- `Tekko_ScrapCrane` from `TEKKO_BUILDINGS.md` row 13 with `quick.py`, after the owner's picture. A worn yellow gantry crane: A-frame ends on concrete feet, box girders with a walkway and railing, a trolley, a lit cab, a ladder, and a round magnet holding a rusty wreck. Warm lamps, red lamps on the top corners.
+**Tested**
+- Factory build: RESULT PASS, 1,316 of 1,500 triangles, precise collision, keep-out box for the 20 m wide, 6 m high way under it. On the way: the cables stopped short of the magnet (fixed); one look round made the yellow plainer and gave the wreck wheel wells, lights and bumpers. Not tested in Roblox.
+**Problems**
+- The list names no Beacon part for this crane; it has one for the red lamps in the picture.
+
 ## 2026-12-27 — Tekko_Tank built (branch `props`, Maaz's Claude)
 **Done**
 - `Tekko_Tank` from `TEKKO_BUILDINGS.md` row 7 after Maaz's picture: round tank of worn pale steel plates, stairs that climb round the outside with a landing, railings, ladder at the back, pipes, vents, small red hut, warm lamps, three red lamps on top.

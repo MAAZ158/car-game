@@ -1,0 +1,5 @@
+{"name": "Tekko_ScrapCrane", "notes": "Tekko scrapyard gantry crane: worn yellow A-frame legs on concrete feet, box girders with walkway and railing, trolley, lit cab, ladder, round magnet holding a rusty wreck, warm lamps, red corner lamps. Girder along X, over 20 m free between the legs", "kind": "hard",
+ "size_m": [29.40, 16.80, 19.00], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "sheet", "collision": "precise"}, {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}, {"name": "Beacon", "material": "beacon", "collision": "none", "neon": true}],
+ "materials": {"sheet": {"texture": "Tekko_ScrapCrane_Colours.png", "colour": [1, 1, 1], "normal": 0.3, "metal": 0}, "lamp": {"colour": [1.0, 0.784, 0.49]}, "beacon": {"colour": [1.0, 0.235, 0.176]}},
+ "triangles": 1500, "lod_triangles": null, "variants": 1, "tags": [], "approved": true}

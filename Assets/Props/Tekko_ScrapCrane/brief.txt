@@ -1,0 +1,3 @@
+Tekko_ScrapCrane: worn yellow gantry crane over the scrapyard, A-frame legs on concrete feet, box girders with a walkway and railing, trolley, lit operator cab, ladder, round magnet holding a rusty wreck; warm lamps, red lamps on the top corners.
+Tekko Yard (TEKKO_BUILDINGS.md row 13), used once.
+29.40 x 16.80 x 19.00 m, at most 1,500 triangles, girder along X, 12 m free between the legs.
