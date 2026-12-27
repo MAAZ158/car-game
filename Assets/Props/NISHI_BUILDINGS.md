@@ -29,7 +29,7 @@ Written by the owner's map Claude, 27 Dec 2026. The owner approved the plan (`Ni
 | 7 | `Nishi_TyreShop` | 15.40 x 9.80 x 6.16 | 4,500 | 3 | **real room:** wide open front, tyre racks inside and outside, two car bays free, big awning |
 | 8 ✔ | `Nishi_Bowling` | 36.40 x 25.20 x 14.00 | 8,000 | 1 | 1970s bowling and arcade hall, 9.80 high without the sign; a big plain bowling pin on the roof. **Real room at the front:** lobby with counter and arcade machines (blank screens), behind it six lanes |
 | 9 | `Nishi_ParkingTower` | 9.52 x 9.52 x 30.80 | 2,500 | 3 | slim automatic parking tower, one car door at the foot, a narrow glass strip over the whole height with invented cars on platforms behind it, warm light |
-| 10 | `Nishi_UsedCars` | 14.56 x 8.40 x 5.60 | 4,000 | 1 | **real room:** low office of a used car lot, glass front, desk, sofa, key board; wide flat roof edge with a blank lit band |
+| 10 ✔ | `Nishi_UsedCars` | 14.56 x 8.40 x 5.60 | 4,000 | 1 | **real room:** low office of a used car lot, glass front, desk, sofa, key board; wide flat roof edge with a blank lit band |
 
 ### Small things, with `/quick`
 | # | Name | Wide x deep x high | Triangles at most | Used | Notes |

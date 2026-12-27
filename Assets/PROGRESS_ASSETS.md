@@ -3,6 +3,11 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Nishi_UsedCars built (branch `props`)
+**Done**
+- `Nishi_UsedCars` from `NISHI_BUILDINGS.md` row 10 with the `_Nishi` kit and shared `Nishi_Sheet`, after the owner's picture. Low office of a used car lot: cream corrugated walls, glass front with double door, wide flat mustard roof edge with a blank lit band, wall units, meters, pipes. Real room: desk, chairs, cabinet, key board, sofas, coffee table, plants.
+**Tested**
+- Factory build: RESULT PASS, 1,580 of 4,000 triangles, precise collision, glass with box collision. On the way: door handles, a wall panel for the key board, plants as blocks; the lit band first showed the colour palette (fixed). Not tested in Roblox.
 ## 2026-12-27 — Nishi_CarWash built (branch `props`, Maaz's Claude)
 **Done**
 - `Nishi_CarWash` from `NISHI_BUILDINGS.md` row 5 after Maaz's picture: long teal hall with a cream band, open at both ends, four pairs of brushes, six pipe arches with warm light.

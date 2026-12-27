@@ -1,0 +1,3 @@
+Nishi_UsedCars: low office of a used car lot, worn cream corrugated walls on a concrete base, glass front with double door, wide flat mustard roof edge with a blank lit band, wall units, meters, pipes. Real room: desk with chair and computer, sofas, coffee table, key board, cabinet, plants.
+Nishi (NISHI_BUILDINGS.md row 10), used once.
+14.56 x 8.40 x 5.60 m, at most 4,000 triangles, precise collision, shared Nishi_Sheet.
