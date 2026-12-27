@@ -4,7 +4,7 @@
 assert(game.PlaceId == 101347881120570, "TagFarHide: wrong place")
 local CS = game:GetService("CollectionService")
 local TAG = "FarHide"
-local TREE, HOUSE, TALL = 900, 1500, 110 -- studs from the camera; models higher than TALL always stay
+local TREE, HOUSE, TALL = 900, 2500, 110 -- with 1500 whole houses popped up across the fields; studs from the camera; models higher than TALL always stay
 for _, p in CS:GetTagged(TAG) do
 	CS:RemoveTag(p, TAG)
 	p:SetAttribute("FarAt", nil)
@@ -32,6 +32,13 @@ end
 for _, m in workspace.City.Ginmon:GetDescendants() do
 	if m:IsA("Model") and m.Name:sub(1, 4) == "Gin_" and m.Name ~= "Gin_Tree" then
 		tag(m, HOUSE, "Ginmon")
+	end
+end
+for _, p in workspace.City.Ginmon:GetChildren() do -- the big wall signs are loose parts: without their house they would hang in the air
+	if p:IsA("BasePart") and (p.Name == "Panels" or p.Name == "PanelFrame") then
+		CS:AddTag(p, TAG)
+		p:SetAttribute("FarAt", HOUSE)
+		count.signs = (count.signs or 0) + 1
 	end
 end
 local list = {}

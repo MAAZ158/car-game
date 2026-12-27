@@ -3,8 +3,50 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Hidden in the distance: Ginmon and trees (branch `map-v2`). **For the map Claude: limits and one addition in `TagFarHide.luau`, please keep**
+- **Before:** the owner's phone test of T4 was good, no stutter on the main street looking east. `TestSave` off (checked), the owner confirmed the save. Backup: `2026-12-27_far_before.rbxm` (`City`).
+- **Done:** `FarHide` in `ReplicatedStorage.MapV2Client` (Script, RunContext Client). `TagFarHide.luau` prints: **trees 898, signs 270, Ginmon 1742; too tall, always shown: Gin_Clock 1**. Both `FuelRoof` in `City.Tekko` are (112, 106, 98).
+- **Left out:** step 4; neither `Tekko_ScrapCrane` nor `Tekko_Diner` is on `props`.
+- **`LocalTransparencyModifier` works:** it saves the triangles, and nothing else sets it on these parts (only the escalators and the driver's hat use it).
+- **Changed in `TagFarHide.luau`:**
+  1. **`HOUSE` 2,500 instead of 1,500.** At 1,500 half of Ginmon's front row was missing across the open fields north of Tekko, by day and by night (picture 05). At 2,250 some houses were still missing there; at 2,500 they are about 17 pixels high and by day nearly lost in the haze. At night gaps can still be seen from the far north-west corner of Tekko.
+  2. **Wall signs:** `Panels` and `PanelFrame` are loose parts in `City.Ginmon` and hung in the air without their house. Tagged as well (270).
+  3. `TREE` stays 900: 1,200 costs about 150,000 triangles more and made hardly any difference.
+
+**Main street looking east, night, level 21, everything loaded, measured straight after each other:**
+
+| Houses / trees | Triangles | Frames |
+|---|---|---|
+| all shown | 1,911,000 | 54 |
+| 1,500 / 900 | 1,211,000 | 59 |
+| 2,250 / 1,200 | 1,365,000 | 57 |
+| 2,500 / 1,200 | 1,391,000 | 58 |
+| 2,750 / 1,200 | 1,517,000 | 56 |
+
+The total depends on how much of the city has streamed in, so only numbers from the same state can be compared.
+
+| Check | Before | After |
+|---|---|---|
+| Main street east, level 21 | 45, 1,169,000 | **56, 775,000** (final limits, after driving to Ginmon and back) |
+| Main street east, level 3 | 61 | 60 |
+| Ginmon Dori east / west, level 21 | 55 / 60 | 57 / 60 (at 2,750 / 1,200) |
+| Midtown's square west / east, level 21 | 58 / 45 | 57 / 46 (at 2,750 / 1,200) |
+| Both, level 3 | 60 | 60 |
+
+- **Goal:** 55 frames reached. Below 1.2 million reached in normal play; with everything loaded it is at or slightly above that (not measured with exactly 2,500 / 900).
+- **For you to decide:** Midtown's square looking east has 45 at level 21, before and after. Its 1.3 million triangles aren't tagged.
+
+| Check | Result |
+|---|---|
+| Drive to Ginmon at 45, day and night, script logs what switches in view | By day trees up to 29 pixels high at about 800 studs (screen 1080 high), at night up to 20. Houses didn't switch in view while driving. When the script puts the car somewhere else, it takes a moment until everything there shows |
+| Away and back | PASS: hidden at 3,200, all back near by; 874 of 874 night windows on; rooms still switch between 345 and 420 |
+
+- **Not tested:** phone, a person driving, more than one player.
+- **Previews:** `Assets/Previews/2026-12-27_far/` 01–05.
+- **Next:** phone test; `TestSave` is on in the open place for it, checked in a playtest after the last change ($10,000,000, 18 cars).
+
 ## 2026-12-27 — Phone test of Tekko T4 (branch `map-v2`): good
-- **Result (owner):** good. `TestSave` is off again in the open place (checked); the owner still has to save it.
+- **Result (owner):** good. `TestSave` is off again in the open place (checked); the owner has saved it.
 
 ## 2026-12-27 — Tekko Yard T4: north row, gas works, drift pad, east side; the district is complete (branch `map-v2`). **For the map Claude: changes in `BuildTekko.luau`, please keep; one frame rate to decide on**
 - **Before:** `TestSave` off (checked), the owner confirmed the save. Backup: `2026-12-27_T4_before.rbxm` (`City`).
