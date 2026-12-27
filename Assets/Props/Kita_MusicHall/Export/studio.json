@@ -1,0 +1,59 @@
+{
+ "prop": "Kita_MusicHall",
+ "files": [
+  "Kita_MusicHall.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "PreciseConvexDecomposition",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Kita_Hall_Sheet.png",
+    "NormalMap": "Kita_Hall_Sheet_Normal.png",
+    "RoughnessMap": "Kita_Hall_Sheet_Rough.png",
+    "MetalnessMap": "Kita_Hall_Sheet_Metal.png"
+   }
+  },
+  "Rooms": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    255,
+    255,
+    255
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Kita_Hall_Sheet.png",
+    "NormalMap": "Kita_Hall_Sheet_Normal.png",
+    "RoughnessMap": "Kita_Hall_Sheet_Rough.png",
+    "MetalnessMap": "Kita_Hall_Sheet_Metal.png"
+   }
+  },
+  "Lamps": {
+   "Material": "Neon",
+   "Color": [
+    255,
+    190,
+    110
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true
+  }
+ }
+}

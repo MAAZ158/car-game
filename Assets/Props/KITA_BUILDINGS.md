@@ -30,7 +30,7 @@ Sizes include the eaves. The stone walls that level the ground under a house are
 | 6 ✔ | `Kita_Salon` | 9.52 x 7.84 x 6.16 | 4,500 | **real room:** cosy hair salon in an old wooden house, wide window front, three chairs with round mirrors, wash basin, small sofa, plants, warm bulbs, pale pink and wood |
 | 7 ✔ | `Kita_FireTower` | 7.28 x 7.28 x 26.04 | 3,000 | old red wooden fire watch tower on four slightly leaning legs, crossed braces, closed lantern room with lit windows, tiled roof. **Can be climbed:** stairs inside the legs, at least 1.40 wide, steps at most 0.28 high, with landings; platform at 19.60 with a rail 1.12 high |
 | 8 ✔ | `Kita_BathHouse` | 16.24 x 16.80 x 21.00 | 7,000 | old public bath, 9.52 high without the chimney; curved gable over the entrance, blue-grey tiles, tall slim brick chimney at the back right. **Real room:** entrance with shoe lockers, behind it one large tiled bath with a painted hill on the wall |
-| 9 | `Kita_MusicHall` | 23.52 x 21.28 x 10.08 | 8,000 | live music hall in an old brick and wood storehouse, blank poster frames, canopy with bulbs. **Real room:** low stage with drums, speakers and warm spotlights, open floor, bar at the side |
+| 9 ✔ | `Kita_MusicHall` | 23.52 x 21.28 x 10.08 | 8,000 | live music hall in an old brick and wood storehouse, blank poster frames, canopy with bulbs. **Real room:** low stage with drums, speakers and warm spotlights, open floor, bar at the side |
 | 10 | `Kita_TeaHouse` | 11.76 x 8.40 x 5.04 | 3,500 | low tea house at a pond, wooden veranda all round, open paper doors. **Real room:** straw mats, low tables, cushions, hanging lamp |
 
 ### Small things, with `/quick`

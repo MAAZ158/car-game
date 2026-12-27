@@ -1,0 +1,5 @@
+{"name": "Kita_MusicHall", "notes": "Live music hall in an old storehouse: brick below, weathered boards and dark timber above, blue corrugated metal roof with vents, rusty canopy with bulbs; real concert room with stage, drums, speakers, light truss, mixing desk and bar", "kind": "hard",
+ "size_m": [23.52, 21.28, 10.08], "pivot": "foot", "front": "-Y",
+ "parts": [{"name": "Body", "material": "hall", "collision": "precise"}, {"name": "Rooms", "material": "hall", "collision": "none"}, {"name": "Lamps", "material": "lamp", "collision": "none", "neon": true}],
+ "materials": {"hall": {"texture": "Kita_Hall_Sheet.png", "colour": [1, 1, 1], "normal": 0.45, "metal": 0}, "lamp": {"colour": [1.0, 0.745, 0.431]}},
+ "triangles": 8000, "lod_triangles": null, "variants": 1, "tags": [], "approved": true}

@@ -3,6 +3,15 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-27 — Kita_MusicHall built (branch `props`, Maaz's Claude)
+**Done**
+- `Kita_MusicHall` from `KITA_BUILDINGS.md` row 9 after Maaz's picture: old brick and timber storehouse with a blue corrugated roof and a canopy with bulbs, real concert room with stage, drums, speakers, light truss, mixing desk and bar. Lamps on all four sides. Own sheet `Kita_Hall_Sheet`; `Kita_Sheet` was not changed.
+**Tested**
+- Factory build: RESULT PASS, 7,708 of 8,000 triangles, size exact. Looked at from all sides, from the street and in the room in Blender, by day and night. Not tested in Roblox or on a phone.
+**Problems**
+- **For the owner** (in `ASK_BEFORE_IMPORT.md`): real lights must be placed by hand at import; red and green stage lights; one extra sheet.
+**Next:** `Kita_Arcade` (new plan of the owner) and `Kita_TeaHouse`, when Maaz sends the pictures.
+
 ## 2026-12-27 — Kita_BathHouse built (branch `props`, Maaz's Claude)
 **Done**
 - `Kita_BathHouse` from `KITA_BUILDINGS.md` row 8 after Maaz's picture: old public bath with curved gable over the entrance, tall brick chimney and a real bath room (lockers, nine washing places, two tiled baths, painted hill). After the first look Maaz asked for more light at night: 12 paper lanterns and lit amber windows.
