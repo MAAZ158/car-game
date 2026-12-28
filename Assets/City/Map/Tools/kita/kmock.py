@@ -23,7 +23,7 @@ game.PlaceId=101347881120570
 local TER={} local ROADI={Position=v(0,0,0),Parent={Name="x"},Name="Road",CanCollide=true,GetAttribute=function(_,k) return true end,GetFullName=function() return "road" end}
 Vector3int16={new=function(a,b,c) return {a,b,c} end} Region3int16={new=function(a,b) return {a,b} end} Region3={new=function(a,b) return {a=a,b=b,ExpandToGrid=function(s) return s end} end}
 function TER:CopyRegion() return Instance.new("Folder") end function TER:PasteRegion() end function TER:ReplaceMaterial() end
-FILLS=0 Vector3.one=v(1,1,1) do local cn=CFrame.new CFrame.new=function(x,y,z) if type(x)=="table" then return cn(x.X,x.Y,x.Z) end return cn(x,y,z) end end BrickColor={new=function() end} Enum_Ball=1
+FILLS=0 VC={} Vector2={new=function(a,b) local k=a..'|'..b VC[k]=VC[k] or {X=a,Y=b,Z=b} return VC[k] end} Vector3.one=v(1,1,1) do local cn=CFrame.new CFrame.new=function(x,y,z) if type(x)=="table" then return cn(x.X,x.Y,x.Z) end return cn(x,y,z) end end BrickColor={new=function() end} Enum_Ball=1
 function TER:FillBlock(cf,s,mat) FILLS+=1 local r=math.sqrt(s.X^2+s.Z^2)/2+4 for z=cf.p.Z-r,cf.p.Z+r,4 do for x=cf.p.X-r,cf.p.X+r,4 do local cx,cz=math.floor((x-x0)/4)*4+x0+2,math.floor((z-z0)/4)*4+z0+2 for k=0,31 do local d=v(cx,k*4-14,cz)-cf.p local a,b,c=d:Dot(cf.x),d:Dot(cf.y),d:Dot(cf.z) if math.abs(a)<s.X/2 and math.abs(c)<s.Z/2 and math.abs(b)<s.Y/2 then buffer.writef32(B,(ci(cx,cz)*32+k)*4,0) end end end end end
 function TER:ReadVoxels(r) local M_,O={}, {} for ix=1,(r.b.X-r.a.X)/4 do M_[ix],O[ix]={},{} for iy=1,32 do M_[ix][iy],O[ix][iy]={},{} for iz=1,(r.b.Z-r.a.Z)/4 do local o=buffer.readf32(B,(ci(r.a.X+ix*4-2,r.a.Z+iz*4-2)*32+iy-1)*4) M_[ix][iy][iz],O[ix][iy][iz]=if o>0 then 1 else Enum.Material.Air,o end end end return M_,O end
 function TER:WriteVoxels(r,_,M_,O) for ix,a in O do for iy,b in a do for iz,o in b do assert(o==o,"nan") buffer.writef32(B,(ci(r.a.X+ix*4-2,r.a.Z+iz*4-2)*32+iy-1)*4,o) end end end end
@@ -66,4 +66,12 @@ end
 local function run2()
 '''
 post=post.replace('print(run())','print(run2())')
-open('kita.t.luau','w').write(pre+mock+src+mid+src2+post)
+src3=open('/home/claude/car-game/Assets/City/Map/Tools/FinishKitaStreets.luau').read().replace('return Vector3.new(a, 0, b)','return Vector2.new(a, b)')
+mid2='''
+end
+print(run2())
+DATA='''+lu(json.load(open(D+"kita_streets.json")))+'''
+local function run3()
+'''
+post=post.replace('print(run2())','print(run3())')
+open('kita.t.luau','w').write(pre+mock+src+mid+"return 0"+mid2+src3+post)

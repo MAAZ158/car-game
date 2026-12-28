@@ -49,6 +49,14 @@ for _, m in if kita then kita:GetChildren() else {} do -- the small houses; inn,
 		tag(m, HOUSE, "Kita")
 	end
 end
+local lines = workspace.City:FindFirstChild("Kita") and workspace.City.Kita:FindFirstChild("Streets")
+for _, p in if lines then lines:GetChildren() else {} do
+	if p.Name == "RoadLine" then
+		CS:AddTag(p, TAG)
+		p:SetAttribute("FarAt", 800)
+		count.lines = (count.lines or 0) + 1
+	end
+end
 local list = {}
 for k, n in count do
 	table.insert(list, k .. " " .. n)
