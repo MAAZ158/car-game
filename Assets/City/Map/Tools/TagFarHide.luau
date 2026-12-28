@@ -25,7 +25,7 @@ local function tag(m, limit, group)
 	end
 end
 for _, m in workspace.City:GetDescendants() do
-	if m:IsA("Model") and (m.Name == "Zelkova_Tree_V3" or m.Name == "Gin_Tree" or ((m.Name == "Maple_Tree" or m.Name == "Pine_Tree") and m:FindFirstAncestor("Nishi") ~= nil)) then
+	if m:IsA("Model") and (m.Name == "Zelkova_Tree_V3" or m.Name == "Gin_Tree" or ((m.Name == "Maple_Tree" or m.Name == "Pine_Tree") and (m:FindFirstAncestor("Nishi") or m:FindFirstAncestor("Kita")) ~= nil)) then
 		tag(m, TREE, "trees")
 	end
 end
@@ -39,6 +39,14 @@ for _, p in workspace.City.Ginmon:GetChildren() do -- the big wall signs are loo
 		CS:AddTag(p, TAG)
 		p:SetAttribute("FarAt", HOUSE)
 		count.signs = (count.signs or 0) + 1
+	end
+end
+local kita = workspace.City:FindFirstChild("Kita")
+kita = kita and kita:FindFirstChild("Buildings")
+for _, m in if kita then kita:GetChildren() else {} do -- the small houses; inn, tower, bath house, music hall and arcade always stay
+	local n = m.Name
+	if m:IsA("Model") and (n:find("^Kita_House") or n:find("^Kita_HillHouse") or n:find("^Kita_Bar_") or n:find("^Kiri_")) and n ~= "Kiri_TempleHall" then
+		tag(m, HOUSE, "Kita")
 	end
 end
 local list = {}
