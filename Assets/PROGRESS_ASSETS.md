@@ -3,6 +3,49 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-28 — Kita K2: all buildings, the last district (branch `map-v2`). **For the map Claude: changes in `BuildKita.luau` and `ImportKitaKit.luau`, please keep**
+- **Before:** `TestSave` off (checked), the owner confirmed the save of K1. Backup: `2026-12-28_K2_before.rbxm`.
+- **Uploaded** from `props` for the owner; all 35 ids are in `ImportKitaKit.luau`.
+- **Built:** 242 of 242 buildings, 167 trees, 37 poles, 32 ways with steps, 1,312 plain parts, nothing missing. `TagFarHide` run again (Kita 568 parts).
+- **Changed in `ImportKitaKit.luau`:**
+  1. `Kita_HillHouse`: the file's origin lies 13 studs beside the middle of the house; it is centred now (`centre`).
+  2. **Glow was too bright** (windows, paper doors, salon and arcade walls white): amber 0.7 → 0.3, paler houses and rooms 0.7 → 0.2, music hall 0.15 → 0.05 and its room 1 → 0.3.
+- **Changed in `BuildKita.luau`:**
+  1. All lamps in and around the buildings at 40 % of the planned strength (`LIGHTS`), lantern strings 0.7 → 0.3.
+  2. No floor lies lower than its street any more, and every way starts on the street's slab. Before, 106 door ways were blocked and 39 had a step over 1.25; now 4 (the houses' own porch fences) and 0.
+  3. Walls and rails beside a street open where a way to a door crosses them (31 opened, originals in `Kita_Removed`). Paths to the arcade (front and south), bath house, bars and temple hall; a slab joins the stair to the inn and the salon.
+  4. A red gate stood in the mouth of the third stair; gates move along the stairs to a free place.
+  5. **Fire tower:** Roblox closed the hatch in the platform. The body has no collision now, invisible boxes stand for platform, rails, room and legs; the steps keep their own.
+  6. Ground is dug finer and with a short wait between passes (no grass in open buildings). Trees stand at least 4 from streets, steps and paths.
+
+| Check | Result |
+|---|---|
+| Buildings in each other, on a street, grass in open buildings | None found |
+| Look by day and night | Windows amber or pale, not white; salon pink; signs and lanterns lit |
+| Walk with a real character, in and out | PASS: inn, arcade (front and south), salon, bath house, music hall onto the stage, tea house, all 14 bars, playground |
+| Fire tower | PASS: to the top in 16 s and back |
+| Lantern stairs through the gates, red bridge, ten steep door ways | PASS |
+| Hill road at 45, both ways | PASS: jolt 1.8 and 1.7; my test driver brushes the low wall |
+| All 12 lanes at 45, alley at 20, tunnel at 60 | PASS: jolt at most 1.2, 0.7 and 1.5; nothing touched |
+| Server errors | 0 |
+
+| Frame rate at night, Studio in front | Level 21 | Level 3 |
+|---|---|---|
+| Lookout to the west | 60 fps, 1,221,000 triangles | 60 fps, 668,000 |
+| Big crossing at the arcade | 60 fps, 700,000 | 60 fps, 499,000 |
+| Alley | 60 fps, 271,000 | 60 fps, 215,000 |
+| Foot of the lantern stairs | 60 fps, 150,000 | 60 fps, 141,000 |
+
+- The light was lowered last. The new values were set directly on the finished houses and the kit, without running the two scripts again from the start; only numbers changed in them.
+- **Seen, not changed:**
+  - The two wide main streets have no lines, pavement or lamps of their own; next to the houses they look empty, and dark at night.
+  - The ground in front of the arcade's corner is ragged: a grey ditch between street and forecourt.
+  - Bath house: over the lockers and the bench at the left wall lies an invisible slope (collision), about 12 studs deep. The big tub's rim is 2.2 high: walk round it or jump.
+  - The tea house's foot reaches 1.3 over the edge of `nw_3`, 0.5 high. The drive there was clean.
+- **Not tested:** phone, a person driving, other cars than Kaze, several players.
+- Pictures: `Assets/Previews/2026-12-28_kita-k2/`.
+- **Next:** the owner saves, then the phone test with the test save.
+
 ## 2026-12-27 — Kita K1: hill, roads, stairs, tunnel (branch `map-v2`). **For the map Claude: changes in `BuildKitaGround.luau`, please keep**
 - **Before:** `TestSave` off (checked), the owner confirmed the save. Backup: `2026-12-27_K1_before.rbxm` (`City`; the untouched terrain is in `ServerStorage.Kita_Terrain_before`, 16 regions).
 - **Uploaded** from `props`: 3 models, 12 pictures; ids are in `ImportKitaKit.luau`. Sizes as expected.

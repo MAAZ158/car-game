@@ -22,32 +22,32 @@ local IMAGES = {
 	Kita_RedBridge_Colours_Rough = 74539367159965,
 	Kita_RedBridge_Colours_Metal = 132553047852953,
 	-- the shared sheet: upload ONCE, from Kita_Inn/Export (newest copy, it also fits Kita_House, _House_B, _HillHouse and _Bar)
-	Kita_Sheet = 0,
-	Kita_Sheet_Normal = 0,
-	Kita_Sheet_Rough = 0,
-	Kita_Sheet_Metal = 0,
-	Kita_Sheet_Emissive = 0,
+	Kita_Sheet = 75197100532783,
+	Kita_Sheet_Normal = 119770660200646,
+	Kita_Sheet_Rough = 90997143428869,
+	Kita_Sheet_Metal = 138198751744116,
+	Kita_Sheet_Emissive = 101734828062931,
 	-- other colours of the same sheet: Kita_House/Export
-	Kita_Sheet_Honey = 0,
-	Kita_Sheet_Cream = 0,
+	Kita_Sheet_Honey = 118331333084438,
+	Kita_Sheet_Cream = 81078886784603,
 	-- Kita_BathHouse/Export
-	Kita_Bath_Sheet = 0,
-	Kita_Bath_Sheet_Normal = 0,
-	Kita_Bath_Sheet_Rough = 0,
-	Kita_Bath_Sheet_Metal = 0,
-	Kita_Bath_Sheet_Emissive = 0,
+	Kita_Bath_Sheet = 128247634205711,
+	Kita_Bath_Sheet_Normal = 112227944322717,
+	Kita_Bath_Sheet_Rough = 112681346326970,
+	Kita_Bath_Sheet_Metal = 133371564401545,
+	Kita_Bath_Sheet_Emissive = 121023859413604,
 	-- Kita_MusicHall/Export
-	Kita_Hall_Sheet = 0,
-	Kita_Hall_Sheet_Normal = 0,
-	Kita_Hall_Sheet_Rough = 0,
-	Kita_Hall_Sheet_Metal = 0,
-	Kita_Hall_Sheet_Emissive = 0,
+	Kita_Hall_Sheet = 98025230838158,
+	Kita_Hall_Sheet_Normal = 78722637844488,
+	Kita_Hall_Sheet_Rough = 111313704935591,
+	Kita_Hall_Sheet_Metal = 106890765708861,
+	Kita_Hall_Sheet_Emissive = 109473142624285,
 	-- Kita_TeaHouse/Export
-	Kita_Tea_Sheet = 0,
-	Kita_Tea_Sheet_Normal = 0,
-	Kita_Tea_Sheet_Rough = 0,
-	Kita_Tea_Sheet_Metal = 0,
-	Kita_Tea_Sheet_Emissive = 0,
+	Kita_Tea_Sheet = 92609629006280,
+	Kita_Tea_Sheet_Normal = 100646208177889,
+	Kita_Tea_Sheet_Rough = 79516890955939,
+	Kita_Tea_Sheet_Metal = 111715977522360,
+	Kita_Tea_Sheet_Emissive = 75179009362957,
 	-- already uploaded for Ginmon (ImportGinKit); same files
 	Room_Sheet = 74388306608705,
 	Room_Sheet_Normal = 139904433271296,
@@ -57,24 +57,24 @@ local IMAGES = {
 }
 local BOX, PRECISE = Enum.CollisionFidelity.Box, Enum.CollisionFidelity.PreciseConvexDecomposition
 -- glow of the lit windows: strength, tint (the same by day and night). Amber turns pink and red walls orange, so those houses get the paler one
-local AMBER, PALE, ROOM = { 0.7, Color3.fromRGB(255, 200, 125) }, { 0.7, Color3.fromRGB(255, 235, 214) }, { 0.7, Color3.fromRGB(255, 214, 158) }
+local AMBER, PALE, ROOM = { 0.3, Color3.fromRGB(255, 200, 125) }, { 0.2, Color3.fromRGB(255, 235, 214) }, { 0.2, Color3.fromRGB(255, 214, 158) }
 local MODELS = { -- file name on branch props = name in the kit; ghost = parts without collision
 	Kita_TunnelGate = { id = 122885827839767, fit = BOX, sheet = "Kita_TunnelGate_Colours", ghost = { Top = true } },
 	Kita_LanternPost = { id = 90989061720358, fit = BOX, sheet = "Kita_LanternPost_Colours" },
 	Kita_RedBridge = { id = 136806086187751, fit = PRECISE, sheet = "Kita_RedBridge_Colours" },
-	Kita_House_V1 = { id = 0, fit = BOX, sheet = "Kita_Sheet", glow = AMBER, colours = { "Honey", "Cream" } },
-	Kita_House_V2 = { id = 0, fit = BOX, sheet = "Kita_Sheet", glow = AMBER, colours = { "Honey", "Cream" } },
-	Kita_House_B = { id = 0, fit = BOX, sheet = "Kita_Sheet", glow = AMBER, colours = { "Honey", "Cream" } },
-	Kita_HillHouse = { id = 0, fit = BOX, sheet = "Kita_Sheet", glow = AMBER, colours = { "Honey" } },
-	Kita_Bar_V1 = { id = 0, fit = PRECISE, sheet = "Kita_Sheet", glow = AMBER, rooms = "Room_Sheet", colours = { "Honey" } },
-	Kita_Bar_V2 = { id = 0, fit = PRECISE, sheet = "Kita_Sheet", glow = AMBER, rooms = "Room_Sheet", colours = { "Honey" } },
-	Kita_Inn = { id = 0, fit = PRECISE, sheet = "Kita_Sheet", glow = AMBER, rooms = "Room_Sheet", ghost = { Lanterns = true } },
-	Kita_Arcade = { id = 0, fit = PRECISE, sheet = "Kita_Sheet", glow = AMBER, rooms = "Room_Sheet" },
-	Kita_Salon = { id = 0, fit = PRECISE, sheet = "Kita_Sheet", glow = PALE, rooms = "Room_Sheet" },
-	Kita_FireTower = { id = 0, fit = PRECISE, sheet = "Kita_Sheet", glow = PALE },
-	Kita_BathHouse = { id = 0, fit = PRECISE, sheet = "Kita_Sheet", glow = PALE, rooms = "Kita_Bath_Sheet" },
-	Kita_MusicHall = { id = 0, fit = PRECISE, sheet = "Kita_Hall_Sheet", glow = { 0.15, Color3.fromRGB(255, 243, 225) }, rooms = "Kita_Hall_Sheet", roomGlow = { 1, Color3.fromRGB(255, 243, 225) } },
-	Kita_TeaHouse = { id = 0, fit = PRECISE, sheet = "Kita_Sheet", glow = PALE, rooms = "Kita_Tea_Sheet" },
+	Kita_House_V1 = { id = 118869100473598, fit = BOX, sheet = "Kita_Sheet", glow = AMBER, colours = { "Honey", "Cream" } },
+	Kita_House_V2 = { id = 120800076350240, fit = BOX, sheet = "Kita_Sheet", glow = AMBER, colours = { "Honey", "Cream" } },
+	Kita_House_B = { id = 111331386077769, fit = BOX, sheet = "Kita_Sheet", glow = AMBER, colours = { "Honey", "Cream" } },
+	Kita_HillHouse = { id = 130044842805677, fit = BOX, centre = true --[[ the file's origin lies 13 studs beside the middle ]], sheet = "Kita_Sheet", glow = AMBER, colours = { "Honey" } },
+	Kita_Bar_V1 = { id = 96027402897156, fit = PRECISE, sheet = "Kita_Sheet", glow = AMBER, rooms = "Room_Sheet", colours = { "Honey" } },
+	Kita_Bar_V2 = { id = 89845233551089, fit = PRECISE, sheet = "Kita_Sheet", glow = AMBER, rooms = "Room_Sheet", colours = { "Honey" } },
+	Kita_Inn = { id = 82577987153811, fit = PRECISE, sheet = "Kita_Sheet", glow = AMBER, rooms = "Room_Sheet", ghost = { Lanterns = true } },
+	Kita_Arcade = { id = 82598959246792, fit = PRECISE, sheet = "Kita_Sheet", glow = AMBER, rooms = "Room_Sheet" },
+	Kita_Salon = { id = 101950809951509, fit = PRECISE, sheet = "Kita_Sheet", glow = PALE, rooms = "Room_Sheet" },
+	Kita_FireTower = { id = 71262327621691, fit = PRECISE, sheet = "Kita_Sheet", glow = PALE },
+	Kita_BathHouse = { id = 131158949893660, fit = PRECISE, sheet = "Kita_Sheet", glow = PALE, rooms = "Kita_Bath_Sheet" },
+	Kita_MusicHall = { id = 106269751884042, fit = PRECISE, sheet = "Kita_Hall_Sheet", glow = { 0.05, Color3.fromRGB(255, 243, 225) }, rooms = "Kita_Hall_Sheet", roomGlow = { 0.3, Color3.fromRGB(255, 243, 225) } },
+	Kita_TeaHouse = { id = 77085825167395, fit = PRECISE, sheet = "Kita_Sheet", glow = PALE, rooms = "Kita_Tea_Sheet" },
 }
 local RGB = Color3.fromRGB
 local NEON = { Lamps = RGB(255, 190, 110), Neon_Pink = RGB(255, 70, 180), Neon_Cyan = RGB(51, 217, 242), Neon_Red = RGB(255, 41, 31) }
@@ -142,7 +142,8 @@ for name, d in MODELS do
 		end
 		p.Parent = m
 	end
-	m.WorldPivot = CFrame.new()
+	local mid = m:GetBoundingBox().Position
+	m.WorldPivot = if d.centre then CFrame.new(mid.X, 0, mid.Z) else CFrame.new()
 	m:ScaleTo(1 / 0.28)
 	m.Parent = kit
 	for _, colour in d.colours or {} do -- the same model in other woods: Kita_House_V1_Honey ...

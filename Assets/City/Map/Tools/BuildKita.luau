@@ -84,8 +84,8 @@ end
 local function clear(cf, w, len, top) -- ground that would come up through a slab goes
 	for _, deeper in { 0, 2, 4 } do
 		local high = false
-		for _, u in { -0.48, -0.24, 0, 0.24, 0.48 } do
-			for _, v in { -0.48, -0.24, 0, 0.24, 0.48 } do
+		for u = -0.48, 0.481, 0.12 do
+			for v = -0.48, 0.481, 0.12 do
 				local q = cf * V3(u * w, 0, v * len)
 				high = high or land(q.X, q.Z) > q.Y - 0.05
 			end
@@ -93,9 +93,9 @@ local function clear(cf, w, len, top) -- ground that would come up through a sla
 		if not high then
 			return
 		end
-		air(cf * CFrame.new(0, (top or 9) / 2 - 2 - deeper / 2, 0), V3(w - 1, (top or 9) + deeper, len))
+		air(cf * CFrame.new(0, (top or 9) / 2 - 2 - deeper / 2, 0), V3(w + 1, (top or 9) + deeper, len))
 		if deeper < 4 then
-			task.wait()
+			task.wait(0.1) -- raycasts see dug ground only some frames later; without this it always digs 6 deep
 		end
 	end
 end
@@ -122,16 +122,39 @@ local KIRI = { Shop = true, RowHouse = true, ModernHouse = true, CornerStore = t
 local OUT, IN = rgb(255, 215, 162), rgb(255, 214, 158)
 -- real lights { x, y, z in studs seen from the foot, front at -Z; range, brightness, 1 = only at night }; few, for phones
 local LIGHTS = {
-	Inn = { { 0, 9, -8, 30, 0.5 }, { 0, 14, -34, 46, 1, 1 }, { -36, 30, 0, 40, 0.8, 1 }, { 36, 30, 0, 40, 0.8, 1 } },
-	Salon = { { 0, 8, -1, 26, 0.45 }, { 0, 9, -18, 26, 0.7, 1 } },
-	Arcade = { { 0, 10, 2, 34, 0.35 }, { 0, 12, -30, 44, 1, 1 }, { 34, 12, 0, 40, 0.9, 1 } },
-	BathHouse = { { 0, 14, -2, 40, 0.4 }, { 0, 12, -33, 44, 0.9, 1 }, { 32, 15, 0, 34, 0.6, 1 }, { -32, 15, 0, 34, 0.6, 1 } },
-	MusicHall = { { 0, 17, 6, 50, 0.35 }, { 0, 13, -39, 46, 0.9, 1 }, { 41, 11, 0, 34, 0.6, 1 }, { -41, 11, 0, 34, 0.6, 1 } },
-	TeaHouse = { { 0, 7, 0, 26, 0.4 }, { 0, 8, -14, 30, 0.8, 1 }, { 0, 8, 14, 26, 0.6, 1 } },
-	FireTower = { { 0, 74, 0, 50, 0.9, 1 } },
-	Bar = { { 0, 7, 0, 16, 0.4 }, { 0, 8, -12, 22, 0.6, 1 } },
+	Inn = { { 0, 9, -8, 30, 0.2 }, { 0, 14, -34, 46, 0.4, 1 }, { -36, 30, 0, 40, 0.32, 1 }, { 36, 30, 0, 40, 0.32, 1 } },
+	Salon = { { 0, 8, -1, 26, 0.18 }, { 0, 9, -18, 26, 0.28, 1 } },
+	Arcade = { { 0, 10, 2, 34, 0.14 }, { 0, 12, -30, 44, 0.4, 1 }, { 34, 12, 0, 40, 0.36, 1 } },
+	BathHouse = { { 0, 14, -2, 40, 0.16 }, { 0, 12, -33, 44, 0.36, 1 }, { 32, 15, 0, 34, 0.24, 1 }, { -32, 15, 0, 34, 0.24, 1 } },
+	MusicHall = { { 0, 17, 6, 50, 0.14 }, { 0, 13, -39, 46, 0.36, 1 }, { 41, 11, 0, 34, 0.24, 1 }, { -41, 11, 0, 34, 0.24, 1 } },
+	TeaHouse = { { 0, 7, 0, 26, 0.16 }, { 0, 8, -14, 30, 0.32, 1 }, { 0, 8, 14, 26, 0.24, 1 } },
+	FireTower = { { 0, 74, 0, 50, 0.36, 1 } },
+	Bar = { { 0, 7, 0, 16, 0.16 }, { 0, 8, -12, 22, 0.24, 1 } },
 }
 local PINK = { Arcade = rgb(255, 120, 200) }
+local LEG0, LEG1 = 3.18, 2.4
+local function tower(m, cf) -- Roblox closes the hatch in the platform with the body's collision: invisible boxes instead, the steps keep their own. In metres
+	m.Body.CanCollide, m.Body.CanQuery = false, false
+	local function block(x0, x1, y0, y1, z0, z1)
+		part("TowerBlock", V3(x1 - x0, y1 - y0, z1 - z0) / 0.28, cf * CFrame.new(V3(x0 + x1, y0 + y1, z0 + z1) / 0.56), STONE, M.SmoothPlastic, { Transparency = 1, CanQuery = false }, m)
+	end
+	block(-3.4, 3.4, 19.4, 19.6, -3.4, 1.84) -- platform around the hatch
+	block(1, 3.4, 19.4, 19.6, 1.84, 3.4)
+	block(-3.4, -1.6, 19.4, 19.6, 1.84, 3.4)
+	block(-1.6, 1, 19.4, 19.6, 3.26, 3.4)
+	block(-1.75, 1.75, 19.6, 23, -1.75, 1.75) -- closed room
+	block(1, 1.08, 19.6, 20.7, 1.8, 3.4) -- rail of the hatch
+	for _, u in { -3.35, 3.25 } do
+		block(-3.4, 3.4, 19.6, 20.72, u, u + 0.1)
+		block(u, u + 0.1, 19.6, 20.72, -3.4, 3.4)
+	end
+	for _, u in { -1, 1 } do
+		for _, v in { -1, 1 } do
+			local a, b = cf * (V3(u * LEG0, 0, v * LEG0) / 0.28), cf * (V3(u * LEG1, 19.4, v * LEG1) / 0.28)
+			part("TowerBlock", V3(1.3, 1.3, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), STONE, M.SmoothPlastic, { Transparency = 1, CanQuery = false }, m)
+		end
+	end
+end
 local floors, count, onStreet, high, moved = {}, 0, {}, 0, 0
 local streets = RaycastParams.new()
 streets.FilterType, streets.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { base }
@@ -139,6 +162,22 @@ local function way(x, z) -- a street, step, yard or path of the ground step here
 	local hit = workspace:Raycast(V3(x, 130, z), up * -200, streets)
 	local n = hit and hit.Instance.Name
 	return if n == "Street" or n == "Step" or n == "Path" or n == "StairWall" or n == "RoadWall" or n == "CuttingWall" then hit else nil
+end
+local function slab(q, y) -- the street surface where way q starts, up to 6 inside it; y = about the height of the house
+	local out = (V3(q[1], 0, q[2]) - V3(q[3], 0, q[4])).Unit
+	for d = 0, 6, 0.5 do
+		local p = V3(q[1], y + 14, q[2]) + out * d
+		local hit = workspace:Raycast(p, up * -30, solid)
+		local n = hit and hit.Instance.Name
+		if hit and hit.Instance.CanCollide and hit.Normal.Y > 0.8 and n ~= "StreetKerb" and n ~= "KerbBevel" and n ~= "RoadWall" and n ~= "GuardRail" and hit.Position.Y - land(p.X, p.Z) < 9 then -- the ground is dug out under and beside a slab
+			return hit.Position + up * 0.03
+		end
+	end
+	return nil
+end
+local wayOf = {}
+for _, q in D.ways do
+	wayOf[q[5]] = q
 end
 for i, q in D.items do
 	local kind, x, z, y, a, look, plan = table.unpack(q)
@@ -151,6 +190,10 @@ for i, q in D.items do
 	elseif s then
 		local f = cf * V3(0, 0, -s[2] / 2 - 1.5)
 		local d = math.clamp(land(f.X, f.Z) - plan, -2.5, 2.5) -- the ground was corrected after the plan
+		local from = d < 0 and wayOf[i] and slab(wayOf[i], y)
+		if from then -- no lower than the street: the ditch beside its slab is not the ground
+			d = math.max(d, math.min(0, from.Y + 0.1 - y))
+		end
 		moved = math.max(moved, math.abs(d))
 		cf += up * d
 		y += d
@@ -165,7 +208,7 @@ for i, q in D.items do
 			end
 		end
 		high = math.max(high, y - low)
-		clear(cf, s[1], s[2], 14)
+		clear(cf, s[1] + (if kind == "Bar" then 4 else 0), s[2] + (if kind == "Bar" then 2 else 0), 14) -- the bars are open to walk in
 		local h = y - low + 3
 		part("Foot", V3(s[1], h, s[2]), cf * CFrame.new(0, -h / 2, 0), STONE, M.Slate) -- stone wall that levels the slope
 		if y - low > 3 then
@@ -177,6 +220,9 @@ for i, q in D.items do
 	local m = place(if list then list[look % #list + 1] elseif KIRI[kind] then "Kiri_" .. kind elseif kind == "Playground" then "Nishi_Playground" else "Kita_" .. kind, cf)
 	if m then
 		count += 1
+		if kind == "FireTower" then
+			tower(m, cf)
+		end
 		local rooms = m:FindFirstChild("Rooms")
 		if rooms and kind ~= "MusicHall" then -- its posters and lit windows are in Rooms; far away a plain warm block shows instead of the furniture (GinRooms.client.luau)
 			CS:AddTag(rooms, "GinRooms")
@@ -193,28 +239,50 @@ for i, q in D.items do
 	end
 end
 
--- 2. Ways from the street to the door { street x, z, front x, z, number of the building, width }: a stone path, steps where it is steep
-local steep = 0
-for _, q in D.ways do
-	local floor = floors[q[5]]
-	local b = V3(q[3], floor.Y + 0.02, q[4])
-	local out = (V3(q[1], 0, q[2]) - V3(q[3], 0, q[4])).Unit
-	local a
-	for d = 0, 6, 0.5 do -- up to the slab itself
-		local p = V3(q[1], b.Y + 14, q[2]) + out * d
-		local hit = workspace:Raycast(p, up * -30, solid)
-		if hit and hit.Instance.CanCollide and hit.Normal.Y > 0.8 and hit.Instance.Name ~= "StreetKerb" and hit.Instance.Name ~= "KerbBevel" and math.abs(hit.Position.Y - land(p.X, p.Z)) < 4 then
-			a = hit.Position + up * 0.03
-			break
+local removed = store:FindFirstChild("Kita_Removed") or Instance.new("Folder")
+removed.Name, removed.Parent = "Kita_Removed", store
+local opened = 0
+local RAIL, STAIR = { RoadWall = true, GuardRail = true }, { StairWall = true }
+local function openWall(a, b, w, names) -- cuts the way from a to b out of the walls and rails beside the streets; the originals go to Kita_Removed
+	local dir, len = ((b - a) * V3(1, 0, 1)).Unit, ((b - a) * V3(1, 0, 1)).Magnitude
+	local params = OverlapParams.new()
+	params.FilterType, params.FilterDescendantsInstances = Enum.RaycastFilterType.Exclude, { workspace.Terrain, root }
+	for _, p in workspace:GetPartBoundsInBox(CFrame.lookAt((a + b) / 2, (a + b) / 2 + dir), V3(w, 24, len + 8), params) do
+		if (names or RAIL)[p.Name] then
+			local alongX = p.Size.X > p.Size.Z
+			local axis, long = if alongX then p.CFrame.RightVector else p.CFrame.LookVector, math.max(p.Size.X, p.Size.Z)
+			local from, to
+			for t = -long / 2, long / 2, 0.25 do
+				local v = (p.Position + axis * t - a) * V3(1, 0, 1)
+				local s = v:Dot(dir)
+				if s > -4 and s < len + 4 and (v - dir * s).Magnitude < w / 2 + 0.3 then
+					from, to = from or t, t
+				end
+			end
+			if from then
+				for _, q in { { -long / 2, from }, { to, long / 2 } } do
+					if q[2] - q[1] > 0.4 then
+						local k = p:Clone()
+						k.Size = if alongX then V3(q[2] - q[1], p.Size.Y, p.Size.Z) else V3(p.Size.X, p.Size.Y, q[2] - q[1])
+						k.CFrame = p.CFrame + axis * ((q[1] + q[2]) / 2)
+						k.Parent = p.Parent
+					end
+				end
+				p.Parent = removed
+				opened += 1
+			end
 		end
 	end
-	a = a or V3(q[1], land(q[1], q[2]) + 0.1, q[2])
+end
+-- 2. Ways from the street to the door { street x, z, front x, z, number of the building, width }: a stone path, steps where it is steep
+local steep = 0
+local function lay(a, b, w) -- a stone path from a to b, steps where it is steep
 	local flat = ((a - b) * V3(1, 0, 1)).Magnitude
 	local rise = b.Y - a.Y
 	if math.abs(rise) / flat < 0.3 then
 		local cf, len = CFrame.lookAt((a + b) / 2, b), (b - a).Magnitude
-		clear(cf, q[6], len)
-		part("DoorWay", V3(q[6], 2, len + 0.3), cf * CFrame.new(0, -1, 0), PAVE, M.Pavement)
+		clear(cf, w, len)
+		part("DoorWay", V3(w, 2, len + 0.3), cf * CFrame.new(0, -1, 0), PAVE, M.Pavement)
 	else
 		steep += 1
 		local n = math.ceil(math.abs(rise) / 0.9)
@@ -222,16 +290,96 @@ for _, q in D.ways do
 		for i = 1, n do
 			local at = a + dir * ((i - 0.5) * flat / n) + up * (rise * (if rise > 0 then i / n else (i - 1) / n))
 			local cf = CFrame.lookAt(at, at + dir)
-			clear(cf, q[6], math.max(flat / n, 1), 8)
-			part("DoorStep", V3(q[6], 3, flat / n + 0.3), cf * CFrame.new(0, -1.5, 0), STEP, M.Slate)
+			clear(cf, w, math.max(flat / n, 1), 8)
+			part("DoorStep", V3(w, 3, flat / n + 0.3), cf * CFrame.new(0, -1.5, 0), STEP, M.Slate)
+		end
+	end
+end
+for _, q in D.ways do
+	local floor = floors[q[5]]
+	local b = V3(q[3], floor.Y + 0.02, q[4])
+	openWall(V3(q[1], b.Y, q[2]), b, q[6])
+	local a = slab(q, b.Y) or V3(q[1], land(q[1], q[2]) + 0.1, q[2])
+	lay(a, b, q[6])
+end
+-- the open places have no way in the data: a wide path from the bar or the edge of the yard to the street before it
+local FRONT = { Bar = 17, Arcade = 44, BathHouse = 26, TempleHall = 16 }
+local list = {}
+for i, q in D.items do
+	table.insert(list, { q[1], floors[i], FRONT[q[1]] })
+	if q[1] == "Arcade" then -- open on its right side too
+		table.insert(list, { q[1], floors[i] * CFrame.Angles(0, -math.pi / 2, 0), 40 })
+	end
+end
+for _, q in list do
+	local w = q[3]
+	if w then
+		local cf = q[2]
+		local from, to, y0, y1 = if q[1] == "Bar" then SIZE.Bar[2] / 2 else nil, nil, cf.Y, nil
+		for _, u in { 0, -0.48, 0.48 } do -- until its whole width has reached the street
+			for t = if q[1] == "Bar" then 11 else 12, 48, 0.25 do
+				local p = cf * V3(u * w, 0, -t)
+				local hit = workspace:Raycast(V3(p.X, cf.Y + 9, p.Z), up * -20, solid)
+				if hit and hit.Instance.Name == "Yard" then
+					if u == 0 then
+						from, y0 = t, hit.Position.Y
+					end
+				elseif hit and hit.Normal.Y > 0.8 and (hit.Instance.Name == "Street" or hit.Instance:GetAttribute("RoadId") ~= nil) and not RAIL[hit.Instance.Name] then
+					if not to or t > to then
+						to, y1 = t, hit.Position.Y
+					end
+					break
+				end
+			end
+		end
+		if from and to and to - from < 30 then
+			lay(cf * V3(0, y1 + 0.03 - cf.Y, -to - 0.5), cf * V3(0, y0 + 0.02 - cf.Y, -from + 0.3), w)
+		end
+	elseif q[1] == "Inn" or q[1] == "Salon" then -- their yards lie beside a stair: the low wall between them opens before the door
+		local cf = q[2]
+		local gap = if q[1] == "Inn" then 14 else 10
+		openWall((cf * CFrame.new(0, 0, -40)).Position, (cf * CFrame.new(0, 0, -28)).Position, gap, STAIR)
+		local from
+		for t = 20, 42, 0.25 do
+			local p = cf * V3(0, 0, -t)
+			local hit = workspace:Raycast(V3(p.X, cf.Y + 9, p.Z), up * -14, streets)
+			if hit and hit.Instance.Name == "Yard" then
+				from = t
+			elseif from and hit and hit.Instance.Name == "Step" then
+				part("DoorWay", V3(gap, 2, t - from + 0.8), cf * CFrame.new(0, -1.08, -(from + t) / 2), PAVE, M.Pavement)
+				break
+			end
 		end
 	end
 end
 
 -- 3. Trees, bushes, garden walls, hedges, machines, food carts
+local solidRoot = RaycastParams.new()
+solidRoot.FilterType, solidRoot.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { root }
 local TREES = { "Maple_Tree", "Pine_Tree", "Zelkova_Tree_V3", "Sakura_Tree_B" } -- the last one: plum garden
 local trees = 0
+local function free(x, z) -- 4 beside every street, step and path
+	for k = 0, 7 do
+		if way(x + math.cos(k * math.pi / 4) * 4, z + math.sin(k * math.pi / 4) * 4) then
+			return false
+		end
+	end
+	local hit = workspace:Raycast(V3(x, 130, z), up * -200, solidRoot)
+	return not way(x, z) and not (hit and (hit.Instance.Name == "Body" or hit.Instance.Name == "Foot" or hit.Instance.Name == "FootEdge" or hit.Instance.Name == "DoorWay" or hit.Instance.Name == "DoorStep"))
+end
 for i, t in D.trees do
+	for r = 1, 6 do -- a trunk beside a lane moves away from it
+		if free(t[1], t[2]) then
+			break
+		end
+		for k = 0, 7 do
+			local x, z = t[1] + math.cos(k * math.pi / 4) * r * 1.5, t[2] + math.sin(k * math.pi / 4) * r * 1.5
+			if free(x, z) then
+				t[1], t[2] = x, z
+				break
+			end
+		end
+	end
 	if not way(t[1], t[2]) and place(TREES[t[3]], CFrame.new(t[1], land(t[1], t[2]) - 0.4, t[2]) * CFrame.Angles(0, i * 2.4, 0), t[4]) then
 		trees += 1
 	end
@@ -291,11 +439,25 @@ for k, q in D.strings do
 		last = p
 	end
 	if k % 2 == 0 then
-		lamp((a + b) / 2 - up * 3, 26, 0.7, rgb(255, 150, 90), true)
+		lamp((a + b) / 2 - up * 3, 26, 0.3, rgb(255, 150, 90), true)
 	end
 end
 for _, g in D.gates do
 	local cf = CFrame.new(g[1], 0, g[2]) * CFrame.Angles(0, math.rad(g[3]), 0)
+	for k = 0, 16 do -- a foot in the mouth of another stair: the gate moves along the stairs
+		local try = cf * CFrame.new(0, 0, (k // 2 + k % 2) * (if k % 2 == 0 then 1 else -1))
+		local busy = false
+		for _, u in { -12.2, -11, -9.8, 9.8, 11, 12.2 } do
+			for _, v in { -1.2, 0, 1.2 } do
+				local p = try * V3(u, 0, v)
+				busy = busy or workspace:Raycast(V3(p.X, 130, p.Z), up * -200, streets) ~= nil
+			end
+		end
+		if not busy then
+			cf = try
+			break
+		end
+	end
 	local y = 999
 	for _, u in { -11, 11 } do
 		local p = cf * V3(u, 0, 0)
@@ -356,7 +518,7 @@ local function join(t)
 	table.sort(list)
 	return if #list > 0 then table.concat(list, "; ") else "none"
 end
-local msg = ("BuildKita: %d of %d buildings, %d trees, %d poles, %d ways with steps, %d plain parts; highest foot %.1f, floors moved by %.1f at most; missing: %s\nbuildings on a street, step or path: %s"):format(
-	count, #D.items, trees, poles, steep, made.parts, high, moved, join(missing), join(onStreet))
+local msg = ("BuildKita: %d of %d buildings, %d trees, %d poles, %d ways with steps, %d walls and rails opened, %d plain parts; highest foot %.1f, floors moved by %.1f at most; missing: %s\nbuildings on a street, step or path: %s"):format(
+	count, #D.items, trees, poles, steep, opened, made.parts, high, moved, join(missing), join(onStreet))
 print(msg)
 return msg
