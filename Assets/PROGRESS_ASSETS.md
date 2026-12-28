@@ -3,6 +3,9 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-28 — Phone test of "Kita K2" (branch `map-v2`): good
+- **Result (owner):** good. `TestSave` is off again in the open place (checked); the owner still has to save it.
+
 ## 2026-12-28 — Kita K2: all buildings, the last district (branch `map-v2`). **For the map Claude: changes in `BuildKita.luau` and `ImportKitaKit.luau`, please keep**
 - **Before:** `TestSave` off (checked), the owner confirmed the save of K1. Backup: `2026-12-28_K2_before.rbxm`.
 - **Uploaded** from `props` for the owner; all 35 ids are in `ImportKitaKit.luau`.
