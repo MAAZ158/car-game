@@ -155,6 +155,27 @@ local function tower(m, cf) -- Roblox closes the hatch in the platform with the 
 		end
 	end
 end
+local BATH = { -- the bath house as boxes in metres { x0, x1, y0, y1, z0, z1 }, front at -Z: its own collision lay as a slope over the lockers
+	{ -6.85, 6.85, 0, 0.24, -5.33, 4.1 }, { -3, 3, 0, 0.24, -7.3, -5.3 }, { -4, 4, 0, 0.12, -8.35, -7.3 }, -- floor, porch, step
+	{ -6.9, -6.7, 0, 5.4, -5.375, 4.175 }, { 6.7, 6.9, 0, 5.4, -5.375, 4.175 }, { -6.9, 6.9, 0, 5.4, 4, 4.175 }, -- walls
+	{ -6.9, -2.2, 0, 5.4, -5.375, -5.2 }, { 2.2, 6.9, 0, 5.4, -5.375, -5.2 }, { -2.2, 2.2, 3, 5.4, -5.375, -5.2 },
+	{ -3, -2.84, 0, 3.1, -7.1, -5.375 }, { 2.84, 3, 0, 3.1, -7.1, -5.375 }, { -3, 3, 3.1, 3.3, -8.4, -5.375 }, -- porch: sides, roof, doors, shoe lockers
+	{ -2.84, -1.42, 0, 3, -7.1, -7 }, { 1.42, 2.84, 0, 3, -7.1, -7 }, { -2.84, -2.48, 0.24, 2.06, -6.9, -5.32 }, { 2.48, 2.84, 0.24, 2.06, -6.9, -5.32 },
+	{ -2.3, 2.3, 0.24, 0.84, -2.52, -2.33 }, { -2.3, 2.3, 0.24, 0.84, 0.43, 0.62 }, { -2.32, -2.13, 0.24, 0.84, -2.5, 0.6 }, { 2.13, 2.32, 0.24, 0.84, -2.5, 0.6 }, -- big tub, its step
+	{ 0.85, 1.75, 0.24, 0.54, 0.63, 0.97 },
+	{ -3.2, 2.45, 0.24, 0.9, 2.72, 2.9 }, { -3.2, -3, 0.24, 0.9, 2.9, 4 }, { 2.25, 2.45, 0.24, 0.9, 2.9, 4 }, { -0.05, 0.95, 0.24, 0.56, 2.36, 2.72 }, -- second bath, its step
+	{ -6.7, -6.16, 0.24, 0.88, -3.53, 2.35 }, { 6.16, 6.7, 0.24, 0.88, -0.6, 2.34 }, -- washing places
+	{ 6.1, 6.7, 0.24, 2.55, -5, -2.4 }, { 4.62, 5, 0.24, 0.7, -4.6, -3 }, { 4.35, 6.7, 0.24, 2.6, 2.95, 4 }, -- lockers, bench, store room
+	{ -3.52, -3.24, 0.24, 4.2, -3.73, -3.47 }, { 3.24, 3.52, 0.24, 4.2, -3.73, -3.47 }, { -3.52, -3.24, 0.24, 4.2, 0.07, 0.33 }, { 3.24, 3.52, 0.24, 4.2, 0.07, 0.33 }, -- posts
+	{ -3.52, -3.24, 0.24, 4.2, 3.74, 4 }, { 3.24, 3.52, 0.24, 4.2, 3.74, 4 },
+	{ -3.4, 3.3, 0, 3.6, 4.175, 7.92 }, { 3.3, 6.75, 0, 3.3, 4.175, 7.12 }, { -6.38, -4.22, 0, 0.66, 5.82, 7.98 }, { -5.8, -4.8, 0.66, 12, 6.4, 7.4 }, -- sheds, chimney
+}
+local function bath(m, cf)
+	m.Body.CanCollide, m.Body.CanQuery = false, false
+	for _, b in BATH do
+		part("BathBlock", V3(b[2] - b[1], b[4] - b[3], b[6] - b[5]) / 0.28, cf * CFrame.new(V3(b[1] + b[2], b[3] + b[4], b[5] + b[6]) / 0.56), STONE, M.SmoothPlastic, { Transparency = 1, CanQuery = false }, m)
+	end
+end
 local floors, count, onStreet, high, moved = {}, 0, {}, 0, 0
 local streets = RaycastParams.new()
 streets.FilterType, streets.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { base }
@@ -222,6 +243,8 @@ for i, q in D.items do
 		count += 1
 		if kind == "FireTower" then
 			tower(m, cf)
+		elseif kind == "BathHouse" then
+			bath(m, cf)
 		end
 		local rooms = m:FindFirstChild("Rooms")
 		if rooms and kind ~= "MusicHall" then -- its posters and lit windows are in Rooms; far away a plain warm block shows instead of the furniture (GinRooms.client.luau)

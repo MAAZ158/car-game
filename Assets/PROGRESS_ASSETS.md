@@ -3,6 +3,38 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-28 — Kita K3: pavements, lines, crossings, lamps on the main streets (branch `map-v2`). **For the map Claude: changes in `FinishKitaStreets.luau` and `BuildKita.luau`, please keep**
+- **Before:** `TestSave` off (checked), the owner confirmed the save. Backup: `2026-12-28_K3_before.rbxm` (`City`); terrain in `ServerStorage.Kita_K3_Terrain_before` (16 pieces, attribute `corner` in cells).
+- **Built:** 2,084 plain parts, 658 of 658 lines, 77 of 77 lamps, nothing missing. `TagFarHide` run again (658 lines).
+- **Changed in `FinishKitaStreets.luau`:**
+  1. **Grass came through the pavement** at 1,191 of 14,250 measured points, up to 1.5 high: terrain is smooth, a lowered column beside a high one still slopes up. The ground is now measured and lowered again until nothing comes through. 2 points left, 0.01.
+  2. **Ditches:** 408 of the measured points beside the pavement lay in a slot between it and a house's stone foot, 1 to 3 wide and up to 3 deep. New: 162 paving strips up to the houses, and ground filled up where nothing is built. 26 points left, the longest about 5 long at (-1033, -880).
+  3. **Six lamps were missing** because old guard rails stand there (`drift_loop`, `hanazono_rd`). They now stand up to 4.5 further back, behind the rail. The rails stay.
+  4. Two corners found no asphalt beside them and fell to the ground (a crack at (-1516, -108)): they take the nearest asphalt.
+  5. Corner triangles take the height of the straight piece they start from.
+- **Changed in `BuildKita.luau`:** bath house without the invisible slope: `Body` has no collision, invisible boxes stand for floor, walls, tubs, lockers, benches and posts (`BATH`). Set directly on the finished house; the script compiles, a full rebuild was not run. The little washing stools can now be walked through.
+
+| Check | Result |
+|---|---|
+| Look by day and night | Big crossing, arcade corner, lantern stairs, lane mouths, tunnel: clean; lamps warm, not white |
+| Door ways across the pavement | No step over 1.25, nothing blocked (the 4 porch fences as before); no lamp in a way, on a lane or on a crossing |
+| `kita_3` and `kita_2` at 60, whole length | PASS: jolt 0.5 and 0.3 |
+| Two wheels over the kerb at 45 | PASS: jolt 0.8 and 0.2. Closer than about 3.5 to a lamp post the car hits it, as it should |
+| Into `garden_1`, `nw_1`, `temple_n` at 35, tunnel at 45 | PASS: jolt 1.4, 1.4, 1.2, 1.0 |
+| Dealership D20 | Driveway and door free |
+| On foot, in and out | PASS: bath house round the tub and along the lockers, inn, arcade, salon, all 14 bars |
+| Server errors | 0 |
+
+| Frame rate at night, Studio in front | Level 21 | Level 3 |
+|---|---|---|
+| Big crossing | 60 fps, 1,008,000 triangles | 60 fps, 603,000 |
+| Lookout to the west | 60 fps, 875,000 | 60 fps, 697,000 |
+
+- **Seen, not changed:** at the corners with the steep `drift_loop` steps of about 1 remain between two pavement pieces ((-1020, -648) 1.7, (-1044, -984) 1.3, (-1032, -792) 1.4, (-1032, -576) 1.0), and a pavement edge up to 2.2 beside the mouth of `ne_2` at (-1020, -816). That is more than the 0.6 of the plan; a player walks or jumps over it.
+- **Not tested:** phone, a person driving, several players.
+- `TestSave` is off again (checked). Pictures: `Assets/Previews/2026-12-28_kita-k3/`.
+- **Next:** the owner saves (does not publish).
+
 ## 2026-12-28 — Phone test of "Kita K2" (branch `map-v2`): good
 - **Result (owner):** good. `TestSave` is off again in the open place (checked); the owner still has to save it.
 
