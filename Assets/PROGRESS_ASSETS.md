@@ -3,6 +3,9 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-28 — Owner's test of "Kita K3" (branch `map-v2`): good
+- **Result (owner):** good.
+
 ## 2026-12-28 — Kita K3: pavements, lines, crossings, lamps on the main streets (branch `map-v2`). **For the map Claude: changes in `FinishKitaStreets.luau` and `BuildKita.luau`, please keep**
 - **Before:** `TestSave` off (checked), the owner confirmed the save. Backup: `2026-12-28_K3_before.rbxm` (`City`); terrain in `ServerStorage.Kita_K3_Terrain_before` (16 pieces, attribute `corner` in cells).
 - **Built:** 2,084 plain parts, 658 of 658 lines, 77 of 77 lamps, nothing missing. `TagFarHide` run again (658 lines).
