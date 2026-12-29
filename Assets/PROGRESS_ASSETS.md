@@ -3,6 +3,11 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-29 — Sakura S2, step 1: ground and water of the lake, data, script and task (branch `map-v2`, map Claude). Not built yet
+- **New rule of the owner:** ten points of realism for all map work, `City/Map/Docs/REALISM.md`.
+- **Made:** `Data/lake_ground_1.json`, `_2.json`, `Tools/BuildLakeGround.luau`, `Tools/lake/export.py`. On `props`: `Shore_Rocks` with baked weathering and occlusion, `Sakura_Fractal` with occlusion in the crowns (for step 2).
+- **Tested:** only outside Studio: every column decoded, heights and water right. Next: `Docs/NEXT.md`.
+
 ## 2026-12-29 — Sakura S2, Lake Sakuya: plan for the owner (branch `map-v2`, map Claude). Waits for his yes, nothing to build yet
 - Pictures: `Previews/2026-12-29_lake-plan/`; scripts `Tools/lake/`.
 - Version 2 (owner: more realism by noise displacement, procedural modelling, fractal branching): shore, bed, banks and islets from noise (`terrain.py`), brooks and trees from fractal branching, rocks, reeds and lilies by rule. New models on `props`: `Sakura_Fractal`, `Shore_Rocks`, `Shore_Reeds`, `Water_Lilies` (checks passed, not in Roblox yet). Pictures are Blender renders with the real models, not the game. `Docs/NEXT.md` is still the finished S1b task.
