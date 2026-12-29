@@ -6,8 +6,10 @@ local CS = game:GetService("CollectionService")
 local TAG = "FarHide"
 local TREE, HOUSE, TALL = 900, 2500, 110 -- with 1500 whole houses popped up across the fields; studs from the camera; models higher than TALL always stay
 for _, p in CS:GetTagged(TAG) do
-	CS:RemoveTag(p, TAG)
-	p:SetAttribute("FarAt", nil)
+	if not p:FindFirstAncestor("HanamoriForest") then -- BuildForest.luau sets its own limits
+		CS:RemoveTag(p, TAG)
+		p:SetAttribute("FarAt", nil)
+	end
 end
 local count, tall = {}, {}
 local function tag(m, limit, group)

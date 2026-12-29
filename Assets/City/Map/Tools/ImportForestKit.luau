@@ -1,0 +1,133 @@
+--!nocheck
+-- Fills ServerStorage.ForestKit, the trees of the sakura forests. Run in EDIT mode in CarGame_MapV2 as the account that owns the uploads (private).
+-- Ids that are 0 have to be filled in after uploading; a model without an id is left out and listed. A rerun only adds what is missing.
+-- FBX files: branch props, Assets/Props/<Tree>/Export, 1 m = 1 stud, pivot at the foot.
+assert(game.PlaceId == 101347881120570, "ImportForestKit: wrong place, only CarGame_MapV2 (101347881120570)")
+local Assets, store = game:GetService("AssetService"), game:GetService("ServerStorage")
+local PETAL = 0 -- Sakura_Petal/Export/Sakura_Petal.png
+local IMAGES = {
+	-- already uploaded (ImportKiriKit, ImportMidKit); same files
+	Sakura_Bark = 89074836438961,
+	Sakura_Bark_Normal = 79506462265751,
+	Sakura_Bark_Rough = 135375627948259,
+	Sakura_Leaves = 111329430751835,
+	Sakura_Leaves_Normal = 135741614675561,
+	Sakura_Leaves_Rough = 71220362378274,
+	Pine_Bark = 86524546133917,
+	Pine_Bark_Normal = 96556357271562,
+	Pine_Bark_Rough = 114185250730852,
+	Pine_Leaves = 123731684216676,
+	Pine_Leaves_Normal = 87921753660656,
+	Pine_Leaves_Rough = 97154185288736,
+	Zelkova_Bark = 103815415813254,
+	Zelkova_Bark_Normal = 87190396951760,
+	Zelkova_Bark_Rough = 75522901140483,
+	Zelkova_Leaves = 116053820469357,
+	Zelkova_Leaves_Normal = 126935623879345,
+	Zelkova_Leaves_Rough = 111547491458412,
+	-- Sakura_Tree_B/Export: Sakura_B_Leaves_Pale, Sakura_B_Leaves_Soft (colours only)
+	Sakura_Leaves_Pale = 0,
+	Sakura_Leaves_Soft = 0,
+	-- Cedar_Tree/Export: Cedar_Bark..., Cedar_Leaves...
+	Cedar_Bark = 0,
+	Cedar_Bark_Normal = 0,
+	Cedar_Bark_Rough = 0,
+	Cedar_Leaves = 0,
+	Cedar_Leaves_Normal = 0,
+	Cedar_Leaves_Rough = 0,
+}
+local MODELS = { -- file name; the blossoms of the cherry trees come in three tints: _T1 nearly white, _T2 pale pink, _T3 deeper pink
+	Sakura_Tree_B_V1 = { id = 111629352244781, look = "Sakura", tints = true }, -- up already (KiriKit)
+	Sakura_Tree_B_V2 = { id = 0, look = "Sakura", tints = true },
+	Sakura_Tree_B_V3 = { id = 0, look = "Sakura", tints = true },
+	Sakura_Tree_B_V1_LOD = { id = 0, look = "Sakura", tints = true },
+	Sakura_Tree_B_V2_LOD = { id = 0, look = "Sakura", tints = true },
+	Sakura_Tree_B_V3_LOD = { id = 0, look = "Sakura", tints = true },
+	Cedar_Tree_V2_LOD = { id = 0, look = "Cedar" },
+	Zelkova_Tree_V1_LOD = { id = 0, look = "Zelkova" },
+	Pine_Tree_V1_LOD = { id = 0, look = "Pine" },
+}
+local TINT = { -- picture and a colour that multiplies it
+	{ "Sakura_Leaves_Pale", Color3.fromRGB(255, 255, 255) },
+	{ "Sakura_Leaves_Soft", Color3.fromRGB(255, 255, 255) },
+	{ "Sakura_Leaves_Soft", Color3.fromRGB(255, 226, 236) },
+}
+local CROWN = { Blossom = true, Leaves = true, Needles = true }
+local kit = store:FindFirstChild("ForestKit") or Instance.new("Folder")
+kit.Name, kit.Parent = "ForestKit", store
+if PETAL > 0 then
+	kit:SetAttribute("PetalPicture", "rbxassetid://" .. PETAL)
+end
+local prototypes = {}
+for _, s in kit:GetDescendants() do
+	if s:IsA("SurfaceAppearance") then
+		prototypes[s.Name] = prototypes[s.Name] or s
+	end
+end
+local function url(name)
+	local id = IMAGES[name]
+	assert(id and id > 0, "ImportForestKit: no picture id for " .. name)
+	return "rbxassetid://" .. id
+end
+local function appearance(p, map, tint, n) -- the same pictures and tint: clones of one prototype
+	local key = if tint then map .. "_T" .. n else map
+	local s = prototypes[key]
+	if s then
+		s = s:Clone()
+	else
+		s = Instance.new("SurfaceAppearance")
+		s.Name = key
+		local set = map:gsub("_Pale$", ""):gsub("_Soft$", "") -- the paler ones share the other maps
+		s.ColorMap, s.NormalMap, s.RoughnessMap = url(map), url(set .. "_Normal"), url(set .. "_Rough")
+		if map:find("Leaves") then
+			s.AlphaMode = Enum.AlphaMode.Transparency
+		end
+		if tint then
+			s.Color = tint
+		end
+		prototypes[key] = s
+	end
+	s.Parent = p
+end
+local report, waiting = {}, {}
+for name, d in MODELS do
+	if kit:FindFirstChild(name) or kit:FindFirstChild(name .. "_T1") then
+		continue
+	elseif d.id == 0 then
+		table.insert(waiting, name)
+		continue
+	end
+	local m = Instance.new("Model")
+	for _, raw in game:GetObjects("rbxassetid://" .. d.id)[1]:GetDescendants() do
+		if not raw:IsA("MeshPart") then
+			continue
+		end
+		local crown, trunk = CROWN[raw.Name], raw.Name == "Trunk"
+		assert(crown or trunk or raw.Name == "Branches", name .. " has an unexpected part " .. raw.Name)
+		local p = Assets:CreateMeshPartAsync(Content.fromUri(raw.MeshId), {
+			CollisionFidelity = if trunk then Enum.CollisionFidelity.Hull else Enum.CollisionFidelity.Box,
+			RenderFidelity = Enum.RenderFidelity.Automatic,
+		})
+		p.Name, p.Size, p.CFrame, p.PivotOffset = raw.Name, raw.Size, raw.CFrame, raw.PivotOffset
+		p.Anchored, p.CanTouch, p.CanCollide, p.CanQuery = true, false, trunk, trunk
+		p.Material, p.Color, p.DoubleSided = Enum.Material.SmoothPlastic, Color3.new(1, 1, 1), crown == true
+		if not (crown and d.tints) then
+			appearance(p, d.look .. (if crown then "_Leaves" else "_Bark"))
+		end
+		p.Parent = m
+	end
+	m.WorldPivot = CFrame.new()
+	m:ScaleTo(1 / 0.28)
+	for n = 1, if d.tints then 3 else 1 do
+		local c = m:Clone()
+		c.Name = if d.tints then name .. "_T" .. n else name
+		if d.tints then
+			appearance(c.Blossom, TINT[n][1], TINT[n][2], n)
+		end
+		c.Parent = kit
+	end
+	local cf, s = m:GetBoundingBox()
+	table.insert(report, ("%s %.1f x %.1f x %.1f, foot %.2f"):format(name, s.X, s.Z, s.Y, cf.Y - s.Y / 2))
+end
+table.sort(report)
+return "ImportForestKit, added (W x D x H):\n" .. table.concat(report, "\n") .. "\nwithout id: " .. table.concat(waiting, ", ") .. "\npetal picture: " .. (kit:GetAttribute("PetalPicture") or "none")
