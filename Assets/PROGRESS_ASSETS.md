@@ -3,6 +3,9 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-29 — Phone test of "Sakura S1b" (branch `map-v2`): good
+- **Result (owner):** went well. No details on frame rate or trees popping up. `TestSave` is off again in the open place (checked); the owner still has to save it.
+
 ## 2026-12-29 — Sakura S1b: polish built and tested (branch `map-v2`). **For the map Claude: changes in `BuildForest.luau`, please keep**
 - **Before:** `TestSave` off (checked). Backup: `2026-12-29_S1b_before.rbxm` (`City`). 3 petal pictures uploaded for the owner, ids in `ImportForestKit.luau`. `TreeSwap` installed again.
 - **Built:** 2,865 of 2,873 trees (the same 8 left out), 401 near/far pairs, 397 petal pictures under trees, nothing missing.
