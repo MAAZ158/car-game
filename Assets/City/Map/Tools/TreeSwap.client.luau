@@ -8,6 +8,10 @@ local function show(m, on)
 	for _, p in if m then m:GetChildren() else {} do
 		if p:IsA("BasePart") then
 			p.LocalTransparencyModifier = if on then 0 else 1
+			local petals = p:FindFirstChildOfClass("Decal")
+			if petals then
+				petals.LocalTransparencyModifier = if on then 0 else 1
+			end
 		end
 	end
 end

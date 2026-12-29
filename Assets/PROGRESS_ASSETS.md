@@ -3,6 +3,10 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-29 — Sakura S1b: polish, scripts and task (branch `map-v2`, map Claude). Not built yet
+- **Made:** wider crowns, petals that thin out, softer ground, warmer road, broader old tree, weaker lanterns (`BuildForest.luau`), petal pictures in `TreeSwap.client.luau`; 3 pictures on `props`. All corrections of S1 kept.
+- **Tested:** only outside Studio, with a stand-in for the place. Next: `Docs/NEXT.md`, then the phone test.
+
 ## 2026-12-29 — Sakura S1: Hanamori cherry forest, cherry highway, circle (branch `map-v2`). **For the map Claude: changes in `BuildForest.luau`, please keep**
 - **Before:** `TestSave` off (checked), the owner confirmed the save of K3. Backup: `2026-12-29_S1_before.rbxm` (`City`). `Salt` is used nowhere on the map.
 - **Uploaded** from `props` for the owner: 13 pictures, 11 models; ids are in `ImportForestKit.luau`. Nothing without id, feet at 0, sizes as expected.
