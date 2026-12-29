@@ -5,6 +5,7 @@
 assert(game.PlaceId == 101347881120570, "ImportForestKit: wrong place, only CarGame_MapV2 (101347881120570)")
 local Assets, store = game:GetService("AssetService"), game:GetService("ServerStorage")
 local PETAL = 0 -- Sakura_Petal/Export/Sakura_Petal.png
+local SCATTER = 0 -- Sakura_Petal/Export/Petal_Scatter.png
 local IMAGES = {
 	-- already uploaded (ImportKiriKit, ImportMidKit); same files
 	Sakura_Bark = 89074836438961,
@@ -35,6 +36,10 @@ local IMAGES = {
 	Cedar_Leaves = 0,
 	Cedar_Leaves_Normal = 0,
 	Cedar_Leaves_Rough = 0,
+	-- Bush_Round/Export: Bush_Sheet_LightFlowers (as Bush_Leaves), Bush_Sheet_Normal, Bush_Sheet_Rough
+	Bush_Leaves = 0,
+	Bush_Leaves_Normal = 0,
+	Bush_Leaves_Rough = 0,
 }
 local MODELS = { -- file name; the blossoms of the cherry trees come in three tints: _T1 nearly white, _T2 pale pink, _T3 deeper pink
 	Sakura_Tree_B_V1 = { id = 111629352244781, look = "Sakura", tints = true }, -- up already (KiriKit)
@@ -46,17 +51,23 @@ local MODELS = { -- file name; the blossoms of the cherry trees come in three ti
 	Cedar_Tree_V2_LOD = { id = 0, look = "Cedar" },
 	Zelkova_Tree_V1_LOD = { id = 0, look = "Zelkova" },
 	Pine_Tree_V1_LOD = { id = 0, look = "Pine" },
+	Bush_Hedge_V1 = { id = 0, look = "Bush" },
+	Bush_Round = { id = 0, look = "Bush" },
+	Bush_Azalea_V2 = { id = 0, look = "Bush" },
 }
 local TINT = { -- picture and a colour that multiplies it
 	{ "Sakura_Leaves_Pale", Color3.fromRGB(255, 255, 255) },
 	{ "Sakura_Leaves_Soft", Color3.fromRGB(255, 255, 255) },
 	{ "Sakura_Leaves_Soft", Color3.fromRGB(255, 226, 236) },
 }
-local CROWN = { Blossom = true, Leaves = true, Needles = true }
+local CROWN = { Blossom = true, Leaves = true, Needles = true, Bush = true }
 local kit = store:FindFirstChild("ForestKit") or Instance.new("Folder")
 kit.Name, kit.Parent = "ForestKit", store
 if PETAL > 0 then
 	kit:SetAttribute("PetalPicture", "rbxassetid://" .. PETAL)
+end
+if SCATTER > 0 then
+	kit:SetAttribute("ScatterPicture", "rbxassetid://" .. SCATTER)
 end
 local prototypes = {}
 for _, s in kit:GetDescendants() do
@@ -130,4 +141,4 @@ for name, d in MODELS do
 	table.insert(report, ("%s %.1f x %.1f x %.1f, foot %.2f"):format(name, s.X, s.Z, s.Y, cf.Y - s.Y / 2))
 end
 table.sort(report)
-return "ImportForestKit, added (W x D x H):\n" .. table.concat(report, "\n") .. "\nwithout id: " .. table.concat(waiting, ", ") .. "\npetal picture: " .. (kit:GetAttribute("PetalPicture") or "none")
+return "ImportForestKit, added (W x D x H):\n" .. table.concat(report, "\n") .. "\nwithout id: " .. table.concat(waiting, ", ") .. "\npetal pictures: " .. (kit:GetAttribute("PetalPicture") or "none") .. ", " .. (kit:GetAttribute("ScatterPicture") or "none")

@@ -6,6 +6,7 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 ## 2026-12-29 — Sakura S1, Hanamori cherry forest: data, scripts, task (branch `map-v2`, map Claude). Not built yet
 - **Made:** `Data/hanamori_forest.json` (2,524 trees grown by `Tools/sakura/forest.py`, petals, trails, clearings, rocks), `Tools/ImportForestKit.luau`, `Tools/BuildForest.luau`, `Tools/ForestPetals.client.luau`. `TagFarHide.luau` now leaves the forest's own limits alone. On `props`: two paler blossom pictures and a petal.
 - **Tested:** only outside Studio, with a stand-in for the place: all trees placed, names and lean right. Look, ground and frame rate are open: checks in `NEXT.md`.
+- **Version 2 (evening, owner's wishes):** the highway x 302 to 4402 as a cherry avenue with posts and chains; the end of `sf_2` as a circle with an old tree; now 2,873 trees; new `Tools/TreeSwap.client.luau` (roadside trees: full detail near, light model far).
 - **Next:** `Docs/NEXT.md`. Plan: `Previews/2026-12-29_sakura-forest-plan/`.
 
 ## 2026-12-28 — Owner's test of "Kita K3" (branch `map-v2`): good

@@ -1,7 +1,9 @@
 --!nocheck
--- Hanamori sakura forest: trees, petals on the ground, trails, rocks, petals in the air. Run in EDIT mode in CarGame_MapV2 after ImportForestKit.
+-- Hanamori sakura forest: trees, petals on the ground, trails, rocks, petals in the air; the turning circle with the old tree at the end of sf_2;
+-- the Sakura Coast Highway between x 302 and 4402 as a cherry avenue (posts and chains, stone edge, warm grey road; owner's picture, 29 Dec). Run in EDIT mode in CarGame_MapV2 after ImportForestKit.
 -- Reads ServerStorage.MapV2Data.HanamoriForest (Data/hanamori_forest.json as text, grown by Tools/sakura/forest.py: old trees first, young ones into the light).
--- A rerun replaces City.HanamoriForest. It paints the top of the ground, never changes its height; the ground before is kept in ServerStorage.
+-- A rerun replaces City.HanamoriForest. It paints the top of the ground and changes its height only at the circle; the ground before is kept in ServerStorage.
+-- Guard rails of the avenue stay as invisible walls behind the chains (attribute ForestRail). Moved originals: ServerStorage.HanamoriForest_Removed.
 assert(game.PlaceId == 101347881120570, "BuildForest: wrong place, only CarGame_MapV2 (101347881120570)")
 local CS, HS, store = game:GetService("CollectionService"), game:GetService("HttpService"), game:GetService("ServerStorage")
 local M, V3, terrain = Enum.Material, Vector3.new, workspace.Terrain
@@ -17,7 +19,7 @@ local root = Instance.new("Folder")
 root.Name = "HanamoriForest"
 
 -- The ground before, once
-local lo, hi = V3(-160, -16, 3968), V3(4752, 48, 4752)
+local lo, hi = V3(-160, -16, 3840), V3(4752, 48, 4752)
 if not store:FindFirstChild("HanamoriForest_Terrain_before") then
 	local keep = Instance.new("Folder")
 	for x = lo.X, hi.X - 1, 512 do
@@ -42,9 +44,264 @@ local function free(x, y, z, r) -- no road, rail, house or sign at the trunk
 	return #workspace:GetPartBoundsInBox(CFrame.new(x, y + 5, z), V3(r, 12, r), others) == 0
 end
 
+local rgb, up = Color3.fromRGB, Vector3.yAxis
+local function part(name, size, cf, color, mat, more, parent)
+	local p = Instance.new("Part")
+	p.Name, p.Anchored, p.CanTouch, p.Size, p.CFrame, p.Color, p.Material, p.CastShadow = name, true, false, size, cf, color, mat, false
+	p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+	for k, v in more or {} do
+		p[k] = v
+	end
+	p.Parent = parent
+	return p
+end
+local function far(p, limit)
+	p:SetAttribute("FarAt", limit)
+	CS:AddTag(p, "FarHide")
+end
+local function sub(name)
+	local f = Instance.new("Folder")
+	f.Name, f.Parent = name, root
+	return f
+end
+local GHOST = { CanCollide = false, CanQuery = false }
+
+-- 0a. The turning circle at the end of sf_2: middle x, z, outer edge, island. One flat disc in the plane of the road's last 80 studs
+local ring, removed = sub("Circle"), store:FindFirstChild("HanamoriForest_Removed") or Instance.new("Folder")
+removed.Name, removed.Parent = "HanamoriForest_Removed", store
+local CX, CZ, CR, CI = D.circle[1], D.circle[2], D.circle[3], D.circle[4]
+local MID = V3(CX, 0, CZ)
+local flat = V3(1, 0, 1)
+local endParts, ends = {}, {}
+for _, p in CS:GetTagged("MapV2Road") do
+	if p:GetAttribute("RoadId") == "sf_2" and (p.Position * flat - MID).Magnitude < 260 then
+		if p.Name == "TurnaroundPad" then
+			p.Parent = removed -- the old, flat and smaller one
+		elseif p.Name == "GuardRail" then
+			table.insert(ends, p)
+		else
+			table.insert(endParts, p)
+		end
+	end
+end
+assert(#endParts > 0, "BuildForest: no parts of sf_2 near its end")
+local onRoad = RaycastParams.new()
+onRoad.FilterType, onRoad.FilterDescendantsInstances = Enum.RaycastFilterType.Include, endParts
+local BACK = V3(-0.956, 0, 0.294) -- from its end back along the road
+local samples = {}
+for d = 2, 78, 4 do
+	for _, o in { -14, 0, 14 } do
+		local q = MID + BACK * d + V3(-BACK.Z, 0, BACK.X) * o
+		local hit = workspace:Raycast(V3(q.X, 60, q.Z), V3(0, -100, 0), onRoad)
+		if hit then
+			table.insert(samples, { d, hit.Position.Y })
+		end
+	end
+end
+assert(#samples > 20, "BuildForest: the end of sf_2 lies elsewhere")
+local n, sd, sy, sdd, sdy = #samples, 0, 0, 0, 0
+for _, q in samples do
+	sd, sy, sdd, sdy = sd + q[1], sy + q[2], sdd + q[1] ^ 2, sdy + q[1] * q[2]
+end
+local grade = (n * sdy - sd * sy) / (n * sdd - sd * sd)
+local height = (sy - grade * sd) / n
+local over = 0 -- the disc covers the road's last piece
+for _, q in samples do
+	over = math.max(over, q[2] - (height + grade * q[1]))
+end
+height += over + 0.03
+local function disc(x, z) -- height of the circle's surface
+	return height + grade * (V3(x, 0, z) - MID):Dot(BACK)
+end
+local rise = (BACK + up * grade).Unit
+local normal = rise:Cross(up):Cross(rise).Unit
+local PLANE = CFrame.fromMatrix(V3(CX, height, CZ), rise, normal) -- its Y is the surface's normal
+local WARM = rgb(138, 126, 118) -- the road of the avenue and the circle
+local LAY = CFrame.Angles(0, 0, math.pi / 2) -- a cylinder's axis is its X
+part("CirclePad", V3(2, 2 * CR, 2 * CR), PLANE * CFrame.new(0, -1, 0) * LAY, WARM, M.Asphalt, { Shape = Enum.PartType.Cylinder }, ring)
+
+-- its ground: 1.2 under the disc, level with it just outside, then back to what was there
+do
+	local x0, z0 = math.floor((CX - 120) / 4) * 4, math.floor((CZ - 120) / 4) * 4
+	local region = Region3.new(V3(x0, -16, z0), V3(x0 + 240, 48, z0 + 240))
+	local mats, occ = terrain:ReadVoxels(region, 4)
+	for ix = 1, 60 do
+		for iz = 1, 60 do
+			local x, z = x0 + ix * 4 - 2, z0 + iz * 4 - 2
+			local d = (V3(x, 0, z) - MID).Magnitude
+			local way = MID + BACK * math.clamp((V3(x, 0, z) - MID):Dot(BACK), 0, 200)
+			local road = (V3(x, 0, z) - way).Magnitude < 36 and d > CR - 6 -- where the road comes in the ground is right already
+			if d < 112 and not road then
+				local was = 0
+				for iy = 1, 16 do
+					was += occ[ix][iy][iz] * 4
+				end
+				was -= 16
+				local k = math.clamp((d - CR - 5) / 24, 0, 1)
+				local want = if d < CR then disc(x, z) - 1.2 else (disc(x, z) - 0.1) * (1 - k) + was * k
+				for iy = 1, 16 do
+					local o = math.clamp((want + 16 - (iy - 1) * 4) / 4, 0, 1)
+					occ[ix][iy][iz] = o
+					if o == 0 then
+						mats[ix][iy][iz] = M.Air
+					elseif mats[ix][iy][iz] == M.Air then
+						mats[ix][iy][iz] = M.LeafyGrass
+					end
+				end
+			end
+		end
+	end
+	terrain:WriteVoxels(region, 4, mats, occ)
+end
+
+-- 0b. Posts and chains. A line of posts from a to b (feet); neighbours share a post
+local chains, posts = sub("Chains"), {}
+local BLACK, IRON, STONE = rgb(26, 26, 30), rgb(92, 92, 98), rgb(150, 146, 140)
+local function post(at)
+	local key = V3(math.floor(at.X / 3 + 0.5), 0, math.floor(at.Z / 3 + 0.5))
+	for dx = -1, 1 do
+		for dz = -1, 1 do
+			local q = posts[key + V3(dx, 0, dz)]
+			if q and (q - at).Magnitude < 3 then
+				return
+			end
+		end
+	end
+	posts[key] = at
+	far(part("Post", V3(3.5, 0.85, 0.85), CFrame.new(at + up * 1.75) * LAY, BLACK, M.SmoothPlastic, { Shape = Enum.PartType.Cylinder, CanCollide = false }, chains), 420)
+	far(part("PostCap", V3(1.15, 1.15, 1.15), CFrame.new(at + up * 3.7), BLACK, M.SmoothPlastic, { Shape = Enum.PartType.Ball, CanCollide = false, CanQuery = false }, chains), 420)
+end
+local function fence(a, b)
+	local k = math.max(1, math.floor((b - a).Magnitude / 11.5 + 0.5))
+	for i = 0, k do
+		local p = a:Lerp(b, i / k)
+		post(p)
+		if i > 0 then
+			local o, last = a:Lerp(b, (i - 1) / k), nil
+			for _, c in { { 0, 0 }, { 0.28, 0.85 }, { 0.72, 0.85 }, { 1, 0 } } do
+				local q = o:Lerp(p, c[1]) + up * (3 - c[2])
+				if last then
+					far(part("Chain", V3(0.2, 0.2, (q - last).Magnitude + 0.06), CFrame.lookAt((last + q) / 2, q), IRON, M.Metal, GHOST, chains), 300)
+				end
+				last = q
+			end
+		end
+	end
+end
+local scatter = kit:GetAttribute("ScatterPicture") or ""
+local function petalsOn(size, cf, parent) -- fallen petals on something flat: a see-through part with a picture on top
+	if scatter ~= "" then
+		local p = part("PetalLitter", size, cf, rgb(255, 255, 255), M.SmoothPlastic, { CanCollide = false, CanQuery = false, Transparency = 1 }, parent)
+		local t = Instance.new("Texture")
+		t.Face, t.Texture, t.StudsPerTileU, t.StudsPerTileV, t.Parent = Enum.NormalId.Top, scatter, 18, 18, p
+	end
+end
+
+-- 0c. The avenue. Posts stand exactly where the guard rails are; those stay as invisible walls
+local AX0, AX1, AZ, AW = D.avenue[1], D.avenue[2], D.avenue[3], D.avenue[4]
+local edge, rails, painted_ = sub("Avenue"), 0, 0
+local avenue = {}
+for _, p in CS:GetTagged("MapV2Road") do
+	local q = p.Position
+	if q.X > AX0 - 2 and q.X < AX1 and math.abs(q.Z - AZ) < AW + 8 then
+		if p.Name == "GuardRail" and p:GetAttribute("RoadId") == "sakura_coast_2" and math.abs(q.Z - AZ) > AW - 2 then
+			p:SetAttribute("ForestRail", p:GetAttribute("ForestRail") or p.Transparency)
+			p.Transparency, p.CastShadow = 1, false
+			local len = p.Size.Z
+			local foot = p.CFrame * CFrame.new(0, -p.Size.Y / 2, 0)
+			fence((foot * CFrame.new(0, 0, len / 2)).Position, (foot * CFrame.new(0, 0, -len / 2)).Position)
+			part("StoneEdge", V3(3, 0.7, len + 0.05), foot * CFrame.new(0, -0.23, 0), STONE, M.Concrete, nil, edge)
+			local inward = if foot.RightVector.Z * (AZ - q.Z) > 0 then 1 else -1
+			petalsOn(V3(13, 0.1, len), foot * CFrame.new(inward * 8, 0.06, 0), edge)
+			rails += 1
+		elseif p.Material == M.Asphalt and math.abs(q.Z - AZ) < AW + 2 then
+			p:SetAttribute("ForestColor", p:GetAttribute("ForestColor") or p.Color)
+			p.Color = WARM
+			painted_ += 1
+			table.insert(avenue, p)
+		end
+	end
+end
+assert(rails > 0 and painted_ > 0, "BuildForest: the highway's rails or slabs were not found")
+local onAvenue = RaycastParams.new()
+onAvenue.FilterType, onAvenue.FilterDescendantsInstances = Enum.RaycastFilterType.Include, avenue
+for x = AX0 + 20, AX1 - 20, 30 do -- a thin, worn middle line
+	local a = workspace:Raycast(V3(x - 5, 60, AZ), V3(0, -90, 0), onAvenue)
+	local b = workspace:Raycast(V3(x + 5, 60, AZ), V3(0, -90, 0), onAvenue)
+	if a and b and math.abs(a.Position.Y - b.Position.Y) < 1.5 then
+		far(part("RoadLine", V3(0.6, 0.1, 10), CFrame.lookAt((a.Position + b.Position) / 2, b.Position) * CFrame.new(0, 0.01, 0), rgb(214, 206, 198), M.SmoothPlastic, GHOST, edge), 600)
+	end
+end
+
+-- 0d. The circle's edge, island and old tree
+for _, p in ends do -- the road's rails end at the circle
+	local cf = p:GetAttribute("ForestCF") or p.CFrame
+	local size = p:GetAttribute("ForestSize") or p.Size
+	p:SetAttribute("ForestCF", cf)
+	p:SetAttribute("ForestSize", size)
+	local from, to
+	for z = -size.Z / 2, size.Z / 2, 0.5 do
+		if ((cf * CFrame.new(0, 0, z)).Position * flat - MID).Magnitude > CR + 1.5 then
+			from, to = from or z, z
+		end
+	end
+	if not from or to - from < 2 then
+		p.Parent = removed
+	elseif to - from < size.Z - 1 then
+		p.Size, p.CFrame = V3(size.X, size.Y, to - from), cf * CFrame.new(0, 0, (from + to) / 2)
+	end
+end
+local function round(r, a, h) -- a point over the disc
+	local x, z = CX + r * math.cos(a), CZ + r * math.sin(a)
+	return V3(x, disc(x, z) + h, z)
+end
+local mouth = math.atan2(BACK.Z, BACK.X)
+local free0, N = math.asin(37 / (CR + 1)), 40 -- the road's mouth stays open
+for i = 0, N - 1 do
+	local a = mouth + free0 + (2 * math.pi - 2 * free0) * i / N
+	local b = mouth + free0 + (2 * math.pi - 2 * free0) * (i + 1) / N
+	local p, q = round(CR + 0.8, a, 0), round(CR + 0.8, b, 0)
+	fence(p, q)
+	local cf = CFrame.lookAt((p + q) / 2, q)
+	part("StoneEdge", V3(3, 0.7, (q - p).Magnitude + 0.25), cf * CFrame.new(0, -0.23, 0), STONE, M.Concrete, nil, ring)
+	part("CircleWall", V3(0.8, 3, (q - p).Magnitude + 0.2), cf * CFrame.new(0, 1.5, 0), STONE, M.SmoothPlastic, { Transparency = 1 }, ring)
+	local inward = if cf.RightVector:Dot(MID - cf.Position * flat) > 0 then 1 else -1
+	petalsOn(V3(11, 0.1, (q - p).Magnitude * 0.93), cf * CFrame.new(inward * 7.2, 0.06 + i % 2 * 0.02, 0), ring)
+end
+for i = 0, 39 do -- the island's stone rim, low enough to sit on
+	local a, b = i / 40 * 2 * math.pi, (i + 1) / 40 * 2 * math.pi
+	local p, q = round(CI - 1.1, a, 0), round(CI - 1.1, b, 0)
+	local k = 142 + i * 7 % 16
+	part("IslandRim", V3(2.2, 2.6, (q - p).Magnitude + 0.3), CFrame.lookAt((p + q) / 2, q) * CFrame.new(0, 0.7 + i % 2 * 0.02, 0), rgb(k, k - 4, k - 11), M.Slate, { CastShadow = true }, ring)
+end
+part("IslandGrass", V3(2.4, 2 * CI - 3, 2 * CI - 3), PLANE * CFrame.new(0, 0.5, 0) * LAY, rgb(104, 128, 66), M.Grass, { Shape = Enum.PartType.Cylinder }, ring)
+petalsOn(V3(40, 0.1, 40), PLANE * CFrame.new(0, 1.74, 0), ring)
+for i = 0, 11 do -- a straw rope round the old trunk with paper strips
+	local a, b = i * math.pi / 6, (i + 1) * math.pi / 6
+	local p, q = round(5.6, a, 10), round(5.6, b, 10)
+	far(part("Rope", V3((q - p).Magnitude + 0.5, 1.1, 1.1), CFrame.lookAt((p + q) / 2, q) * CFrame.Angles(0, math.pi / 2, 0), rgb(204, 180, 128), M.Fabric, { Shape = Enum.PartType.Cylinder, CanCollide = false }, ring), 500)
+	if i % 3 == 0 then
+		far(part("Paper", V3(1, 2.6, 0.1), CFrame.lookAt(round(6.2, a, 8.2), round(12, a, 8.2)), rgb(240, 238, 230), M.SmoothPlastic, GHOST, ring), 300)
+	end
+end
+local rockRng = Random.new(5)
+for i = 1, 9 do
+	local a, s = i * 0.7 + rockRng:NextNumber(-0.25, 0.25), rockRng:NextNumber(1.8, 4.4)
+	local k = rockRng:NextNumber(92, 122)
+	part("Rock", V3(s, s * 0.65, s * 0.8), CFrame.new(round(rockRng:NextNumber(11, 24), a, 1.8)) * CFrame.Angles(rockRng:NextNumber(-0.3, 0.3), a * 3, rockRng:NextNumber(-0.3, 0.3)), rgb(k, k - 2, k - 8), M.Slate, nil, ring)
+end
+for i = 0, 2 do -- soft light from below, at night
+	local a = mouth + 0.5 + i * 2.1
+	local p = part("TreeLight", V3(1, 0.5, 1), CFrame.lookAt(round(17, a, 2), round(3, a, 42)), rgb(255, 214, 190), M.Neon, GHOST, ring)
+	p:SetAttribute("NeonColor", p.Color)
+	local l = Instance.new("SpotLight")
+	l.Face, l.Angle, l.Range, l.Brightness, l.Color, l.Shadows, l.Parent = Enum.NormalId.Front, 80, 60, 2, rgb(255, 206, 196), false, p
+	CS:AddTag(p, "StreetLight")
+end
+
 -- 1. Trees { x, z, kind, size, turn, lean, lean towards, tint, near a road, first rows }
 local KIND = { "Sakura_Tree_B_V1", "Sakura_Tree_B_V2", "Sakura_Tree_B_V3", "Cedar_Tree_V2", "Zelkova_Tree_V1", "Pine_Tree_V1" }
-local count, skipped, missing, taken = 0, 0, {}, {}
+local count, skipped, swaps, missing, taken = 0, 0, 0, {}, {}
 local folders = {}
 local function folder(x, z) -- small folders: easier to look through, and Studio stays quick
 	local n = ("%d_%d"):format(math.floor(x / 512), math.floor(z / 256))
@@ -55,40 +312,75 @@ local function folder(x, z) -- small folders: easier to look through, and Studio
 	end
 	return folders[n]
 end
-for i, t in D.trees do
-	local x, z, kind, size = t[1], t[2], t[3], t[4]
-	local y = land(x, z)
-	local name = KIND[kind] .. (if t[9] == 1 and kind <= 3 then "" else "_LOD") .. (if kind <= 3 then "_T" .. t[8] else "")
+-- One model of a tree. A tree beside a road is there twice: "Near" in full detail, "Far" the light one; TreeSwap.client.luau shows one of them
+local function stand(name, cf, size, limit, shade, parent)
 	local src = kit:FindFirstChild(name)
 	if not src then
 		missing[name] = (missing[name] or 0) + 1
-	elseif not y or not free(x, y, z, 5 * size) then
+		return nil
+	end
+	local m = src:Clone()
+	m:ScaleTo(src:GetScale() * size)
+	m:PivotTo(cf)
+	for _, p in m:GetChildren() do
+		if p:IsA("BasePart") then
+			if limit then
+				far(p, if p.Name == "Trunk" or p.Name == "Branches" then limit * 0.8 else limit)
+			end
+			p.CastShadow = p.Name ~= "Branches" and shade
+			if p.Name == "Trunk" then
+				p.CanCollide = size > 0.5 -- a car drives over a sapling
+			end
+		end
+	end
+	m.Parent = parent
+	return m
+end
+local function pair(name, tint, cf, size, limit, parent)
+	local m = Instance.new("Model")
+	m.Name = "Tree"
+	local near, light = stand(name .. tint, cf, size, nil, true, m), stand(name .. "_LOD" .. tint, cf, size, nil, false, m)
+	if near and light then
+		near.Name, light.Name = "Near", "Far"
+		for _, p in light:GetChildren() do
+			if p:IsA("BasePart") then
+				p.CanCollide, p.CanQuery = false, false -- the near one has the trunk to hit
+			end
+		end
+		m.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+		m:SetAttribute("Foot", cf.Position)
+		m:SetAttribute("SwapAt", 210 + 45 * size)
+		m:SetAttribute("FarAt", limit)
+		CS:AddTag(m, "TreeSwap")
+		swaps += 1
+	end
+	m.Parent = parent
+end
+for i, t in D.trees do
+	local x, z, kind, size = t[1], t[2], t[3], t[4]
+	local y = land(x, z)
+	if not y or not free(x, y, z, 5 * math.min(size, 1.4)) then
 		skipped += 1
 		taken[#taken + 1] = ("(%d, %d)"):format(x, z)
 	else
-		local m = src:Clone()
-		m:ScaleTo(src:GetScale() * size)
 		local lean, to = math.rad(t[6]), math.rad(t[7])
 		local axis = V3(math.sin(to), 0, -math.cos(to)) -- leans towards (cos to, sin to)
-		m:PivotTo(CFrame.new(x, y - 0.5 * size - 2 * math.sin(lean), z) * CFrame.fromAxisAngle(axis, lean) * CFrame.Angles(0, math.rad(t[5]), 0))
-		local far = if t[10] == 1 then 1000 elseif t[4] < 0.55 then 350 else 600 -- the inner wood is hidden behind the first rows
-		for _, p in m:GetChildren() do
-			if p:IsA("BasePart") then
-				p:SetAttribute("FarAt", if p.Name == "Trunk" or p.Name == "Branches" then far * 0.8 else far)
-				CS:AddTag(p, "FarHide")
-				p.CastShadow = p.Name ~= "Branches" and t[10] == 1
-				if p.Name == "Trunk" then
-					p.CanCollide = size > 0.5 -- a car drives over a sapling
-				end
-			end
+		local cf = CFrame.new(x, y - 0.5 * size - 2 * math.sin(lean) * math.max(1, size), z) * CFrame.fromAxisAngle(axis, lean) * CFrame.Angles(0, math.rad(t[5]), 0)
+		local tint = if kind <= 3 then "_T" .. t[8] else ""
+		-- the inner wood is hidden behind the first rows; the tall ones of the avenue are seen from far
+		local limit = if size > 1.45 then 1600 elseif t[10] == 1 then 1000 elseif size < 0.55 then 350 else 600
+		if t[9] == 1 and kind <= 3 then
+			pair(KIND[kind], tint, cf, size, limit, folder(x, z))
+		else
+			stand(KIND[kind] .. "_LOD" .. tint, cf, size, limit, t[10] == 1, folder(x, z))
 		end
-		m.Parent = folder(x, z)
 		count += 1
 	end
 	if i % 60 == 0 then
 		task.wait()
 	end
 end
+pair("Sakura_Tree_B_V3", "_T2", CFrame.new(round(0, 0, 0.4)) * CFrame.Angles(0, 0.6, 0) * CFrame.Angles(0.04, 0, 0), 2.9, 2000, ring) -- the old one
 root.Parent = city
 
 -- 2. Ground: petals (runs of cells of 8), trails. Only the material of the top cells, height and shape stay
@@ -103,6 +395,19 @@ for j, runs in D.petals do
 				local rim = i == runs[k] or i == runs[k + 1]
 				if rng:NextNumber() < (if rim then 0.45 else 0.86) then -- frayed, with grass showing through
 					paint[V3(math.floor((X0 + i * G + o[1]) / 4) * 4 + 2, 0, math.floor((Z0 + (j - 1) * G + o[2]) / 4) * 4 + 2)] = PETALS
+				end
+			end
+		end
+	end
+end
+for _, t in D.trees do -- north of the highway: under the crowns only
+	if t[2] < AZ and t[3] <= 3 then
+		local reach = 8 + 6 * t[4]
+		for dx = -reach, reach, 4 do
+			for dz = -reach, reach, 4 do
+				local d = math.sqrt(dx * dx + dz * dz) / reach
+				if d < 1 and rng:NextNumber() < 0.95 - 0.75 * d then
+					paint[V3(math.floor((t[1] + dx) / 4) * 4 + 2, 0, math.floor((t[2] + dz) / 4) * 4 + 2)] = PETALS
 				end
 			end
 		end
@@ -183,6 +488,63 @@ for _, b in D.bench do
 	end
 end
 
+for i = 0, 2 do -- three on the island, looking out
+	local a = mouth + 1.1 + i * 2.05
+	if seat then
+		local m = seat:Clone()
+		m:PivotTo(CFrame.lookAt(round(CI - 6, a, 1.72), round(CI + 6, a, 1.72)))
+		m.Parent = ring
+	end
+end
+
+-- 3b. Bushes { x, z, kind, turn, size } and small lanterns { x, z, turn } behind the chain
+local green = sub("Bushes")
+local BUSH, bushes = { "Bush_Hedge_V1", "Bush_Round", "Bush_Azalea_V2" }, 0
+for _, b in D.bush do
+	local y, src = land(b[1], b[2]), kit:FindFirstChild(BUSH[b[3]])
+	if not src then
+		missing[BUSH[b[3]]] = (missing[BUSH[b[3]]] or 0) + 1
+	elseif y and free(b[1], y, b[2], 1.5) then
+		local m = src:Clone()
+		m:ScaleTo(src:GetScale() * b[5])
+		m:PivotTo(CFrame.new(b[1], y - 0.25, b[2]) * CFrame.Angles(0, math.rad(b[4]), 0))
+		for _, p in m:GetDescendants() do
+			if p:IsA("BasePart") then
+				far(p, 450)
+			end
+		end
+		m.Parent = green
+		bushes += 1
+	end
+end
+local kita = store:FindFirstChild("KitaKit")
+local lantern, lamps = kita and kita:FindFirstChild("Kita_LanternPost"), 0
+for _, l in D.lamp do
+	local y = land(l[1], l[2])
+	if not lantern then
+		missing.Kita_LanternPost = (missing.Kita_LanternPost or 0) + 1
+	elseif y and free(l[1], y, l[2], 1.5) then
+		local m = lantern:Clone()
+		m:PivotTo(CFrame.new(l[1], y - 0.1, l[2]) * CFrame.Angles(0, math.rad(l[3]), 0))
+		for _, p in m:GetDescendants() do
+			if p:IsA("BasePart") then
+				if p.Material == M.Neon then
+					p:SetAttribute("NeonColor", p.Color)
+					CS:AddTag(p, "StreetLight")
+				end
+				far(p, 700)
+			end
+		end
+		local p = part("PostLight", V3(0.4, 0.4, 0.4), CFrame.new(l[1], y + 7, l[2]), rgb(255, 190, 110), M.Neon, { CanCollide = false, CanQuery = false, Transparency = 1 }, m)
+		p:SetAttribute("NeonColor", p.Color)
+		local g = Instance.new("PointLight")
+		g.Range, g.Brightness, g.Color, g.Shadows, g.Parent = 34, 1, rgb(255, 186, 112), false, p
+		CS:AddTag(p, "StreetLight")
+		m.Parent = green
+		lamps += 1
+	end
+end
+
 -- 4. Petals in the air: invisible boxes in some crowns by the road; ForestPetals.client.luau switches on only the nearest ones
 local air = Instance.new("Folder")
 air.Name, air.Parent = "FallingPetals", root
@@ -192,7 +554,7 @@ for _, f in if picture ~= "" then D.fall else {} do
 	if y then
 		local p = Instance.new("Part")
 		p.Name, p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow, p.Transparency = "PetalSource", true, false, false, false, false, 1
-		p.Size, p.CFrame = V3(f[3], 2, f[3]), CFrame.new(f[1], y + 17, f[2])
+		p.Size, p.CFrame = V3(f[3], 2, f[3]), CFrame.new(f[1], y + math.max(17, f[3] * 0.8), f[2])
 		local e = Instance.new("ParticleEmitter")
 		e.Texture, e.Enabled, e.Rate, e.Lifetime = picture, false, 5, NumberRange.new(6, 10)
 		e.Size, e.Speed, e.EmissionDirection = NumberSequence.new(0.28), NumberRange.new(0.5, 1.5), Enum.NormalId.Bottom
@@ -209,7 +571,7 @@ local miss = {}
 for n, k in missing do
 	table.insert(miss, n .. " x" .. k)
 end
-local msg = ("BuildForest: %d of %d trees, %d left out (something stands there: %s); %d cells painted, %d petal sources; missing: %s"):format(
-	count, #D.trees, skipped, table.concat(taken, " ", 1, math.min(#taken, 25)), painted, #air:GetChildren(), if #miss > 0 then table.concat(miss, ", ") else "none")
+local msg = ("BuildForest: %d of %d trees, %d left out (something stands there: %s); %d near/far pairs, %d cells painted, %d petal sources; avenue: %d rails turned into chains, %d road pieces coloured; circle: grade %.4f, %.2f over the road; %d of %d bushes, %d of %d lanterns; missing: %s"):format(
+	count, #D.trees, skipped, table.concat(taken, " ", 1, math.min(#taken, 25)), swaps, painted, #air:GetChildren(), rails, painted_, grade, over + 0.03, bushes, #D.bush, lamps, #D.lamp, if #miss > 0 then table.concat(miss, ", ") else "none")
 print(msg)
 return msg
