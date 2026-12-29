@@ -149,7 +149,7 @@ end
 local rise = (BACK + up * grade).Unit
 local normal = rise:Cross(up):Cross(rise).Unit
 local PLANE = CFrame.fromMatrix(V3(CX, height, CZ), rise, normal) -- its Y is the surface's normal
-local WARM = rgb(186, 158, 134) -- the road of the avenue and the circle
+local WARM = rgb(205, 160, 112) -- the road of the avenue and the circle
 local LAY = CFrame.Angles(0, 0, math.pi / 2) -- a cylinder's axis is its X
 part("CirclePad", V3(2, 2 * CR, 2 * CR), PLANE * CFrame.new(0, -1, 0) * LAY, WARM, M.Asphalt, { Shape = Enum.PartType.Cylinder }, ring)
 
@@ -431,19 +431,31 @@ local function patch(m, x, y, z, size) -- fallen petals under a roadside tree, o
 		end
 		r -= 2
 	end
-	if near and r > 5 then
-		-- lies on four points of the ground
-		local function g(dx, dz)
-			return V3(x + dx, land(x + dx, z + dz) or y, z + dz)
-		end
+	-- lies on four points of the ground
+	local function g(dx, dz)
+		return V3(x + dx, land(x + dx, z + dz) or y, z + dz)
+	end
+	while near and r > 5 do
 		local k = r * 0.6
 		local ax, az = (g(k, 0) - g(-k, 0)).Unit, (g(0, k) - g(0, -k)).Unit
 		local n = az:Cross(ax).Unit
-		if n.Y > 0.93 then
-			local mid = (g(k, 0) + g(-k, 0) + g(0, k) + g(0, -k)) / 4
-			local cf = CFrame.fromMatrix(mid + n * patchRng:NextNumber(0.16, 0.36), ax, n)
-			litter("PatchPicture", V3(2 * r, 0.1, 2 * r), cf * CFrame.Angles(0, patchRng:NextInteger(0, 3) * math.pi / 2, 0), near)
+		local mid = (g(k, 0) + g(-k, 0) + g(0, k) + g(0, -k)) / 4
+		local cf = CFrame.fromMatrix(mid + n * patchRng:NextNumber(0.16, 0.36), ax, n)
+		local off, all = 0, 0 -- spots where the ground hides it or lies far below, as on a bank
+		for dx = -0.8, 0.8, 0.4 do
+			for dz = -0.8, 0.8, 0.4 do
+				if dx * dx + dz * dz < 0.75 then
+					local q = cf * V3(dx * r, 0.05, dz * r)
+					local d = q.Y - (land(q.X, q.Z) or q.Y)
+					off, all = off + (if d < 0 or d > 1 then 1 else 0), all + 1
+				end
+			end
 		end
+		if n.Y > 0.93 and off <= all * 0.25 then
+			litter("PatchPicture", V3(2 * r, 0.1, 2 * r), cf * CFrame.Angles(0, patchRng:NextInteger(0, 3) * math.pi / 2, 0), near)
+			break
+		end
+		r -= 2
 	end
 end
 -- The low points of every crown, seen from its foot at size 1: so that no branch hangs lower than CLEAR over the lanes
@@ -573,14 +585,31 @@ pair("Sakura_Old", "_T2", CFrame.new(round(0, 0, 0.4)) * CFrame.Angles(0, 0.6, 0
 do -- a straw rope round its trunk with paper strips
 	local tree = ring:FindFirstChild("Tree")
 	local trunk = tree and tree:FindFirstChild("Near") and tree.Near:FindFirstChild("Trunk")
-	local bark = RaycastParams.new()
-	bark.FilterType, bark.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { trunk }
+	-- against the real mesh: the trunk's collision is a hull round its roots as well, so a ray in the world meets it far outside the bark
+	local mesh = trunk and game:GetService("AssetService"):CreateEditableMeshAsync(trunk.MeshContent)
+	local low, high = V3(1, 1, 1) * 1e9, V3(1, 1, 1) * -1e9
+	for _, v in if mesh then mesh:GetVertices() else {} do
+		local q = mesh:GetPosition(v)
+		low, high = low:Min(q), high:Max(q)
+	end
+	local function bark(from, to) -- where the line meets the bark
+		if not mesh then
+			return nil
+		end
+		local k, mid = (high - low) / trunk.Size, (low + high) / 2
+		local a, b = trunk.CFrame:PointToObjectSpace(from) * k + mid, trunk.CFrame:PointToObjectSpace(to) * k + mid
+		local _, at = mesh:RaycastLocal(a, b - a)
+		return at and trunk.CFrame * ((at - mid) / k)
+	end
 	local spots = {}
 	for i = 0, 15 do
 		local a = i * math.pi / 8
 		local from = round(24, a, 9)
-		local hit = trunk and workspace:Raycast(from, round(0, a, 9) - from, bark)
-		spots[i] = if hit then hit.Position + (from - hit.Position).Unit * 0.3 else round(6, a, 9)
+		local hit = bark(from, round(0, a, 9))
+		spots[i] = if hit then hit + (from - hit).Unit * 0.3 else round(6, a, 9)
+	end
+	if mesh then
+		mesh:Destroy()
 	end
 	for i = 0, 15 do
 		local p, q = spots[i], spots[(i + 1) % 16]
@@ -654,7 +683,7 @@ end
 for t, list in tiles do
 	local region = Region3.new(V3(t.X * 256, -16, t.Z * 256), V3(t.X * 256 + 256, 48, t.Z * 256 + 256))
 	local mats, occ = terrain:ReadVoxels(region, 4)
-	for _, sheet in mats do
+	for _, sheet in ipairs(mats) do -- ipairs: mats also holds its Size
 		for _, row in sheet do
 			for iz, m in row do
 				if m == PETALS then

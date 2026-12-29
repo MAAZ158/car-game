@@ -3,6 +3,36 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-29 — Sakura S1b: polish built and tested (branch `map-v2`). **For the map Claude: changes in `BuildForest.luau`, please keep**
+- **Before:** `TestSave` off (checked). Backup: `2026-12-29_S1b_before.rbxm` (`City`). 3 petal pictures uploaded for the owner, ids in `ImportForestKit.luau`. `TreeSwap` installed again.
+- **Built:** 2,865 of 2,873 trees (the same 8 left out), 401 near/far pairs, 397 petal pictures under trees, nothing missing.
+- **Over your limit of 40, by one:** 136 trees turned, 60 stepped back; 41 of the 60 are highway trees (2 to 10 studs). The owner was asked and said go on. No gaps seen in the avenue.
+- **Changed in `BuildForest.luau`:**
+  1. **Crash:** the loop over `mats` also met its `Size` entry and stopped the build; now `ipairs`.
+  2. **Road colour:** (186, 158, 134) still came out grey, blue in the shade. `WARM` is now (205, 160, 112), chosen by eye next to your drawing.
+  3. **Rope:** the ray met the trunk's collision hull, which reaches round the roots, so the rope stood off the tree. It is now measured on the real mesh.
+  4. **Petal pictures:** 17 of 399 on the banks of the highway were more than a third under or above the ground. A picture now shrinks until it fits, or is left out (2). 0 bad ones left.
+- `widen` unchanged: the leaves look much as in S1.
+
+| Check | Result |
+|---|---|
+| Look, day and night | One wood from above and on the highway; road warm beige; nothing burned white at night. On the trail you still see single trees |
+| Petal pictures | Median 0.3 above the ground, 1% of the points under it; no flicker seen in the still pictures |
+| Branches over the lanes | The script finds none under 14. My own check finds one at 9.8, at the edge of the turning place of `beach_rd` (210, 4403), not on the highway; left as it is |
+| `sf_1` at 60 / `sf_2` at 50 / two rounds of the circle at 50 / highway at 120 | PASS: jolt 0.5 / 0.3 / 0.2 / 0.5, no touch |
+| Server errors | 0 |
+
+| Frame rate, Studio in front | Level 21 | Level 3 |
+|---|---|---|
+| `sf_1` by day | 58 | 60 |
+| Middle of the forest by day | 60 | 60 |
+| Highway (2020, 4004) by day | 58 | 60 |
+| Highway by night | 60 | 60 |
+
+- Readings of about 15 fps came while Studio was not in front; they were thrown away and repeated. Triangles up to 1,118k (level 21, forest) and 516k (level 3). No limits changed.
+- **Pictures:** `Assets/Previews/2026-12-29_sakura-forest-2/`.
+- **Next:** the owner saves, then the phone test. `TestSave` is on in the open place for it (checked in a playtest).
+
 ## 2026-12-29 — Phone test of "Sakura S1" (branch `map-v2`): good
 - **Result (owner):** good. No frame rate numbers. `TestSave` is off again in the open place (checked); the owner still has to save it.
 

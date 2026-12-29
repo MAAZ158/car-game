@@ -6,7 +6,7 @@ assert(game.PlaceId == 101347881120570, "ImportForestKit: wrong place, only CarG
 local Assets, store = game:GetService("AssetService"), game:GetService("ServerStorage")
 local PETAL = 131217848704892 -- Sakura_Petal/Export/Sakura_Petal.png
 local SCATTER = 88090421572172 -- Sakura_Petal/Export/Petal_Scatter.png
-local MORE = { FewPicture = 0, RarePicture = 0, PatchPicture = 0 } -- Sakura_Petal/Export/Petal_Few.png, Petal_Rare.png, Petal_Patch.png
+local MORE = { FewPicture = 84731945724259, RarePicture = 86270776149139, PatchPicture = 85744202042169 } -- Sakura_Petal/Export/Petal_Few.png, Petal_Rare.png, Petal_Patch.png
 local IMAGES = {
 	-- already uploaded (ImportKiriKit, ImportMidKit); same files
 	Sakura_Bark = 89074836438961,
