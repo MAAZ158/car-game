@@ -3,6 +3,9 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-29 — Sakura S2, Lake Sakuya: plan for the owner (branch `map-v2`, map Claude). Waits for his yes, nothing to build yet
+- Pictures: `Previews/2026-12-29_lake-plan/`; scripts `Tools/lake/`. `Docs/NEXT.md` is still the finished S1b task.
+
 ## 2026-12-29 — Phone test of "Sakura S1b" (branch `map-v2`): good
 - **Result (owner):** went well. No details on frame rate or trees popping up. `TestSave` is off again in the open place (checked); the owner still has to save it.
 
