@@ -4,3 +4,5 @@ Cherry tree grown by fractal branching (`build.py`): each branch runs on, bends 
 - Light versions (`_LOD`) are the same trees with fewer pieces: 1,616 / 1,474 / 2,364.
 - Parts `Trunk` (hull), `Branches`, `Blossom`. Bark and blossom pictures are those of `Sakura_Tree_B`; **they are uploaded already, use those ids** (Sakura_Bark, Sakura_Leaves_Pale, Sakura_Leaves_Soft).
 - Checks passed, near and far. Not tested in Roblox.
+
+**Ambient occlusion:** `build.py` counts how much blossom hides the sky above each spray; the most hidden third uses the dark half of the picture. Costs nothing in the game.

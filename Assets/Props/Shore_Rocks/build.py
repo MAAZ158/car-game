@@ -17,11 +17,12 @@ def rock(c, s, sub, amp, flat=.35):
         n = f.normal; ax = max(range(3), key=lambda i: abs(n[i]))
         for l in f.loop_indices: q = o.data.vertices[o.data.loops[l].vertex_index].co; u, v = ((q.y, q.z), (q.x, q.z), (q.x, q.y))[ax]; uv[l].uv = (u*k % 1 if 0 else u*k*.5+(.5 if ax == 2 and n.z > .55 else 0)*0, v*k*.5)
     return o
-if PAINT:
-    m = 512; a = sum(noise(m, 6*2**o, 6*2**o, 3+o)*.5**o for o in range(6))/1.97; cr, tone = plates(m, 5, 6, 9, .05); h = np.clip(.75*a+.25*np.minimum(1, cr*3), 0, 1); mo = np.clip((noise(m, 5, 5, 40)*.6+noise(m, 17, 17, 41)*.4-.52)*5, 0, 1)[..., None]
-    c = np.array((.27, .27, .26))+(np.array((.60, .59, .55))-np.array((.27, .27, .26)))*h[..., None]; c = c*(.88+.24*tone[..., None]); c = c*(1-mo*.6)+np.array((.30, .37, .17))*(.7+.5*h[..., None])*mo*.6
-    maps("Shore_Rock.png", np.dstack([np.clip(c, 0, 1), np.ones((m, m))]), h, P["materials"]["rock"])
 if VARIANT == 1: O = [rock((0, 0, 0), (1.25, 1.0, 1.15), 3, .24), rock((1.35, .35, 0), (.85, .75, .62), 2, .26), rock((-1.3, -.45, 0), (.95, .7, .5), 2, .26), rock((.45, -1.05, 0), (.6, .5, .36), 1, .25)]
 elif VARIANT == 2: O = [rock((0, 0, 0), (1.05, .85, .8), 3, .25)]
 else: O = [rock((0, 0, 0), (1.25, .95, .36), 3, .16, .5)]
-b = part("Body", O); v = np.array([x.co for x in b.data.vertices]); lo, hi = v.min(0), v.max(0); b.data.transform(Matrix.Diagonal((*[SIZE[i]/(hi[i]-lo[i]) for i in range(3)], 1))); print("BUILT", len(b.data.polygons), "triangles")
+# One picture for all three variants, a third each. Baked in Blender: colour with weathering and occlusion, normal from a finer rock, roughness
+W = {1: (0, 0, .66, 1), 2: (.66, .5, .34, .5), 3: (.66, 0, .34, .5)}[VARIANT]
+b = part("Body", O); v = np.array([x.co for x in b.data.vertices]); lo, hi = v.min(0), v.max(0); b.data.transform(Matrix.Diagonal((*[SIZE[i]/(hi[i]-lo[i]) for i in range(3)], 1)))
+bpy.context.view_layer.objects.active = b; b.select_set(True); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=radians(60), island_margin=.012); bpy.ops.object.mode_set(mode='OBJECT')
+uv = b.data.uv_layers[0].data; q = np.zeros(len(uv)*2); uv.foreach_get("uv", q); q = q.reshape(-1, 2); q = np.array(W[:2])+.006+q*(np.array(W[2:])-.012); uv.foreach_set("uv", q.ravel())
+print("BUILT", len(b.data.polygons), "triangles")
