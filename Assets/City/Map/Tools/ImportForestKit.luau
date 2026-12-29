@@ -41,6 +41,10 @@ local IMAGES = {
 	Bush_Leaves = 140466410417411,
 	Bush_Leaves_Normal = 123648334741005,
 	Bush_Leaves_Rough = 105635225645299,
+	-- Shore_Rocks/Export: Shore_Rock, Shore_Rock_Normal, Shore_Rock_Rough (one picture for all three)
+	Rock_Body = 0,
+	Rock_Body_Normal = 0,
+	Rock_Body_Rough = 0,
 }
 local MODELS = { -- file name; the blossoms of the cherry trees come in three tints: _T1 nearly white, _T2 pale pink, _T3 deeper pink
 	Sakura_Tree_B_V1 = { id = 111629352244781, look = "Sakura", tints = true }, -- up already (KiriKit)
@@ -55,11 +59,31 @@ local MODELS = { -- file name; the blossoms of the cherry trees come in three ti
 	Bush_Hedge_V1 = { id = 89157025265852, look = "Bush" },
 	Bush_Round = { id = 82644534269805, look = "Bush" },
 	Bush_Azalea_V2 = { id = 87946965897306, look = "Bush" },
+	-- the lake (S2): trees by fractal branching with the bark and blossom pictures above; shore pieces
+	Sakura_Fractal_V1 = { id = 0, look = "Sakura", tints = true },
+	Sakura_Fractal_V1_LOD = { id = 0, look = "Sakura", tints = true },
+	Sakura_Fractal_V2 = { id = 0, look = "Sakura", tints = true },
+	Sakura_Fractal_V2_LOD = { id = 0, look = "Sakura", tints = true },
+	Sakura_Fractal_V3 = { id = 0, look = "Sakura", tints = true },
+	Sakura_Fractal_V3_LOD = { id = 0, look = "Sakura", tints = true },
+	Shore_Rocks_V1 = { id = 0, look = "Rock" },
+	Shore_Rocks_V2 = { id = 0, look = "Rock" },
+	Shore_Rocks_V3 = { id = 0, look = "Rock" },
+	Shore_Reeds_V1 = { id = 0, look = "Plain" },
+	Shore_Reeds_V2 = { id = 0, look = "Plain" },
+	Water_Lilies = { id = 0, look = "Plain" },
 }
 local TINT = { -- picture and a colour that multiplies it
 	{ "Sakura_Leaves_Pale", Color3.fromRGB(255, 255, 255) },
 	{ "Sakura_Leaves_Soft", Color3.fromRGB(255, 255, 255) },
 	{ "Sakura_Leaves_Soft", Color3.fromRGB(255, 226, 236) },
+}
+-- parts without pictures: only a colour (their palette files are not needed)
+local PLAIN = {
+	Blades = Color3.fromRGB(96, 128, 58),
+	Dry = Color3.fromRGB(160, 132, 82),
+	Leaves = Color3.fromRGB(74, 118, 62),
+	Flowers = Color3.fromRGB(244, 190, 212),
 }
 local CROWN = { Blossom = true, Leaves = true, Needles = true, Bush = true }
 local kit = store:FindFirstChild("ForestKit") or Instance.new("Folder")
@@ -119,17 +143,18 @@ for name, d in MODELS do
 		if not raw:IsA("MeshPart") then
 			continue
 		end
-		local crown, trunk = CROWN[raw.Name], raw.Name == "Trunk"
-		assert(crown or trunk or raw.Name == "Branches", name .. " has an unexpected part " .. raw.Name)
+		local plain = d.look == "Plain" and PLAIN[raw.Name]
+		local crown, trunk = not plain and CROWN[raw.Name], raw.Name == "Trunk" or raw.Name == "Body"
+		assert(plain or crown or trunk or raw.Name == "Branches", name .. " has an unexpected part " .. raw.Name)
 		local p = Assets:CreateMeshPartAsync(Content.fromUri(raw.MeshId), {
 			CollisionFidelity = if trunk then Enum.CollisionFidelity.Hull else Enum.CollisionFidelity.Box,
 			RenderFidelity = Enum.RenderFidelity.Automatic,
 		})
 		p.Name, p.Size, p.CFrame, p.PivotOffset = raw.Name, raw.Size, raw.CFrame, raw.PivotOffset
 		p.Anchored, p.CanTouch, p.CanCollide, p.CanQuery = true, false, trunk, trunk
-		p.Material, p.Color, p.DoubleSided = Enum.Material.SmoothPlastic, Color3.new(1, 1, 1), crown == true
-		if not (crown and d.tints) then
-			appearance(p, d.look .. (if crown then "_Leaves" else "_Bark"))
+		p.Material, p.Color, p.DoubleSided = Enum.Material.SmoothPlastic, plain or Color3.new(1, 1, 1), crown == true or plain ~= false
+		if not plain and not (crown and d.tints) then
+			appearance(p, d.look .. (if crown then "_Leaves" elseif raw.Name == "Body" then "_Body" else "_Bark"))
 		end
 		p.Parent = m
 	end

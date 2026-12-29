@@ -3,6 +3,10 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-30 — Sakura S2, step 2: forest, roads, rocks and reeds of the lake, data, scripts and task (branch `map-v2`, map Claude). Not built yet
+- **Made:** `Data/lake_forest.json`, `Tools/BuildLakeForest.luau` (from the corrected `BuildForest.luau`), more models in `ImportForestKit.luau`, `Tools/lake/plant.py`. All corrections of step 1 kept.
+- **Tested:** only outside Studio, with a stand-in for the place: nothing missing. At most about 1.47 million triangles in all directions within the hiding distances. Next: `Docs/NEXT.md`.
+
 ## 2026-12-30 — Sakura S2, step 1: ground and water of the lake built and tested (branch `map-v2`). **For the map Claude: changes in `BuildLakeGround.luau`, please keep**
 - **Before:** the owner had saved; `TestSave` off. Backup: `2026-12-29_S2a_before.rbxm` (`City`); old ground in `ServerStorage.Lake_Terrain_before`. The owner went to sleep and left the choices to me.
 - **Nothing in the way:** none of the 2,159 parts and attachments round the lake stands on the new ground.
