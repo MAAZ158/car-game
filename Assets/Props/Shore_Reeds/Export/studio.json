@@ -1,0 +1,53 @@
+{
+ "prop": "Shore_Reeds",
+ "files": [
+  "Shore_Reeds_V1.fbx",
+  "Shore_Reeds_V2.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "Plant"
+ ],
+ "parts": {
+  "Blades": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    84,
+    117,
+    43
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shore_Reeds_Palette.png",
+    "NormalMap": "Shore_Reeds_Palette_Normal.png",
+    "RoughnessMap": "Shore_Reeds_Palette_Rough.png",
+    "AlphaMode": "Transparency"
+   },
+   "DoubleSided": true
+  },
+  "Dry": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    133,
+    102,
+    56
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shore_Reeds_Palette.png",
+    "NormalMap": "Shore_Reeds_Palette_Normal.png",
+    "RoughnessMap": "Shore_Reeds_Palette_Rough.png",
+    "AlphaMode": "Transparency"
+   },
+   "DoubleSided": true
+  }
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "name": "Water_Lilies",
+ "pivot": "base_centre",
+ "front": "-Y",
+ "approved": true,
+ "notes": "floating leaves and a few pink flowers, laid out by a rule; lies on the water",
+ "kind": "foliage",
+ "size_m": [
+  [
+   3.4,
+   3.0,
+   0.16
+  ]
+ ],
+ "parts": [
+  {
+   "name": "Leaves",
+   "material": "leaf",
+   "collision": "none"
+  },
+  {
+   "name": "Flowers",
+   "material": "flower",
+   "collision": "none"
+  }
+ ],
+ "materials": {
+  "leaf": {
+   "colour": [
+    0.24,
+    0.42,
+    0.2
+   ],
+   "rough": 0.6,
+   "alpha": true
+  },
+  "flower": {
+   "colour": [
+    0.95,
+    0.72,
+    0.82
+   ],
+   "rough": 0.8,
+   "alpha": true
+  }
+ },
+ "triangles": 420,
+ "tags": [
+  "Plant"
+ ]
+}

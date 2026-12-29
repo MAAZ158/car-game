@@ -1,0 +1,34 @@
+{
+ "prop": "Shore_Rocks",
+ "files": [
+  "Shore_Rocks_V1.fbx",
+  "Shore_Rocks_V2.fbx",
+  "Shore_Rocks_V3.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "Rock"
+ ],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    115,
+    115,
+    110
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Shore_Rock.png",
+    "NormalMap": "Shore_Rock_Normal.png",
+    "RoughnessMap": "Shore_Rock_Rough.png"
+   }
+  }
+ }
+}

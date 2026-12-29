@@ -1,0 +1,81 @@
+{
+ "name": "Sakura_Fractal",
+ "notes": "cherry tree grown by fractal branching: every branch forks into thinner ones by the same rule, bent by a noise field, blossoms only at the ends. V1 wide avenue tree, V2 leans far out over water, V3 very old with two trunks.",
+ "kind": "foliage",
+ "size_m": [
+  [
+   13.0,
+   11.4,
+   9.4
+  ],
+  [
+   11.6,
+   7.6,
+   8.1
+  ],
+  [
+   15.0,
+   11.2,
+   9.9
+  ]
+ ],
+ "pivot": "foot",
+ "front": "-Y",
+ "parts": [
+  {
+   "name": "Trunk",
+   "material": "bark",
+   "collision": "hull"
+  },
+  {
+   "name": "Branches",
+   "material": "bark",
+   "collision": "none"
+  },
+  {
+   "name": "Blossom",
+   "material": "blossom",
+   "collision": "none"
+  }
+ ],
+ "materials": {
+  "bark": {
+   "texture": "Sakura_B_Bark.png",
+   "colour": [
+    0.3,
+    0.21,
+    0.16
+   ],
+   "rough": [
+    0.8,
+    0.95
+   ],
+   "normal": 0.8
+  },
+  "blossom": {
+   "texture": "Sakura_B_Leaves_Soft.png",
+   "alpha": true,
+   "colour": [
+    0.96,
+    0.7,
+    0.8
+   ],
+   "rough": [
+    0.9,
+    1.0
+   ],
+   "normal": 0.25,
+   "versions": [
+    "Sakura_B_Leaves_Pale.png"
+   ]
+  }
+ },
+ "triangles": 11900,
+ "lod_triangles": 2400,
+ "variants": 3,
+ "tags": [
+  "Tree",
+  "Sakura"
+ ],
+ "approved": true
+}

@@ -1,0 +1,76 @@
+{
+ "prop": "Sakura_Fractal",
+ "files": [
+  "Sakura_Fractal_V1.fbx",
+  "Sakura_Fractal_V2.fbx",
+  "Sakura_Fractal_V3.fbx"
+ ],
+ "lod_files": [
+  "Sakura_Fractal_V1_LOD.fbx",
+  "Sakura_Fractal_V2_LOD.fbx",
+  "Sakura_Fractal_V3_LOD.fbx"
+ ],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "Tree",
+  "Sakura"
+ ],
+ "parts": {
+  "Trunk": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    76,
+    54,
+    41
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Sakura_B_Bark.png",
+    "NormalMap": "Sakura_B_Bark_Normal.png",
+    "RoughnessMap": "Sakura_B_Bark_Rough.png"
+   }
+  },
+  "Branches": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    76,
+    54,
+    41
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Sakura_B_Bark.png",
+    "NormalMap": "Sakura_B_Bark_Normal.png",
+    "RoughnessMap": "Sakura_B_Bark_Rough.png"
+   }
+  },
+  "Blossom": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    245,
+    178,
+    204
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Sakura_B_Leaves_Soft.png",
+    "NormalMap": "Sakura_B_Leaves_Soft_Normal.png",
+    "RoughnessMap": "Sakura_B_Leaves_Soft_Rough.png",
+    "AlphaMode": "Transparency"
+   },
+   "DoubleSided": true,
+   "ColorMapVersions": [
+    "Sakura_B_Leaves_Pale.png"
+   ]
+  }
+ }
+}
