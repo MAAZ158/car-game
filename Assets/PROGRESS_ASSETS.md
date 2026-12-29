@@ -3,6 +3,9 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-29 — Phone test of "Sakura S1" (branch `map-v2`): good
+- **Result (owner):** good. No frame rate numbers. `TestSave` is off again in the open place (checked); the owner still has to save it.
+
 ## 2026-12-29 — Sakura S1b: polish, scripts and task (branch `map-v2`, map Claude). Not built yet
 - **Made:** wider crowns, petals that thin out, softer ground, warmer road, broader old tree, weaker lanterns (`BuildForest.luau`), petal pictures in `TreeSwap.client.luau`; 3 pictures on `props`. All corrections of S1 kept.
 - **Tested:** only outside Studio, with a stand-in for the place. Next: `Docs/NEXT.md`, then the phone test.
