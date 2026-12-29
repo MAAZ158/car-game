@@ -11,6 +11,17 @@ src = bpy.data.objects["HP_Body"]; co, tri, uv = arr(src.data); P = fit(co); T =
 for q in C.get("remove", []):                                          # loose pieces Meshy added, like a plate in front of the grille; what lies behind them shows again
     b = np.array(q["box"]).reshape(3, 2); c = P[tri].mean(1); k = ((c > b[:, 0]) & (c < b[:, 1])).all(1); print("removed", q["name"], k.sum(), "faces"); tri, uv = tri[~k], uv[~k]
     if not k.any(): raise SystemExit("STOP: remove %r in car.json touches nothing" % q["name"])
+if C.get("hidden"):                                                    # opt-in, for a Meshy body with thick double walls: faces that nobody can see from outside go, or they eat the triangles of the parts
+    from mathutils.bvhtree import BVHTree
+    h_ = BVHTree.FromPolygons(P.tolist(), tri.tolist()); g_ = np.arange(C["hidden"])+.5; ph = g_*np.pi*(3-5**.5); u_ = 1-2*g_/C["hidden"]; D_ = np.c_[np.sqrt(1-u_*u_)*np.cos(ph), np.sqrt(1-u_*u_)*np.sin(ph), u_]
+    n_ = np.cross(P[tri[:, 1]]-P[tri[:, 0]], P[tri[:, 2]]-P[tri[:, 0]]); n_ /= np.linalg.norm(n_, axis=1)[:, None]+1e-12; c_ = P[tri].mean(1)+n_*.0015; keep = np.zeros(len(tri), bool)
+    for i in range(len(tri)):
+        o_ = c_[i].tolist()
+        for d_ in D_[D_@n_[i] > .05]:
+            if h_.ray_cast(o_, d_.tolist(), 9)[0] is None: keep[i] = True; break
+    for _ in range(2): v_ = np.zeros(len(P), bool); v_[tri[keep]] = True; keep |= v_[tri].all(1)      # no pinholes
+    keep |= (uv == uv[:, :1]).all((1, 2))                             # the new liner of a wheel arch stays
+    print("hidden faces off", (~keep).sum(), "of", len(tri)); tri, uv = tri[keep], uv[keep]
 
 # ---- drop the hidden inner walls (Meshy makes a thick shell): keep faces from which some ray reaches the open ----
 from mathutils.bvhtree import BVHTree
@@ -234,6 +245,11 @@ lamp = lambda p, o: np.max([seams.sdf(p, q) for q in (o if np.ndim(o[0]) == 2 el
 # paint field, with the wheel wells and the underside forced to black
 def paintfield():
     f = A["p"]@PW-PT
+    if C["paint"].get("exact"):                                        # opt-in, with "plain" and a "cut" on every speck: black only inside the specks, whatever the size of the triangles; no blurred colour
+        far = np.full(len(P), -.05)
+        for b in C["specks"]:
+            if "cut" in b and b.get("fill", "paint") != "paint": q = np.array(b["box"]).reshape(3, 2); X, o = drawn(b, P); far = np.maximum(far, np.minimum(seams.near(X, seams.rounded(o)), np.minimum(P-q[:, 0], q[:, 1]-P).min(1)))
+        f = -8*far
     for l in LAMP.values():                                            # lamps the paint colour can't be told from: car.json gives their outline
         if "outline" in l: k = (P[:, 1] > l["y"][0]) & (P[:, 1] < l["y"][1]); f[k] = np.minimum(f[k], -8*lamp(np.c_[abs(P[k, 0]), P[k, 2]], l["outline"]))
     for l in SIDE: k = abs(P[:, 0]) > .55; f[k] = np.minimum(f[k], -8*seams.sdf(P[k, 1:], seams.rounded(l["outline"])))
@@ -243,15 +259,15 @@ def paintfield():
         r = np.hypot(P[:, 1]-1.4*sy, P[:, 2]); ax = -(A["N"][:, 1]*(P[:, 1]-1.4*sy)+A["N"][:, 2]*P[:, 2])/(r+1e-9)
         if "arch_lip" in C: k = (r < C.get("arch_reach", .43)) & (abs(P[:, 0]) > C.get("arch_inner", 0)); f[k] = np.minimum(f[k], np.minimum(.5-ax[k], 8*(abs(P[k, 0])-C["arch_lip"]))); continue          # no steps in the field: a smooth edge where the fender turns inwards
         w = (r < .43) & (abs(P[:, 0]) < .985) & ((ax > .5) | ((abs(P[:, 0]) < .9) & (ax > .1)) | (abs(P[:, 0]) < .72)); f[w] = -abs(f[w])-.05
-    for d, ok, band in zones(P, A["N"]): k = ok & (d > -band); f[k] = -8*d[k]
+    for d, ok, band in zones(P, A["N"]): k = ok & (d > -band); f[k] = -8*d[k] if not C["paint"].get("exact") else np.minimum(f[k], -8*d[k])
     for b in C["specks"]:
-        if "cut" not in b: continue                                    # the parts are cut along this outline, not where the blurred colour changes
+        if "cut" not in b or C["paint"].get("exact"): continue                                    # the parts are cut along this outline, not where the blurred colour changes
         q = np.array(b["box"]).reshape(3, 2); X, o = drawn(b, P); d = seams.near(X, seams.rounded(o)); k = ((P > q[:, 0]) & (P < q[:, 1])).all(1) & (d > -b["cut"]); f[k] = 8*d[k]*(1 if b.get("fill", "paint") == "paint" else -1)
     for q in CHROME: k = q(P) > -.004; f[k] = abs(f[k])+.05                # cut out of the paint below
     return f
 ARCH = [(lambda X, sy=1.4*(1 if k == "F" else -1), g=g: np.hypot(X[:, 1]-sy, X[:, 2])-g["radius"]) for k, g in C.get("clean_arch", {}).items()]
 for q in ARCH:                                                         # the fender ends in a clean circle around the wheel (wheels.py put the liner just behind it)
-    s_ = lambda: (abs(P[tri].mean(1)[:, 0]) > .7) & (q(P[tri].mean(1)) < .1); cut(q(P), s_()); k = ~(s_() & (face(q(P)) < 0)); tri, uv = tri[k], uv[k]
+    s_ = lambda: (abs(P[tri].mean(1)[:, 0]) > .7) & (q(P[tri].mean(1)) < .1); cut(q(P), s_()); k = ~(s_() & (face(q(P)) < 0)); k |= (uv == uv[:, :1]).all((1, 2)) if C.get("hidden") else False; tri, uv = tri[k], uv[k]
 cut(paintfield()); isp = face(paintfield()) > 0
 if ARCH: isp &= ~(uv == uv[:, :1]).all((1, 2))                        # the arch liner is never paint
 for lim, val in ((.03, True), (.0025, False)):                       # tiny paint islands -> trim; tiny dark specks -> paint

@@ -3,6 +3,21 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-29 — Rengoku V12: additional Hyper car (branch `cars`)
+**Done**
+- `Cars/Rengoku_V12/`: a new Hyper car that replaces nothing. Closed roof, two doors with mirrors; the black engine cover opens, hinged at the roof end, with the engine under it. The tail with its spoiler lip stays on the body. One shop colour, no stripes. Branding is gone, the plate is blank.
+- Most of the body is Meshy's own shape, bumpers, intakes and diffuser included. New: rims and tyres, Y light strips, headlights, radiators, front mouth, windscreen cowl, door windows, engine cover with louvres and the engine, hexagon exhausts, taillights, fins on the rear bumper, sill edges, back walls of the front mouth and the side intakes. All lines were measured by hand, so there is no check sheet.
+- Two builds: the second one closed the holes in the front mouth, made both front intakes alike, put dark walls in the side intakes, gave the sills a black edge and removed stray body colour at the roof edge, the windscreen and the rear bumper.
+- Pipeline, only used when a car asks for it: `hidden` (removes faces of Meshy's body that nobody can see from outside, so the triangles go into the visible shape) and `paint.exact` (cuts the parts exactly along the outlines) (`_Pipeline/README.md`).
+
+**Tested**
+- Every check passes: 38 parts, 31,420 triangles of 32,000, 7.12 studs wide (7.57 with mirrors), Meshy identifiers kept, no branding. Approved by the owner. The other cars were not checked (owner rule).
+
+**Problems**
+- Left for Phase 12: the doors' and the engine cover's trim brush the body while opening (fully open they touch nothing), and the small flaws in `Cars/Rengoku_V12/NOTES.md`. Not tested in Roblox.
+
+**Previews:** `Previews/2026-12-29_rengoku_v12/`. **Next:** upload as a new Hyper car.
+
 ## 2026-12-27 — Puroton: additional Hyper car (branch `cars`)
 **Done**
 - `Cars/Puroton/`: a new Hyper car that replaces nothing. Open top with a clear windscreen in a black frame; two doors with mirrors; the black engine cover opens, hinged behind the headrests. The rear wing stays on the body. One shop colour, no stripes. Branding is gone, the plate is blank.

@@ -111,6 +111,8 @@ Five hints when it guesses wrong, after `propose <Car>` (without them nothing ch
     - `caliper_colour`: `[r, g, b]` for the calipers, which show between the spokes of open rims. `modelled.wheels.lip`: a silver ring round the spokes.
     - `cabin.wheel_drop`: metres the shared steering wheel goes down, for a lower dash.
     - A piece whose part is `Body_Paint` takes the shop colour (a wing, a piece of deck). `faces` (1 or -1) on a `patch`: which way it looks.
+    - `hidden`: number of test rays per face, like 48. Faces of Meshy's body that nobody can see from outside go before anything is cut (inner walls were 70 % of the Rengoku), so the triangles go into the visible shape. Then most of Meshy's own bumpers, intakes and diffuser can stay. Try this first on every new car.
+    - `paint.exact`: true, with `paint.plain` and a `cut` on every black speck: the parts are cut exactly along the outlines, however large the triangles are. No ragged borders. Example for both: `Rengoku_V12/car.json`.
     - `cabin.open`: a roadster, no shared firewall, boot or roof lining, and no door frame above this height.
     - `tailgate.black`: the whole lid is black in every shop colour. `tailgate.rear`: its straight rear end (y).
     - `mirrors.pull`: `[|x|, share]`: what of the mirrors lies farther out than |x| is pulled in to this share.
