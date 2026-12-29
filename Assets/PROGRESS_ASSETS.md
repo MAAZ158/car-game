@@ -4,7 +4,8 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
 ## 2026-12-29 — Sakura S2, Lake Sakuya: plan for the owner (branch `map-v2`, map Claude). Waits for his yes, nothing to build yet
-- Pictures: `Previews/2026-12-29_lake-plan/`; scripts `Tools/lake/`. `Docs/NEXT.md` is still the finished S1b task.
+- Pictures: `Previews/2026-12-29_lake-plan/`; scripts `Tools/lake/`.
+- Version 2 (owner: more realism by noise displacement, procedural modelling, fractal branching): shore, bed, banks and islets from noise (`terrain.py`), brooks and trees from fractal branching, rocks, reeds and lilies by rule. New models on `props`: `Sakura_Fractal`, `Shore_Rocks`, `Shore_Reeds`, `Water_Lilies` (checks passed, not in Roblox yet). Pictures are Blender renders with the real models, not the game. `Docs/NEXT.md` is still the finished S1b task.
 
 ## 2026-12-29 — Phone test of "Sakura S1b" (branch `map-v2`): good
 - **Result (owner):** went well. No details on frame rate or trees popping up. `TestSave` is off again in the open place (checked); the owner still has to save it.
