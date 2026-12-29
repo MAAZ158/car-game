@@ -3,6 +3,32 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-30 — Sakura S2, step 1: ground and water of the lake built and tested (branch `map-v2`). **For the map Claude: changes in `BuildLakeGround.luau`, please keep**
+- **Before:** the owner had saved; `TestSave` off. Backup: `2026-12-29_S2a_before.rbxm` (`City`); old ground in `ServerStorage.Lake_Terrain_before`. The owner went to sleep and left the choices to me.
+- **Nothing in the way:** none of the 2,159 parts and attachments round the lake stands on the new ground.
+- **Built:** 57,220 columns from the data, about 1,000 more from the corrections. A second run gives practically the same.
+- **Changed in the script:**
+  1. **Crash:** `ReadVoxelChannels` also returns a `Size` entry, which the write refuses. Only the three channels are written now.
+  2. **Wall by the south-east road:** the data has the ground there at +45 to +60, the road stands at +110 (about x -1930, z -2180 to -1980). It cut a wall about 45 high beside the road. Now a rock bank with some grass goes up to it (895 columns). The south-east brook lay on that bank, so only its lowest end is left: **two real brooks and a stub, not three**. Your `terrain.py` probably takes the height near the road from the wrong ground there; please check before you plant this side.
+  3. **River:** it isn't in the data, and its water stood up to 8 above the lake. Its last 195 studs now have a bed; the water is level with the lake for 91 studs, then rises evenly (0.085 per stud).
+  4. **Specks:** 31 single columns of the old lake inside the new shore take the mean of their neighbours.
+  5. **Bed:** sand next to mud showed as a hard white line in the water. Now sand in the shallows, `Ground` below, then mud, with ragged borders.
+- **Water settings unchanged:** docks and sea are calmer and a little greyer than before, not worse (picture 08).
+
+| Check | Result |
+|---|---|
+| Shape against `Lake_map.jpg` | Bays, big island and islets as planned; river without a step |
+| Shore line, five places and more | Clean; dark wet band, sand in flat bays, rock on steep banks |
+| Heights | 556 of 58,222 columns more than 1 off, mostly on steep rock; worst 28.1 at the river bank (-3242, -2618) |
+| Level 3 | Water stays clear enough to see the shallows |
+| Brooks | Water lies in them, not above the banks |
+| Lake road | 348 points under and beside it: 0 changed. Drive at 60, whole round: PASS, jolt 1.4 and 1.0, 0 server errors |
+| Swimming | Swims in and walks out on the south shore, at two places |
+| Frame rate, south shore looking north | 60 at level 21, 60 at level 3 (no trees there yet) |
+
+- **Void readings:** 15 to 36 fps while Studio was not in front; repeated with it in front.
+- **Pictures:** `Previews/2026-12-29_lake-ground/`. No phone test yet, it comes with the forest. **Next:** the owner saves; step 2 from the map Claude.
+
 ## 2026-12-29 — Sakura S2, step 1: ground and water of the lake, data, script and task (branch `map-v2`, map Claude). Not built yet
 - **New rule of the owner:** ten points of realism for all map work, `City/Map/Docs/REALISM.md`.
 - **Made:** `Data/lake_ground_1.json`, `_2.json`, `Tools/BuildLakeGround.luau`, `Tools/lake/export.py`. On `props`: `Shore_Rocks` with baked weathering and occlusion, `Sakura_Fractal` with occlusion in the crowns (for step 2).
