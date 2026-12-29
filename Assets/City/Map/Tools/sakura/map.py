@@ -1,6 +1,7 @@
 import sys;sys.path.insert(0,'/home/claude/kita')
 from kbase import *
 import pickle
+FRD=[(LineString([(p[0],p[-1]) for p in r_0['points']]),r_0['width']) for r_0 in R if r_0['id'] in('sf_1','sf_2','beach_rd')]
 F=pickle.load(open('forest.pkl','rb'));S=.42;x0,z0=-120,3800;W,H_=int(4860*S),int(960*S);S2=3
 im=np.full((H_*S2,W*S2,3),(96,142,112),np.uint8);s=S*S2;P=lambda c:((np.array(c,float)[:,:2]-[x0,z0])*s).astype(int)
 cm=cv2.imread(D+'colormap.png')
@@ -16,6 +17,9 @@ for j in range(F['P'].shape[0]):
         if F['P'][j,i]: cv2.circle(im,(int((i*8-80+4-x0)*s),int((j*8+4030+4-z0)*s)),int(6*s),(188,182,218),-1)
 for t in F['trails']: cv2.polylines(im,[P(t.coords)],False,(120,160,186),int(7*s))
 for g in getattr(F['road'],'geoms',[F['road']]): cv2.fillPoly(im,[P(r.coords) for r in [g.exterior]+list(g.interiors)],(78,74,70),cv2.LINE_AA)
+wm=unary_union([l.buffer(w/2) for l,w in FRD]).intersection(box(-100,4038,4400,4750)).union(box(302,3958,4402,4038))
+for g in getattr(wm,'geoms',[wm]): cv2.fillPoly(im,[P(q.coords) for q in [g.exterior]+list(g.interiors)],(142,152,166),cv2.LINE_AA)
+cv2.circle(im,tuple(P([F['circ'][:2]])[0]),int(F['circ'][2]*s),(142,152,166),-1,cv2.LINE_AA)
 cx,cz,R_,r_=F['circ'];cv2.circle(im,tuple(P([(cx,cz)])[0]),int(r_*s),(92,150,120),-1,cv2.LINE_AA);F['T'].append([cx,cz,1,2.9,0,0,0,'old']);F['out'].append([cx,cz,1,2.9,0,0,0,2,1,1])
 r=random.Random(2);C={1:(236,232,250),2:(214,200,246),3:(186,160,232)}
 for t,o in sorted(zip(F['T'],F['out']),key=lambda q:q[0][3]):

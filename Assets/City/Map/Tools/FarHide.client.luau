@@ -3,7 +3,7 @@
 -- beyond their attribute FarAt (studs from the camera). LocalTransparencyModifier: only on this screen, the parts' own Transparency (night lights, rooms) stays.
 -- Goes into ReplicatedStorage.MapV2Client as a Script with RunContext = Client. The tags come from Tools/TagFarHide.luau.
 local CS = game:GetService("CollectionService")
-local EDGE, SLICE = 80, 400 -- shown again this much nearer, so that nothing flickers at the limit; parts per step
+local EDGE, SLICE = 80, 900 -- shown again this much nearer, so that nothing flickers at the limit; parts per step
 while true do
 	for i, p in CS:GetTagged("FarHide") do
 		local limit = p:GetAttribute("FarAt")

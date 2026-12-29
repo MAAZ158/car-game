@@ -35,6 +35,7 @@ for k,l in SP.items():
     for v in range(4):
         tr,lv=tree(*l[0],k*10+v);t=np.concatenate(tr);g=np.concatenate(lv);TM[k,v]=(t,g,np.concatenate([np.full(len(q),rs.uniform(.86,1.08)) for q in lv]))
 COL={(1,1):(250,226,230),(1,2):(246,204,214),(1,3):(236,172,190)};BA=(84,66,60)
+FRD=[(LineString([(p[0],p[-1]) for p in r_0['points']]),r_0['width']) for n0 in('sf_1','sf_2','beach_rd') for r_0 in R if r_0['id']==n0]
 def draw(cam,tgt,fov,out,road_only=False):
     cam,tgt=np.array(cam,float),np.array(tgt,float);f=tgt-cam;f/=np.linalg.norm(f);r=np.cross(f,[0,1,0]);r/=np.linalg.norm(r);u=np.cross(r,f);r0_,u0_,f0_=r,u,f;K0=W/2/math.tan(math.radians(fov/2));buf=[]
     def push(T,C):
@@ -54,9 +55,9 @@ def draw(cam,tgt,fov,out,road_only=False):
                 if TP.contains(p): col=np.array((158,136,108),float)
                 lift=0
                 if RP.contains(p): 
-                    lift=.3;hw=abs(c[1]-3998)<41 and 302<c[0]<4395;ci=CE.distance(p)<R_;col=np.array((84,84,90),float)
-                    if hw or ci:
-                        e=(abs(c[1]-3998)-24)/16 if hw else (CE.distance(p)-R_+16)/16;e=max(0,min(1,e))**1.4;col=np.array((166,150,142),float)*rs.uniform(.99,1.01);w=max(0,min(1,e*.75+rs.uniform(-.12,.12)*e));col=col*(1-w)+np.array((238,190,204))*w
+                    lift=.3;hw=abs(c[1]-3998)<41 and 302<c[0]<4395;fr=not hw and c[1]>4038 and -90<c[0]<4395 and min(l.distance(p) for l,w in FRD);fr=fr if fr and fr<34 else 0;ci=CE.distance(p)<R_;col=np.array((84,84,90),float)
+                    if hw or ci or fr:
+                        e=(abs(c[1]-3998)-24)/16 if hw else (fr-16)/16 if fr and not ci else (CE.distance(p)-R_+16)/16;e=max(0,min(1,e))**1.4;col=np.array((166,150,142),float)*rs.uniform(.99,1.01);w=max(0,min(1,e*.75+rs.uniform(-.12,.12)*e));col=col*(1-w)+np.array((238,190,204))*w
                     if ci and CE.distance(p)<r_: col=np.array((118,146,80),float)*rs.uniform(.95,1.05);w=max(0,min(1,.55+rs.uniform(-.35,.35)));col=col*(1-w)+np.array((236,190,202))*w;lift=2
                 a,b=int((c[1]-3830)/2),int((c[0]+100)/2)
                 if 0<=a<sh.shape[0] and 0<=b<sh.shape[1]: col=col*(1-(.2 if lift else .34)*min(1,sh[a,b]))
@@ -72,6 +73,16 @@ def draw(cam,tgt,fov,out,road_only=False):
         for a,b in zip(L,L[1:]): T_=tube(a,b,.09,.09,4);push(T_,shade(T_,(120,120,126)))
     def post(x,z,y): T_=np.concatenate([tube((x,y,z),(x,y+3.3,z),.38,.38,8),tube((x,y,z),(x,y+.5,z),.55,.5,8)]);push(T_,shade(T_,BL,.9,.5));I_=I*.5+np.array([x,y+3.6,z]);push(I_,shade(I_,BL,.9,.6))
     for sg in(-1,1):
+        for l,w in FRD[:2]:
+            last=None
+            for t in np.arange(4,l.length-3,11.5):
+                q=np.array(l.interpolate(t).coords[0])
+                if math.hypot(q[0]-cam[0],q[1]-cam[2])>600: last=None;continue
+                d=np.array(l.interpolate(t+2).coords[0])-np.array(l.interpolate(t-2).coords[0]);d/=np.hypot(*d);p=q+np.array([-d[1],d[0]])*sg*(w/2+.6)
+                if p[1]<4048 or CE.distance(Point(p))<R_+2: last=None;continue
+                y=gy(*q)+.4;bx(np.array([p[0],y-.2,p[1]]),11.7,.5,3.2,math.atan2(-d[1],d[0]),(150,146,142));post(p[0],p[1],y);u=(p[0],y+2.9,p[1])
+                if last: chain(last,u)
+                last=u
         last=None
         for x in np.arange(320,4390,11.5):
             z=3998+sg*40.6
@@ -93,16 +104,18 @@ def draw(cam,tgt,fov,out,road_only=False):
         for k in range(9):
             a=k*.7;q=11+(k*37%13);z_=1+(k*17%10)/5;push((lambda g:g)(I*np.array([z_*1.2,z_*.7,z_])+np.array([cx+q*math.cos(a),yc+2,cz+q*math.sin(a)])),shade(I*1.,(118,116,110)))
         for k in range(12): a=k*2*math.pi/12;T_=tube((cx+5*math.cos(a),yc+9,cz+5*math.sin(a)),(cx+5*math.cos(a+.53),yc+9,cz+5*math.sin(a+.53)),.6,.6,6);push(T_,shade(T_,(206,184,136)))
-    for x,z,yaw in F['lamp']:
+    for x,z,yaw in [q[:3] for q in F['lamp']]:
         if math.hypot(x-cam[0],z-cam[2])<700: y=gy(x,z);bx(np.array([x,y+4,z]),.7,8,.7,0,(74,54,42));bx(np.array([x,y+8.2,z]),2,2.4,2,0,(250,214,150));bx(np.array([x,y+9.7,z]),2.8,.5,2.8,0,(66,70,80))
     for x,z,k_,yaw,s_ in F['bush']:
         if math.hypot(x-cam[0],z-cam[2])<900:
             y=gy(x,z)
-            if k_==1: bx(np.array([x,y+1.9*s_,z]),16,3.8*s_,3*s_,0,(92,122,58))
+            if k_==1: bx(np.array([x,y+1.9*s_,z]),16,3.8*s_,3*s_,math.radians(yaw),(92,122,58))
             else:
                 g=np.concatenate([I*(1+.25*rs.rand(*I.shape[:2])[...,None])*np.array([2.4,1.9,2.4])*s_+np.array([x+rs.randn()*1.1,y+1.3*s_,z+rs.randn()*1.1]) for _ in range(3)]);C=shade(g,(88,120,58),.7,.4)
                 if k_==3: m=rs.rand(len(g))<.55;C[m]=shade(g[m],(232,150,178),.75,.35)
                 push(g,C)
+    for x1,z1,x2,z2 in F['lines']:
+        if math.hypot(x1-cam[0],z1-cam[2])<1500: bx(np.array([(x1+x2)/2,max(gy(x1,z1),gy(x2,z2))+.42,(z1+z2)/2]),10,.12,.6,math.atan2(z1-z2,x2-x1),(222,214,206))
     for x,z,q_ in F['fall']: # petals in the air
         if math.hypot(x-cam[0],z-cam[2])<170:
             for _ in range(26): c=np.array([x+rs.uniform(-1,1)*q_*.9,gy(x,z)+rs.uniform(1,20),z+rs.uniform(-1,1)*q_*.9]);u_,v_=rs.randn(3)*.16,rs.randn(3)*.16;push(np.array([[c,c+u_,c+v_]]),np.array([[252,214,226.]]))

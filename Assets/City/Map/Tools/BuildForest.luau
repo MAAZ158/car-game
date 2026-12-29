@@ -1,9 +1,10 @@
 --!nocheck
 -- Hanamori sakura forest: trees, petals on the ground, trails, rocks, petals in the air; the turning circle with the old tree at the end of sf_2;
--- the Sakura Coast Highway between x 302 and 4402 as a cherry avenue (posts and chains, stone edge, warm grey road; owner's picture, 29 Dec). Run in EDIT mode in CarGame_MapV2 after ImportForestKit.
+-- the Sakura Coast Highway between x 302 and 4402 as a cherry avenue; the same clean look (posts and chains, stone edge, warm grey road, petals) on
+-- every road of the region. Owner's picture, 29 Dec. Run in EDIT mode in CarGame_MapV2 after ImportForestKit.
 -- Reads ServerStorage.MapV2Data.HanamoriForest (Data/hanamori_forest.json as text, grown by Tools/sakura/forest.py: old trees first, young ones into the light).
 -- A rerun replaces City.HanamoriForest. It paints the top of the ground and changes its height only at the circle; the ground before is kept in ServerStorage.
--- Guard rails of the avenue stay as invisible walls behind the chains (attribute ForestRail). Moved originals: ServerStorage.HanamoriForest_Removed.
+-- Guard rails stay as invisible walls behind the chains (attribute ForestRail). Moved originals: ServerStorage.HanamoriForest_Removed.
 assert(game.PlaceId == 101347881120570, "BuildForest: wrong place, only CarGame_MapV2 (101347881120570)")
 local CS, HS, store = game:GetService("CollectionService"), game:GetService("HttpService"), game:GetService("ServerStorage")
 local M, V3, terrain = Enum.Material, Vector3.new, workspace.Terrain
@@ -197,43 +198,8 @@ local function petalsOn(size, cf, parent) -- fallen petals on something flat: a 
 	end
 end
 
--- 0c. The avenue. Posts stand exactly where the guard rails are; those stay as invisible walls
-local AX0, AX1, AZ, AW = D.avenue[1], D.avenue[2], D.avenue[3], D.avenue[4]
-local edge, rails, painted_ = sub("Avenue"), 0, 0
-local avenue = {}
-for _, p in CS:GetTagged("MapV2Road") do
-	local q = p.Position
-	if q.X > AX0 - 2 and q.X < AX1 and math.abs(q.Z - AZ) < AW + 8 then
-		if p.Name == "GuardRail" and p:GetAttribute("RoadId") == "sakura_coast_2" and math.abs(q.Z - AZ) > AW - 2 then
-			p:SetAttribute("ForestRail", p:GetAttribute("ForestRail") or p.Transparency)
-			p.Transparency, p.CastShadow = 1, false
-			local len = p.Size.Z
-			local foot = p.CFrame * CFrame.new(0, -p.Size.Y / 2, 0)
-			fence((foot * CFrame.new(0, 0, len / 2)).Position, (foot * CFrame.new(0, 0, -len / 2)).Position)
-			part("StoneEdge", V3(3, 0.7, len + 0.05), foot * CFrame.new(0, -0.23, 0), STONE, M.Concrete, nil, edge)
-			local inward = if foot.RightVector.Z * (AZ - q.Z) > 0 then 1 else -1
-			petalsOn(V3(13, 0.1, len), foot * CFrame.new(inward * 8, 0.06, 0), edge)
-			rails += 1
-		elseif p.Material == M.Asphalt and math.abs(q.Z - AZ) < AW + 2 then
-			p:SetAttribute("ForestColor", p:GetAttribute("ForestColor") or p.Color)
-			p.Color = WARM
-			painted_ += 1
-			table.insert(avenue, p)
-		end
-	end
-end
-assert(rails > 0 and painted_ > 0, "BuildForest: the highway's rails or slabs were not found")
-local onAvenue = RaycastParams.new()
-onAvenue.FilterType, onAvenue.FilterDescendantsInstances = Enum.RaycastFilterType.Include, avenue
-for x = AX0 + 20, AX1 - 20, 30 do -- a thin, worn middle line
-	local a = workspace:Raycast(V3(x - 5, 60, AZ), V3(0, -90, 0), onAvenue)
-	local b = workspace:Raycast(V3(x + 5, 60, AZ), V3(0, -90, 0), onAvenue)
-	if a and b and math.abs(a.Position.Y - b.Position.Y) < 1.5 then
-		far(part("RoadLine", V3(0.6, 0.1, 10), CFrame.lookAt((a.Position + b.Position) / 2, b.Position) * CFrame.new(0, 0.01, 0), rgb(214, 206, 198), M.SmoothPlastic, GHOST, edge), 600)
-	end
-end
-
--- 0d. The circle's edge, island and old tree
+-- 0c. The clean look of every road in the sakura region (owner, 29 Dec): warm grey road, stone edge, posts and chains, petals, a thin middle line.
+-- Posts stand exactly where rails are; the rails stay as invisible walls. By place, not by road: so the corners at the mouths change too
 for _, p in ends do -- the road's rails end at the circle
 	local cf = p:GetAttribute("ForestCF") or p.CFrame
 	local size = p:GetAttribute("ForestSize") or p.Size
@@ -251,6 +217,56 @@ for _, p in ends do -- the road's rails end at the circle
 		p.Size, p.CFrame = V3(size.X, size.Y, to - from), cf * CFrame.new(0, 0, (from + to) / 2)
 	end
 end
+local AX0, AX1, AZ, AW = D.avenue[1], D.avenue[2], D.avenue[3], D.avenue[4]
+local function inside(q, reach) -- the highway from AX0 to AX1, and everything south of it
+	return (q.X > AX0 - 2 and q.X < AX1 and math.abs(q.Z - AZ) < AW + reach) or (q.X > -120 and q.X < 4720 and q.Z > AZ + AW + 2 and q.Z < 4750)
+end
+local edge, rails, painted_ = sub("RoadSides"), 0, 0
+local asphalt, sides = {}, {}
+for _, p in CS:GetTagged("MapV2Road") do
+	if p:IsDescendantOf(workspace) then
+		if (p.Name == "GuardRail" or p.Name == "WallRail") and inside(p.Position, 26) then
+			table.insert(sides, p)
+		elseif p.Material == M.Asphalt and inside(p.Position, 2) then
+			p:SetAttribute("ForestColor", p:GetAttribute("ForestColor") or p.Color)
+			p.Color = WARM
+			painted_ += 1
+			table.insert(asphalt, p)
+		end
+	end
+end
+assert(#sides > 0 and painted_ > 0, "BuildForest: the rails or slabs of the sakura roads were not found")
+local onAsphalt = RaycastParams.new()
+onAsphalt.FilterType, onAsphalt.FilterDescendantsInstances = Enum.RaycastFilterType.Include, asphalt
+local function paved(at) -- asphalt of ours here, about as high as at?
+	local hit = workspace:Raycast(at + up * 4, V3(0, -8, 0), onAsphalt)
+	return hit ~= nil and math.abs(hit.Position.Y - at.Y) < 1
+end
+for _, p in sides do
+	p:SetAttribute("ForestRail", p:GetAttribute("ForestRail") or p.Transparency)
+	p.Transparency, p.CastShadow = 1, false
+	local cf, len = p.CFrame, p.Size.Z
+	if p.Size.X > p.Size.Z then -- rails round a turning pad lie the other way
+		cf, len = cf * CFrame.Angles(0, math.pi / 2, 0), p.Size.X
+	end
+	local foot = cf * CFrame.new(0, -p.Size.Y / 2, 0)
+	fence((foot * CFrame.new(0, 0, len / 2)).Position, (foot * CFrame.new(0, 0, -len / 2)).Position)
+	local inward = if paved((foot * CFrame.new(5, 0, 0)).Position) then 1 elseif paved((foot * CFrame.new(-5, 0, 0)).Position) then -1 else 0
+	if inward ~= 0 then -- not on top of a wall
+		part("StoneEdge", V3(3, 0.7, len + 0.05), foot * CFrame.new(0, -0.23, 0), STONE, M.Concrete, nil, edge)
+		petalsOn(V3(13, 0.1, len), foot * CFrame.new(inward * 8, 0.06, 0), edge)
+	end
+	rails += 1
+end
+for _, l in D.lines do -- { x, z, x, z }: a thin, worn middle line
+	local a = workspace:Raycast(V3(l[1], 60, l[2]), V3(0, -90, 0), onAsphalt)
+	local b = workspace:Raycast(V3(l[3], 60, l[4]), V3(0, -90, 0), onAsphalt)
+	if a and b and math.abs(a.Position.Y - b.Position.Y) < 1.5 then
+		far(part("RoadLine", V3(0.6, 0.1, 10), CFrame.lookAt((a.Position + b.Position) / 2, b.Position) * CFrame.new(0, 0.01, 0), rgb(214, 206, 198), M.SmoothPlastic, GHOST, edge), 600)
+	end
+end
+
+-- 0d. The circle's edge, island and old tree
 local function round(r, a, h) -- a point over the disc
 	local x, z = CX + r * math.cos(a), CZ + r * math.sin(a)
 	return V3(x, disc(x, z) + h, z)
@@ -535,13 +551,16 @@ for _, l in D.lamp do
 				far(p, 700)
 			end
 		end
+		m.Parent = green
+		lamps += 1
+		if l[4] == 0 then -- phones: on the forest roads only every second one lights the ground
+			continue
+		end
 		local p = part("PostLight", V3(0.4, 0.4, 0.4), CFrame.new(l[1], y + 7, l[2]), rgb(255, 190, 110), M.Neon, { CanCollide = false, CanQuery = false, Transparency = 1 }, m)
 		p:SetAttribute("NeonColor", p.Color)
 		local g = Instance.new("PointLight")
 		g.Range, g.Brightness, g.Color, g.Shadows, g.Parent = 34, 1, rgb(255, 186, 112), false, p
 		CS:AddTag(p, "StreetLight")
-		m.Parent = green
-		lamps += 1
 	end
 end
 
@@ -571,7 +590,7 @@ local miss = {}
 for n, k in missing do
 	table.insert(miss, n .. " x" .. k)
 end
-local msg = ("BuildForest: %d of %d trees, %d left out (something stands there: %s); %d near/far pairs, %d cells painted, %d petal sources; avenue: %d rails turned into chains, %d road pieces coloured; circle: grade %.4f, %.2f over the road; %d of %d bushes, %d of %d lanterns; missing: %s"):format(
+local msg = ("BuildForest: %d of %d trees, %d left out (something stands there: %s); %d near/far pairs, %d cells painted, %d petal sources; roads: %d rails turned into chains, %d road pieces coloured; circle: grade %.4f, %.2f over the road; %d of %d bushes, %d of %d lanterns; missing: %s"):format(
 	count, #D.trees, skipped, table.concat(taken, " ", 1, math.min(#taken, 25)), swaps, painted, #air:GetChildren(), rails, painted_, grade, over + 0.03, bushes, #D.bush, lamps, #D.lamp, if #miss > 0 then table.concat(miss, ", ") else "none")
 print(msg)
 return msg

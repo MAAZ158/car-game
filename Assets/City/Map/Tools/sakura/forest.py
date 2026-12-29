@@ -177,12 +177,41 @@ for i,x in enumerate(np.arange(AX0+40,AX1,112)):
 for k in range(6):
     a=math.radians(20+60*k);x,z=CIRC[0]+(CIRC[2]+5)*math.cos(a),CIRC[1]+(CIRC[2]+5)*math.sin(a)
     if bfree(x,z,3.5): lamp.append([round(x,1),round(z,1),round(math.degrees(math.atan2(x-CIRC[0],z-CIRC[1])))%360])
-print('bushes',Counter_([b[2] for b in bush]),'lamps',len(lamp))
+# the same clean look along the forest roads: hedges, azaleas and lanterns behind the chain, turned with the road
+lines=[[x-5,HZ,x+5,HZ] for x in range(AX0,int(AX1)-12,30)]
+ffree=lambda x,z,m=3.2:road.distance(Point(x,z))>m and not sand(x,z) and all(math.hypot(t[0]-x,t[1]-z)>3.6*t[3]+1 for t in T if abs(t[0]-x)<14)
+FR=[(l,w,i) for l,w,i in rdS if i in('sf_1','sf_2','beach_rd')]
+for l,w,i in FR:
+    O=[(m,v) for m,v,j in rdS if j!=i];q=lambda t:np.array(l.interpolate(t).coords[0])
+    clear=lambda p,m:p[1]>HZ+44 and math.hypot(p[0]-CIRC[0],p[1]-CIRC[1])>CIRC[2]+m and all(o.distance(Point(p))>v/2+m for o,v in O)
+    for t in np.arange(20,l.length-20,30):
+        a,b=q(t-5),q(t+5)
+        if clear(a,3) and clear(b,3): lines.append([round(float(c),1) for c in (*a,*b)])
+    if i=='beach_rd': continue
+    for sg in(-1,1):
+        t=30.
+        while t<l.length-30:
+            d=q(t+4)-q(t-4);d/=np.hypot(*d);nr=np.array([-d[1],d[0]])*sg;yaw=round(math.degrees(math.atan2(-d[1],d[0])))%360;c=random.random();base=q(t)+nr*(w/2)
+            if c<.42:
+                for k in range(random.choice([1,1,2])):
+                    p=base+nr*random.uniform(4.6,6)+d*16*k*.98
+                    if clear(p,12) and ffree(*p,3.4) and ffree(*(p+d*7),3) and ffree(*(p-d*7),3): bush.append([round(float(p[0]),1),round(float(p[1]),1),1,yaw,round(random.uniform(.85,1.05),2)])
+            else:
+                for k in range(random.choice([1,2,3])):
+                    p=base+nr*random.uniform(5,11)+d*random.uniform(-9,9)
+                    if clear(p,8) and ffree(*p): bush.append([round(float(p[0]),1),round(float(p[1]),1),2 if c<.62 else 3,random.randrange(360),round(random.uniform(.75,1.3),2)])
+            t+=random.uniform(34,105)
+    for n_,t in enumerate(np.arange(60,l.length-60,118)):
+        sg=1 if n_%2 else -1
+        for dt in(0,9,-9,18,-18,27):
+            d=q(t+dt+4)-q(t+dt-4);d/=np.hypot(*d);nr=np.array([-d[1],d[0]])*sg;p=q(t+dt)+nr*(w/2+4.6)
+            if clear(p,8) and ffree(*p,3.5): lamp.append([round(float(p[0]),1),round(float(p[1]),1),round(math.degrees(math.atan2(nr[0],nr[1])))%360,int(n_%4<2)]);break
+print('lines',len(lines),'bushes',Counter_([b[2] for b in bush]),'lamps',len(lamp))
 for g in glades[:2]: bench.append([round(g[0]+g[2]*.55,1),round(g[1]-g[3]*.2,1),round(random.uniform(200,250))])
-d=dict(trees=out,grid=[X0F,Z0F,G],petals=rows,trails=[[[round(p.x,1),round(p.y,1)] for p in [t.interpolate(k) for k in np.arange(0,t.length,7)]] for t in trails],rocks=rocks,fall=fall,bench=bench,bush=bush,lamp=lamp,circle=list(CIRC),avenue=[AX0-20,AX1+10,HZ,40])
+d=dict(trees=out,grid=[X0F,Z0F,G],petals=rows,trails=[[[round(p.x,1),round(p.y,1)] for p in [t.interpolate(k) for k in np.arange(0,t.length,7)]] for t in trails],rocks=rocks,fall=fall,bench=bench,bush=bush,lamp=lamp,lines=lines,circle=list(CIRC),avenue=[AX0-20,AX1+10,HZ,40])
 s=json.dumps(d,default=float,separators=(',',':'));open(D+'hanamori_forest.json','w').write(s)
 from collections import Counter
 print('json',len(s),'species',Counter(o[2] for o in out),'tint',Counter(o[7] for o in out),'near',sum(o[8] for o in out),'first rows',sum(o[9] for o in out),'petal cells',int(P.sum()),'rocks',len(rocks),'emitters',len(fall))
 tri=lambda x,z,r:sum((5500 if o[8] and math.hypot(o[0]-x,o[1]-z)<260 else 1220) for o in out if math.hypot(o[0]-x,o[1]-z)<(1500 if o[3]>1.45 else 1000 if o[9] else 600))
 print('triangles seen at most (all directions)',[round(tri(q,near(q).y,0)/1e6,2) for q in(760,1330,1900)],'highway',round(tri(1300,3998,0)/1e6,2))
-pickle.dump(dict(T=T,out=out,trails=trails,glades=glades,road=road,P=P,bush=bush,lamp=lamp,circ=CIRC,fall=fall),open('forest.pkl','wb'))
+pickle.dump(dict(T=T,out=out,trails=trails,glades=glades,road=road,P=P,bush=bush,lamp=lamp,lines=lines,circ=CIRC,fall=fall),open('forest.pkl','wb'))
