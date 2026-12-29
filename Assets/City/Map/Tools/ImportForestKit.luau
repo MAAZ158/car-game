@@ -4,8 +4,8 @@
 -- FBX files: branch props, Assets/Props/<Tree>/Export, 1 m = 1 stud, pivot at the foot.
 assert(game.PlaceId == 101347881120570, "ImportForestKit: wrong place, only CarGame_MapV2 (101347881120570)")
 local Assets, store = game:GetService("AssetService"), game:GetService("ServerStorage")
-local PETAL = 0 -- Sakura_Petal/Export/Sakura_Petal.png
-local SCATTER = 0 -- Sakura_Petal/Export/Petal_Scatter.png
+local PETAL = 131217848704892 -- Sakura_Petal/Export/Sakura_Petal.png
+local SCATTER = 88090421572172 -- Sakura_Petal/Export/Petal_Scatter.png
 local IMAGES = {
 	-- already uploaded (ImportKiriKit, ImportMidKit); same files
 	Sakura_Bark = 89074836438961,
@@ -27,33 +27,33 @@ local IMAGES = {
 	Zelkova_Leaves_Normal = 126935623879345,
 	Zelkova_Leaves_Rough = 111547491458412,
 	-- Sakura_Tree_B/Export: Sakura_B_Leaves_Pale, Sakura_B_Leaves_Soft (colours only)
-	Sakura_Leaves_Pale = 0,
-	Sakura_Leaves_Soft = 0,
+	Sakura_Leaves_Pale = 127039054425505,
+	Sakura_Leaves_Soft = 129020198368720,
 	-- Cedar_Tree/Export: Cedar_Bark..., Cedar_Leaves...
-	Cedar_Bark = 0,
-	Cedar_Bark_Normal = 0,
-	Cedar_Bark_Rough = 0,
-	Cedar_Leaves = 0,
-	Cedar_Leaves_Normal = 0,
-	Cedar_Leaves_Rough = 0,
+	Cedar_Bark = 75866308270960,
+	Cedar_Bark_Normal = 120068532336121,
+	Cedar_Bark_Rough = 92406559837831,
+	Cedar_Leaves = 71919946657505,
+	Cedar_Leaves_Normal = 105345323241213,
+	Cedar_Leaves_Rough = 130062335631328,
 	-- Bush_Round/Export: Bush_Sheet_LightFlowers (as Bush_Leaves), Bush_Sheet_Normal, Bush_Sheet_Rough
-	Bush_Leaves = 0,
-	Bush_Leaves_Normal = 0,
-	Bush_Leaves_Rough = 0,
+	Bush_Leaves = 140466410417411,
+	Bush_Leaves_Normal = 123648334741005,
+	Bush_Leaves_Rough = 105635225645299,
 }
 local MODELS = { -- file name; the blossoms of the cherry trees come in three tints: _T1 nearly white, _T2 pale pink, _T3 deeper pink
 	Sakura_Tree_B_V1 = { id = 111629352244781, look = "Sakura", tints = true }, -- up already (KiriKit)
-	Sakura_Tree_B_V2 = { id = 0, look = "Sakura", tints = true },
-	Sakura_Tree_B_V3 = { id = 0, look = "Sakura", tints = true },
-	Sakura_Tree_B_V1_LOD = { id = 0, look = "Sakura", tints = true },
-	Sakura_Tree_B_V2_LOD = { id = 0, look = "Sakura", tints = true },
-	Sakura_Tree_B_V3_LOD = { id = 0, look = "Sakura", tints = true },
-	Cedar_Tree_V2_LOD = { id = 0, look = "Cedar" },
-	Zelkova_Tree_V1_LOD = { id = 0, look = "Zelkova" },
-	Pine_Tree_V1_LOD = { id = 0, look = "Pine" },
-	Bush_Hedge_V1 = { id = 0, look = "Bush" },
-	Bush_Round = { id = 0, look = "Bush" },
-	Bush_Azalea_V2 = { id = 0, look = "Bush" },
+	Sakura_Tree_B_V2 = { id = 105386591255358, look = "Sakura", tints = true },
+	Sakura_Tree_B_V3 = { id = 103950057903139, look = "Sakura", tints = true },
+	Sakura_Tree_B_V1_LOD = { id = 93503170200042, look = "Sakura", tints = true },
+	Sakura_Tree_B_V2_LOD = { id = 79394151602035, look = "Sakura", tints = true },
+	Sakura_Tree_B_V3_LOD = { id = 137440564927438, look = "Sakura", tints = true },
+	Cedar_Tree_V2_LOD = { id = 71526659742253, look = "Cedar" },
+	Zelkova_Tree_V1_LOD = { id = 99051094418357, look = "Zelkova" },
+	Pine_Tree_V1_LOD = { id = 94345312824533, look = "Pine" },
+	Bush_Hedge_V1 = { id = 89157025265852, look = "Bush" },
+	Bush_Round = { id = 82644534269805, look = "Bush" },
+	Bush_Azalea_V2 = { id = 87946965897306, look = "Bush" },
 }
 local TINT = { -- picture and a colour that multiplies it
 	{ "Sakura_Leaves_Pale", Color3.fromRGB(255, 255, 255) },

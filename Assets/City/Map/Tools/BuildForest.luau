@@ -125,7 +125,7 @@ part("CirclePad", V3(2, 2 * CR, 2 * CR), PLANE * CFrame.new(0, -1, 0) * LAY, WAR
 do
 	local x0, z0 = math.floor((CX - 120) / 4) * 4, math.floor((CZ - 120) / 4) * 4
 	local region = Region3.new(V3(x0, -16, z0), V3(x0 + 240, 48, z0 + 240))
-	local mats, occ = terrain:ReadVoxels(region, 4)
+	local want = {} -- column = height of the ground; set = what goes into the terrain, corrected until the ground really lies there
 	for ix = 1, 60 do
 		for iz = 1, 60 do
 			local x, z = x0 + ix * 4 - 2, z0 + iz * 4 - 2
@@ -133,26 +133,32 @@ do
 			local way = MID + BACK * math.clamp((V3(x, 0, z) - MID):Dot(BACK), 0, 200)
 			local road = (V3(x, 0, z) - way).Magnitude < 36 and d > CR - 6 -- where the road comes in the ground is right already
 			if d < 112 and not road then
-				local was = 0
-				for iy = 1, 16 do
-					was += occ[ix][iy][iz] * 4
-				end
-				was -= 16
 				local k = math.clamp((d - CR - 5) / 24, 0, 1)
-				local want = if d < CR then disc(x, z) - 1.2 else (disc(x, z) - 0.1) * (1 - k) + was * k
-				for iy = 1, 16 do
-					local o = math.clamp((want + 16 - (iy - 1) * 4) / 4, 0, 1)
-					occ[ix][iy][iz] = o
-					if o == 0 then
-						mats[ix][iy][iz] = M.Air
-					elseif mats[ix][iy][iz] == M.Air then
-						mats[ix][iy][iz] = M.LeafyGrass
-					end
-				end
+				local y = if d < CR then disc(x, z) - 1.2 else (disc(x, z) - 0.1) * (1 - k) + (land(x, z) or disc(x, z)) * k
+				want[V3(ix, 0, iz)] = { x, z, y, y }
 			end
 		end
 	end
-	terrain:WriteVoxels(region, 4, mats, occ)
+	for pass = 1, 5 do
+		local mats, occ = terrain:ReadVoxels(region, 4)
+		for c, q in want do
+			for iy = 1, 16 do
+				local o = math.clamp((q[4] + 16 - (iy - 1) * 4) / 4, 0, 1)
+				occ[c.X][iy][c.Z] = o
+				if o == 0 then
+					mats[c.X][iy][c.Z] = M.Air
+				elseif mats[c.X][iy][c.Z] == M.Air then
+					mats[c.X][iy][c.Z] = M.LeafyGrass
+				end
+			end
+		end
+		terrain:WriteVoxels(region, 4, mats, occ)
+		task.wait(0.4) -- raycasts see changed ground only some frames later
+		for _, q in want do
+			local y = land(q[1], q[2])
+			q[4] += if y then math.clamp((q[3] - y) * 0.8, -2, 2) else 0
+		end
+	end
 end
 
 -- 0b. Posts and chains. A line of posts from a to b (feet); neighbours share a post
@@ -252,6 +258,7 @@ for _, p in sides do
 	local foot = cf * CFrame.new(0, -p.Size.Y / 2, 0)
 	fence((foot * CFrame.new(0, 0, len / 2)).Position, (foot * CFrame.new(0, 0, -len / 2)).Position)
 	local inward = if paved((foot * CFrame.new(5, 0, 0)).Position) then 1 elseif paved((foot * CFrame.new(-5, 0, 0)).Position) then -1 else 0
+	part("ChainWall", V3(0.8, 9, len + 0.05), foot * CFrame.new(0, 4.5, 0), STONE, M.SmoothPlastic, { Transparency = 1, CanQuery = false }, edge) -- a car climbs over the rail alone (3 high)
 	if inward ~= 0 then -- not on top of a wall
 		part("StoneEdge", V3(3, 0.7, len + 0.05), foot * CFrame.new(0, -0.23, 0), STONE, M.Concrete, nil, edge)
 		petalsOn(V3(13, 0.1, len), foot * CFrame.new(inward * 8, 0.06, 0), edge)
@@ -280,7 +287,7 @@ for i = 0, N - 1 do
 	fence(p, q)
 	local cf = CFrame.lookAt((p + q) / 2, q)
 	part("StoneEdge", V3(3, 0.7, (q - p).Magnitude + 0.25), cf * CFrame.new(0, -0.23, 0), STONE, M.Concrete, nil, ring)
-	part("CircleWall", V3(0.8, 3, (q - p).Magnitude + 0.2), cf * CFrame.new(0, 1.5, 0), STONE, M.SmoothPlastic, { Transparency = 1 }, ring)
+	part("CircleWall", V3(0.8, 9, (q - p).Magnitude + 0.2), cf * CFrame.new(0, 4.5, 0), STONE, M.SmoothPlastic, { Transparency = 1 }, ring)
 	local inward = if cf.RightVector:Dot(MID - cf.Position * flat) > 0 then 1 else -1
 	petalsOn(V3(11, 0.1, (q - p).Magnitude * 0.93), cf * CFrame.new(inward * 7.2, 0.06 + i % 2 * 0.02, 0), ring)
 end
@@ -372,6 +379,103 @@ local function pair(name, tint, cf, size, limit, parent)
 	end
 	m.Parent = parent
 end
+-- The low points of every crown, seen from its foot at size 1: so that no branch hangs lower than CLEAR over the lanes
+local CLEAR, crowns = 14, {}
+for _, m in kit:GetChildren() do
+	if m:FindFirstChild("Trunk") then
+		local cell, list = {}, {}
+		for _, p in m:GetChildren() do
+			if p:IsA("MeshPart") and p.Name ~= "Trunk" then
+				local mesh = game:GetService("AssetService"):CreateEditableMeshAsync(p.MeshContent)
+				local a, b, all = V3(1, 1, 1) * 1e9, V3(1, 1, 1) * -1e9, {}
+				for _, v in mesh:GetVertices() do
+					local q = mesh:GetPosition(v)
+					table.insert(all, q)
+					a, b = a:Min(q), b:Max(q)
+				end
+				mesh:Destroy()
+				for _, q in all do
+					local w = m:GetPivot():PointToObjectSpace(p.CFrame * ((q - (a + b) / 2) / (b - a) * p.Size))
+					local k = V3(math.round(w.X / 2.5), 0, math.round(w.Z / 2.5))
+					if not cell[k] or w.Y < cell[k].Y then
+						cell[k] = w
+					end
+				end
+			end
+		end
+		for _, w in cell do
+			table.insert(list, w)
+		end
+		crowns[m.Name] = list
+	end
+end
+local onLane = RaycastParams.new()
+onLane.FilterType, onLane.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { ring.CirclePad, table.unpack(asphalt) }
+local DOWN = V3(0, -24, 0)
+local function clearance(name, cf, size) -- lowest point of the crown over a lane (asphalt with 8 more all round), and the spot
+	local low, at = 99, nil
+	for _, w in crowns[name] or {} do
+		local p = cf * (w * size)
+		if p.Y - cf.Y < 24 then
+			local hit = workspace:Raycast(p + up * 0.2, DOWN, onLane)
+			local d = hit and p.Y - hit.Position.Y or 99
+			if d < low and d < CLEAR then
+				local lane = true
+				for a = 0, 7 do
+					lane = lane and workspace:Raycast(hit.Position + V3(math.cos(a * math.pi / 4) * 8, 3, math.sin(a * math.pi / 4) * 8), V3(0, -7, 0), onLane) ~= nil
+				end
+				if lane then
+					low, at = d, hit.Position
+				end
+			end
+		end
+	end
+	return low, at
+end
+root.Parent = city -- the rays below have to meet the circle
+local turned, stepped, stillLow = 0, 0, {}
+local function clearOf(name, cf, size) -- turns the tree on its foot, then steps it back from the road, until the lanes are clear
+	local low, at = clearance(name, cf, size)
+	if low >= CLEAR then
+		return cf
+	end
+	local best, most, spot = cf, low, at
+	for step = 0, 23 do -- 0 to 10 back as it leans, then the same with less and less lean
+		local back, ease = step % 6 * 2, math.floor(step / 6) * 0.3
+		local away = back > 0 and ((cf.Position - at) * flat).Unit * back or V3()
+		local y = if back > 0 then land(cf.X + away.X, cf.Z + away.Z) else nil
+		if back == 0 or y and free(cf.X + away.X, y, cf.Z + away.Z, 5 * math.min(size, 1.4)) then
+			local move = if y then V3(away.X, y - (land(cf.X, cf.Z) or y), away.Z) else V3()
+			for turn = 0, 11 do
+				local tree = cf + move
+				local axis, tilt = tree.UpVector:Cross(up), math.acos(math.clamp(tree.UpVector.Y, -1, 1))
+				if ease > 0 and tilt > 0.01 then
+					tree = CFrame.new(tree.Position) * CFrame.fromAxisAngle(axis.Unit, tilt * ease) * tree.Rotation
+				end
+				local try = tree * CFrame.Angles(0, turn * math.pi / 6, 0)
+				local c = clearance(name, try, size)
+				if c > most then
+					best, most = try, c
+				end
+				if most >= CLEAR then
+					break
+				end
+			end
+		end
+		if most >= CLEAR then
+			break
+		end
+	end
+	if (best.Position - cf.Position).Magnitude > 0.5 then
+		stepped += 1
+	else
+		turned += 1
+	end
+	if most < CLEAR then
+		table.insert(stillLow, ("(%d, %d) %.1f"):format(best.X, best.Z, most))
+	end
+	return best
+end
 for i, t in D.trees do
 	local x, z, kind, size = t[1], t[2], t[3], t[4]
 	local y = land(x, z)
@@ -385,7 +489,9 @@ for i, t in D.trees do
 		local tint = if kind <= 3 then "_T" .. t[8] else ""
 		-- the inner wood is hidden behind the first rows; the tall ones of the avenue are seen from far
 		local limit = if size > 1.45 then 1600 elseif t[10] == 1 then 1000 elseif size < 0.55 then 350 else 600
-		if t[9] == 1 and kind <= 3 then
+		local two = t[9] == 1 and kind <= 3
+		cf = clearOf(KIND[kind] .. (if two then "" else "_LOD") .. tint, cf, size)
+		if two then
 			pair(KIND[kind], tint, cf, size, limit, folder(x, z))
 		else
 			stand(KIND[kind] .. "_LOD" .. tint, cf, size, limit, t[10] == 1, folder(x, z))
@@ -397,7 +503,6 @@ for i, t in D.trees do
 	end
 end
 pair("Sakura_Tree_B_V3", "_T2", CFrame.new(round(0, 0, 0.4)) * CFrame.Angles(0, 0.6, 0) * CFrame.Angles(0.04, 0, 0), 2.9, 2000, ring) -- the old one
-root.Parent = city
 
 -- 2. Ground: petals (runs of cells of 8), trails. Only the material of the top cells, height and shape stay
 terrain:SetMaterialColor(PETALS, Color3.fromRGB(206, 160, 172))
@@ -590,7 +695,7 @@ local miss = {}
 for n, k in missing do
 	table.insert(miss, n .. " x" .. k)
 end
-local msg = ("BuildForest: %d of %d trees, %d left out (something stands there: %s); %d near/far pairs, %d cells painted, %d petal sources; roads: %d rails turned into chains, %d road pieces coloured; circle: grade %.4f, %.2f over the road; %d of %d bushes, %d of %d lanterns; missing: %s"):format(
-	count, #D.trees, skipped, table.concat(taken, " ", 1, math.min(#taken, 25)), swaps, painted, #air:GetChildren(), rails, painted_, grade, over + 0.03, bushes, #D.bush, lamps, #D.lamp, if #miss > 0 then table.concat(miss, ", ") else "none")
+local msg = ("BuildForest: %d of %d trees, %d left out (something stands there: %s); %d near/far pairs, %d cells painted, %d petal sources; roads: %d rails turned into chains, %d road pieces coloured; circle: grade %.4f, %.2f over the road; %d of %d bushes, %d of %d lanterns; trees over the lanes: %d turned, %d stepped back, still lower than 14: %d %s; missing: %s"):format(
+	count, #D.trees, skipped, table.concat(taken, " ", 1, math.min(#taken, 25)), swaps, painted, #air:GetChildren(), rails, painted_, grade, over + 0.03, bushes, #D.bush, lamps, #D.lamp, turned, stepped, #stillLow, table.concat(stillLow, " ", 1, math.min(#stillLow, 25)), if #miss > 0 then table.concat(miss, ", ") else "none")
 print(msg)
 return msg

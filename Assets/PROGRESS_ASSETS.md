@@ -3,6 +3,35 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-29 — Sakura S1: Hanamori cherry forest, cherry highway, circle (branch `map-v2`). **For the map Claude: changes in `BuildForest.luau`, please keep**
+- **Before:** `TestSave` off (checked), the owner confirmed the save of K3. Backup: `2026-12-29_S1_before.rbxm` (`City`). `Salt` is used nowhere on the map.
+- **Uploaded** from `props` for the owner: 13 pictures, 11 models; ids are in `ImportForestKit.luau`. Nothing without id, feet at 0, sizes as expected.
+- **Built:** 2,865 of 2,873 trees (8 left out, something stands there: 7 near `beach_rd` between x 72 and 283, 1 at (4469, 4035)), 401 near/far pairs, 206 petal sources, 277 bushes, 69 lanterns, 361 rails turned into chains, 798 road pieces coloured, nothing missing. Circle: grade 0.0054. `ForestPetals`, `TreeSwap` and `FarHide` installed.
+- **Changed in `BuildForest.luau`:**
+  1. **Circle, ground:** it came through the disc everywhere, 0.8 above it. The visible surface of terrain lies up to 2 higher than the filled part of a cell says. The script now measures the ground and corrects it until it is right: nothing comes through, the ground meets the stone edge within 0.5.
+  2. **Low branches:** 127 trees hung lower than 14 over the lanes, the lowest at 6. The script reads the real shape of each crown and turns such a tree on its foot; if that is not enough it steps it back up to 10 and takes some of its lean away. 77 turned, 50 stepped back, 0 left lower than 14. Your positions of all others are untouched.
+  3. **Chains hold a car:** at 40 and a steep angle Kaze climbed over the invisible rail (3 high). It does the same at the old rails west of the avenue. Behind the chains there is now an invisible wall 9 high (`ChainWall`), also round the circle.
+
+| Check | Result |
+|---|---|
+| Look, day and night | Reads as a forest; close to your drawings. Highway: crowns lean over the road, open sky in the middle as in your picture. At night the blossoms are bright, but nothing glows |
+| Grey rails, black asphalt | None left in the region; the highway keeps its old look west of x 302 and east of x 4402 |
+| `sf_1` at 60, whole length | PASS: jolt 0.7 |
+| `sf_2` at 50, two rounds of the circle, out again | PASS: jolt 0.7 |
+| Highway at 120, end to end | PASS: jolt 0.8 |
+| Push against the chain at 40 | Held after change 3. In one of two pushes the car tipped over |
+| Trunks | None on a road, rail or building, none floating; a trunk stops the car |
+| At 60 and 120 | No missing tree and no visible change in six pictures taken while driving |
+| Petals in the air | 7 on near the camera, on again after going away and back |
+| D16, D17, D18, car spawn point at the circle | Free |
+| Server errors | 0 |
+
+- **Frame rate: open.** The owner needed the PC, so Studio was not in front and limits itself to 15 fps. Triangles by day at level 21 / 3: `sf_1` 886,000 / 511,000; middle of the forest 1,148,000 / 448,000; highway 800,000 / 521,000. That is about as much as Kita, which ran at 60. Limits are unchanged.
+- **What looks artificial, honestly:** the petals painted on the ground are flat, evenly pink patches, like paint, most of all in shade; the grass between the trees is very clean; from above the crowns on the open ground stand apart like balls. The road looks more grey than beige in daylight.
+- **Not tested:** phone, a person driving, several players, a sapling under the wheels, the highway's frame rate by night.
+- Pictures: `Assets/Previews/2026-12-29_sakura-forest/`.
+- **Next:** the owner saves, then the phone test with the test save.
+
 ## 2026-12-29 — Sakura S1, Hanamori cherry forest: data, scripts, task (branch `map-v2`, map Claude). Not built yet
 - **Made:** `Data/hanamori_forest.json` (2,524 trees grown by `Tools/sakura/forest.py`, petals, trails, clearings, rocks), `Tools/ImportForestKit.luau`, `Tools/BuildForest.luau`, `Tools/ForestPetals.client.luau`. `TagFarHide.luau` now leaves the forest's own limits alone. On `props`: two paler blossom pictures and a petal.
 - **Tested:** only outside Studio, with a stand-in for the place: all trees placed, names and lean right. Look, ground and frame rate are open: checks in `NEXT.md`.
