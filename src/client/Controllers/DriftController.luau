@@ -263,7 +263,8 @@ local function step(dt: number)
 	speedLabel.Text = if Settings.Get("SpeedUnit") == "mph" then ("%d mph"):format(kmh * 0.6214) else ("%d km/h"):format(kmh)
 
 	-- A crash (the speed jumps in one frame) must stay a crash: the help steps back and returns over CrashTime.
-	if session.lastVelocity and ((velocity - session.lastVelocity) * FLAT).Magnitude > 12 then
+	-- What our own forces changed (a fast drift exit on a slow computer) is no crash.
+	if session.lastVelocity and ((velocity - session.lastVelocity) * FLAT).Magnitude > 12 + (session.lastPush or 0) * dt then
 		session.crashAt, session.handling.mode = os.clock(), "grip"
 		session.logic.floor = nil -- no push back up to the speed from before it
 	end
@@ -306,6 +307,7 @@ local function step(dt: number)
 	end
 	local down, righting = stabilise(frame, velocity, below)
 	session.push.Force = (accel + down) * session.mass
+	session.lastPush = accel.Magnitude
 	session.assist.Torque = Vector3.new(0, -turn * session.yawInertia, 0) + righting
 
 	if boosting then

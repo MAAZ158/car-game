@@ -5,7 +5,8 @@
 --   drift  while DRIFT is held (owner, 30 Dec: the tyres turn first, the body follows; the car must really take the
 --          corner, at high speed too): `lean` builds up over DriftBuild s, and nose angle and curve both follow it.
 --          Steer into it = wider and tighter, let go = middle, steer against it = nearly straight, then it swaps sides.
---   exit   DRIFT released while sideways: the car goes on where the nose points, and speed is kept.
+--   exit   DRIFT released while sideways (owner, 30 Dec: "the direction where facing right now should become the
+--          direction the car continues in"): the nose stays, the way it travels turns to it, and speed is kept.
 -- Signs: right is positive for steer, yaw (rad/s), lat (studs/s) and slip (rad; + = nose right of the way it travels).
 local HandlingLogic = {}
 HandlingLogic.__index = HandlingLogic
@@ -96,8 +97,8 @@ function HandlingLogic:Step(i): (number, number, number, number, number?, number
 		local side = clamp(speed * (0.7 * curve + 5 * self.pathErr), -cfg.DriftForce, cfg.DriftForce) -- across the way it travels
 		aFwd, aLat = side * math.sin(slip), side * math.cos(slip)
 	elseif self.mode == "exit" then
-		wanted = i.steer * self:TurnRate(i.fwd) * 0.6 - cfg.ExitAlign * slip
-		local side = math.sign(slip) * math.min(cfg.ExitForce, speed * cfg.ExitTurn) * math.min(1, abs(slip) / rad(10), self.time / 0.12)
+		wanted = i.steer * self:TurnRate(i.fwd) * 0.6 -- the nose only follows the keys
+		local side = math.sign(slip) * math.min(cfg.ExitForce, speed * cfg.ExitTurn) * math.min(1, abs(slip) / rad(12), self.time / cfg.ExitRamp)
 		aFwd, aLat = side * math.sin(slip), side * math.cos(slip)
 		keep = if i.power then self.keep else nil
 	else

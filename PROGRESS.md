@@ -27,6 +27,12 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-30 — After a drift the car goes where its nose points (branch `driving-exit`, driving Claude). Not run in Studio yet
+- **Owner, after driving driving-4:** when DRIFT is let go, "the direction where facing right now should become the direction the car continues in".
+- **Changed:** the nose no longer swings back (`ExitAlign` removed); the way it travels turns to the nose, `ExitTurn` 1.5 -> 3.5 rad/s, `ExitForce` 500, building up over `ExitRamp` 0.1 s. The crash check in `DriftController` leaves out what our own forces changed.
+- **Rams:** `ChaseService.isDriftExit`: a path that turns to the car's own nose at the same speed is no knock.
+- **Simulated only:** half a second after the release the car travels within 5 degrees of where the nose pointed.
+
 ## 2026-12-30 — driving-4 first measurements: drift exit, wall, guard rail, drop (branch `driving`, owner's laptop). Partly done
 - **Setup:** merged `driving-stable` into `driving` (after pushing the LeaderboardService fix). Local `.rbxl` copy, Rojo serving PlaceId 0 only, nothing published. Measured on a flat plate made inside the playtest, real keys, Kaze RS at top speed (107 studs/s). No numbers changed.
 - **Note:** world-spawn test cars despawn on their timer mid-run; one run was lost to that and repeated.

@@ -521,6 +521,17 @@ end
 -- hard swerve or drift changes it as much, but builds up evenly over many frames), the index of the frame from before that change: the oldest in HitJumpTime (the
 -- server smooths a jump over a few frames, so newer ones are already part-way). One jump per car per 2 x HitJumpTime.
 local jumps: { [Model]: { at: number, from: number } } = setmetatable({} :: any, { __mode = "k" })
+-- DRIFT released: the way a car travels turns to its nose within a few frames, at the same speed. A knock doesn't do that.
+local function isDriftExit(before: Sample, after: Sample): boolean
+	local v0, v1 = before.vel * FLAT, after.vel * FLAT
+	local n0, n1 = before.cf.LookVector * FLAT, after.cf.LookVector * FLAT
+	if v0.Magnitude < 20 or v1.Magnitude < v0.Magnitude * 0.94 or v1.Magnitude > v0.Magnitude * 1.08 then
+		return false
+	end
+	local slip0, slip1 = v0:Angle(n0), v1:Angle(n1)
+	return slip0 < math.rad(75) and slip0 - slip1 > math.rad(2) and n0:Angle(n1) < math.rad(12)
+end
+
 local function jumpFrom(model: Model): number?
 	local now = frames[#frames].t
 	local jump = jumps[model]
@@ -542,7 +553,7 @@ local function jumpFrom(model: Model): number?
 							break
 						end
 					end
-					found = found or math.min(change.Magnitude, (change - before).Magnitude) >= cfg.HitJumpSpeed
+					found = found or math.min(change.Magnitude, (change - before).Magnitude) >= cfg.HitJumpSpeed and not isDriftExit(s, latest)
 				end
 			end
 		end

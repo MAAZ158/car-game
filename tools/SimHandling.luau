@@ -6,7 +6,7 @@ local C = { MinRadius = 24, TurnSnap = 24, MaxTurnAccel = 22, MaxTurnRate = 3.2,
 	SlideMinSpeed = 12, DriftMinSpeed = 25, DriftBuild = 0.5, DriftSnap = 6, MaxDriftTurnRate = 3, DriftTurnAccel = 12,
 	DriftTurn = 1.1, DriftTurnFall = 0.45, DriftTurnMax = 1.6, DriftForce = 150, SwapTime = 0.15,
 	LooseTime = 0.1, GripTime = 0.3,
-	ExitAlign = 2.2, ExitTurn = 1.5, ExitForce = 190, ExitDone = 5, ExitMax = 1.2, ExitPull = 0.5, ExitAccel = 20, StrayAlign = 1.5 } -- = Config.Handling
+	ExitTurn = 3.5, ExitForce = 500, ExitRamp = 0.1, ExitDone = 5, ExitMax = 1.2, ExitPull = 0.5, ExitAccel = 20, StrayAlign = 1.5 } -- = Config.Handling
 local JT = ""
 local G, K2 = 35, 25.6 -- gravity, yaw inertia / mass
 local function run(new, car, v0, seconds, input, fps, tyre)
@@ -60,7 +60,7 @@ local function run(new, car, v0, seconds, input, fps, tyre)
 		end
 		t += dt
 		local vx, vz = math.sin(head) * fwd + math.cos(head) * lat, math.cos(head) * fwd - math.sin(head) * lat
-		table.insert(hist, { t = t, vx = vx, vz = vz })
+		table.insert(hist, { t = t, vx = vx, vz = vz, head = head, slip = math.abs(math.atan2(-lat, fwd)) })
 		local n = math.floor(0.07 / dt + 1e-6)
 		for k = 1, math.max(n, 1) do -- the same rule as ChaseService.jumpFrom
 			local now, mid, old = hist[#hist], hist[#hist - k], hist[#hist - 2 * k]
@@ -68,6 +68,9 @@ local function run(new, car, v0, seconds, input, fps, tyre)
 				local cx, cz = now.vx - mid.vx, now.vz - mid.vz
 				local ex, ez = cx - (mid.vx - old.vx), cz - (mid.vz - old.vz)
 				local ch = math.min(math.sqrt(cx ^ 2 + cz ^ 2), math.sqrt(ex ^ 2 + ez ^ 2))
+				local v0, v1 = math.sqrt(mid.vx ^ 2 + mid.vz ^ 2), math.sqrt(now.vx ^ 2 + now.vz ^ 2) -- ChaseService.isDriftExit
+				if v0 >= 20 and v1 >= v0 * 0.94 and v1 <= v0 * 1.08 and mid.slip < math.rad(75) and mid.slip - now.slip > math.rad(2)
+					and math.abs(now.head - mid.head) < math.rad(12) then ch = 0 end
 				if ch > maxJump then maxJump = ch; JT = ("at %.2f s, %s"):format(t, logic.mode) end
 			end
 		end
@@ -101,7 +104,9 @@ for _, name in { "Kaze", "KuroRyu", "Shiden" } do
 			print(("  %s drift: 15 deg after %.2f s, max %2.0f, at release %2.0f deg and speed %3.0f; straight %.2f s later, lowest speed %3.0f, 1.5 s later %3.0f; ram measure %.1f %s"):format(tag,
 				first(d, function(q) return math.abs(q.slip) > 15 end), peak, at(d, 2).slip, at(d, 2).speed, back, low, at(d, 3.5).speed, jump, jt))
 			print(("  %s drift path: turned %3.0f deg in 1 s, %3.0f in 2 s, %3.0f at the end; nose turned %2.0f deg after 0.1 s, %2.0f after 0.25 s"):format(tag, at(d, 1).path, at(d, 2).path, at(d, 4).path, at(d, 0.1).head, at(d, 0.25).head))
+			print(("  %s after release: nose at %3.0f deg, it then travels at %3.0f deg after 0.25 s, %3.0f after 0.5 s, nose then %3.0f"):format(tag, at(d, 2).head, at(d, 2.25).path, at(d, 2.5).path, at(d, 2.5).head))
 			if new then
+				check(math.abs(at(d, 2.5).path - at(d, 2).head) < 8, "does not go on where the nose pointed")
 				check(at(d, 2).path > 70, "the drift does not go round the corner")
 				check(first(r, function(q) return q.yaw >= 0.9 * target end) < 0.2, "steer slower than 0.2 s")
 				check(back > 0 and back < 0.8, "exit slower than 0.8 s"); check(peak < 65, "spin"); check(jump < 10, "looks like a ram to ChaseService")
