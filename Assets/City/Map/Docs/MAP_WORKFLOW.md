@@ -275,7 +275,7 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 | Sakura S1b | `hanamori_forest.json` (unchanged) | Wider crowns, petals that thin out, warm beige road, broader old tree, weaker lanterns (`BuildForest.luau`) | all drives PASS, 58–60 fps at levels 21 and 3; 41 highway trees stepped back; phone test good |
 | Sakura S2, step 1 | `lake_ground_1.json`, `lake_ground_2.json` | Natural shore, bed, islets, brooks and river mouth of Lake Sakuya (`BuildLakeGround.luau`) | drive PASS, 60 fps at levels 21 and 3; bank by the south-east road and river mouth corrected in the script; no phone test yet |
 | Sakura S2, step 2 | `lake_forest.json` | Forest, clean roads, two circles, rocks, reeds and lilies of Lake Sakuya (`BuildLakeForest.luau`) | all drives PASS, 60 fps at levels 21 and 3; 60 trees stepped back; phone test good |
-| Sakura S2, step 3 | `lake_shore.json` | Island with tea house, shore path, lawn, car park, boats, red gates, pagoda (`BuildLakeShore.luau`); wind, glow and light on the water (`LakeLife.client.luau`) | all paths walked, car park PASS, 53–60 fps at level 21, 60 at 3; phone test open |
+| Sakura S2, step 3 | `lake_shore.json` | Island with tea house, shore path, lawn, car park, boats, red gates, pagoda (`BuildLakeShore.luau`); wind, glow and light on the water (`LakeLife.client.luau`) | all paths walked, car park PASS, 53–60 fps at level 21, 60 at 3; phone test good |
 
 ### M4b results
 Data v5.4: two temple courts (`M001`, `M011`) on level terraces, and `M008`'s shortcut now clear of D36's pad. 131,706 parts. The court wall stood

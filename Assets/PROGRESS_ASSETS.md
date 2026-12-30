@@ -3,6 +3,10 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-30 — Phone test of "Sakura S2, step 3" (branch `map-v2`): good
+- **Result (owner):** went good. No details on frame rate, trees or water. `TestSave` is off again in the open place (checked); the owner still has to save it.
+- **Next:** the drift track (`NEXT_DRIFT.md`), which waited for the lake island.
+
 ## 2026-12-30 — Sakura S2, step 3: island, shore path, lawn, boats and pagoda built and tested (branch `map-v2`). **For the map Claude: changes in `BuildLakeShore.luau` and `LakeLife.client.luau`, please keep.** Phone test open
 - **Before:** the owner had saved step 2; `TestSave` off. Backup: `2026-12-30_S2c_before.rbxm` (`City`). 1 model and 4 pictures uploaded for the owner, ids in `ImportLakeKit.luau`.
 - **Built:** as in your dry run (70 steps, 12 gates, 9 benches, 43 lanterns, 26 blankets, 5 boats, 4 openings), nothing missing, nothing aground or closed.
