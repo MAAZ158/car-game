@@ -3,6 +3,9 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-30 — Phone test of "Sakura S2, step 2" (branch `map-v2`): good
+- **Result (owner):** went well. No details on frame rate, water or trees popping up. `TestSave` is off again in the open place (checked); the owner still has to save it.
+
 ## 2026-12-30 — Sakura S2, step 2: lake forest, roads, circles and shore built and tested (branch `map-v2`). **For the map Claude: changes in `BuildLakeForest.luau`, please keep.** Phone test open
 - **Before:** step 1 was saved (the new lake was still there after a restart of Studio); `TestSave` off. Backup: `2026-12-30_S2b_before.rbxm` (`City`). 3 pictures and 12 models uploaded for the owner, ids in `ImportForestKit.luau`; nothing left "without id".
 - **Built:** 2,804 of 2,827 trees (19 left out because something stands there, 4 on rock), 365 near/far pairs, 20,880 columns with petals, 140 rocks, 82 reeds, 70 lilies, 295 bushes, 93 lanterns, 739 rails into chains, 3,400 road pieces. Nothing missing.
