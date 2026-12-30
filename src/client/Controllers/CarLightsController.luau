@@ -114,6 +114,8 @@ local function update(dt: number)
 			if pedal and forward > 1 then
 				car.brakeUntil = now + HOLD
 			end
+			-- Rolling back with the key let go is neutral in A-Chassis, not reverse: the lamps go dark
+			reversing = reversing and pedal
 		elseif occupant and forward > 2 and car.slowing > math.max(BRAKE_ACCEL, speed * 0.2) then
 			car.brakeUntil = now + HOLD
 		end
