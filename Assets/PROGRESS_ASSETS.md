@@ -3,6 +3,9 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-30 — iPad test of "Hanamori streets" (branch `map-v2`): good
+- **Result (owner):** done, it was good. No details on frame rate or places. The owner saved the place; `TestSave` is off again in the open place (checked).
+
 ## 2026-12-30 — Hanamori streets built and tested in one go (branch `map-v2`). **For the map Claude: changes in `BuildHanamoriStreets.luau` and `ForestLight.client.luau`, please keep.** iPad test open
 - **Before:** the owner had saved after the crowns' iPad test, `TestSave` off. Backup `2026-12-30_Streets_before.rbxm` (`City`). 1 picture uploaded, id in `SHADOW`.
 - **Built:** 105,955 columns shaped, 237 cells left flat, pond at 12.00, car meet at 17.10, 1,399 of 1,400 trees (one left out at (760, 3273)), 136 near/far pairs, 258 rails to chains, 170 contact shadows, 170 of 172 bushes, 73 lanterns, missing: nothing.
