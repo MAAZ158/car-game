@@ -6,7 +6,7 @@
 -- Moved originals (rails of h2_1 at the two mouths): ServerStorage.Hanamori2_Removed.
 assert(game.PlaceId == 101347881120570, "BuildHanamori2: wrong place, only CarGame_MapV2 (101347881120570)")
 local SHADOW = 132206322789445 -- Contact_Shadow/Export/Contact_Shadow.png
-local WATERFALL = 0 -- Lake_Light/Export/Waterfall.png
+local WATERFALL = 76800523911612 -- Lake_Light/Export/Waterfall.png
 assert(WATERFALL > 0, "BuildHanamori2: fill in the id of the waterfall picture")
 assert(SHADOW > 0, "BuildHanamori2: fill in the id of the shadow picture")
 local CS, HS, store = game:GetService("CollectionService"), game:GetService("HttpService"), game:GetService("ServerStorage")
@@ -218,7 +218,11 @@ for _, first in { true, false } do
 		P[i] += up * shift * t
 		ROLL[i] = roll * t
 	end
-	table.insert(mouths, { a = a, b = b, fa = fa, fb = fb, mid = (a + b) / 2, i = if first then 5 else n - 4 })
+	local seam = { a } -- h2_1 is not straight between a and b: up to 0.24 higher in the middle, a jolt of 2.0 with one straight edge
+	for k = 1, 10 do
+		seam[k + 1] = if k == 10 then b else assert(reach(WIDE - k * D.wide / 10), "BuildHanamori2: h2_1 has a hole beside the end of the new road")
+	end
+	table.insert(mouths, { a = a, b = b, seam = seam, fa = fa, fb = fb, mid = (a + b) / 2, i = if first then 5 else n - 4 })
 end
 local function edgeOf(i, w) -- a point of the surface, w beside the middle line
 	return P[i] + SIDE[i] * w + up * ROLL[i] * w / WIDE
@@ -282,8 +286,11 @@ end
 for m, q in mouths do -- from the last row to h2_1, with a wider mouth
 	local i0 = if m == 1 then 1 else n
 	local a, b = edgeOf(i0, WIDE), edgeOf(i0, -WIDE)
-	triangle(a, b, q.a)
-	triangle(b, q.b, q.a)
+	for k = 1, 10 do
+		local c, d = edgeOf(i0, WIDE - (k - 1) * D.wide / 10), edgeOf(i0, WIDE - k * D.wide / 10)
+		triangle(c, d, q.seam[k])
+		triangle(d, q.seam[k + 1], q.seam[k])
+	end
 	triangle(edgeOf(q.i, WIDE), a, q.fa)
 	triangle(a, q.a, q.fa)
 	triangle(edgeOf(q.i, -WIDE), b, q.fb)
@@ -1533,8 +1540,9 @@ local function water(from, to, wide, curve) -- a sheet of falling water: a beam 
 	local a, b = Instance.new("Attachment"), Instance.new("Attachment")
 	local d = ((to - from) * flat).Unit
 	a.Parent, b.Parent = p, p
-	a.WorldCFrame = CFrame.fromMatrix(from, d, d:Cross(up):Cross(d).Unit) -- its X is the way the water leaves
-	b.WorldCFrame = CFrame.fromMatrix(to, -up, d)
+	local across = d:Cross(up) -- a beam is as wide as its attachment's Y: along the slope before, so that from the front it was a line
+	a.WorldCFrame = CFrame.fromMatrix(from, d, across) -- its X is the way the water leaves
+	b.WorldCFrame = CFrame.fromMatrix(to, -up, across)
 	for k = 1, 2 do
 		local w = Instance.new("Beam")
 		w.Attachment0, w.Attachment1, w.Width0, w.Width1, w.FaceCamera, w.Segments = a, b, wide * (if k == 1 then 1 else 0.7), wide * (if k == 1 then 1.15 else 0.9), false, 10

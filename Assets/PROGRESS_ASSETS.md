@@ -3,6 +3,56 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-30 — Hanamori II built and tested in one go (branch `map-v2`). **For the map Claude: two corrections in `BuildHanamori2.luau`, please keep. The lookout has no free view (list below).** iPad test open
+- **Before:** the owner had saved the place, `TestSave` off, no car work running. Backup `2026-12-30_Hanamori2_before.rbxm` (`City`). 1 picture uploaded, id in `WATERFALL`.
+- **Rojo:** keeps serving the branch `driving` (the owner's choice, so that the next publish keeps the new driving), not `cars-in-game`.
+- **Built (twice, same numbers):** 185 rows, 82,444 columns shaped, 5 cells left flat, basins at 168.4 / 163.6 / 145.1 / 140.2 / 124.0 / 119.8 / 107.7 / 104.2, lookout at 176.26, 197 steps, 1,747 of 1,756 trees (2 where something stands, 7 on rock faces), 109 pairs, 178 rocks, 120 bushes, 62 lanterns, 523 rails to chains, missing: nothing.
+
+**Corrected in `BuildHanamori2`**
+1. **Upper mouth:** `h2_1`'s edge is up to 0.24 higher in the middle than a straight line between the two corners: a small step, jolt once 2.0 and at 60 1.5. The seam has ten pieces now, each at `h2_1`'s own height. No step above 0.1 left at either mouth.
+2. **Falls:** the beams stood on edge, a thin line from the front. A beam is as wide as its attachment's Y, so Y points across the water now (09, 10, 11).
+
+**The lookout's view:** the crowns right behind its south edge close it (07). Trees whose tops are over the eye of a standing player (181.5), with the angle: (4227, -2099) 41°, (4133, -2073) 27°, (4167, -2082) 25°, (4203, -2089) 23°, (4256, -2109) 22°, (4093, -2087) 20°, (4261, -2075) 18°, (4098, -2053) 13°, (4100, -2107) 9°; 3 to 4° only: (4234, -2061), (4194, -2060), (4242, -1982), (4195, -1969), (4151, -1964). Nothing removed.
+
+**The owner's ten points**
+
+| # | Point | Answer |
+|---|---|---|
+| 1 | Instancing | Yes: 585 different mesh ids in the place before and after, 0 new |
+| 2 | PBR | Yes: rocks, trunk, slate wall (10, 11) |
+| 3 | Weathering | Yes: mossy rocks, uneven steps, trodden trails (10, 14, 15) |
+| 4 | Ambient occlusion | Yes, but weak: 200 contact shadows (17) |
+| 5 | Refraction | Partly: basins 2.9 to 3.1 deep, the bed shows at the rim, the middle is only dark blue (12) |
+| 6 | Caustics | Yes, by `LakeLife` itself; from above the net ends in straight edges, you see the squares (12) |
+| 7 | Subsurface scattering | Pictures only (16, 17), not compared with and without |
+| 8 | Wind | Yes: all 18 crown parts near the camera moved, up to 0.17 in 8 s, reeds up to 0.08 |
+| 9 | Volumetric light | Yes, but very faint (14, 17); spray at the falls hardly visible |
+| 10 | Global illumination | Lantern strings light the lookout warm at night (08); bounce weak |
+
+| Check | Result |
+|---|---|
+| Surface | No hole, no ground or grass through it, no step between triangles, nothing beside the edge deeper than 1.2; no ground over other roads |
+| Kaze, whole road | Down at 40: jolt 1.0, up at 60: 1.5, both at the upper mouth, before the correction; elsewhere lower. Nothing touched |
+| Mouths at 30, all directions, after it | Upper: 1.3 / 0.8 / 0.9 / 0.6 / 0.7. Lower (not changed): 0.2 to 0.4 |
+| All five bends, Shiden, keys, full throttle, without steering and steering into the wall | Never off the road (middle of the car at most 18.7 from the middle line), upright, comes free |
+| Banks at (4390, -2110) and (4368, -1770) | End before the highway, no ground on it |
+| Lookout | In and out at 25: jolt 0.1 and 0.2; at 42 the car can't get over the south (2 places), east or west edge |
+| Stairs on foot, lookout to the last lane and back | 47 s each way, stuck nowhere beside the posts; a car is stopped at all 9 openings |
+| Stream | All 8 basins full to the level, no wall of water, all 8 falls end at the water |
+| Trees | 1,856 trunks (both models of a pair count), 0 above the ground, none lower than 14 over a lane; white above, pink below |
+| D19, mini map | Driveways free; the new road is on it (19) |
+
+| Frame rate, Studio in front | Level 21 | Level 3 |
+|---|---|---|
+| Lowest bend, day | 49 | 60 |
+| Lookout, day / night | 40 / 41 | 60 / 60 |
+| Highway, day | 43 | 60 |
+
+- **Frame rate:** nothing reduced, level 3 is fine. Measured before the second build, which changes only the seam and the falls. Level 21 is lower than on the Hanamori streets (47 to 60): 1.3 to 2.4 million triangles.
+- **Honest words:** the road through the blossom and the stream with its falls are very nice. Artificial: bright flat sheets in crowns close up, even lawns, square lanterns, the hard squares in the light net; the lookout looks at a wall of blossom.
+- **Not tested:** the trails to the glade on foot; two cars side by side.
+- **Pictures:** `Previews/2026-12-30_hanamori-2/` (19). **Next:** the owner saves, iPad test (`TestSave` is on in the open place, checked in a playtest), afterwards off again.
+
 ## 2026-12-30 — iPad test of "Hanamori streets" (branch `map-v2`): good
 - **Result (owner):** done, it was good. No details on frame rate or places. The owner saved the place; `TestSave` is off again in the open place (checked).
 
