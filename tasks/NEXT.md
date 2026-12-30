@@ -1,22 +1,32 @@
-Task: driving-5
+Task: driving-6
 Branch: driving (exists on origin)
 Status: READY
 
-# Put the new driving into the test place, so both of you can drive it
+# Glossy paint, metallic sparkle, a soft shadow under the cars, and the brake lights
 
-For the friend's PC. The owner tuned the driving on his laptop: new drift, shorter slide after it, cars that stay on their wheels, a bumper box against rails and walls, cinematic night colours. All of it is on `driving` (top entries of `PROGRESS.md`). Scripts only: the map stays as it is.
+For the friend's PC, because it uploads 3 small pictures from his account. `driving-5` was very good, thank you, also for the reverse fix. The code is on `origin/driving-paint` (made from `driving` and the tail lights), compiled, never run in Studio. The owner approved the tail lights on his laptop: red only while braking or reversing. The look he wants: a dark night city, glossy paint with clear highlights, cars that sit firmly on the road.
 
 ## Steps
-1. Ask whether map work is running, and whether CarGame_MapV2 is saved with `TestSave` off. Wait if not. Backup of the place first (CLAUDE.md).
-2. Pull `driving`; if `origin/driving-exit` (after a drift the car goes where its nose points) isn't in it yet, merge it. Open **CarGame_MapV2** (101347881120570), serve this branch with Rojo for that place only (CLAUDE.md, "Rojo"). Check in Studio that `HandlingLogic`, `LookController` and `Config.Stability` have arrived, and that the client scripts of the map in the place are still there.
-3. `TestSave = true` locally, never committed. Short solo playtest, 10 minutes at most: a car spawns with a `CarBumper` part, one drift, one rail at 45 degrees with the Shiden, one kerb, in and out of a dealership garage and a tunnel, "Cinematic colours" on and off. No errors.
-4. Tell your user he can drive now in Studio (Play).
-5. Ask him whether to publish CarGame_MapV2 with the test save on, so that both can drive online. Only on his yes: check `DataService.TestSave` in a playtest, publish only that place, close its old servers.
-6. Give him this list for the drive with the owner: head-on, T-bone and rear-end at speed (nobody on the roof); a chase with rams on a drifting car (each ram counts once, also right when the drift button is let go) and drifts close past it (none counted); one drive on a phone.
-7. After the drive: `TestSave` off again, save the place. **Before the next map task, serve the map's own branch again as usual.**
+1. Ask whether map work is running and the place is saved. Pull `driving`. If `CarLightsController` isn't in it, the owner hasn't pushed his lamp fix yet: go on anyway and say so in the report. Merge `origin/driving-paint` into `driving`. Backup of `ReplicatedStorage.CarModels` first.
+2. CarGame_MapV2 (101347881120570) only, Rojo for that place. Ask your user before uploading `Assets/Look/Paint_Rough.png`, `Paint_Flake.png` and `Car_Shadow.png` (pictures, use the image ids). Fill them into `src/shared/LookAssets.luau`.
+3. Edit mode: run `tools/GlossPaint.luau`. It must list 18 cars, none with 0 painted parts (Raiden 8 and Kitsune have a black tailgate that stays black).
+4. `TestSave = true` locally, never committed. Playtest, same camera, before and after, day and night, with the Kaze RS, Oni R, Kitsune and Shiden; one dark and one white paint colour from the garage:
+
+| Check | Target |
+|---|---|
+| Paint | Clear highlights that move with the car, colour still the one chosen in the garage, lines and black areas still there |
+| Sparkle | Only from Sport up; fine, no visible squares or seams near the camera, no flicker while driving |
+| Shadow under the car | Soft, no hard edge, stays under the car at top speed, follows a slope, fades in a jump, doesn't show on walls or flicker on the road |
+| City with `EnvironmentSpecularScale` 1 | Glass and metal not too bright, no white glare (the owner is sensitive to harsh light) |
+| Lamps | Dark while driving, red when braking, red and white when reversing |
+| Frame rate at the Scramble with 8 cars near | At most 3 fps less than before |
+
+5. Tune at most 2 rounds: the roughness in `Paint_Rough.png` (44 of 255; more = duller), leave out the sparkle map if it looks dirty, `DARK` in `CarShadowController`, `EnvironmentSpecularScale` (0.6 to 1). Fix plain bugs.
+6. Pictures into `Assets/Previews/<date>_paint/`: 4 cars, before and after, day and night.
+7. Ask your user whether to publish the place with the test save on, so the owner can look. Only on his yes, as in `driving-5`. Afterwards `TestSave` off, save, and **publish once more with it off** if he wants to end the test: the version online since `driving-5` still has the test save on.
 
 ## Limits
-Change no numbers and no map. A plain bug: fix it on `driving` and say so. Don't merge into other branches.
+Don't touch the handling or drift numbers, car stats or the map. Don't merge into other branches. Stop after 40 minutes with what you have.
 
 ## Report
-What works, what doesn't, whether it was published; short entry in `PROGRESS.md`, commit with `[task driving-5]`, push `driving`.
+The table, the ids, what you changed; short entry in `PROGRESS.md`, commit with `[task driving-6]`, push `driving`.
