@@ -7,9 +7,9 @@ Status: WAITING (the planner copies this to tasks/NEXT.md on main when driving-6
 The owner's 11 keywords (`Assets/Look/KEYWORDS.md`) are the measure. This covers 10 volumetric smoke, 11 per-object motion blur and the skid marks of 4. The code is on `origin/driving-motion`, compiled, never run in Studio.
 
 ## Steps
-1. Ask whether map work is running and the place is saved. Pull `driving`, merge `origin/driving-motion`. CarGame_MapV2 (101347881120570) only, Rojo for that place.
-2. Ask your user before uploading `Tyre_Smoke`, `Skid_Mark`, `Rim_Blur`, `Speed_Streaks` (`Assets/Look/*.png`). Ids into `src/shared/LookAssets.luau`.
-3. `TestSave = true` locally, never committed. Playtest with the Kaze RS, Raikou and Shiden, day and night:
+1. On the owner's laptop: fetch, merge `origin/driving-motion` into `driving`. Local copy of the place, Rojo for that file only, never publish.
+2. Pictures without an upload, as in `driving-6`: `Tyre_Smoke`, `Skid_Mark`, `Rim_Blur`, `Speed_Streaks` as local `rbxasset://` ids, never committed. The owner's account must not upload.
+3. Playtest with the Kaze RS, Raikou and Shiden, day and night:
 
 | Check | Target |
 |---|---|
@@ -24,7 +24,7 @@ The owner's 11 keywords (`Assets/Look/KEYWORDS.md`) are the measure. This covers
 
 4. Tune only the numbers at the top of `MotionController`, at most 2 rounds. Fix plain bugs.
 5. Pictures into `Assets/Previews/<date>_motion/`: drift from behind and from the side, day and night; a rim standing and at speed.
-6. Ask your user whether to publish with the test save on for the owner; `TestSave` off and published again afterwards.
+6. Then show the owner and tune with him.
 
 ## Limits
 No handling or drift numbers, no car stats, no map. Stop after 40 minutes with what you have.
