@@ -27,6 +27,7 @@ local ROWS = {
 	{ "LeftHanded", "Left-handed layout" },
 	{ "CinemaLook", "Cinematic colours" },
 	{ "MotionEffects", "Speed effects" },
+	{ "ShowcaseCamera", "Showcase camera" },
 	{ "LowEffects", "Low effects" },
 }
 

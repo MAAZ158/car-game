@@ -7,4 +7,7 @@ return {
 	SkidMark = "rbxassetid://132894000359849", -- Skid_Mark.png: rubber on the road (empty = plain dark strip)
 	RimBlur = "rbxassetid://116976657419490", -- Rim_Blur.png: a rim at speed, tinted in the rim's colour
 	SpeedStreaks = "rbxassetid://112604086856849", -- Speed_Streaks.png: streaks at the screen edges
+	Metal = "", -- Metal.png: plain white, "this surface is metal" (rims, chrome, brake discs; empty = a plain sky shine)
+	LightShaft = "", -- Light_Shaft.png: soft edges for the headlight beams (empty = no beams)
+	Glow = "", -- Glow.png: soft round light for lit headlamps and boost flames (empty = none)
 }

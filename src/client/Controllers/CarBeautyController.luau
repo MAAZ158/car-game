@@ -1,0 +1,417 @@
+-- What makes a car worth looking at, on this screen only (owner, 2026-12-30: "breathtaking to look at, and when driving";
+-- Assets/Look/KEYWORDS.md: emissive bloom, real-time reflections). Roblox has no true reflections on paint, but glossy
+-- paint does show lamps, so lamps are what this brings:
+--   passing  at night lamps stand along your way, fixed in the world: their highlights slide over the body as you drive by
+--   studio   at night a warm lamp in front and a teal one behind the slow or parked car nearest to you draw its shape
+--   beams    soft headlight shafts and a glow around lit headlamps, seen from the front
+--   boost    flames and a warm light at the back of your own car during the drift boost
+--   camera   sit still for IDLE s: the camera circles your car slowly, blurred background. Any input ends it at once
+--            (setting "Showcase camera")
+-- Nothing touches physics or handling and nothing goes over the network. Low effects switches all but the camera off.
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+
+local LookAssets = require(ReplicatedStorage.Shared.LookAssets)
+local DriftController = require(script.Parent.DriftController)
+local Menus = require(script.Parent.Parent.Menus)
+local Settings = require(script.Parent.Parent.Settings)
+
+local CarBeautyController = {}
+
+local rgb = Color3.fromRGB
+local FLAT = Vector3.new(1, 0, 1)
+local WARM, TEAL = rgb(255, 214, 165), rgb(110, 205, 225)
+
+-- [TUNE] studs, seconds, brightness. PASS_TIME keeps the lamps at least that long apart at any speed: never a flicker.
+local PASS_GAP, PASS_TIME, PASS_SIDE, PASS_HEIGHT, PASS_RANGE, PASS_LIGHT = 42, 0.65, 7, 8.5, 24, 1.6
+local STUDIO_RANGE, STUDIO_KEY, STUDIO_RIM, STUDIO_SPEED = 45, 0.7, 1.2, 25
+local BEAM_CARS, BEAM_RANGE, BEAM_LENGTH, BEAM_CLEAR, GLOW_SIZE = 4, 200, 20, 0.86, 2.4
+local IDLE, ORBIT_TIME, ORBIT_RADIUS, ORBIT_FOV = 8, 48, 17, 40
+local EXHAUST = {} :: { [string]: Vector3 } -- CarId -> right-hand exhaust from the DriveSeat; else from the body's size
+
+local player = Players.LocalPlayer
+
+local function lamp(name: string, range: number): (Attachment, PointLight)
+	local at = Instance.new("Attachment")
+	at.Name = name
+	local light = Instance.new("PointLight")
+	light.Range, light.Brightness, light.Shadows, light.Enabled = range, 0, false, false
+	light.Parent = at
+	at.Parent = workspace.Terrain
+	return at, light
+end
+
+local function show(light: PointLight, brightness: number)
+	light.Brightness = brightness
+	light.Enabled = brightness > 0.02
+end
+
+-- Passing lamps ------------------------------------------------------------------------------------------------------
+local passing: { { at: Attachment, light: PointLight, placed: boolean, reach: number } } = {}
+local side = 1
+
+local function updatePassing(primary: BasePart?, night: boolean)
+	local velocity = if primary then primary.AssemblyLinearVelocity * FLAT else Vector3.zero
+	local speed = velocity.Magnitude
+	if not primary or not night or speed < 12 then
+		for _, p in passing do
+			p.placed = false
+			show(p.light, 0)
+		end
+		return
+	end
+	local way = velocity.Unit
+	local gap = math.max(PASS_GAP, speed * PASS_TIME)
+	local fade = math.clamp((speed - 12) / 25, 0, 1)
+	for i, p in passing do
+		local along = (p.at.WorldPosition - primary.Position):Dot(way)
+		local far = ((p.at.WorldPosition - primary.Position) * FLAT).Magnitude
+		if not p.placed or along < -p.reach or far > gap * 2.5 then
+			-- The next free place on the way: one gap beyond the other lamp, always out of its reach (dark while it moves)
+			local other = passing[3 - i]
+			local ahead = if other.placed then (other.at.WorldPosition - primary.Position):Dot(way) + gap else gap * 0.9
+			ahead = math.max(ahead, gap * 0.9)
+			side = -side
+			p.placed, p.reach = true, gap * 0.85
+			p.at.WorldPosition = primary.Position + way * ahead + Vector3.yAxis:Cross(way) * PASS_SIDE * side
+				+ Vector3.new(0, PASS_HEIGHT, 0)
+			p.light.Color = if side > 0 then WARM else TEAL
+			far = ahead
+		end
+		local near = math.clamp(1 - math.max(0, far - PASS_SIDE) / (p.reach - PASS_SIDE), 0, 1)
+		show(p.light, PASS_LIGHT * fade * near * near * (3 - 2 * near))
+	end
+end
+
+-- Studio lamps -------------------------------------------------------------------------------------------------------
+local keyAt: Attachment, keyLight: PointLight = nil :: any, nil :: any
+local rimAt: Attachment, rimLight: PointLight = nil :: any, nil :: any
+local studio, studioCar = 0, nil :: BasePart?
+
+local function updateStudio(nearest: BasePart?, night: boolean, dt: number)
+	local wanted = 0
+	if nearest and nearest == studioCar and night then
+		wanted = 1 - math.clamp((nearest.AssemblyLinearVelocity * FLAT).Magnitude / STUDIO_SPEED, 0, 1)
+	end
+	studio += (wanted - studio) * math.min(1, dt * 3)
+	if studio < 0.03 then
+		studioCar = nearest -- changes cars only while dark
+	end
+	local car = studioCar
+	if not car or not car.Parent then
+		studio, studioCar = 0, nil
+		show(keyLight, 0)
+		show(rimLight, 0)
+		return
+	end
+	keyAt.WorldPosition = car.CFrame:PointToWorldSpace(Vector3.new(7, 6, -10))
+	rimAt.WorldPosition = car.CFrame:PointToWorldSpace(Vector3.new(-7, 6.5, 10))
+	show(keyLight, STUDIO_KEY * studio)
+	show(rimLight, STUDIO_RIM * studio)
+end
+
+-- Headlight beams ----------------------------------------------------------------------------------------------------
+type Head = { lamp: BasePart, spot: SpotLight, beam: Beam?, glow: ImageLabel?, made: { Instance } }
+local heads: { [Model]: { Head } } = {}
+
+local function buildHeads(model: Model, primary: BasePart): { Head }?
+	local body = model:FindFirstChild("Body")
+	local out = {}
+	for _, name in { "HeadlightL", "HeadlightR" } do
+		local part = body and body:FindFirstChild(name)
+		local spot = part and part:FindFirstChildWhichIsA("SpotLight")
+		if not part or not spot then
+			for _, h in out do
+				for _, x in h.made do
+					x:Destroy()
+				end
+			end
+			return nil -- not streamed in yet
+		end
+		local at = primary.CFrame:PointToObjectSpace(part.Position)
+		local head: Head = { lamp = part, spot = spot, made = {} }
+		local from = Instance.new("Attachment")
+		from.Name, from.Position = "BeamFrom", at + Vector3.new(0, 0, -0.3)
+		from.Parent = primary
+		table.insert(head.made, from)
+		if LookAssets.LightShaft ~= "" then
+			local to = Instance.new("Attachment")
+			to.Name, to.Position = "BeamTo", at + Vector3.new(math.sign(at.X) * 0.8, -1.4, -BEAM_LENGTH)
+			to.Parent = primary
+			local beam = Instance.new("Beam")
+			beam.Attachment0, beam.Attachment1 = from, to
+			beam.Texture, beam.TextureMode, beam.TextureLength, beam.TextureSpeed = LookAssets.LightShaft, Enum.TextureMode.Stretch, 1, 0
+			beam.FaceCamera, beam.Segments = true, 1
+			beam.Width0, beam.Width1 = 0.9, 7
+			beam.LightEmission, beam.LightInfluence = 1, 0
+			beam.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, BEAM_CLEAR),
+				NumberSequenceKeypoint.new(0.5, 1 - (1 - BEAM_CLEAR) * 0.4), NumberSequenceKeypoint.new(1, 1) })
+			beam.Enabled = false
+			beam.Parent = from
+			head.beam = beam
+			table.insert(head.made, to)
+		end
+		if LookAssets.Glow ~= "" then
+			local gui = Instance.new("BillboardGui")
+			gui.Size = UDim2.fromScale(GLOW_SIZE, GLOW_SIZE)
+			gui.LightInfluence, gui.MaxDistance, gui.Brightness = 0, BEAM_RANGE, 1.2
+			gui.Adornee = from
+			local image = Instance.new("ImageLabel")
+			image.Size, image.BackgroundTransparency, image.Image = UDim2.fromScale(1, 1), 1, LookAssets.Glow
+			image.ImageTransparency = 1
+			image.Parent = gui
+			gui.Parent = from
+			head.glow = image
+		end
+		table.insert(out, head)
+	end
+	return out
+end
+
+local function clearHeads(model: Model)
+	for _, h in heads[model] or {} do
+		for _, x in h.made do
+			x:Destroy()
+		end
+	end
+	heads[model] = nil
+end
+
+local function updateHeads(near: { { model: Model, primary: BasePart, d: number } }, camera: Camera)
+	local used = {}
+	for i = 1, math.min(#near, BEAM_CARS) do
+		local n = near[i]
+		if n.d > BEAM_RANGE then
+			break
+		end
+		local list = heads[n.model]
+		if list and not (list[1].lamp:IsDescendantOf(workspace) and list[1].made[1].Parent) then
+			clearHeads(n.model)
+			list = nil
+		end
+		if not list then
+			list = buildHeads(n.model, n.primary)
+			heads[n.model] = list
+		end
+		if not list then
+			continue
+		end
+		used[n.model] = true
+		for _, h in list do
+			local on = h.spot.Enabled -- LightingController: night
+			local color = h.spot.Color
+			if h.beam then
+				h.beam.Enabled = on
+				h.beam.Color = ColorSequence.new(color)
+			end
+			if h.glow then
+				local toCamera = camera.CFrame.Position - h.lamp.Position
+				local facing = if toCamera.Magnitude > 0.1 then toCamera.Unit:Dot(n.primary.CFrame.LookVector) else 0
+				h.glow.ImageTransparency = if on then 1 - 0.55 * math.clamp((facing - 0.15) / 0.6, 0, 1) else 1
+				h.glow.ImageColor3 = color
+			end
+		end
+	end
+	for model in heads do
+		if not used[model] then
+			clearHeads(model)
+		end
+	end
+end
+
+-- Boost flames -------------------------------------------------------------------------------------------------------
+type Boost = { model: Model, flames: { ParticleEmitter }, light: PointLight, made: { Instance } }
+local boost: Boost? = nil
+
+local function buildBoost(model: Model, primary: BasePart): Boost
+	local paint = model:FindFirstChild("Body") and model.Body:FindFirstChild("Body_Paint")
+	local back, wide = 8, 1.7
+	if paint then
+		local center = primary.CFrame:PointToObjectSpace(paint.Position)
+		back = center.Z + math.max(paint.Size.X, paint.Size.Y, paint.Size.Z) / 2
+	end
+	local at = EXHAUST[model:GetAttribute("CarId") :: any] or Vector3.new(wide, -0.25, back - 0.1)
+	local b: Boost = { model = model, flames = {}, light = nil :: any, made = {} }
+	for _, x in { -1, 1 } do
+		local a = Instance.new("Attachment")
+		a.Name = "BoostFlame"
+		a.CFrame = CFrame.lookAlong(at * Vector3.new(x, 1, 1), Vector3.zAxis, Vector3.yAxis)
+		if LookAssets.Glow ~= "" then
+			local e = Instance.new("ParticleEmitter")
+			e.Texture = LookAssets.Glow
+			e.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(150, 205, 255)),
+				ColorSequenceKeypoint.new(0.3, rgb(255, 170, 80)), ColorSequenceKeypoint.new(1, rgb(255, 70, 25)) })
+			e.EmissionDirection = Enum.NormalId.Front
+			e.LightEmission, e.LightInfluence = 1, 0
+			e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.75), NumberSequenceKeypoint.new(1, 0.1) })
+			e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(1, 1) })
+			e.Lifetime, e.Speed = NumberRange.new(0.07, 0.14), NumberRange.new(16, 24)
+			e.SpreadAngle, e.LockedToPart = Vector2.new(4, 4), true
+			e.Rate, e.Enabled = 90, false
+			e.Parent = a
+			table.insert(b.flames, e)
+		end
+		a.Parent = primary
+		table.insert(b.made, a)
+	end
+	local middle = Instance.new("Attachment")
+	middle.Name, middle.Position = "BoostLight", Vector3.new(0, at.Y, at.Z + 0.8)
+	local light = Instance.new("PointLight")
+	light.Color, light.Range, light.Shadows, light.Enabled = rgb(255, 150, 80), 13, false, false
+	light.Parent = middle
+	middle.Parent = primary
+	b.light = light
+	table.insert(b.made, middle)
+	return b
+end
+
+local function updateBoost(model: Model?, primary: BasePart?)
+	local state = model and DriftController._State()
+	local on = state ~= nil and state.boostLeft > 0
+	if boost and (boost.model ~= model or not boost.light:IsDescendantOf(workspace)) then
+		for _, x in boost.made do
+			x:Destroy()
+		end
+		boost = nil
+	end
+	if on and not boost and model and primary then
+		boost = buildBoost(model, primary)
+	end
+	if boost then
+		for _, e in boost.flames do
+			e.Enabled = on
+		end
+		boost.light.Enabled = on
+		-- Two slow waves, no random jumps: warm and alive, never a flicker
+		boost.light.Brightness = 1.6 + 0.2 * math.sin(os.clock() * 9) + 0.15 * math.sin(os.clock() * 5.3)
+	end
+end
+
+-- Showcase camera ----------------------------------------------------------------------------------------------------
+local lastInput = 0
+local showing: { since: number, angle: number }? = nil
+local blur: DepthOfFieldEffect
+local ray = RaycastParams.new()
+ray.FilterType = Enum.RaycastFilterType.Exclude
+
+local function endShow()
+	if not showing then
+		return
+	end
+	showing = nil
+	blur.Enabled = false
+	local camera = workspace.CurrentCamera
+	if camera and camera.CameraType == Enum.CameraType.Scriptable then
+		camera.CameraType = Enum.CameraType.Custom
+		camera.FieldOfView = Settings.Get("FieldOfView")
+	end
+end
+
+local function updateCamera(model: Model?, primary: BasePart?, camera: Camera)
+	local still = primary ~= nil and primary.AssemblyLinearVelocity.Magnitude < 1.5
+	local free = still and model ~= nil and model:GetAttribute("ChaseId") == nil and Menus.Current() == nil and Settings.Get("ShowcaseCamera") and os.clock() - lastInput > IDLE
+	if showing and camera.CameraType ~= Enum.CameraType.Scriptable then
+		showing = nil -- another view took over: leave it alone
+		blur.Enabled = false
+		return
+	end
+	if not free or not model or not primary then
+		endShow()
+		if not still then
+			lastInput = os.clock() -- counts from the moment the car stands
+		end
+		return
+	end
+	if not showing then
+		if camera.CameraType ~= Enum.CameraType.Custom then
+			return -- a cutscene or a menu view has it
+		end
+		local from = primary.CFrame:PointToObjectSpace(camera.CFrame.Position)
+		showing = { since = os.clock(), angle = math.atan2(from.X, from.Z) }
+		camera.CameraType = Enum.CameraType.Scriptable
+		blur.Enabled = not Settings.Get("LowEffects")
+	end
+	local s = showing :: { since: number, angle: number }
+	local t = os.clock() - s.since
+	local angle = s.angle + t / ORBIT_TIME * math.pi * 2
+	local center = primary.Position + Vector3.new(0, 1, 0)
+	local offset = primary.CFrame:VectorToWorldSpace(Vector3.new(math.sin(angle), 0, math.cos(angle))) * ORBIT_RADIUS
+		+ Vector3.new(0, 2.6 - 1.6 * math.cos(t / ORBIT_TIME * math.pi * 4), 0)
+	ray.FilterDescendantsInstances = { model, player.Character :: any }
+	local hit = workspace:Raycast(center, offset, ray)
+	local distance = if hit then math.max(9, hit.Distance - 0.8) else offset.Magnitude
+	local goal = CFrame.lookAt(center + offset.Unit * distance, center)
+	local ease = math.clamp(t / 2.5, 0, 1)
+	camera.CFrame = camera.CFrame:Lerp(goal, 0.02 + 0.98 * ease * ease * ease)
+	camera.FieldOfView += (ORBIT_FOV - camera.FieldOfView) * 0.03
+	camera.Focus = CFrame.new(center)
+	blur.FocusDistance = distance
+end
+
+-- --------------------------------------------------------------------------------------------------------------------
+local function update(dt: number)
+	local folder, camera = workspace:FindFirstChild("Cars"), workspace.CurrentCamera
+	if not folder or not camera then
+		return
+	end
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	local seat = humanoid and humanoid.SeatPart
+	local mine: Model?, minePrimary: BasePart? = nil, nil
+	local near = {}
+	for _, model in folder:GetChildren() do
+		local primary = model:IsA("Model") and model.PrimaryPart
+		if not primary then
+			continue
+		end
+		if seat and seat:IsA("VehicleSeat") and seat:IsDescendantOf(model) then
+			mine, minePrimary = model, primary
+		end
+		table.insert(near, { model = model, primary = primary,
+			d = if mine == model then 0 else (primary.Position - camera.CFrame.Position).Magnitude })
+	end
+	table.sort(near, function(a, b)
+		return a.d < b.d
+	end)
+	local low = Settings.Get("LowEffects") == true
+	local night = workspace:GetAttribute("IsNight") == true and not low
+	updatePassing(minePrimary, night)
+	updateStudio(if near[1] and near[1].d < STUDIO_RANGE then near[1].primary else nil, night, dt)
+	updateHeads(if low then {} else near, camera)
+	updateBoost(if low then nil else mine, minePrimary)
+	updateCamera(mine, minePrimary, camera)
+end
+
+function CarBeautyController.Start()
+	for i = 1, 2 do
+		local at, light = lamp("PassingLamp" .. i, PASS_RANGE)
+		passing[i] = { at = at, light = light, placed = false, reach = PASS_GAP }
+	end
+	keyAt, keyLight = lamp("StudioKey", 18)
+	rimAt, rimLight = lamp("StudioRim", 18)
+	keyLight.Color, rimLight.Color = WARM, TEAL
+	blur = Instance.new("DepthOfFieldEffect")
+	blur.Name = "ShowcaseBlur"
+	blur.InFocusRadius, blur.NearIntensity, blur.FarIntensity, blur.Enabled = 14, 0, 0.45, false
+	blur.Parent = Lighting
+
+	local function touched(input: InputObject)
+		local kind = input.UserInputType
+		if kind == Enum.UserInputType.MouseMovement and input.Delta.Magnitude < 2 then
+			return
+		elseif kind.Name:match("^Gamepad") and input.Position.Magnitude < 0.25 and input.KeyCode.Name:match("Thumbstick") then
+			return -- a stick that isn't quite centred
+		elseif kind == Enum.UserInputType.Gyro or kind == Enum.UserInputType.Accelerometer then
+			return
+		end
+		lastInput = os.clock()
+	end
+	UserInputService.InputBegan:Connect(touched)
+	UserInputService.InputChanged:Connect(touched)
+	lastInput = os.clock()
+	RunService:BindToRenderStep("CarBeauty", Enum.RenderPriority.Camera.Value + 3, update)
+end
+
+return CarBeautyController

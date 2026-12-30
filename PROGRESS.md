@@ -27,6 +27,13 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-30 — The complete look of the cars (branch `driving-beauty`, driving Claude). Compiled, not run in Studio
+- **Owner:** cars must be breathtaking to look at, standing and driving.
+- **New `CarBeautyController` (client only):** lamps that glide over your car at night, two studio lamps at a standing car, headlight beams and glow, boost flames, showcase camera after 8 s without input (setting "Showcase camera"). No physics, nothing over the network, Low effects switches all but the camera off.
+- **`GlossPaint`** also does rims, chrome, brake discs (polished metal), tyres (rubber) and glass.
+- **Simulated:** passing lamps at 15 to 220 studs/s: at most 1.5 slow waves per second, total light never below 80 % of its peak.
+- **Open:** three pictures without ids (`Metal`, `Light_Shaft`, `Glow`); exhaust positions per car; everything in Studio. Task `driving-8`.
+
 ## 2026-12-30 — Tyre smoke, skid marks, blurred rims, speed view (branch `driving-motion`, driving Claude). Not run in Studio yet
 - **Owner:** his 11 keywords (`Assets/Look/KEYWORDS.md`) are the measure for all visual work. This covers 10 volumetric smoke, 11 per-object motion blur, and the skid marks of 4 (drawn to look like rubber, not a real scan yet).
 - **New:** `MotionController` (client only, works from how each car moves), 4 pictures in `Assets/Look/`, ids in `LookAssets`, setting "Speed effects". Without the ids: Roblox's own smoke, plain dark marks, no rim blur, no streaks.
