@@ -2,8 +2,8 @@
 -- Drift track: the light maple into ServerStorage.ForestKit (with the bark and leaf pictures of KiriKit.Maple_Tree) and the ids of the two skid mark pictures.
 -- Run in EDIT mode in CarGame_MapV2 as the account that owns the uploads. Files: branch props, Assets/Props/Maple_Tree/Export and Assets/Props/Track_Marks/Export.
 assert(game.PlaceId == 101347881120570, "ImportDriftKit: wrong place, only CarGame_MapV2 (101347881120570)")
-local MAPLE = 0 -- Maple_Tree_V1_LOD.fbx
-local BEND, STRAIGHT = 0, 0 -- Track_Skids_Bend.png, Track_Skids_Straight.png
+local MAPLE = 133493134569973 -- Maple_Tree_V1_LOD.fbx
+local BEND, STRAIGHT = 126239274588872, 127952573091152 -- Track_Skids_Bend.png, Track_Skids_Straight.png
 for name, id in { MAPLE = MAPLE, BEND = BEND, STRAIGHT = STRAIGHT } do
 	assert(id > 0, "ImportDriftKit: fill in the id of " .. name)
 end

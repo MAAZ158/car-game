@@ -4,6 +4,7 @@
 -- Run in EDIT mode in CarGame_MapV2 after ImportDriftKit. Reads ServerStorage.MapV2Data.DriftTrack (Data/drift_track.json as text). A rerun replaces City.DriftTrack.
 -- Ground before: ServerStorage.Drift_Terrain_before. Rails and the old turning pad at the end of drift_access: ServerStorage.Drift_Removed; a rerun puts them back first.
 assert(game.PlaceId == 101347881120570, "BuildDriftTrack: wrong place, only CarGame_MapV2 (101347881120570)")
+local GRAVEL = Enum.Material.Limestone -- not Pebble: that is no terrain material, Roblox silently makes Grass of it
 local TURN = 0 -- set to 90 if the skid marks run across the track instead of along it
 local CS, HS, store = game:GetService("CollectionService"), game:GetService("HttpService"), game:GetService("ServerStorage")
 local M, V3, terrain, city = Enum.Material, Vector3.new, workspace.Terrain, workspace.City
@@ -201,7 +202,12 @@ local x0, z0 = math.floor((lo.X - 60) / 4) * 4, math.floor((lo.Z - 60) / 4) * 4
 local nx, nz = math.ceil((hi.X + 60 - x0) / 4), math.ceil((hi.Z + 60 - z0) / 4)
 local low = 0 -- the ground here lies between 25 and 34
 local region = Region3.new(V3(x0, low, z0), V3(x0 + nx * 4, low + 64, z0 + nz * 4))
-if not store:FindFirstChild("Drift_Terrain_before") then
+local before = store:FindFirstChild("Drift_Terrain_before")
+if before then -- a rerun starts from the old ground, else the 30 studs beside the track creep a little each time
+	local c = before:GetAttribute("Corner")
+	terrain:PasteRegion(before, Vector3int16.new(c.X, c.Y, c.Z), true)
+	task.wait(0.5)
+else
 	local keep = terrain:CopyRegion(Region3int16.new(Vector3int16.new(x0 / 4, low / 4, z0 / 4), Vector3int16.new(x0 / 4 + nx - 1, low / 4 + 15, z0 / 4 + nz - 1)))
 	keep.Name = ("Drift_Terrain_before") -- its corner, in cells, is noted in the attribute
 	keep:SetAttribute("Corner", V3(x0 / 4, low / 4, z0 / 4))
@@ -216,7 +222,7 @@ for ix = 1, nx do
 			local now = land(x, z)
 			if now then
 				local top = on(x, z).Y
-				local want = if d < -1 then top - 1.3 elseif d < 2 then top - 0.6 else top - 0.12
+				local want = if d < -3 then top - 1.8 elseif d < -1 then top - 1.3 elseif d < 0.5 then top - 0.95 elseif d < 2 then top - 0.6 else top - 0.12
 				if d > 10 then
 					local k = (d - 10) / 20
 					k = k * k * (3 - 2 * k)
@@ -245,7 +251,7 @@ local function gravel(x, z)
 	return false
 end
 for _, c in cols do -- what lies on top
-	c[9] = if c[7] > -1 and gravel(c[3], c[4]) then M.Pebble elseif c[7] < 1 or c[8] and c[7] < 9 and math.noise(c[3] / 11, c[4] / 11, 8) > 0.12 + c[7] * 0.03 then M.Ground else nil
+	c[9] = if c[7] > -1 and gravel(c[3], c[4]) then GRAVEL elseif c[7] < 1 or c[8] and c[7] < 9 and math.noise(c[3] / 11, c[4] / 11, 8) > 0.12 + c[7] * 0.03 then M.Ground else nil
 end
 local worst, spot
 for pass = 1, 6 do
@@ -254,6 +260,9 @@ for pass = 1, 6 do
 	for _, c in cols do
 		for iy = 1, 16 do
 			local o = math.clamp((c[6] - low - (iy - 1) * 4) / 4, 0, 1)
+			if o < 0.03 then -- a nearly empty cell still shows as a bump of a stud and more
+				o = 0
+			end
 			local m = mats[c[1]][iy][c[2]]
 			occ[c[1]][iy][c[2]] = o
 			if o == 0 then
