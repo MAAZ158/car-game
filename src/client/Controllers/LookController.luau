@@ -1,0 +1,80 @@
+-- Colours of light, air and picture on this screen, by day and by night. Two looks (setting CinemaLook, on by default):
+--   cinema   teal shadows and haze at night, signs and lamps stay warm (owner's reference, 2026-12-30, softer than it)
+--   classic  the violet night from before
+-- The teal sits in the ambient light and the air, not in a tint over everything: only what no lamp reaches turns teal.
+-- Both nights have the same ambient brightness, and bloom stays soft (owner: neon must not hurt the eyes).
+local Lighting = game:GetService("Lighting")
+local TweenService = game:GetService("TweenService")
+
+local Settings = require(script.Parent.Parent.Settings)
+
+local LookController = {}
+
+local rgb = Color3.fromRGB
+-- [TUNE]
+local LOOKS = {
+	classic = {
+		day = {
+			lighting = { Ambient = rgb(70, 70, 80), OutdoorAmbient = rgb(128, 128, 140), Brightness = 2, ExposureCompensation = 0 },
+			grade = { Saturation = 0, Contrast = 0, TintColor = rgb(255, 255, 255) },
+			atmosphere = { Density = 0.3, Color = rgb(199, 199, 199), Decay = rgb(106, 112, 125), Haze = 0, Glare = 0 },
+			bloom = { Intensity = 0.6, Size = 24, Threshold = 1.5 },
+		},
+		night = { -- Roblox dims ambient a lot at night; exposure 1 keeps streets readable
+			lighting = { Ambient = rgb(125, 122, 150), OutdoorAmbient = rgb(135, 132, 165), Brightness = 2, ExposureCompensation = 1 },
+			grade = { Saturation = 0.15, Contrast = 0.05, TintColor = rgb(240, 235, 255) },
+			atmosphere = { Density = 0.28, Color = rgb(110, 95, 160), Decay = rgb(60, 50, 105), Haze = 0.4, Glare = 0 },
+			bloom = { Intensity = 0.45, Size = 20, Threshold = 1.4 },
+		},
+	},
+	cinema = {
+		day = {
+			lighting = { Ambient = rgb(66, 71, 82), OutdoorAmbient = rgb(122, 129, 143), Brightness = 2.2, ExposureCompensation = 0 },
+			grade = { Saturation = -0.05, Contrast = 0.08, TintColor = rgb(255, 252, 247) },
+			atmosphere = { Density = 0.32, Color = rgb(190, 200, 210), Decay = rgb(98, 112, 130), Haze = 0.3, Glare = 0 },
+			bloom = { Intensity = 0.6, Size = 24, Threshold = 1.5 },
+		},
+		night = {
+			lighting = { Ambient = rgb(104, 130, 146), OutdoorAmbient = rgb(112, 141, 158), Brightness = 2, ExposureCompensation = 1 },
+			grade = { Saturation = 0.1, Contrast = 0.12, TintColor = rgb(246, 252, 250) },
+			atmosphere = { Density = 0.3, Color = rgb(70, 112, 128), Decay = rgb(30, 56, 70), Haze = 0.6, Glare = 0 },
+			bloom = { Intensity = 0.5, Size = 22, Threshold = 1.4 },
+		},
+	},
+}
+
+local function effect(class: string, name: string?): any
+	local e = if name then Lighting:FindFirstChild(name) else Lighting:FindFirstChildOfClass(class)
+	if not e then
+		e = Instance.new(class)
+		e.Name = name or class
+		e.Parent = Lighting
+	end
+	return e
+end
+
+local shown: any = nil
+local function apply(seconds: number)
+	local look = (if Settings.Get("CinemaLook") then LOOKS.cinema else LOOKS.classic)[if workspace:GetAttribute("IsNight") then "night" else "day"]
+	if look == shown then
+		return -- another setting changed
+	end
+	shown = look
+	local info = TweenInfo.new(seconds)
+	TweenService:Create(Lighting, info, look.lighting):Play()
+	TweenService:Create(effect("ColorCorrectionEffect", "NightGrade"), info, look.grade):Play()
+	TweenService:Create(effect("Atmosphere"), info, look.atmosphere):Play()
+	TweenService:Create(effect("BloomEffect"), info, look.bloom):Play()
+end
+
+function LookController.Start()
+	Settings.OnChanged(function(s)
+		apply(0.5)
+		effect("BloomEffect").Enabled = not s.LowEffects
+	end)
+	workspace:GetAttributeChangedSignal("IsNight"):Connect(function()
+		apply(4)
+	end)
+end
+
+return LookController
