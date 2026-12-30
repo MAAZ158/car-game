@@ -26,6 +26,7 @@ local ROWS = {
 	{ "ButtonSize", "Phone button size", 0.1, true },
 	{ "LeftHanded", "Left-handed layout" },
 	{ "CinemaLook", "Cinematic colours" },
+	{ "MotionEffects", "Speed effects" },
 	{ "LowEffects", "Low effects" },
 }
 

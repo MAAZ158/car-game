@@ -187,6 +187,7 @@ return {
 		SpawnAlerts = true, ChaseInvites = true,
 		ButtonSize = { 1, 0.8, 1.4 }, LeftHanded = false, LowEffects = false,
 		CinemaLook = true, -- LookController
+		MotionEffects = true, -- MotionController: wider view and streaks at speed
 	},
 	SettingsCooldown = 2,
 	MapSizeScale = { Small = 0.75, Normal = 1, Large = 1.3 },
