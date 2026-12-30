@@ -42,9 +42,9 @@ local IMAGES = {
 	Bush_Leaves_Normal = 123648334741005,
 	Bush_Leaves_Rough = 105635225645299,
 	-- Shore_Rocks/Export: Shore_Rock, Shore_Rock_Normal, Shore_Rock_Rough (one picture for all three)
-	Rock_Body = 0,
-	Rock_Body_Normal = 0,
-	Rock_Body_Rough = 0,
+	Rock_Body = 79824787796661,
+	Rock_Body_Normal = 91286342057307,
+	Rock_Body_Rough = 109580010586710,
 }
 local MODELS = { -- file name; the blossoms of the cherry trees come in three tints: _T1 nearly white, _T2 pale pink, _T3 deeper pink
 	Sakura_Tree_B_V1 = { id = 111629352244781, look = "Sakura", tints = true }, -- up already (KiriKit)
@@ -60,18 +60,18 @@ local MODELS = { -- file name; the blossoms of the cherry trees come in three ti
 	Bush_Round = { id = 82644534269805, look = "Bush" },
 	Bush_Azalea_V2 = { id = 87946965897306, look = "Bush" },
 	-- the lake (S2): trees by fractal branching with the bark and blossom pictures above; shore pieces
-	Sakura_Fractal_V1 = { id = 0, look = "Sakura", tints = true },
-	Sakura_Fractal_V1_LOD = { id = 0, look = "Sakura", tints = true },
-	Sakura_Fractal_V2 = { id = 0, look = "Sakura", tints = true },
-	Sakura_Fractal_V2_LOD = { id = 0, look = "Sakura", tints = true },
-	Sakura_Fractal_V3 = { id = 0, look = "Sakura", tints = true },
-	Sakura_Fractal_V3_LOD = { id = 0, look = "Sakura", tints = true },
-	Shore_Rocks_V1 = { id = 0, look = "Rock" },
-	Shore_Rocks_V2 = { id = 0, look = "Rock" },
-	Shore_Rocks_V3 = { id = 0, look = "Rock" },
-	Shore_Reeds_V1 = { id = 0, look = "Plain" },
-	Shore_Reeds_V2 = { id = 0, look = "Plain" },
-	Water_Lilies = { id = 0, look = "Plain" },
+	Sakura_Fractal_V1 = { id = 96359091332103, look = "Sakura", tints = true },
+	Sakura_Fractal_V1_LOD = { id = 118624644339901, look = "Sakura", tints = true },
+	Sakura_Fractal_V2 = { id = 91608604685766, look = "Sakura", tints = true },
+	Sakura_Fractal_V2_LOD = { id = 104927105422990, look = "Sakura", tints = true },
+	Sakura_Fractal_V3 = { id = 107750674445565, look = "Sakura", tints = true },
+	Sakura_Fractal_V3_LOD = { id = 77392701743687, look = "Sakura", tints = true },
+	Shore_Rocks_V1 = { id = 76172149524405, look = "Rock" },
+	Shore_Rocks_V2 = { id = 127486704829867, look = "Rock" },
+	Shore_Rocks_V3 = { id = 129119036114841, look = "Rock" },
+	Shore_Reeds_V1 = { id = 73899137673069, look = "Plain" },
+	Shore_Reeds_V2 = { id = 71776061972217, look = "Plain" },
+	Water_Lilies = { id = 101974186092501, look = "Plain" },
 }
 local TINT = { -- picture and a colour that multiplies it
 	{ "Sakura_Leaves_Pale", Color3.fromRGB(255, 255, 255) },

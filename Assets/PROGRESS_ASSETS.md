@@ -3,6 +3,34 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-30 — Sakura S2, step 2: lake forest, roads, circles and shore built and tested (branch `map-v2`). **For the map Claude: changes in `BuildLakeForest.luau`, please keep.** Phone test open
+- **Before:** step 1 was saved (the new lake was still there after a restart of Studio); `TestSave` off. Backup: `2026-12-30_S2b_before.rbxm` (`City`). 3 pictures and 12 models uploaded for the owner, ids in `ImportForestKit.luau`; nothing left "without id".
+- **Built:** 2,804 of 2,827 trees (19 left out because something stands there, 4 on rock), 365 near/far pairs, 20,880 columns with petals, 140 rocks, 82 reeds, 70 lilies, 295 bushes, 93 lanterns, 739 rails into chains, 3,400 road pieces. Nothing missing.
+- **Changed in the script:**
+  1. **Shore line saved:** the petal painting used `ReadVoxels`/`WriteVoxels`. Where ground and water share a cell they lose the water (514 such cells in one tile of 128), so it would have broken the shore of step 1. It now uses `ReadVoxelChannels`/`WriteVoxelChannels`. **Please use these for all ground near water.**
+  2. **Tree feet:** 14 trees on steep banks had more than 1 stud of air under one side (worst 2.5). A foot now goes down to the ground on its lower side: 0 left.
+  3. **River bridge:** `lake_loop_br1` isn't in your road list, so a dark deck lay in the middle of the pale lake road. The deck has the warm colour now; the concrete parapets stay.
+  4. **Pine circle:** blades of `Grass` stood through its edge; the ground round both circles is `LeafyGrass` now.
+- **What looks artificial:**
+  - The crowns of the `Sakura_Fractal` trees are large flat sheets. From below and from the road they are lovely; from crown height you see the sheets (picture 10).
+  - Sheets seen exactly from the side show as thin white streaks (left and right in picture 01).
+  - From 1,150 up most inner trees are hidden by `FarHide` (picture 08). Nobody sees that from the ground.
+
+| Check | Result |
+|---|---|
+| One wood, day and night | Yes; night with the lanterns is the best view |
+| Trees at the water | Lean out over the lake: 27 of 28 matched; the other one stands by the north brook. Turn unchanged |
+| Lanes | Nothing below 14; 37 turned, 60 stepped back (your limit: more than 60) |
+| Circles, two rounds at 40 | PASS, jolt 0.1 (lantern) and 0.2 (pine); no grass through, no ditch or black pad seen |
+| Roads | No visible rail left on our roads; Dealership D01 is free |
+| Shore | Rocks in the ground, reeds in the shallows, lilies float |
+| Kaze at 60 | Lake road whole round 1.2 and 0.8, `lake_link` 1.3, `hz_w3` 1.4 and 0.5; 0 server errors |
+| Frame rate, Studio in front | 60 at level 21 and 3 at (-3400, -1800), on the lake road and from the south shore; lake road at night 60 and 60. No limits reduced |
+
+- **Void readings:** 15 to 44 fps while another window covered Studio; repeated.
+- The drives and the night frame rates were done before the last small change (grass at the circles), except `hz_w3`, first half.
+- **Pictures:** `Previews/2026-12-30_lake-forest/`. **Next:** the owner saves and publishes for the phone test (`TestSave` is on in the open place, checked in a playtest); afterwards off again. Then `NEXT_S2c.md`.
+
 ## 2026-12-30 — Sakura S2, step 2: forest, roads, rocks and reeds of the lake, data, scripts and task (branch `map-v2`, map Claude). Not built yet
 - **Made:** `Data/lake_forest.json`, `Tools/BuildLakeForest.luau` (from the corrected `BuildForest.luau`), more models in `ImportForestKit.luau`, `Tools/lake/plant.py`. All corrections of step 1 kept.
 - **Tested:** only outside Studio, with a stand-in for the place: nothing missing. At most about 1.47 million triangles in all directions within the hiding distances. Next: `Docs/NEXT.md`.

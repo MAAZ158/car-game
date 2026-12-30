@@ -260,7 +260,7 @@ local function circle(C)
 					occ[c.X][iy][c.Z] = o
 					if o == 0 then
 						mats[c.X][iy][c.Z] = M.Air
-					elseif mats[c.X][iy][c.Z] == M.Air then
+					elseif mats[c.X][iy][c.Z] == M.Air or mats[c.X][iy][c.Z] == M.Grass then -- Grass grows blades, which stood through the edge
 						mats[c.X][iy][c.Z] = M.LeafyGrass
 					end
 				end
@@ -371,6 +371,12 @@ for _, p in CS:GetTagged("MapV2Road") do
 			painted_ += 1
 			table.insert(asphalt, p)
 		end
+	end
+end
+for _, p in CS:GetTagged("MapV2Road") do -- the river bridge lies in the middle of the lake road: its concrete deck gets the same colour
+	if p:GetAttribute("RoadId") == "lake_loop_br1" and (p.Name == "Ramp" or p.Name == "CurveJoint") then
+		p:SetAttribute("ForestColor", p:GetAttribute("ForestColor") or p.Color)
+		p.Color = WARM
 	end
 end
 assert(#sides > 0 and painted_ > 0, "BuildLakeForest: the rails or slabs of the lake's roads were not found")
@@ -630,7 +636,12 @@ for i, t in D.trees do
 	else
 		local lean, to = math.rad(t[6]), math.rad(t[7])
 		local axis = V3(math.sin(to), 0, -math.cos(to)) -- leans towards (cos to, sin to)
-		local cf = CFrame.new(x, y - 0.5 * size - 2 * math.sin(lean) * math.max(1, size), z) * CFrame.fromAxisAngle(axis, lean) * CFrame.Angles(0, math.rad(t[5]), 0)
+		local low = y -- on a bank the foot goes down to the ground on its lower side
+		for a = 0, 7 do
+			low = math.min(low, bed(x + 2.2 * size * math.cos(a * math.pi / 4), z + 2.2 * size * math.sin(a * math.pi / 4)) or y)
+		end
+		low = math.max(low + 0.4, y - 2.2 * size)
+		local cf = CFrame.new(x, math.min(y, low) - 0.5 * size - 2 * math.sin(lean) * math.max(1, size), z) * CFrame.fromAxisAngle(axis, lean) * CFrame.Angles(0, math.rad(t[5]), 0)
 		local tint = if cherry(kind) then "_T" .. t[8] else ""
 		-- the inner wood is hidden behind the first rows; the tall ones of the avenue are seen from far
 		local limit = if kind == 8 then 1800 elseif size > 1.4 and t[10] == 1 then 1300 elseif t[10] == 1 then 900 elseif size < 0.55 then 320 else 520
@@ -671,13 +682,15 @@ local GRASS = { [M.Grass] = true, [M.LeafyGrass] = true }
 for t, h in tall do
 	local list = tiles[t] or {}
 	local region = Region3.new(V3(t.X * 256, h[1], t.Z * 256), V3(t.X * 256 + 256, h[2], t.Z * 256 + 256))
-	local mats, occ = terrain:ReadVoxels(region, 4)
+	-- by channels: at the shore ground and water share a cell, and ReadVoxels/WriteVoxels would lose the water there
+	local vox = terrain:ReadVoxelChannels(region, 4, { "SolidMaterial", "SolidOccupancy", "LiquidOccupancy" })
+	local mats, occ, liquid = vox.SolidMaterial, vox.SolidOccupancy, vox.LiquidOccupancy
 	for ix = 1, 64 do
 		for iz = 1, 64 do
 			local petals, depth = list[(ix - 1) * 64 + iz - 1], 0
 			for iy = (h[2] - h[1]) // 4, 1, -1 do
 				local m = mats[ix][iy][iz]
-				if m == M.Water then
+				if liquid[ix][iy][iz] > 0 then
 					break
 				elseif m ~= M.Air and occ[ix][iy][iz] > 0 then
 					if m == PETALS then
@@ -701,7 +714,7 @@ for t, h in tall do
 			end
 		end
 	end
-	terrain:WriteVoxels(region, 4, mats, occ)
+	terrain:WriteVoxelChannels(region, 4, { SolidMaterial = mats, SolidOccupancy = occ, LiquidOccupancy = liquid })
 	task.wait()
 end
 
