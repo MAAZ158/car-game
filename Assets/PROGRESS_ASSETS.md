@@ -22,7 +22,7 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 | Surface | 21,372 points on the tar: no hole; no earth above the tar on a grid of 1 stud |
 | Skid marks | Along the track, bent the way of the bend; `TURN` stays 0 |
 | Kaze, a lap each way at 60 | Jolt 0.6 and 0.6, no touch (60 fps) |
-| Over the kerbs at 60 | Eight places: jolt 0.6 to 1.4 (56 to 60 fps). With the whole car off the track: 1.5 to 1.9 at the white line near (-1865, 693), 1.9 once in the gravel at (-2053, 1024) |
+| Over the edge of the track at 60 (kerbs, one white line) | Seven of nine places: jolt 0.6 to 1.4 (56 to 60 fps). With the whole car off the track: 1.5 to 1.9 at the white line near (-1865, 693), 1.9 once in the gravel at (-2053, 1024) |
 | In by `drift_access`, out to `drift_lane`, back in, out again, at 40 | Jolt 0.7, 0.5, 0.3, 0.5 (58 to 60 fps) |
 | Tyre walls | Five hits, three at 60, one at 77, one slanting at 90: always stopped, bounced up 2.4 to 3.5, never over; reversed and drove away each time |
 | **Drifting** | **Not tested. The car still has the old handling; repeat this check with the new driving** |
