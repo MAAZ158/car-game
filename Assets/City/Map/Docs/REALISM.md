@@ -9,9 +9,9 @@ The owner wants all map work from now on built on these ten points, step by step
 | 3 | Weathering | Baked into the pictures | Worn edges, dirt in hollows, moss on top, rust and water lines, by height, slope and hollows; on the ground by material |
 | 4 | Ambient occlusion | A little by the engine | Baked: darker in corners and hollows; crowns darker inside |
 | 5 | Water refraction | Yes: terrain water, at higher graphics levels. At low levels water turns opaque | A real bed under the water, shallow edges, clear water settings |
-| 6 | Caustics | No | Imitated: a slowly moving light pattern on the bed in shallow water, near the camera only |
-| 7 | Subsurface scattering | No | Imitated: petals and leaves get lighter, warmer colour where the sun is behind them |
-| 8 | Wind simulation | `GlobalWind` moves terrain grass, particles and clouds, not mesh trees | Trees near the camera sway a little by a client script; petals and reeds follow the same wind |
+| 6 | Caustics | No | Imitated: a slowly moving light pattern on the bed in shallow water, near the camera only (`LakeLife.client.luau`) |
+| 7 | Subsurface scattering | No | Imitated: petals and leaves get lighter, warmer colour where the sun is behind them (`LakeLife.client.luau`) |
+| 8 | Wind simulation | `GlobalWind` moves terrain grass, particles and clouds, not mesh trees | Trees near the camera sway a little by a client script; petals and reeds follow the same wind (`LakeLife.client.luau`) |
 | 9 | Volumetric light | No real one | Imitated: sun rays, haze (Atmosphere), a few soft light shafts under the crowns |
 | 10 | Global illumination | No | Imitated: sky and ground colours in the ambient light, a few weak warm fill lights without shadows |
 
