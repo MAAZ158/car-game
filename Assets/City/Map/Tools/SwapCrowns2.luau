@@ -29,8 +29,8 @@ local function source(m)
 end
 local function widen(m, k) -- k times as wide, as high as before, round the foot (as in BuildForest)
 	local foot = m:GetPivot()
-	local h = if BACK then 1 else 1 + (k - 1) * 0.45 -- the crown grows upwards, from its lowest branch
-	local base = m.Branches.Position.Y - m.Branches.Size.Y / 2 - foot.Y
+	local h = if BACK then 1 else 1 + (k - 1) * 0.45 -- the crown grows upwards, from the top of the trunk: there its stem begins, from lower down it came off the trunk
+	local base = m.Trunk.Position.Y + m.Trunk.Size.Y / 2 - foot.Y
 	for _, p in m:GetChildren() do
 		if p:IsA("BasePart") then
 			local at = foot:ToObjectSpace(p.CFrame)

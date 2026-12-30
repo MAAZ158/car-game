@@ -6,22 +6,22 @@
 assert(game.PlaceId == 101347881120570, "ImportCrowns2: wrong place, only CarGame_MapV2 (101347881120570)")
 local SOFT, PALE, NORMAL, ROUGH = 77158076806202, 74547392006353, 136810884042793, 122422179288723 -- Sakura_Blossom_Soft.png, _Pale.png, _Normal.png, _Rough.png
 local MODELS = { -- name in the kit = id of the file named behind it
-	Sakura_Tree_B_V1 = 0, -- Sakura_Cloud_V1.fbx, uploaded again
-	Sakura_Tree_B_V1_LOD = 0, -- Sakura_Cloud_V1_LOD.fbx, uploaded again
-	Sakura_Tree_B_V2 = 0, -- Sakura_Cloud_V2.fbx, uploaded again
-	Sakura_Tree_B_V2_LOD = 0, -- Sakura_Cloud_V2_LOD.fbx, uploaded again
-	Sakura_Tree_B_V3 = 0, -- Sakura_Cloud_V3.fbx, uploaded again
-	Sakura_Tree_B_V3_LOD = 0, -- Sakura_Cloud_V3_LOD.fbx, uploaded again
-	Sakura_Fractal_V1 = 0, -- Sakura_Fractal_V1.fbx, uploaded again
-	Sakura_Fractal_V1_LOD = 0, -- Sakura_Fractal_V1_LOD.fbx, uploaded again
-	Sakura_Fractal_V2 = 0, -- Sakura_Fractal_V2.fbx, uploaded again
-	Sakura_Fractal_V2_LOD = 0, -- Sakura_Fractal_V2_LOD.fbx, uploaded again
-	Sakura_Fractal_V3 = 0, -- Sakura_Fractal_V3.fbx, uploaded again
-	Sakura_Fractal_V3_LOD = 0, -- Sakura_Fractal_V3_LOD.fbx, uploaded again
+	Sakura_Tree_B_V1 = 95111420476771, -- Sakura_Cloud_V1.fbx, uploaded again
+	Sakura_Tree_B_V1_LOD = 81760104135561, -- Sakura_Cloud_V1_LOD.fbx, uploaded again
+	Sakura_Tree_B_V2 = 76514483692116, -- Sakura_Cloud_V2.fbx, uploaded again
+	Sakura_Tree_B_V2_LOD = 137788431545876, -- Sakura_Cloud_V2_LOD.fbx, uploaded again
+	Sakura_Tree_B_V3 = 95485826484340, -- Sakura_Cloud_V3.fbx, uploaded again
+	Sakura_Tree_B_V3_LOD = 83775851009926, -- Sakura_Cloud_V3_LOD.fbx, uploaded again
+	Sakura_Fractal_V1 = 93304962187857, -- Sakura_Fractal_V1.fbx, uploaded again
+	Sakura_Fractal_V1_LOD = 114347549312243, -- Sakura_Fractal_V1_LOD.fbx, uploaded again
+	Sakura_Fractal_V2 = 82728159912365, -- Sakura_Fractal_V2.fbx, uploaded again
+	Sakura_Fractal_V2_LOD = 110482697540162, -- Sakura_Fractal_V2_LOD.fbx, uploaded again
+	Sakura_Fractal_V3 = 75606609714456, -- Sakura_Fractal_V3.fbx, uploaded again
+	Sakura_Fractal_V3_LOD = 71236347373634, -- Sakura_Fractal_V3_LOD.fbx, uploaded again
 }
 local TUFTS = {
-	Meadow_Tuft_V1 = 0, -- Meadow_Tuft_V1.fbx
-	Meadow_Tuft_V2 = 0, -- Meadow_Tuft_V2.fbx
+	Meadow_Tuft_V1 = 111122224173294, -- Meadow_Tuft_V1.fbx
+	Meadow_Tuft_V2 = 93184476681777, -- Meadow_Tuft_V2.fbx
 }
 for name, id in TUFTS do
 	assert(id > 0, "ImportCrowns2: fill in the id of " .. name)

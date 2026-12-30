@@ -3,6 +3,58 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-31 — Sakura polish built and tested in one go (branch `map-v2`). **For the map Claude: corrections in `SwapCrowns2`, `SakuraPolish` and `BlossomNight`, please keep.** iPad test open
+- **Before:** the owner had saved the place, `TestSave` off. Just before it the two cars of `cars-hyper` were put in (finished first, not at the same time). Rojo serves the branch `cars-hyper` now (new driving, brake lights, 20 cars), not `map-v2`. Backup `2026-12-30_SakuraPolish_before.rbxm` (`City`, `ForestKit`). The owner said yes to the exchange.
+- **Built:** 14 models uploaded, ids in `ImportCrowns2`. 9,210 trees exchanged, 1,008 of them beside a road. 29 crowns in the city (Shinbaya, Kita, Kirigaoka) are another model and stayed. 14 trees put aside at the lookout, 6 made smaller, 36 lanterns round, 238 columns of the basins raised, 766 new contact shadows, 2,145 tufts of 3,520 places, spray at 4 falls.
+- **`SwapCrowns2` takes about 10 minutes**, most of it the lanes. Its message begins with `SwapCrowns:`.
+
+**Corrected**
+1. **`SwapCrowns2`, crowns came off the trunk (13):** in a widened tree the crown grew upwards from the ground, but its stem begins on top of the trunk: a gap you could look through. It grows from the top of the trunk now. The 8,066 trees standing there were lowered in place (at most 3.9), then the lanes checked again: 29 turned.
+2. **`SakuraPolish`, basins 5 and 6 "DRY":** nothing was deleted. The water was there, but no surface is drawn where ground and water together fill more than the top cell. The bed stays below that now: basin 5 is 2.1 deep.
+3. **`SakuraPolish`, spike of ground and water beside a fall (13):** basin 1's box also held the edge of basin 2. Only water at the basin's own level counts now. All eight basins were put back from `SakuraPolish_Terrain_before` first.
+4. **`BlossomNight`, crowns stayed dark red by day after a night:** the weak table forgot the tints, then the darkened tint was darkened again. Each look keeps its own tint in the attribute `OwnTint`. 1,645 of 1,645 crowns right again at 13:00.
+5. **`BlossomNight`, too dark and brown at night:** `Night` is (198, 168, 160) instead of (150, 122, 118).
+
+**The owner's ten points**
+
+| # | Point | Answer |
+|---|---|---|
+| 1 | Instancing | Yes: 585 different mesh ids before, 589 after (the two tufts have two parts each) |
+| 2 | PBR | Yes: pale stone bed in the basins (06) |
+| 3 | Weathering | Yes, but quiet: drifts of longer grass with small flowers (12) |
+| 4 | Ambient occlusion | Yes: 766 new contact shadows, the old ones wider; still soft (08, 12) |
+| 5 | Refraction | Yes: basins 1.2 to 2.1 deep, the bed shows in the middle, too (06) |
+| 6 | Caustics | Yes: the net fades out, no hard squares; faint straight lines inside it only from close above (06, 11) |
+| 7 | Subsurface scattering | Yes: with `Glow` the crowns towards the sun are warm pink, without it colder and violet (09) |
+| 8 | Wind | Yes: 10 of 30 crowns within 110 moved in 4 s, up to 0.20 |
+| 9 | Volumetric light | Yes: shafts between the trees are plain to see now (09), mist at the falls (07) |
+| 10 | Global illumination | Yes: warm light under the crowns by day (08), lantern light on the blossom at night (05); the bounce light was not compared on and off |
+
+| Check | Result |
+|---|---|
+| Crowns close up | Far fewer streaks (01, 02, 08). A few long bright strips are left in the widest crowns and flat sheets right in front of your eyes |
+| Lanes | 2 trees a little under 14: (4263, 3946) 13.9 and (-3095, -1701) 13.7. (4354, 4354) is reported with 0.4: that is the giant tree's own island, its blossom hangs about 30 above the road |
+| Kaze through the forest | 66 s: Hanazaka down at 45 (jolt 1.1), `hm_2` at 60 (jolt 0.6); nothing touched, no speed drops |
+| Night | Softly pink-white, neither violet nor glaring (03, 05) |
+| Clock 17 to 20 in 30 s | Six colour steps of 3 % each, no jump to see; 60 fps, 2 frames over 50 ms |
+| Lookout | Free view over road, blossom and city, day and night (04, 05). One small tree stands in the middle, below the horizon |
+| Basins, pond, lake | Falls end at the water, nothing beside a rim. Basin 6 has a dry strip about 2 wide at its south shore, hidden behind the wall and rocks |
+| Lawns | 0 tufts floating; 5 of 2,145 stand on ground that isn't grass. Honest words: natural, rather too few and too fine than too many |
+| Lanterns | Round, rings in place, lit at night (10, 11). At night they glow so strongly that they look square from afar |
+| On foot | Both trails to the glade (565 and 139 long): free. Round the pond (533): free, but its east end at (1722, 3668) stops at the road's chain, there is no opening |
+
+| Frame rate, Studio in front, day | Level 21 before | after | Level 3 before | after |
+|---|---|---|---|---|
+| Lowest bend | 49 | 41 | 48 | 55 |
+| Lookout | 37 | 43 | 59 | 60 |
+| Highway | 43 (test of Hanamori II) | 47 | 60 | 60 |
+| Lake shore road | 34 | 35 | 60 | 60 |
+| Hanamori forest | 24 | 34 | 60 | 60 |
+
+- **Nothing reduced:** level 3 stays above 50 everywhere. Single measurements, they differ by some fps from run to run.
+- **Not tested:** phone and iPad, the lake and Hanamori forest by night, two players.
+- **Pictures:** `Previews/2026-12-30_sakura-polish/` (13, left before, right after). **Next:** the owner saves and publishes only CarGame_MapV2, iPad test together with the two new cars (`TestSave` is on in the open place, checked in a playtest), afterwards off again.
+
 ## 2026-12-30 — iPad test of "Hanamori II" (branch `map-v2`): good
 - **Result (owner):** went good. No details on frame rate or places. `TestSave` is off again in the open place (checked); the owner still has to save it.
 

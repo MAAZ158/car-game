@@ -8,15 +8,18 @@ if script:GetAttribute("On") == nil then
 	script:SetAttribute("On", true)
 end
 if script:GetAttribute("Night") == nil then
-	script:SetAttribute("Night", Color3.fromRGB(150, 122, 118))
+	script:SetAttribute("Night", Color3.fromRGB(198, 168, 160))
 end
 local DAY = Color3.fromRGB(246, 242, 242)
-local own = setmetatable({}, { __mode = "k" }) -- each look's own tint, as built
 local function tint(p, by)
 	local s = p:FindFirstChildOfClass("SurfaceAppearance")
 	if s then
-		own[s] = own[s] or s.Color
-		local c = own[s]
+		-- each look's own tint, as built, kept on it: a weak table forgets instances, then the darkened tint was darkened again
+		local c = s:GetAttribute("OwnTint")
+		if not c then
+			c = s.Color
+			s:SetAttribute("OwnTint", c)
+		end
 		s.Color = Color3.new(c.R * by.R, c.G * by.G, c.B * by.B)
 	end
 end

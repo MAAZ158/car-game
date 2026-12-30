@@ -137,18 +137,24 @@ for i, b in D.basins do
 	local vox = terrain:ReadVoxelChannels(region, 4, { "SolidMaterial", "SolidOccupancy", "LiquidOccupancy" })
 	local mats, occ, liquid = vox.SolidMaterial, vox.SolidOccupancy, vox.LiquidOccupancy
 	local ny = #mats[1]
+	-- (only water of this basin: the box also holds the edge of the next one, which got a spike of ground and water)
+	-- Where ground and water together fill more than the top cell, no surface of water is drawn at all: the bed stays below that (basins 5 and 6)
+	local cell = math.ceil(b[5] / 4 - 1) * 4
+	local most = cell + 4 * (0.99 - (b[5] - cell) / 4) + 2
 	for ix = 1, #mats do
 		for iz = 1, #mats[1][1] do
-			local solid, wet = 0, false
+			local solid, high = 0, -1e9 -- high: the top of the water in this column
 			for iy = 1, ny do
 				solid += occ[ix][iy][iz]
-				wet = wet or liquid[ix][iy][iz] > 0
+				if liquid[ix][iy][iz] > 0 then
+					high = math.max(high, lo.Y + (iy - 1 + liquid[ix][iy][iz]) * 4)
+				end
 			end
 			local x, z = lo.X + ix * 4 - 2, lo.Z + iz * 4 - 2
 			local y = lo.Y + solid * 4 + 2 -- the surface lies 2 above what is filled
 			local bed = b[5] - 1.5 + 0.35 * math.noise(x / 6, z / 6, 21)
-			if wet and y < b[5] - 0.3 then
-				local fill = math.max(y, bed) - 2
+			if math.abs(high - b[5]) < 1 and y < b[5] - 0.3 then
+				local fill = math.min(math.max(y, bed), most) - 2
 				raised += if bed > y + 0.05 then 1 else 0
 				for iy = 1, ny do
 					local y0 = lo.Y + (iy - 1) * 4
