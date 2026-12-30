@@ -27,6 +27,11 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-30 — Tail, brake and reverse lights with a red shine on the road (branch `driving-lights`, driving Claude). Not run in Studio yet
+- **Owner:** approved the handling and drift (16:41). Next step of his reference: glowing red tail lights that shine on the road. No indicators, no hazards.
+- **New:** `CarLightsController` (client only): red only while braking or reversing, day and night (owner, 16:45), dark otherwise; the white lamps light when reversing. Cars on display stay dark too (`LightingController`). Other cars' braking is worked out from how they slow down. One spot light per car, for the nearest 6 (Low effects: 1).
+- Car templates unchanged, nothing to rebuild.
+
 ## 2026-12-30 — driving-4b: drift exit approved by the owner (branch `driving`, owner's laptop)
 - **Merged** `driving-exit` (fast-forward): after a drift the nose stays where it points and the path turns to it (`ExitTurn` 3.5, `ExitForce` 500, new `ExitRamp` 0.1).
 - **Checked:** Rojo synced it into the local `.rbxl` copy; a playtest starts with every service up and no new errors.
