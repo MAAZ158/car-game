@@ -1,6 +1,6 @@
 Task: look-upload
 Branch: driving-motion (exists on origin)
-Status: READY
+Status: OWNER (the owner uploads the pictures himself; friend: nothing to do)
 
 # Upload 7 small pictures for the look of the cars (5 minutes, no Studio work)
 
