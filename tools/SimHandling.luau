@@ -6,7 +6,7 @@ local C = { MinRadius = 24, TurnSnap = 24, MaxTurnAccel = 22, MaxTurnRate = 3.2,
 	SlideMinSpeed = 12, DriftMinSpeed = 25, DriftBuild = 0.5, DriftSnap = 6, MaxDriftTurnRate = 3, DriftTurnAccel = 12,
 	DriftTurn = 1.1, DriftTurnFall = 0.45, DriftTurnMax = 1.6, DriftForce = 150, SwapTime = 0.15,
 	LooseTime = 0.1, GripTime = 0.3,
-	ExitAlign = 1.5, ExitTurn = 0.8, ExitDone = 5, ExitMax = 1.2, ExitPull = 0.5, ExitAccel = 20, StrayAlign = 1.5 } -- = Config.Handling
+	ExitAlign = 2.2, ExitTurn = 1.5, ExitForce = 190, ExitDone = 5, ExitMax = 1.2, ExitPull = 0.5, ExitAccel = 20, StrayAlign = 1.5 } -- = Config.Handling
 local JT = ""
 local G, K2 = 35, 25.6 -- gravity, yaw inertia / mass
 local function run(new, car, v0, seconds, input, fps, tyre)

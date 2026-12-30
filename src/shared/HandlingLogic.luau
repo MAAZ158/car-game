@@ -97,7 +97,7 @@ function HandlingLogic:Step(i): (number, number, number, number, number?, number
 		aFwd, aLat = side * math.sin(slip), side * math.cos(slip)
 	elseif self.mode == "exit" then
 		wanted = i.steer * self:TurnRate(i.fwd) * 0.6 - cfg.ExitAlign * slip
-		local side = math.sign(slip) * math.min(cfg.DriftForce, speed * cfg.ExitTurn) * math.min(1, abs(slip) / rad(10), self.time / 0.12)
+		local side = math.sign(slip) * math.min(cfg.ExitForce, speed * cfg.ExitTurn) * math.min(1, abs(slip) / rad(10), self.time / 0.12)
 		aFwd, aLat = side * math.sin(slip), side * math.cos(slip)
 		keep = if i.power then self.keep else nil
 	else

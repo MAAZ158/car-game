@@ -27,6 +27,12 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-30 — Cars stay on their wheels; shorter slide after a drift (branch `driving-stable`, driving Claude). Not run in Studio yet
+- **Owner, after driving driving-3:** the drift is "really better", he is "really happy". Two things left: after releasing DRIFT the car goes on that way for a bit; "ragdolling is a huge problem".
+- **Slide:** `ExitTurn` 0.8 -> 1.5 rad/s, own cap `ExitForce` 190. Simulated: straight after 0.28 to 0.43 s (before 0.35 to 0.52).
+- **Tumbling** (`Config.Stability`, `DriftController`): cars weigh 35 instead of 196 (A-Chassis), so they floated: 85 more in the air. Roll and pitch are turned back to the road, and cut right after a hit.
+- **Rails and walls** (`VehicleService`): new invisible box `CarBumper` from 1.5 above the ground, for the world only. Next: task `driving-4`.
+
 ## 2026-12-30 — Drift: tyres first, then the body, and it goes round the corner at speed (branch `driving-drift`, driving Claude). Not run in Studio yet
 - **Owner, after driving:** handling "really nice and responsive". Drift: the whole car changes direction at once, he wants only the tyres to turn on the key; at high speed the car keeps going in one direction.
 - **Changed:** nose and curve build up over `DriftBuild` 0.5 s; the front wheels keep a wide lock in a drift (`WheelDriftSteer`); the path turns by `DriftTurn` instead of the car's grip; after the drift the car goes where the nose points (`ExitTurn`).
