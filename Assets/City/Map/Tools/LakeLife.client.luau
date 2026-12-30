@@ -84,7 +84,7 @@ task.spawn(function()
 		crowns = found
 		follow(trees, if wind then found else {}, function(m, foot)
 			local near, parts, tall = m:FindFirstChild("Near"), {}, 0
-			for _, n in { "Branches", "Blossom" } do
+			for _, n in { "Branches", "Blossom", "Leaves" } do -- Leaves: bamboo
 				local p = near and near:FindFirstChild(n)
 				if p then
 					table.insert(parts, p)
@@ -92,7 +92,7 @@ task.spawn(function()
 				end
 			end
 			-- turns round the fork of the trunk; a high crown moves about a third of a stud
-			return if #parts == 2 then entry(parts, foot + up * tall * 0.22, 0.34 / math.max(tall * 0.78, 12)) else nil
+			return if #parts == 2 then entry(parts, foot + up * tall * 0.22, (if m:GetAttribute("Bamboo") then 0.7 else 0.34) / math.max(tall * 0.78, 12)) else nil -- tall bamboo sways about twice as far
 		end)
 		task.wait()
 		local function pivot(m)

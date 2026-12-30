@@ -1,55 +1,57 @@
-# NEXT: Sakura polish for all four sakura regions, in one go. About 60 minutes
+# NEXT: Bamboo forest: a web of narrow lanes, all in one go. About 75 minutes
 
-Written by the owner's map Claude, 30 Dec 2026. The owner ordered it: "hanamuri then sakura polish". No stop in between, one report at the end.
+Written by the owner's map Claude, 31 Dec 2026. The owner said yes to the plan: `Assets/Previews/2026-12-31_bamboo-plan/` (plan, how a lane could look, lanes on the shaped ground). His wish: the small streets of the cities, but in a bamboo forest. No stop in between, one report at the end.
 
-Hanamori II is very good, thank you. Both corrections in `BuildHanamori2.luau` stay. This task mends what your reports called artificial. **No area is rebuilt**: the trees are exchanged in place, the rest is added by one script.
+The sakura polish is very good, thank you. All your corrections stay. Its iPad test can be done first or together with this one.
 
 ## The owner's ten points come first (`Docs/REALISM.md`)
 **The report answers each one with yes or no, a number or a picture.**
 
-| # | Point | What changes now | How you check it |
+| # | Point | Here | How you check it |
 |---|---|---|---|
-| 1 | Instancing | 12 tree models replace 12, 2 new tufts | Count of different MeshIds before and after |
-| 2 | PBR materials | Pale stone bed in the basins | Close-up at a basin |
-| 3 | Weathering | Lawns with drifts of longer grass and flowers | Lawn beside a road |
-| 4 | Ambient occlusion | Contact shadows under all roadside trees, the old ones 1.3 times as wide | Trunk on a lawn, forest and lake |
-| 5 | Water refraction | Basins 1.5 deep instead of 3 | The bed is seen in the middle, too |
-| 6 | Caustics | Tiles of 5 instead of 8, fading towards shore and net edge | From above: no hard squares |
-| 7 | Subsurface scattering | Unchanged (`LakeLife`, attribute `Glow`) | **One picture with and one without `Glow`**, same place, towards the sun |
-| 8 | Wind | Unchanged | Crowns still move after the exchange |
-| 9 | Volumetric light | Sun shafts twice as strong, more spray | Shafts between the trees, spray at a fall |
-| 10 | Global illumination | Bounce light twice as strong; blossom follows the night light | Under a crown by day, a road at night |
+| 1 | Instancing | 8 bamboo models for 3,164 clumps, everything else from the kits | New MeshIds: at most 24 |
+| 2 | PBR materials | Bamboo stalks and leaves, stone walls, boulders | Close-up of stalks and wall |
+| 3 | Weathering | Old leaves on lanes and ground, mossy walls and rocks, dry yellow clumps, mud in hollows | Lane by day |
+| 4 | Ambient occlusion | Baked in the bamboo, contact shadows under the first rows | Foot of a clump |
+| 5 | Water refraction | Tea-house pond, about 1.5 deep, pale bed | Bed seen through the water |
+| 6 | Caustics | `LakeLife` finds the pond by itself | Moving light on the pond by day |
+| 7 | Subsurface scattering | Leaves let the light through: green light under them | Look up towards the sun |
+| 8 | Wind | `LakeLife` moves bamboo now, twice as far as cherry trees | Leaves near the camera after 4 s |
+| 9 | Volumetric light | `ForestLight` shafts between the clumps, thin mist | Lane towards the sun |
+| 10 | Global illumination | Green bounce light by day (`ForestLight`), lanterns at night | Same lane, day and night |
 
 ## Rules
-Only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; branch `map-v2`, pull first; `src/` untouched; don't publish before the iPad test. **Never at the same time as a car task, and don't serve `map-v2` with Rojo.** Ask whether the place was saved after Hanamori II; `TestSave` is off. Backup: `<date>_SakuraPolish_before.rbxm` (`City` and `ServerStorage.ForestKit`). Never delete `ForestKit_Old`, `ForestKit_Old2`, `SakuraPolish_Removed`, `SakuraPolish_Terrain_before`.
+Only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; branch `map-v2`, pull first; `src/` untouched; don't publish before the iPad test. **Never at the same time as a car task, and don't serve `map-v2` with Rojo.** Ask whether the place was saved after the polish; `TestSave` off while building. Backup: `<date>_Bamboo_before.rbxm` (`City`). Never delete `Bamboo_Terrain_before`, `Bamboo_Removed`.
 
-**Step 2 replaces about 8,000 tree models. Ask the person at the PC for a yes before it, once.** `BACK = true` in `SwapCrowns2.luau` brings the old trees back.
+## 1. Upload (same account as the other map uploads): 8 models, 9 pictures
+Branch `props` (fetch first), `Assets/Props/Bamboo/Export`, ids into the top of `Tools/ImportBambooKit.luau`:
+- `Bamboo_V3`, `V4`, `V5`, `V6`, each also `_LOD` (V1 and V2 aren't needed)
+- `Bamboo_Leaves`, `_Leaves_Dry`, `_Leaves_Normal`, `_Leaves_Rough`, `Bamboo_Stalk`, `_Stalk_Dry`, `_Stalk_Normal`, `_Stalk_Rough`, `Bamboo_Litter`
 
-## 1. Upload (same account as the other map uploads): 14 models, no pictures
-Branch `props` (fetch first), ids into the top of `Tools/ImportCrowns2.luau`:
-- `Assets/Props/Sakura_Cloud/Export`: 6 FBX, `Assets/Props/Sakura_Fractal/Export`: 6 FBX. **Same names as on 29 Dec, new content: upload them again, don't reuse the old ids.**
-- `Assets/Props/Meadow_Tuft/Export`: `Meadow_Tuft_V1.fbx`, `Meadow_Tuft_V2.fbx`
+## 2. Build
+1. `ImportBambooKit.luau` -> `ServerStorage.BambooKit` (9 models with the dry one).
+2. As text into `ServerStorage.MapV2Data`: `Data/bamboo_1.json` as StringValue **`Bamboo1`**, `bamboo_2.json` as **`Bamboo2`**, `bamboo_3.json` as **`Bamboo3`** (117,000 to 179,000 characters each).
+3. **First with `PLANTS = false`** at the top of `BuildBamboo.luau`: roads, ground, places. Drive checks 1 to 3. Then `PLANTS = true` and run again.
+4. New text for `LakeLife` and `ForestLight` in `ReplicatedStorage.MapV2Client`.
 
-## 2. Run in edit mode, in this order
-1. `ImportCrowns2.luau`: new trees and tufts into `ForestKit`, the trees of 29 Dec into `ForestKit_Old2` (36 models).
-2. `SwapCrowns2.luau`: every cherry tree in place. New: a tree that was widened (up to 1.6 times) also gets a higher crown, so the twigs are no longer pulled into long smears.
-3. `SakuraPolish.luau` -> `City.SakuraPolish`. My dry run for Hanamori II alone: 14 trees at the lookout put aside, 8 made smaller, 239 columns of the basins raised, all eight 1.4 to 1.5 deep, 380 tufts. On the whole map up to 2,200 tufts.
-4. Scripts for the players' screens in `ReplicatedStorage.MapV2Client`: new text for **`LakeLife`** and **`ForestLight`**, and the new **`BlossomNight`** (Script, `RunContext` Client).
+**What it makes:** 19 lanes, 14,500 long, 28 wide (two of them 32), between `market_st`, `bamboo_lane`, `kn_1` and Kirigaoka's `kg_000`. One surface of 2,860 triangles, 20 mouths. Every corner on an old road takes that road's real height. Where a lane is cut into the slope it has a mossy stone wall, else a low bamboo fence; an invisible wall 9 high stands everywhere. The grey rails of `bamboo_lane` become the same fence, originals of cut rails in `Bamboo_Removed`. Shrine with red gates (-20, -2592), tea house with pond (-425, -2250), hidden car meet (545, -2208), night stalls (-430, -1722), old well (1005, -1848).
 
-**Look at the reports first.** A basin "DRY", fewer than 5,000 trees exchanged, or no trees put aside at the lookout: don't delete anything, tell me.
+My dry run: 100 corners on old roads (3 without), at most 0.18 off the plan, 57 rails opened, 134 of Bamboo Lane now fence, 135,000 columns of ground, at most 23 up and 23 down, pond 1.5 deep, 2,165 pieces of fence, 501 of stone wall, 248 steps, 177 lanterns, 170 rocks, 3,161 of 3,164 clumps (1,399 pairs), nothing in the way, nothing missing.
+
+**Look at the report first.** More than 10 corners without a road, more than 2 off the plan, a pond "DRY", something "in the way on the lanes", or many clumps where "something stands": don't delete anything old, tell me.
 
 ## Checks (only these)
-1. **Crowns close up by day**, same places as `2026-12-30_hanamori-2/03` and `/17` and one widened tree on the Hanamori highway: are the bright streaks and smears gone or fewer? Pictures beside the old ones.
-2. **Lanes:** nothing lower than 14 over a coloured road (the report of `SwapCrowns2` says it); drive 1 minute through the forest with Kaze.
-3. **Night**, same place as `2026-12-30_hanamori-2/04`: crowns softly pink-white, neither violet nor glaring. Too dark or still violet: change the attribute `Night` of `BlossomNight` while playing, then write the value into the script and tell me. Also run the clock from 17 to 20: no visible jumps, no stutter while the colours change.
-4. **Lookout:** view over the blossom from its south edge, day and night. If a tree still stands in it, tell me which.
-5. **Basins** from above and from the side: bed visible, no hard squares, falls still end at the water, no water beside a rim. The lake and the pond, too: the net fades out softly.
-6. **Lawns:** tufts stand on the grass, none on a road, path or stairs, none floating. Honest words on how they look: too many, too few, too large?
-7. **Lanterns** round, light at night, rings in place.
-8. **Frame rate, Studio in front,** level 21 and 3, before and after at the same places: lowest bend (4200, -1400), lookout, highway (4445, -1700), lake shore road, Hanamori forest. Below 50 at level 3: first `TUFTS_MOST` 2200 -> 1200, then the caustics tiles in `LakeLife` 120 / 40 -> 70 / 24, then shafts.
-9. Open from before, on foot: the trails to the glade and round the pond.
+1. **Drive without bamboo, Kaze at 40:** both long lanes in the south (z about -1930 and -1800) and in the north (-2350 and -2480), then the short ones between them. Jolt below 1.5, no gap or step between triangles, no ground through the surface. **Steepest places** (up to 19 %): (-194, -2243), (960, -2080), (-611, -2028), (-87, -2129), (369, -2079): up from standing still, down at 40.
+2. **All 20 mouths at 30,** in and out: jolt below 1.5, no old rail left in the way, no hole beside the edge. Kirigaoka: (1374, -1915) and (1374, -2346); no lamp of Kirigaoka stands in the mouth.
+3. **Walls:** the car can't leave a lane, doesn't get stuck at a fence, stone wall or bollard, can turn round in the car meet.
+4. **Bamboo:** closes over the lanes, nothing lower than 14 over a lane, no clump on a road, none through the expressway's deck (x 590 to 790) or a pillar. Feet in the ground.
+5. **On foot:** all eight stairs, from road to road. No step too high; through the gates up to the shrine.
+6. **Places, day and night:** hall and tea house stand level and face south, stalls face the road, lanterns lit at night. Honest words.
+7. **Dealership D03** (-295, -2048): entrance and ground unchanged. **Mini map** shows the lanes.
+8. **Look:** one lane by day and by night, a sunken lane with stone walls, the car meet, the shrine, the whole slope from the air and from the expressway. Is it a wall of bamboo, or do you see through it?
+9. **Frame rate, Studio in front,** level 21 and 3: lane at (40, -2345), car meet, Bamboo Lane at (300, -2190), from the expressway at (680, -2200). My count: at most 0.8 million triangles of bamboo. Below 50 at level 3: first `SwapAt` 170 -> 120, then `CastShadow` of `Leaves` in `Near` off, then the inner limit 380 -> 280.
 10. If you correct something, correct it in the script and tell me what.
 
 ## Finish
-The owner's friend saves. Then the **iPad test**: `TestSave = true` in the open place only, check `DataService.TestSave` in a playtest, publish only CarGame_MapV2, close old servers; one drive through all four regions by day and by night, stop at the lookout and at a basin. Afterwards `TestSave` off, save, don't publish. If somebody sees his own money or cars: stop.
-Pictures in `Assets/Previews/<date>_sakura-polish/`, best as before/after from the same spot. Log, one line in `MAP_WORKFLOW.md`, commit, push. Report with the table of the ten points.
+The owner's friend saves. Then the **iPad test**: `TestSave = true` in the open place only, check `DataService.TestSave` in a playtest, publish only CarGame_MapV2, close old servers; from Kirigaoka through the lanes to `market_st` and back, car meet, shrine on foot, once by night. Afterwards `TestSave` off, save, don't publish. If somebody sees his own money or cars: stop.
+Pictures in `Assets/Previews/<date>_bamboo/`. Log, one line in `MAP_WORKFLOW.md`, commit, push. Report with the table of the ten points.
