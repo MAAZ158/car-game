@@ -1,34 +1,39 @@
-Task: cars-fujin-shiden
-Branch: cars-in-game (exists on origin)
+Task: driving-1
+Branch: driving (exists on origin)
 Status: READY
 
-# Two new cars: Fujin (Super) and Shiden (Hyper)
+# New handling and drifting: check it in Studio, then let the owner drive
 
-Same path as `cars-super`. Work only in CarGame_MapV2 (place 101347881120570), never the normal place. Publish nothing.
-
-The code is already on this branch, compiled but not run in Studio: two catalog entries (Shiden replaces the Aurex Zenith, the last box car), their seats (`SEAT_X`), and `HideHats`. The Shiden's roof is about 0.4 lower than any other car's: the head fits, a hat can't, so `DriverPoseController` hides hats and shoulder and back accessories while someone drives it. Hair stays.
+The code is on the branch (made from `cars-in-game`), compiled and simulated, never run in Studio. The owner's words: the steering is terrible, the car and its wheels must follow the key at once, Shift must drift properly, and after releasing drift the car must not hang sideways without catching speed. `PROGRESS.md` top entry and the header of `DriftController.luau` say how it works. Work only in CarGame_MapV2 (place 101347881120570), never the normal place.
 
 ## Steps
-1. Ask whether the map work (Midtown) is finished and saved, and don't start while it is running. Pull, serve this branch with Rojo (CLAUDE.md, "Rojo"), check that `CarCatalog` in the place has `Shiden`. Back up `ReplicatedStorage.CarModels` and `ServerStorage.CarMeshes` as `.rbxm`.
-2. `git fetch origin cars`, then extract to a temp folder outside the repo; don't commit it:
-   `git archive -o <temp>/cars.tar origin/cars Assets/Cars/Fujin/Export Assets/Cars/Shiden/Export`
-3. Upload as before, same owner, game names only: per car the FBX as a Model and its 4 `*_Overlay.png` as Decals (image id, not decal id). Not `Trim_Color.png`. Ids into `tools/CarAssets.luau` under `Fujin` and `Shiden`.
-4. Run `ImportCar` for both, then `BuildCars` with `Only = "Fujin,Shiden"`. Remove the `AurexZenith` template. A failed check: fix the cause in the tool, never loosen the check.
+1. Ask whether the map work is finished and saved; don't start while it runs. Pull, serve this branch with Rojo (CLAUDE.md, "Rojo"). Check that `HandlingLogic` is in the place and `StarterPlayer.EnableMouseLockOption` is false.
+2. **Read A-Chassis's own source** (`ServerStorage.ChassisSource`, `Drive` script) and answer:
+   - Does it read `SteerSpeed`, `ReturnSpeed` and `MinSteer` from the Tune table on every tick? If it copies them once, the values set in `DriftController.startSession` come too late: then set them in `patchTune` in `tools/BuildCars.luau` instead (0.25, 0.3, 40; the replaced lines are there) and rebuild all cars, backup first.
+   - Is there a stability control (ESC) or traction control that brakes or cuts power while the car slides on purpose? If so, make it stand down while `session.handling.mode` is not `"grip"`, the smallest way that works. Say what you did.
+   - Is `Values.SteerC` -1..1 at every speed? Touch screens use it.
+3. Solo playtest, `TestSave = true` set locally and never committed. **Real keys**, level road, cars Kaze RS, Kuro Ryu, Shiden. Log per physics step: mode, turn rate, slip, speed (`DriftController._State()`), and the angle of a front wheel.
 
-## Test (solo playtest only)
-`Config.Dealership.TestSave = true`, set locally and never committed.
-- Both cars: spawn, drive, steer, brake; nothing floats, no grey part; a Body colour changes body and doors and leaves glass and trim alone; lamps glow at night. The frame of the rear window (`Tailgate`) stays black in every colour: intended.
-- Driver in the Shiden: head and hair under the roof and inside the side windows, no hat visible, no leg or shoe below the car. If the head doesn't fit, tune only this car (`SEAT_X`, or its own seat depth), at most 2 rounds.
-- After getting out of the Shiden the hat is back. In the Fujin the hat stays visible and inside.
-- Road edge in Ginmon: both cars once, not stuck.
-- The test save holds 18 different cars, no Aurex Zenith.
+| Test | Target |
+|---|---|
+| W + D at 50, 100 and top speed | Turn rate at 90 % within 0.2 s of the key, straight within 0.25 s of letting go; front wheels at their lock within 0.12 s |
+| W + D from standstill, and S + D backwards | Drives off, no jam, reversing turns the right way |
+| W + Shift + D for 2 s at 50 and 100 | Slip over 15 degrees within 0.35 s, steady at 35 to 50, no spin, boost after 1 s |
+| Release Shift, keep W, no steering | Slip under 5 degrees within 0.6 s; lowest speed in the next 2 s at least 90 % of the speed at release |
+| Drift right, then hold A | Swaps to a left drift within 0.8 s, no spin |
+| Shift pressed before the turn, and tapped 10 times quickly | Reacts every time, camera never locks |
+| Full lock at top speed; a 13 % slope; over a crest | No flip, no wobble, no pull in the air |
+| Into a wall at 60; two-player T-bone at 60 | It stays a crash, not steered away |
+| **Ram check:** biggest flat change of velocity within 0.1 s while turning, drifting and leaving a drift | Under 9.5. ChaseService takes 10 for a ram. If higher: lower `ExitForce`, then `ExitAccel`, then `DriftForce` |
+| Phone simulator: steer and DRIFT button | Same behaviour |
 
-Don't repeat rams, 2 players, cost or any test on the older cars.
+4. A target missed: tune only `Config.Handling`, at most 3 rounds. If it wobbles left and right, lower `TurnSnap` first. A plain bug in the code: fix it. If a target still fails, stop and report the numbers.
+5. Run `TestDriftLogic` and `CarImpact.Check()`.
+6. Then ask your user whether to publish CarGame_MapV2 with the test save on, so that the owner can drive online. Only on his yes: check `DataService.TestSave` in a playtest, publish only that place, close its old servers. Afterwards `TestSave` off again.
 
 ## Limits
-- Don't touch doors, brake/reverse lights or patch notes: later tasks.
-- Stop and report when an upload is refused, or after 2 failed tries on the same problem.
-- At most 5 pictures in `Assets/Previews/<date>_cars-fujin-shiden/`: each car front 3/4 by day, both from behind at night, the Shiden's driver from the side and from the front.
+- Don't change car stats (the owner is sending new speeds and accelerations), crashes, lights, sounds or the map.
+- Don't merge. Stop after 40 minutes with what you have.
 
-## Reply
-One line per test, anything that looks wrong next to the previews on `origin/cars`, the commit hash. Add the entry to `PROGRESS.md`. `TestSave` off again. Remind the owner to save the place, not publish.
+## Report
+The table with measured numbers per car, the answers from step 2, every value or line you changed.
