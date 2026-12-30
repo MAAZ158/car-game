@@ -4,6 +4,7 @@
 --   roof    = highest point above the DriveSeat                  length = collision length
 --   head    = inside of the roof over the driver's head (open car: the windscreen's top edge)
 --   body    = size of Body_Paint                                 hinges = pivots of the doors and the tailgate
+--   open    = nothing at all over the driver, not even the windscreen's edge: hats stay on
 return {
 	KazeRS = { folder = "Kaze_RS_Meshy", fbx = "KazeRS_Meshy.fbx", parts = 44, roof = 4.043, head = 3.922, length = 16.5,
 		body = Vector3.new(7.153, 4.506, 16.502),
@@ -95,4 +96,14 @@ return {
 		paint = Color3.fromRGB(92, 40, 170), rim = Color3.fromRGB(173, 173, 177), seats = Color3.fromRGB(44, 44, 47),
 		disc = Color3.fromRGB(63, 63, 66), caliper = Color3.fromRGB(63, 63, 66),
 		hinges = { Door_FL = Vector3.new(-3.393, 0.893, -3.018), Door_FR = Vector3.new(3.393, 0.893, -3.018), Tailgate = Vector3.new(0, 2.375, 2.661) } },
+	Puroton = { folder = "Puroton", fbx = "Puroton.fbx", parts = 37, roof = 2.827, head = 2.58, length = 16.2, open = true,
+		body = Vector3.new(7.048, 3.658, 16.682),
+		paint = Color3.fromRGB(199, 201, 204), rim = Color3.fromRGB(231, 231, 234), seats = Color3.fromRGB(44, 44, 47),
+		disc = Color3.fromRGB(39, 39, 41), caliper = Color3.fromRGB(179, 225, 39),
+		hinges = { Door_FL = Vector3.new(-3.339, 0.714, -3.018), Door_FR = Vector3.new(3.339, 0.714, -3.018), Tailgate = Vector3.new(0, 2.375, 2.2) } },
+	RengokuV12 = { folder = "Rengoku_V12", fbx = "Rengoku_V12.fbx", parts = 38, roof = 2.759, head = 2.709, length = 15.8,
+		body = Vector3.new(7.111, 3.627, 16.675),
+		paint = Color3.fromRGB(230, 92, 13), rim = Color3.fromRGB(170, 170, 173), seats = Color3.fromRGB(44, 44, 47),
+		disc = Color3.fromRGB(63, 63, 66), caliper = Color3.fromRGB(63, 63, 66),
+		hinges = { Door_FL = Vector3.new(-3.411, 0.893, -3.518), Door_FR = Vector3.new(3.411, 0.893, -3.518), Tailgate = Vector3.new(0, 2.557, 2.571) } },
 }
