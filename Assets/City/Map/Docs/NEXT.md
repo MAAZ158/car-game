@@ -1,33 +1,46 @@
-# NEXT: Sakura S2, step 2: forest, roads, rocks and reeds of Lake Sakuya. About 45 minutes, half of it uploads
+# NEXT: Sakura S2, step 3: island, shore path, lawn, boats, pagoda of Lake Sakuya. About 45 minutes
 
-Written by the owner's map Claude, 30 Dec 2026. Step 1 is excellent: the rock bank, the river mouth and the bed all stay as you made them. You were right about the south-east: my data took the wrong ground there. So trees now stand on the ground that is really there, and none on a rock face. Covers points **1 instancing, 2 PBR, 3 weathering, 4 ambient occlusion** of `Docs/REALISM.md`. Plan: `Assets/Previews/2026-12-29_lake-plan/` (island, lawn, boats and shore path are step 3).
+**First finish step 2:** place saved, phone test done, `TestSave` off again, saved, not published. Was the phone test bad, stop and tell the owner.
+
+Step 2 is excellent and all your corrections stay: voxel channels, tree feet, bridge deck, circles. `BuildLakeShore.luau` now also writes the ground only by channels. The crown sheets and the thin white streaks are a fault of my tree models; new crowns come in the polish step after this one, nothing for you to do.
+
+Written by the owner's map Claude, 30 Dec 2026. Covers points **6 caustics, 7 subsurface scattering, 8 wind** of `Docs/REALISM.md`; the boat also 2, 3, 4. Plan: `Assets/Previews/2026-12-29_lake-plan/` (`Lake_map`, `Lake_island`); boat and light picture: `Assets/Previews/2026-12-30_lake-shore-models/`.
 
 ## Rules
-Only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; branch `map-v2`, pull first; `src/` untouched; don't publish before the phone test. **Never at the same time as a car task, and don't serve `map-v2` with Rojo.** First ask whether the place was saved after step 1, and check that `TestSave` is off. Backup: `2026-12-30_S2b_before.rbxm` (`City`). Never delete `Lake_Terrain_before`, `LakeForest_Terrain_before`, `LakeForest_Removed`.
+Only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; branch `map-v2`, pull first; `src/` untouched; don't publish before the phone test. **Never at the same time as a car task, and don't serve `map-v2` with Rojo.** Ask whether the place was saved after step 2; `TestSave` is off. Backup: `<date>_S2c_before.rbxm` (`City`). Never delete `Lake_Terrain_before`, `LakeForest_Terrain_before`, `LakeForest_Removed`, `LakeShore_Terrain_before`, `LakeShore_Removed`.
 
 ## 1. Uploads (same account as the other map uploads)
-Branch `props` (fetch first), `Assets/Props/<Name>/Export/`. Ids into `Tools/ImportForestKit.luau`.
-- **3 pictures:** `Shore_Rocks`: `Shore_Rock`, `Shore_Rock_Normal`, `Shore_Rock_Rough` (as `Rock_Body...`).
-- **12 models:** `Sakura_Fractal_V1`, `_V2`, `_V3`, each also `_LOD`; `Shore_Rocks_V1` to `_V3`; `Shore_Reeds_V1`, `_V2`; `Water_Lilies`.
-- Not needed: bark and blossom pictures (up already, same files) and the palette pictures of reeds and lilies (plain colours in the script).
+Branch `props` (fetch first). Ids into `Tools/ImportLakeKit.luau`.
+- **4 pictures:** `Rowing_Boat/Export`: `Rowing_Boat`, `Rowing_Boat_Normal`, `Rowing_Boat_Rough`; `Lake_Light/Export/Caustics.png`.
+- **1 model:** `Rowing_Boat/Export/Rowing_Boat.fbx`.
+
+Everything else is in the kits already (tea house, red bridge, lantern, benches, carts, pagoda).
 
 ## 2. Build
-1. `Tools/ImportForestKit.luau`: nothing may be left under "without id". Look at one of each: upright, foot at 0, leaves cut out, rocks with moss above and a dark foot below.
-2. `Data/lake_forest.json` (159,374 characters) as text into `ServerStorage.MapV2Data` as the StringValue **`LakeForest`**.
-3. `Tools/BuildLakeForest.luau` -> `City.LakeForest`. In my dry run: 2,824 of 2,827 trees, 379 near/far pairs, about 21,000 columns with petals, 146 rocks, 76 reeds, 59 lilies, 307 bushes, 97 lanterns, nothing missing; rails and road pieces will differ. It is built from your corrected `BuildForest.luau`.
-4. `TagFarHide.luau` now leaves this forest alone too; no run needed. No new client script.
+1. `Tools/ImportLakeKit.luau`.
+2. `Data/lake_shore.json` (about 8,700 characters) as text into `ServerStorage.MapV2Data` as the StringValue **`LakeShore`**.
+3. `Tools/BuildLakeShore.luau` -> `City.LakeShore`. My dry run: 70 steps, 12 gates, 9 benches, 43 lanterns, 26 blankets, 5 boats (4 afloat), 4 openings, nothing missing, no "NOT open", no "aground". Rails, chains and trees that move away lie in `LakeShore_Removed`; a rerun puts them back first. After a rerun of `BuildLakeForest` run this one again.
+4. `Tools/LakeLife.client.luau` as a Script with RunContext Client into `ReplicatedStorage.MapV2Client`.
+5. `TagFarHide.luau` leaves this folder alone too; no run needed.
+
+## 3. Light on the lake bed: try it first
+Roblox may hide see-through things that are seen through water. In a playtest stand at (-2700, -1935) by day, level 21, and look at the shallow water beside the jetty:
+- A moving net of light on the ground: good, keep `CausticsOn = "Bed"`.
+- Nothing: set the script's attribute `CausticsOn` to `"Water"` (it then lies just above the surface). Tell me which one it is, with a picture.
+- The net breaks at the edges of its 8 x 8 tiles: set `SignU` or `SignV` to -1.
+- It looks like paint, or flickers at level 3: `Caustics = false`, and tell me.
 
 ## Checks (only these)
-1. **Look, day and night:** the lake road from (-2934, -1690) towards (-3078, -1737); the lake from the south shore; from above. Does it read as one natural wood? Report honestly what looks artificial, with a picture.
-2. **Trees at the water** (`Sakura_Fractal_V2`) lean **out over the lake**. If they lean inland, add 180 to their turn in the script (kind 7) and tell me.
-3. **Lanes:** nothing lower than 14; how many trees turned or stepped back. More than 60 stepped back: tell me before you go on.
-4. **Circles** at (-2375, -1187) with the stone lantern and (-3998, -3072) with the pine: two rounds each at 40, jolt below 1; no black pad, no ditch at the edge.
-5. **Roads:** `lake_loop`, `lake_loop_2`, `lake_link`, `torii_lane`, `hz_w1` to `hz_w3`, `hz_s1`, `hanazono_rd` have chains and the warm colour; no grey rail between chains at the mouths; where the clean look ends (other roads, edge of the region) it ends tidily. Dealership D01 at (-3172, -1269) is free and visible from the road.
-6. **Shore:** rocks sit in the ground, reeds stand in the shallows, lilies float. Sand and mud now have ragged edges.
-7. **Drive with Kaze** at 60: the lake road once round, `lake_link`, `hz_w3`: jolt below 2.
-8. **Frame rate, Studio in front,** level 21 and 3, by day: (-3400, -1800), on the lake road, and from the south shore looking north; on the lake road also by night. Below 50 at level 3: first the inner limit (520 -> 420), then the first rows (900 -> 700), then `SwapAt`.
+1. **Car park:** drive in from the lake road at (-2672, -1687) at 25 and out again: jolt below 1.5, no step, no rail left in the way. A car can't get past the stone posts onto the lawn, nor through the three openings for people at (-3453, -2105), (-3511, -2121), (-2302, -2760).
+2. **Walk:** car park, lawn, shore path to the jetty, red bridge, tea house; west along the path over the little brook bridge to its end; the steps with the red gates from the lake road down; the way up to the pagoda. Nowhere stuck, nothing floating or sunk in. The path ends at a bench near (-2150, -1957) on purpose, before your rock bank.
+3. **Look, day and night:** from the lawn over the lake to the island; the gates from below; the pagoda from the lake road (its ground was levelled: no hard edge?). Do the paths look like trodden earth or like paint?
+4. **Trees** near the pagoda, tea house and car park: feet still in the ground, none cut by a building.
+5. **Boats:** four afloat, no water inside, front and back the right way round, one lies on the shore.
+6. **Wind:** crowns near the camera move a little, about a third of a stud at the top; the branches don't come off the trunk; reeds and boats too. Too much or too little: the last number in `entry(...)` in `LakeLife`. Also look at the Hanamori highway: the same trees move there.
+7. **Glow:** under the trees by day, look towards the sun and away from it. Pink spots on the road or on cars: halve `Brightness`.
+8. **Frame rate, Studio in front,** level 21 and 3, by day: on the lawn looking north, on the jetty, on the lake road; on the lawn also by night. Each once with `Wind`, `Glow` and `Caustics` on, and once with all three off (attributes of the script), so that we know their price. Below 50 at level 3: first `TILES`, then `TREES`, then `LIGHTS`.
 9. If you correct something, correct it in the script and tell me what.
 
 ## Finish
-The owner or his friend saves. Then the **phone test**: `TestSave = true` in the open place only, check `DataService.TestSave` in a playtest, publish only CarGame_MapV2, close old servers; drive once round the lake and look over the water: smooth, water clear or solid, trees popping up? Afterwards `TestSave` off, save, don't publish. If somebody sees his own money or cars: stop.
-Pictures in `Assets/Previews/2026-12-30_lake-forest/`: lake road by day and night, south shore, trees over the water close up, rocks and reeds close up, both circles, from above. Log, one line in `MAP_WORKFLOW.md`, commit, push. Report.
+The owner or his friend saves. Then the **phone test**: `TestSave = true` in the open place only, check `DataService.TestSave` in a playtest, publish only CarGame_MapV2, close old servers; park at the lake, walk to the tea house, stand under the trees: smooth? do trees and water move? Afterwards `TestSave` off, save, don't publish. If somebody sees his own money or cars: stop.
+Pictures in `Assets/Previews/<date>_lake-shore/`: lawn and island by day and night, bridge and tea house close up, gates, pagoda, jetty with boats, light on the bed, car park from above. Log, one line in `MAP_WORKFLOW.md`, commit, push. Report.

@@ -199,6 +199,14 @@ if not store:FindFirstChild("LakeShore_Terrain_before") then
 	end
 	keep.Name, keep.Parent = "LakeShore_Terrain_before", store
 end
+-- Always by channels: at the shore ground and water share a cell, and ReadVoxels/WriteVoxels would lose the water there
+local function read(region)
+	local vox = terrain:ReadVoxelChannels(region, 4, { "SolidMaterial", "SolidOccupancy", "LiquidOccupancy" })
+	return vox.SolidMaterial, vox.SolidOccupancy, vox.LiquidOccupancy
+end
+local function write(region, mats, occ, liquid)
+	terrain:WriteVoxelChannels(region, 4, { SolidMaterial = mats, SolidOccupancy = occ, LiquidOccupancy = liquid })
+end
 local tops = {}
 local function level(q) -- { name, x, z, half width, half depth, edge }: flat inside, back to the old ground over the edge. Returns the height
 	local X, Z, hx, hz, edge = q[2], q[3], q[4], q[5], q[6]
@@ -231,19 +239,22 @@ local function level(q) -- { name, x, z, half width, half depth, edge }: flat in
 		c[6] = c[5]
 	end
 	for _ = 1, 5 do
-		local mats, occ = terrain:ReadVoxels(region, 4)
+		local mats, occ, liquid = read(region)
 		for _, c in cols do
 			for iy = 1, 16 do
 				local o = math.clamp((c[6] - low - (iy - 1) * 4) / 4, 0, 1)
 				occ[c[1]][iy][c[2]] = o
 				if o == 0 then
 					mats[c[1]][iy][c[2]] = M.Air
-				elseif mats[c[1]][iy][c[2]] == M.Air or mats[c[1]][iy][c[2]] == M.Water then
+				elseif mats[c[1]][iy][c[2]] == M.Air or mats[c[1]][iy][c[2]] == M.Grass then -- Grass grows blades, which would stand through the slabs
 					mats[c[1]][iy][c[2]] = M.LeafyGrass
+				end
+				if o == 1 then
+					liquid[c[1]][iy][c[2]] = 0
 				end
 			end
 		end
-		terrain:WriteVoxels(region, 4, mats, occ)
+		write(region, mats, occ, liquid)
 		task.wait(0.5) -- raycasts see changed ground only some frames later
 		for _, c in cols do
 			c[6] += math.clamp((c[5] - bed(c[3], c[4])) * 0.8, -2, 2)
@@ -405,7 +416,7 @@ do
 		tiles[k] = tiles[k] or { c[1] // 32, c[2] // 32, {} }
 		table.insert(tiles[k][3], c)
 	end
-	local KEEP = { [M.Water] = true, [M.Rock] = true, [M.Air] = true }
+	local KEEP = { [M.Rock] = true, [M.Air] = true }
 	for _, t in tiles do
 		local a, b = math.huge, -math.huge
 		for _, c in t[3] do
@@ -414,12 +425,12 @@ do
 		end
 		local low, n = math.floor((a - 12) / 4) * 4, math.ceil((b - a + 28) / 4)
 		local region = Region3.new(V3(t[1] * 128, low, t[2] * 128), V3(t[1] * 128 + 128, low + n * 4, t[2] * 128 + 128))
-		local mats, occ = terrain:ReadVoxels(region, 4)
+		local mats, occ, liquid = read(region)
 		for _, c in t[3] do
 			local ix, iz, depth = c[1] % 32 + 1, c[2] % 32 + 1, 0
 			for iy = n, 1, -1 do
 				local m = mats[ix][iy][iz]
-				if m == M.Water then
+				if liquid[ix][iy][iz] > 0 then
 					break
 				elseif m ~= M.Air and occ[ix][iy][iz] > 0 then
 					if not KEEP[m] then
@@ -433,7 +444,7 @@ do
 				end
 			end
 		end
-		terrain:WriteVoxels(region, 4, mats, occ)
+		write(region, mats, occ, liquid)
 	end
 	task.wait(0.5)
 end
