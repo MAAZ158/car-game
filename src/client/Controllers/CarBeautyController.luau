@@ -2,7 +2,8 @@
 -- Assets/Look/KEYWORDS.md: emissive bloom, real-time reflections). Roblox has no true reflections on paint, but glossy
 -- paint does show lamps, so lamps are what this brings:
 --   passing  at night lamps stand along your way, fixed in the world: their highlights slide over the body as you drive by
---   studio   at night a warm lamp in front and a teal one behind the slow or parked car nearest to you draw its shape
+--   studio   at night two teal lamps stand behind the nearest car as you see it, a warm one on your side: light that grazes
+--            the body towards the eye draws a bright edge even on black paint. They move with your view.
 --   beams    soft headlight shafts and a glow around lit headlamps, seen from the front
 --   boost    flames and a warm light at the back of your own car during the drift boost
 --   camera   sit still for IDLE s: the camera circles your car slowly, blurred background. Any input ends it at once
@@ -26,8 +27,9 @@ local FLAT = Vector3.new(1, 0, 1)
 local WARM, TEAL = rgb(255, 214, 165), rgb(110, 205, 225)
 
 -- [TUNE] studs, seconds, brightness. PASS_TIME keeps the lamps at least that long apart at any speed: never a flicker.
-local PASS_GAP, PASS_TIME, PASS_SIDE, PASS_HEIGHT, PASS_RANGE, PASS_LIGHT = 42, 0.65, 7, 8.5, 24, 1.6
-local STUDIO_RANGE, STUDIO_KEY, STUDIO_RIM, STUDIO_SPEED = 45, 0.7, 1.2, 25
+local PASS_GAP, PASS_TIME, PASS_SIDE, PASS_HEIGHT, PASS_RANGE, PASS_LIGHT = 42, 0.65, 7, 8.5, 24, 1.1
+-- STUDIO_DRIVE: share of the studio light that stays at speed. STUDIO_DARK: how much more a black car gets than a white one.
+local STUDIO_RANGE, STUDIO_KEY, STUDIO_RIM, STUDIO_SPEED, STUDIO_DRIVE, STUDIO_DARK = 45, 0.7, 1.5, 60, 0.45, 1
 local BEAM_CARS, BEAM_RANGE, BEAM_LENGTH, BEAM_CLEAR, GLOW_SIZE = 4, 200, 20, 0.86, 2.4
 local IDLE, ORBIT_TIME, ORBIT_RADIUS, ORBIT_FOV = 8, 48, 17, 40
 local EXHAUST = {} :: { [string]: Vector3 } -- CarId -> right-hand exhaust from the DriveSeat; else from the body's size
@@ -88,29 +90,52 @@ end
 
 -- Studio lamps -------------------------------------------------------------------------------------------------------
 local keyAt: Attachment, keyLight: PointLight = nil :: any, nil :: any
-local rimAt: Attachment, rimLight: PointLight = nil :: any, nil :: any
-local studio, studioCar = 0, nil :: BasePart?
+local rims: { { at: Attachment, light: PointLight } } = {}
+local studio, studioCar, studioView = 0, nil :: BasePart?, nil :: Vector3?
 
-local function updateStudio(nearest: BasePart?, night: boolean, dt: number)
+-- 1 for a white car, up to 1 + STUDIO_DARK for a black one
+local function paintGain(car: BasePart): number
+	local model = car:FindFirstAncestorOfClass("Model")
+	local body = model and model:FindFirstChild("Body")
+	local paint = body and body:FindFirstChild("Body_Paint")
+	local c = if paint and paint:IsA("BasePart") then paint.Color else Color3.new(0.5, 0.5, 0.5)
+	return 1 + STUDIO_DARK * (1 - (0.3 * c.R + 0.59 * c.G + 0.11 * c.B))
+end
+
+local function updateStudio(nearest: BasePart?, night: boolean, dt: number, camera: Camera)
 	local wanted = 0
 	if nearest and nearest == studioCar and night then
-		wanted = 1 - math.clamp((nearest.AssemblyLinearVelocity * FLAT).Magnitude / STUDIO_SPEED, 0, 1)
+		local speed = math.clamp((nearest.AssemblyLinearVelocity * FLAT).Magnitude / STUDIO_SPEED, 0, 1)
+		wanted = 1 - (1 - STUDIO_DRIVE) * speed
 	end
 	studio += (wanted - studio) * math.min(1, dt * 3)
 	if studio < 0.03 then
-		studioCar = nearest -- changes cars only while dark
+		studioCar, studioView = nearest, nil -- changes cars only while dark
 	end
 	local car = studioCar
 	if not car or not car.Parent then
 		studio, studioCar = 0, nil
 		show(keyLight, 0)
-		show(rimLight, 0)
+		for _, r in rims do
+			show(r.light, 0)
+		end
 		return
 	end
-	keyAt.WorldPosition = car.CFrame:PointToWorldSpace(Vector3.new(7, 6, -10))
-	rimAt.WorldPosition = car.CFrame:PointToWorldSpace(Vector3.new(-7, 6.5, 10))
-	show(keyLight, STUDIO_KEY * studio)
-	show(rimLight, STUDIO_RIM * studio)
+	-- From the camera to the car, level; follows a turning view softly
+	local view = (car.Position - camera.CFrame.Position) * FLAT
+	view = if view.Magnitude > 1 then view.Unit else car.CFrame.LookVector
+	local old = studioView or view
+	local mixed = old:Lerp(view, math.min(1, dt * 5))
+	view = if mixed.Magnitude > 0.1 then mixed.Unit else view
+	studioView = view
+	local across = view:Cross(Vector3.yAxis)
+	local gain = paintGain(car) * studio
+	for i, r in rims do
+		r.at.WorldPosition = car.Position + view * 11 + across * (if i == 1 then -8 else 8) + Vector3.new(0, 6, 0)
+		show(r.light, STUDIO_RIM * gain)
+	end
+	keyAt.WorldPosition = car.Position - view * 9 + across * 7 + Vector3.new(0, 7, 0)
+	show(keyLight, STUDIO_KEY * gain)
 end
 
 -- Headlight beams ----------------------------------------------------------------------------------------------------
@@ -378,7 +403,7 @@ local function update(dt: number)
 	local low = Settings.Get("LowEffects") == true
 	local night = workspace:GetAttribute("IsNight") == true and not low
 	updatePassing(minePrimary, night)
-	updateStudio(if near[1] and near[1].d < STUDIO_RANGE then near[1].primary else nil, night, dt)
+	updateStudio(if near[1] and near[1].d < STUDIO_RANGE then near[1].primary else nil, night, dt, camera)
 	updateHeads(if low then {} else near, camera)
 	updateBoost(if low then nil else mine, minePrimary)
 	updateCamera(mine, minePrimary, camera)
@@ -390,8 +415,12 @@ function CarBeautyController.Start()
 		passing[i] = { at = at, light = light, placed = false, reach = PASS_GAP }
 	end
 	keyAt, keyLight = lamp("StudioKey", 18)
-	rimAt, rimLight = lamp("StudioRim", 18)
-	keyLight.Color, rimLight.Color = WARM, TEAL
+	keyLight.Color = WARM
+	for i = 1, 2 do
+		local at, light = lamp("StudioRim" .. i, 20)
+		light.Color = TEAL
+		rims[i] = { at = at, light = light }
+	end
 	blur = Instance.new("DepthOfFieldEffect")
 	blur.Name = "ShowcaseBlur"
 	blur.InFocusRadius, blur.NearIntensity, blur.FarIntensity, blur.Enabled = 14, 0, 0.45, false
