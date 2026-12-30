@@ -222,7 +222,7 @@ for ix = 1, nx do
 			local now = land(x, z)
 			if now then
 				local top = on(x, z).Y
-				local want = if d < -3 then top - 1.8 elseif d < -1 then top - 1.3 elseif d < 0.5 then top - 0.95 elseif d < 2 then top - 0.6 else top - 0.12
+				local want = if d < -3 then top - 1.3 elseif d < -0.5 then top - 0.6 elseif d < 1.5 then top - 0.35 else top - 0.12
 				if d > 10 then
 					local k = (d - 10) / 20
 					k = k * k * (3 - 2 * k)
@@ -253,21 +253,29 @@ end
 for _, c in cols do -- what lies on top
 	c[9] = if c[7] > -1 and gravel(c[3], c[4]) then GRAVEL elseif c[7] < 1 or c[8] and c[7] < 9 and math.noise(c[3] / 11, c[4] / 11, 8) > 0.12 + c[7] * 0.03 then M.Ground else nil
 end
+local function pokes(x, z) -- earth higher than the edge of the tar within 3 studs
+	for dx = -3, 3, 1 do
+		for dz = -3, 3, 1 do
+			local y = land(x + dx, z + dz)
+			if y and y > on(x + dx, z + dz, -0.05).Y and off(x + dx, z + dz) < 0.2 then
+				return true
+			end
+		end
+	end
+	return false
+end
 local worst, spot
-for pass = 1, 6 do
+for pass = 1, 4 do
 	local vox = terrain:ReadVoxelChannels(region, 4, { "SolidMaterial", "SolidOccupancy", "LiquidOccupancy" })
 	local mats, occ, liquid = vox.SolidMaterial, vox.SolidOccupancy, vox.LiquidOccupancy
 	for _, c in cols do
 		for iy = 1, 16 do
-			local o = math.clamp((c[6] - low - (iy - 1) * 4) / 4, 0, 1)
-			if o < 0.03 then -- a nearly empty cell still shows as a bump of a stud and more
-				o = 0
-			end
+			local o = math.clamp((c[6] - 2 - low - (iy - 1) * 4) / 4, 0, 1) -- measured: the surface lies 2 above the filled height
 			local m = mats[c[1]][iy][c[2]]
 			occ[c[1]][iy][c[2]] = o
 			if o == 0 then
 				m = M.Air
-			elseif c[6] - (iy * 4 + low) < 4 then -- the two top cells
+			elseif c[6] - 2 - (iy * 4 + low) < 4 then -- the two top cells
 				m = c[9] or if m == M.Air or m == M.Grass and c[7] < 14 then M.LeafyGrass else m -- Grass grows blades through the tar
 			elseif m == M.Air then
 				m = M.Ground
@@ -284,8 +292,8 @@ for pass = 1, 6 do
 		if math.abs(e) > math.abs(worst) then
 			worst, spot = e, V3(c[3], y, c[4])
 		end
-		if pass < 6 then
-			c[6] += math.clamp(e * 0.8, -2, 2)
+		if pass < 4 and math.abs(c[7]) < 6 and pokes(c[3], c[4]) then
+			c[6] -= 0.25
 		end
 	end
 end
@@ -432,7 +440,9 @@ local function place(name, cf, limit, parent, size)
 	return m
 end
 for _, w in D.walls do
-	place("Race_TyreWall", frame(w[1], w[2], w[3], w[4], -0.25), 800, things)
+	local cf = frame(w[1], w[2], w[3], w[4], -0.25)
+	place("Race_TyreWall", cf, 800, things)
+	part("WallCore", V3(9.4, 14, 1.8), cf * CFrame.new(0, 7, 0), CONCRETE, M.SmoothPlastic, { Transparency = 1, CanQuery = false }, things) -- a car at 90 rose 8.5 at the tyres alone
 end
 do
 	local L = D.line
@@ -464,7 +474,9 @@ do
 		g.Face, g.SizingMode, g.PixelsPerStud, g.LightInfluence = face, Enum.SurfaceGuiSizingMode.PixelsPerStud, 20, 1
 		local t = Instance.new("TextLabel")
 		t.Size, t.BackgroundTransparency, t.Text, t.TextScaled, t.Font, t.TextColor3 = UDim2.fromScale(1, 1), 1, "ドリフト  DRIFT TRACK", true, Enum.Font.GothamBlack, rgb(255, 120, 60)
-		t.Parent = g
+		local still = Instance.new("Frame") -- LightingController darkens labels directly in the gui by day: this one could not be read
+		still.Size, still.BackgroundTransparency, still.Parent = UDim2.fromScale(1, 1), 1, g
+		t.Parent = still
 		g.Parent = sign
 	end
 	sign:SetAttribute("TextColor", rgb(255, 120, 60))
@@ -508,7 +520,7 @@ for _, m in D.masts do
 		CS:AddTag(l, "StreetLight")
 		if u == 0 then
 			local s = Instance.new("SpotLight")
-			s.Face, s.Angle, s.Range, s.Brightness, s.Color, s.Shadows, s.Parent = Enum.NormalId.Front, 120, 60, 2, WARM, false, l
+			s.Face, s.Angle, s.Range, s.Brightness, s.Color, s.Shadows, s.Parent = Enum.NormalId.Front, 120, 110, 2, WARM, false, l
 			local a, b = Instance.new("Attachment"), Instance.new("Attachment")
 			a.Name, a.Parent, a.WorldPosition = "ShaftTop", l, cf * V3(0, 52.5, -1.8)
 			b.Name, b.Parent, b.WorldPosition = "ShaftEnd", l, cf * V3(0, 6, -36)

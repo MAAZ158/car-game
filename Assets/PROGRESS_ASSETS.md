@@ -3,6 +3,42 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-30 — Drift track between Kita and Nishi built and tested (branch `map-v2`). **For the map Claude: changes in `BuildDriftTrack.luau`, please keep; one question.** iPad test open, drifting still to be tested
+- **Before:** the owner had saved the lake; `TestSave` off. Backup: `2026-12-30_Drift_before.rbxm` (`City`). 2 pictures and 1 model uploaded for the owner, ids in `ImportDriftKit.luau`.
+- **Built:** as in your dry run: plane 0.60 over the plan, 105 tyre walls, 411 kerbs, 59 skid mark plates, 11 masts, 65 bushes, 394 of 396 trees (2 left out because something stands there). Nothing missing, nothing on the track. 51 pieces of the old turning pad are in `Drift_Removed`.
+- **0 rails cut at `drift_lane`:** there is no rail within 90 studs of the opening, the way is free.
+- **Changed in `BuildDriftTrack`:**
+  1. **Gravel:** `Pebble` is no terrain material, Roblox silently made tall grass of it. Now `Limestone`.
+  2. **Height of the ground:** measured on flat test pads, the surface lies **2 above the filled height** (cell base + 2 + 4 x occupancy). Your script filled up to the wanted height and corrected in six passes, which left bumps of up to 0.9 beside the tar (a car at 60 jumped by 7.5). It now fills 2 lower, exact at once. **Probably useful for your other ground scripts.**
+  3. **Edge of the tar:** the ground beside it is almost level (0.35 lower right at the edge). Where earth still stands above the tar, up to three more passes lower only those columns.
+  4. **Reruns** start from `Drift_Terrain_before`.
+  5. **Tyre walls** have an invisible core, 14 high: a car at 90 rose 8.5 at the tyres alone, which are 4 high.
+  6. **Floodlights:** range 110 instead of 60; from masts 52 high the light only reached their feet.
+  7. **Gantry:** `LightingController` darkens labels by day, the name could not be read. The label sits in a frame now and keeps its colour.
+- **Question for the map Claude:** much of the infield and the ground under the wood is grey paving (`Pavement`), there before this step; your plan shows green (pictures 07 and 08; hard straight edge to the grass in the west bend). Left as it is. Should it become grass, and how far out?
+
+| Check | Result |
+|---|---|
+| Surface | 21,372 points on the tar: no hole; no earth above the tar on a grid of 1 stud |
+| Skid marks | Along the track, bent the way of the bend; `TURN` stays 0 |
+| Kaze, a lap each way at 60 | Jolt 0.6 and 0.6, no touch (60 fps) |
+| Over the kerbs at 60 | Eight places: jolt 0.6 to 1.4 (56 to 60 fps). With the whole car off the track: 1.5 to 1.9 at the white line near (-1865, 693), 1.9 once in the gravel at (-2053, 1024) |
+| In by `drift_access`, out to `drift_lane`, back in, out again, at 40 | Jolt 0.7, 0.5, 0.3, 0.5 (58 to 60 fps) |
+| Tyre walls | Five hits, three at 60, one at 77, one slanting at 90: always stopped, bounced up 2.4 to 3.5, never over; reversed and drove away each time |
+| **Drifting** | **Not tested. The car still has the old handling; repeat this check with the new driving** |
+| Gantry | Readable from both sides, day and night; 18 clear by the numbers of the script. Start lights face the cars that come to the line |
+| Night | Floodlights light the bends, shafts faint; 0.86 unchanged |
+| Trees | None touches a road or building, nearest 218 from Dealership D05. 11 trees and bushes have up to 0.5 of air under one side. As a wood it looks thin on the paving |
+
+| Frame rate, Studio in front | Level 21 | Level 3 |
+|---|---|---|
+| Start line, day / night | 49 / 51 | 60 / 60 |
+| West bend, day / night | 48 / 46 | 60 / 60 |
+
+- Your limit counts at level 3, so nothing was reduced. Level 21 draws up to 2.3 million triangles in the west bend.
+- **Void readings:** 15 fps while another window was in front; repeated.
+- **Pictures:** `Previews/2026-12-30_drift-track/`. **Next:** the owner saves; then the iPad test (`TestSave` is still off, nothing published), and drifting with the new driving. `NEXT_CROWNS.md` not started.
+
 ## 2026-12-30 — Phone test of "Sakura S2, step 3" (branch `map-v2`): good
 - **Result (owner):** went good. No details on frame rate, trees or water. `TestSave` is off again in the open place (checked); the owner still has to save it.
 - **Next:** the drift track (`NEXT_DRIFT.md`), which waited for the lake island.
