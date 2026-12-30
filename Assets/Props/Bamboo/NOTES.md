@@ -19,6 +19,9 @@ Dry yellow stalk: V1 or V2 with `Bamboo_Stalk_Dry.png` and `Bamboo_Leaves_Dry.pn
   45-stud ones only where they stay under the deck), dealer plot D03 (about X -367 to -251, on the plot's side), and both junction mouths
   (west of about X -889, east of about X 1168).
 
+## Leaf litter (31 Dec)
+`Export/Bamboo_Litter.png` (painted by `litter.py`): fallen leaves for the ground and the lanes, as a Decal 7 to 15 studs wide.
+
 ## In Roblox
 - Only `Trunk` (the lowest 3.6 m of the stalks) is solid, one hull per clump: cars hit the clump, nothing is solid over the road.
 - Leaves: `AlphaMode` Transparency and `DoubleSided` as in `studio.json`.
