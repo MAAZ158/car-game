@@ -47,7 +47,9 @@
 - **Rengoku V12, lowest black trim:** about 0.01 above the ground at rest and up to 0.1 below it in a hard start or stop (measured by bounding boxes, which read a little low). Puroton: never below.
 - **Hands** lie in the lap below the wheel, the usual pose. The red suspension springs show through the Rengoku's windscreen, as in other cars.
 
-**Not tested:** phones, driving in the city, other avatars.
+**Not tested by me:** phones, driving in the city, other avatars.
+
+**iPad test (2026-12-31), published together with the sakura polish of the map:** "done and good", no details per car. `TestSave` off again in the open place.
 
 **Next:** the owner saves the place and doesn't publish. Previews: `Assets/Previews/2026-12-30_cars-hyper/` 01–05.
 
