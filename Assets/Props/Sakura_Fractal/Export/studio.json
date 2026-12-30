@@ -62,14 +62,14 @@
    "CollisionFidelity": "Box",
    "CastShadow": true,
    "SurfaceAppearance": {
-    "ColorMap": "Sakura_B_Leaves_Soft.png",
-    "NormalMap": "Sakura_B_Leaves_Soft_Normal.png",
-    "RoughnessMap": "Sakura_B_Leaves_Soft_Rough.png",
+    "ColorMap": "Sakura_Blossom_Soft.png",
+    "NormalMap": "Sakura_Blossom_Soft_Normal.png",
+    "RoughnessMap": "Sakura_Blossom_Soft_Rough.png",
     "AlphaMode": "Transparency"
    },
    "DoubleSided": true,
    "ColorMapVersions": [
-    "Sakura_B_Leaves_Pale.png"
+    "Sakura_Blossom_Pale.png"
    ]
   }
  }

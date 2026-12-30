@@ -53,7 +53,7 @@
    "normal": 0.8
   },
   "blossom": {
-   "texture": "Sakura_B_Leaves_Soft.png",
+   "texture": "Sakura_Blossom_Soft.png",
    "alpha": true,
    "colour": [
     0.96,
@@ -66,12 +66,12 @@
    ],
    "normal": 0.25,
    "versions": [
-    "Sakura_B_Leaves_Pale.png"
+    "Sakura_Blossom_Pale.png"
    ]
   }
  },
- "triangles": 11900,
- "lod_triangles": 2400,
+ "triangles": 14000,
+ "lod_triangles": 3100,
  "variants": 3,
  "tags": [
   "Tree",

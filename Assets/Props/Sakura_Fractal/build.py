@@ -56,18 +56,20 @@ for order, pts, rr in tubes:
 # ambient occlusion by counting: how much of the sky above a spray is filled by other blossom. The most hidden 34 % take the dark row of the picture
 def occlusion(c, all_):
     v = np.array([(q.x, q.y, q.z) for q in all_])-np.array((c.x, c.y, c.z)); d = np.linalg.norm(v, axis=1)+1e-6; k = (d > .25)&(d < 3.2); u = v[k]/d[k][:, None]; w = np.clip(u[:, 2]+.25, 0, 1)/d[k]**1.2; return w.sum()
-# blossom: the same tree near and far. Every end gets sprays, fewer where ends crowd, more where they stand alone, so that the crown is even
-lv = Leaves(); cards = []; cen = sum((p for p, *_ in tips), Vector())/len(tips); want = 400 if LOD else 1350 if V < 3 else 1700; acc = 0; C_ = seeded("cards")
-room = [1/sum(1 for q, *_ in tips if (q-p).length < 1.0)**.75 for p, *_ in tips]; per = want/sum(room)
+# blossom: small twigs in clusters round every end. In a cluster they point all ways like the hairs of a brush, so that from any side some are seen flat and none forms a
+# sheet with its neighbour; light falls on them as on a ball (normals from the middle of the cluster, mixed with those of the crown)
+lv = Leaves(); cards = []; cen = sum((p for p, *_ in tips), Vector())/len(tips); want, SZ = (760, 1.22) if LOD else ((2300, .77) if V < 3 else (3300, .79)); acc = 0; C_ = seeded("cards")
+room = [1/sum(1 for q, *_ in tips if (q-p).length < .8)**.7 for p, *_ in tips]; per = want/sum(room)
 for (p, d, order), w in zip(tips, room):
-    acc += per*w; n = int(acc); acc -= n; out = (p-cen); out = Vector((out.x, out.y, out.z*1.3+.4)).normalized()
+    acc += per*w; n = int(acc); acc -= n; out = (p-cen); out = Vector((out.x, out.y, out.z*1.3+.4)).normalized(); a0 = C_.uniform(0, 6.28); axis = (d*.6+out*.7+UP*.25).normalized(); s1 = axis.orthogonal().normalized(); s2 = axis.cross(s1); rad_ = .30+.045*n**.5*(2 if LOD else 1)
     for j in range(n):
-        e = (d*C_.uniform(.2, 1)+out*.5+Vector((C_.gauss(0, .6), C_.gauss(0, .6), C_.gauss(.12, .4)))).normalized(); s = (1.75 if LOD else 1.04)*C_.uniform(.78, 1.22)
-        cards.append((p-e*s*.35+Vector([C_.gauss(0, .2) for _ in range(3)]), e, s, .45*C_.uniform(.4, 1.4), C_.uniform(-.8, .8), (e*.4+out*1.2+UP*.5).normalized(), not LOD and j % 5 == 0))
-mid = [b+e*s*.45 for b, e, s, *_ in cards]; oc = [occlusion(m, mid) for m in mid]; lim = sorted(oc)[int(len(oc)*.66)]
+        t = 1-(j+.5)/n*1.55; a = a0+j*GOLD+C_.uniform(-.3, .3); q = sqrt(max(0, 1-t*t)); u = (axis*t+(s1*cos(a)+s2*sin(a))*q).normalized()                  # even over a ball, open towards the branch
+        e = (u+Vector((C_.gauss(0, .3), C_.gauss(0, .3), C_.gauss(-.05, .3)))).normalized(); s = SZ*C_.uniform(.75, 1.2); m = p+u*rad_*C_.uniform(.35, 1.0)
+        cards.append((m-e*s*.5, e, s, .35*C_.uniform(.2, 1.3), facing(e, u*.9+out*.8+UP*.45, C_), (u*.9+out*.8+UP*.45).normalized(), False))
+mid = [b+e*s*.5 for b, e, s, *_ in cards]; oc = [occlusion(m, mid) for m in mid]; lim = sorted(oc)[int(len(oc)*.68)]
 for (b, e, s, dr, ro, nn, bent), o in zip(cards, oc):
-    lv.spray(b, e, s, s*.95, dr, ro, o > lim, nn, bent); m = 6 if bent else 4; up = max(0, (3.5 if V == 1 else 1.9)-min(q.z for q in lv.v[-m:]))        # no spray lower than this: V1 stands beside roads
-    for q in lv.v[-m:]: q.z += up*C_.uniform(1, 1.15) if up else 0
+    lv.spray(b, e, s, s*C_.uniform(.9, 1.1), dr, ro, o > lim, nn, bent); up = max(0, (3.5 if V == 1 else 1.9)-min(q.z for q in lv.v[-4:]))        # no spray lower than this: V1 stands beside roads
+    for q in lv.v[-4:]: q.z += up*C_.uniform(1, 1.15) if up else 0
 print("FRACTAL: %d branches in %d orders, %d ends, %d sprays" % (len(tubes), ORDERS, len(tips), len(lv.f)))
 class S: pass
 sk = S(); sk.low = [o for k in low for o in k.low]; sk.high = hi

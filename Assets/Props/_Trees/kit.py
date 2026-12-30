@@ -119,8 +119,15 @@ class Skeleton:
         for p in () if LOD else points: s.high.append(tube_along([back.lerp(a, .7), (a+p)/2+UP*(p-a).length*.1, p], [r, r*.7, r*.25], 3))
 
 # ---- leaves
+def facing(d, n, R, tries=2):
+    """a random roll of a card about its direction d; of a few the one that turns its lit side most towards n, so that fewer backs are seen"""
+    side = d.cross(UP); side = side.normalized() if side.length > .05 else Vector((1, 0, 0)); best = None
+    for _ in range(tries):
+        a = R.uniform(-1.57, 1.57); q = side.copy(); q.rotate(Matrix.Rotation(a, 3, d)); v = abs(q.cross(d).dot(n))
+        if best is None or v > best[0]: best = (v, a)
+    return best[1]
 class Leaves:
-    def __init__(s, few=.46, big=1.5): s.v, s.f, s.uv, s.n, s.R, s.few, s.big = [], [], [], [], seeded("leaves"), few, big
+    def __init__(s, few=.46, big=1.5): s.v, s.f, s.uv, s.n, s.R, s.few, s.big = [], [], [], [], seeded("leaves"), few, big; s.tumble = 0; s.T = seeded("tumble")
     def spray(s, base, d, L, W, droop=.4, roll=0, dark=False, normal=None, bent=True):
         """one card from base along d, W wide, its outer half bent down by `droop` rad, turned by `roll` about d; normal: the direction it is lit from"""
         d = d.normalized(); side = d.cross(UP); side = side.normalized() if side.length > .05 else Vector((1, 0, 0)); side.rotate(Matrix.Rotation(roll, 3, d)); nf = side.cross(d); nn = (normal or nf).normalized()
@@ -147,7 +154,10 @@ class Leaves:
             d = (g*cos(t)*(r[0]+r[1])/2-UP*sin(t)*r[2]); d = d.normalized() if d.length > .01 else g; d.rotate(Matrix.Rotation(R.gauss(0, .45), 3, N))
             if comb: d = d.lerp(UP, comb).normalized(); d = (d-N*d.dot(N)*.5).normalized()
             e = stick+R.gauss(0, .18)+(.45 if R.random() < stray else 0); d = d*cos(e)+N*sin(e); b = c+q*R.uniform(.82, 1)+UP*(max(-.2, cos(t))*r[2]*R.uniform(.8, 1.05)-slope*q.dot(x))
-            s.spray(b-d*ln*.5, d, ln, wd, droop*R.uniform(.4, 1.5), R.gauss(0, roll), R.random() < .1, N+UP*.35+q.normalized()*.3, bent)
+            dr, ro, dk = droop*R.uniform(.4, 1.5), R.gauss(0, roll), R.random() < .1
+            if s.tumble:                                                           # twigs of a cluster point all ways, so that they form no sheet (0 = shingles, as the older trees)
+                d = (d*(1-s.tumble)+N*s.tumble*.8+Vector([s.T.gauss(0, .75*s.tumble) for _ in range(3)])).normalized(); ro = facing(d, N+UP*.35, s.T); b = b+Vector([s.T.gauss(0, .10) for _ in range(3)]); dk = s.T.random() < .1+.35*max(0, -d.z)
+            s.spray(b-d*ln*.5, d, ln, wd, dr, ro, dk, N+UP*.35+q.normalized()*.3, bent)
 
 def finish(sk, lv, name="Leaves", extra=(), clear=None):
     """parts Trunk, Branches and the leaves, scaled to exactly this variant's size_m; clear: no foliage lower than this (metres)"""
