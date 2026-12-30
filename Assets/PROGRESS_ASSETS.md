@@ -3,6 +3,9 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-31 — iPad test of the sakura polish and the two new cars (branch `map-v2`): good
+- **Result (owner):** done and good. No details on frame rate, places or cars. `TestSave` is off again in the open place (checked); the owner still has to save it.
+
 ## 2026-12-31 — Sakura polish built and tested in one go (branch `map-v2`). **For the map Claude: corrections in `SwapCrowns2`, `SakuraPolish` and `BlossomNight`, please keep.** iPad test open
 - **Before:** the owner had saved the place, `TestSave` off. Just before it the two cars of `cars-hyper` were put in (finished first, not at the same time). Rojo serves the branch `cars-hyper` now (new driving, brake lights, 20 cars), not `map-v2`. Backup `2026-12-30_SakuraPolish_before.rbxm` (`City`, `ForestKit`). The owner said yes to the exchange.
 - **Built:** 14 models uploaded, ids in `ImportCrowns2`. 9,210 trees exchanged, 1,008 of them beside a road. 29 crowns in the city (Shinbaya, Kita, Kirigaoka) are another model and stayed. 14 trees put aside at the lookout, 6 made smaller, 36 lanterns round, 238 columns of the basins raised, 766 new contact shadows, 2,145 tufts of 3,520 places, spray at 4 falls.
