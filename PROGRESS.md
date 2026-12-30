@@ -27,7 +27,7 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
-## 2026-12-30 — driving-5: new driving in CarGame_MapV2, short playtest good, reverse bug fixed (branch `driving`). Drive with the owner still open
+## 2026-12-30 — driving-5: new driving in CarGame_MapV2, short playtest good, reverse bug fixed, published and driven (branch `driving`)
 - **Before:** Hanamori streets saved, their iPad test good, `TestSave` was off. Backups `2026-12-30_driving-5_scripts_before.rbxm` and `_CarModels_before.rbxm`. `driving-exit` was already merged.
 - **Arrived by Rojo (this place only):** `HandlingLogic`, `LookController`, `Config.Stability`; the map (`City`, `MapV2Client`) is unchanged. `TestSave` on locally, true in the playtest.
 - **Bug fixed, no reverse after a wall:** after a head-on at 60 the Shiden stood in 2nd gear and S did nothing. A-Chassis reverses only from 1st and shifts down only above 5 studs/s; it showed here after a wall at 60, where the car stops dead (probably the new bumper box, not compared with the old scripts). `BuildCars` now lets it reverse from any gear; the same line is changed in the 18 cars of this place.
@@ -46,7 +46,8 @@
 
 - **Frame rate:** some runs were below 50 fps, so their times are only a guide. Straight after a teleport the car twice stopped dead in the tunnel with nothing there; with the area loaded it never did.
 - **Errors:** none from the new scripts. `PlayerDots` drops up to 4 events while the client starts.
-- **Not tested here:** crashes between players, chases, rams, phone. Nothing published yet.
+- **Not tested here:** crashes between players, chases, rams, phone. See the next line.
+- **Published and driven:** the user published CarGame_MapV2 with the test save on and tested it: "it went rlly good". No details on the single points (roof after crashes, rams on a drifting car, close passes, phone). `TestSave` is off again in the open place; the online version still has it on.
 
 ## 2026-12-30 — driving-4b: drift exit approved by the owner (branch `driving`, owner's laptop)
 - **Merged** `driving-exit` (fast-forward): after a drift the nose stays where it points and the path turns to it (`ExitTurn` 3.5, `ExitForce` 500, new `ExitRamp` 0.1).
