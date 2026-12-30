@@ -15,6 +15,7 @@ In-game name: "Puroton". Built from a Meshy model with `_Pipeline/process_car.py
 - Extra parts with `Trim_Color`, like on the Raiden 8: `Trim_Silver` and `Trim_Gloss`.
 - The calipers are acid green (`caliper_colour`); brake discs and the inside of the rims are dark.
 - `ReverseL/R` are the two halves of the white strip in the diffuser.
+- 37 parts: the two empty door glass parts were taken out of `Export/Puroton.fbx` (30 Dec), the rest is unchanged. A rebuild brings them back: take them out again.
 - No roof: nothing limits the driver's head, but the windscreen frame is low.
 
 ## Known flaws, left for Phase 12
