@@ -27,6 +27,17 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-30 — driving-9 round 3 of the car look: the real city at night, Realistic (branch `driving-look-wip`, owner's laptop). 45 minutes, not finished
+- **Where:** Midtown street south of the turnaround pad (car at 16, 22.5, 2635 facing south, street lamps on both sides), night, `LightingStyle` Realistic in the local copy only. Previews in `Assets/Previews/2026-12-30_beauty-city/`.
+- **Black car:** with the same lamps, the test colour (30,32,42) makes the front and side readable (`02`, `03`); Midnight (18,18,24) stays a silhouette from the side (`04`). Only reflections show on near-black paint, so I added light where its reflection reaches the camera: the key lamp now sits 7 studs toward the camera and 8 up. In the live prototype that made Midnight readable from the side and front (`05`, `06`).
+- **White car:** the glow came mostly from the night light itself, not the lamps (`08`, lamps off). White now gets almost no studio light: lines visible, nothing glows (`00_white_before_after`).
+- **Blue pools:** rim lamps 5.5 behind, 4.5 to the side, 6.5 up, range 9.5: the pool is mostly hidden under the car.
+- **Numbers (`CarBeautyController`):** `STUDIO_RIM` 0.7 -> 0.2, `STUDIO_DARK` 2.5 -> 9, `STUDIO_KEY` 0.3 -> 0.05 with new `STUDIO_KEY_DARK` 22. Light per lamp = base x (1 + dark x darkness of the paint): Midnight gets rim 1.9 and key 1.1 (as before), white rim 0.3 and key 0.1.
+- **Open problem:** with the final code in a fresh playtest, Midnight's front is readable (`10`), but its side is still dark (`12`). The lamps were at the prototype's positions and brightness; the cause is not found yet. The key lamp also lights a small patch of road in front of a black car.
+- **Test problems, not game bugs:** world cars disappeared after 1 to 3 minutes; this playtest also set the Steal and Contracts `AbandonTime` high, and then the cars stayed. The Studio MCP tool resets a Scriptable camera after each command; a camera bound before `CarBeauty` (Camera + 1) fixed it.
+- **Not done:** lights gliding over the body, flames, smoke, rim blur, shadow, Low effects, chase and menu, all frame rates. City brightness with Realistic: the street looks good, the shop fronts are bright (note only).
+- **Place:** saved (local file, never published).
+
 ## 2026-12-30 — driving-9 round 2 of the car look: Soft against Realistic, studio lamps tuned (branch `driving-look-wip`, owner's laptop). Not finished: 45 minutes ran out
 - **Owner:** keep the lamp numbers, push this to `driving-look-wip` (not `driving`), next round in the real city with Realistic.
 - **Done:** round 1 committed, `origin/driving-beauty` merged (its `LookAssets`; studio constants taken from it), backup `D:\Claude\projects\backups\2026-12-30_driving-9_game-file_before.rbxl`, `GlossPaint` run again (18 cars, new flake, `Metal` on rims, discs and chrome), `LightingStyle` Realistic in the local copy only. Pictures on the test plate at night: black Kitsune, white Kaze RS, red Shiden. Previews in `Assets/Previews/2026-12-30_beauty-wip/`.
