@@ -28,7 +28,7 @@ local flipCooldown: { [Player]: number } = {}
 -- that screen and get the lag-dependent engine answer anyway.
 local function setupCollisionGroups()
 	local hulls = { "CarHull", "CarHullMine", "CarHullDriven" }
-	for _, name in { "CarBody", "Characters", "CharactersSeated", "CarDoor", table.unpack(hulls) } do
+	for _, name in { "CarBody", "Characters", "CharactersSeated", "CarDoor", "CarBumper", table.unpack(hulls) } do
 		if not PhysicsService:IsCollisionGroupRegistered(name) then
 			PhysicsService:RegisterCollisionGroup(name)
 		end
@@ -45,6 +45,10 @@ local function setupCollisionGroups()
 		end
 	end
 	PhysicsService:CollisionGroupSetCollidable("CarHullMine", "CarHullDriven", false)
+	-- CarBumper: meets only the world (Default) and the dealership doors, never cars or people.
+	for _, name in { "CarBumper", "CarBody", "Characters", "CharactersSeated", table.unpack(hulls) } do
+		PhysicsService:CollisionGroupSetCollidable("CarBumper", name, false)
+	end
 	-- CarDoor: the invisible wall in a new dealership's entrance (DealershipKit) stops cars only.
 	for _, name in { "Default", "Characters", "CharactersSeated" } do
 		PhysicsService:CollisionGroupSetCollidable("CarDoor", name, false)
@@ -117,6 +121,25 @@ local function setupPhysics(model: Model)
 	weld.Part0, weld.Part1 = primary, hull
 	weld.Parent = hull
 	hull.Parent = model
+
+	-- What meets walls, rails and buildings: one flat box from BumperLift up. Before, only the round tyres and the Shell
+	-- (2.8 above the ground) did, so a car climbed a 3 high rail and rolled over. Kerbs stay below it.
+	local low = ground + Config.Vehicle.BumperLift
+	local bumper = Instance.new("Part")
+	bumper.Name = "CarBumper"
+	bumper.Size = Vector3.new(shell.Size.X - 0.1, top - low, zMax - zMin)
+	bumper.CFrame = frame * CFrame.new(0, (top + low) / 2, (zMin + zMax) / 2)
+	bumper.Transparency = 1
+	bumper.Massless = true
+	bumper.CanQuery = false
+	bumper.CanTouch = false
+	bumper.CastShadow = false
+	bumper.CollisionGroup = "CarBumper"
+	bumper.CustomPhysicalProperties = PhysicalProperties.new(0.01, 0.05, 0, 100, 100) -- slides along, never bounces
+	local bumperWeld = Instance.new("WeldConstraint")
+	bumperWeld.Part0, bumperWeld.Part1 = primary, bumper
+	bumperWeld.Parent = bumper
+	bumper.Parent = model
 
 	local attachment = Instance.new("Attachment")
 	attachment.Name = "ParkBrakeAttachment"

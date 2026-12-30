@@ -7,6 +7,7 @@
 -- Works by editing the client's shared Tune tables, which A-Chassis re-reads every tick:
 --   car["A-Chassis Tune"].SpeedLimit, SteerSpeed, ReturnSpeed, MinSteer, ESCThreshold, TCSLimit  (Drive script)
 --   PlayerGui["A-Chassis Interface"].Tires.Tune.FMaxFriction, RMaxFriction (Tires plugin)
+-- It also keeps the car on its wheels: more weight in the air, roll and pitch turned back (Config.Stability).
 -- The forces are created on this client only; that works because the driver's client simulates the car (network owner).
 -- shortcut: the boost is client-side (the driver owns the car's physics anyway); add a server check if exploits show up.
 local ContextActionService = game:GetService("ContextActionService")
@@ -137,6 +138,7 @@ local function startSession(seat: VehicleSeat)
 		assist = assist,
 		yawInertia = mass * (size.X ^ 2 + size.Z ^ 2) / 12, -- box approximation
 		mass = mass,
+		rollInertia = mass * (size.X ^ 2 + size.Y ^ 2) / 12,
 		car = car,
 		seat = seat,
 		carTune = carTune,
@@ -194,6 +196,43 @@ local function findWheelTune()
 	return tune and tune:IsA("ModuleScript") and require(tune) or nil
 end
 
+-- Keeps the car on its wheels (Config.Stability). Returns the extra acceleration (down, in the air) and the torque that
+-- turns roll and pitch back; right after a hit it also cuts tumbling and upward speed.
+local function stabilise(frame: CFrame, velocity: Vector3, below: RaycastResult?): (Vector3, Vector3)
+	local cfg = Config.Stability
+	local seat = session.seat
+	local up, look, right = frame.UpVector, frame.LookVector, frame.RightVector
+	local spin = seat.AssemblyAngularVelocity
+	local roll, pitch = spin:Dot(look), spin:Dot(right)
+	if os.clock() - session.crashAt < cfg.HitTime then
+		local r, p = math.clamp(roll, -cfg.HitTumble, cfg.HitTumble), math.clamp(pitch, -cfg.HitTumble, cfg.HitTumble)
+		if r ~= roll or p ~= pitch then
+			seat.AssemblyAngularVelocity = spin + look * (r - roll) + right * (p - pitch)
+			roll, pitch = r, p
+		end
+		if velocity.Y > cfg.HitRise then
+			seat.AssemblyLinearVelocity = Vector3.new(velocity.X, cfg.HitRise, velocity.Z)
+		end
+	end
+	local down = if below then Vector3.zero else Vector3.new(0, -cfg.AirGravity, 0)
+	if below and velocity.Magnitude < cfg.MinSpeed then
+		return down, Vector3.zero
+	end
+	-- Level with the road it stands on; walls and steep things don't count as road
+	local goal = if below and below.Normal.Y > 0.7 then below.Normal else Vector3.yAxis
+	local tilt = math.acos(math.clamp(up:Dot(goal), -1, 1))
+	local free = if below then math.rad(cfg.FreeTilt) else 0
+	if tilt <= free then
+		return down, Vector3.zero
+	end
+	local axis = up:Cross(goal)
+	axis = if axis.Magnitude > 0.05 then axis.Unit else look -- on its roof: over the side
+	local pull = axis * cfg.Upright * (tilt - free)
+	local r = math.clamp(pull:Dot(look) - cfg.Damping * roll, -cfg.MaxAccel, cfg.MaxAccel)
+	local p = math.clamp(pull:Dot(right) - cfg.Damping * pitch, -cfg.MaxAccel, cfg.MaxAccel)
+	return down, look * r * session.rollInertia + right * p * session.yawInertia -- a car is about as hard to pitch as to turn
+end
+
 local function step(dt: number)
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	local seat = humanoid and humanoid.SeatPart
@@ -229,7 +268,8 @@ local function step(dt: number)
 		session.logic.floor = nil -- no push back up to the speed from before it
 	end
 	session.lastVelocity = velocity
-	local grounded = frame.UpVector.Y > 0.5 and workspace:Raycast(frame.Position, -frame.UpVector * 4, session.ground) ~= nil
+	local below = workspace:Raycast(frame.Position, -frame.UpVector * 4, session.ground)
+	local grounded = frame.UpVector.Y > 0.5 and below ~= nil
 	local fwd, lat = velocity:Dot(frame.LookVector), velocity:Dot(frame.RightVector)
 	local yaw = -session.seat.AssemblyAngularVelocity.Y -- right is positive
 	local aFwd, aLat, turn, slide, keep, push = session.handling:Step({ dt = dt, fwd = fwd, lat = lat, yaw = yaw, steer = steer,
@@ -264,8 +304,9 @@ local function step(dt: number)
 	if keep and grounded and keep > velocity.Magnitude and travel.Magnitude > 1 then
 		accel += travel.Unit * math.min((keep - velocity.Magnitude) / 0.15, push)
 	end
-	session.push.Force = accel * session.mass
-	session.assist.Torque = Vector3.new(0, -turn * session.yawInertia, 0)
+	local down, righting = stabilise(frame, velocity, below)
+	session.push.Force = (accel + down) * session.mass
+	session.assist.Torque = Vector3.new(0, -turn * session.yawInertia, 0) + righting
 
 	if boosting then
 		label.Text = ("BOOST +%d%%  %.1fs"):format(cfg.BoostPercent * 100, logic.boostLeft)

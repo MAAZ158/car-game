@@ -240,7 +240,7 @@ return {
 	-- path turns in a full drift at 100 studs/s; DriftTurnFall: how much less when faster (1 = like grip, 0 = the same);
 	-- DriftTurnMax when slow; DriftForce (studs/s^2): the most the script adds. SwapTime: s of steering against it before it swaps.
 	-- LooseTime / GripTime: s for the tyres to let go / to grip again after DRIFT.
-	-- Exit (DRIFT released while sideways): the path turns to the nose (ExitTurn, rad/s) and the nose a little back (ExitAlign,
+	-- Exit (DRIFT released while sideways): the path turns to the nose (ExitTurn, rad/s, with at most ExitForce, studs/s^2) and the nose a little back (ExitAlign,
 	-- 1/s); speed is kept until the slip is under ExitDone degrees (at most ExitMax s) and ExitPull s longer (ExitAccel, studs/s^2).
 	-- ChaseService tells all this from a ram because it builds up over several frames (HitJumpSpan): no sudden forces here.
 	-- StrayAlign: the same turn after a slide without DRIFT (no speed kept). CrashTime: s in which it comes back after a crash.
@@ -249,8 +249,17 @@ return {
 		SlideMinSpeed = 12, DriftMinSpeed = 25, DriftBuild = 0.5, DriftSnap = 6, MaxDriftTurnRate = 3, DriftTurnAccel = 12,
 		DriftTurn = 1.1, DriftTurnFall = 0.45, DriftTurnMax = 1.6, DriftForce = 150, SwapTime = 0.15,
 		LooseTime = 0.1, GripTime = 0.3,
-		ExitAlign = 1.5, ExitTurn = 0.8, ExitDone = 5, ExitMax = 1.2, ExitPull = 0.5, ExitAccel = 20, StrayAlign = 1.5, CrashTime = 0.6,
+		ExitAlign = 2.2, ExitTurn = 1.5, ExitForce = 190, ExitDone = 5, ExitMax = 1.2, ExitPull = 0.5, ExitAccel = 20, StrayAlign = 1.5, CrashTime = 0.6,
 		WheelSpeed = 0.32, WheelReturn = 0.3, WheelMinSteer = 12, WheelDriftSteer = 70 },
+
+	-- [TUNE] Keeps the car you drive on its wheels (DriftController; owner, 30 Dec: "ragdolling is a huge problem").
+	-- AirGravity (studs/s^2): extra pull down while no wheel is near the ground; A-Chassis's cars weigh only 35 instead of
+	-- 196, so they floated. Upright (1/s^2) and Damping (1/s) turn roll and pitch back towards the road (in the air: towards
+	-- level), at most MaxAccel (rad/s^2). On the road only beyond FreeTilt degrees, so the springs work as before. Not below
+	-- MinSpeed (studs/s) on the ground: a car lying still is turned over with R. After a hit (HitTime s): roll and pitch at
+	-- most HitTumble rad/s, upward speed at most HitRise studs/s.
+	Stability = { AirGravity = 85, Upright = 40, Damping = 9, MaxAccel = 45, FreeTilt = 10, MinSpeed = 6,
+		HitTime = 0.5, HitTumble = 1, HitRise = 8 },
 
 	-- One full day takes CycleMinutes real minutes. Night is ClockTime >= NightStart or < NightEnd.
 	DayNight = { CycleMinutes = 20, NightStart = 18.5, NightEnd = 6.0 },
@@ -290,8 +299,9 @@ return {
 	-- it), unless a driven car is within this many studs: then that driver simulates it too and the brake lets go, so
 	-- their crash is worked out on one machine and the parked car gets shoved by mass and speed.
 	-- ParkBrakeAccel: the brake's hold (studs/s^2 of the car's mass). HullLift: studs from the ground to the bottom of
-	-- the flat, invisible box cars hit each other with (so a bumper never rides up another car).
-	Vehicle = { EnterRange = 16, OwnerRange = 60, ParkBrakeAccel = 400, HullLift = 0.6 },
+	-- the flat, invisible box cars hit each other with (so a bumper never rides up another car). BumperLift:
+	-- the same for the box that meets walls and rails (kerbs are up to 1.4 high, rails 3).
+	Vehicle = { EnterRange = 16, OwnerRange = 60, ParkBrakeAccel = 400, HullLift = 0.6, BumperLift = 1.5 },
 
 	-- The "Flip car [R]" button: shown when the car is tilted more than TiltDeg, slower than MaxSpeed studs/s, for
 	-- ShowAfter s. A flip rolls it upright over Duration s and lifts it Lift studs. Cooldown s per player.
