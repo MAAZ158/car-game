@@ -1,30 +1,27 @@
-Task: driving-6
-Branch: driving (exists on origin)
-Status: OWNER (the owner does this one on his own laptop; on any other PC there is no new task)
+Task: look-upload
+Branch: driving-motion (exists on origin)
+Status: READY
 
-# Glossy paint, metallic sparkle, reflections, a soft shadow under the cars
+# Upload 7 small pictures for the look of the cars (5 minutes, no Studio work)
 
-The code is on `origin/driving-paint`, compiled, never run in Studio. **The owner's 11 keywords are the measure for everything here** (`Assets/Look/KEYWORDS.md` on that branch); he calls them really important. This task covers 1 PBR textures, 2 emissive bloom, 5 clearcoat flake, 6 reflections and 8 shadows. The look he wants: a dark night city, glossy paint with clear highlights, cars that sit firmly on the road.
+For the friend's PC. The owner tests the visuals on his laptop, but his account can't upload, and Studio doesn't load local pictures in Play. Nothing in the place or the map changes, so map work can stay open.
 
 ## Steps
-1. Fetch, merge `origin/driving-paint` into `driving`. Local copy of the place (`game file.rbxl`), Rojo for that file only, never publish. Keep a copy of the file first.
-2. **Pictures without an upload.** The owner's account may not upload: never try it. For the test, copy `Assets/Look/*.png` into a folder `carlook` inside Studio's own `content/textures` folder (under `%LOCALAPPDATA%\Roblox\Versions\`, the version that is running) and use `rbxasset://textures/carlook/<file>.png` as ids in `src/shared/LookAssets.luau`. **These ids are local: never commit them.** Check first with one part and one `SurfaceAppearance` that such a picture shows. If it doesn't, stop and tell the owner: his friend then uploads the pictures and sends the ids.
-3. The local cars still lack the friend's reverse fix: in each car's `A-Chassis Interface.Drive` replace `_CGear==1 and _InBrake > 0 and _Velocity.Magnitude < 5` by `_InBrake > 0 and _Velocity.Magnitude < 5` (`PROGRESS.md`, driving-5).
-4. Edit mode: run `tools/GlossPaint.luau`. It must list 18 cars, none with 0 painted parts.
-5. Playtest, same camera, before and after, day and night, Kaze RS, Kitsune and Shiden, one dark and one white paint colour:
+1. Check out `driving-motion` in a separate worktree, so the map folder stays as it is.
+2. Ask your user: "May I upload 7 pictures (car paint, shadow, smoke, skid mark, rim, streaks) to your Roblox account?" Only on his yes, upload these from `Assets/Look/`, the same way as the car pictures (`Assets/PIPELINE.md`; as Decal, then use the **image** id, not the decal id):
 
-| Check | Target |
+| File | Key in `src/shared/LookAssets.luau` |
 |---|---|
-| Paint | Clear highlights that move with the car, colour still the one chosen in the garage, lines and black areas still there |
-| Sparkle | Only from Sport up; fine, no visible squares or seams, no flicker while driving |
-| Shadow under the car | Soft, stays under the car at top speed, follows a slope, fades in a jump, no flicker on the road |
-| City with `EnvironmentSpecularScale` 1 | Glass and metal not too bright, no white glare (the owner is sensitive to harsh light) |
-| Frame rate | At most 3 fps less than before |
+| `Paint_Rough.png` | `PaintRough` |
+| `Paint_Flake.png` | `PaintFlake` |
+| `Car_Shadow.png` | `CarShadow` |
+| `Tyre_Smoke.png` | `TyreSmoke` |
+| `Skid_Mark.png` | `SkidMark` |
+| `Rim_Blur.png` | `RimBlur` |
+| `Speed_Streaks.png` | `SpeedStreaks` |
 
-6. Then show the owner, and tune with him: roughness (44 of 255 in `Paint_Rough.png`; more = duller), sparkle strength, `DARK` in `CarShadowController`, `EnvironmentSpecularScale` (0.6 to 1). Changed pictures go back into `Assets/Look/`.
-
-## Limits
-Don't touch the handling or drift numbers, car stats or the map. Before the owner looks, stop after 25 minutes with what you have.
+3. Check for each that moderation has passed. **If Roblox offers it, let anyone use the pictures** (open use), because the owner's place copy doesn't belong to this account.
+4. Fill in the keys as `"rbxassetid://<id>"`, change nothing else, commit with `[task look-upload]`, push `driving-motion`.
 
 ## Report
-For each of the five keywords: visible, yes or no, and what is still missing. What you changed. After the owner's approval: `PROGRESS.md`, commit with `[task driving-6]` (ids in `LookAssets` empty again), push `driving`.
+The 7 ids, and any picture that was refused.
