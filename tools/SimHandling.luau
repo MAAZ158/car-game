@@ -2,10 +2,10 @@
 -- Outside Studio: `luau tools/SimHandling.luau` compares the old driving with HandlingLogic on a simple car model (two axles,
 -- friction limit, gravity 35 as A-Chassis's cars have, power cut when the rear slides). An estimate, not the game.
 local HL = require("../src/shared/HandlingLogic")
-local C = { MinRadius = 24, TurnSnap = 14, MaxTurnAccel = 22, MaxTurnRate = 3.2, SideGrip = 7, FullSpeed = 12,
+local C = { MinRadius = 24, TurnSnap = 24, MaxTurnAccel = 22, MaxTurnRate = 3.2, SideGrip = 3.5, FullSpeed = 12,
 	SlideMinSpeed = 12, DriftMinSpeed = 25, DriftSnap = 6, MaxDriftTurnRate = 4.5, DriftCurve = 0.8, DriftForce = 50, SwapTime = 0.15,
 	LooseTime = 0.06, GripTime = 0.3,
-	ExitAlign = 2.6, ExitForce = 48, ExitDone = 5, ExitMax = 1.2, ExitPull = 0.5, ExitAccel = 30, StrayAlign = 1.5 } -- = Config.Handling
+	ExitAlign = 2.6, ExitForce = 22, ExitDone = 5, ExitMax = 1.2, ExitPull = 0.5, ExitAccel = 10, StrayAlign = 1.5 } -- = Config.Handling
 local JT = ""
 local G, K2 = 35, 25.6 -- gravity, yaw inertia / mass
 local function run(new, car, v0, seconds, input, fps, tyre)
@@ -16,12 +16,12 @@ local function run(new, car, v0, seconds, input, fps, tyre)
 	local lastInto, maxJump, hist = 0, 0, {}
 	while t < seconds do
 		local steer, held = input(t)
-		local rate = if new then (if steer == 0 then 0.3 else 0.25) else (if steer == 0 then 0.15 else 0.09)
+		local rate = if new then (if steer == 0 then 0.3 else 0.32) else (if steer == 0 then 0.15 else 0.09)
 		rate *= 60 * dt * (if new then 1 else 0.6) -- measured: about 0.3 s to full lock before
 		wheel = if wheel < steer then math.min(steer, wheel + rate) else math.max(steer, wheel - rate)
 		local speed = math.sqrt(fwd ^ 2 + lat ^ 2)
 		local slip = if speed > 3 then math.atan2(-lat, fwd) else 0
-		local minS = if new then 0.4 else 0.2
+		local minS = if new then 0.12 else 0.2
 		local lock = math.rad(16 + 1.2 * car.H) * (1 - math.min(1, speed * 1.008 / 160) * (1 - minS)) * wheel
 		local aF, aL, aY, push = 0, 0, 0, 0
 		if new then

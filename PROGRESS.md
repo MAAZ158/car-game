@@ -27,6 +27,54 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-30 — New handling and drifting: tested in Studio and tuned (branch `driving`, task driving-1). NOT finished: the ram check still fails
+**Done** (private copy CarGame_DrivingTest only, nothing published)
+- **Bug fixed, wrong tyres after changing cars:** A-Chassis keeps the old car's interface for 10 s, and `DriftController` could take its tyre table and steer values from there. The new car then kept its full grip in a drift. It now takes the interface that belongs to the car.
+- **Touch steering** reads `SteerT` (the button) instead of `SteerC`, which adds A-Chassis's own countersteer: up to -0.49 after letting go in a drift, close to the -0.5 that swaps sides.
+- **`Config.Handling`** (3 rounds, the last one kept): `TurnSnap` 14 → 24, `SideGrip` 7 → 3.5, `ExitForce` 48 → 22, `ExitAccel` 30 → 10, `WheelSpeed` 0.25 → 0.32, `WheelMinSteer` 40 → 12. Same values in `tools/SimHandling.luau`; its checks pass (run inside Studio).
+- **Why round 3 and not round 2** (18 / 5 / 28 / 15 / 0.32 / 15): with round 2 the Kuro Ryu needs 0.20 to 0.40 s for its turn at 100 and top speed, and the Kaze's drift exit reaches 9.6.
+
+**A-Chassis's source (step 2)**
+- `SteerSpeed`, `ReturnSpeed`, `MinSteer` are read every tick: `startSession` is early enough, no car rebuilt.
+- ESC brakes single wheels and cuts throttle in a slide, TCS cuts power. Both are off while the mode is not `grip` (`ESCThreshold` infinite, `TCSLimit` 100) and come back after it.
+- `SteerC` is -1..1 at every speed, but late and with countersteer in it (see above).
+
+**Measured** (real keys, flat test plate, final values; km/h, start speed in brackets)
+
+| Test (target) | Kaze RS | Kuro Ryu | Shiden |
+|---|---|---|---|
+| Turn at 90 %, s (0.2) | 0.08 [51], 0.12 [97], 0.13 [108] | 0.08 [58], 0.13 [98], 0.15 [133] | 0.07 [67], 0.07 [100], 0.09-0.12 [206-208] |
+| Straight again, s (0.25) | 0.12-0.13 | 0.11-0.14 | 0.11-0.14 |
+| Front wheels at lock, s (0.12) | 0.08-0.12 | 0.08-0.11 | 0.08, **0.13 at top speed** |
+| Slip over 15°, s (0.35) | 0.25 [54], 0.20 [97] | 0.23 [61], 0.20 [101] | 0.22 [67], 0.20 [102-105] |
+| Slip from 0.5 s on (35-50°) | 35-39 | 42-45 | 40-43 |
+| Boost, s after the key | 1.2 | 1.2 | 1.2 |
+| Exit under 5°, s (0.6) | 0.35-0.40 | 0.36-0.46 | 0.43-0.46 |
+| Lowest speed after it (90 %) | 99 % | 99 % | 100 % |
+| Swap to left, s (0.8) | 0.35 [88-101] | 0.33-0.35 [93-95] | 0.33-0.35 [107-120] |
+| Shift tapped 10 times | 10 of 10 | 10 of 10 | 10 of 10 |
+| Ram, turning (< 9.5) | 8.5-8.7 | 8.5-9.3 | **9.8-10.8** |
+| Ram, drift and exit (< 9.5) | 8.4-9.0 | 8.4-8.7 | 8.6-9.1 |
+| Ram, swapping sides (< 9.5) | 8.5-8.9 | **9.2-10.6** | **9.5-9.6** |
+| Ram, tapping Shift (< 9.5) | **9.6-9.9** | **10.6** | **11.6-11.7** |
+| Frames per second, mean | 53-60 | 52-60 | 52-59 |
+
+- **fps:** every result here has a mean of 50 or more. Several runs dipped to 40-49 for a quarter of a second, also when repeated, mostly drifts, swaps and taps.
+- **Good on all three:** W + D from standstill, S + D backwards, Shift before the turn (slip over 15° 0.2 s after D), full lock at top speed (no flip), 13 % slope turning and drifting, crest at 103-138 straight and with D held (no pull in the air, lands upright). Shift never locks the camera.
+- **Ram on the slope:** 8.8 / 9.4 / **9.8** turning. Drifting **9.5 / 10.5 / 11.4** (the faster cars reached the top of the hill in it).
+- **Wall** head-on at 63 / 70 / 82 and at 105 / 114 / 136, and steering into it: stays a crash. Reverse worked every time.
+- **Two players, T-bone** at 72 (Kaze) and 94 (Shiden) into a standing Kaze with a driver, also steering into it: the hitting car loses 40-53 studs/s, the hit car is thrown.
+- **Phone simulator** (Kaze): steer button and DRIFT button work the same; letting the steer button go in a drift keeps the side. One touch at a time only, throttle by key.
+- `TestDriftLogic` and `CarImpact.Check()` pass.
+
+**Seen, not changed**
+- **Reverse in 2nd gear:** a car set to a standstill by script while in 2nd gear can't reverse (A-Chassis shifts down only above 5 studs/s). No wall crash caused it.
+- **`TestSave`** works only in CarGame_MapV2 (`DataService`), so in the copy the cars were spawned by script.
+
+**Not tested:** city roads, a real phone, gamepad, other cars, a T-bone into a moving car, false rams counted by ChaseService itself.
+
+**Next:** the owner decides about the ram check. The Shiden's sideways grip (91.5) plus its engine is over the limit by itself, so `Config.Handling` can't fix it: a lower cap on `TuneTurnGrip` in `CarStats` would. Then the owner drives.
+
 ## 2026-12-30 — New handling and drifting: code (branch `driving`, driving Claude). Not run in Studio yet
 - **Owner:** the car must follow the key at once, DRIFT must respond, and after a drift the car must not hang sideways without speed.
 - **New:** `shared/HandlingLogic` (turn, drift, exit), used by `DriftController`: keys read before every physics step, tyre grip faded, speed kept while straightening. `Config.Handling`, `CarStats` `TuneTurnGrip` / `TuneDriftAngle`. Shift lock off (`default.project.json`).

@@ -5,7 +5,7 @@
 -- speed while drifting. Tyre grip: TuneFrontGrip / TuneRearGrip, less while sliding (TuneDriftGrip), faded, never in one step.
 -- On touch screens it also hides A-Chassis's big gauges (they cover most of a phone screen) and shows a small speed readout.
 -- Works by editing the client's shared Tune tables, which A-Chassis re-reads every tick:
---   car["A-Chassis Tune"].SpeedLimit, SteerSpeed, ReturnSpeed, MinSteer    (Drive script)
+--   car["A-Chassis Tune"].SpeedLimit, SteerSpeed, ReturnSpeed, MinSteer, ESCThreshold, TCSLimit  (Drive script)
 --   PlayerGui["A-Chassis Interface"].Tires.Tune.FMaxFriction, RMaxFriction (Tires plugin)
 -- The forces are created on this client only; that works because the driver's client simulates the car (network owner).
 -- shortcut: the boost is client-side (the driver owns the car's physics anyway); add a server check if exploits show up.
@@ -70,7 +70,7 @@ local function controls(): (number, boolean, boolean)
 	end
 	if UserInputService.TouchEnabled then -- A-Chassis's own touch buttons: only its values tell
 		if steer == 0 and session.steerValue then
-			steer = math.clamp(session.steerValue.Value, -1, 1)
+			steer = session.steerValue.Value -- -1..1
 		end
 		power = power or (session.throttleValue ~= nil and session.throttleValue.Value > 0.2)
 	end
@@ -85,6 +85,7 @@ local function endSession()
 		return
 	end
 	session.carTune.SpeedLimit = session.baseLimit
+	session.carTune.ESCThreshold, session.carTune.TCSLimit = session.baseEsc, session.baseTcs
 	session.push.Parent:Destroy()
 	if session.wheelTune then
 		session.wheelTune.FMaxFriction, session.wheelTune.RMaxFriction = session.baseFrontGrip, session.baseRearGrip
@@ -140,6 +141,8 @@ local function startSession(seat: VehicleSeat)
 		seat = seat,
 		carTune = carTune,
 		baseLimit = carTune.SpeedLimit,
+		baseEsc = carTune.ESCThreshold,
+		baseTcs = carTune.TCSLimit,
 		frontGrip = car:GetAttribute("TuneFrontGrip"),
 		rearGrip = car:GetAttribute("TuneRearGrip"),
 		driftGrip = car:GetAttribute("TuneDriftGrip") or 0.6,
@@ -164,8 +167,17 @@ end
 
 -- The chassis UI (with the Tires plugin) is cloned into PlayerGui a moment after sitting down.
 local function findWheelTune()
-	local ui = player.PlayerGui:FindFirstChild("A-Chassis Interface")
-	if ui and UserInputService.TouchEnabled then
+	local ui
+	for _, gui in player.PlayerGui:GetChildren() do -- right after changing cars the previous car's is still there too
+		local owner = gui.Name == "A-Chassis Interface" and gui:FindFirstChild("Car")
+		if owner and owner.Value == session.car then
+			ui = gui
+		end
+	end
+	if not ui then
+		return nil
+	end
+	if UserInputService.TouchEnabled then
 		for _, name in HIDE_ON_TOUCH do
 			local frame = ui:FindFirstChild(name)
 			if frame and frame:IsA("GuiObject") then
@@ -173,10 +185,10 @@ local function findWheelTune()
 			end
 		end
 	end
-	local tires = ui and ui:FindFirstChild("Tires")
+	local tires = ui:FindFirstChild("Tires")
 	local tune = tires and tires:FindFirstChild("Tune")
-	if session and ui and ui:FindFirstChild("Values") then
-		session.steerValue = ui.Values:FindFirstChild("SteerC")
+	if ui:FindFirstChild("Values") then
+		session.steerValue = ui.Values:FindFirstChild("SteerT") -- the button itself; SteerC adds A-Chassis's own countersteer
 		session.throttleValue = ui.Values:FindFirstChild("Throttle") -- applied throttle 0..1
 	end
 	return tune and tune:IsA("ModuleScript") and require(tune) or nil
@@ -223,6 +235,10 @@ local function step(dt: number)
 	local aFwd, aLat, turn, slide, keep, push = session.handling:Step({ dt = dt, fwd = fwd, lat = lat, yaw = yaw, steer = steer,
 		held = held, power = power, grounded = grounded,
 		scale = math.clamp((os.clock() - session.crashAt) / hcfg.CrashTime, 0.1, 1) })
+	-- A-Chassis's stability control brakes a sliding car and its traction control cuts the engine: off while sliding on purpose.
+	local onPurpose = session.handling.mode ~= "grip"
+	session.carTune.ESCThreshold = if onPurpose then math.huge else session.baseEsc
+	session.carTune.TCSLimit = if onPurpose then 100 else session.baseTcs
 	if session.wheelTune then
 		session.wheelTune.FMaxFriction = session.baseFrontGrip * (1 - 0.25 * slide)
 		session.wheelTune.RMaxFriction = session.baseRearGrip * (1 + slide * (session.driftGrip - 1))

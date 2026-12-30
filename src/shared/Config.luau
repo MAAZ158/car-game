@@ -242,11 +242,11 @@ return {
 	-- most it adds (studs/s^2): together with the tyres under 100, or ChaseService takes the exit for a ram (HitJumpSpeed / HitJumpTime).
 	-- StrayAlign: the same turn after a slide without DRIFT (no speed kept). CrashTime: s in which it comes back after a crash.
 	-- Wheel*: A-Chassis steering of the wheels you see: step per tick out and back, lock left at speed (%).
-	Handling = { MinRadius = 24, TurnSnap = 14, MaxTurnAccel = 22, MaxTurnRate = 3.2, SideGrip = 7, FullSpeed = 12,
+	Handling = { MinRadius = 24, TurnSnap = 24, MaxTurnAccel = 22, MaxTurnRate = 3.2, SideGrip = 3.5, FullSpeed = 12,
 		SlideMinSpeed = 12, DriftMinSpeed = 25, DriftSnap = 6, MaxDriftTurnRate = 4.5, DriftCurve = 0.8, DriftForce = 50, SwapTime = 0.15,
 		LooseTime = 0.06, GripTime = 0.3,
-		ExitAlign = 2.6, ExitForce = 48, ExitDone = 5, ExitMax = 1.2, ExitPull = 0.5, ExitAccel = 30, StrayAlign = 1.5, CrashTime = 0.6,
-		WheelSpeed = 0.25, WheelReturn = 0.3, WheelMinSteer = 40 },
+		ExitAlign = 2.6, ExitForce = 22, ExitDone = 5, ExitMax = 1.2, ExitPull = 0.5, ExitAccel = 10, StrayAlign = 1.5, CrashTime = 0.6,
+		WheelSpeed = 0.32, WheelReturn = 0.3, WheelMinSteer = 12 },
 
 	-- One full day takes CycleMinutes real minutes. Night is ClockTime >= NightStart or < NightEnd.
 	DayNight = { CycleMinutes = 20, NightStart = 18.5, NightEnd = 6.0 },
