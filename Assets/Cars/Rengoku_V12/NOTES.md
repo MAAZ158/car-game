@@ -14,6 +14,7 @@ In-game name: "Rengoku V12". Built from a Meshy model with `_Pipeline/process_ca
 - `Body_Paint`, `Door_FL`, `Door_FR` and `Tailgate` each get a `SurfaceAppearance` with `AlphaMode = Overlay` and their own map. Their `TextureID` must be empty.
 - Extra part with `Trim_Color`: `Trim_Gloss` (exhaust pipes, reflectors, third brake light).
 - `ReverseL/R` are the two small white strips in the rear bumper.
+- A loose leftover on the inside of the front left tyre hung 0.07 studs below the road. It was shrunk and hidden under the bonnet in `Export/Rengoku_V12.fbx` (30 Dec), the rest is unchanged. A rebuild brings it back.
 - The real car's doors open upwards.
 
 ## Known flaws, left for Phase 12
