@@ -1,27 +1,33 @@
-Task: driving-2
+Task: driving-3
 Branch: driving (exists on origin)
 Status: READY
 
-# Rams told apart from swerves, cinematic colours, then the owner drives
+# Drift: tyres first, then the body, and round the corner at high speed
 
-Great work on `driving-1`. The ram check is solved on the server (`HitJumpSpan`, top entry of `PROGRESS.md`), so the cars keep their grip and your tuned values. The colours of light, air and picture moved from `LightingService` to each player's screen (`LookController`), with a setting. Both compile, neither has run in Studio.
+The owner drove it: handling is "really nice and responsive", leave it alone. The drift is not right yet: "the whole car is changing direction immediately, I just want the tyres to change direction when I click the left or right key", and at high speed "the car still continues in one direction". The new drift is on `origin/driving-drift`, simulated, never run in Studio (top entry of `PROGRESS.md`).
 
 ## Steps
-1. Ask whether map work is running or unsaved; wait if so. Pull `driving`, serve it with Rojo (CLAUDE.md, "Rojo"). Your private copy is fine for step 2; steps 3 and 4 need CarGame_MapV2 (place 101347881120570). Never the normal place.
-2. **Rams, two players in a chase** (ChaseService's own log counts hits):
+1. **`driving-2` first:** its report isn't on GitHub. Commit what you have on `driving` (values changed, ram table, colours, city drive, whether the place was published) as `[task driving-2]`. What wasn't done there: colours and city drive still count, the ram test is replaced by the one below.
+2. Ask whether map work is running or unsaved; wait if so. Merge `origin/driving-drift` into `driving`, serve it with Rojo (CLAUDE.md). `TestSave = true` only locally. Only CarGame_MapV2 (101347881120570) or your private copy.
+3. Solo playtest, real keys, cars Kaze RS, Kuro Ryu, Shiden, level road, W held:
 
 | Test | Target |
 |---|---|
-| 10 rams on a moving car, closing 25 to 60, half of them with about 150 ms lag simulated | At least 9 counted, each once |
-| Shiden and Kuro Ryu: 10 hard swerves, 5 side swaps, 5 bursts of Shift taps, passing the chased car closely without touching | 0 counted |
+| Shift + D at 100 and top speed: front wheel angle | At its lock within 0.15 s, clearly visible from behind (at least 12 degrees) |
+| Same: nose turned after 0.1 s / 0.25 s | At most 8 / 25 degrees |
+| Same: slip | Over 15 degrees within 0.5 s, steady 35 to 50, no spin |
+| **Direction of travel** turned after 2 s of Shift + D | At least 100 degrees at 100 studs/s, at least 70 at 200 |
+| Release Shift, W held | Slip under 5 degrees within 0.7 s; the car goes on where the nose pointed (direction of travel turns towards the nose by at least half of the slip); speed at least 90 % |
+| Right drift, then hold A | Left drift within 1.2 s, passes through straight, no snap |
+| Drift on a 13 % slope and over a crest | No flip, no lift-off |
+| Handling without Shift | Same numbers as in `driving-1` |
 
-   A target missed: change only `HitJumpSpan` (0.055 to 0.085), at most 2 rounds, then report.
-3. **Colours,** solo playtest with `TestSave = true` (local, never committed). Same four spots with the setting on and off, night and day: Shinbaya Scramble, `kita_3` at the arcade, a tunnel, Sakura Coast Highway. At night shadows and haze are teal, lamps and signs still warm, roads as readable as with it off, nothing burned white. SORA > Settings > "Cinematic colours" switches at once. Low effects still turns bloom off, also right after joining. No errors. Tune only the numbers in `LookController`, at most 2 rounds. Pictures in `Assets/Previews/<date>_cinematic-look/`.
-4. **City drive,** 5 minutes with the Kaze RS and the Shiden through Shinbaya, Kita and a mountain road: note every place where the car jolts, sticks or slides without reason.
-5. Ask your user whether to publish CarGame_MapV2 with the test save on, so the owner can drive online. Only on his yes: check `DataService.TestSave` in a playtest, publish only that place, close its old servers, and say so in the report. `TestSave` off again afterwards.
+4. **Two players in a chase:** 10 rams on a moving, sometimes drifting car, half with about 150 ms lag: at least 9 counted, each once. Shiden: 10 drifts and 5 side swaps close past the chased car without touching: 0 counted.
+5. Missed: tune only `DriftBuild` (0.35 to 0.7), `DriftTurn`, `DriftTurnFall`, `DriftForce`, `ExitTurn`, `WheelDriftSteer`; at most 3 rounds. Fix plain bugs. Then report.
+6. Ask your user whether to publish CarGame_MapV2 with the test save on for the owner's drive. Only on his yes: check `DataService.TestSave` in a playtest, publish only that place, close its old servers. `TestSave` off afterwards.
 
 ## Limits
-Don't change `Config.Handling`, car stats or the map. Don't merge. Stop after 40 minutes with what you have.
+No car stats, no map, no merge into other branches. Stop after 40 minutes with what you have.
 
 ## Report
-Both tables with numbers, what you changed, the list from step 4, and whether the place was published.
+The tables with numbers per car, what you changed, and whether the place was published.
