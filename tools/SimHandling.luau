@@ -1,0 +1,112 @@
+--!nocheck
+-- Outside Studio: `luau tools/SimHandling.luau` compares the old driving with HandlingLogic on a simple car model (two axles,
+-- friction limit, gravity 35 as A-Chassis's cars have, power cut when the rear slides). An estimate, not the game.
+local HL = require("../src/shared/HandlingLogic")
+local C = { MinRadius = 24, TurnSnap = 14, MaxTurnAccel = 22, MaxTurnRate = 3.2, SideGrip = 7, FullSpeed = 12,
+	SlideMinSpeed = 12, DriftMinSpeed = 25, DriftSnap = 6, MaxDriftTurnRate = 4.5, DriftCurve = 0.8, DriftForce = 50, SwapTime = 0.15,
+	LooseTime = 0.06, GripTime = 0.3,
+	ExitAlign = 2.6, ExitForce = 48, ExitDone = 5, ExitMax = 1.2, ExitPull = 0.5, ExitAccel = 30, StrayAlign = 1.5 } -- = Config.Handling
+local JT = ""
+local G, K2 = 35, 25.6 -- gravity, yaw inertia / mass
+local function run(new, car, v0, seconds, input, fps, tyre)
+	fps, tyre = fps or 60, tyre or 1
+	local dt, sub = 1 / fps, 4
+	local fwd, lat, yaw, head, x, z, wheel, t = v0, 0, 0, 0, 0, 0, 0, 0
+	local logic, slide, floor, out = HL.new(C, { lat = 60 + 3.5 * car.H, angle = 28 + 2 * car.D }), 0, nil, {}
+	local lastInto, maxJump, hist = 0, 0, {}
+	while t < seconds do
+		local steer, held = input(t)
+		local rate = if new then (if steer == 0 then 0.3 else 0.25) else (if steer == 0 then 0.15 else 0.09)
+		rate *= 60 * dt * (if new then 1 else 0.6) -- measured: about 0.3 s to full lock before
+		wheel = if wheel < steer then math.min(steer, wheel + rate) else math.max(steer, wheel - rate)
+		local speed = math.sqrt(fwd ^ 2 + lat ^ 2)
+		local slip = if speed > 3 then math.atan2(-lat, fwd) else 0
+		local minS = if new then 0.4 else 0.2
+		local lock = math.rad(16 + 1.2 * car.H) * (1 - math.min(1, speed * 1.008 / 160) * (1 - minS)) * wheel
+		local aF, aL, aY, push = 0, 0, 0, 0
+		if new then
+			local keep
+			aF, aL, aY, slide, keep = logic:Step({ dt = dt, fwd = fwd, lat = lat, yaw = yaw, steer = steer, held = held,
+				power = true, grounded = true, scale = 1 })
+			if logic.mode == "drift" then keep = math.max(speed, (floor or speed) * 0.9 ^ dt); floor = keep else floor = nil end
+			if keep and keep > speed then push = math.min((keep - speed) / 0.15, if logic.mode == "drift" then 40 else C.ExitAccel) end
+		else
+			slide = if held then 1 else 0
+			local into = slip * (if wheel == 0 then 1 else math.sign(wheel))
+			local r = (into - lastInto) / dt; lastInto = into
+			if held and speed > 30 and math.abs(wheel) > 0.2 then
+				aY = math.sign(wheel) * math.clamp(10 * (math.rad(30) * math.abs(wheel) - into) - 4 * r, -8, 8)
+				if math.deg(math.abs(slip)) > 15 then floor = math.max(speed, (floor or speed) * 0.9 ^ dt)
+					if floor > speed then push = math.min((floor - speed) / 0.15, 40) end else floor = nil end
+			else floor = nil end
+		end
+		if speed > 1 then aF += push * fwd / speed; aL += push * lat / speed end
+		local muR = (1.7 + 0.03 * car.H) * (1 + slide * (0.75 - 0.03 * car.D - 1)) * tyre
+		local muF = (1.5 + 0.05 * car.H) * (if new then 1 - 0.25 * slide else 1) * tyre
+		for _ = 1, sub do
+			local h = dt / sub
+			local sF = math.atan2(lat + yaw * 5, math.max(math.abs(fwd), 2)) - lock
+			local sR = math.atan2(lat - yaw * 5, math.max(math.abs(fwd), 2))
+			local fF = -muF * G / 2 * math.clamp(sF / 0.1, -1, 1)
+			local fR = -muR * G / 2 * math.clamp(sR / 0.1, -1, 1)
+			local power = if speed < car.top then car.acc * (if math.abs(sR) > 0.12 then 0.35 else 1) else 0
+			local dF = power + aF - fF * math.sin(lock) + yaw * lat
+			local dL = fF * math.cos(lock) + fR + aL - yaw * fwd
+			local dY = (fF * math.cos(lock) * 5 - fR * 5) / K2 + aY
+			fwd += dF * h; lat += dL * h; yaw += dY * h; head += yaw * h
+			x += (math.sin(head) * fwd + math.cos(head) * lat) * h
+			z += (math.cos(head) * fwd - math.sin(head) * lat) * h
+		end
+		t += dt
+		local vx, vz = math.sin(head) * fwd + math.cos(head) * lat, math.cos(head) * fwd - math.sin(head) * lat
+		table.insert(hist, { t = t, vx = vx, vz = vz })
+		for j = #hist, 1, -1 do
+			if t - hist[j].t > 0.1 then break end
+			local ch = math.sqrt((vx - hist[j].vx) ^ 2 + (vz - hist[j].vz) ^ 2); if ch > maxJump then maxJump = ch; JT = ("at %.2f s, %s"):format(t, logic.mode) end
+		end
+		table.insert(out, { t = t, yaw = math.deg(yaw), slip = math.deg(slip), speed = speed, head = math.deg(head), x = x, z = z, mode = logic.mode })
+	end
+	return out, maxJump
+end
+local function first(o, f, from) for _, r in o do if r.t >= (from or 0) and f(r) then return r.t - (from or 0) end end return -1 end
+local function at(o, t) for _, r in o do if r.t >= t then return r end end return o[#o] end
+local CARS = { Kaze = { H = 5, D = 5, acc = 13, top = 109 }, KuroRyu = { H = 7, D = 8, acc = 18, top = 134 }, Shiden = { H = 9, D = 7, acc = 31, top = 208 } }
+local fails = 0
+local function check(ok, what) if not ok then fails += 1; print("   FAIL " .. what) end end
+for _, name in { "Kaze", "KuroRyu", "Shiden" } do
+	local car = CARS[name]
+	for _, v in { 50, 100, 200 } do
+		if v > car.top then continue end
+		print(("== %s at %d studs/s"):format(name, v))
+		for _, new in { false, true } do
+			local tag = if new then "new" else "old"
+			local r = run(new, car, v, 2, function(t) return if t < 1 then 1 else 0, false end)
+			local target = at(r, 0.95).yaw
+			local hold = 0; for _, q in r do if q.t < 1 then hold = math.max(hold, math.abs(q.slip)) end end
+			print(("  %s steer: 90%% of the turn after %.2f s, %3.0f deg/s, turned %3.0f deg in 1 s, slip %2.0f, straight again %.2f s after letting go"):format(tag,
+				first(r, function(q) return q.yaw >= 0.9 * target end), target, at(r, 1).head, hold,
+				first(r, function(q) return math.abs(q.yaw) < 0.1 * target end, 1)))
+			local d, jump = run(new, car, v, 5, function(t) return if t < 2 then 1 else 0, t < 2 end)
+			local peak = 0; for _, q in d do peak = math.max(peak, math.abs(q.slip)) end
+			local back = first(d, function(q) return math.abs(q.slip) < 5 end, 2)
+			local low = math.huge; for _, q in d do if q.t > 2 and q.t < 4 then low = math.min(low, q.speed) end end
+			local jt = "" ; if new then jt = JT end
+			print(("  %s drift: 15 deg after %.2f s, max %2.0f, at release %2.0f deg and speed %3.0f; straight %.2f s later, lowest speed %3.0f, 1.5 s later %3.0f; biggest change in 0.1 s %.1f %s"):format(tag,
+				first(d, function(q) return math.abs(q.slip) > 15 end), peak, at(d, 2).slip, at(d, 2).speed, back, low, at(d, 3.5).speed, jump, jt))
+			if new then
+				check(first(r, function(q) return q.yaw >= 0.9 * target end) < 0.2, "steer slower than 0.2 s")
+				check(back > 0 and back < 0.8, "exit slower than 0.8 s"); check(peak < 65, "spin"); check(jump < 10, "looks like a ram to ChaseService")
+				check(low > at(d, 2).speed * 0.93, "loses speed after the drift")
+				local s = run(true, car, v, 4, function(t) return if t < 1.5 then 1 else -1, true end)
+				print(("  new swap sides: %.2f s from right to left drift, slip then %.0f"):format(first(s, function(q) return q.slip < -15 end, 1.5), at(s, 3.9).slip))
+				check(at(s, 3.9).slip < -15 and at(s, 3.9).slip > -65, "swap")
+				for _, f in { 20, 30, 144 } do for _, ty in { 0.7, 1.3 } do
+					local e = run(true, car, v, 5, function(t) return if t < 2 then 1 else 0, t < 2 end, f, ty)
+					local p = 0; for _, q in e do p = math.max(p, math.abs(q.slip)) end
+					check(p < 70 and math.abs(at(e, 4).slip) < 6 and math.abs(at(e, 4.9).yaw) < 6, ("%d fps, tyres x%.1f: slip %.0f, end %.1f / %.1f"):format(f, ty, p, at(e, 4).slip, at(e, 4.9).yaw))
+				end end
+			end
+		end
+	end
+end
+print(if fails == 0 then "all checks passed" else fails .. " checks failed")

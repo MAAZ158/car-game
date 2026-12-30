@@ -27,6 +27,11 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-30 — New handling and drifting: code (branch `driving`, driving Claude). Not run in Studio yet
+- **Owner:** the car must follow the key at once, DRIFT must respond, and after a drift the car must not hang sideways without speed.
+- **New:** `shared/HandlingLogic` (turn, drift, exit), used by `DriftController`: keys read before every physics step, tyre grip faded, speed kept while straightening. `Config.Handling`, `CarStats` `TuneTurnGrip` / `TuneDriftAngle`. Shift lock off (`default.project.json`).
+- **Simulated only** (`tools/SimHandling.luau`, a simple car model, 20 to 144 fps, tyres x0.7 to x1.3): all checks pass. Next: task `driving-1`.
+
 ## 2026-12-26 — Two new cars: Fujin (Super) and Shiden (Hyper) (branch `cars-in-game`, task cars-fujin-shiden)
 **Done** (CarGame_MapV2 only, nothing published)
 - Uploaded 2 models and 8 paint maps (same owner as before); ids in `tools/CarAssets.luau`. `ImportCar` passed all checks on the first run for both (40 parts each); no check changed.

@@ -1,13 +1,13 @@
--- Drift button (LeftShift / gamepad B / on-screen DRIFT button on touch screens) for A-Chassis cars.
--- Also applies the car's tyre grip (TuneFrontGrip / TuneRearGrip attributes from its Handling stat). Normal driving
--- always has full grip; the lower rear grip (TuneDriftGrip) and the drift assist only apply while DRIFT is held.
+-- Handling and drifting of the car you drive (owner, 2026-12-30: it must answer at once). shared/HandlingLogic works out
+-- how the car should turn, slide and straighten; this reads the keys itself, before every physics step, and applies the
+-- answer as forces on your own car. A-Chassis still does engine, gearbox, brakes, springs and the wheels you see.
+-- DRIFT: Shift / gamepad B / on-screen button on touch screens. DriftLogic (Config.Drift) times the boost and holds the
+-- speed while drifting. Tyre grip: TuneFrontGrip / TuneRearGrip, less while sliding (TuneDriftGrip), faded, never in one step.
 -- On touch screens it also hides A-Chassis's big gauges (they cover most of a phone screen) and shows a small speed readout.
--- Holding drift lowers rear tyre grip. DriftLogic (Config.Drift) turns a long enough drift into a short top-speed boost.
 -- Works by editing the client's shared Tune tables, which A-Chassis re-reads every tick:
---   car["A-Chassis Tune"].SpeedLimit                         (Drive script speed limiter)
---   PlayerGui["A-Chassis Interface"].Tires.Tune.RMaxFriction (Tires plugin friction)
--- The boost also pushes the car forward (a drift scrubs speed, so a higher limit alone is not felt). The force is
--- created on this client only; that works because the driver's client simulates the car (network owner).
+--   car["A-Chassis Tune"].SpeedLimit, SteerSpeed, ReturnSpeed, MinSteer    (Drive script)
+--   PlayerGui["A-Chassis Interface"].Tires.Tune.FMaxFriction, RMaxFriction (Tires plugin)
+-- The forces are created on this client only; that works because the driver's client simulates the car (network owner).
 -- shortcut: the boost is client-side (the driver owns the car's physics anyway); add a server check if exploits show up.
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
@@ -18,23 +18,66 @@ local UserInputService = game:GetService("UserInputService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Settings = require(script.Parent.Parent.Settings)
 local DriftLogic = require(ReplicatedStorage.Shared.DriftLogic)
+local HandlingLogic = require(ReplicatedStorage.Shared.HandlingLogic)
 
 local ACTION = "CarDrift"
+local FLAT = Vector3.new(1, 0, 1)
 local player = Players.LocalPlayer
 
 local DriftController = {}
 
+local padHeld, touchHeld = false, false -- gamepad B, on-screen button
+local testHeld: boolean? = nil -- tests only
 local held = false
-local session -- { car, seat, carTune, wheelTune, baseLimit, baseRearGrip, driftGrip, logic, push, mass }
+local session -- see startSession
 local label: TextLabel
 local speedLabel: TextLabel
 local driftButton: TextButton
 -- A-Chassis UI frames hidden on touch screens (scripts inside keep running).
 local HIDE_ON_TOUCH = { "Gauges", "GForces", "Tires" }
 
-local function setHeld(_, state)
-	held = state == Enum.UserInputState.Begin
+-- Shift itself is read every step (keys below); binding it keeps Roblox's own shift lock from taking the key.
+local function onDriftInput(_, state, input)
+	if input.KeyCode == Enum.KeyCode.ButtonB then
+		padHeld = state == Enum.UserInputState.Begin
+	end
 	return Enum.ContextActionResult.Sink
+end
+
+local function key(a: Enum.KeyCode, b: Enum.KeyCode): boolean
+	return UserInputService:IsKeyDown(a) or UserInputService:IsKeyDown(b)
+end
+
+-- What the driver asks for right now: steer (-1 left .. 1 right), throttle pressed, DRIFT held. Not A-Chassis's values:
+-- its steering value follows the key late, and its throttle drops when traction control cuts in, which ended the help
+-- in the middle of a drift.
+local function controls(): (number, boolean, boolean)
+	local steer, power, drift = 0, false, padHeld or touchHeld
+	if not UserInputService:GetFocusedTextBox() then
+		steer = (if key(Enum.KeyCode.D, Enum.KeyCode.Right) then 1 else 0)
+			- (if key(Enum.KeyCode.A, Enum.KeyCode.Left) then 1 else 0)
+		power = key(Enum.KeyCode.W, Enum.KeyCode.Up)
+		drift = drift or key(Enum.KeyCode.LeftShift, Enum.KeyCode.RightShift)
+	end
+	if steer == 0 and UserInputService.GamepadEnabled then
+		for _, input in UserInputService:GetGamepadState(Enum.UserInputType.Gamepad1) do
+			if input.KeyCode == Enum.KeyCode.Thumbstick1 and math.abs(input.Position.X) > 0.12 then
+				steer = math.clamp(input.Position.X * 1.1, -1, 1)
+			elseif input.KeyCode == Enum.KeyCode.ButtonR2 and input.Position.Z > 0.2 then
+				power = true
+			end
+		end
+	end
+	if UserInputService.TouchEnabled then -- A-Chassis's own touch buttons: only its values tell
+		if steer == 0 and session.steerValue then
+			steer = math.clamp(session.steerValue.Value, -1, 1)
+		end
+		power = power or (session.throttleValue ~= nil and session.throttleValue.Value > 0.2)
+	end
+	if testHeld ~= nil then
+		drift = testHeld
+	end
+	return steer, power, drift
 end
 
 local function endSession()
@@ -43,11 +86,11 @@ local function endSession()
 	end
 	session.carTune.SpeedLimit = session.baseLimit
 	session.push.Parent:Destroy()
-	if session.wheelTune and session.baseRearGrip then
-		session.wheelTune.RMaxFriction = session.baseRearGrip
+	if session.wheelTune then
+		session.wheelTune.FMaxFriction, session.wheelTune.RMaxFriction = session.baseFrontGrip, session.baseRearGrip
 	end
 	session = nil
-	held = false
+	held, padHeld, touchHeld = false, false, false
 	ContextActionService:UnbindAction(ACTION)
 	label.Visible = false
 	speedLabel.Visible = false
@@ -82,6 +125,12 @@ local function startSession(seat: VehicleSeat)
 		end
 	end
 	local _, size = car:GetBoundingBox()
+	local hcfg = Config.Handling
+	carTune.SteerSpeed, carTune.ReturnSpeed, carTune.MinSteer = hcfg.WheelSpeed, hcfg.WheelReturn, hcfg.WheelMinSteer
+	local ground = RaycastParams.new()
+	ground.FilterType = Enum.RaycastFilterType.Exclude
+	ground.FilterDescendantsInstances = { car, player.Character }
+	ground.RespectCanCollide = true
 	session = {
 		push = push,
 		assist = assist,
@@ -95,9 +144,14 @@ local function startSession(seat: VehicleSeat)
 		rearGrip = car:GetAttribute("TuneRearGrip"),
 		driftGrip = car:GetAttribute("TuneDriftGrip") or 0.6,
 		logic = DriftLogic.new(Config.Drift),
+		handling = HandlingLogic.new(hcfg, { lat = car:GetAttribute("TuneTurnGrip") or 78,
+			angle = car:GetAttribute("TuneDriftAngle") or 38 }),
+		ground = ground,
+		crashAt = -math.huge,
 	}
 	-- No ContextActionService touch button: it does not appear while A-Chassis's touch UI is active, so we draw our own.
-	ContextActionService:BindAction(ACTION, setHeld, false, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonB)
+	ContextActionService:BindActionAtPriority(ACTION, onDriftInput, false, Enum.ContextActionPriority.High.Value,
+		Enum.KeyCode.LeftShift, Enum.KeyCode.RightShift, Enum.KeyCode.ButtonB)
 	local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled -- same rule as MapController
 	-- Touch: right of the mini map (top left, MapController); the top centre is crowded on phones (chase HUD, alerts).
 	label.AnchorPoint = if touch then Vector2.zero else Vector2.new(0.5, 0)
@@ -143,61 +197,58 @@ local function step(dt: number)
 	if not session.wheelTune then
 		session.wheelTune = findWheelTune()
 		if session.wheelTune then
-			session.wheelTune.FMaxFriction = session.frontGrip or session.wheelTune.FMaxFriction
+			session.baseFrontGrip = session.frontGrip or session.wheelTune.FMaxFriction
 			session.baseRearGrip = session.rearGrip or session.wheelTune.RMaxFriction
 		end
 	end
 
-	local cfg = Config.Drift
-	if session.wheelTune then
-		session.wheelTune.RMaxFriction = held and session.baseRearGrip * session.driftGrip or session.baseRearGrip
-	end
+	dt = math.clamp(dt, 1 / 240, 0.1)
+	local cfg, hcfg = Config.Drift, Config.Handling
+	local steer, power
+	steer, power, held = controls()
+	local frame = session.seat.CFrame
 	local velocity = session.seat.AssemblyLinearVelocity
 	local kmh = velocity.Magnitude * 1.008
 	speedLabel.Text = if Settings.Get("SpeedUnit") == "mph" then ("%d mph"):format(kmh * 0.6214) else ("%d km/h"):format(kmh)
-	local slip = DriftLogic.SlipAngle(session.seat.CFrame.LookVector, velocity)
+
+	-- A crash (the speed jumps in one frame) must stay a crash: the help steps back and returns over CrashTime.
+	if session.lastVelocity and ((velocity - session.lastVelocity) * FLAT).Magnitude > 12 then
+		session.crashAt, session.handling.mode = os.clock(), "grip"
+		session.logic.floor = nil -- no push back up to the speed from before it
+	end
+	session.lastVelocity = velocity
+	local grounded = frame.UpVector.Y > 0.5 and workspace:Raycast(frame.Position, -frame.UpVector * 4, session.ground) ~= nil
+	local fwd, lat = velocity:Dot(frame.LookVector), velocity:Dot(frame.RightVector)
+	local yaw = -session.seat.AssemblyAngularVelocity.Y -- right is positive
+	local aFwd, aLat, turn, slide, keep, push = session.handling:Step({ dt = dt, fwd = fwd, lat = lat, yaw = yaw, steer = steer,
+		held = held, power = power, grounded = grounded,
+		scale = math.clamp((os.clock() - session.crashAt) / hcfg.CrashTime, 0.1, 1) })
+	if session.wheelTune then
+		session.wheelTune.FMaxFriction = session.baseFrontGrip * (1 - 0.25 * slide)
+		session.wheelTune.RMaxFriction = session.baseRearGrip * (1 + slide * (session.driftGrip - 1))
+	end
+
+	local slip = DriftLogic.SlipAngle(frame.LookVector, velocity)
 	local logic = session.logic
 	local boosting = logic:Update(dt, held, velocity.Magnitude, slip)
 	session.carTune.SpeedLimit = boosting and session.baseLimit * (1 + cfg.BoostPercent) or session.baseLimit
+	local accel = frame.LookVector * aFwd + frame.RightVector * aLat
 	-- SpeedLimit is km/h and 1 stud = 0.28 m, so km/h / 1.008 = studs/s.
-	local pushing = boosting and velocity.Magnitude < session.carTune.SpeedLimit / 1.008
-	local flat = session.seat.CFrame.LookVector * Vector3.new(1, 0, 1)
-	local force = pushing and flat.Unit * session.mass * cfg.BoostAccel or Vector3.zero
-	-- Speed retention: the steered-in front tyres scrub sideways in a drift (plus TCS cuts and downshifts), which
-	-- bled 100 -> 35 km/h. Top the speed back up to the drift's speed floor, along the direction of travel.
-	local powered = session.throttleValue ~= nil and session.throttleValue.Value > 0.5
-	local floor = logic:SpeedFloor(dt, held, powered, velocity.Magnitude, slip)
-	local travel = velocity * Vector3.new(1, 0, 1)
-	if floor and floor > velocity.Magnitude and travel.Magnitude > 1 then
-		local accel = math.min((floor - velocity.Magnitude) / 0.15, cfg.RetentionMaxAccel)
-		force += travel.Unit * session.mass * accel
+	if boosting and grounded and velocity.Magnitude < session.carTune.SpeedLimit / 1.008 then
+		accel += frame.LookVector * cfg.BoostAccel
 	end
-	session.push.Force = force
-
-	-- Drift assist (only while DRIFT is held, above MinSpeed). Rigid steering gives the car no natural way to rotate
-	-- into a slide, so:
-	--  * steering: a yaw torque steers the slip angle toward DriftTargetSlip x steering amount (nose into the turn),
-	--    damped on how fast the slip changes so it settles instead of spinning;
-	--  * not steering: past AssistSlipAngle the nose is pulled back toward the direction of travel.
-	local assistTorque = Vector3.zero
-	local towardVelocity = math.sign(flat:Cross(velocity).Y) -- +Y torque turns the nose toward the velocity
-	local steer = session.steerValue and session.steerValue.Value or 0 -- A-Chassis SteerC: -1 left .. 1 right
-	local yawDir = -math.sign(steer) -- steering right yaws the car negative
-	local slipInto = (towardVelocity == -yawDir) and slip or -slip -- + when the nose points into the turn
-	local slipRate = (slipInto - (session.lastSlipInto or slipInto)) / math.max(dt, 1 / 240)
-	session.lastSlipInto = slipInto
-	if held and cfg.AssistStrength > 0 and velocity.Magnitude >= cfg.MinSpeed then
-		local alpha = 0 -- rad/s^2
-		if math.abs(steer) > 0.2 then
-			local err = cfg.DriftTargetSlip * math.abs(steer) - slipInto
-			alpha = yawDir * (cfg.DriftKp * math.rad(err) - cfg.DriftKd * math.rad(slipRate))
-		elseif slip > cfg.AssistSlipAngle then
-			alpha = towardVelocity * 40 * math.rad(slip - cfg.AssistSlipAngle) - 4 * session.seat.AssemblyAngularVelocity.Y
-		end
-		alpha = math.clamp(alpha, -cfg.DriftMaxYawAccel, cfg.DriftMaxYawAccel)
-		assistTorque = Vector3.new(0, alpha * session.yawInertia * cfg.AssistStrength, 0)
+	-- Speed kept while drifting (DriftLogic) and while straightening after it (HandlingLogic), along the way it travels:
+	-- tyres scrubbing sideways, traction control and downshifts bled 100 -> 35 km/h.
+	local floor = logic:SpeedFloor(dt, held, power, velocity.Magnitude, slip)
+	if floor then
+		keep, push = floor, cfg.RetentionMaxAccel
 	end
-	session.assist.Torque = assistTorque
+	local travel = velocity * FLAT
+	if keep and grounded and keep > velocity.Magnitude and travel.Magnitude > 1 then
+		accel += travel.Unit * math.min((keep - velocity.Magnitude) / 0.15, push)
+	end
+	session.push.Force = accel * session.mass
+	session.assist.Torque = Vector3.new(0, -turn * session.yawInertia, 0)
 
 	if boosting then
 		label.Text = ("BOOST +%d%%  %.1fs"):format(cfg.BoostPercent * 100, logic.boostLeft)
@@ -252,12 +303,12 @@ function DriftController.Start()
 	Instance.new("UICorner", driftButton).CornerRadius = UDim.new(0.5, 0)
 	driftButton.InputBegan:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-			held = true
+			touchHeld = true
 		end
 	end)
 	driftButton.InputEnded:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-			held = false
+			touchHeld = false
 		end
 	end)
 	driftButton.Parent = gui
@@ -281,13 +332,16 @@ function DriftController.Start()
 	Settings.OnChanged(place)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
 
-	RunService.Heartbeat:Connect(step)
+	RunService.PreSimulation:Connect(step) -- before physics, so a key counts in the same frame
 end
 
 -- Exposed for tests.
 function DriftController._State()
 	return session and {
 		held = held,
+		mode = session.handling.mode,
+		turnRate = -math.deg(session.seat.AssemblyAngularVelocity.Y),
+		slip = DriftLogic.SlipAngle(session.seat.CFrame.LookVector, session.seat.AssemblyLinearVelocity),
 		limit = session.carTune.SpeedLimit,
 		baseLimit = session.baseLimit,
 		rearGrip = session.wheelTune and session.wheelTune.RMaxFriction,
@@ -297,8 +351,8 @@ function DriftController._State()
 		cooldownLeft = session.logic.cooldownLeft,
 	}
 end
-function DriftController._SetHeld(v: boolean)
-	held = v
+function DriftController._SetHeld(v: boolean?) -- nil: the real keys again
+	testHeld = v
 end
 function DriftController._ForceBoost()
 	if session then
