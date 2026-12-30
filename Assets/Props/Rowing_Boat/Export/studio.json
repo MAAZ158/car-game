@@ -1,0 +1,32 @@
+{
+ "prop": "Rowing_Boat",
+ "files": [
+  "Rowing_Boat.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "Boat"
+ ],
+ "parts": {
+  "Body": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    102,
+    66,
+    38
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Rowing_Boat.png",
+    "NormalMap": "Rowing_Boat_Normal.png",
+    "RoughnessMap": "Rowing_Boat_Rough.png"
+   }
+  }
+ }
+}

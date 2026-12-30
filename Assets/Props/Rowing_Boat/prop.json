@@ -1,0 +1,41 @@
+{
+ "name": "Rowing_Boat",
+ "pivot": "foot",
+ "front": "-Y",
+ "approved": true,
+ "notes": "small wooden rowing boat for the lake: planked hull, two benches, oars laid in. Procedural; colour, wear, water line and occlusion baked into one picture",
+ "kind": "prop",
+ "size_m": [
+  [
+   1.5,
+   4.0,
+   0.72
+  ]
+ ],
+ "parts": [
+  {
+   "name": "Body",
+   "material": "wood",
+   "collision": "hull"
+  }
+ ],
+ "materials": {
+  "wood": {
+   "texture": "Rowing_Boat.png",
+   "colour": [
+    0.4,
+    0.26,
+    0.15
+   ],
+   "rough": [
+    0.6,
+    0.95
+   ],
+   "normal": 0.8
+  }
+ },
+ "triangles": 900,
+ "tags": [
+  "Boat"
+ ]
+}
