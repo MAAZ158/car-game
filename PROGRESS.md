@@ -27,6 +27,27 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-30 — driving-5: new driving in CarGame_MapV2, short playtest good, reverse bug fixed (branch `driving`). Drive with the owner still open
+- **Before:** Hanamori streets saved, their iPad test good, `TestSave` was off. Backups `2026-12-30_driving-5_scripts_before.rbxm` and `_CarModels_before.rbxm`. `driving-exit` was already merged.
+- **Arrived by Rojo (this place only):** `HandlingLogic`, `LookController`, `Config.Stability`; the map (`City`, `MapV2Client`) is unchanged. `TestSave` on locally, true in the playtest.
+- **Bug fixed, no reverse after a wall:** after a head-on at 60 the Shiden stood in 2nd gear and S did nothing. A-Chassis reverses only from 1st and shifts down only above 5 studs/s; it showed here after a wall at 60, where the car stops dead (probably the new bumper box, not compared with the old scripts). `BuildCars` now lets it reverse from any gear; the same line is changed in the 18 cars of this place.
+- **Every other place needs this too** (normal place, the laptop copy): the line sits in the cars, not in `src`. Run `BuildCars` there, or replace `_CGear==1 and _InBrake > 0 and _Velocity.Magnitude < 5` by `_InBrake > 0 and _Velocity.Magnitude < 5` in each car's `A-Chassis Interface.Drive`.
+
+| Test (Shiden, real keys; W held) | Result |
+|---|---|
+| Spawn | `CarBumper` there, group `CarBumper` |
+| Drift from 100, released | straight after 0.25 to 0.27 s (48 to 52 fps) |
+| Rail 3 high at 45 degrees, 60 and 100 | slides along, never over, upright 0.96 or more, 70 and 77 studs/s a second later (38 to 48 fps) |
+| Kerb 0.8 high | over it, upright 0.98 (45 fps) |
+| Kita tunnel from 60 | 4 of 4 clean, up to 110 (46 to 60 fps) |
+| Own garage in and out (also Kaze) | good |
+| Wall at 60 and 100, then S (also Kaze) | backs out every time after the fix |
+| "Cinematic colours" on and off, day and night | changes and comes back |
+
+- **Frame rate:** some runs were below 50 fps, so their times are only a guide. Straight after a teleport the car twice stopped dead in the tunnel with nothing there; with the area loaded it never did.
+- **Errors:** none from the new scripts. `PlayerDots` drops up to 4 events while the client starts.
+- **Not tested here:** crashes between players, chases, rams, phone. Nothing published yet.
+
 ## 2026-12-30 — driving-4b: drift exit approved by the owner (branch `driving`, owner's laptop)
 - **Merged** `driving-exit` (fast-forward): after a drift the nose stays where it points and the path turns to it (`ExitTurn` 3.5, `ExitForce` 500, new `ExitRamp` 0.1).
 - **Checked:** Rojo synced it into the local `.rbxl` copy; a playtest starts with every service up and no new errors.
