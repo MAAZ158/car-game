@@ -1,34 +1,30 @@
 Task: driving-6
 Branch: driving (exists on origin)
-Status: READY
+Status: OWNER (the owner does this one on his own laptop; on any other PC there is no new task)
 
-# Glossy paint, metallic sparkle, a soft shadow under the cars, and the brake lights
+# Glossy paint, metallic sparkle, reflections, a soft shadow under the cars
 
-For the friend's PC, because it uploads 3 small pictures from his account. `driving-5` was very good, thank you, also for the reverse fix. The code is on `origin/driving-paint` (made from `driving` and the tail lights), compiled, never run in Studio. The owner approved the tail lights on his laptop: red only while braking or reversing. The look he wants: a dark night city, glossy paint with clear highlights, cars that sit firmly on the road.
-
-**The owner's 11 keywords are the measure for everything here** (`Assets/Look/KEYWORDS.md` on `origin/driving-paint`); he calls them really important. This task covers 1 PBR textures, 2 emissive bloom, 5 clearcoat flake, 6 reflections and 8 shadows.
+The code is on `origin/driving-paint`, compiled, never run in Studio. **The owner's 11 keywords are the measure for everything here** (`Assets/Look/KEYWORDS.md` on that branch); he calls them really important. This task covers 1 PBR textures, 2 emissive bloom, 5 clearcoat flake, 6 reflections and 8 shadows. The look he wants: a dark night city, glossy paint with clear highlights, cars that sit firmly on the road.
 
 ## Steps
-1. Ask whether map work is running and the place is saved. Pull `driving`. If `CarLightsController` isn't in it, the owner hasn't pushed his lamp fix yet: go on anyway and say so in the report. Merge `origin/driving-paint` into `driving`. Backup of `ReplicatedStorage.CarModels` first.
-2. CarGame_MapV2 (101347881120570) only, Rojo for that place. Ask your user before uploading `Assets/Look/Paint_Rough.png`, `Paint_Flake.png` and `Car_Shadow.png` (pictures, use the image ids). Fill them into `src/shared/LookAssets.luau`.
-3. Edit mode: run `tools/GlossPaint.luau`. It must list 18 cars, none with 0 painted parts (Raiden 8 and Kitsune have a black tailgate that stays black).
-4. `TestSave = true` locally, never committed. Playtest, same camera, before and after, day and night, with the Kaze RS, Oni R, Kitsune and Shiden; one dark and one white paint colour from the garage:
+1. Fetch, merge `origin/driving-paint` into `driving`. Local copy of the place (`game file.rbxl`), Rojo for that file only, never publish. Keep a copy of the file first.
+2. **Pictures without an upload.** The owner's account may not upload: never try it. For the test, copy `Assets/Look/*.png` into a folder `carlook` inside Studio's own `content/textures` folder (under `%LOCALAPPDATA%\Roblox\Versions\`, the version that is running) and use `rbxasset://textures/carlook/<file>.png` as ids in `src/shared/LookAssets.luau`. **These ids are local: never commit them.** Check first with one part and one `SurfaceAppearance` that such a picture shows. If it doesn't, stop and tell the owner: his friend then uploads the pictures and sends the ids.
+3. The local cars still lack the friend's reverse fix: in each car's `A-Chassis Interface.Drive` replace `_CGear==1 and _InBrake > 0 and _Velocity.Magnitude < 5` by `_InBrake > 0 and _Velocity.Magnitude < 5` (`PROGRESS.md`, driving-5).
+4. Edit mode: run `tools/GlossPaint.luau`. It must list 18 cars, none with 0 painted parts.
+5. Playtest, same camera, before and after, day and night, Kaze RS, Kitsune and Shiden, one dark and one white paint colour:
 
 | Check | Target |
 |---|---|
 | Paint | Clear highlights that move with the car, colour still the one chosen in the garage, lines and black areas still there |
-| Sparkle | Only from Sport up; fine, no visible squares or seams near the camera, no flicker while driving |
-| Shadow under the car | Soft, no hard edge, stays under the car at top speed, follows a slope, fades in a jump, doesn't show on walls or flicker on the road |
+| Sparkle | Only from Sport up; fine, no visible squares or seams, no flicker while driving |
+| Shadow under the car | Soft, stays under the car at top speed, follows a slope, fades in a jump, no flicker on the road |
 | City with `EnvironmentSpecularScale` 1 | Glass and metal not too bright, no white glare (the owner is sensitive to harsh light) |
-| Lamps | Dark while driving, red when braking, red and white when reversing |
-| Frame rate at the Scramble with 8 cars near | At most 3 fps less than before |
+| Frame rate | At most 3 fps less than before |
 
-5. Tune at most 2 rounds: the roughness in `Paint_Rough.png` (44 of 255; more = duller), leave out the sparkle map if it looks dirty, `DARK` in `CarShadowController`, `EnvironmentSpecularScale` (0.6 to 1). Fix plain bugs.
-6. Pictures into `Assets/Previews/<date>_paint/`: 4 cars, before and after, day and night.
-7. Ask your user whether to publish the place with the test save on, so the owner can look. Only on his yes, as in `driving-5`. Afterwards `TestSave` off, save, and **publish once more with it off** if he wants to end the test: the version online since `driving-5` still has the test save on.
+6. Then show the owner, and tune with him: roughness (44 of 255 in `Paint_Rough.png`; more = duller), sparkle strength, `DARK` in `CarShadowController`, `EnvironmentSpecularScale` (0.6 to 1). Changed pictures go back into `Assets/Look/`.
 
 ## Limits
-Don't touch the handling or drift numbers, car stats or the map. Don't merge into other branches. Stop after 40 minutes with what you have.
+Don't touch the handling or drift numbers, car stats or the map. Before the owner looks, stop after 25 minutes with what you have.
 
 ## Report
-For each of the five keywords: visible in the picture, yes or no, and what is still missing. The table, the ids, what you changed; short entry in `PROGRESS.md`, commit with `[task driving-6]`, push `driving`.
+For each of the five keywords: visible, yes or no, and what is still missing. What you changed. After the owner's approval: `PROGRESS.md`, commit with `[task driving-6]` (ids in `LookAssets` empty again), push `driving`.
