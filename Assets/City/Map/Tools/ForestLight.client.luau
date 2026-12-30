@@ -77,9 +77,9 @@ while true do
 		if good and script:GetAttribute("Shafts") == true then
 			local look = ((s.spot + up * 12 - cam.Position).Unit):Dot(cam.LookVector)
 			local towards = math.max(0, cam.LookVector:Dot(sun)) -- brighter against the sun
-			want = day * strength * (0.075 + 0.10 * towards) * math.clamp((d - 22) / 14, 0, 1) * math.clamp((175 - d) / 45, 0, 1) * (if look > 0.2 then 1 else 0)
+			want = day * strength * (0.15 + 0.17 * towards) * math.clamp((d - 22) / 14, 0, 1) * math.clamp((175 - d) / 45, 0, 1) * (if look > 0.2 then 1 else 0)
 		end
-		s.now += math.clamp(want - s.now, -0.02, 0.012)
+		s.now += math.clamp(want - s.now, -0.03, 0.02)
 		if not good and s.now <= 0.001 then
 			s.tree, s.spot = nil, nil
 			local q = table.remove(spare, 1)
@@ -116,7 +116,7 @@ while true do
 		local on = q ~= nil and q[1] < 90 and day > 0 and script:GetAttribute("Bounce") == true
 		if on then
 			f[1].WorldPosition = q[3] + V3(5, 3, -4)
-			f[2].Brightness = 0.2 * day * strength * math.clamp((90 - q[1]) / 40, 0, 1)
+			f[2].Brightness = 0.42 * day * strength * math.clamp((90 - q[1]) / 40, 0, 1)
 		end
 		f[2].Enabled = on
 	end

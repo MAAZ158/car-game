@@ -4,11 +4,11 @@
 -- Goes into ReplicatedStorage.MapV2Client as a Script with RunContext = Client. Attributes of the script switch parts of it, also while playing:
 -- Wind, Glow, Caustics (true or false); CausticsOn = "Bed" (light lies on the ground under water) or "Water" (just above the surface);
 -- (measured: "Bed" can't be seen through the water, neither at graphics level 21 nor at 3.)
--- SignU, SignV: 1 or -1, if the net of light breaks at the edges of its 8 x 8 tiles.
+-- SignU, SignV: 1 or -1, if the net of light breaks at the edges of its tiles.
 local CS, RS, Lighting = game:GetService("CollectionService"), game:GetService("RunService"), game:GetService("Lighting")
 local touch = game:GetService("UserInputService").TouchEnabled
 local V3, up = Vector3.new, Vector3.yAxis
-local TREES, REEDS, LIGHTS, TILES = if touch then 10 else 24, if touch then 6 else 14, if touch then 3 else 6, if touch then 16 else 48
+local TREES, REEDS, LIGHTS, TILES = if touch then 10 else 24, if touch then 6 else 14, if touch then 3 else 6, if touch then 40 else 120
 local TREE_AT, REED_AT, TILE_AT = 130, 110, 60
 for name, value in { Wind = true, Glow = true, Caustics = true, CausticsOn = "Water", SignU = 1, SignV = 1 } do
 	if script:GetAttribute(name) == nil then
@@ -148,14 +148,16 @@ task.spawn(function()
 	end
 end)
 
--- Caustics: a net of light that wanders over the bed where the water is shallow. Tiles of 8 studs, laid where the camera is
+-- Caustics: a net of light that wanders over the bed where the water is shallow. Tiles of 5 studs, laid where the camera is;
+-- each as bright as there is open water round it, so that the net fades out towards the shore and towards its own edge instead of ending in squares
 local picture = workspace:WaitForChild("City"):GetAttribute("CausticsPicture")
 local tiles, free, seen = {}, {}, {}
+local SIDE = 5
 if picture then
 	for i = 1, TILES do
 		local p = Instance.new("Part")
 		p.Name, p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow, p.Transparency = "Caustics", true, false, false, false, false, 1
-		p.Size = V3(8, 0.05, 8)
+		p.Size = V3(SIDE, 0.05, SIDE)
 		local t = {}
 		for k = 1, 2 do
 			t[k] = Instance.new("Texture")
@@ -167,27 +169,35 @@ end
 local dry, wet = RaycastParams.new(), RaycastParams.new()
 dry.FilterType, dry.FilterDescendantsInstances, dry.IgnoreWater = Enum.RaycastFilterType.Include, { terrain }, true
 wet.FilterType, wet.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { terrain }
+local fresh = 0
 local function spot(cx, cz, y) -- a tile's place: { frame on the bed, water level, depth }, or false. Looked up once
 	local key = cx * 100000 + cz
 	if seen[key] == nil then
-		local x, z = cx * 8 + 4, cz * 8 + 4
+		local x, z = (cx + 0.5) * SIDE, (cz + 0.5) * SIDE
 		local top = workspace:Raycast(V3(x, y + 60, z), V3(0, -160, 0), wet)
 		local low = top and top.Material == Enum.Material.Water and workspace:Raycast(V3(x, y + 60, z), V3(0, -160, 0), dry)
 		if not top then
 			return nil -- not streamed in yet
 		end
 		seen[key] = false
+		fresh += 1
 		if low then
 			local depth = top.Position.Y - low.Position.Y
 			if depth > 0.5 and depth < 6 and low.Normal.Y > 0.75 then
 				local n = low.Normal
 				local side = (Vector3.xAxis - n * n.X).Unit
 				local open = true -- water at all four corners: just above the surface a tile would else lie on the shore
-				for _, c in { { -4, -4 }, { -4, 4 }, { 4, -4 }, { 4, 4 } } do
-					local hit = workspace:Raycast(V3(x + c[1], y + 60, z + c[2]), V3(0, -160, 0), wet)
+				for _, c in { { -1, -1 }, { -1, 1 }, { 1, -1 }, { 1, 1 } } do
+					local hit = workspace:Raycast(V3(x + c[1] * SIDE / 2, y + 60, z + c[2] * SIDE / 2), V3(0, -160, 0), wet)
 					open = open and hit ~= nil and hit.Material == Enum.Material.Water
 				end
-				seen[key] = { CFrame.fromMatrix(low.Position + n * 0.12, side, n), top.Position.Y, depth, open }
+				local share = 0 -- how much of the surroundings is water: 0 at the shore, 1 two tiles away from it
+				for a = 0, if open then 11 else -1 do
+					local far = if a % 2 == 0 then 1.1 * SIDE else 1.9 * SIDE
+					local hit = workspace:Raycast(V3(x + math.cos(a * math.pi / 6) * far, y + 60, z + math.sin(a * math.pi / 6) * far), V3(0, -160, 0), wet)
+					share += if hit and hit.Material == Enum.Material.Water then 1 / 12 else 0
+				end
+				seen[key] = { CFrame.fromMatrix(low.Position + n * 0.12, side, n), top.Position.Y, depth, open, share }
 			end
 		end
 	end
@@ -201,24 +211,26 @@ task.spawn(function()
 		local onWater = script:GetAttribute("CausticsOn") == "Water"
 		if on then
 			local mid = cam.Position + cam.LookVector * V3(1, 0, 1) * 20
-			local cx, cz = math.floor(mid.X / 8), math.floor(mid.Z / 8)
-			local r = math.ceil(TILE_AT / 8)
+			local cx, cz = math.floor(mid.X / SIDE), math.floor(mid.Z / SIDE)
+			local r = math.ceil(TILE_AT / SIDE)
 			for dx = -r, r do
 				for dz = -r, r do
-					local d = math.sqrt(dx * dx + dz * dz) * 8
+					local d = math.sqrt(dx * dx + dz * dz) * SIDE
 					local s = d < TILE_AT and spot(cx + dx, cz + dz, cam.Position.Y)
 					if s and (s[4] or not onWater) then
 						table.insert(list, { d, (cx + dx) * 100000 + cz + dz, s, cx + dx, cz + dz })
 					end
-				end
-				if dx % 4 == 0 then
-					task.wait() -- the first look-up is spread over some frames
+					if fresh >= 30 then
+						fresh = 0
+						task.wait() -- the first look-up is spread over some frames
+					end
 				end
 			end
 			table.sort(list, function(a, b)
 				return a[1] < b[1]
 			end)
 		end
+		local rim = if #list > TILES then list[TILES][1] else TILE_AT -- the net fades out before it runs out of tiles
 		for i = 1, math.min(#list, TILES) do
 			want[list[i][2]] = list[i]
 		end
@@ -236,10 +248,10 @@ task.spawn(function()
 				tiles[key] = t
 			end
 			local s = q[3]
-			t.part.CFrame = if onWater then CFrame.new(q[4] * 8 + 4, s[2] + 0.07, q[5] * 8 + 4) else s[1]
-			t.x, t.z = q[4] * 8, q[5] * 8
+			t.part.CFrame = if onWater then CFrame.new((q[4] + 0.5) * SIDE, s[2] + 0.07, (q[5] + 0.5) * SIDE) else s[1]
+			t.x, t.z = q[4] * SIDE, q[5] * SIDE
 			-- strongest in one to three studs of water, gone where it is deep, at the shore and far from the camera
-			local k = math.clamp((s[3] - 0.4) / 0.8, 0, 1) * math.clamp((6 - s[3]) / 3, 0, 1) * math.clamp((TILE_AT - q[1]) / 25, 0, 1) * day()
+			local k = math.clamp((s[3] - 0.4) / 0.8, 0, 1) * math.clamp((6 - s[3]) / 3, 0, 1) * math.clamp((rim - q[1]) / math.min(rim * 0.45, 25), 0, 1) * (if onWater then math.clamp((s[5] - 0.4) / 0.6, 0, 1) else 1) * day()
 			t.shine = 1 - k * (if onWater then 0.27 else 0.6)
 			t.a.Transparency, t.b.Transparency = t.shine, t.shine
 			t.part.Parent = home
