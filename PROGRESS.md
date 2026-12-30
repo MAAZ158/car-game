@@ -29,7 +29,7 @@
 
 ## 2026-12-30 — Tail, brake and reverse lights with a red shine on the road (branch `driving-lights`, driving Claude). Not run in Studio yet
 - **Owner:** approved the handling and drift (16:41). Next step of his reference: glowing red tail lights that shine on the road. No indicators, no hazards.
-- **New:** `CarLightsController` (client only): deep red at night, bright when braking (by day too), white when reversing. Other cars' braking is worked out from how they slow down. One spot light per car, for the nearest 6 (Low effects: 1).
+- **New:** `CarLightsController` (client only): red only while braking or reversing, day and night (owner, 16:45), dark otherwise; the white lamps light when reversing. Cars on display stay dark too (`LightingController`). Other cars' braking is worked out from how they slow down. One spot light per car, for the nearest 6 (Low effects: 1).
 - Car templates unchanged, nothing to rebuild.
 
 ## 2026-12-30 — After a drift the car goes where its nose points (branch `driving-exit`, driving Claude). Not run in Studio yet

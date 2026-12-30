@@ -37,6 +37,7 @@ local function apply(inst: Instance, night: boolean)
 	if not inst:IsA("BasePart") then
 		return
 	end
+	night = night and not inst.Name:match("^Taillight") -- red only while braking or reversing (CarLightsController)
 	local neon = inst:GetAttribute("NeonColor")
 	local text = inst:GetAttribute("TextColor")
 	local color = typeof(neon) == "Color3" and neon or text

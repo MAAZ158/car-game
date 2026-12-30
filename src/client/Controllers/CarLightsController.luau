@@ -1,9 +1,8 @@
--- Tail lights, brake lights and reverse lights of every driven car near you, on this screen only (owner's reference,
--- 2026-12-30: glowing red lamps with a red shine on the road; no indicators, no hazards).
---   night   lamps glow a deep red, a weak red shine on the road behind
---   brake   bright red with a strong shine, by day too; reverse: white lamps
+-- Brake and reverse lights of every driven car near you, on this screen only, with a red shine on the road behind.
+-- Owner, 2026-12-30: the lamps are red only while braking or reversing, day and night; otherwise dark glass. No indicators,
+-- no hazards. Reversing also lights the white lamps.
 -- Your own car reads the brake key; for others it is worked out from how they slow down, so nothing goes over the network.
--- LightingController sets the same lamps when night falls; this puts its own colours back at the next update.
+-- LightingController repaints tagged lamps when night falls; this puts its own colours back at the next update.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -14,9 +13,9 @@ local CarLightsController = {}
 
 -- [TUNE] Range: studs from the camera. BrakeAccel: slowing (studs/s^2) that lights another car's brakes; Hold: s they stay on.
 local RATE, RANGE, SHINE_RANGE, SHINES, BRAKE_ACCEL, HOLD = 1 / 20, 350, 160, 6, 14, 0.15
-local RED = { off = Color3.fromRGB(90, 8, 12), run = Color3.fromRGB(170, 10, 16), brake = Color3.fromRGB(255, 34, 34) }
+local RED = { off = Color3.fromRGB(70, 8, 11), on = Color3.fromRGB(255, 34, 34) }
 local WHITE = { off = Color3.fromRGB(150, 150, 150), on = Color3.fromRGB(255, 244, 225) }
-local SHINE = { run = 0.7, brake = 2.6, reverse = 1 }
+local SHINE = { brake = 2.6, reverse = 1.3 }
 
 type Car = { tails: { BasePart }, reverses: { BasePart }, light: SpotLight?, speed: number?, slowing: number, brakeUntil: number, state: string?, seat: VehicleSeat? }
 local cars: { [Model]: Car } = {}
@@ -118,13 +117,12 @@ local function update(dt: number)
 		elseif occupant and forward > 2 and car.slowing > math.max(BRAKE_ACCEL, speed * 0.2) then
 			car.brakeUntil = now + HOLD
 		end
-		local state = if occupant and now < car.brakeUntil then "brake" elseif reversing then "reverse"
-			elseif occupant and night then "run" else "off"
+		local state = if occupant and now < car.brakeUntil then "brake" elseif reversing then "reverse" else "off"
+		local red = if state == "off" then RED.off else RED.on
 		-- LightingController may have painted them since (night fell, the car was painted)
-		if state ~= car.state or car.tails[1].Color ~= (if state == "brake" then RED.brake elseif night and state ~= "off" then RED.run else RED.off) then
+		if state ~= car.state or car.tails[1].Color ~= red then
 			car.state = state
-			local red = if state == "brake" then RED.brake elseif night and state ~= "off" then RED.run else RED.off
-			paint(car.tails, red, red ~= RED.off)
+			paint(car.tails, red, state ~= "off")
 			paint(car.reverses, if state == "reverse" then WHITE.on else WHITE.off, state == "reverse")
 		end
 		if state ~= "off" and distance < SHINE_RANGE then
@@ -141,7 +139,7 @@ local function update(dt: number)
 	for i, n in near do
 		local light = n.car.light :: SpotLight
 		light.Enabled = i <= most
-		light.Color = if n.state == "reverse" then WHITE.on else RED.brake
+		light.Color = RED.on
 		light.Brightness = SHINE[n.state] * (if night then 1 else 0.4)
 	end
 	for model in cars do
