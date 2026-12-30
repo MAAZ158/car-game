@@ -20,8 +20,8 @@ local player = Players.LocalPlayer
 -- [TUNE] studs, studs/s, degrees, seconds
 local RANGE, MOST, MOST_LOW = 220, 8, 2
 local SLIDE_SPEED, SLIDE_FROM, SLIDE_FULL = 22, 10, 32 -- slip angle: first smoke, thickest smoke
-local SMOKE_RATE, SKID_TIME = 42, 9
-local BLUR_FROM, BLUR_FULL = 35, 95
+local SMOKE_RATE, SKID_TIME = 60, 9
+local BLUR_FROM, BLUR_FULL, BLUR_DISC, BLUR_RIM = 35, 95, 0.6, 0.45
 local VIEW_FROM, VIEW_FULL, VIEW_MAX = 60, 200, 14 -- extra field of view in degrees at VIEW_FULL
 local STREAKS_FROM, STREAKS_MAX = 110, 0.45 -- opacity at VIEW_FULL
 local SMOKE_FALLBACK = "rbxasset://textures/particles/smoke_main.dds" -- built into Roblox
@@ -185,13 +185,13 @@ local function animate(model: Model, car: Car, primary: BasePart, dt: number, lo
 		end
 		if w.disc then
 			local strength = if low then 0 else blur
-			w.disc.Transparency = 1 - strength
+			w.disc.Transparency = 1 - strength * BLUR_DISC -- opaque spun metal: at full strength it read as a white hubcap
 			local rim = w.rims[1]
 			if rim then
 				w.disc.Color3 = rim.Color
 			end
 			for _, r in w.rims do
-				r.LocalTransparencyModifier = strength * 0.85
+				r.LocalTransparencyModifier = strength * BLUR_RIM
 			end
 		end
 	end

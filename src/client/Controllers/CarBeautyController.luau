@@ -26,7 +26,7 @@ local FLAT = Vector3.new(1, 0, 1)
 local WARM, TEAL = rgb(255, 214, 165), rgb(110, 205, 225)
 
 -- [TUNE] studs, seconds, brightness. PASS_TIME keeps the lamps at least that long apart at any speed: never a flicker.
-local PASS_GAP, PASS_TIME, PASS_SIDE, PASS_HEIGHT, PASS_RANGE, PASS_LIGHT = 42, 0.65, 7, 8.5, 24, 1.6
+local PASS_GAP, PASS_TIME, PASS_SIDE, PASS_HEIGHT, PASS_RANGE, PASS_LIGHT = 42, 0.65, 7, 8.5, 24, 1.1
 local STUDIO_RANGE, STUDIO_KEY, STUDIO_RIM, STUDIO_SPEED = 45, 0.7, 1.2, 25
 local BEAM_CARS, BEAM_RANGE, BEAM_LENGTH, BEAM_CLEAR, GLOW_SIZE = 4, 200, 20, 0.86, 2.4
 local IDLE, ORBIT_TIME, ORBIT_RADIUS, ORBIT_FOV = 8, 48, 17, 40
