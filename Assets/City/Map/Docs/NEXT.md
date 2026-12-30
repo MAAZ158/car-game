@@ -2,7 +2,7 @@
 
 Written by the owner's map Claude, 31 Dec 2026. The owner said yes to the plan: `Assets/Previews/2026-12-31_bamboo-plan/` (plan, how a lane could look, lanes on the shaped ground). His wish: the small streets of the cities, but in a bamboo forest. No stop in between, one report at the end.
 
-The sakura polish is very good, thank you. All your corrections stay. Its iPad test can be done first or together with this one.
+The sakura polish is very good, thank you. All your corrections stay.
 
 ## The owner's ten points come first (`Docs/REALISM.md`)
 **The report answers each one with yes or no, a number or a picture.**
