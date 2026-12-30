@@ -3,9 +3,10 @@
 -- friction limit, gravity 35 as A-Chassis's cars have, power cut when the rear slides). An estimate, not the game.
 local HL = require("../src/shared/HandlingLogic")
 local C = { MinRadius = 24, TurnSnap = 24, MaxTurnAccel = 22, MaxTurnRate = 3.2, SideGrip = 3.5, FullSpeed = 12,
-	SlideMinSpeed = 12, DriftMinSpeed = 25, DriftSnap = 6, MaxDriftTurnRate = 4.5, DriftCurve = 0.8, DriftForce = 50, SwapTime = 0.15,
-	LooseTime = 0.06, GripTime = 0.3,
-	ExitAlign = 2.6, ExitForce = 22, ExitDone = 5, ExitMax = 1.2, ExitPull = 0.5, ExitAccel = 10, StrayAlign = 1.5 } -- = Config.Handling
+	SlideMinSpeed = 12, DriftMinSpeed = 25, DriftBuild = 0.5, DriftSnap = 6, MaxDriftTurnRate = 3, DriftTurnAccel = 12,
+	DriftTurn = 1.1, DriftTurnFall = 0.45, DriftTurnMax = 1.6, DriftForce = 150, SwapTime = 0.15,
+	LooseTime = 0.1, GripTime = 0.3,
+	ExitAlign = 1.5, ExitTurn = 0.8, ExitDone = 5, ExitMax = 1.2, ExitPull = 0.5, ExitAccel = 20, StrayAlign = 1.5 } -- = Config.Handling
 local JT = ""
 local G, K2 = 35, 25.6 -- gravity, yaw inertia / mass
 local function run(new, car, v0, seconds, input, fps, tyre)
@@ -21,7 +22,7 @@ local function run(new, car, v0, seconds, input, fps, tyre)
 		wheel = if wheel < steer then math.min(steer, wheel + rate) else math.max(steer, wheel - rate)
 		local speed = math.sqrt(fwd ^ 2 + lat ^ 2)
 		local slip = if speed > 3 then math.atan2(-lat, fwd) else 0
-		local minS = if new then 0.12 else 0.2
+		local minS = if new then 0.12 + 0.58 * slide else 0.2
 		local lock = math.rad(16 + 1.2 * car.H) * (1 - math.min(1, speed * 1.008 / 160) * (1 - minS)) * wheel
 		local aF, aL, aY, push = 0, 0, 0, 0
 		if new then
@@ -60,11 +61,17 @@ local function run(new, car, v0, seconds, input, fps, tyre)
 		t += dt
 		local vx, vz = math.sin(head) * fwd + math.cos(head) * lat, math.cos(head) * fwd - math.sin(head) * lat
 		table.insert(hist, { t = t, vx = vx, vz = vz })
-		for j = #hist, 1, -1 do
-			if t - hist[j].t > 0.1 then break end
-			local ch = math.sqrt((vx - hist[j].vx) ^ 2 + (vz - hist[j].vz) ^ 2); if ch > maxJump then maxJump = ch; JT = ("at %.2f s, %s"):format(t, logic.mode) end
+		local n = math.floor(0.07 / dt + 1e-6)
+		for k = 1, math.max(n, 1) do -- the same rule as ChaseService.jumpFrom
+			local now, mid, old = hist[#hist], hist[#hist - k], hist[#hist - 2 * k]
+			if old then
+				local cx, cz = now.vx - mid.vx, now.vz - mid.vz
+				local ex, ez = cx - (mid.vx - old.vx), cz - (mid.vz - old.vz)
+				local ch = math.min(math.sqrt(cx ^ 2 + cz ^ 2), math.sqrt(ex ^ 2 + ez ^ 2))
+				if ch > maxJump then maxJump = ch; JT = ("at %.2f s, %s"):format(t, logic.mode) end
+			end
 		end
-		table.insert(out, { t = t, yaw = math.deg(yaw), slip = math.deg(slip), speed = speed, head = math.deg(head), x = x, z = z, mode = logic.mode })
+		table.insert(out, { t = t, yaw = math.deg(yaw), slip = math.deg(slip), speed = speed, head = math.deg(head), path = math.deg(head) - math.deg(slip), x = x, z = z, mode = logic.mode })
 	end
 	return out, maxJump
 end
@@ -91,9 +98,11 @@ for _, name in { "Kaze", "KuroRyu", "Shiden" } do
 			local back = first(d, function(q) return math.abs(q.slip) < 5 end, 2)
 			local low = math.huge; for _, q in d do if q.t > 2 and q.t < 4 then low = math.min(low, q.speed) end end
 			local jt = "" ; if new then jt = JT end
-			print(("  %s drift: 15 deg after %.2f s, max %2.0f, at release %2.0f deg and speed %3.0f; straight %.2f s later, lowest speed %3.0f, 1.5 s later %3.0f; biggest change in 0.1 s %.1f %s"):format(tag,
+			print(("  %s drift: 15 deg after %.2f s, max %2.0f, at release %2.0f deg and speed %3.0f; straight %.2f s later, lowest speed %3.0f, 1.5 s later %3.0f; ram measure %.1f %s"):format(tag,
 				first(d, function(q) return math.abs(q.slip) > 15 end), peak, at(d, 2).slip, at(d, 2).speed, back, low, at(d, 3.5).speed, jump, jt))
+			print(("  %s drift path: turned %3.0f deg in 1 s, %3.0f in 2 s, %3.0f at the end; nose turned %2.0f deg after 0.1 s, %2.0f after 0.25 s"):format(tag, at(d, 1).path, at(d, 2).path, at(d, 4).path, at(d, 0.1).head, at(d, 0.25).head))
 			if new then
+				check(at(d, 2).path > 70, "the drift does not go round the corner")
 				check(first(r, function(q) return q.yaw >= 0.9 * target end) < 0.2, "steer slower than 0.2 s")
 				check(back > 0 and back < 0.8, "exit slower than 0.8 s"); check(peak < 65, "spin"); check(jump < 10, "looks like a ram to ChaseService")
 				check(low > at(d, 2).speed * 0.93, "loses speed after the drift")

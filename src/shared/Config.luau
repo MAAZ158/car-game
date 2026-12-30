@@ -235,19 +235,22 @@ return {
 	-- [TUNE] Arcade handling (shared/HandlingLogic, applied by DriftController). Per car: CarStats TuneTurnGrip, TuneDriftAngle.
 	-- MinRadius: studs, the tightest circle. TurnSnap (1/s): how fast the car takes up the turn a key asks for; MaxTurnAccel
 	-- (rad/s^2) and MaxTurnRate (rad/s) limit it. SideGrip (1/s): how fast sideways sliding stops. FullSpeed: studs/s from which it all works.
-	-- DriftMinSpeed: studs/s to start a drift. DriftSnap (1/s): how fast the nose goes to the drift angle. MaxDriftTurnRate: rad/s. DriftCurve:
-	-- share of the car's grip its drift curve uses, DriftForce (studs/s^2) the most the script adds for it. SwapTime: s of steering against a drift before it changes sides.
+	-- DriftMinSpeed: studs/s to start a drift. DriftBuild: s from straight to a full drift (the body follows the tyres).
+	-- DriftSnap (1/s), MaxDriftTurnRate (rad/s), DriftTurnAccel (rad/s^2): how the nose follows. DriftTurn: rad/s the car's
+	-- path turns in a full drift at 100 studs/s; DriftTurnFall: how much less when faster (1 = like grip, 0 = the same);
+	-- DriftTurnMax when slow; DriftForce (studs/s^2): the most the script adds. SwapTime: s of steering against it before it swaps.
 	-- LooseTime / GripTime: s for the tyres to let go / to grip again after DRIFT.
-	-- Exit (DRIFT released while sideways): ExitAlign (1/s) turns the nose to the way it travels, speed is kept until the
-	-- slip is under ExitDone degrees (at most ExitMax s) and ExitPull s longer. ExitForce (sideways) and ExitAccel (forward) are the
-	-- most it adds (studs/s^2): together with the tyres under 125, or ChaseService takes the exit for a ram (HitJumpSpeed / HitJumpSpan).
+	-- Exit (DRIFT released while sideways): the path turns to the nose (ExitTurn, rad/s) and the nose a little back (ExitAlign,
+	-- 1/s); speed is kept until the slip is under ExitDone degrees (at most ExitMax s) and ExitPull s longer (ExitAccel, studs/s^2).
+	-- ChaseService tells all this from a ram because it builds up over several frames (HitJumpSpan): no sudden forces here.
 	-- StrayAlign: the same turn after a slide without DRIFT (no speed kept). CrashTime: s in which it comes back after a crash.
-	-- Wheel*: A-Chassis steering of the wheels you see: step per tick out and back, lock left at speed (%).
+	-- Wheel*: A-Chassis steering of the wheels you see: step per tick out and back, lock left at speed (%); WheelDriftSteer in a drift.
 	Handling = { MinRadius = 24, TurnSnap = 24, MaxTurnAccel = 22, MaxTurnRate = 3.2, SideGrip = 3.5, FullSpeed = 12,
-		SlideMinSpeed = 12, DriftMinSpeed = 25, DriftSnap = 6, MaxDriftTurnRate = 4.5, DriftCurve = 0.8, DriftForce = 50, SwapTime = 0.15,
-		LooseTime = 0.06, GripTime = 0.3,
-		ExitAlign = 2.6, ExitForce = 22, ExitDone = 5, ExitMax = 1.2, ExitPull = 0.5, ExitAccel = 10, StrayAlign = 1.5, CrashTime = 0.6,
-		WheelSpeed = 0.32, WheelReturn = 0.3, WheelMinSteer = 12 },
+		SlideMinSpeed = 12, DriftMinSpeed = 25, DriftBuild = 0.5, DriftSnap = 6, MaxDriftTurnRate = 3, DriftTurnAccel = 12,
+		DriftTurn = 1.1, DriftTurnFall = 0.45, DriftTurnMax = 1.6, DriftForce = 150, SwapTime = 0.15,
+		LooseTime = 0.1, GripTime = 0.3,
+		ExitAlign = 1.5, ExitTurn = 0.8, ExitDone = 5, ExitMax = 1.2, ExitPull = 0.5, ExitAccel = 20, StrayAlign = 1.5, CrashTime = 0.6,
+		WheelSpeed = 0.32, WheelReturn = 0.3, WheelMinSteer = 12, WheelDriftSteer = 70 },
 
 	-- One full day takes CycleMinutes real minutes. Night is ClockTime >= NightStart or < NightEnd.
 	DayNight = { CycleMinutes = 20, NightStart = 18.5, NightEnd = 6.0 },

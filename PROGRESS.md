@@ -27,6 +27,12 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-30 — Drift: tyres first, then the body, and it goes round the corner at speed (branch `driving-drift`, driving Claude). Not run in Studio yet
+- **Owner, after driving:** handling "really nice and responsive". Drift: the whole car changes direction at once, he wants only the tyres to turn on the key; at high speed the car keeps going in one direction.
+- **Changed:** nose and curve build up over `DriftBuild` 0.5 s; the front wheels keep a wide lock in a drift (`WheelDriftSteer`); the path turns by `DriftTurn` instead of the car's grip; after the drift the car goes where the nose points (`ExitTurn`).
+- **Ram check:** `ChaseService` takes off what the same time just before had, so an even swerve of any strength is no knock.
+- **Simulated only** (`tools/SimHandling.luau`): path at 200 studs/s 84 degrees in 2 s (before 43), at 100 118 (before 77 to 88); nose after 0.25 s 16 to 21 degrees (before 35 to 44). Next: task `driving-3`.
+
 ## 2026-12-30 — Swerves no longer look like rams; cinematic colours merged (branch `driving`, driving Claude). Not run in Studio yet
 - **Ram check:** `ChaseService` looks for a change of `HitJumpSpeed` within the new `HitJumpSpan` 0.07 s (was 0.1 s). A knock takes about 3 frames; the hardest swerve measured (117 studs/s^2) reaches 8.2 in that time. Cars keep their grip. Checked on made-up speed records at 30, 40 and 60 fps only.
 - **Merged** `driving-look` (LookController, setting "Cinematic colours"). Next: task `driving-2`.

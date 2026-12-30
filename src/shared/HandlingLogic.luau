@@ -2,9 +2,10 @@
 -- no Roblox types, so it runs outside Studio too (tools/SimHandling.luau). DriftController feeds it every physics step
 -- and applies the answer as forces on the driver's own car, on top of A-Chassis (which keeps engine, wheels, springs).
 --   grip   the car turns at a rate set by the key, straight away, and sideways sliding is taken out.
---   drift  while DRIFT is held: the nose goes to a set angle and the car follows a curve. Steer into it = wider angle
---          and tighter curve, let go = middle, steer against it = nearly straight, then it swaps sides.
---   exit   DRIFT released while sideways: nose and direction of travel are brought together and speed is kept.
+--   drift  while DRIFT is held (owner, 30 Dec: the tyres turn first, the body follows; the car must really take the
+--          corner, at high speed too): `lean` builds up over DriftBuild s, and nose angle and curve both follow it.
+--          Steer into it = wider and tighter, let go = middle, steer against it = nearly straight, then it swaps sides.
+--   exit   DRIFT released while sideways: the car goes on where the nose points, and speed is kept.
 -- Signs: right is positive for steer, yaw (rad/s), lat (studs/s) and slip (rad; + = nose right of the way it travels).
 local HandlingLogic = {}
 HandlingLogic.__index = HandlingLogic
@@ -13,7 +14,7 @@ local rad, abs, clamp = math.rad, math.abs, math.clamp
 
 -- car: { lat = most sideways acceleration (studs/s^2), angle = full drift angle (degrees) }
 function HandlingLogic.new(cfg, car)
-	return setmetatable({ cfg = cfg, car = car, mode = "grip", dir = 0, slide = 0, pathErr = 0, time = 0, counter = 0 },
+	return setmetatable({ cfg = cfg, car = car, mode = "grip", dir = 0, lean = 0, slide = 0, pathErr = 0, time = 0, counter = 0 },
 		HandlingLogic)
 end
 
@@ -21,6 +22,12 @@ end
 function HandlingLogic:TurnRate(fwd: number): number
 	local v = abs(fwd)
 	return math.sign(fwd) * math.min(v / self.cfg.MinRadius, self.car.lat / math.max(v, 1))
+end
+
+-- How fast the way it travels turns in a full drift (rad/s): DriftTurn at 100 studs/s, less when faster, but far less so
+-- than grip alone would allow, so a fast drift still goes round the corner.
+function HandlingLogic:DriftRate(speed: number): number
+	return math.min(self.cfg.DriftTurnMax, self.cfg.DriftTurn * (100 / math.max(speed, 1)) ^ self.cfg.DriftTurnFall)
 end
 
 local function approach(from: number, to: number, step: number): number
@@ -45,6 +52,7 @@ function HandlingLogic:Step(i): (number, number, number, number, number?, number
 	elseif i.held and forward and speed >= cfg.DriftMinSpeed and (abs(i.steer) > 0.15 or abs(slip) > rad(12)) then
 		self.mode, self.pathErr, self.counter = "drift", 0, 0
 		self.dir = if abs(i.steer) > 0.15 then math.sign(i.steer) else math.sign(slip)
+		self.lean = clamp(slip / rad(car.angle), -1, 1)
 	elseif self.mode == "exit" then
 		self.time += dt
 		if abs(slip) < rad(cfg.ExitDone) then
@@ -68,6 +76,7 @@ function HandlingLogic:Step(i): (number, number, number, number, number?, number
 	local slipRate = (slip - (self.lastSlip or slip)) / dt
 	self.lastSlip = slip
 	local wanted, aFwd, aLat, keep, push, most = 0, 0, 0, nil, cfg.ExitAccel, cfg.MaxTurnRate
+	local accel = cfg.MaxTurnAccel
 	if self.mode == "drift" then
 		local into = i.steer * self.dir
 		if into < -0.5 then -- steering against it long enough, or already straight: swap sides
@@ -79,16 +88,16 @@ function HandlingLogic:Step(i): (number, number, number, number, number?, number
 		else
 			self.counter = 0
 		end
-		local target = self.dir * rad(car.angle) * (0.55 + 0.45 * into)
-		most = cfg.MaxDriftTurnRate
-		local curve = self.dir * (0.55 + 0.4 * into) * car.lat * cfg.DriftCurve / speed
+		self.lean = approach(self.lean, self.dir * (0.55 + 0.45 * into), dt / cfg.DriftBuild)
+		most, accel = cfg.MaxDriftTurnRate, cfg.DriftTurnAccel
+		local target, curve = rad(car.angle) * self.lean, self:DriftRate(speed) * self.lean
 		wanted = curve + cfg.DriftSnap * (target - slip)
 		self.pathErr = clamp(self.pathErr + (curve - (i.yaw - slipRate)) * dt, -0.12, 0.12)
-		local side = clamp(speed * (0.5 * curve + 5 * self.pathErr), -cfg.DriftForce, cfg.DriftForce) -- across the way it travels
+		local side = clamp(speed * (0.7 * curve + 5 * self.pathErr), -cfg.DriftForce, cfg.DriftForce) -- across the way it travels
 		aFwd, aLat = side * math.sin(slip), side * math.cos(slip)
 	elseif self.mode == "exit" then
 		wanted = i.steer * self:TurnRate(i.fwd) * 0.6 - cfg.ExitAlign * slip
-		local side = math.sign(slip) * cfg.ExitForce * math.min(1, abs(slip) / rad(10))
+		local side = math.sign(slip) * math.min(cfg.DriftForce, speed * cfg.ExitTurn) * math.min(1, abs(slip) / rad(10), self.time / 0.12)
 		aFwd, aLat = side * math.sin(slip), side * math.cos(slip)
 		keep = if i.power then self.keep else nil
 	else
@@ -100,7 +109,7 @@ function HandlingLogic:Step(i): (number, number, number, number, number?, number
 		keep = if self.mode == "out" and i.power then self.keep else nil
 	end
 	wanted = clamp(wanted, -most, most)
-	local turn = clamp(cfg.TurnSnap * (wanted - i.yaw), -cfg.MaxTurnAccel, cfg.MaxTurnAccel)
+	local turn = clamp(cfg.TurnSnap * (wanted - i.yaw), -accel, accel)
 	local scale = i.scale * clamp(speed / cfg.FullSpeed, 0, 1) -- standing still the wheels alone move the car
 	return aFwd * scale, aLat * scale, turn * scale, self.slide, keep, push
 end

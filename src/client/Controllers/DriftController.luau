@@ -239,6 +239,7 @@ local function step(dt: number)
 	local onPurpose = session.handling.mode ~= "grip"
 	session.carTune.ESCThreshold = if onPurpose then math.huge else session.baseEsc
 	session.carTune.TCSLimit = if onPurpose then 100 else session.baseTcs
+	session.carTune.MinSteer = hcfg.WheelMinSteer + (hcfg.WheelDriftSteer - hcfg.WheelMinSteer) * slide -- wheels turn wide in a drift
 	if session.wheelTune then
 		session.wheelTune.FMaxFriction = session.baseFrontGrip * (1 - 0.25 * slide)
 		session.wheelTune.RMaxFriction = session.baseRearGrip * (1 + slide * (session.driftGrip - 1))

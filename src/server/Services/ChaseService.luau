@@ -518,7 +518,7 @@ local function peakClosing(a: Model, b: Model, now: number, window: number): num
 end
 
 -- If a car's reported speed changed by >= HitJumpSpeed within HitJumpSpan (a crash response on its driver's screen; a
--- hard swerve or drift changes it as much, but takes longer: up to 117 studs/s^2 measured), the index of the frame from before that change: the oldest in HitJumpTime (the
+-- hard swerve or drift changes it as much, but builds up evenly over many frames), the index of the frame from before that change: the oldest in HitJumpTime (the
 -- server smooths a jump over a few frames, so newer ones are already part-way). One jump per car per 2 x HitJumpTime.
 local jumps: { [Model]: { at: number, from: number } } = setmetatable({} :: any, { __mode = "k" })
 local function jumpFrom(model: Model): number?
@@ -533,7 +533,16 @@ local function jumpFrom(model: Model): number?
 			elseif s and latest then
 				oldest = i
 				if now - frames[i].t <= cfg.HitJumpSpan or i == #frames - 1 then -- a slow server: at least one frame
-					found = found or ((latest.vel - s.vel) * FLAT).Magnitude >= cfg.HitJumpSpeed
+					-- A swerve or drift pushes on evenly, a knock comes out of nothing: take off what the same time just before had
+					local change, before = (latest.vel - s.vel) * FLAT, Vector3.zero
+					for j = i - 1, 1, -1 do
+						local p, span = frames[j].cars[model], frames[i].t - frames[j].t
+						if p and span >= now - frames[i].t - 0.002 then
+							before = (s.vel - p.vel) * FLAT * ((now - frames[i].t) / span)
+							break
+						end
+					end
+					found = found or math.min(change.Magnitude, (change - before).Magnitude) >= cfg.HitJumpSpeed
 				end
 			end
 		end
