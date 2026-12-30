@@ -104,6 +104,10 @@ local function far(p, limit)
 end
 local GHOST = { CanCollide = false, CanQuery = false }
 local LAY = CFrame.Angles(0, 0, math.pi / 2) -- a cylinder's axis is its X
+local function bollard(x, y, z, parent) -- a stone post; the invisible one in it is higher: a car at 40 jumped over the stone alone
+	part("Bollard", V3(4.4, 1.4, 1.4), CFrame.new(x, y + 1.4, z) * LAY, rgb(150, 146, 140), M.Slate, { Shape = Enum.PartType.Cylinder, CastShadow = true }, parent)
+	part("BollardWall", V3(10, 1.4, 1.4), CFrame.new(x, y + 5, z) * LAY, rgb(150, 146, 140), M.SmoothPlastic, { Shape = Enum.PartType.Cylinder, Transparency = 1, CanQuery = false }, parent)
+end
 local BLACK, IRON, STONE, WOOD, RED = rgb(26, 26, 30), rgb(92, 92, 98), rgb(150, 146, 140), rgb(122, 92, 64), rgb(168, 46, 34)
 local missing = {}
 local function place(name, cf, limit, parent)
@@ -218,6 +222,9 @@ local function level(q) -- { name, x, z, half width, half depth, edge }: flat in
 		end
 	end
 	local want = if q[1] == "pagoda" then sum / n else most -- on the slope the middle, elsewhere never lower than now
+	local kept = store.LakeShore_Terrain_before -- the height of the first run stays: measured again on the levelled ground it crept up with every rerun
+	want = kept:GetAttribute(q[1]) or want
+	kept:SetAttribute(q[1], want)
 	local x0, z0 = math.floor((X - hx - edge) / 4) * 4 - 4, math.floor((Z - hz - edge) / 4) * 4 - 4
 	local nx, nz = math.ceil((2 * (hx + edge)) / 4) + 3, math.ceil((2 * (hz + edge)) / 4) + 3
 	local low = math.floor((want - 32) / 4) * 4
@@ -318,8 +325,24 @@ for _, t in green do
 	for _, q in if t[4] then {} else D.gone do -- the builder may have stepped a tree a little to the side
 		go = go or (V3(q[1] - x, 0, q[2] - z)).Magnitude < 3 and onPath(x, z, 1)
 	end
+	if not t[4] and not go then -- a trunk in the red gates or their steps (the builder had stepped it there)
+		local foot = (t[1]:FindFirstChild("Near") or t[1]):GetScale() * 0.28 * 1.6
+		for _, path in D.paths do
+			for _, q in if path.name == "gates" then path.p else {} do
+				go = go or (V3(q[1] - x, 0, q[2] - z)).Magnitude < path.wide / 2 + 1 + foot
+			end
+		end
+	end
 	if go then
 		away(t[1])
+	end
+end
+for _, m in forest.Shore:GetChildren() do -- reeds that would grow through a boat
+	local at = m:GetPivot().Position
+	for _, q in if m.Name:find("^Shore_Reeds") then D.boats else {} do
+		if m.Parent == forest.Shore and (V3(q[1] - at.X, 0, q[2] - at.Z)).Magnitude < 8.5 then
+			away(m)
+		end
 	end
 end
 
@@ -465,7 +488,7 @@ end
 for _, o in D.openings do -- a post in the middle: people walk through, cars don't
 	if o[4] == 1 then
 		local y = road(o[1], o[2]) or bed(o[1], o[2])
-		part("Bollard", V3(4.4, 1.4, 1.4), CFrame.new(o[1], y + 1.4, o[2]) * LAY, STONE, M.Slate, { Shape = Enum.PartType.Cylinder, CastShadow = true }, along)
+		bollard(o[1], y, o[2], along)
 	end
 end
 -- the little bridge over the brook
@@ -538,7 +561,7 @@ do
 			local h = top + 11.5 - foot + 1
 			local c = at + n * s * 4.8
 			far(part("Torii", V3(h, 1.05, 1.05), CFrame.new(c.X, foot - 1 + h / 2, c.Z) * LAY, RED, M.Wood, { Shape = Enum.PartType.Cylinder, CastShadow = true }, gates), 900)
-			far(part("ToriiFoot", V3(2.2, 1.4, 1.4), CFrame.new(c.X, bed(c.X, c.Z) + 0.6, c.Z) * LAY, BLACK, M.Wood, { Shape = Enum.PartType.Cylinder }, gates), 900)
+			far(part("ToriiFoot", V3(3.6, 1.4, 1.4), CFrame.new(c.X, bed(c.X, c.Z) - 0.1, c.Z) * LAY, BLACK, M.Wood, { Shape = Enum.PartType.Cylinder }, gates), 900)
 		end
 		far(part("Torii", V3(12, 0.9, 0.9), cf * CFrame.new(0, 9.2, 0), RED, M.Wood, nil, gates), 900)
 		far(part("Torii", V3(14.4, 1.1, 1.2), cf * CFrame.new(0, 11.4, 0), RED, M.Wood, nil, gates), 900)
@@ -620,7 +643,7 @@ do
 	fence(c(X + gap, z0), c(x1, z0), lot)
 	fence(c(x0, z1), c(o[1] - o[3] - 1, z1), lot)
 	fence(c(o[1] + o[3] + 1, z1), c(x1, z1), lot)
-	part("Bollard", V3(4.4, 1.4, 1.4), CFrame.new(X, y + 1.4, z0) * LAY, STONE, M.Slate, { Shape = Enum.PartType.Cylinder, CastShadow = true }, lot)
+	bollard(X, y, z0, lot)
 	plate("PathRamp", V3(X, y - 0.02, Z - d / 2 + 0.3), V3(X, bed(X, Z - d / 2 - 9) - 0.15, Z - d / 2 - 9), 10, 1.5, STONE, M.Slate, lot)
 	for _, x in { X - w / 2 + 2.5, X + w / 2 - 2.5 } do
 		place("Kita_LanternPost", CFrame.new(x, y, Z - d / 2 + 2.5), 700, lot)
@@ -681,7 +704,7 @@ for _, q in D.boats do
 		if depth < 0.7 then
 			table.insert(dryBoats, ("(%d, %d) %.1f deep"):format(q[1], q[2], depth))
 		end
-		cf = CFrame.new(q[1], LEVEL - 0.42, q[2]) * CFrame.Angles(0, math.rad(q[3]), 0) -- the floor boards lie 0.7 over the keel
+		cf = CFrame.new(q[1], LEVEL - 0.15, q[2]) * CFrame.Angles(0, math.rad(q[3]), 0) -- the floor boards lie 0.7 over the keel; the boat rocks, and lower down water showed inside
 	else
 		local turn = CFrame.Angles(0, math.rad(q[3]), 0)
 		local a, b = V3(q[1], 0, q[2]) + turn.LookVector * 5, V3(q[1], 0, q[2]) - turn.LookVector * 5

@@ -3,13 +3,14 @@
 -- (Points 8, 7 and 6 of Docs/REALISM.md. Roblox has none of the three itself.) Only things near the camera, fewer on phones.
 -- Goes into ReplicatedStorage.MapV2Client as a Script with RunContext = Client. Attributes of the script switch parts of it, also while playing:
 -- Wind, Glow, Caustics (true or false); CausticsOn = "Bed" (light lies on the ground under water) or "Water" (just above the surface);
+-- (measured: "Bed" can't be seen through the water, neither at graphics level 21 nor at 3.)
 -- SignU, SignV: 1 or -1, if the net of light breaks at the edges of its 8 x 8 tiles.
 local CS, RS, Lighting = game:GetService("CollectionService"), game:GetService("RunService"), game:GetService("Lighting")
 local touch = game:GetService("UserInputService").TouchEnabled
 local V3, up = Vector3.new, Vector3.yAxis
 local TREES, REEDS, LIGHTS, TILES = if touch then 10 else 24, if touch then 6 else 14, if touch then 3 else 6, if touch then 16 else 48
 local TREE_AT, REED_AT, TILE_AT = 130, 110, 60
-for name, value in { Wind = true, Glow = true, Caustics = true, CausticsOn = "Bed", SignU = 1, SignV = 1 } do
+for name, value in { Wind = true, Glow = true, Caustics = true, CausticsOn = "Water", SignU = 1, SignV = 1 } do
 	if script:GetAttribute(name) == nil then
 		script:SetAttribute(name, value)
 	end
@@ -181,7 +182,12 @@ local function spot(cx, cz, y) -- a tile's place: { frame on the bed, water leve
 			if depth > 0.5 and depth < 6 and low.Normal.Y > 0.75 then
 				local n = low.Normal
 				local side = (Vector3.xAxis - n * n.X).Unit
-				seen[key] = { CFrame.fromMatrix(low.Position + n * 0.12, side, n), top.Position.Y, depth }
+				local open = true -- water at all four corners: just above the surface a tile would else lie on the shore
+				for _, c in { { -4, -4 }, { -4, 4 }, { 4, -4 }, { 4, 4 } } do
+					local hit = workspace:Raycast(V3(x + c[1], y + 60, z + c[2]), V3(0, -160, 0), wet)
+					open = open and hit ~= nil and hit.Material == Enum.Material.Water
+				end
+				seen[key] = { CFrame.fromMatrix(low.Position + n * 0.12, side, n), top.Position.Y, depth, open }
 			end
 		end
 	end
@@ -192,6 +198,7 @@ task.spawn(function()
 		local cam = workspace.CurrentCamera.CFrame
 		local on = script:GetAttribute("Caustics") == true and day() > 0
 		local want, list = {}, {}
+		local onWater = script:GetAttribute("CausticsOn") == "Water"
 		if on then
 			local mid = cam.Position + cam.LookVector * V3(1, 0, 1) * 20
 			local cx, cz = math.floor(mid.X / 8), math.floor(mid.Z / 8)
@@ -200,7 +207,7 @@ task.spawn(function()
 				for dz = -r, r do
 					local d = math.sqrt(dx * dx + dz * dz) * 8
 					local s = d < TILE_AT and spot(cx + dx, cz + dz, cam.Position.Y)
-					if s then
+					if s and (s[4] or not onWater) then
 						table.insert(list, { d, (cx + dx) * 100000 + cz + dz, s, cx + dx, cz + dz })
 					end
 				end
@@ -222,7 +229,6 @@ task.spawn(function()
 				table.insert(free, t)
 			end
 		end
-		local onWater = script:GetAttribute("CausticsOn") == "Water"
 		for key, q in want do
 			local t = tiles[key]
 			if not t then
@@ -234,7 +240,7 @@ task.spawn(function()
 			t.x, t.z = q[4] * 8, q[5] * 8
 			-- strongest in one to three studs of water, gone where it is deep, at the shore and far from the camera
 			local k = math.clamp((s[3] - 0.4) / 0.8, 0, 1) * math.clamp((6 - s[3]) / 3, 0, 1) * math.clamp((TILE_AT - q[1]) / 25, 0, 1) * day()
-			t.shine = 1 - k * (if onWater then 0.35 else 0.6)
+			t.shine = 1 - k * (if onWater then 0.27 else 0.6)
 			t.a.Transparency, t.b.Transparency = t.shine, t.shine
 			t.part.Parent = home
 		end

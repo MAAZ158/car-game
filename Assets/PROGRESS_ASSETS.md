@@ -3,6 +3,39 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-30 — Sakura S2, step 3: island, shore path, lawn, boats and pagoda built and tested (branch `map-v2`). **For the map Claude: changes in `BuildLakeShore.luau` and `LakeLife.client.luau`, please keep.** Phone test open
+- **Before:** the owner had saved step 2; `TestSave` off. Backup: `2026-12-30_S2c_before.rbxm` (`City`). 1 model and 4 pictures uploaded for the owner, ids in `ImportLakeKit.luau`.
+- **Built:** as in your dry run (70 steps, 12 gates, 9 benches, 43 lanterns, 26 blankets, 5 boats, 4 openings), nothing missing, nothing aground or closed.
+- **Light on the lake bed:** `"Bed"` can't be seen through the water, neither at level 21 nor at 3. `"Water"` works, and the tiles join without breaks (`SignU`, `SignV` stay 1). It is the default now (picture 12).
+- **Changed in `LakeLife`:** tiles only where all four corners are water (the net lay on the shore); strength on the water 0.27 instead of 0.35 (at level 3 it looked like a swimming pool).
+- **Changed in `BuildLakeShore`:**
+  1. **Heights:** a rerun measured the ground it had levelled itself, and the tea house rose by 0.7. The heights of the first run are kept now (attributes `car`, `tea`, `pagoda` on `LakeShore_Terrain_before`); three reruns gave the same.
+  2. **Stone posts:** a car at 40 jumped over one. Each has an invisible core now, 10 high.
+  3. **Boats** float 0.27 higher: when they rocked, water showed inside.
+  4. **Red gates:** a tree stood in the first gate; trunks in the gates and their steps move away now. The black feet reach deeper, they hovered on the slope.
+  5. One bunch of reeds that grew at a boat moves away.
+- **Seen, left as it is:** from the lake road the trees hide the pagoda almost completely; it shows from higher up. Some crown sheets hang down to the lawn (your new crowns).
+
+| Check | Result |
+|---|---|
+| Car park | In and out at 25: jolt 0.4 and 0.2, no step, no rail in the way |
+| Stone posts, car at 40 | Stop the car at all three openings and at the lawn |
+| Walk | All paths to the end, the steps down and up, jetty, bridge, tea house, pagoda: never stuck |
+| Paths | Look like trodden earth, with ragged edges |
+| Trees near the buildings | 0 feet above the ground, none cut by a building |
+| Boats | Four afloat, dry inside, one on the shore |
+| Wind | Crowns move up to 0.43, reeds 0.44, boats 0.18; also at the Hanamori highway. Numbers unchanged |
+| Glow | Crowns a little warmer towards the sun, no pink spots. `Brightness` unchanged |
+
+| Frame rate, Studio in front (effects on / off) | Level 21 | Level 3 |
+|---|---|---|
+| Lawn, day | 60 / 60 | 60 / 60 |
+| Jetty, day | 53 / 56 | 60 / 59 |
+| Lake road, day | 60 / 60 | 60 / 60 |
+| Lawn, night | 60 / 43 (a hiccup of Studio, not repeated) | 60 / 60 |
+
+- **Pictures:** `Previews/2026-12-30_lake-shore/`. The pagoda (05) and the car park (09) were taken before the small corrections. **Next:** the owner saves and publishes for the phone test (`TestSave` is on in the open place, checked in a playtest); afterwards off again.
+
 ## 2026-12-30 — Phone test of "Sakura S2, step 2" (branch `map-v2`): good
 - **Result (owner):** went well. No details on frame rate, water or trees popping up. `TestSave` is off again in the open place (checked); the owner still has to save it.
 

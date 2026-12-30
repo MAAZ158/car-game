@@ -2,9 +2,9 @@
 -- Lake Sakuya, step 3: puts the rowing boat into ServerStorage.ForestKit and notes the caustics picture for the players' screens. Run in EDIT mode in
 -- CarGame_MapV2 as the account that owns the uploads. Files: branch props, Assets/Props/Rowing_Boat/Export and Assets/Props/Lake_Light/Export. Safe to run again.
 assert(game.PlaceId == 101347881120570, "ImportLakeKit: wrong place, only CarGame_MapV2 (101347881120570)")
-local BOAT = 0 -- Rowing_Boat.fbx
-local COLOUR, NORMAL, ROUGH = 0, 0, 0 -- Rowing_Boat.png, Rowing_Boat_Normal.png, Rowing_Boat_Rough.png
-local CAUSTICS = 0 -- Caustics.png
+local BOAT = 81272209366784 -- Rowing_Boat.fbx
+local COLOUR, NORMAL, ROUGH = 136231148041328, 117955080576566, 87428744732365 -- Rowing_Boat.png, Rowing_Boat_Normal.png, Rowing_Boat_Rough.png
+local CAUSTICS = 116571001504193 -- Caustics.png
 for name, id in { BOAT = BOAT, COLOUR = COLOUR, NORMAL = NORMAL, ROUGH = ROUGH, CAUSTICS = CAUSTICS } do
 	assert(id > 0, "ImportLakeKit: fill in the id of " .. name)
 end
