@@ -5,7 +5,7 @@
 -- Built from BuildLakeForest.luau with its corrections. Changes the ground: soft mounds (up to 4, never near roads, plots or houses), the pond, under the car meet.
 -- Before: ServerStorage.Streets_Terrain_before; a rerun starts from it. Rails stay as invisible walls. Moved originals: ServerStorage.Streets_Removed.
 assert(game.PlaceId == 101347881120570, "BuildHanamoriStreets: wrong place, only CarGame_MapV2 (101347881120570)")
-local SHADOW = 0 -- Contact_Shadow/Export/Contact_Shadow.png
+local SHADOW = 132206322789445 -- Contact_Shadow/Export/Contact_Shadow.png
 assert(SHADOW > 0, "BuildHanamoriStreets: fill in the id of the shadow picture")
 local CS, HS, store = game:GetService("CollectionService"), game:GetService("HttpService"), game:GetService("ServerStorage")
 local M, V3, terrain = Enum.Material, Vector3.new, workspace.Terrain
@@ -221,7 +221,10 @@ local weight, blocked = {}, 0
 for j, row in MO.rows do
 	weight[j] = {}
 	for i = 1, #row do
-		weight[j][i] = tonumber(row:sub(i, i)) / 9
+		-- fades out over 32 towards the edge of the area: else the mounds end there in a step of up to 3
+		local x, z = D.box[1] + (i - 0.5) * MO.cell, D.box[2] + (j - 0.5) * MO.cell
+		local edge = math.min(x - D.box[1], D.box[3] - x, z - D.box[2], D.box[4] - z)
+		weight[j][i] = tonumber(row:sub(i, i)) / 9 * math.clamp((edge - 4) / 32, 0, 1)
 	end
 end
 do -- something built that the data does not know: no mound there, and less and less towards it
@@ -936,6 +939,29 @@ for _, path in D.paths do
 end
 local GREY, greened = { [M.Pavement] = true, [M.Asphalt] = true }, 0 -- left from the old city, as round the drift track
 local GRASS = { [M.Grass] = true, [M.LeafyGrass] = true }
+local seen = RaycastParams.new()
+seen.FilterType, seen.FilterDescendantsInstances = Enum.RaycastFilterType.Exclude, { root }
+local KEEP = { city:FindFirstChild("Plots"), city:FindFirstChild("KiriBuildings"), workspace:FindFirstChild("Dealerships") }
+local function open(x, z) -- grey ground that can be seen, not beside a plot, a house or a tunnel: the strips along the road edges
+	if not inBox(V3(x, 0, z)) then
+		return false
+	end
+	local hit = workspace:Raycast(V3(x, TOP, z), V3(0, -TOP - 60, 0), seen)
+	if not hit or hit.Instance ~= terrain then
+		return false
+	end
+	for _, p in workspace:GetPartBoundsInBox(CFrame.new(hit.Position), V3(28, 60, 28), others) do
+		if p.Name:find("Tunnel") then
+			return false
+		end
+		for _, k in KEEP do
+			if p:IsDescendantOf(k) then
+				return false
+			end
+		end
+	end
+	return true
+end
 for t, h in tall do
 	local list, bare = tiles[t] or {}, floor[t] or {}
 	local region = Region3.new(V3(t.X * 256, h[1], t.Z * 256), V3(t.X * 256 + 256, h[2], t.Z * 256 + 256))
@@ -953,7 +979,7 @@ for t, h in tall do
 					if GREY[m] then
 						local i = math.floor((t.X * 256 + ix * 4 - 2 - D.box[1]) / MO.cell) + 1
 						local j = math.floor((t.Z * 256 + iz * 4 - 2 - D.box[2]) / MO.cell) + 1
-						if weight[j] and (weight[j][i] or 0) > 0 then -- open land only: not beside houses, plots and roads
+						if weight[j] and (weight[j][i] or 0) > 0 or open(t.X * 256 + ix * 4 - 2, t.Z * 256 + iz * 4 - 2) then
 							m = M.LeafyGrass
 							greened += 1
 						end
@@ -1211,11 +1237,54 @@ for _, f in if picture ~= "" then D.fall else {} do
 	end
 end
 
+-- Where the streets meet the highway its avenue has posts, chains and edges already: what stands in the same place goes
+local doubled = 0
+do
+	local there = {}
+	local function key(p, dx, dy, dz)
+		local q = p.Position
+		return ("%s %d %d %d"):format(p.Name, math.floor(q.X / 2) + dx, math.floor(q.Y / 2) + dy, math.floor(q.Z / 2) + dz)
+	end
+	for _, n in { "Chains", "RoadSides" } do
+		local avenue = city.HanamoriForest:FindFirstChild(n)
+		for _, p in avenue and avenue:GetDescendants() or {} do
+			if p:IsA("BasePart") then
+				local k = key(p, 0, 0, 0)
+				there[k] = there[k] or {}
+				table.insert(there[k], p)
+			end
+		end
+	end
+	local function same(p)
+		for dx = -1, 1 do
+			for dy = -1, 1 do
+				for dz = -1, 1 do
+					for _, q in there[key(p, dx, dy, dz)] or {} do
+						if (q.Position - p.Position).Magnitude < 0.4 and (q.Size - p.Size).Magnitude < 0.5 then
+							return true
+						end
+					end
+				end
+			end
+		end
+		return false
+	end
+	for _, n in { "Chains", "RoadSides" } do
+		local ours = root:FindFirstChild(n)
+		for _, p in ours and ours:GetDescendants() or {} do
+			if p:IsA("BasePart") and same(p) then
+				p:Destroy()
+				doubled += 1
+			end
+		end
+	end
+end
+
 local miss = {}
 for n, k in missing do
 	table.insert(miss, n .. " x" .. k)
 end
-local msg = ("BuildHanamoriStreets: ground: %d columns shaped, %d cells left flat because something stands there, pond at %.2f, car meet at %.2f; %d contact shadows; %d grey cells now grass; %d of %d trees, %d left out (something stands there: %s), %d on rock faces left out; %d near/far pairs, %d columns with petals, %d petal sources; roads: %d rails turned into chains, %d road pieces coloured; %spond and boulders: %d rocks, %d reeds, %d lilies of %d; %d of %d bushes, %d of %d lanterns; trees over the lanes: %d turned, %d stepped back, still lower than 14: %d %s; missing: %s"):format(
-	shaped, blocked, WL, LOTY, shades, greened, count, #D.trees, skipped, table.concat(taken, " ", 1, math.min(#taken, 25)), steep, swaps, painted, #air:GetChildren(), rails, painted_, table.concat(grades, " and "), put[1], put[2], put[3], #D.shore, bushes, #D.bush, lamps, #D.lamp, turned, stepped, #stillLow, table.concat(stillLow, " ", 1, math.min(#stillLow, 25)), if #miss > 0 then table.concat(miss, ", ") else "none")
+local msg = ("BuildHanamoriStreets: ground: %d columns shaped, %d cells left flat because something stands there, pond at %.2f, car meet at %.2f; %d contact shadows; %d grey cells now grass; %d of %d trees, %d left out (something stands there: %s), %d on rock faces left out; %d near/far pairs, %d columns with petals, %d petal sources; roads: %d rails turned into chains, %d road pieces coloured; %spond and boulders: %d rocks, %d reeds, %d lilies of %d; %d of %d bushes, %d of %d lanterns; trees over the lanes: %d turned, %d stepped back, still lower than 14: %d %s; %d doubled at the highway left out; missing: %s"):format(
+	shaped, blocked, WL, LOTY, shades, greened, count, #D.trees, skipped, table.concat(taken, " ", 1, math.min(#taken, 25)), steep, swaps, painted, #air:GetChildren(), rails, painted_, table.concat(grades, " and "), put[1], put[2], put[3], #D.shore, bushes, #D.bush, lamps, #D.lamp, turned, stepped, #stillLow, table.concat(stillLow, " ", 1, math.min(#stillLow, 25)), doubled, if #miss > 0 then table.concat(miss, ", ") else "none")
 print(msg)
 return msg

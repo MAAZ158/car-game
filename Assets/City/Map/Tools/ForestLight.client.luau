@@ -14,11 +14,16 @@ end
 local terrain = workspace.Terrain
 local shafts, fills = {}, {}
 for i = 1, SHAFTS do
-	local a, b, w = Instance.new("Attachment"), Instance.new("Attachment"), Instance.new("Beam")
+	local a, b, beams = Instance.new("Attachment"), Instance.new("Attachment"), {}
 	a.Name, b.Name, a.Parent, b.Parent = "SunShaft", "SunShaft", terrain, terrain
-	w.Attachment0, w.Attachment1, w.FaceCamera, w.Segments, w.LightEmission, w.LightInfluence = a, b, true, 1, 1, 0
-	w.Color, w.Enabled, w.Parent = ColorSequence.new(Color3.fromRGB(255, 226, 190)), false, terrain
-	shafts[i] = { top = a, foot = b, beam = w, now = 0, shown = -1 }
+	for k = 1, 3 do -- three, each narrower than the last: a soft edge without a picture
+		local w = Instance.new("Beam")
+		-- with 1 segment only the two ends count, where the shaft is quite see-through: it was never visible
+		w.Attachment0, w.Attachment1, w.FaceCamera, w.Segments, w.LightEmission, w.LightInfluence = a, b, true, 10, 1, 0
+		w.Color, w.Enabled, w.Parent = ColorSequence.new(Color3.fromRGB(255, 226, 190)), false, terrain
+		beams[k] = w
+	end
+	shafts[i] = { top = a, foot = b, beams = beams, now = 0, shown = -1 }
 end
 for i = 1, FILLS do
 	local a, l = Instance.new("Attachment"), Instance.new("PointLight")
@@ -87,15 +92,24 @@ while true do
 		if s.spot then
 			s.foot.WorldPosition = s.spot
 			s.top.WorldPosition = s.spot + sun * (34 / math.max(sun.Y, 0.35))
-			s.beam.Width0, s.beam.Width1 = s.wide * 0.7, s.wide * 1.5
+			for k, w in s.beams do
+				local part = (4 - k) / 3
+				w.Width0, w.Width1 = s.wide * 0.7 * part, s.wide * 1.5 * part
+			end
 		end
 		if math.abs(s.now - s.shown) > 0.002 then
 			s.shown = s.now
-			s.beam.Transparency = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.25, 1 - s.now), NumberSequenceKeypoint.new(0.8, 1 - s.now * 0.7), NumberSequenceKeypoint.new(1, 1),
+			local a = s.now / 3
+			local fade = NumberSequence.new({ -- full only below the crowns: the top would stand in the open sky
+				NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 1), NumberSequenceKeypoint.new(0.6, 1 - a), NumberSequenceKeypoint.new(0.85, 1 - a * 0.7), NumberSequenceKeypoint.new(1, 1),
 			})
+			for _, w in s.beams do
+				w.Transparency = fade
+			end
 		end
-		s.beam.Enabled = s.spot ~= nil and s.now > 0.003
+		for _, w in s.beams do
+			w.Enabled = s.spot ~= nil and s.now > 0.003
+		end
 	end
 	for i, f in fills do
 		local q = trees[i * 2 - 1]

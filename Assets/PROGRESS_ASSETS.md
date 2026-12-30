@@ -3,6 +3,55 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-30 — Hanamori streets built and tested in one go (branch `map-v2`). **For the map Claude: changes in `BuildHanamoriStreets.luau` and `ForestLight.client.luau`, please keep.** iPad test open
+- **Before:** the owner had saved after the crowns' iPad test, `TestSave` off. Backup `2026-12-30_Streets_before.rbxm` (`City`). 1 picture uploaded, id in `SHADOW`.
+- **Built:** 105,955 columns shaped, 237 cells left flat, pond at 12.00, car meet at 17.10, 1,399 of 1,400 trees (one left out at (760, 3273)), 136 near/far pairs, 258 rails to chains, 170 contact shadows, 170 of 172 bushes, 73 lanterns, missing: nothing.
+
+**Corrected in `ForestLight`**
+1. **The sun shafts could never be seen:** with `Segments = 1` a beam reads its transparency only at its two ends, and both are 1. Now 10 segments.
+2. Then they were bars with hard edges that stood in the open sky. Each shaft is three nested beams now (a third of the strength each), and it is full only below the crowns. `Strength` stays 1 (picture 15: first and now).
+
+**Corrected in `BuildHanamoriStreets`**
+1. **Edge of the area:** the mounds ended at the north and east edge (z 3200, x 4396) in steps up to 3.0. They fade out over 32 now: at most 1.7 there. The big steps at (262 to 270, 3921 to 3958) are old, there are no mounds.
+2. **Grey ground:** the strips along the road edges had weight 0 and stayed. Everything grey that can be seen becomes short grass, except within 14 of a plot, a house or a tunnel: 22,900 cells.
+3. **Doubled at the highway:** 89 posts, chains and edge pieces stood exactly inside those of the avenue. They are left out now.
+
+**The owner's ten points**
+
+| # | Point | Answer |
+|---|---|---|
+| 1 | Instancing | Yes: 5,065 mesh parts, 0 new mesh ids, 12 colour pictures in all |
+| 2 | PBR | Yes: trunk and rock in low sun, pictures 10 and 16 |
+| 3 | Weathering | Yes: mossy rocks, bare earth, trodden trails, dark line at the pond (06, 08, 10) |
+| 4 | Ambient occlusion | Yes, but weak: 170 contact shadows; you only see them when you compare (13) |
+| 5 | Refraction | Yes: the bed shows through the water at level 21 (11) |
+| 6 | Caustics | Yes: `LakeLife` lays the net of light on the pond's shallow water by itself (11) |
+| 7 | Subsurface scattering | Works on every tree tagged `TreeSwap`, so here too; not compared again here |
+| 8 | Wind | The same: works by the tag, measured at the lake and the highway today, not measured again here |
+| 9 | Volumetric light | Yes, after the correction: faint, soft, under the crowns only (09) |
+| 10 | Global illumination | Yes, but weak: `Bounce` makes the trunk and the ground under a tree a little lighter (14); lantern strings warm at night (07) |
+
+| Check | Result |
+|---|---|
+| Pond | Level 12.00 everywhere, no shore lower than the water |
+| Trees | 0 feet above the ground, 0 in a wall or house; none lower than 14 over a lane |
+| Tunnels A and B | No ground over the edge |
+| Kaze at 60: `hm_1` / 2 / 3 / 4 / 5 / `r6_access` | Jolt 0.6 / 0.5 / 0.5 / 0.5 / 0.4 / 0.8, nothing touched. `hm_1` at its east end (3711, 3570) once 1.5, repeated 0.7 and 1.1 |
+| Car meet | In and out at 25: jolt 0.2. At 40 against the south side (5 places, also the post), west and east: always stopped |
+| Entrances of D15 to D18 and D23 | All 20 driveway pieces free |
+
+| Frame rate, Studio in front | Level 21 | Level 3 |
+|---|---|---|
+| `hm_1`, day | 55 | 58 |
+| Pond, day | 47 | 60 |
+| Car meet, night | 48 | 60 |
+| Lake lawn, day (`ForestLight` runs there too) | 60 | 60 |
+
+- **Price of `Shafts` and `Bounce`:** none to measure (`hm_1` 55 and 55, pond 47 and 47 with and without). Nothing reduced. Readings with a hiccup of the PC (28 to 46) were repeated.
+- **Honest words:** the best region so far. What still looks artificial: flat bright sheets in the wide crowns close up; violet blossom at night; the lawns between the groups are very even; the lantern strings' white light boxes are a bit square.
+- **Not tested:** the trails and the pond on foot.
+- **Pictures:** `Previews/2026-12-30_hanamori-streets/` (16; most of them from before the doubled posts were left out). **Next:** the owner saves, iPad test (`TestSave` is on in the open place, checked in a playtest), afterwards off again.
+
 ## 2026-12-30 — iPad test of "New cherry crowns, grass round the drift track" (branch `map-v2`): good
 - **Result (owner):** went good. No details on frame rate or trees. `TestSave` is off again in the open place (checked); the owner still has to save it.
 
