@@ -517,8 +517,8 @@ local function peakClosing(a: Model, b: Model, now: number, window: number): num
 	return best
 end
 
--- If a car's reported speed changed by >= HitJumpSpeed within HitJumpTime (a crash response on its driver's screen;
--- brakes and throttle are far slower), the index of the frame from before that change: the oldest in HitJumpTime (the
+-- If a car's reported speed changed by >= HitJumpSpeed within HitJumpSpan (a crash response on its driver's screen; a
+-- hard swerve or drift changes it as much, but takes longer: up to 117 studs/s^2 measured), the index of the frame from before that change: the oldest in HitJumpTime (the
 -- server smooths a jump over a few frames, so newer ones are already part-way). One jump per car per 2 x HitJumpTime.
 local jumps: { [Model]: { at: number, from: number } } = setmetatable({} :: any, { __mode = "k" })
 local function jumpFrom(model: Model): number?
@@ -532,7 +532,9 @@ local function jumpFrom(model: Model): number?
 				break
 			elseif s and latest then
 				oldest = i
-				found = found or ((latest.vel - s.vel) * FLAT).Magnitude >= cfg.HitJumpSpeed
+				if now - frames[i].t <= cfg.HitJumpSpan or i == #frames - 1 then -- a slow server: at least one frame
+					found = found or ((latest.vel - s.vel) * FLAT).Magnitude >= cfg.HitJumpSpeed
+				end
 			end
 		end
 		if not found or not oldest then

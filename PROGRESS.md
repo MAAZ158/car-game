@@ -27,6 +27,10 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-30 — Swerves no longer look like rams; cinematic colours merged (branch `driving`, driving Claude). Not run in Studio yet
+- **Ram check:** `ChaseService` looks for a change of `HitJumpSpeed` within the new `HitJumpSpan` 0.07 s (was 0.1 s). A knock takes about 3 frames; the hardest swerve measured (117 studs/s^2) reaches 8.2 in that time. Cars keep their grip. Checked on made-up speed records at 30, 40 and 60 fps only.
+- **Merged** `driving-look` (LookController, setting "Cinematic colours"). Next: task `driving-2`.
+
 ## 2026-12-30 — New handling and drifting: tested in Studio and tuned (branch `driving`, task driving-1). NOT finished: the ram check still fails
 **Done** (private copy CarGame_DrivingTest only, nothing published)
 - **Bug fixed, wrong tyres after changing cars:** A-Chassis keeps the old car's interface for 10 s, and `DriftController` could take its tyre table and steer values from there. The new car then kept its full grip in a drift. It now takes the interface that belongs to the car.

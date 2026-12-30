@@ -65,14 +65,14 @@ return {
 		Phase2HP = 50, OwnerHitsToRecover = 5, MaxDuration = 120, CutsceneTime = 7,
 		Phase2Duration = 60, -- s: phase 2's own timer, from the handover (same length as the new holder's store lock)
 		Rarities = { Super = true, Hyper = true }, HitRange = 1.5, HitWindow = 0.3, MaxPlausibleSpeedFactor = 1.3,
-		-- "Would they have hit": a car whose speed changes by HitJumpSpeed within HitJumpTime s was just knocked on its
+		-- "Would they have hit": a car whose speed changes by HitJumpSpeed within HitJumpSpan s was just knocked on its
 		-- driver's screen (brakes lose ~5 studs/s in that time). The server takes both cars from just before that and
 		-- moves them on with their speed and turn rate (at most HitMaxTurn rad/s) for HitProjectTime s + both pings x
 		-- HitProjectPerPing (at most HitProjectMax): a hit if the hulls would overlap, closing at >= HitMinRelSpeed.
 		-- Each screen reacts to the other car early by its lag, so on the server the cars often stop short without ever
 		-- touching. A jump of the rammer's own car only looks HitProjectSelf s ahead, whatever the pings (a modded
 		-- client could fake its own jump and its own lag; measured: 0.05-0.47 s at 90-200 ms ping).
-		HitJumpSpeed = 10, HitJumpTime = 0.1, HitMaxTurn = 3, HitProjectTime = 0.25, HitProjectPerPing = 1,
+		HitJumpSpeed = 10, HitJumpSpan = 0.07, HitJumpTime = 0.1, HitMaxTurn = 3, HitProjectTime = 0.25, HitProjectPerPing = 1,
 		HitProjectMax = 0.7, HitProjectSelf = 0.35,
 		HitReward = 50, MaxRewardPerChase = 300, OwnerHitShare = 0.1, OwnerShareCap = 150,
 		MinRewardDistance = 300, PairRewardCap = 600, PairRewardWindow = 3600,
@@ -239,7 +239,7 @@ return {
 	-- LooseTime / GripTime: s for the tyres to let go / to grip again after DRIFT.
 	-- Exit (DRIFT released while sideways): ExitAlign (1/s) turns the nose to the way it travels, speed is kept until the
 	-- slip is under ExitDone degrees (at most ExitMax s) and ExitPull s longer. ExitForce (sideways) and ExitAccel (forward) are the
-	-- most it adds (studs/s^2): together with the tyres under 100, or ChaseService takes the exit for a ram (HitJumpSpeed / HitJumpTime).
+	-- most it adds (studs/s^2): together with the tyres under 125, or ChaseService takes the exit for a ram (HitJumpSpeed / HitJumpSpan).
 	-- StrayAlign: the same turn after a slide without DRIFT (no speed kept). CrashTime: s in which it comes back after a crash.
 	-- Wheel*: A-Chassis steering of the wheels you see: step per tick out and back, lock left at speed (%).
 	Handling = { MinRadius = 24, TurnSnap = 24, MaxTurnAccel = 22, MaxTurnRate = 3.2, SideGrip = 3.5, FullSpeed = 12,

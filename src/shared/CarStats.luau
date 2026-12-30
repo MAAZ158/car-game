@@ -19,8 +19,8 @@ function CarStats.TuneValues(car)
 		TuneFrontGrip = 1.5 + 0.05 * car.Handling,
 		TuneRearGrip = math.min(2, 1.7 + 0.03 * car.Handling),
 		TuneBrakeForce = car.Weight * (0.9 + 0.1 * car.Braking), -- kgf; Braking 5 = 1.4 x weight (A-Chassis default ratio)
-		-- Arcade handling (HandlingLogic): most sideways acceleration in studs/s^2 (at most 95: ChaseService takes a change of
-		-- 10 studs/s within 0.1 s for a ram), and the full drift angle in degrees.
+		-- Arcade handling (HandlingLogic): most sideways acceleration in studs/s^2 (at most 95: with the engine that stays under what
+		-- ChaseService takes for a ram, HitJumpSpan), and the full drift angle in degrees.
 		TuneTurnGrip = math.min(95, 60 + 3.5 * car.Handling), -- Handling 4 = 74, 9 = 91.5
 		TuneDriftAngle = 28 + 2 * car.DriftAbility, -- 5 = 38, 8 = 44
 		TuneDriftGrip = 0.75 - 0.03 * car.DriftAbility, -- rear grip multiplier while DRIFT is held: 5 = 0.6
