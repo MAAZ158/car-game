@@ -934,6 +934,7 @@ for _, path in D.paths do
 		end
 	end
 end
+local GREY, greened = { [M.Pavement] = true, [M.Asphalt] = true }, 0 -- left from the old city, as round the drift track
 local GRASS = { [M.Grass] = true, [M.LeafyGrass] = true }
 for t, h in tall do
 	local list, bare = tiles[t] or {}, floor[t] or {}
@@ -949,6 +950,14 @@ for t, h in tall do
 				if liquid[ix][iy][iz] > 0 then
 					break
 				elseif m ~= M.Air and occ[ix][iy][iz] > 0 then
+					if GREY[m] then
+						local i = math.floor((t.X * 256 + ix * 4 - 2 - D.box[1]) / MO.cell) + 1
+						local j = math.floor((t.Z * 256 + iz * 4 - 2 - D.box[2]) / MO.cell) + 1
+						if weight[j] and (weight[j][i] or 0) > 0 then -- open land only: not beside houses, plots and roads
+							m = M.LeafyGrass
+							greened += 1
+						end
+					end
 					if GRASS[m] and bare[(ix - 1) * 64 + iz - 1] and not petals then
 						m = M.Ground
 					elseif GRASS[m] and petals then
@@ -1206,7 +1215,7 @@ local miss = {}
 for n, k in missing do
 	table.insert(miss, n .. " x" .. k)
 end
-local msg = ("BuildHanamoriStreets: ground: %d columns shaped, %d cells left flat because something stands there, pond at %.2f, car meet at %.2f; %d contact shadows; %d of %d trees, %d left out (something stands there: %s), %d on rock faces left out; %d near/far pairs, %d columns with petals, %d petal sources; roads: %d rails turned into chains, %d road pieces coloured; %spond and boulders: %d rocks, %d reeds, %d lilies of %d; %d of %d bushes, %d of %d lanterns; trees over the lanes: %d turned, %d stepped back, still lower than 14: %d %s; missing: %s"):format(
-	shaped, blocked, WL, LOTY, shades, count, #D.trees, skipped, table.concat(taken, " ", 1, math.min(#taken, 25)), steep, swaps, painted, #air:GetChildren(), rails, painted_, table.concat(grades, " and "), put[1], put[2], put[3], #D.shore, bushes, #D.bush, lamps, #D.lamp, turned, stepped, #stillLow, table.concat(stillLow, " ", 1, math.min(#stillLow, 25)), if #miss > 0 then table.concat(miss, ", ") else "none")
+local msg = ("BuildHanamoriStreets: ground: %d columns shaped, %d cells left flat because something stands there, pond at %.2f, car meet at %.2f; %d contact shadows; %d grey cells now grass; %d of %d trees, %d left out (something stands there: %s), %d on rock faces left out; %d near/far pairs, %d columns with petals, %d petal sources; roads: %d rails turned into chains, %d road pieces coloured; %spond and boulders: %d rocks, %d reeds, %d lilies of %d; %d of %d bushes, %d of %d lanterns; trees over the lanes: %d turned, %d stepped back, still lower than 14: %d %s; missing: %s"):format(
+	shaped, blocked, WL, LOTY, shades, greened, count, #D.trees, skipped, table.concat(taken, " ", 1, math.min(#taken, 25)), steep, swaps, painted, #air:GetChildren(), rails, painted_, table.concat(grades, " and "), put[1], put[2], put[3], #D.shore, bushes, #D.bush, lamps, #D.lamp, turned, stepped, #stillLow, table.concat(stillLow, " ", 1, math.min(#stillLow, 25)), if #miss > 0 then table.concat(miss, ", ") else "none")
 print(msg)
 return msg
