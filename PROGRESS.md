@@ -27,6 +27,10 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-30 — Tyre smoke, skid marks, blurred rims, speed view (branch `driving-motion`, driving Claude). Not run in Studio yet
+- **Owner:** his 11 keywords (`Assets/Look/KEYWORDS.md`) are the measure for all visual work. This covers 10 volumetric smoke, 11 per-object motion blur, and the skid marks of 4 (drawn to look like rubber, not a real scan yet).
+- **New:** `MotionController` (client only, works from how each car moves), 4 pictures in `Assets/Look/`, ids in `LookAssets`, setting "Speed effects". Without the ids: Roblox's own smoke, plain dark marks, no rim blur, no streaks.
+
 ## 2026-12-30 — Glossy paint, metallic sparkle, soft shadow under the cars (branch `driving-paint`, driving Claude). Not run in Studio yet
 - **Owner:** tail lights approved (17:44). Next step of his reference (clearcoat, ambient occlusion, reflections). Chosen for him, he can still change it: the same gloss on every car, a fine sparkle from Sport up.
 - **New:** `Assets/Look/` (3 pictures), ids in `shared/LookAssets`, `tools/GlossPaint.luau` (edit mode, after every `BuildCars`), `CarShadowController`, `EnvironmentSpecularScale` 1 in `LookController`. Roblox has no real clear coat in published games yet; this imitates it.
