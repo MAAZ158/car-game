@@ -25,6 +25,7 @@ local ROWS = {
 	{ "ChaseInvites", "Chase invites" },
 	{ "ButtonSize", "Phone button size", 0.1, true },
 	{ "LeftHanded", "Left-handed layout" },
+	{ "CinemaLook", "Cinematic colours" },
 	{ "LowEffects", "Low effects" },
 }
 
