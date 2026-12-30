@@ -1,33 +1,41 @@
-Task: driving-6
+Task: driving-8
 Branch: driving (exists on origin)
 Status: OWNER (the owner does this one on his own laptop; on any other PC there is no new task)
 
+# The complete look: cars that are breathtaking to look at, standing and driving
 
-> **Update 30 Dec, after the first try:** local `rbxasset://` pictures don't load in Play, so skip that part. The 7 pictures are now uploaded from the owner's account. Take `src/shared/LookAssets.luau` from `origin/driving-motion` as it is (real image ids, may be committed). The merge, the backup and the reverse fix are already done on the laptop. Left to do: check in Play that `PaintRough`, `PaintFlake` and `CarShadow` load, run `tools/GlossPaint.luau`, then the before/after test with a fair frame rate check (same spot, 30 seconds, no errors in the Output). `EnvironmentSpecularScale` was already 1. Upload nothing.
-
-# Glossy paint, metallic sparkle, reflections, a soft shadow under the cars
-
-The code is on `origin/driving-paint`, compiled, never run in Studio. **The owner's 11 keywords are the measure for everything here** (`Assets/Look/KEYWORDS.md` on that branch); he calls them really important. This task covers 1 PBR textures, 2 emissive bloom, 5 clearcoat flake, 6 reflections and 8 shadows. The look he wants: a dark night city, glossy paint with clear highlights, cars that sit firmly on the road.
+Owner, 30 Dec: "perfect these car visuals to the point that it looks absolutely breathtaking to just look at cars and when they're driving." His 11 keywords (`Assets/Look/KEYWORDS.md`) are the measure. This replaces `driving-6` and `driving-7`: everything together, then he looks once. All code is on `origin/driving-beauty` (contains paint and motion), compiled, **never run in Studio**: expect to fix small things.
 
 ## Steps
-1. Fetch, merge `origin/driving-paint` into `driving`. Local copy of the place (`game file.rbxl`), Rojo for that file only, never publish. Keep a copy of the file first.
-2. **Pictures without an upload.** The owner's account may not upload: never try it. For the test, copy `Assets/Look/*.png` into a folder `carlook` inside Studio's own `content/textures` folder (under `%LOCALAPPDATA%\Roblox\Versions\`, the version that is running) and use `rbxasset://textures/carlook/<file>.png` as ids in `src/shared/LookAssets.luau`. **These ids are local: never commit them.** Check first with one part and one `SurfaceAppearance` that such a picture shows. If it doesn't, stop and tell the owner: his friend then uploads the pictures and sends the ids.
-3. The local cars still lack the friend's reverse fix: in each car's `A-Chassis Interface.Drive` replace `_CGear==1 and _InBrake > 0 and _Velocity.Magnitude < 5` by `_InBrake > 0 and _Velocity.Magnitude < 5` (`PROGRESS.md`, driving-5).
-4. Edit mode: run `tools/GlossPaint.luau`. It must list 18 cars, none with 0 painted parts.
-5. Playtest, same camera, before and after, day and night, Kaze RS, Kitsune and Shiden, one dark and one white paint colour:
+1. Laptop, local copy `game file.rbxl`, Rojo for that file only, never publish, upload nothing. Keep a copy of the place first. Merge `origin/driving-beauty` into `driving` (`LookAssets.luau`: take the branch's version). If the owner approved values in `driving-6`, keep his.
+2. Check that every filled id in `LookAssets` loads in Play. An empty one switches its effect off, that's no fault.
+3. Edit mode: run `tools/GlossPaint.luau`: 18 cars, none with 0 painted parts or 0 other surfaces. Look at a rim, the glass and a tyre up close; a colour chosen in the garage must still show on rims and paint.
+4. Playtest, night first, then day: Kaze RS, Kitsune, Shiden; one dark, one bright paint colour. Work through the table, fix, repeat. **Look at screenshots yourself and judge them against the look below**, don't only check that things exist.
+5. Show the owner, tune with him, then report.
 
-| Check | Target |
+## The look
+Dark teal night. The car is the brightest, sharpest thing in the picture: crisp highlights along shoulders and roof, sparkle in the paint, polished rims, firm on the road. At speed, lights glide over the body and the world streaks while the car stays sharp. Warm light, never harsh white, nothing that flashes.
+
+| Part (file) | Target |
 |---|---|
-| Paint | Clear highlights that move with the car, colour still the one chosen in the garage, lines and black areas still there |
-| Sparkle | Only from Sport up; fine, no visible squares or seams, no flicker while driving |
-| Shadow under the car | Soft, stays under the car at top speed, follows a slope, fades in a jump, no flicker on the road |
-| City with `EnvironmentSpecularScale` 1 | Glass and metal not too bright, no white glare (the owner is sensitive to harsh light) |
-| Frame rate | At most 3 fps less than before |
+| Paint, rims, chrome, discs, tyres, glass (`GlossPaint`) | Each reacts to light differently; right colours; no black or white parts; rims also fade correctly under the blur disc |
+| Shadow under the car (`CarShadowController`) | Soft, stays under the car, follows slopes, no flicker |
+| Passing lamps (`CarBeautyController`) | Night, own car: highlights slide over the body, front to back; no pops, no flashing, the pools on the road look like street light |
+| Studio lamps | Night, standing: warm in front, teal behind, shape easy to read, no hard spot on the ground |
+| Beams and glow | Soft edges, start at the lamps, none by day; glow only when you look at the front; not blinding |
+| Boost flames | At the real exhausts: measure per car and fill `EXHAUST` (CarId -> right-hand position from the DriveSeat); only during the boost. If a car has one central exhaust, x = 0 |
+| Showcase camera | After 8 s without input in a standing car; slow, smooth, never inside walls or the car; any key, click or stick ends it at once and the normal camera is back; not in a chase, menu, cutscene or photo mode; setting "Showcase camera" works |
+| Tyre smoke, skid marks (`MotionController`) | Thick and soft, only when sliding, starts within 0.2 s; streaks of the mark run along the road; no line across a gap |
+| Rim blur, wider view, streaks | From about 60 km/h, smooth in and out; streaks only above 110 studs/s, under all menus |
+| Low effects on | Lamps, beams, flames off, thin smoke; game looks normal |
+| Frame rate | Same spot, 30 s, clean Output: standing, driving, 4 cars drifting. At most 8 fps less than with Low effects |
 
-6. Then show the owner, and tune with him: roughness (44 of 255 in `Paint_Rough.png`; more = duller), sparkle strength, `DARK` in `CarShadowController`, `EnvironmentSpecularScale` (0.6 to 1). Changed pictures go back into `Assets/Look/`.
+If the frame rate misses: fewer `BEAM_CARS`, then `SMOKE_RATE`, then `MOST`.
+
+**Check once and report, don't change:** `Lighting.LightingStyle` and `PrioritizeLightingQuality` in the place. Highlights of lamps on paint need `Realistic`. If it isn't, tell the owner and show him the difference in his local copy only.
 
 ## Limits
-Don't touch the handling or drift numbers, car stats or the map. Before the owner looks, stop after 25 minutes with what you have.
+No handling, drift, car stats or map. Brake lights stay as approved. Stop after 60 minutes with what you have.
 
 ## Report
-For each of the five keywords: visible, yes or no, and what is still missing. What you changed. After the owner's approval: `PROGRESS.md`, commit with `[task driving-6]` (ids in `LookAssets` empty again), push `driving`.
+Each keyword 1, 2, 4, 5, 6, 8, 10, 11: visible, yes or no, and what is missing. The table with results, changed numbers, fps. Pictures in `Assets/Previews/<date>_beauty/`: front and rear three-quarter at night, side at speed, drift from behind, a rim up close, one by day. `PROGRESS.md`, commit with `[task driving-8]`, push `driving`.
