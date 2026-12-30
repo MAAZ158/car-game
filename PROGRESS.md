@@ -27,6 +27,30 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-30 — driving-9 round 2 of the car look: Soft against Realistic, studio lamps tuned (branch `driving-look-wip`, owner's laptop). Not finished: 45 minutes ran out
+- **Owner:** keep the lamp numbers, push this to `driving-look-wip` (not `driving`), next round in the real city with Realistic.
+- **Done:** round 1 committed, `origin/driving-beauty` merged (its `LookAssets`; studio constants taken from it), backup `D:\Claude\projects\backups\2026-12-30_driving-9_game-file_before.rbxl`, `GlossPaint` run again (18 cars, new flake, `Metal` on rims, discs and chrome), `LightingStyle` Realistic in the local copy only. Pictures on the test plate at night: black Kitsune, white Kaze RS, red Shiden. Previews in `Assets/Previews/2026-12-30_beauty-wip/`.
+
+| Picture | Soft | Realistic |
+|---|---|---|
+| Red Shiden | flat paint, no highlights | highlights on bonnet, roof and doors: clearly better |
+| White Kaze RS | glows white all round (old numbers) | lines visible after the tune, bonnet still a bit hot |
+| Black Kitsune | silhouette | roofline and windscreen catch light in one picture; front and side still dark |
+| Ground | big teal pool from the studio lamps | smaller, a teal ring still shows |
+
+- **Changed (`CarBeautyController`):**
+  - `STUDIO_KEY` 0.7 -> 0.3; the key no longer gets the dark-paint gain (on black paint it only lit the road).
+  - `STUDIO_RIM` 1.5 -> 0.7, `STUDIO_DARK` 1 -> 2.5 (rim light only).
+  - Rim lamps 11 -> 7 behind the car as the camera sees it, 8 -> 5.5 to the side, 6 -> 7 up, range 20 -> 12: the car hides most of their pool.
+  - Key lamp 9 -> 6 back, 7 -> 6 to the side, 7 -> 11 up, range 18 -> 15.
+  - `EXHAUST` for Kitsune, Kaze RS and Shiden, measured from rear pictures (the `Exhaust` part is only a sound emitter at the same spot in every car). The other 15 cars still use the body-size guess.
+- **Problems:**
+  - The lamps follow the game camera. My first test camera ran after it, so they lit the car for a view behind it; some tuning pictures were wrong. Fixed with a Scriptable camera for the last run.
+  - Light-shaft picture 70723832126186 (and 94553745090105, not ours to name) fail with "No asset content representation found".
+  - World test cars despawned twice (fixed per playtest by raising `DespawnAfter`).
+  - Exhaust parts can't be measured by raycast (hull collisions) or EditableMesh (no permission to load the asset).
+- **Not done:** side at speed, passing lamps on the body, beams, glow, flames, rim blur, smoke at 60, shadow from the side, Low effects, chase and menu, all frame rates. Next: the owner's round 3 list.
+
 ## 2026-12-30 — The complete look of the cars (branch `driving-beauty`, driving Claude). Compiled, not run in Studio
 - **Owner:** cars must be breathtaking to look at, standing and driving.
 - **New `CarBeautyController` (client only):** lamps that glide over your car at night, two studio lamps at a standing car, headlight beams and glow, boost flames, showcase camera after 8 s without input (setting "Showcase camera"). No physics, nothing over the network, Low effects switches all but the camera off.

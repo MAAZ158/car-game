@@ -28,11 +28,15 @@ local WARM, TEAL = rgb(255, 214, 165), rgb(110, 205, 225)
 
 -- [TUNE] studs, seconds, brightness. PASS_TIME keeps the lamps at least that long apart at any speed: never a flicker.
 local PASS_GAP, PASS_TIME, PASS_SIDE, PASS_HEIGHT, PASS_RANGE, PASS_LIGHT = 42, 0.65, 7, 8.5, 24, 1.1
--- STUDIO_DRIVE: share of the studio light that stays at speed. STUDIO_DARK: how much more a black car gets than a white one.
-local STUDIO_RANGE, STUDIO_KEY, STUDIO_RIM, STUDIO_SPEED, STUDIO_DRIVE, STUDIO_DARK = 45, 0.7, 1.5, 60, 0.45, 1
+-- STUDIO_DRIVE: share of the studio light that stays at speed. STUDIO_DARK: how much more rim light a black car gets than a white one.
+local STUDIO_RANGE, STUDIO_KEY, STUDIO_RIM, STUDIO_SPEED, STUDIO_DRIVE, STUDIO_DARK = 45, 0.3, 0.7, 60, 0.45, 2.5
 local BEAM_CARS, BEAM_RANGE, BEAM_LENGTH, BEAM_CLEAR, GLOW_SIZE = 4, 200, 20, 0.86, 2.4
 local IDLE, ORBIT_TIME, ORBIT_RADIUS, ORBIT_FOV = 8, 48, 17, 40
 local EXHAUST = {} :: { [string]: Vector3 } -- CarId -> right-hand exhaust from the DriveSeat; else from the body's size
+-- shortcut: measured from rear pictures for the three test cars only; the rest use the body-size guess until measured
+EXHAUST.Kitsune = Vector3.new(1.16, 1.18, 7.6)
+EXHAUST.KazeRS = Vector3.new(2.16, -0.07, 7.6)
+EXHAUST.Shiden = Vector3.new(0.31, 0.95, 7.6)
 
 local player = Players.LocalPlayer
 
@@ -131,11 +135,12 @@ local function updateStudio(nearest: BasePart?, night: boolean, dt: number, came
 	local across = view:Cross(Vector3.yAxis)
 	local gain = paintGain(car) * studio
 	for i, r in rims do
-		r.at.WorldPosition = car.Position + view * 11 + across * (if i == 1 then -8 else 8) + Vector3.new(0, 6, 0)
+		-- close behind the car as the camera sees it, short range: the car hides most of their pool on the ground
+		r.at.WorldPosition = car.Position + view * 7 + across * (if i == 1 then -5.5 else 5.5) + Vector3.new(0, 7, 0)
 		show(r.light, STUDIO_RIM * gain)
 	end
-	keyAt.WorldPosition = car.Position - view * 9 + across * 7 + Vector3.new(0, 7, 0)
-	show(keyLight, STUDIO_KEY * gain)
+	keyAt.WorldPosition = car.Position - view * 6 + across * 6 + Vector3.new(0, 11, 0)
+	show(keyLight, STUDIO_KEY * studio) -- black paint gains little from a key light, only a pool on the ground
 end
 
 -- Headlight beams ----------------------------------------------------------------------------------------------------
@@ -414,10 +419,10 @@ function CarBeautyController.Start()
 		local at, light = lamp("PassingLamp" .. i, PASS_RANGE)
 		passing[i] = { at = at, light = light, placed = false, reach = PASS_GAP }
 	end
-	keyAt, keyLight = lamp("StudioKey", 18)
+	keyAt, keyLight = lamp("StudioKey", 15)
 	keyLight.Color = WARM
 	for i = 1, 2 do
-		local at, light = lamp("StudioRim" .. i, 20)
+		local at, light = lamp("StudioRim" .. i, 12)
 		light.Color = TEAL
 		rims[i] = { at = at, light = light }
 	end
