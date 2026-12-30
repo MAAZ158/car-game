@@ -27,6 +27,30 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-30 — Two new Hyper cars: Puroton and Rengoku V12 (branch `cars-hyper`, task cars-hyper)
+**Done** (CarGame_MapV2 only, nothing published)
+- Uploaded 2 models and 8 paint maps (same owner as before); ids in `tools/CarAssets.luau`. `ImportCar` passed all checks on the first run (37 and 38 parts); no check changed.
+- `BuildCars` built only these two: 20 cars. Backups: `2026-12-30_cars-hyper_before.rbxm` and `_after.rbxm`.
+- **Seat, one round:** the Puroton driver's hand and sleeve came through the door. `SEAT_X` Puroton = -0.97 (was the usual -1.32); both are inside now. Rengoku V12 stays at -1.1.
+- Rojo now sends this branch to CarGame_MapV2, so the place also has the brake and reverse lights from `driving-lights`.
+
+**Tested** (solo, test save local only; off again, not committed)
+- **Real keys, flat plate, 60 fps:** spawn, drive (to about 186), steer, brake, reverse, one drift each. No part moves out of place, no grey or untextured part.
+- **Paint:** body and doors change, on the Puroton the wing too; glass and trim stay; the engine cover stays black. Goes back.
+- **Night:** headlights on. Tail lamps dark while standing and on the gas, red while braking; white reverse lamps only in reverse.
+- **Puroton driver:** on the seat, behind the windscreen frame, no leg or shoe below the car, hat visible.
+- **Rengoku V12 driver:** head and hair under the roof and inside the side windows, hat hidden, back after getting out.
+- **Test save:** 20 different cars.
+
+**Seen, not changed**
+- **Tail lamps are also red in reverse**, not only while braking. That is how `CarLightsController` is written.
+- **Rengoku V12, lowest black trim:** about 0.01 above the ground at rest and up to 0.1 below it in a hard start or stop (measured by bounding boxes, which read a little low). Puroton: never below.
+- **Hands** lie in the lap below the wheel, the usual pose. The red suspension springs show through the Rengoku's windscreen, as in other cars.
+
+**Not tested:** phones, driving in the city, other avatars.
+
+**Next:** the owner saves the place and doesn't publish. Previews: `Assets/Previews/2026-12-30_cars-hyper/` 01–05.
+
 ## 2026-12-30 — driving-5: new driving in CarGame_MapV2, short playtest good, reverse bug fixed, published and driven (branch `driving`)
 - **Before:** Hanamori streets saved, their iPad test good, `TestSave` was off. Backups `2026-12-30_driving-5_scripts_before.rbxm` and `_CarModels_before.rbxm`. `driving-exit` was already merged.
 - **Arrived by Rojo (this place only):** `HandlingLogic`, `LookController`, `Config.Stability`; the map (`City`, `MapV2Client`) is unchanged. `TestSave` on locally, true in the playtest.

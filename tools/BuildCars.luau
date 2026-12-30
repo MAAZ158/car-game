@@ -31,7 +31,7 @@ local STYLE = {} -- every car is a mesh car now; the box cars' code below is unu
 -- lower in a low car, so head and hat stay under the roof.
 local HEAD_TOP = 2.9 -- [TUNE] head top above the DriveSeat in that pose, SeatOffset Y = 0 (measured 2.91; 3.05 in Roblox's own pose)
 local SEAT_Z = -0.1 -- [TUNE] back against the modelled seat, which is in the same place in every car (measured); -1 was in the steering wheel
-local SEAT_X = { Kitsune = -0.97, Fujin = -1.1, Shiden = -0.97, RengokuV12 = -1.1 } -- roofs that narrow a lot: further inward, or the head or hat comes through the side
+local SEAT_X = { Kitsune = -0.97, Fujin = -1.1, Shiden = -0.97, RengokuV12 = -1.1, Puroton = -0.97 } -- roofs that narrow a lot: further inward, or the head or hat comes through the side (Puroton: the arm through the door)
 local HAT = 0.4 -- [TUNE] room kept for hats
 local MAX_DOWN = 0.5 -- [TUNE] deepest seat: feet stay above the car's underside
 for id, spec in require(ServerStorage.Tools.CarSpecs:Clone()) do
