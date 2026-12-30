@@ -3,6 +3,9 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-30 — iPad test of "New cherry crowns, grass round the drift track" (branch `map-v2`): good
+- **Result (owner):** went good. No details on frame rate or trees. `TestSave` is off again in the open place (checked); the owner still has to save it.
+
 ## 2026-12-30 — New cherry crowns in both forests, grass round the drift track (branch `map-v2`). **For the map Claude: change in `FixDriftGround.luau`, please keep.** iPad test open
 - **Before:** the owner had saved the drift track (checked in the opened place: 105 wall cores, floodlight range 110) and calls its iPad test good, without details. `TestSave` off. The owner said yes to the exchange. Backups: `2026-12-30_Crowns_before.rbxm` (`City`), `2026-12-30_Crowns_ForestKit_before.rbxm`. 4 pictures and 12 models uploaded, ids in `ImportCrowns.luau`.
 - **Grass:** 51,483 columns of paving changed, a second run changes nothing. **Corrected in `FixDriftGround`:** grey patches stayed along the road edges, they are `Asphalt`, not `Pavement`. Inside the two blocks they become short grass too (5,604 columns); after it 72 of 4,610 sampled grey points were left, under the road edges. High grass touches only the feet of masts, nothing else. No forecourt lost.

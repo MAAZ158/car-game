@@ -277,7 +277,7 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 | Sakura S2, step 2 | `lake_forest.json` | Forest, clean roads, two circles, rocks, reeds and lilies of Lake Sakuya (`BuildLakeForest.luau`) | all drives PASS, 60 fps at levels 21 and 3; 60 trees stepped back; phone test good |
 | Sakura S2, step 3 | `lake_shore.json` | Island with tea house, shore path, lawn, car park, boats, red gates, pagoda (`BuildLakeShore.luau`); wind, glow and light on the water (`LakeLife.client.luau`) | all paths walked, car park PASS, 53–60 fps at level 21, 60 at 3; phone test good |
 | Drift track | `drift_track.json` | One lap on one tilted plane between Kita and Nishi, start area, second way, tyre walls, floodlights, wood (`ImportDriftKit.luau`, then `BuildDriftTrack.luau`; ground before in `ServerStorage.Drift_Terrain_before`, never delete); `LightShafts.client.luau` | laps, kerbs, tyre walls pass; 46–51 fps at level 21, 60 at 3; drifting to be repeated with the new driving; iPad test good |
-| New crowns, grass | (none) | Round blossom clusters for all cherry trees (`ImportCrowns.luau`, `SwapCrowns.luau`); paving round the drift track is grass (`FixDriftGround.luau`) | 6,126 trees exchanged, drives PASS, 51–60 fps at level 21, 55–60 at 3; iPad test open |
+| New crowns, grass | (none) | Round blossom clusters for all cherry trees (`ImportCrowns.luau`, `SwapCrowns.luau`); paving round the drift track is grass (`FixDriftGround.luau`) | 6,126 trees exchanged, drives PASS, 51–60 fps at level 21, 55–60 at 3; iPad test good |
 
 ### M4b results
 Data v5.4: two temple courts (`M001`, `M011`) on level terraces, and `M008`'s shortcut now clear of D36's pad. 131,706 parts. The court wall stood
