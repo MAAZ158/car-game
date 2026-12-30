@@ -21,7 +21,9 @@ local STUDIO = RunService:IsStudio()
 local LeaderboardService = {}
 
 -- The store (a field so a Studio test can swap in a failing one).
-LeaderboardService.Store = DataStoreService:GetOrderedDataStore(if STUDIO or DataService.TestSave then "NetWorth_Studio" else "NetWorth_v1")
+-- pcall: an unpublished place file throws here, which stopped every service; a nil Store fails inside the pcalls below.
+local storeOk, store = pcall(DataStoreService.GetOrderedDataStore, DataStoreService, if STUDIO or DataService.TestSave then "NetWorth_Studio" else "NetWorth_v1")
+LeaderboardService.Store = if storeOk then store else nil
 
 local written: { [Player]: { value: number, at: number } } = {}
 local top: { { userId: number, worth: number } }? = nil -- last good read
