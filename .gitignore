@@ -41,3 +41,4 @@ __pycache__/
 !Assets/City/Map/Data/heightmap_16bit.png
 !Assets/City/Map/Data/heightmap_8bit.png
 !Assets/City/Map/Data/colormap.png
+!Assets/Look/*.png
