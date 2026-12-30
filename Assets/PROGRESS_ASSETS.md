@@ -3,6 +3,31 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-30 — New cherry crowns in both forests, grass round the drift track (branch `map-v2`). **For the map Claude: change in `FixDriftGround.luau`, please keep.** iPad test open
+- **Before:** the owner had saved the drift track (checked in the opened place: 105 wall cores, floodlight range 110) and calls its iPad test good, without details. `TestSave` off. The owner said yes to the exchange. Backups: `2026-12-30_Crowns_before.rbxm` (`City`), `2026-12-30_Crowns_ForestKit_before.rbxm`. 4 pictures and 12 models uploaded, ids in `ImportCrowns.luau`.
+- **Grass:** 51,483 columns of paving changed, a second run changes nothing. **Corrected in `FixDriftGround`:** grey patches stayed along the road edges, they are `Asphalt`, not `Pavement`. Inside the two blocks they become short grass too (5,604 columns); after it 72 of 4,610 sampled grey points were left, under the road edges. High grass touches only the feet of masts, nothing else. No forecourt lost.
+- **Crowns:** 6,126 trees exchanged (near and light ones and the stored ones), 30 turned; second run: 0. Sizes are the same as before to the stud. "Still lower than 14: 1 (4354, 4354)" is the giant tree on the circle itself, its blossom begins 24 above its foot: a false alarm.
+- **Honest look:** much better. Round clouds instead of roof tiles, no black twigs. Close up some single bright sheets still show edge-on, most on the wide crowns of the Hanamori highway (layers, a little smeared). By day not too pink, not dark inside; at night quite strong pink to violet, as before.
+
+| Check | Result |
+|---|---|
+| Near to light (switch at 288, seen 22 before and after, zoomed) | Hardly visible |
+| Wind | Lake: crowns up to 0.45, boats 0.19. Highway: up to 0.31. Crowns stay on the trunk |
+| Glow | Works towards and away from the sun, no pink spots |
+| Kaze at 60 round the lake, both halves | Never touches anything; jolt 0.8 and 2.5 (the 2.5 at (-1847, -2220), at the end of my route; the road wasn't changed) |
+| Kaze at 60, Hanamori highway x 700 to 4000, and the forest road north of it (x 514 to 3115) | Never touches anything, jolt 0.3 and 0.6 |
+
+| Frame rate by day, Studio in front | Level 21 (before) | Level 3 (before) |
+|---|---|---|
+| Lake road | 57 (60) | 60 (60) |
+| Lawn | 60 (60) | 60 (60) |
+| Jetty | 52 (53) | 60 (60) |
+| Hanamori highway | 54 (58) | 60 (60) |
+| West bend of the drift track, with the grass | 51 (48) | 55 (60) |
+
+- Nothing was reduced (`SwapAt`, inner limit as they were). Readings with another window in front or with a hiccup of the PC (15 to 48) were thrown out and repeated. Frame rate at night not measured (not asked).
+- **Pictures:** `Previews/2026-12-30_new-crowns-built/`. **Next:** the owner saves; iPad test with `TestSave` on; afterwards off again.
+
 ## 2026-12-30 — Drift track between Kita and Nishi built and tested (branch `map-v2`). **For the map Claude: changes in `BuildDriftTrack.luau`, please keep; one question.** iPad test open, drifting still to be tested
 - **Before:** the owner had saved the lake; `TestSave` off. Backup: `2026-12-30_Drift_before.rbxm` (`City`). 2 pictures and 1 model uploaded for the owner, ids in `ImportDriftKit.luau`.
 - **Built:** as in your dry run: plane 0.60 over the plan, 105 tyre walls, 411 kerbs, 59 skid mark plates, 11 masts, 65 bushes, 394 of 396 trees (2 left out because something stands there). Nothing missing, nothing on the track. 51 pieces of the old turning pad are in `Drift_Removed`.

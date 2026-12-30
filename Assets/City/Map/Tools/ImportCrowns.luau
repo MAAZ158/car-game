@@ -4,20 +4,20 @@
 -- (never delete: SwapCrowns.luau needs them to know which tree is which, and to go back). Safe to run again.
 -- Files: branch props, Assets/Props/Sakura_Blossom/Export (4 pictures), Sakura_Cloud/Export and Sakura_Fractal/Export (6 models each). The bark pictures are up already.
 assert(game.PlaceId == 101347881120570, "ImportCrowns: wrong place, only CarGame_MapV2 (101347881120570)")
-local SOFT, PALE, NORMAL, ROUGH = 0, 0, 0, 0 -- Sakura_Blossom_Soft.png, _Pale.png, _Normal.png, _Rough.png
+local SOFT, PALE, NORMAL, ROUGH = 77158076806202, 74547392006353, 136810884042793, 122422179288723 -- Sakura_Blossom_Soft.png, _Pale.png, _Normal.png, _Rough.png
 local MODELS = { -- name in the kit = id of the file named behind it
-	Sakura_Tree_B_V1 = 0, -- Sakura_Cloud_V1.fbx
-	Sakura_Tree_B_V1_LOD = 0, -- Sakura_Cloud_V1_LOD.fbx
-	Sakura_Tree_B_V2 = 0, -- Sakura_Cloud_V2.fbx
-	Sakura_Tree_B_V2_LOD = 0, -- Sakura_Cloud_V2_LOD.fbx
-	Sakura_Tree_B_V3 = 0, -- Sakura_Cloud_V3.fbx
-	Sakura_Tree_B_V3_LOD = 0, -- Sakura_Cloud_V3_LOD.fbx
-	Sakura_Fractal_V1 = 0, -- Sakura_Fractal_V1.fbx, the new file
-	Sakura_Fractal_V1_LOD = 0, -- Sakura_Fractal_V1_LOD.fbx, new
-	Sakura_Fractal_V2 = 0, -- Sakura_Fractal_V2.fbx, new
-	Sakura_Fractal_V2_LOD = 0, -- Sakura_Fractal_V2_LOD.fbx, new
-	Sakura_Fractal_V3 = 0, -- Sakura_Fractal_V3.fbx, new
-	Sakura_Fractal_V3_LOD = 0, -- Sakura_Fractal_V3_LOD.fbx, new
+	Sakura_Tree_B_V1 = 78608275097260, -- Sakura_Cloud_V1.fbx
+	Sakura_Tree_B_V1_LOD = 75851329887978, -- Sakura_Cloud_V1_LOD.fbx
+	Sakura_Tree_B_V2 = 87401587268805, -- Sakura_Cloud_V2.fbx
+	Sakura_Tree_B_V2_LOD = 113173005449368, -- Sakura_Cloud_V2_LOD.fbx
+	Sakura_Tree_B_V3 = 83235806444739, -- Sakura_Cloud_V3.fbx
+	Sakura_Tree_B_V3_LOD = 137851313169953, -- Sakura_Cloud_V3_LOD.fbx
+	Sakura_Fractal_V1 = 99378838509314, -- Sakura_Fractal_V1.fbx, the new file
+	Sakura_Fractal_V1_LOD = 76094566500083, -- Sakura_Fractal_V1_LOD.fbx, new
+	Sakura_Fractal_V2 = 138977141364193, -- Sakura_Fractal_V2.fbx, new
+	Sakura_Fractal_V2_LOD = 84502578850038, -- Sakura_Fractal_V2_LOD.fbx, new
+	Sakura_Fractal_V3 = 105391548485715, -- Sakura_Fractal_V3.fbx, new
+	Sakura_Fractal_V3_LOD = 121827710500759, -- Sakura_Fractal_V3_LOD.fbx, new
 }
 for name, id in { SOFT = SOFT, PALE = PALE, NORMAL = NORMAL, ROUGH = ROUGH } do
 	assert(id > 0, "ImportCrowns: fill in the id of " .. name)

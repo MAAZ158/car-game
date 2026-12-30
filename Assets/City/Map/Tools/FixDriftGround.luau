@@ -68,14 +68,15 @@ for x = X0, X1 - 1, 128 do
 				local px, pz = x + ix * CELL - 2, z + iz * CELL - 2
 				local new
 				for iy = 1, 32 do
-					if mats[ix][iy][iz] == M.Pavement then
+					local was = mats[ix][iy][iz]
+					if was == M.Pavement or was == M.Asphalt then -- Asphalt: old shoulders and patches along the roads
 						if new == nil then
-							if not here(px, pz) then
+							if not (if was == M.Asphalt then inside(BLOCKS[1], px, pz) or inside(BLOCKS[2], px, pz) else here(px, pz)) then
 								break
 							end
 							local key = math.floor(px / CELL) * 100000 + math.floor(pz / CELL)
 							local n = math.noise(px / 37, pz / 37, 4) + 0.5 * math.noise(px / 12, pz / 12, 9)
-							local short = near[key] or px > D05[1] - 12 and px < D05[3] + 12 and pz > D05[2] - 12 and pz < D05[4] + 12
+							local short = was == M.Asphalt or near[key] or px > D05[1] - 12 and px < D05[3] + 12 and pz > D05[2] - 12 and pz < D05[4] + 12
 							-- bare earth and short grass under the trees, high grass in patches on the meadow
 							new = if trunks[key] and n > -0.15 and not short then M.Ground elseif short or n < 0.05 then M.LeafyGrass else M.Grass
 							made[new.Name] += 1
