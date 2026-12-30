@@ -50,8 +50,8 @@ local function smokeEmitter(parent: Instance): ParticleEmitter
 	end
 	e.Color = ColorSequence.new(Color3.fromRGB(232, 233, 236), Color3.fromRGB(190, 193, 200))
 	e.LightInfluence, e.LightEmission = 1, 0
-	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.8, 0.4), NumberSequenceKeypoint.new(0.3, 5.5, 1),
-		NumberSequenceKeypoint.new(1, 11, 2) })
+	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.4, 0.3), NumberSequenceKeypoint.new(0.3, 4.2, 0.8),
+		NumberSequenceKeypoint.new(1, 8.5, 1.6) })
 	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(0.08, 0.35),
 		NumberSequenceKeypoint.new(0.5, 0.6), NumberSequenceKeypoint.new(1, 1) })
 	e.Lifetime = NumberRange.new(1.1, 1.9)
