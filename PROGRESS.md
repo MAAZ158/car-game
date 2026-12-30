@@ -27,6 +27,20 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-30 — driving-4 first measurements: drift exit, wall, guard rail, drop (branch `driving`, owner's laptop). Partly done
+- **Setup:** merged `driving-stable` into `driving` (after pushing the LeaderboardService fix). Local `.rbxl` copy, Rojo serving PlaceId 0 only, nothing published. Measured on a flat plate made inside the playtest, real keys, Kaze RS at top speed (107 studs/s). No numbers changed.
+- **Note:** world-spawn test cars despawn on their timer mid-run; one run was lost to that and repeated.
+
+| Test (target) | Kaze RS [107] |
+|---|---|
+| Release Shift, W held: slip under 5 degrees (0.45 s) | 0.28 s, no wobble (0 sign flips, back to 3.4 at most), speed 121 % |
+| Drift path after 2 s (driving-3: at least 100) | 117 degrees |
+| Building wall, 90 degrees (never over, never on roof) | stops flat, rises 0.1, upright (0.99) |
+| Guard rail 3 studs high, 20 degrees (slides along) | slides along, 96 studs/s after 1 s, rises 0.2, not over |
+| Drop 40 studs (lands on wheels, bounce at most 3) | air 0.76 s, lands upright (tilt at most 0.93), **bounce 3.9** |
+
+- **Not done yet:** Shiden; 60 and 100 studs/s; rail and wall at 45; kerb; 15-stud drop; slope; R on the roof; garage and tunnel; two-player crashes. Next: the owner drives, then these.
+
 ## 2026-12-30 — Cars stay on their wheels; shorter slide after a drift (branch `driving-stable`, driving Claude). Not run in Studio yet
 - **Owner, after driving driving-3:** the drift is "really better", he is "really happy". Two things left: after releasing DRIFT the car goes on that way for a bit; "ragdolling is a huge problem".
 - **Slide:** `ExitTurn` 0.8 -> 1.5 rad/s, own cap `ExitForce` 190. Simulated: straight after 0.28 to 0.43 s (before 0.35 to 0.52).
