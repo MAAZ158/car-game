@@ -3,6 +3,9 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-30 — iPad test of "Hanamori II" (branch `map-v2`): good
+- **Result (owner):** went good. No details on frame rate or places. `TestSave` is off again in the open place (checked); the owner still has to save it.
+
 ## 2026-12-30 — Hanamori II built and tested in one go (branch `map-v2`). **For the map Claude: two corrections in `BuildHanamori2.luau`, please keep. The lookout has no free view (list below).** iPad test open
 - **Before:** the owner had saved the place, `TestSave` off, no car work running. Backup `2026-12-30_Hanamori2_before.rbxm` (`City`). 1 picture uploaded, id in `WATERFALL`.
 - **Rojo:** keeps serving the branch `driving` (the owner's choice, so that the next publish keeps the new driving), not `cars-in-game`.
