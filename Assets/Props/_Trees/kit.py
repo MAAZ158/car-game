@@ -126,6 +126,9 @@ def facing(d, n, R, tries=2):
         a = R.uniform(-1.57, 1.57); q = side.copy(); q.rotate(Matrix.Rotation(a, 3, d)); v = abs(q.cross(d).dot(n))
         if best is None or v > best[0]: best = (v, a)
     return best[1]
+def seen(p, n):
+    """where a card at p should turn its face: outwards and a little down, to somebody on the road. Turned up to the light they lay flat and were seen edge-on, as streaks"""
+    o = Vector((p.x, p.y, 0)); o = o.normalized() if o.length > .1 else Vector((1, 0, 0)); return (o*1.1+Vector((n.x, n.y, 0))*.7-UP*.25).normalized()
 class Leaves:
     def __init__(s, few=.46, big=1.5): s.v, s.f, s.uv, s.n, s.R, s.few, s.big = [], [], [], [], seeded("leaves"), few, big; s.tumble = 0; s.T = seeded("tumble")
     def spray(s, base, d, L, W, droop=.4, roll=0, dark=False, normal=None, bent=True):
@@ -156,7 +159,7 @@ class Leaves:
             e = stick+R.gauss(0, .18)+(.45 if R.random() < stray else 0); d = d*cos(e)+N*sin(e); b = c+q*R.uniform(.82, 1)+UP*(max(-.2, cos(t))*r[2]*R.uniform(.8, 1.05)-slope*q.dot(x))
             dr, ro, dk = droop*R.uniform(.4, 1.5), R.gauss(0, roll), R.random() < .1
             if s.tumble:                                                           # twigs of a cluster point all ways, so that they form no sheet (0 = shingles, as the older trees)
-                d = (d*(1-s.tumble)+N*s.tumble*.8+Vector([s.T.gauss(0, .75*s.tumble) for _ in range(3)])).normalized(); ro = facing(d, N+UP*.35, s.T); b = b+Vector([s.T.gauss(0, .10) for _ in range(3)]); dk = s.T.random() < .1+.35*max(0, -d.z)
+                d = (d*(1-s.tumble)+N*s.tumble*.8+Vector([s.T.gauss(0, .75*s.tumble) for _ in range(3)])).normalized(); ro = facing(d, seen(b, N), s.T, 4); b = b+Vector([s.T.gauss(0, .10) for _ in range(3)]); dk = s.T.random() < .1+.35*max(0, -d.z)
             s.spray(b-d*ln*.5, d, ln, wd, dr, ro, dk, N+UP*.35+q.normalized()*.3, bent)
 
 def finish(sk, lv, name="Leaves", extra=(), clear=None):

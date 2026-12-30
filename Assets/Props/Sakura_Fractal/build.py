@@ -64,8 +64,8 @@ for (p, d, order), w in zip(tips, room):
     acc += per*w; n = int(acc); acc -= n; out = (p-cen); out = Vector((out.x, out.y, out.z*1.3+.4)).normalized(); a0 = C_.uniform(0, 6.28); axis = (d*.6+out*.7+UP*.25).normalized(); s1 = axis.orthogonal().normalized(); s2 = axis.cross(s1); rad_ = .30+.045*n**.5*(2 if LOD else 1)
     for j in range(n):
         t = 1-(j+.5)/n*1.55; a = a0+j*GOLD+C_.uniform(-.3, .3); q = sqrt(max(0, 1-t*t)); u = (axis*t+(s1*cos(a)+s2*sin(a))*q).normalized()                  # even over a ball, open towards the branch
-        e = (u+Vector((C_.gauss(0, .3), C_.gauss(0, .3), C_.gauss(-.05, .3)))).normalized(); s = SZ*C_.uniform(.75, 1.2); m = p+u*rad_*C_.uniform(.35, 1.0)
-        cards.append((m-e*s*.5, e, s, .35*C_.uniform(.2, 1.3), facing(e, u*.9+out*.8+UP*.45, C_), (u*.9+out*.8+UP*.45).normalized(), False))
+        e = (u*Vector((1, 1, 1)).length/1.732+Vector((C_.gauss(0, .38), C_.gauss(0, .38), C_.gauss(.05, .45)))).normalized(); s = SZ*C_.uniform(.75, 1.2); m = p+u*rad_*C_.uniform(.35, 1.0)
+        cards.append((m-e*s*.5, e, s, .35*C_.uniform(.2, 1.3), facing(e, seen(m, u), C_, 4), (u*.9+out*.8+UP*.45).normalized(), False))
 mid = [b+e*s*.5 for b, e, s, *_ in cards]; oc = [occlusion(m, mid) for m in mid]; lim = sorted(oc)[int(len(oc)*.68)]
 for (b, e, s, dr, ro, nn, bent), o in zip(cards, oc):
     lv.spray(b, e, s, s*C_.uniform(.9, 1.1), dr, ro, o > lim, nn, bent); up = max(0, (3.5 if V == 1 else 1.9)-min(q.z for q in lv.v[-4:]))        # no spray lower than this: V1 stands beside roads

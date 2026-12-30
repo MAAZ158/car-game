@@ -8,3 +8,5 @@ Cherry tree grown by fractal branching (`build.py`): each branch runs on, bends 
 **Ambient occlusion:** `build.py` counts how much blossom hides the sky above each spray; the most hidden third uses the dark half of the picture. Costs nothing in the game.
 
 **30 Dec, new crowns:** small twigs in round clusters that point all ways (before: large flat sheets), blossom picture `Sakura_Blossom`. Branches unchanged.
+
+**30 Dec, sakura polish:** the twigs turn their faces outwards to the viewer (`seen` in `_Trees/kit.py`) instead of up to the light: they lay flat and were seen edge-on from the road, as bright streaks. Same names, sizes and triangles, new files: upload them again.

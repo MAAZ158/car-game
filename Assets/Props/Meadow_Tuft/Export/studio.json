@@ -1,0 +1,53 @@
+{
+ "prop": "Meadow_Tuft",
+ "files": [
+  "Meadow_Tuft_V1.fbx",
+  "Meadow_Tuft_V2.fbx"
+ ],
+ "lod_files": [],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "Plant"
+ ],
+ "parts": {
+  "Blades": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    61,
+    92,
+    31
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Meadow_Tuft_Palette.png",
+    "NormalMap": "Meadow_Tuft_Palette_Normal.png",
+    "RoughnessMap": "Meadow_Tuft_Palette_Rough.png",
+    "AlphaMode": "Transparency"
+   },
+   "DoubleSided": true
+  },
+  "Flowers": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    230,
+    224,
+    204
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Meadow_Tuft_Palette.png",
+    "NormalMap": "Meadow_Tuft_Palette_Normal.png",
+    "RoughnessMap": "Meadow_Tuft_Palette_Rough.png",
+    "AlphaMode": "Transparency"
+   },
+   "DoubleSided": true
+  }
+ }
+}

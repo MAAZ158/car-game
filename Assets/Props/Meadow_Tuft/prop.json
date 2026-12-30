@@ -1,0 +1,57 @@
+{
+ "name": "Meadow_Tuft",
+ "pivot": "foot",
+ "front": "-Y",
+ "approved": true,
+ "notes": "patch of longer grass for lawns: small tufts by the golden angle, every blade grown by a rule; V1 with small flowers, V2 grass only",
+ "kind": "foliage",
+ "size_m": [
+  [
+   2.6,
+   2.4,
+   0.42
+  ],
+  [
+   2.8,
+   2.5,
+   0.5
+  ]
+ ],
+ "parts": [
+  {
+   "name": "Blades",
+   "material": "green",
+   "collision": "none"
+  },
+  {
+   "name": "Flowers",
+   "material": "flower",
+   "collision": "none"
+  }
+ ],
+ "materials": {
+  "green": {
+   "colour": [
+    0.24,
+    0.36,
+    0.12
+   ],
+   "rough": 0.9,
+   "alpha": true
+  },
+  "flower": {
+   "colour": [
+    0.9,
+    0.88,
+    0.8
+   ],
+   "rough": 0.9,
+   "alpha": true
+  }
+ },
+ "triangles": 560,
+ "variants": 2,
+ "tags": [
+  "Plant"
+ ]
+}

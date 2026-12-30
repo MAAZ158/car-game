@@ -1,0 +1,2 @@
+# Meadow_Tuft
+A patch of longer grass for lawns, 2.6 to 2.8 m wide, 0.42 to 0.5 m high; every blade placed and bent by a rule. V1 with about 15 small flowers (507 triangles), V2 mostly grass (447). Parts Blades and Flowers, no collision, no pictures: coloured in Studio, so that each drift of flowers can have its own colour. Blades are one-sided: DoubleSided in Studio. Checks passed, not tested in Roblox.
