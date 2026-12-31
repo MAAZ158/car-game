@@ -27,7 +27,7 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
-## 2026-12-31 — driving-16: the owner's speeds and wall crashes in CarGame_MapV2, tested on the friend's PC (branch `wall-crash`). Publish and iPad open
+## 2026-12-31 — driving-16: the owner's speeds and wall crashes in CarGame_MapV2, tested on the friend's PC (branch `wall-crash`)
 - Backups `2026-12-31_driving-16_scripts_before.rbxm`, `..._CarModels_before.rbxm`. Rojo for 101347881120570 only, `TestSave` on (local, not committed).
 - 4 pictures uploaded, ids in `LookAssets` (`Spark`, `ImpactColor`, `ImpactNormal`, `ImpactRough`).
 - **Fixed, three faults:**
@@ -56,7 +56,8 @@ Top speeds were measured with `LAUNCH_K` 8; the push ends at 100 km/h.
 | Second player | Sees 8 of 8 crashes (60 to 200), with chips and mark. In the first run, before the fix, one of four was missed |
 | Chase | Ram at about 200 counts once (100 -> 90). Wall crash, launch and drift exit beside the car: no ram |
 
-- Not tested: dealership showroom floor, scrape along a rail in the city, sparks seen from the second screen as a picture.
+- **iPad test online: the owner says it went well** (asked for: Kaze RS and Rengoku V12, one hard wall crash, one scrape along a rail). `TestSave` off again in the branch.
+- Not tested on the PC: dealership showroom floor, scrape along a rail in the city, sparks seen from the second screen as a picture.
 - Pictures: `Assets/Previews/2026-12-31_crash/06` and `07`.
 - **Next:** publish on the owner's yes, iPad test.
 
