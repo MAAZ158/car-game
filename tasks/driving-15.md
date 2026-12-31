@@ -4,7 +4,7 @@ Status: OWNER (on the owner's laptop; `tasks/NEXT.md` on main belongs to the fri
 
 # Crashes into walls: test, tune, show the owner
 
-The measure is `Assets/Look/KEYWORDS_CRASH.md` (his 10 keywords). New: `WallCrashController`, `CarDents`, 6 pictures. Compiled, **never run in Studio**: expect to fix things. `wall-crash` = `car-speeds` + this.
+The measure is `Assets/Look/KEYWORDS_CRASH.md` (his 10 keywords; deformation left out on his word). New: `WallCrashController`, 4 pictures. Compiled, **never run in Studio**: expect to fix things. `wall-crash` = `car-speeds` + this.
 
 ## Set up
 1. `game file.rbxl`, backup, Rojo for the local file only. Never publish, upload nothing. Check out `wall-crash`; keep the local-only changes from `driving-13` (LookAssets ids that load here, TestSave, DataService). New keys in `LookAssets` that are empty switch that part off.
@@ -19,14 +19,14 @@ The measure is `Assets/Look/KEYWORDS_CRASH.md` (his 10 keywords). New: `WallCras
 | No false hits | Hard braking, drift exit, kerb, jump and landing, 13 % slope, tunnel, other car, garage door: nothing |
 | Sparks, dust, bits | Seen from the driver's view; dust in the wall's colour; bits land and disappear, never touch a car or a person |
 | Shake and blur | Strong at 200, small at 40; over after 0.6 s; the camera is exactly where it was, no drift after ten crashes; nothing flashes; both settings switch them off |
-| Dents | Here probably "no permission" for the meshes: then doors, lamps and trim near the hit shift slightly, nothing floats away or stays behind. If meshes do bend: `CarDents._State()` |
+| Car | **Nothing about the car changes:** no dent, scratch, missing or moved part, same paint (owner: "No need to change the car visually") |
 | Second player | Sees sparks, dust and bits of the other car's crash |
 | Chase | A wall crash next to another car counts as no ram |
-| Frame rate | Crash at 200 in the city at night: the frame of the hit under 25 ms, no hitch on getting in |
+| Frame rate | Crash at 200 in the city at night: the frame of the hit under 25 ms, no hitch before it |
 
 Fix what fails, tune the numbers at the top of the files. No change to handling, drift, speeds, `CrashController`. At most 45 minutes, then show the owner: 40, 100 and 200 into a wall, a scrape along a rail. He decides how strong: he hasn't said whether he wants it realistic or dramatic; it is set in between.
 
 ## Report
 Each keyword yes or no with what is missing, the table with results, changed numbers. Pictures in `Assets/Previews/<date>_crash/`. `PROGRESS.md`; after his approval commit with `[task driving-15]` (without local-only changes), push `wall-crash`.
 
-**Later on the friend's PC:** upload the 6 pictures, real dents (his account owns the car meshes), publish.
+**Later on the friend's PC:** upload the 4 pictures, publish.

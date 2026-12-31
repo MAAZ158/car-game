@@ -28,9 +28,9 @@
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
 ## 2026-12-31 — Crashes into walls (branch `wall-crash`, driving Claude). Compiled, not run in Studio
-- **Owner's 10 keywords:** `Assets/Look/KEYWORDS_CRASH.md`. New `WallCrashController` (detects hits on every screen by itself, nothing over the network) and `CarDents`.
-- Bounce and turn, directional sparks, scraping sparks, dust, flying bits, wall mark, scratch, dents, shake, short blur. Looks only; no damage to the car's value, speed or HP.
-- **Open:** everything in Studio (task `driving-15`), 6 pictures without ids, real dents need the meshes' owner and the experience setting "Allow Mesh / Image APIs".
+- **Owner's 10 keywords:** `Assets/Look/KEYWORDS_CRASH.md`. New `WallCrashController` (detects hits on every screen by itself, nothing over the network).
+- Bounce and turn, directional sparks, scraping sparks, dust, chips of the wall, wall mark, shake, short blur. **The car itself never changes** (owner: "No need to change the car visually"): dents and scratches were written and taken out again.
+- **Open:** everything in Studio (task `driving-15`), 4 pictures without ids.
 
 ## 2026-12-31 — driving-13: the owner drove his car speeds on his laptop and approved them (branch `car-speeds`) [task driving-13]
 - Set up in the local file `game file.rbxl` (PlaceId 0), Rojo for that file only. Local only, not committed: `LookAssets` from

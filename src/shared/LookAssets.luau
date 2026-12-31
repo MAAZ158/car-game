@@ -18,6 +18,4 @@ return {
 	ImpactColor = "", -- Impact_Color / _Normal / _Rough.png: broken surface where a car hit a wall (empty = no mark)
 	ImpactNormal = "",
 	ImpactRough = "",
-	ScratchColor = "", -- Scratch_Color / _Normal.png: bare metal on a dented car (empty = none)
-	ScratchNormal = "",
 }

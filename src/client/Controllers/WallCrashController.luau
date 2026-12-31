@@ -2,8 +2,8 @@
 -- Car against car is CrashController's. A hit = the car lost speed within WINDOW s and something solid stands where it was
 -- going. Every screen sees that for itself for all driven cars near it, so nothing goes over the network.
 --   own car   bounces off a little and turns when hit off-centre (impulse at the point of contact), camera shake, short
---             blur, dents (CarDents)
---   any car   sparks along the way it slides, dust in the wall's colour, flying bits, a mark on the wall, sound
+--             blur. The car itself never changes (owner, 31 Dec: "No need to change the car visually")
+--   any car   sparks along the way it slides, dust in the wall's colour, chips of the wall, a mark on the wall, sound
 --   sliding   along a rail: sparks at the side that touches
 -- Everything grows with the speed INTO the wall: a scrape stays a scrape. Setting "Crash camera shake" stops the shake,
 -- "Speed effects" the blur, "Low effects" thins it all out.
@@ -14,7 +14,6 @@ local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local LookAssets = require(ReplicatedStorage.Shared.LookAssets)
-local CarDents = require(script.Parent.Parent:WaitForChild("CarDents"))
 local Settings = require(script.Parent.Parent.Settings)
 
 local WallCrashController = {}
@@ -114,22 +113,15 @@ local function buildBits()
 	end
 end
 
-local function throw(at: Vector3, out: Vector3, along: Vector3, strength: number, paint: Color3, wall: Color3, wallMaterial: Enum.Material, count: number)
+local function throw(at: Vector3, out: Vector3, along: Vector3, strength: number, wall: Color3, wallMaterial: Enum.Material, count: number)
 	for _ = 1, count do
 		nextBit = nextBit % BITS + 1
 		local b = bits[nextBit]
-		local p, kind = b.part, math.random()
+		local p = b.part
 		local s = 0.12 + math.random() * 0.4
-		if kind < 0.35 then
-			p.Color, p.Material, p.Size = wall, wallMaterial, Vector3.new(s, s * 0.8, s * 0.9)
-		elseif kind < 0.6 then
-			p.Color, p.Material, p.Size = paint, Enum.Material.SmoothPlastic, Vector3.new(s * 1.8, 0.06, s * 1.1)
-		elseif kind < 0.85 then
-			p.Color, p.Material, p.Size = rgb(22, 22, 24), Enum.Material.SmoothPlastic, Vector3.new(s * 1.6, 0.08, s * 0.7)
-		else
-			p.Color, p.Material, p.Size = rgb(200, 225, 230), Enum.Material.Glass, Vector3.new(s * 0.7, 0.05, s * 0.6)
-		end
-		p.Transparency = if p.Material == Enum.Material.Glass then 0.35 else 0
+		p.Color, p.Material = wall:Lerp(Color3.new(0, 0, 0), math.random() * 0.25), wallMaterial
+		p.Size = Vector3.new(s, s * (0.5 + 0.4 * math.random()), s * 0.9)
+		p.Transparency = 0
 		p.CFrame = CFrame.new(at + out * 0.6) * CFrame.Angles(math.random() * 6, math.random() * 6, math.random() * 6)
 		p.Anchored, p.CanCollide = false, true
 		p.AssemblyLinearVelocity = out * (8 + 30 * strength * math.random()) + along * (0.25 + 0.45 * math.random())
@@ -151,7 +143,7 @@ local function updateBits(now: number)
 	end
 end
 
--- A flat picture with its own bumps and shine on a surface: the wall's scar, the car's scratch
+-- A flat picture with its own bumps and shine on a surface: the wall's scar
 local function picture(name: string, frame: CFrame, wide: number, high: number, color: string, normal: string, rough: string, metal: string): Part
 	local p = Instance.new("Part")
 	p.Name = name
@@ -250,9 +242,6 @@ local function hit(model: Model, car: Car, mine: boolean, before: Vector3, wall:
 	local strength = math.clamp((into - GENTLE) / (FULL - GENTLE), 0, 1) ^ 0.75
 	local normal, at = wall.Normal, wall.Position
 	local along = before - normal * before:Dot(normal)
-	local body = model:FindFirstChild("Body")
-	local paintPart = body and body:FindFirstChild("Body_Paint")
-	local paint = if paintPart and paintPart:IsA("BasePart") then paintPart.Color else rgb(120, 120, 125)
 	local other = wall.Instance
 	local wallColor = if other:IsA("Terrain") then rgb(105, 92, 74) else (other :: BasePart).Color
 	local share = if low then 0.35 else 1
@@ -273,7 +262,7 @@ local function hit(model: Model, car: Car, mine: boolean, before: Vector3, wall:
 	d.Color = ColorSequence.new(wallColor:Lerp(rgb(170, 165, 155), 0.55), wallColor:Lerp(rgb(150, 147, 140), 0.75))
 	d:Emit(math.floor((3 + 20 * strength) * share))
 	if strength > 0.12 then
-		throw(at, normal, along, strength, paint, wallColor, if other:IsA("Terrain") then Enum.Material.Slate else (other :: BasePart).Material,
+		throw(at, normal, along, strength, wallColor, if other:IsA("Terrain") then Enum.Material.Slate else (other :: BasePart).Material,
 			math.floor((2 + 16 * strength) * share))
 	end
 	if not low then
@@ -291,25 +280,6 @@ local function hit(model: Model, car: Car, mine: boolean, before: Vector3, wall:
 	if mine then
 		respond(model, at, normal, into)
 		local primary = model.PrimaryPart :: BasePart
-		if strength > 0.06 then
-			local inward = primary.CFrame:VectorToObjectSpace(-normal)
-			local spot = primary.CFrame:PointToObjectSpace(at)
-			CarDents.Hit(model, spot, -(-inward).Unit, strength)
-			if not low and LookAssets.ScratchColor ~= "" then
-				local p, n = CarDents.Surface(model, spot)
-				if p and n then
-					local size = 0.9 + 1.2 * strength
-					local world = primary.CFrame
-					local mark = picture("Scratch", CFrame.lookAt(world * (p + n * 0.03), world * (p + n)), size * 1.5, size,
-						LookAssets.ScratchColor, LookAssets.ScratchNormal, LookAssets.PaintRough, LookAssets.Metal)
-					local weld = Instance.new("WeldConstraint")
-					weld.Part0, weld.Part1 = primary, mark
-					weld.Parent = mark
-					mark.Parent = folder
-					CarDents.Mark(mark)
-				end
-			end
-		end
 		if Settings.Get("CrashShake") then
 			shakeAt, shakePower, shakeKick, shakeSeed = os.clock(), 0.15 + 0.85 * strength, normal, math.random() * 100
 		end
@@ -423,9 +393,6 @@ local function step(dt: number)
 			continue
 		end
 		used[n.model] = true
-		if n.mine then
-			CarDents.Use(n.model, low)
-		end
 		local velocity = n.primary.AssemblyLinearVelocity
 		local h = car.history
 		while h[1] and now - h[1].t > WINDOW + dt do
