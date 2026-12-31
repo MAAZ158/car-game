@@ -406,6 +406,43 @@ function DevPanelController.Start()
 	button(r, "Night", 90, function() send("Time", "Night") end)
 	button(r, "Hit log", 90, function() send("HitLog") end) -- ram diagnostics (ChaseService.HitLog) to the output
 
+	-- ── 7a. Free cam for recording reels (src/client/FreeCam.luau; F7 toggles too) ──────────────────────
+	local FreeCam = require(script.Parent.Parent:WaitForChild("FreeCam"))
+	r = row("Cam")
+	local camButton = button(r, "Free cam: off", 110, function() FreeCam.Toggle() end)
+	local smoothNames = { "Snappy", "Smooth", "Drone" }
+	local smoothButton: TextButton
+	smoothButton = button(r, "Smooth", 80, function()
+		FreeCam.Smoothness = FreeCam.Smoothness % 3 + 1
+		smoothButton.Text = smoothNames[FreeCam.Smoothness]
+	end)
+	local glideBox = textBox(r, "Glide s (6)", 80)
+	glideBox.FocusLost:Connect(function()
+		local n = tonumber(glideBox.Text)
+		if n then
+			FreeCam.GlideSeconds = math.clamp(n, 0.5, 60)
+		end
+		glideBox.Text = ""
+		glideBox.PlaceholderText = ("Glide %gs"):format(FreeCam.GlideSeconds)
+	end)
+	FreeCam.OnChanged = function(isOn)
+		camButton.Text = isOn and "Free cam: ON" or "Free cam: off"
+		if isOn then
+			panel.Visible = false -- out of the shot; F4 brings it back
+		end
+	end
+	r = row("Cam keys")
+	local help = Instance.new("TextLabel")
+	help.BackgroundTransparency = 1
+	help.Size = UDim2.new(1, -70, 1, 0)
+	help.TextScaled = true
+	help.TextWrapped = true
+	help.Font = Enum.Font.Gotham
+	help.TextColor3 = Color3.fromRGB(220, 220, 220)
+	help.TextXAlignment = Enum.TextXAlignment.Left
+	help.Text = "WASD/EQ move · right mouse look · Shift/Ctrl/wheel speed · Z/X zoom · R level · Space freeze · H hide UI · F follow car (G stop) · 1/2 save points, P glide · F7 on/off"
+	help.Parent = r
+
 	-- ── 7b. Daily challenges and stats (SORA) ───────────────────────────────
 	r = row("Daily")
 	button(r, "New set", 70, function() send("DailyNew") end)

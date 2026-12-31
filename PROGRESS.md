@@ -27,6 +27,13 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-31 — Free cam for reels (Studio only) [branch freecam]
+- New `src/client/FreeCam.luau` + a "Cam" row in the dev panel (F4) and F7 to toggle. Studio-only (RunService:IsStudio()).
+- WASD/EQ move, right mouse look, Shift/Ctrl/wheel speed, Z/X zoom, R level, Space freeze, H hides all UI,
+  F follows the next car (G stops, wheel/W/S distance), 1/2 save points and P glides between them (time in the panel),
+  smoothness Snappy/Smooth/Drone.
+- Written in chat, not yet run in Studio: first playtest is the test.
+
 ## 2026-12-31 — The owner's findings: camera, rolling out, paint, headlights (branch `driving-feel`, driving Claude). Compiled, not run in Studio
 - **Showcase camera** swings back round the car to the view from before; driving works at once.
 - **Rolling out:** with the throttle let go the car slows by 14 + 0.16 x speed studs/s². Simulated from 120 studs/s: 4 to 5 s instead of 15 to 39 s (depends on A-Chassis's own drag, not measured). Drift checks (`SimHandling`) all pass.
