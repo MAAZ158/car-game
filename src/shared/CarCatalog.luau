@@ -50,6 +50,11 @@ local cars = {
 	-- Shiden replaced the Aurex Zenith.
 	{ Id = "Shiden", Name = "Shiden", Rarity = "Hyper", BaseValue = 180000, IsBeginner = false,
 		TopSpeed = 210, Acceleration = 3.2, Handling = 9, Braking = 9, Weight = 1500, DriftAbility = 7 },
+	-- Both new (2026-12-30), they replace nothing. Values and stats are placeholders.
+	{ Id = "Puroton", Name = "Puroton", Rarity = "Hyper", BaseValue = 200000, IsBeginner = false,
+		TopSpeed = 210, Acceleration = 3.2, Handling = 9, Braking = 9, Weight = 1675, DriftAbility = 6 },
+	{ Id = "RengokuV12", Name = "Rengoku V12", Rarity = "Hyper", BaseValue = 220000, IsBeginner = false,
+		TopSpeed = 210, Acceleration = 3.2, Handling = 8, Braking = 9, Weight = 1770, DriftAbility = 7 },
 }
 
 local CarCatalog = {}

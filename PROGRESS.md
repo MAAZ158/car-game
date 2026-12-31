@@ -27,6 +27,11 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-31 — Everything for the online test place in one branch (`driving-release`, driving Claude). Compiled, not run
+- Merged: `driving-look-wip` (approved driving, lights, look, the owner's four findings) and `cars-hyper` (Puroton, Rengoku V12).
+- **Spawn zone disc:** nearly clear now; with Realistic lighting it flooded whole streets cyan (seen on the laptop, 31 Dec).
+- **Not solved:** rolling out is as long as before above 20 studs/s; A-Chassis's wheel motors cancel a push on the body. Task `driving-12` has the way to fix it.
+
 ## 2026-12-31 — The owner's findings: camera, rolling out, paint, headlights (branch `driving-feel`, driving Claude). Compiled, not run in Studio
 - **Showcase camera** swings back round the car to the view from before; driving works at once.
 - **Rolling out:** with the throttle let go the car slows by 14 + 0.16 x speed studs/s². Simulated from 120 studs/s: 4 to 5 s instead of 15 to 39 s (depends on A-Chassis's own drag, not measured). Drift checks (`SimHandling`) all pass.
@@ -106,6 +111,32 @@
 - **Owner:** approved the handling and drift (16:41). Next step of his reference: glowing red tail lights that shine on the road. No indicators, no hazards.
 - **New:** `CarLightsController` (client only): red only while braking or reversing, day and night (owner, 16:45), dark otherwise; the white lamps light when reversing. Cars on display stay dark too (`LightingController`). Other cars' braking is worked out from how they slow down. One spot light per car, for the nearest 6 (Low effects: 1).
 - Car templates unchanged, nothing to rebuild.
+## 2026-12-30 — Two new Hyper cars: Puroton and Rengoku V12 (branch `cars-hyper`, task cars-hyper)
+**Done** (CarGame_MapV2 only, nothing published)
+- Uploaded 2 models and 8 paint maps (same owner as before); ids in `tools/CarAssets.luau`. `ImportCar` passed all checks on the first run (37 and 38 parts); no check changed.
+- `BuildCars` built only these two: 20 cars. Backups: `2026-12-30_cars-hyper_before.rbxm` and `_after.rbxm`.
+- **Seat, one round:** the Puroton driver's hand and sleeve came through the door. `SEAT_X` Puroton = -0.97 (was the usual -1.32); both are inside now. Rengoku V12 stays at -1.1.
+- Rojo now sends this branch to CarGame_MapV2, so the place also has the brake and reverse lights from `driving-lights`.
+
+**Tested** (solo, test save local only; off again, not committed)
+- **Real keys, flat plate, 60 fps:** spawn, drive (to about 186), steer, brake, reverse, one drift each. No part moves out of place, no grey or untextured part.
+- **Paint:** body and doors change, on the Puroton the wing too; glass and trim stay; the engine cover stays black. Goes back.
+- **Night:** headlights on. Tail lamps dark while standing and on the gas, red while braking; white reverse lamps only in reverse.
+- **Puroton driver:** on the seat, behind the windscreen frame, no leg or shoe below the car, hat visible.
+- **Rengoku V12 driver:** head and hair under the roof and inside the side windows, hat hidden, back after getting out.
+- **Test save:** 20 different cars.
+
+**Seen, not changed**
+- **Tail lamps are also red in reverse**, not only while braking. That is how `CarLightsController` is written.
+- **Rengoku V12, lowest black trim:** about 0.01 above the ground at rest and up to 0.1 below it in a hard start or stop (measured by bounding boxes, which read a little low). Puroton: never below.
+- **Hands** lie in the lap below the wheel, the usual pose. The red suspension springs show through the Rengoku's windscreen, as in other cars.
+
+**Not tested by me:** phones, driving in the city, other avatars.
+
+**iPad test (2026-12-31), published together with the sakura polish of the map:** "done and good", no details per car. `TestSave` off again in the open place.
+
+**Next:** the owner saves the place and doesn't publish. Previews: `Assets/Previews/2026-12-30_cars-hyper/` 01–05.
+
 ## 2026-12-30 — driving-5: new driving in CarGame_MapV2, short playtest good, reverse bug fixed, published and driven (branch `driving`)
 - **Before:** Hanamori streets saved, their iPad test good, `TestSave` was off. Backups `2026-12-30_driving-5_scripts_before.rbxm` and `_CarModels_before.rbxm`. `driving-exit` was already merged.
 - **Arrived by Rojo (this place only):** `HandlingLogic`, `LookController`, `Config.Stability`; the map (`City`, `MapV2Client`) is unchanged. `TestSave` on locally, true in the playtest.
