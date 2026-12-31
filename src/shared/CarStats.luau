@@ -8,8 +8,8 @@ local CarStats = {}
 CarStats.ACCEL_K = 0.00143
 -- Launch push (studs/s^2) for cars quicker than LAUNCH_FROM s: throttle ramp, gear changes and traction control cost the
 -- quickest cars most (driving-13: Shiden with the Rengoku V12's numbers did 2.73-2.82 s for 2.5, rear grip 2 did not help;
--- 4 studs/s^2 made it 2.41-2.45, so about 0.085 s per 1).
-CarStats.LAUNCH_FROM, CarStats.LAUNCH_K = 2.9, 8
+-- 4 studs/s^2 made it 2.41-2.45, so about 0.085 s per 1; driving-16: K 8 -> 10, the Puroton itself did 2.76-2.81 for 2.6).
+CarStats.LAUNCH_FROM, CarStats.LAUNCH_K = 2.9, 10
 
 function CarStats.TuneValues(car)
 	local steer = 16 + 1.2 * car.Handling -- outer wheel lock in degrees: Handling 5 = 22, 10 = 28
