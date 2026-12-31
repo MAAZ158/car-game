@@ -1,0 +1,71 @@
+{
+ "prop": "Mountain_Pine",
+ "files": [
+  "Mountain_Pine_V1.fbx",
+  "Mountain_Pine_V2.fbx"
+ ],
+ "lod_files": [
+  "Mountain_Pine_V1_LOD.fbx",
+  "Mountain_Pine_V2_LOD.fbx"
+ ],
+ "all_parts": {
+  "Anchored": true,
+  "CanTouch": false
+ },
+ "tags": [
+  "Tree",
+  "Pine"
+ ],
+ "parts": {
+  "Trunk": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    115,
+    76,
+    51
+   ],
+   "CanCollide": true,
+   "CollisionFidelity": "Hull",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Pine_Bark.png",
+    "NormalMap": "Pine_Bark_Normal.png",
+    "RoughnessMap": "Pine_Bark_Rough.png"
+   }
+  },
+  "Branches": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    115,
+    76,
+    51
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Pine_Bark.png",
+    "NormalMap": "Pine_Bark_Normal.png",
+    "RoughnessMap": "Pine_Bark_Rough.png"
+   }
+  },
+  "Needles": {
+   "Material": "SmoothPlastic",
+   "Color": [
+    76,
+    115,
+    38
+   ],
+   "CanCollide": false,
+   "CollisionFidelity": "Box",
+   "CastShadow": true,
+   "SurfaceAppearance": {
+    "ColorMap": "Pine_Needles.png",
+    "NormalMap": "Pine_Needles_Normal.png",
+    "RoughnessMap": "Pine_Needles_Rough.png",
+    "AlphaMode": "Transparency"
+   },
+   "DoubleSided": true
+  }
+ }
+}

@@ -1,0 +1,73 @@
+{
+ "name": "Mountain_Pine",
+ "notes": "Tall red pine of the mountains: long bare trunk, open irregular crown of flat needle clouds at the top. V1 broad, V2 slim and tall. Pictures: those of Pine_Tree.",
+ "kind": "foliage",
+ "size_m": [
+  [
+   7.6,
+   7.2,
+   15.6
+  ],
+  [
+   6.2,
+   6.0,
+   18.2
+  ]
+ ],
+ "pivot": "foot",
+ "front": "-Y",
+ "parts": [
+  {
+   "name": "Trunk",
+   "material": "bark",
+   "collision": "hull"
+  },
+  {
+   "name": "Branches",
+   "material": "bark",
+   "collision": "none"
+  },
+  {
+   "name": "Needles",
+   "material": "leaves",
+   "collision": "none"
+  }
+ ],
+ "materials": {
+  "bark": {
+   "texture": "Pine_Bark.png",
+   "colour": [
+    0.45,
+    0.3,
+    0.2
+   ],
+   "rough": [
+    0.8,
+    0.95
+   ],
+   "normal": 0.9
+  },
+  "leaves": {
+   "texture": "Pine_Needles.png",
+   "alpha": true,
+   "colour": [
+    0.3,
+    0.45,
+    0.15
+   ],
+   "rough": [
+    0.9,
+    1.0
+   ],
+   "normal": 0.25
+  }
+ },
+ "triangles": 6000,
+ "lod_triangles": 1550,
+ "variants": 2,
+ "tags": [
+  "Tree",
+  "Pine"
+ ],
+ "approved": true
+}
