@@ -3,6 +3,64 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2027-01-01 — Mountain forests east: built and tested (branch `map-v2`). **For the map Claude: corrections in `BuildMountain`, please keep.** iPad test open
+- **Before:** place saved, `TestSave` off while building. Backup `2027-01-01_MountainE_before.rbxm` (`City`, `MountainKit`). Hashes of all seven texts right. The owner was asked to save at the end; not published.
+- **Far picture:** `Forest_Far_C` = 73932459732785, 8,176 crowns and cards of kit and west. Same camera, plateau web: **trees 70/104/75, cards 74/114/77** (before 72/92/55 and 45/61/44, other spot). They match now (16).
+- **Middle again:** 90 mouth corners (0 without a road), at most 0.32 off, 3,475 of 3,588 trees, 117 of 118 lanterns, nothing in the way, nothing missing.
+- **East:** 3,192 triangles, 59 corners (0 without a road), at most 0.30 off; 37 old rails opened; 124,160 columns moved (22.6 up, 27.6 down); 2,239 fence, 305 stone wall; 205 steps; 139 lanterns; 309 rocks, 57 trunks, 650 bushes; **3,977 of 4,154 trees** (1,412 in the first rows; 105 too steep, wet or on snow, 151 moved, 13 left out, 59 where something stands, near z -2700 to -2820); 106 trees and cards of the middle cleared; nothing in the way, nothing missing.
+
+**The owner's ten points** (pictures in `Assets/Previews/2027-01-01_mountain-east/`)
+
+| # | Point | Answer |
+|---|---|---|
+| 1 | Instancing | Yes: 89 mesh ids in the three parts, 0 in the east that are not from the kits |
+| 2 | PBR | Yes: rock of the pool's rim (04), bark (11) |
+| 3 | Weathering | Yes: moss on the cabin roofs and on the stair's base (01, 03), snow above the car park (07, 10). No bare rock seen in the white. The lake stair (12) was only seen from far |
+| 4 | Ambient occlusion | Weak: contact shadow and needles at the trunks (11). No close-up taken |
+| 5 | Refraction | Yes: glass surface, the pebbles show through (04) |
+| 6 | Caustics | No, as planned |
+| 7 | Subsurface scattering | Not checked again in the east. Trees against the sky at 17:20 still have whitish leaves (05) |
+| 8 | Wind | Steam over the pools (04, 05); drift not measured |
+| 9 | Volumetric light | Yes: steam (05), pale shafts between the trunks |
+| 10 | Global illumination | Yes: camp, pools, summit, car park at night (02, 06, 08, 09) |
+
+**Checks, middle**
+- Hairpin (-1418, -3244) at 40: jolt 1.2 and 1.4 at 41 and 55 fps (before 2.1 to 3.6). Runs below 40 fps gave 1.9 to 3.1 and don't count.
+- K2 mouth at 40: 1.0 in (32 fps), 0.6 out (before 2.9 to 3.5). Paddock: turns in one loop (37 fps). Rest stop: only a few thin slivers left at the edge (14).
+
+**Checks, east**
+- **Drive at 40:** all 65 lanes, nothing touched, jolt 1.5 or less, except (2502, -4263): 2.3 and 2.2, later 1.0 to 1.3. The surface is smooth there, the climb goes from about 15 to 10 %. Nothing at (1622, -4096). Four of the 24 drives ran at 36 to 49 fps. Driven before the last corrections; the hot spring's lane was driven again after the terrace was changed (0.6).
+- **Mouths at 30:** all 13 in and out, no old rail left in them. One direction is too tight: from the south-east on K2 into (1694, -3625) is nearly a U-turn, the car touches K2's own rail. From the other side good.
+- **Walls:** rammed at 30 to 40 at the spring's south edge, both sides of the slope lane (two places), lane 1 and the car park's bollards: held. Camp and hot spring turn in one loop.
+- **On foot:** down to the pools, into each and out, up again (4 s); from the car park to the summit and back (27 s each). Highest step 1.80.
+- **Trees:** none on a road or on the snow. One branch at (2713, -2577) touches Kirigaoka's `GroundEdge`, four crowns are 10.9 to 13.6 over it; that is no road.
+- **Far away:** the snow looks natural, no hard edge (10). No seam at x 1560 (15). The mini map shows the lanes (17).
+- **Frame rate** (Studio in front): level 21 camp 60, spring 60, summit 37; level 3 camp 56, spring 60, summit 60. West plateau: 56 (21) and 60 (3) after 18 s of settling, 29 and 35 straight after arriving.
+- **What costs the time,** (2300, -4270). At level 3 it runs at the limit of 60 with or without each group, so nothing can be seen there. Level 21:
+
+| Off | fps | Before / after |
+|---|---|---|
+| (a) `Near` | 52.5 | 49.6 / 49.2 |
+| **(b) `Far`** | **55.4** | 49.2 / 48.4 |
+| (c) `Sides` | 51.6 | 48.4 / 49.3 |
+| (d) `LeafDrift`, `Litter`, `ContactShadow` | 49.6 | 49.3 / 51.3 |
+| (e) `PostLight` (by day) | 51.9 | 48.7 / 51.6 |
+| (f) `LightShafts`, `ForestPetals`, `ForestLight` | 54.0 | 51.6 / 52.7 |
+| (g) `GlobalShadows` | 57.6 | 52.7 / 52.8 |
+
+  **Only `Far` gives more than 5 (about 6 to 7);** shadows just under 5. The rest is close to the noise (about 3). Nothing changed.
+
+**Corrected in `BuildMountain` (all for the east)**
+1. **Pools' terrace:** the lane's bank was laid over the level ground, up to 13 deep, and a cone of rock stood in the first pool. The terraces are levelled last now, and 0.9 lower, so no rock comes through the paving.
+2. **Stair to the pools:** the planned way climbed 13 and then dropped 47, steps up to 5.5. New points in the script, with one wide turn; the timber screen starts further east.
+3. **Car park:** the opening was 8 studs beside the real rail; now at (3409.5, -3935.4).
+4. **Snow:** no trees (12 stood there), grass or boulders on it; flat boulders floated on the slope.
+5. **`LEAVE`:** four more trees.
+
+**For you to look at**
+- The ground of the plateau web is mostly bare grey rock, hardly any needles or earth (11).
+- A rerun of the middle needs a rerun of the east after it.
+
 ## 2026-12-31 — iPad test of the mountain forests middle (branch `map-v2`): good
 - **Result (owner):** went good. No details on frame rate or places. `TestSave` is switched off again in the open place; the owner still has to save it.
 
