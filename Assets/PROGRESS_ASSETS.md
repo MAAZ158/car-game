@@ -3,6 +3,56 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-31 — Mountain forests middle: built and tested (branch `map-v2`). **For the map Claude: corrections in `BuildMountain`, please keep.** iPad test open
+- **Before:** driving-16 finished, place saved, `TestSave` off while building. Backup `2026-12-31_MountainM_before.rbxm` (`City`, `MountainKit`, `MapV2Client`). Hashes of `MountainM1` to `3` right.
+- **Report:** 2,603 triangles, 5,206 pieces of road; 72 mouth corners (0 without a road), at most 0.32 off; 44 old rails opened; 101,277 columns moved (27.8 up, 18.3 down); 1,769 fence, 277 stone wall, 385 needle drifts; 120 steps; 117 of 118 lanterns; 330 rocks, 59 trunks, 676 bushes; **3,480 of 3,593 trees** (1,154 in the first rows; 72 too steep or wet, 245 moved, 35 left out over a road, 6 where something stands); 10 trees and cards of the west cleared; in the way: nothing; missing: none.
+
+**The owner's ten points** (pictures in `Assets/Previews/2026-12-31_mountain-middle/`)
+
+| # | Point | Answer |
+|---|---|---|
+| 1 | Instancing | Yes: 83 mesh ids, 0 new in the city |
+| 2 | PBR | Yes: planks, logs and bark (06) |
+| 3 | Weathering | Partly: needles, bare rock and stone on the lake's wall (01, 06). The moss on the cabin roofs does not show in my pictures |
+| 4 | Ambient occlusion | Weak: soft shadow and needles at the foot of a cedar (06) |
+| 5 | Refraction | Yes: boat, piles and shallow edge from the jetty (06) |
+| 6 | Caustics | No: the lake is about 116 deep beside the jetty, nothing on the bed to see |
+| 7 | Subsurface scattering | Better: needles light green, most white leaves gone; a few pale ones and far cards right beside the sun stay whitish (07) |
+| 8 | Wind | Yes: near crowns move 1.25 to 1.31 studs, measured on the parts, only the nearest 24 (10 on touch). My two pictures 2 s apart did not show it. The rocking of the boats was not measured |
+| 9 | Volumetric light | Yes: shafts between the trunks (07), chimney smoke |
+| 10 | Global illumination | Yes: cabin windows, tea house, tower lamp, west's camp at night (01 to 05, 09) |
+
+**Corrections to the west (`PolishMountain`)**
+- 8,193 crowns and cards, 410 darker, 1 camp fire, 4 trees and cards away from the shrine. Uploads: `Forest_Far_B` 138162277683781, `Matt` 121557467423193.
+- **Cards are still too dark:** trees 72/92/55, cards 45/61/44 (same camera, day, 239 cards; other spot than last time). Pines above all (10). `SurfaceAppearance.Color` stops at 1, so a script can't lighten them: the picture itself must become about 1.5 times as bright.
+- `Matt.png` is better, not worse: `MATT_ON` stays.
+
+**Checks**
+- **Order changed:** driven with the trees standing, not before. Studio was in the background for most drives (36 to 60 fps).
+- **Drive at 40:** all 62 lanes, nothing touched. Jolt below 1.5 except: hairpin (-1418, -3244) 2.1 to 3.6 in three drives (the surface climbs in facets of 10 and 20 %), K2 mouth (1132, -3426) 2.9 to 3.5 at 40, 0.7 at 30 (flat to 8 %). (907, -3867), (-119, -3455) and (156, -3028) gave 1.9 to 2.2 once, 1.1 to 1.5 on the repeat. No gap, no step in the surface; 8 of about 9,600 close-up points have ground above a lane, single points at the edge (up to 1.2).
+- **Steepest places:** all three start uphill from standing (car rolls back a little first). Down at 40 is not a separate test.
+- **Mouths at 30:** all 15 in and out, no old rail in the way. Three routes of mine were wrong (U-turn on the old road, over the island) and were driven again.
+- **Walls:** rails without a gap except mouths and stairs (21,366 points). Rammed at 30 to 60 at five places (paddock three sides, lane above it, cabins): held.
+- **Turning:** cabins yes, in one loop (brushes the van). Paddock not in one loop: 30 deep between tents and fence, needs forward and back.
+- **Races:** the place has only `RaceStart` markers, no race walls or checkpoints, so no race was driven. Nothing new stands on the circuit, the pass or the Skyline.
+- **Trees:** none on a road, no roots in the air, one 13.4 over a `DeckWall` (-349, -3959), else none below 14.
+- **On foot:** lake stair and jetty up and down; tower up in 14 s, down in 8 s (platform at 73). Stair to the tower: walked down; up got stuck, corrected (see 4), **not walked up again**, highest step now 1.81.
+- **Jetty:** 1.9 above the water, both boats float.
+- **Far away (08):** no bare patches from over the lake bridge, the tower and the bamboo. No pines in the bamboo. Mini map shows the lanes (11).
+- **Frame rate:** level 3, in front: cabins 45.8, Skyline 46.8, pass web 43 to 44, plateau 42 to 44. Level 21: 36.4, 35.3, 41.9, 46.3.
+- **`CARDS_TO` and `CARD_AT` stay:** compared at the same spot, level 3. Pass web 43.6 (3200), 43.1 (2400), 39.7 (180/2400), **41.9 without any card**, 43.1 (3200 again). Plateau 43.8, 46.5, 44.4, 44.7, 43.4. The cards are not what costs the time.
+
+**Corrected in `BuildMountain`**
+1. **Clearing the west's trees:** the loop also met the marks by foot and stopped with an error; `ipairs` now. Nothing after it was built before (leaves, mist).
+2. **Roundabout on Kagero Pass:** its pieces have the tag `MapV2Junction`, which the script did not read. A guard rail stood across a lane mouth and ground came through the road. Now they count as road, and their rails open too.
+3. **Cracks between two old road pieces:** a column fell through and made a lump on the island's kerb.
+4. **Stairs:** 3,000 rounds instead of 200, limit 1.8 instead of 1.7. The way up to the tower had steps of 2.2.
+5. **`LEAVE`:** five more trees with a branch over a lane.
+
+**For you to look at**
+- Rest stop: slivers of the old road show through the new surface at its edge (05). Flat, only looks.
+- The hairpin at (-1418, -3244), the darker cards, and what costs the frame time (not the cards).
+
 ## 2026-12-31 — iPad test of the mountain forests west (branch `map-v2`): good
 - **Result (owner):** went good. No details on frame rate or places. `TestSave` is off again in the open place; the owner still has to save it.
 

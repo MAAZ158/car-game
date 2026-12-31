@@ -135,6 +135,12 @@ for _, p in CS:GetTagged("MapV2Kirigaoka") do -- Kirigaoka's own streets don't h
 		table.insert(roads, p)
 	end
 end
+local JUNCTION = { arterial = true, EntryFlare = true, Island = true, IslandKerb = true, Splitter = true, Pavement = true }
+for _, p in CS:GetTagged("MapV2Junction") do -- roundabouts and crossings have a tag of their own
+	if p:IsA("BasePart") and JUNCTION[p.Name] and nearBox(p) and p.Transparency < 1 and p:IsDescendantOf(workspace) then
+		table.insert(roads, p)
+	end
+end
 local onRoad = RaycastParams.new()
 onRoad.FilterType, onRoad.FilterDescendantsInstances = Enum.RaycastFilterType.Include, roads
 local function roadAt(x, y, z)
@@ -259,7 +265,13 @@ local function byStair(p) -- the wall of a road on a ramp or bridge (DeckWall) o
 	end
 	return false
 end
-for _, p in CS:GetTagged("MapV2Road") do
+local oldRails = CS:GetTagged("MapV2Road")
+for _, p in CS:GetTagged("MapV2Junction") do
+	if p.Name == "GuardRail" then
+		table.insert(oldRails, p)
+	end
+end
+for _, p in oldRails do
 	if (p.Name == "GuardRail" or p.Name == "WallRail" or byStair(p)) and p:GetAttribute("RoadId") ~= LANES and p:IsDescendantOf(workspace) and inBox(p.Position) then
 		local wide = p.Size.X > p.Size.Z
 		local len = if wide then p.Size.X else p.Size.Z
@@ -364,6 +376,10 @@ for _, t in tall do
 				now, lean = bed(x, z)
 			end
 			local old = now and workspace:Raycast(V3(x, TOP, z), V3(0, -TOP - 60, 0), onRoad)
+			for _, o in if now and not old then { V3(1, 0, 0), V3(0, 0, 1) } else {} do -- a crack between two pieces of a road: road on both sides of it
+				local a = workspace:Raycast(V3(x, TOP, z) + o, V3(0, -TOP - 60, 0), onRoad)
+				old = old or a and workspace:Raycast(V3(x, TOP, z) - o, V3(0, -TOP - 60, 0), onRoad) and a
+			end
 			if old and old.Position.Y > now + 8 then -- the deck of the expressway high above: only a road on the ground counts, else the ground stays on the lanes under it
 				old = workspace:Raycast(V3(x, now + 8, z), V3(0, -now - 68, 0), onRoad)
 			end
@@ -576,14 +592,14 @@ for _, s in B.stairs do
 		end
 	end
 	y[1], y[n] = first - 0.1, last + 0.1
-	for _ = 1, 200 do -- no step under the ground, none higher than 1.7
+	for _ = 1, 3000 do -- no step under the ground, none higher than 1.8 (the way up to the fire tower is steep: 200 rounds left steps of 2.2, too high to walk)
 		for i = 2, n - 1 do
 			y[i] = math.max(y[i], pts[i][3] + 0.25)
 		end
 		for i = 2, n do
 			local e = y[i] - y[i - 1]
-			if math.abs(e) > 1.7 then
-				local m = (math.abs(e) - 1.7) * math.sign(e)
+			if math.abs(e) > 1.8 then
+				local m = (math.abs(e) - 1.8) * math.sign(e)
 				if i == 2 then
 					y[i] -= m
 				elseif i == n then
@@ -1100,7 +1116,7 @@ for _, name in { "MountainW", "MountainM", "MountainE" } do
 				table.insert(gone_, p)
 			end
 		end
-		for _, m in gone_ do
+		for _, m in ipairs(gone_) do -- not the marks by foot
 			local h = Instance.new("ObjectValue")
 			h.Name, h.Value, h.Parent = "Home", m.Parent, m
 			m.Parent = removed
@@ -1108,7 +1124,8 @@ for _, name in { "MountainW", "MountainM", "MountainE" } do
 		end
 	end
 end
-local LEAVE = { ["-1662,-4071"] = true, ["-2305,-3025"] = true, ["-1690,-3116"] = true, ["-1969,-4732"] = true } -- measured after the build: a branch over a road, or a root in the air
+local LEAVE = { ["-1662,-4071"] = true, ["-2305,-3025"] = true, ["-1690,-3116"] = true, ["-1969,-4732"] = true,
+	["-727,-3419"] = true, ["-1244,-3309"] = true, ["-403,-3367"] = true, ["-89,-2798"] = true, ["-935,-3161"] = true } -- measured after the build: a branch over a road, or a root in the air
 for i, t in if PLANTS then B.trees else {} do
 	local x, z = t[1], t[2]
 	local y, n = land(x, z)
