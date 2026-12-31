@@ -3,26 +3,26 @@
 -- Files: branch props, Assets/Props/<name>/Export. The bark and needle pictures are up already: they are taken from ForestKit and KiriKit.
 assert(game.PlaceId == 101347881120570, "ImportMountainKit: wrong place, only CarGame_MapV2 (101347881120570)")
 local MODELS = { -- id, look of bark and crown
-	Cedar_Tree_V1 = { 0, "Cedar" }, -- Cedar_Tree_V1.fbx
-	Cedar_Tree_V1_LOD = { 0, "Cedar" }, -- Cedar_Tree_V1_LOD.fbx
-	Cedar_Tree_V2 = { 0, "Cedar" }, -- Cedar_Tree_V2.fbx
+	Cedar_Tree_V1 = { 82934627688127, "Cedar" }, -- Cedar_Tree_V1.fbx
+	Cedar_Tree_V1_LOD = { 92995533801708, "Cedar" }, -- Cedar_Tree_V1_LOD.fbx
+	Cedar_Tree_V2 = { 126126527464562, "Cedar" }, -- Cedar_Tree_V2.fbx
 	Cedar_Tree_V2_LOD = { 71526659742253, "Cedar" }, -- up already (ForestKit)
-	Mountain_Pine_V1 = { 0, "Pine" }, -- Mountain_Pine_V1.fbx
-	Mountain_Pine_V1_LOD = { 0, "Pine" }, -- Mountain_Pine_V1_LOD.fbx
-	Mountain_Pine_V2 = { 0, "Pine" }, -- Mountain_Pine_V2.fbx
-	Mountain_Pine_V2_LOD = { 0, "Pine" }, -- Mountain_Pine_V2_LOD.fbx
-	Zelkova_Tree_V1 = { 0, "Zelkova" }, -- Zelkova_Tree_V1.fbx
+	Mountain_Pine_V1 = { 93205876443127, "Pine" }, -- Mountain_Pine_V1.fbx
+	Mountain_Pine_V1_LOD = { 131303822849806, "Pine" }, -- Mountain_Pine_V1_LOD.fbx
+	Mountain_Pine_V2 = { 105524200125777, "Pine" }, -- Mountain_Pine_V2.fbx
+	Mountain_Pine_V2_LOD = { 95864005823170, "Pine" }, -- Mountain_Pine_V2_LOD.fbx
+	Zelkova_Tree_V1 = { 117882773168013, "Zelkova" }, -- Zelkova_Tree_V1.fbx
 	Zelkova_Tree_V1_LOD = { 99051094418357, "Zelkova" }, -- up already (ForestKit)
-	Maple_Tree_V1 = { 0, "Maple" }, -- Maple_Tree_V1.fbx
-	Maple_Tree_V1_LOD = { 0, "Maple" }, -- Maple_Tree_V1_LOD.fbx
-	Far_Cedar_V1 = { 0, "Card" }, -- Forest_Far/Export/Far_Cedar_V1.fbx
-	Far_Cedar_V2 = { 0, "Card" }, -- Forest_Far/Export/Far_Cedar_V2.fbx
-	Far_Pine_V1 = { 0, "Card" }, -- Forest_Far/Export/Far_Pine_V1.fbx
-	Far_Pine_V2 = { 0, "Card" }, -- Forest_Far/Export/Far_Pine_V2.fbx
-	Far_Zelkova_V1 = { 0, "Card" }, -- Forest_Far/Export/Far_Zelkova_V1.fbx
-	Far_Maple_V1 = { 0, "Card" }, -- Forest_Far/Export/Far_Maple_V1.fbx
+	Maple_Tree_V1 = { 79000353077384, "Maple" }, -- Maple_Tree_V1.fbx
+	Maple_Tree_V1_LOD = { 82011713732658, "Maple" }, -- Maple_Tree_V1_LOD.fbx
+	Far_Cedar_V1 = { 101380651262662, "Card" }, -- Forest_Far/Export/Far_Cedar_V1.fbx
+	Far_Cedar_V2 = { 122952291412413, "Card" }, -- Forest_Far/Export/Far_Cedar_V2.fbx
+	Far_Pine_V1 = { 94816422909159, "Card" }, -- Forest_Far/Export/Far_Pine_V1.fbx
+	Far_Pine_V2 = { 138601061520927, "Card" }, -- Forest_Far/Export/Far_Pine_V2.fbx
+	Far_Zelkova_V1 = { 96311247284624, "Card" }, -- Forest_Far/Export/Far_Zelkova_V1.fbx
+	Far_Maple_V1 = { 115529333059975, "Card" }, -- Forest_Far/Export/Far_Maple_V1.fbx
 }
-local FAR_PICTURE = 0 -- Forest_Far/Export/Forest_Far.png
+local FAR_PICTURE = 72522628956622 -- Forest_Far/Export/Forest_Far.png
 for name, d in MODELS do
 	assert(d[1] > 0, "ImportMountainKit: fill in the id of " .. name)
 end

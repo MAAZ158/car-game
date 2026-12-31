@@ -121,13 +121,17 @@ end
 -- 1. The lanes: one surface of triangles. D.vert { x, z, height, 1 = on the edge of an old road }, D.tri { three corners }.
 -- Corners on an old road take its real height; the difference fades out over 40 studs
 local roads = {}
+local function nearBox(p) -- only the roads of this part: a ray that has to choose among all 84,000 pieces of the city takes 18 ms, among these 0.3
+	local r = p.Size.Magnitude / 2
+	return p.Position.X + r > D.box[1] and p.Position.X - r < D.box[3] and p.Position.Z + r > D.box[2] and p.Position.Z - r < D.box[4]
+end
 for _, p in CS:GetTagged("MapV2Road") do
-	if p:IsA("BasePart") and p.Name ~= "GuardRail" and p.Name ~= "WallRail" and p.Name ~= "RoadTar" and p.Transparency < 1 and p:IsDescendantOf(workspace) then
+	if p:IsA("BasePart") and nearBox(p) and p.Name ~= "GuardRail" and p.Name ~= "WallRail" and p.Name ~= "RoadTar" and p.Transparency < 1 and p:IsDescendantOf(workspace) then
 		table.insert(roads, p)
 	end
 end
 for _, p in CS:GetTagged("MapV2Kirigaoka") do -- Kirigaoka's own streets don't have the tag MapV2Road
-	if p:IsA("BasePart") and p:GetAttribute("RoadId") and p.Name ~= "GuardRail" and p.Name ~= "WallRail" and p.Transparency < 1 and p:IsDescendantOf(workspace) then
+	if p:IsA("BasePart") and nearBox(p) and p:GetAttribute("RoadId") and p.Name ~= "GuardRail" and p.Name ~= "WallRail" and p.Transparency < 1 and p:IsDescendantOf(workspace) then
 		table.insert(roads, p)
 	end
 end
@@ -247,8 +251,16 @@ local function gone(q) -- no rail here: the new surface lies under it, or people
 	end
 	return false
 end
+local function byStair(p) -- the wall of a road on a ramp or bridge (DeckWall) opens only where a stair begins
+	for _, o in D.openings do
+		if o[4] == 1 and p.Name == "DeckWall" and ((p.Position - V3(o[1], 0, o[2])) * flat).Magnitude < p.Size.Z / 2 + 6 then
+			return true
+		end
+	end
+	return false
+end
 for _, p in CS:GetTagged("MapV2Road") do
-	if (p.Name == "GuardRail" or p.Name == "WallRail") and p:GetAttribute("RoadId") ~= LANES and p:IsDescendantOf(workspace) and inBox(p.Position) then
+	if (p.Name == "GuardRail" or p.Name == "WallRail" or byStair(p)) and p:GetAttribute("RoadId") ~= LANES and p:IsDescendantOf(workspace) and inBox(p.Position) then
 		local wide = p.Size.X > p.Size.Z
 		local len = if wide then p.Size.X else p.Size.Z
 		local function at(s)
@@ -690,6 +702,8 @@ local PLACES = {
 		end
 		do -- platform of planks in front of Ryusei Falls
 			local x, z, w, d, y = table.unpack(D.terraces[2])
+			y += 0.9 -- the bank beside the water stays as it was (wetNear) and is up to 0.5 higher than the terrace; its grass would grow through the planks
+			terrain:ReplaceMaterial(Region3.new(V3(x - w, y - 12, z - d), V3(x + w, y + 4, z + d)):ExpandToGrid(4), 4, M.Grass, M.Ground)
 			for k = 0, 12 do
 				far(part("Plank", V3(w * 2 - 2, 0.6, 1.9), CFrame.new(x, y + 0.35, z - d + 1 + k * 2), rgb(112 + k * 7 % 18, 88 + k * 5 % 14, 62), M.WoodPlanks, nil, things), 700)
 			end
@@ -861,15 +875,50 @@ local function stand(name, cf, size, parent, shadow, solid)
 	m.Parent = parent
 	return m
 end
+-- On a slope below a lane a crown would hang over it: lowest branch and reach of every kind (measured at size 1), CLEAR over any road
+local HANG, CLEAR = { { 10.7, 18 }, { 10.7, 15 }, { 22.8, 15 }, { 31, 12 }, { 10.4, 15 }, { 7.4, 15 } }, 14.3
+local function overRoad(x, y, z, kind, size) -- which way the tree has to move, nil: it hangs over no road
+	local low, away = y - 1 + HANG[kind][1] * size, nil
+	for a = 0, 11 do
+		local d = V3(math.cos(a * math.pi / 6), 0, math.sin(a * math.pi / 6))
+		for reach = 5, HANG[kind][2] * size + 1, 4.5 do
+			local from = V3(x, y + 34, z) + d * reach
+			local hit = workspace:Raycast(from, V3(0, -60, 0), onTar) or workspace:Raycast(from, V3(0, -60, 0), onRoad)
+			if hit and low < hit.Position.Y + CLEAR then
+				away = (away or Vector3.zero) - d
+			end
+		end
+	end
+	return away
+end
+local moved, hanging = 0, 0
+local LEAVE = { ["-1662,-4071"] = true, ["-2305,-3025"] = true, ["-1690,-3116"] = true, ["-1969,-4732"] = true } -- measured after the build: a branch over a road, or a root in the air
 for i, t in if PLANTS then B.trees else {} do
 	local x, z = t[1], t[2]
 	local y, n = land(x, z)
-	if not y or n.Y < 0.55 then
+	local away = y and overRoad(x, y, z, t[3], t[4])
+	for _ = 1, 4 do -- up to 16 further away from the road, else it is left out
+		if not away or away.Magnitude < 0.1 then
+			break
+		end
+		x, z = x + away.Unit.X * 4, z + away.Unit.Z * 4
+		y, n = land(x, z)
+		away = y and overRoad(x, y, z, t[3], t[4])
+		moved += if away then 0 else 1
+	end
+	local low = y or 0 -- the lowest ground round the trunk: no roots in the air
+	for a = 0, 5 do
+		local q = y and land(x + math.cos(a * math.pi / 3) * 1.8 * t[4], z + math.sin(a * math.pi / 3) * 1.8 * t[4])
+		low = math.min(low, q or low)
+	end
+	if away or LEAVE[("%d,%d"):format(x, z)] then
+		hanging += 1
+	elseif not y or n.Y < 0.55 or y - low > 3.5 then
 		steep += 1
 	elseif not free(x, y, z, 5) then
 		table.insert(blocked, ("(%d, %d)"):format(x, z))
 	else
-		local cf = CFrame.new(x, y - 0.4 - (1 - n.Y) * 5, z) * CFrame.Angles(math.rad((i * 7 % 5 - 2) * 0.6), math.rad(t[5]), math.rad((i * 11 % 5 - 2) * 0.6))
+		local cf = CFrame.new(x, math.min(low - 0.2, y - 0.4 - (1 - n.Y) * 5), z) * CFrame.Angles(math.rad((i * 7 % 5 - 2) * 0.6), math.rad(t[5]), math.rad((i * 11 % 5 - 2) * 0.6))
 		local m = Instance.new("Model")
 		m.Name = "Tree"
 		local light = stand(NAMES[t[3]][1] .. "_LOD", cf, t[4], m, t[6] == 0, t[6] == 0)
@@ -964,7 +1013,7 @@ end
 for n, k in missing do
 	table.insert(miss, n .. " x" .. k)
 end
-local msg = ("BuildMountain %s: %d triangles, %d pieces of road; mouths: %d corners on old roads (without a road: %d %s), at most %.2f off the plan; %d old rails opened; ground: %d columns moved, %.1f up, %.1f down, %d with a new floor; %d pieces of fence, %d of stone wall, %d drifts of needles; %d steps; %d of %d lanterns, %d rocks, %d trunks, %d bushes; trees: %d of %d (%d in the first rows), %d too steep or wet, %d where something stands: %s; in the way on the lanes: %s; missing: %s"):format(
-	PART, #D.tri, #TAR, #seam, #noRoad, table.concat(noRoad, " ", 1, math.min(#noRoad, 12)), worst, cutRails, shaped, most[1], most[2], floored, fences, walls, drifts, steps, lamps, #B.lamp, rocks, trunks, bushes, count, #B.trees, firsts, steep, #blocked, table.concat(blocked, " ", 1, math.min(#blocked, 15)), if #list > 0 then table.concat(list, ", ", 1, math.min(#list, 15)) else "nothing", if #miss > 0 then table.concat(miss, ", ") else "none")
+local msg = ("BuildMountain %s: %d triangles, %d pieces of road; mouths: %d corners on old roads (without a road: %d %s), at most %.2f off the plan; %d old rails opened; ground: %d columns moved, %.1f up, %.1f down, %d with a new floor; %d pieces of fence, %d of stone wall, %d drifts of needles; %d steps; %d of %d lanterns, %d rocks, %d trunks, %d bushes; trees: %d of %d (%d in the first rows), %d too steep or wet, %d moved away from a road, %d left out over a road, %d where something stands: %s; in the way on the lanes: %s; missing: %s"):format(
+	PART, #D.tri, #TAR, #seam, #noRoad, table.concat(noRoad, " ", 1, math.min(#noRoad, 12)), worst, cutRails, shaped, most[1], most[2], floored, fences, walls, drifts, steps, lamps, #B.lamp, rocks, trunks, bushes, count, #B.trees, firsts, steep, moved, hanging, #blocked, table.concat(blocked, " ", 1, math.min(#blocked, 15)), if #list > 0 then table.concat(list, ", ", 1, math.min(#list, 15)) else "nothing", if #miss > 0 then table.concat(miss, ", ") else "none")
 print(msg)
 return msg
