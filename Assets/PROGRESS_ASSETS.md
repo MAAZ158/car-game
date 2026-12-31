@@ -3,6 +3,9 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-31 — iPad test of the mountain forests west (branch `map-v2`): good
+- **Result (owner):** went good. No details on frame rate or places. `TestSave` is off again in the open place; the owner still has to save it.
+
 ## 2026-12-31 — Mountain forests west: built and tested (branch `map-v2`). **For the map Claude: corrections in four scripts, please keep.** iPad test open
 - **Before:** the owner had saved, no car work, `TestSave` off, uploads allowed. Backup `2026-12-31_MountainW_before.rbxm`.
 - **Built:** 17 uploads (ids in `ImportMountainKit`), hashes of `MountainW1` to `3` right, first without, then with trees.
