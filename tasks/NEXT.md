@@ -1,29 +1,45 @@
-Task: driving-11
-Branch: driving-look-wip (exists on origin)
-Status: OWNER (the owner does this one on his own laptop; on any other PC there is no new task)
+Task: driving-12
+Branch: driving-release (exists on origin)
+Status: READY
 
-# The owner's findings of 31 Dec, plus what is still open on the look
+# The new driving and look into the online test place, then publish it
 
-He tested and likes it. His four findings are written on `origin/driving-feel` (contains the night sky code of `driving-sky`): compiled, rolling out simulated, **nothing run in Studio**.
+For the friend's PC. Owner, 31 Dec, after testing on his laptop: "make all these changes in the real game now", and asked which one: the map his friend is working on, with all the new cars. That is **CarGame_MapV2 (101347881120570)**. **STOP if `PlaceId == 118121598057756`:** the old live game is not part of this.
 
-## Steps
-1. Laptop, local copy, backup. Commit and push local work first (also `driving-10`, if it was done: its report and pictures). Merge `origin/driving-feel` into `driving-look-wip`. Never publish, upload nothing. Graphics quality fixed at 10 for pictures.
-2. Run `GlossPaint` again. Empty ids in `LookAssets` (`PaintMetal`, `NightSky...`) only switch that part off. Fetch once more before step 4: the ids may have arrived by then.
-3. His findings:
+`driving-release` = the version now online (`cars-hyper`) plus the new look, headlight switch, showcase camera, deeper paint. Compiled; on the owner's laptop only partly run.
 
-| Finding | What changed | Check |
-|---|---|---|
-| **Camera jumps back** after the showcase | `CarBeautyController`: the normal camera runs underneath, the view swings round the car back to where it was before, 0.8 to 1.6 s | End it with a key, mouse and W, from the front, side and back: no jump at the start or the end, never through the car or a wall, steering and driving work at once, field of view and blur fade. Also: get out, open the pad, change car during the swing |
-| **Rolls on too long** when the throttle is let go | `Config.Handling.Coast`, `CoastSpeed`, only in normal driving, not in a drift, its exit or a boost | Measure the time to standing from 60, 120 and 200 studs/s before and after (simulated: about 2.5, 4 to 5, 6 s). Eases out, no jerk, no creeping backwards, stays standing. Reverse and a slope still work. Drift and exit exactly as approved |
-| | `CarLightsController`: threshold for other players' brake lights raised | With 2 players: rolling out shows **no** brake light, real braking does |
-| **Colours too bright** | `CarLook.PaintTone`: deeper, calmer paint; `Paint_Metal` and an uneven `Paint_Rough` | All 16 colours and white, by day and at night: rich, not glowing, still told apart; shop preview, displays and spawned cars match |
-| **Headlights** the player's choice | `HeadlightController`: L, D-pad down or the button LIGHTS; off when a car comes out; seen by everyone | Button, L, gamepad (D-pad down must not do something else in A-Chassis), phone emulator: nothing overlaps. Lamps, light, beams, glow all follow it. Other cars stay dark. L in the chat box does nothing |
+## 1. Before
+Ask your user: is the bamboo forest saved, no map task running? Pull `driving-release`, `servePlaceIds` for this place only, `TestSave` on locally (never committed). Backup of scripts, `CarModels` and the `Lighting` settings as `<date>_driving-12_before`.
 
-4. **Night sky:** if the ids are filled, judge it in Play: black car from the side, the sky itself, day and night change. If not, do `driving-10` step 3 and 4 in edit mode.
-5. Still open from `driving-9`: lights gliding over the body, boost flames at the exhausts (other 15 cars), smoke at 60, rim blur, shadow, Low effects, chase and menu.
-6. Frame rate at night in the city, 30 s each: standing, driving, 4 cars drifting; Soft and Realistic; quality 3 as a stand-in for a phone.
+## 2. Pictures (ask your user: 14 small ones, same account as always)
+The ids in `LookAssets` belong to the owner's own account and probably won't load in this place. Upload the PNGs of `Assets/Look/` again and fill in the **image** ids: `Paint_Rough` (new version), `Paint_Metal`, `Paint_Flake`, `Metal`, `Car_Shadow`, `Tyre_Smoke`, `Skid_Mark`, `Rim_Blur`, `Speed_Streaks`, `Light_Shaft`, `Glow`, `Sky_Side`, `Sky_Up`, `Sky_Down`. Commit `LookAssets`.
 
-Tune small numbers yourself. Order: step 3 completely, then 4, 5, 6. Stop after 60 minutes.
+## 3. Place
+- Serve the branch. Run `tools/GlossPaint.luau` in edit mode: **20** cars, none with 0 painted parts.
+- `Lighting.LightingStyle` = Realistic (the owner tested his copy with it). Note the old value.
+
+## 4. Fix: rolling out is too long (owner's finding)
+Measured: `Config.Handling.Coast` pushes the body, but A-Chassis's wheel motors cancel it above 20 studs/s (139 to standing in 4.8 s with and without). So brake through the chassis: in `BuildCars`, patch the Drive script the way the reverse fix is done, so that with **no throttle, no brake, rolling forward** it brakes lightly by itself (start at 20 % of full brake), but not while DRIFT is held, in a drift, its exit or a boost (`DriftController` can set a flag on the car's tune, as it does with `ESCThreshold`).
+**Target:** 140 studs/s to standing in 3 to 3.5 s, 70 in about 2 s, no jerk, no locked wheels, own and other players' brake lights stay dark. Make the same change in the 20 cars of the place instead of rebuilding them. Drift, exit and steering exactly as before. At most 20 minutes; if it doesn't work, leave it out and report why.
+
+## 5. Playtest (20 minutes), only what could break the game
+| Check | Target |
+|---|---|
+| Spawn, drive, brake, reverse, drift, boost, garage in and out, repaint | Works; Output clean |
+| Headlights | Off at spawn; L, the button, gamepad, phone emulator; button overlaps nothing |
+| Showcase camera | 8 s still, then W: swings back smoothly, no jump, driving at once |
+| Night and day | New sky; streets readable, nothing blinding; colours rich, not glowing; day sky comes back |
+| Smoke, skid marks, rims, flames, shadow | Visible, no error |
+| Spawn zone of a world car | No blue flood, still faintly visible |
+| Two players | Headlights seen by the other; a ram in a chase counts once |
+| Frame rate at night in the city, driving | Realistic against Soft; and at graphics quality 3 |
+
+World-spawned cars vanished after 1 to 5 minutes on the laptop: say whether that happens here too, and which script removes them. Don't fix it now.
+
+**If something is broken, fix it or switch only that part off** (empty id, or setting default `false`). If Realistic costs more than 10 fps, go back to Soft and say so.
+
+## 6. Publish
+Tell your user the result and get his yes. Then `TestSave` off, save, publish 101347881120570 only. He drives on the iPad for 5 minutes: spawn, drive at night, drift, lights button. If it's bad there, ask him, then go back to the version from before (Version history) and report.
 
 ## Report
-A line per row and step with yes or no and the measured numbers, pictures in `Assets/Previews/<date>_feel/`, `PROGRESS.md`, commit with `[task driving-11]`, push `driving-look-wip`. Then show the owner: camera return, rolling out, headlight button, three paint colours.
+A line per check, old and new rolling-out times, fps, what is switched off, in `PROGRESS.md`; commit with `[task driving-12]`, push `driving-release`. **Then nothing else:** no merge into `main` or `driving`, no other place.
