@@ -34,6 +34,24 @@
 - **Headlights:** off by default, L / D-pad down / button; new remote `SetHeadlights`, driver only.
 - **Open:** everything in Studio, task `driving-11`.
 
+## 2026-12-31 — driving-11: the owner's four findings checked in Studio (branch `driving-look-wip`, owner's laptop). 60 minutes, partly done
+- **Before:** round 3 pushed; `origin/driving-feel` merged cleanly; backup `D:\Claude\projects\backups\2026-12-31_driving-11_game-file_before.rbxl`; Rojo (place 0 only) connected; `GlossPaint` run again (18 cars; `PaintMetal` and the night sky ids still empty, so those parts stay off). Place saved locally, never published.
+
+| Check | Result |
+|---|---|
+| Rolling out, Shiden on the test plate, real W let go | **After** (Coast 14, CoastSpeed 0.16): 65 -> 3.8 s, 136 -> 4.8 s, 190 -> 6.1 s; eases out, stays standing, no creeping back (lowest -0.01). **Before** (Coast 0, set live): 73 -> about 4 s, 139 -> 4.8 s. |
+| Does Coast act? | **No, above ~20 studs/s.** Speed every 0.5 s from 73 is the same with and without it for 2 s (73, 55, 40, 26); it only shortens the last metres (15.5 -> 7.5 vs 17.3 -> 15.9). Likely A-Chassis's wheel motors set the speed and cancel a force on the body. Not tuned further: a fix belongs in the A-Chassis gearing/brake, not in the push force. |
+| Headlights: L key | **Yes.** Off when the car comes out; L turns lamps, light and 2 beams on; "LIGHTS ON [L]" shows; the server gets `Headlights=true`; other cars stay dark; L again turns them off. |
+| Headlights: button, gamepad, phone, chat box | Not tested |
+| Showcase camera way back | Not tested (the car despawned during the test) |
+| Brake lights with 2 players | Not tested |
+| 16 colours + white | Only the Shiden's default purple seen at night: rich, not glowing (`01`) |
+| Night sky, open driving-9 items, frame rates | Not done |
+
+- **Blocker found:** world-spawned cars (DevCommand Spawn) disappear after 1 to 5 minutes, also with `DespawnAfter`, `Countdown` and every `AbandonTime` set to 1e9 in the playtest. Not found which service removes them (not `CarSpawnService` despawn, not the abandon timers). Every long test here lost its car.
+- **Test artefact, maybe a real problem:** while a world spawn counts down, a 600-stud `SpawnZone` disc (ForceField, 30 % see-through) at road height floods the whole street cyan with Realistic (`02`). Hidden on my client for the pictures. Worth checking whether players see it like this.
+- **Next:** find what removes world cars (or test with an owned car), then the showcase camera, colours, the rest of the headlight inputs, sky, frame rates.
+
 ## 2026-12-30 — driving-9 round 3 of the car look: the real city at night, Realistic (branch `driving-look-wip`, owner's laptop). 45 minutes, not finished
 - **Where:** Midtown street south of the turnaround pad (car at 16, 22.5, 2635 facing south, street lamps on both sides), night, `LightingStyle` Realistic in the local copy only. Previews in `Assets/Previews/2026-12-30_beauty-city/`.
 - **Black car:** with the same lamps, the test colour (30,32,42) makes the front and side readable (`02`, `03`); Midnight (18,18,24) stays a silhouette from the side (`04`). Only reflections show on near-black paint, so I added light where its reflection reaches the camera: the key lamp now sits 7 studs toward the camera and 8 up. In the live prototype that made Midnight readable from the side and front (`05`, `06`).
