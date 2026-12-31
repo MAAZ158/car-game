@@ -26,13 +26,15 @@ local player = Players.LocalPlayer
 -- [TUNE] studs, seconds, studs/s
 local WINDOW, LOST, GENTLE, FULL, COOLDOWN = 0.07, 10, 14, 170, 0.35 -- FULL: speed into the wall for the strongest effects
 local BOUNCE, BOUNCE_MOST, SPIN, SPIN_MOST = 0.16, 16, 0.016, 1.4
+local CALM_TIME = 0.45 -- s after a hit that the turn rate stays within SPIN_MOST (the corner's contact spun cars 60+ degrees)
 local RANGE, NEAREST = 220, 6
 local SCRAPE_SPEED, SCRAPE_RATE = 28, 90
 local SHAKE, SHAKE_TIME, BLUR_MOST, BLUR_TIME = 3.2, 0.55, 14, 0.28 -- degrees
 local BITS, BIT_TIME, MARKS, MARK_TIME = 36, 5, 12, 40
+local SPARK_BRIGHT, SPARK_SIZE = 1.6, 0.3 -- 3 and 0.22 washed out to thin white-grey streaks in Studio (driving-15)
 
 type Sample = { t: number, v: Vector3 }
-type Car = { history: { Sample }, last: number, box: BasePart, left: Attachment, right: Attachment, sparks: { ParticleEmitter } }
+type Car = { history: { Sample }, last: number, calm: number, box: BasePart, left: Attachment, right: Attachment, sparks: { ParticleEmitter } }
 local cars: { [Model]: Car } = {}
 
 local solid = RaycastParams.new()
@@ -63,8 +65,8 @@ local function sparkEmitter(parent: Instance): ParticleEmitter
 	e.Squash = keys({ 0, 2.2 }, { 1, 1.2 })
 	e.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(255, 238, 190)), ColorSequenceKeypoint.new(0.35, rgb(255, 178, 70)),
 		ColorSequenceKeypoint.new(1, rgb(200, 50, 15)) })
-	e.LightEmission, e.LightInfluence, e.Brightness = 1, 0, 3
-	e.Size = keys({ 0, 0.22, 0.08 }, { 1, 0 })
+	e.LightEmission, e.LightInfluence, e.Brightness = 1, 0, SPARK_BRIGHT
+	e.Size = keys({ 0, SPARK_SIZE, 0.08 }, { 1, 0 })
 	e.Transparency = keys({ 0, 0 }, { 0.7, 0.1 }, { 1, 1 })
 	e.Lifetime = NumberRange.new(0.25, 0.9)
 	e.Acceleration, e.Drag = Vector3.new(0, -70, 0), 1.2
@@ -289,6 +291,9 @@ local function hit(model: Model, car: Car, mine: boolean, before: Vector3, wall:
 	end
 	table.insert(WallCrashController.Log, ("%.2f %s%s into %.0f along %.0f strength %.2f %s"):format(os.clock(), model.Name,
 		if mine then " (mine)" else "", into, along.Magnitude, strength, other.Name))
+	if RunService:IsStudio() then
+		print("[WallCrash] " .. WallCrashController.Log[#WallCrashController.Log]) -- tests read the output
+	end
 	if #WallCrashController.Log > 20 then
 		table.remove(WallCrashController.Log, 1)
 	end
@@ -325,7 +330,7 @@ local function remember(model: Model): Car?
 	local left, right = Instance.new("Attachment"), Instance.new("Attachment")
 	left.Name, right.Name = "ScrapeL", "ScrapeR"
 	left.Parent, right.Parent = primary, primary
-	local c: Car = { history = {}, last = 0, box = box, left = left, right = right, sparks = { sparkEmitter(left), sparkEmitter(right) } }
+	local c: Car = { history = {}, last = 0, calm = 0, box = box, left = left, right = right, sparks = { sparkEmitter(left), sparkEmitter(right) } }
 	for _, e in c.sparks do
 		e.SpreadAngle = Vector2.new(22, 16)
 		e.Speed = NumberRange.new(20, 60)
@@ -412,8 +417,17 @@ local function step(dt: number)
 			local into = if wall then -(before * FLAT):Dot(wall.Normal) else 0
 			if wall and into > GENTLE then
 				car.last = now
+				if n.mine then
+					car.calm = now + CALM_TIME
+				end
 				table.clear(h)
 				hit(n.model, car, n.mine, before * FLAT, wall, into)
+			end
+		end
+		if now < car.calm then
+			local w = n.primary.AssemblyAngularVelocity
+			if math.abs(w.Y) > SPIN_MOST then
+				n.primary.AssemblyAngularVelocity = Vector3.new(w.X, math.clamp(w.Y, -SPIN_MOST, SPIN_MOST), w.Z)
 			end
 		end
 		scrape(car, velocity * FLAT, low)

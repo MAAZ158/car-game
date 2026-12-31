@@ -27,6 +27,35 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-31 — driving-15: wall crashes tested in Studio on the owner's laptop and approved as driven (branch `wall-crash`) [task driving-15]
+- Local file `game file.rbxl`, Rojo for it only, owned cars on a flat test plate with concrete walls and a metal rail made in the
+  playtest. Local only, not committed: LookAssets ids that load here (new crash keys empty), TestSave, DataService.
+- **Fixed:** a 30-degree wall spun the car 62 degrees in 0.4 s (the corner's contact). Now the turn rate stays within
+  `SPIN_MOST` for `CALM_TIME = 0.45` s after a hit on your own car: 24 degrees. Sparks were thin white-grey streaks:
+  `SPARK_BRIGHT` 3 -> 1.6, `SPARK_SIZE` 0.22 -> 0.3 (still read whitish in daylight). Studio-only print of each hit (`[WallCrash]`).
+
+| Check | Result |
+|---|---|
+| Head-on 40 / 100 / 200 | 1 hit each (into 47, 99, 198), bounce 7.5 / 15.8 / 16.0, lift at most 2.5, never through, S backs off. A second small hit (20-29) when W stays held and the car rolls back in |
+| 30 and 60 degrees at 100 | 1 hit each (into 50 / 87), slides on, turns 24 / 35 degrees (30 degrees was 62 before the fix) |
+| Rail scrape 89-142 | Sparks on the touching side for the whole scrape, no hit counted; **hard to see from the chase camera** |
+| No false hits | Hard braking from ~150, drift with a big slide, fall off the plate and landing: 0 hits. Not tested: kerb, slope, tunnel, other car, garage door |
+| Sparks, dust, bits | Dust and wall chips clearly seen; dust light grey (wall colour mixed in); bits fade after ~5 s |
+| Shake, blur | After 10 crashes the camera is where it was (pitch -17.99 vs -18.00, roll ~0); blur off afterwards. Settings switches read in code, not clicked |
+| Car | 10 crashes: no part, size, colour or material changed |
+| Second player, chase | Not tested (one window) |
+| Frame rate | This laptop runs ~32 ms per frame in Studio anyway; at 200 the contact frame is 75-92 ms even with Low effects (engine collision), effects add ~1 slow frame. 40 and 100: no hitch |
+
+- Keywords: 1 yes, 2 left out (owner), 3 yes (bounce, turn), 4 yes, 5 yes head-on/glancing, scrape sparks weak to see, 6 yes,
+  7 no (pictures not uploaded: no mark), 8 yes, 9 yes, 10 yes on hard hits.
+- Pictures: `Assets/Previews/2026-12-31_crash/`.
+- Changed numbers (top of `WallCrashController.luau`): new `CALM_TIME = 0.45`; new `SPARK_BRIGHT = 1.6` (was 3), `SPARK_SIZE = 0.3`
+  (was 0.22). Everything else as written.
+- Not tested: false hits on a kerb, 13 % slope, tunnel, another car, garage door; second player; chase (wall crash next to
+  another car); frame rate in the city at night; clicking the shake/blur settings; the wall mark (pictures not uploaded).
+- Owner drove it and approved (31 Dec): "the wall crash looks beautiful", kept exactly as driven.
+- Next, on the friend's PC: upload Spark.png and the 3 Impact pictures, fill in `LookAssets`, publish.
+
 ## 2026-12-31 — Crashes into walls (branch `wall-crash`, driving Claude). Compiled, not run in Studio
 - **Owner's 10 keywords:** `Assets/Look/KEYWORDS_CRASH.md`. New `WallCrashController` (detects hits on every screen by itself, nothing over the network).
 - Bounce and turn, directional sparks, scraping sparks, dust, chips of the wall, wall mark, shake, short blur. **The car itself never changes** (owner: "No need to change the car visually"): dents and scratches were written and taken out again.
