@@ -3,6 +3,9 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-31 — iPad test of the mountain forests middle (branch `map-v2`): good
+- **Result (owner):** went good. No details on frame rate or places. `TestSave` is switched off again in the open place; the owner still has to save it.
+
 ## 2026-12-31 — Mountain forests middle: built and tested (branch `map-v2`). **For the map Claude: corrections in `BuildMountain`, please keep.** iPad test open
 - **Before:** driving-16 finished, place saved, `TestSave` off while building. Backup `2026-12-31_MountainM_before.rbxm` (`City`, `MountainKit`, `MapV2Client`). Hashes of `MountainM1` to `3` right.
 - **Report:** 2,603 triangles, 5,206 pieces of road; 72 mouth corners (0 without a road), at most 0.32 off; 44 old rails opened; 101,277 columns moved (27.8 up, 18.3 down); 1,769 fence, 277 stone wall, 385 needle drifts; 120 steps; 117 of 118 lanterns; 330 rocks, 59 trunks, 676 bushes; **3,480 of 3,593 trees** (1,154 in the first rows; 72 too steep or wet, 245 moved, 35 left out over a road, 6 where something stands); 10 trees and cards of the west cleared; in the way: nothing; missing: none.
