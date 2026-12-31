@@ -79,7 +79,8 @@ function SettingsController.Start()
 			camera.FieldOfView = s.FieldOfView
 		end
 		for _, e in Lighting:GetChildren() do
-			if e:IsA("BloomEffect") or e:IsA("SunRaysEffect") or e:IsA("DepthOfFieldEffect") then
+			-- Not DepthOfField: this would switch on the map's (off) and the showcase camera's (CarBeautyController's own)
+			if e:IsA("BloomEffect") or e:IsA("SunRaysEffect") then
 				e.Enabled = not s.LowEffects
 			end
 		end
