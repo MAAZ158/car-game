@@ -3,25 +3,25 @@
 -- owns the uploads. Files: branch props, Assets/Props/Bamboo/Export. Safe to run again.
 assert(game.PlaceId == 101347881120570, "ImportBambooKit: wrong place, only CarGame_MapV2 (101347881120570)")
 local MODELS = {
-	Bamboo_V3 = 0, -- Bamboo_V3.fbx
-	Bamboo_V3_LOD = 0, -- Bamboo_V3_LOD.fbx
-	Bamboo_V4 = 0, -- Bamboo_V4.fbx
-	Bamboo_V4_LOD = 0, -- Bamboo_V4_LOD.fbx
-	Bamboo_V5 = 0, -- Bamboo_V5.fbx
-	Bamboo_V5_LOD = 0, -- Bamboo_V5_LOD.fbx
-	Bamboo_V6 = 0, -- Bamboo_V6.fbx
-	Bamboo_V6_LOD = 0, -- Bamboo_V6_LOD.fbx
+	Bamboo_V3 = 108802689933039, -- Bamboo_V3.fbx
+	Bamboo_V3_LOD = 100554003532258, -- Bamboo_V3_LOD.fbx
+	Bamboo_V4 = 77298404356453, -- Bamboo_V4.fbx
+	Bamboo_V4_LOD = 134627949616128, -- Bamboo_V4_LOD.fbx
+	Bamboo_V5 = 118449874381137, -- Bamboo_V5.fbx
+	Bamboo_V5_LOD = 71907369324919, -- Bamboo_V5_LOD.fbx
+	Bamboo_V6 = 117873704618098, -- Bamboo_V6.fbx
+	Bamboo_V6_LOD = 107991842879698, -- Bamboo_V6_LOD.fbx
 }
 local PICTURES = {
-	Leaves = 0, -- Bamboo_Leaves.png
-	LeavesDry = 0, -- Bamboo_Leaves_Dry.png
-	LeavesNormal = 0, -- Bamboo_Leaves_Normal.png
-	LeavesRough = 0, -- Bamboo_Leaves_Rough.png
-	Stalk = 0, -- Bamboo_Stalk.png
-	StalkDry = 0, -- Bamboo_Stalk_Dry.png
-	StalkNormal = 0, -- Bamboo_Stalk_Normal.png
-	StalkRough = 0, -- Bamboo_Stalk_Rough.png
-	Litter = 0, -- Bamboo_Litter.png
+	Leaves = 115344927779004, -- Bamboo_Leaves.png
+	LeavesDry = 119203719307398, -- Bamboo_Leaves_Dry.png
+	LeavesNormal = 130193594111073, -- Bamboo_Leaves_Normal.png
+	LeavesRough = 122736704818509, -- Bamboo_Leaves_Rough.png
+	Stalk = 140688428532081, -- Bamboo_Stalk.png
+	StalkDry = 139254262390278, -- Bamboo_Stalk_Dry.png
+	StalkNormal = 112127841564240, -- Bamboo_Stalk_Normal.png
+	StalkRough = 79744301516016, -- Bamboo_Stalk_Rough.png
+	Litter = 97126367397677, -- Bamboo_Litter.png
 }
 for _, list in { MODELS, PICTURES } do
 	for name, id in list do

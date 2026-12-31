@@ -123,6 +123,11 @@ for _, p in CS:GetTagged("MapV2Road") do
 		table.insert(roads, p)
 	end
 end
+for _, p in CS:GetTagged("MapV2Kirigaoka") do -- Kirigaoka's own streets don't have the tag MapV2Road
+	if p:IsA("BasePart") and p:GetAttribute("RoadId") and p.Name ~= "GuardRail" and p.Name ~= "WallRail" and p.Transparency < 1 and p:IsDescendantOf(workspace) then
+		table.insert(roads, p)
+	end
+end
 local onRoad = RaycastParams.new()
 onRoad.FilterType, onRoad.FilterDescendantsInstances = Enum.RaycastFilterType.Include, roads
 local function roadAt(x, y, z)
@@ -226,7 +231,7 @@ for k, line in D.mini do -- what the mini map reads (MapService): strips, not to
 end
 
 -- 1b. The old roads' rails open at the mouths and at the stairs { x, z, height, 1 = at an old road }
-local cutRails = 0
+local cutRails, cutEdges = 0, 0
 local function gone(q) -- no rail here: the new surface lies under it, or people walk through
 	local hit = workspace:Raycast(V3(q.X, q.Y + 5, q.Z), V3(0, -10, 0), onTar)
 	if hit then
@@ -286,6 +291,54 @@ for _, p in CS:GetTagged("MapV2Road") do
 		end
 	end
 end
+-- Kirigaoka's grey edge lies across the lanes at its two mouths: cut there, too, wherever it is higher than the lane
+for _, p in city.Kirigaoka:GetDescendants() do
+	if p.Name == "GroundEdge" and p:IsA("BasePart") and p.Position.X - p.Size.Magnitude / 2 < D.box[3] then
+		local axes = { { p.CFrame.RightVector, p.Size.X, V3(1, 0, 0) }, { p.CFrame.UpVector, p.Size.Y, V3(0, 1, 0) }, { p.CFrame.LookVector, p.Size.Z, V3(0, 0, -1) } }
+		table.sort(axes, function(a, b)
+			return math.abs(a[1].Y) > math.abs(b[1].Y)
+		end)
+		local n, a, b = axes[1], axes[2], axes[3] -- upwards, along, across
+		if a[2] < b[2] then
+			a, b = b, a
+		end
+		local head = p.Position + n[1] * (n[2] / 2 * math.sign(n[1].Y))
+		local runs, from = {}, nil
+		for k = 0, math.ceil(a[2] / 0.5) do
+			local s = math.min(-a[2] / 2 + k * 0.5, a[2] / 2)
+			local out = true
+			for t = -3, 3 do
+				local q = head + a[1] * s + b[1] * (t / 6 * b[2])
+				local hit = inBox(q) and workspace:Raycast(q + up * 4, V3(0, -9, 0), onTar)
+				out = out and not (hit and hit.Position.Y < q.Y + 0.05)
+			end
+			if out and not from then
+				from = s
+			elseif not out and from then
+				table.insert(runs, { from, s - 0.5 })
+				from = nil
+			end
+		end
+		if from then
+			table.insert(runs, { from, a[2] / 2 })
+		end
+		if #runs ~= 1 or runs[1][2] - runs[1][1] < a[2] - 0.4 then
+			for _, q in runs do
+				if q[2] - q[1] > 0.5 then
+					local c = p:Clone()
+					c.Size = p.Size + a[3]:Abs() * (q[2] - q[1] - a[2])
+					c.CFrame = p.CFrame + a[1] * ((q[1] + q[2]) / 2)
+					CS:AddTag(c, "BambooCut")
+					c.Parent = p.Parent
+				end
+			end
+			local home = Instance.new("ObjectValue")
+			home.Name, home.Value, home.Parent = "Home", p.Parent, p
+			p.Parent = removed
+			cutEdges += 1
+		end
+	end
+end
 task.wait()
 
 -- 2. The ground. Grids of 8 from the data: distance to the surface, its height, height of the stone wall behind the edge.
@@ -331,8 +384,12 @@ for _, t in tall do
 	for ix = 1, 64 do
 		for iz = 1, 64 do
 			local x, z = t[1] + ix * 4 - 2, t[2] + iz * 4 - 2
-			if inBox(V3(x, 0, z)) and not workspace:Raycast(V3(x, TOP, z), V3(0, -TOP - 60, 0), onRoad) then
-				local now = bed(x, z)
+			local now = inBox(V3(x, 0, z)) and bed(x, z)
+			local old = now and workspace:Raycast(V3(x, TOP, z), V3(0, -TOP - 60, 0), onRoad)
+			if old and old.Position.Y > now + 8 then -- the deck of the expressway high above: only a road on the ground counts, else the ground stays on the lanes under it
+				old = workspace:Raycast(V3(x, now + 8, z), V3(0, -now - 68, 0), onRoad)
+			end
+			if now and not old then
 				local keep = false
 				for _, p in pads do
 					local q = p.CFrame:PointToObjectSpace(V3(x, p.Position.Y, z))
@@ -808,6 +865,7 @@ end
 
 -- 6. The bamboo { x, z, kind 3 to 6, size, looks towards, pair, first row, dry }. First rows stand there twice: Near in full detail, Far the light model (TreeSwap)
 local count, pairs_, blocked, steep, folders = 0, 0, {}, 0, {}
+local ON_EDGE = { ["981 -2068"] = true, ["-141 -2230"] = true } -- narrow wedges at two mouths: a stalk of these clumps stood on the lane
 local function folder(x, z)
 	local n = ("%d_%d"):format(x // 256, z // 256)
 	if not folders[n] then
@@ -843,6 +901,8 @@ for i, t in if PLANTS then B.plants else {} do
 		steep += 1
 	elseif n.Y < 0.62 then
 		steep += 1
+	elseif ON_EDGE[("%d %d"):format(x, z)] then
+		table.insert(blocked, ("(%d, %d)"):format(x, z))
 	elseif not free(x, y, z, 5) then
 		table.insert(blocked, ("(%d, %d)"):format(x, z))
 	else
@@ -931,7 +991,7 @@ end
 for n, k in missing do
 	table.insert(miss, n .. " x" .. k)
 end
-local msg = ("BuildBamboo: %d triangles, %d pieces of road; mouths: %d corners on old roads (without a road: %d %s), at most %.2f off the plan; %d old rails opened, %d of Bamboo Lane now fence; ground: %d columns, %.1f up, %.1f down; pond %s; %d pieces of fence, %d of stone wall, %d leaf drifts; %d steps; %d of %d lanterns, %d rocks; bamboo: %d of %d (%d pairs), %d too steep or wet, %d where something stands: %s; in the way on the lanes: %s; missing: %s"):format(
-	#D.tri, #TAR, #seam, #noRoad, table.concat(noRoad, " ", 1, math.min(#noRoad, 12)), worst, cutRails, restyled, shaped, most[1], most[2], pond, fences, walls, drifts, steps, lamps, #B.lamp, rocks, count, #B.plants, pairs_, steep, #blocked, table.concat(blocked, " ", 1, math.min(#blocked, 15)), if #list > 0 then table.concat(list, ", ", 1, math.min(#list, 15)) else "nothing", if #miss > 0 then table.concat(miss, ", ") else "none")
+local msg = ("BuildBamboo: %d triangles, %d pieces of road; mouths: %d corners on old roads (without a road: %d %s), at most %.2f off the plan; %d old rails opened, %d edges of Kirigaoka cut, %d of Bamboo Lane now fence; ground: %d columns, %.1f up, %.1f down; pond %s; %d pieces of fence, %d of stone wall, %d leaf drifts; %d steps; %d of %d lanterns, %d rocks; bamboo: %d of %d (%d pairs), %d too steep or wet, %d where something stands: %s; in the way on the lanes: %s; missing: %s"):format(
+	#D.tri, #TAR, #seam, #noRoad, table.concat(noRoad, " ", 1, math.min(#noRoad, 12)), worst, cutRails, cutEdges, restyled, shaped, most[1], most[2], pond, fences, walls, drifts, steps, lamps, #B.lamp, rocks, count, #B.plants, pairs_, steep, #blocked, table.concat(blocked, " ", 1, math.min(#blocked, 15)), if #list > 0 then table.concat(list, ", ", 1, math.min(#list, 15)) else "nothing", if #miss > 0 then table.concat(miss, ", ") else "none")
 print(msg)
 return msg

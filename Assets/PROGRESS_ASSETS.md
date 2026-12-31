@@ -3,6 +3,59 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-31 — Bamboo forest built and tested in one go (branch `map-v2`). **For the map Claude: five corrections in `BuildBamboo`, please keep.** iPad test open
+- **Before:** the owner had saved, no car work, `TestSave` off. Backup `2026-12-31_Bamboo_before.rbxm` (`City`). The owner said yes to the uploads. Rojo serves `cars-hyper` (20 cars), not `map-v2`.
+- **Built:** 17 uploads, ids in `ImportBambooKit`; hashes of `Bamboo1` to `Bamboo3` right. First without, then with bamboo.
+- **Report of the last run:** 2,860 triangles, 5,720 pieces of road; 103 corners on old roads (0 without), at most 0.22 off; 48 old rails opened, 4 edges of Kirigaoka cut, 121 of Bamboo Lane now fence; 133,443 columns, 23.1 up, 22.7 down; pond 150.0, 1.4 deep; 2,127 fence, 501 stone wall, 436 leaf drifts; 248 steps; 176 of 177 lanterns; bamboo 3,134 of 3,164 (1,397 pairs); missing: none. 28 clumps didn't fit: the 15 the report names all stand beside Kirigaoka (x 1328 to 1347). "In the way: alley (1386, -1626)" is Kirigaoka's own street, a false alarm. A full run with bamboo takes about 6 minutes.
+
+**Corrected in `BuildBamboo.luau`**
+1. **Kirigaoka's streets count as roads for the mouths** (tag `MapV2Kirigaoka` with `RoadId`): 7 corners had no road, the lane was up to 0.4 too high.
+2. **Kirigaoka's `GroundEdge` slabs** stood higher than the lane in the mouth: they are cut there, originals in `Bamboo_Removed`, copies tagged `BambooCut`.
+3. **Ground under the expressway** came through five lanes (x 590 to 750): only a road at most 8 above the ground counts as an old road now, so the ground under the deck is shaped, too.
+4. **The report** also counts the cut edges ("%d edges of Kirigaoka cut").
+5. **Two clumps stood with a stalk on the lane,** at (981, -2068) and (-141, -2230), narrow wedges at two mouths. They are left out now (`ON_EDGE`). In the place they were taken out by hand, without another full run: **3,132 clumps, 1,395 pairs stand there.**
+- `ImportBambooKit.luau`: only the ids filled in.
+
+**The owner's ten points**
+
+| # | Point | Answer |
+|---|---|---|
+| 1 | Instancing | Yes: 24 new mesh ids (your limit: 24) |
+| 2 | PBR | Yes: rings and grain on the stalks, joints in the stone wall (02, 10) |
+| 3 | Weathering | Yes: leaf drifts on the lanes, bare earth, moss on the rocks (07) |
+| 4 | Ambient occlusion | Yes, soft: dark patches at the feet of the clumps; barely visible from the road (10) |
+| 5 | Refraction | Yes: pond 1.4 deep, the bed shows at the edge (06) |
+| 6 | Caustics | Yes: moving net of light on the pond (06) |
+| 7 | Subsurface scattering | Yes: leaves towards the sun are light green, the others dark (07) |
+| 8 | Wind | Yes: 19 of 21 crowns within 90 moved in 4 s, up to 0.41 (twice the cherry trees) |
+| 9 | Volumetric light | Yes: shafts between the clumps (05, 07, 09), thin mist |
+| 10 | Global illumination | Yes: greenish by day, warm lantern light at night (01 to 05); the bounce light was not compared on and off |
+
+| Check | Result |
+|---|---|
+| 1 Lanes, Kaze at 40 | All 19 lanes, no gap, step or ground through, nothing touched. Jolt 0.3 to 1.1; **one place 1.6**: (-934, -1913), the crest at the west mouth of lane 0 (at 30: 0.5 to 1.0), and 1.4 at (820, -1910). Lanes 12, 15 and 9 again with bamboo: 0.6 to 0.8 |
+| Steepest places | All five up from standing still to 40, and down at 40: jolt at most 1.0 |
+| 2 Mouths at 30 | All 20, jolt 0.1 to 1.0, no old rail, no lamp in the way |
+| 3 Walls | Fence and stone wall at 40 (shallow) and 30 (nearly straight), bollard at 30: car stays in, stays upright, reverses and drives on. Car meet: turns round in one go at 12; faster you touch a lantern pole or the vending machine |
+| 4 Bamboo | Every corner of all first-row clumps measured, and of all clumps near the expressway: nothing lower than 14 over a road, none on a road (after correction 5), none through the expressway |
+| 5 On foot | All eight stairs up and down from road to road, nowhere stuck, through the gates to the shrine. Highest step 2.5 on the stair at (-447, -2287), planned 1.7: walkable |
+| 6 Places | Hall and tea house level, stalls face the road, lanterns lit (03 to 06). Honest words: the best looking region so far. The ground round the shrine is rather bare |
+| 7 D03 and mini map | Plot and entrance unchanged; the slope round it differs by up to 1.8 at the far corner (noise of the new ground). The mini map shows all lanes (12) |
+| 8 Look | A tunnel along the lanes, closed from the side in the first rows; between them you see through to the next lane. At night the leaves are rather bright. **From high in the air the bamboo stops at 700** and the slope behind looks bare (11); from the expressway you don't notice (08) |
+| Old roads | No ground over any road between Kirigaoka and the west (8,123 points) |
+
+| Frame rate, Studio in front, day | Level 21 | Level 3 |
+|---|---|---|
+| Lane (40, -2345) | 24 | 60 |
+| Car meet | 23 | 60 |
+| Bamboo Lane (300, -2190) | 24 | 60 |
+| Expressway (680, -2200) | 39 | 60 |
+
+- **Nothing reduced:** level 3 is far above 50. **Level 21 is not reliable:** somebody was using the PC. The sakura region measured 25 in the same minutes.
+- **More triangles than you counted:** 3.2 to 3.4 million in the lanes at level 21 (everything in view, shadows included), 0.3 to 0.5 million at level 3. You counted at most 0.8 million of bamboo. The shadows of `Leaves` switched off changed almost nothing.
+- **Not tested:** phone and iPad, two players, frame rate by night, the script with `ON_EDGE` in a full run.
+- **Pictures:** `Previews/2026-12-31_bamboo/` (12). **Next:** the owner saves and publishes only CarGame_MapV2, closes old servers, iPad test (`TestSave` is on in the open place, checked in a playtest), afterwards off again.
+
 ## 2026-12-31 — iPad test of the sakura polish and the two new cars (branch `map-v2`): good
 - **Result (owner):** done and good. No details on frame rate, places or cars. `TestSave` is off again in the open place (checked); the owner still has to save it.
 
