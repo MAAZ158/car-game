@@ -22,7 +22,7 @@ local MODELS = { -- id, look of bark and crown
 	Far_Zelkova_V1 = { 96311247284624, "Card" }, -- Forest_Far/Export/Far_Zelkova_V1.fbx
 	Far_Maple_V1 = { 115529333059975, "Card" }, -- Forest_Far/Export/Far_Maple_V1.fbx
 }
-local FAR_PICTURE = 0 -- Forest_Far/Export/Forest_Far_C.png (before: Forest_Far_B 138162277683781)
+local FAR_PICTURE = 73932459732785 -- Forest_Far/Export/Forest_Far_C.png (before: Forest_Far_B 138162277683781)
 for name, d in MODELS do
 	assert(d[1] > 0, "ImportMountainKit: fill in the id of " .. name)
 end

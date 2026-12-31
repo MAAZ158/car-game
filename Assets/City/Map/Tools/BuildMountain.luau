@@ -16,6 +16,14 @@ local function read(name)
 end
 local D, G, B = read(ROOT .. "1"), read(ROOT .. "2"), read(ROOT .. "3")
 D.rails = D.rails or read(ROOT .. "4").rails -- the east is too long for three texts
+for _, s in B.stairs do
+	if s.name == "spring" then -- the planned way climbs 13 over the lane's bank and then drops 47 in 45: steps up to 5.5. This one turns once on the slope below the yard
+		s.p = { { 3125.4, -3270.8 }, { 3127.5, -3266 }, { 3133, -3262.5 }, { 3142, -3261 }, { 3147, -3258.5 }, { 3149.5, -3254 }, { 3148, -3249 }, { 3143.5, -3246 }, { 3138, -3243.5 }, { 3135, -3240 }, { 3135, -3235 }, { 3138, -3231 } } -- the turn wide enough that the upper steps don't stand in the way of the lower
+	end
+end
+if PART == "E" then
+	D.openings[1] = { 3409.5, -3935.4, 721, 1 } -- the car park's rail stands here, 8 further from the road than planned
+end
 local kit = assert(store:FindFirstChild("MountainKit"), "BuildMountain: run ImportMountainKit first")
 local forestKit = assert(store:FindFirstChild("ForestKit"), "BuildMountain: no ForestKit")
 local LITTER = assert(store:FindFirstChild("BambooKit") and store.BambooKit:GetAttribute("LitterPicture"), "BuildMountain: BambooKit has no LitterPicture")
@@ -393,14 +401,19 @@ for _, t in tall do
 				if now and not keep and not wetNear(x, z) then
 					local d, ry, w = field(x, z)
 					local y = now + 0.9 * math.noise(x / 21, z / 21, 4) * math.clamp((d - 8) / 16, 0, 1) * (if d < 90 then 1 else 0)
-					for _, q in D.terraces do -- level ground for shrine, tea house and well
-						local e = V3(math.max(math.abs(x - q[1]) - q[3], 0), 0, math.max(math.abs(z - q[2]) - q[4], 0)).Magnitude
-						local reach = math.clamp(math.abs(y - q[5]) * 1.8, 10, 30)
-						if e < reach then
-							local k = e / reach
-							k = k * k * (3 - 2 * k)
-							y = q[5] * (1 - k) + y * k
+					local function level()
+						for _, q in D.terraces do -- level ground for shrine, tea house and well
+							local e = V3(math.max(math.abs(x - q[1]) - q[3], 0), 0, math.max(math.abs(z - q[2]) - q[4], 0)).Magnitude
+							local reach = math.clamp(math.abs(y - q[5]) * 1.8, 10, 30)
+							if e < reach then
+								local k = e / reach
+								k = k * k * (3 - 2 * k)
+								y = (q[5] - (if PART == "E" then 0.9 else 0)) * (1 - k) + y * k -- east: a little lower, else tips of rock come through the paving
+							end
 						end
+					end
+					if PART ~= "E" then
+						level()
 					end
 					local over = tar(x, z)
 					if over then
@@ -413,6 +426,9 @@ for _, t in tall do
 						local k = math.clamp((d - 4) / reach, 0, 1)
 						k = k * k * (3 - 2 * k)
 						y = start * (1 - k) + y * k
+					end
+					if PART == "E" and not over and d > 4 then -- last, else the lane's bank lies up to 13 deep on the pools' terrace
+						level()
 					end
 					local move = math.abs(y - now) > 0.05
 					most[1], most[2] = math.max(most[1], y - now), math.min(most[2], y - now)
@@ -461,6 +477,10 @@ for _, t in tall do
 	task.wait()
 end
 task.wait(0.8) -- raycasts see changed ground only some frames later
+local function white(x, z) -- on the snow of Mount Hakuren: no trees, grass or boulders (flat ones float there on the slope)
+	local hit = PART == "E" and workspace:Raycast(V3(x, TOP, z), V3(0, -TOP - 60, 0), ray)
+	return hit and hit.Material == M.Snow
+end
 local function free(x, y, z, r) -- no road, rail, house or pillar here
 	return #workspace:GetPartBoundsInBox(CFrame.new(x, y + 6, z), V3(r, 12, r), others) == 0
 end
@@ -1081,13 +1101,13 @@ local PLACES = {
 				CS:AddTag(s, "ForestPetals") -- the client switches on only the nearest
 				glow(c + V3(0, 5, -q[3] - 1), 26, 0.6)
 			end
-			for i = 0, 22 do -- a screen of round timber against the slope
+			for i = 4, 22 do -- a screen of round timber against the slope, beside the stair
 				local sx = px - pw + 3 + i * 3
 				local h = 7 + i * 5 % 3 * 0.5
 				far(part("ScreenPole", V3(h, 0.9, 0.9), CFrame.new(sx, py + h / 2, pz - pd + 1.5) * LAY, CANE:Lerp(WOOD, i * 3 % 4 / 4), M.Wood, { Shape = Enum.PartType.Cylinder, CanQuery = false }, things), 420)
 			end
 			for _, h in { 2, 5.5 } do
-				log(V3(px - pw + 2, py + h, pz - pd + 2.2), V3(px - pw + 70, py + h, pz - pd + 2.2), 0.5, CANE, things, 420)
+				log(V3(px - pw + 14, py + h, pz - pd + 2.2), V3(px - pw + 70, py + h, pz - pd + 2.2), 0.5, CANE, things, 420)
 			end
 			place("KitaKit", "Kita_LanternPost", CFrame.new(px - pw + 5, py + 0.25, pz + pd - 4) * HOUSE, 700)
 			place("KitaKit", "Kita_LanternPost", CFrame.new(px + pw - 4, py + 0.25, pz - pd + 5) * HOUSE, 700)
@@ -1157,7 +1177,7 @@ end
 local rocks = 0
 for _, r in B.rock do -- mossy boulders { x, z, kind, size, turn }
 	local y, src = land(r[1], r[2]), forestKit:FindFirstChild("Shore_Rocks_V" .. r[3])
-	if y and src and free(r[1], y, r[2], 4) then
+	if y and src and not white(r[1], r[2]) and free(r[1], y, r[2], 4) then
 		local m = src:Clone()
 		m:ScaleTo(src:GetScale() * r[4])
 		m:PivotTo(CFrame.new(r[1], y - 0.6 * r[4], r[2]) * CFrame.Angles(0, math.rad(r[5]), 0))
@@ -1185,7 +1205,7 @@ end
 for i, b in B.bush do -- undergrowth { x, z, turn, size, 1 = bush, 2 = tall grass }
 	local y, n = land(b[1], b[2])
 	local src = forestKit:FindFirstChild(if b[5] == 1 then "Bush_Round" else "Meadow_Tuft_V2")
-	if y and src and n.Y > 0.7 and free(b[1], y, b[2], 3) then
+	if y and src and n.Y > 0.7 and not white(b[1], b[2]) and free(b[1], y, b[2], 3) then
 		local m = src:Clone()
 		m:ScaleTo(src:GetScale() * b[4] * (if b[5] == 1 then 1 else 1.5))
 		m:PivotTo(CFrame.new(b[1], y - 0.2, b[2]) * CFrame.Angles(0, math.rad(b[3]), 0))
@@ -1289,7 +1309,8 @@ for _, name in { "MountainW", "MountainM", "MountainE" } do -- (the east, once b
 	end
 end
 local LEAVE = { ["-1662,-4071"] = true, ["-2305,-3025"] = true, ["-1690,-3116"] = true, ["-1969,-4732"] = true,
-	["-727,-3419"] = true, ["-1244,-3309"] = true, ["-403,-3367"] = true, ["-89,-2798"] = true, ["-935,-3161"] = true } -- measured after the build: a branch over a road, or a root in the air
+	["-727,-3419"] = true, ["-1244,-3309"] = true, ["-403,-3367"] = true, ["-89,-2798"] = true, ["-935,-3161"] = true,
+	["1824,-2575"] = true, ["1903,-2577"] = true, ["4069,-2647"] = true, ["3145,-3261"] = true } -- measured after the build: a branch over a road, or a root in the air
 for i, t in if PLANTS then B.trees else {} do
 	local x, z = t[1], t[2]
 	local y, n = land(x, z)
@@ -1310,7 +1331,7 @@ for i, t in if PLANTS then B.trees else {} do
 	end
 	if away or LEAVE[("%d,%d"):format(x, z)] then
 		hanging += 1
-	elseif not y or n.Y < 0.55 or y - low > 3.5 then
+	elseif not y or n.Y < 0.55 or y - low > 3.5 or white(x, z) then
 		steep += 1
 	elseif not free(x, y, z, 5) then
 		table.insert(blocked, ("(%d, %d)"):format(x, z))
