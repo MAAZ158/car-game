@@ -31,11 +31,6 @@ function HandlingLogic:DriftRate(speed: number): number
 	return math.min(self.cfg.DriftTurnMax, self.cfg.DriftTurn * (100 / math.max(speed, 1)) ^ self.cfg.DriftTurnFall)
 end
 
--- Slowing while the throttle is let go, on top of what engine and tyres do. Eases out just before standing.
-function HandlingLogic.CoastAccel(cfg, fwd: number): number
-	return if fwd > 0.5 then math.min(cfg.Coast + cfg.CoastSpeed * fwd, fwd / 0.25) else 0
-end
-
 local function approach(from: number, to: number, step: number): number
 	return if from < to then math.min(to, from + step) else math.max(to, from - step)
 end

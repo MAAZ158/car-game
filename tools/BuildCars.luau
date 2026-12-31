@@ -148,7 +148,9 @@ local function patchTune(tune: ModuleScript)
 	dsrc = swap(dsrc, "MobileUI.Jump.Visible = MobileUI.ModeSwitch.Visible", "MobileUI.Jump.Visible = _Velocity.Magnitude < 5")
 	-- Reverse from any gear: A-Chassis shifts down only above 5 studs/s and reversed only from 1st, so a car stopped dead
 	-- by a wall in 2nd could not back out.
-	drive.Source = swap(dsrc, "_CGear==1 and _InBrake > 0 and _Velocity.Magnitude < 5", "_InBrake > 0 and _Velocity.Magnitude < 5")
+	dsrc = swap(dsrc, "_CGear==1 and _InBrake > 0 and _Velocity.Magnitude < 5", "_InBrake > 0 and _Velocity.Magnitude < 5")
+	-- Rolling out: DriftController sets CoastBrake while the throttle is let go. Only the wheels feel it, not the brake lights.
+	drive.Source = swap(dsrc, "local brake = _GBrake", "local brake = math.max(_GBrake, _Tune.CoastBrake or 0)")
 
 	-- Seat is enabled 1 s after setup finishes; enable it as soon as setup is done.
 	local init = tune.Initialize

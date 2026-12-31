@@ -13,7 +13,7 @@ local Settings = require(script.Parent.Parent.Settings)
 local CarLightsController = {}
 
 -- [TUNE] Range: studs from the camera. BrakeAccel: slowing (studs/s^2) that lights another car's brakes; Hold: s they stay on.
-local RATE, RANGE, SHINE_RANGE, SHINES, BRAKE_ACCEL, HOLD = 1 / 20, 350, 160, 6, 14, 0.15
+local RATE, RANGE, SHINE_RANGE, SHINES, BRAKE_ACCEL, HOLD = 1 / 20, 350, 160, 6, 54, 0.15 -- BRAKE_ACCEL: rolling out slows by 43, the full brake by 65 studs/s^2
 local RED = { off = Color3.fromRGB(70, 8, 11), on = Color3.fromRGB(255, 34, 34) }
 local WHITE = { off = Color3.fromRGB(150, 150, 150), on = Color3.fromRGB(255, 244, 225) }
 local SHINE = { brake = 2.6, reverse = 1.3 }
@@ -117,7 +117,7 @@ local function update(dt: number)
 			end
 			-- Rolling back with the key let go is neutral in A-Chassis, not reverse: the lamps go dark
 			reversing = reversing and pedal
-		elseif occupant and forward > 2 and car.slowing > BRAKE_ACCEL + Config.Handling.Coast + (Config.Handling.CoastSpeed + 0.1) * speed then
+		elseif occupant and forward > 2 and car.slowing > BRAKE_ACCEL then
 			-- more than letting go of the throttle does: rolling out is no braking
 			car.brakeUntil = now + HOLD
 		end

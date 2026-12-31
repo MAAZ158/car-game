@@ -86,6 +86,7 @@ local function endSession()
 		return
 	end
 	session.carTune.SpeedLimit = session.baseLimit
+	session.carTune.CoastBrake = 0
 	session.carTune.ESCThreshold, session.carTune.TCSLimit = session.baseEsc, session.baseTcs
 	session.push.Parent:Destroy()
 	if session.wheelTune then
@@ -306,9 +307,11 @@ local function step(dt: number)
 		accel += travel.Unit * math.min((keep - velocity.Magnitude) / 0.15, push)
 	end
 	-- Throttle let go: roll out like a real car in gear. Not in a drift, its exit or a boost, which keep their speed.
-	if not power and not held and not boosting and not floor and grounded and session.handling.mode == "grip" then
-		accel -= frame.LookVector * HandlingLogic.CoastAccel(hcfg, fwd)
-	end
+	-- Through the brakes: a push on the body is cancelled by A-Chassis's wheel motors.
+	local coast = not power and not held and not boosting and not floor and grounded and session.handling.mode == "grip" and fwd > 0.5
+	session.carTune.CoastBrake = if coast
+		then math.min(hcfg.CoastBrake, (session.carTune.CoastBrake or 0) + hcfg.CoastBrake * dt / hcfg.CoastRamp)
+		else 0
 	local down, righting = stabilise(frame, velocity, below)
 	session.push.Force = (accel + down) * session.mass
 	session.lastPush = accel.Magnitude

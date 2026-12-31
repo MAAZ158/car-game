@@ -17,7 +17,7 @@ local player = Players.LocalPlayer
 local SpawnAlertController = {}
 
 local RING_COLOR = Color3.fromRGB(80, 200, 255)
-local RING_CLEAR = 0.93 -- [TUNE] a hint on the ground, never a wall of light
+local RING_CLEAR = 0.75 -- [TUNE] a hint on the ground, never a wall of light
 
 type Entry = { info: any, banner: TextLabel, holder: Frame, ring: BasePart, timeLeft: number?, at: number, topBid: number?,
 	topBidder: string?, minNext: number }
@@ -247,7 +247,7 @@ local function onSpawned(info)
 	ring.Size = Vector3.new(0.4, info.radius * 2, info.radius * 2)
 	ring.CFrame = CFrame.new(info.zone + Vector3.new(0, 0.6, 0)) * CFrame.Angles(0, 0, math.pi / 2)
 	ring.Color = RING_COLOR
-	ring.Material = Enum.Material.Neon -- ForceField glows when seen flat: a 600-stud disc then flooded the whole street
+	ring.Material = Enum.Material.SmoothPlastic -- ForceField and Neon glow however clear they are: a 600-stud disc flooded the whole street
 	ring.Transparency = RING_CLEAR
 	ring.Parent = workspace
 

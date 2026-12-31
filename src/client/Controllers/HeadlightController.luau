@@ -38,12 +38,13 @@ local function show()
 	button.Text = (if on then "LIGHTS ON" else "LIGHTS OFF") .. (if hint then "  [L]" else "")
 	button.TextColor3 = if on then ON else OFF
 	button.Visible = car ~= nil
-	-- Next to the drift label (DriftController): right of it on a PC, under it on a phone, big enough for a thumb
+	-- Next to the drift label (DriftController): right of it and of the spawn messages (at most 520 wide) on a PC;
+	-- on a phone at the right edge above SORA, big enough for a thumb
 	if Settings.Touch() then
-		button.AnchorPoint, button.Position = Vector2.zero, UDim2.fromOffset(Settings.MapSize() + 16, 44)
-		button.Size = UDim2.fromOffset(150, 44)
+		button.AnchorPoint, button.Position = Vector2.new(1, 0.5), UDim2.new(1, -12, 0.5, -60)
+		button.Size = UDim2.fromOffset(112, 44)
 	else
-		button.AnchorPoint, button.Position = Vector2.zero, UDim2.new(0.5, 138, 0, 60)
+		button.AnchorPoint, button.Position = Vector2.zero, UDim2.new(0.5, 268, 0, 60)
 		button.Size = UDim2.fromOffset(140, 30)
 	end
 end
