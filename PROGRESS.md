@@ -27,7 +27,7 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
-## 2026-12-31 — driving-12: new driving and look in CarGame_MapV2, tested in Studio (branch `driving-release`). Not published yet
+## 2026-12-31 — driving-12: new driving and look in CarGame_MapV2, tested in Studio and on the iPad (branch `driving-release`). Done
 - **Pictures:** all 14 uploaded, ids in `LookAssets`, all load. `GlossPaint` run on 20 cars (4 to 6 painted parts each). `LightingStyle` Realistic (was Soft).
 - **Rolling out:** goes through the chassis brakes now (`Handling.CoastBrake` 0.32, built up over 0.3 s; Drive patch in `BuildCars` and in the 20 cars of the place). Shiden, real W let go: **143 → standing in 3.5 s, about 1.8 s from 70** (old way here: still 33 studs/s after 8 s from 145; on the laptop 4.8 s from 139). No locked wheels, no jerk, 0 while DRIFT is held.
 - **Brake lamps, two players:** dark while rolling out, on both screens. Rolling out slows a car nearly as hard as braking, so others could no longer work it out from the speed: the driver's client now sends the pedal (new remote `SetBraking`, driver only, attribute `Braking`). The other player sees red 0.1 to 0.2 s after the pedal (at 15 fps).
@@ -41,7 +41,7 @@
 - **Switched off:** nothing.
 - **Not tested:** the brake pedals on a real touch screen (the emulator hides them; same brake value as the keys), more than two players.
 - **Test save:** stays ON when publishing, against the task's text (owner's decision): the place shares the real player data.
-- **Open:** owner's yes, publish, 5 minutes on the iPad.
+- **iPad test in the online CarGame_MapV2:** good (owner). Test save off again in Studio afterwards; the online version keeps it on.
 
 ## 2026-12-31 — Everything for the online test place in one branch (`driving-release`, driving Claude). Compiled, not run
 - Merged: `driving-look-wip` (approved driving, lights, look, the owner's four findings) and `cars-hyper` (Puroton, Rengoku V12).
