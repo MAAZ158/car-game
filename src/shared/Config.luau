@@ -176,6 +176,8 @@ return {
 	-- Photo mode: the camera orbits within MaxDistance studs of your car or character; it starts only below MaxSpeed
 	-- studs/s.
 	Daily = { Length = 86400, Count = 3, Reward = { Easy = 300, Medium = 1000, Hard = 3000 }, ListMinTime = 300 },
+	-- Roblox user ids that may use the free cam (F7) in live servers, besides the place's owner (FreeCam.luau)
+	FreeCamUsers = {} :: { number },
 	Photo = { MaxDistance = 40, MinDistance = 6, MaxSpeed = 5 },
 	-- Player settings (SORA Settings app): number = { default, min, max }; boolean = default; text = { default, choices... }.
 	-- The server keeps only these keys and clamps every value (PadService). SettingsCooldown: s between saves.

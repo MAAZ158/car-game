@@ -27,6 +27,10 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-31 — Free cam also online, for chosen accounts only (branch `driving-release`; the user's wish, changes the task's "Studio only")
+- F7 works in live servers for the place's owner and the ids in `Config.FreeCamUsers` (empty); nobody else. The panel's Cam row (smoothness, glide time) stays Studio only.
+- Tested in Studio: loads without errors, on and off, the owner is recognised. **Online not tested yet:** publish of CarGame_MapV2 (test save on) and F7 there are open.
+
 ## 2026-12-31 — freecam-pc: free cam checked in CarGame_MapV2 on the friend's PC (branch `driving-release`, Studio only)
 - **F7, F4 > Cam > Free cam:** on and off; normal camera and walking (or driving) back afterwards. F7 pressed by hand, the rest with real keys.
 - **W A S D, Q, right mouse button, Shift, Ctrl:** work. **E did nothing** while your character stood beside a "press E" prompt (it spawns at the garage terminal): prompts are off while the free cam is on. Fixed.

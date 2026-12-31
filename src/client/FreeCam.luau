@@ -1,5 +1,5 @@
--- Studio-only cinematic free camera for recording reels. Toggled from the dev panel ("Cam" row) or F7.
--- Never runs in live servers (RunService:IsStudio()). Your character stands still while it's on; if you are
+-- Cinematic free camera for recording reels. Toggled with F7, in Studio also from the dev panel ("Cam" row).
+-- In live servers only for the place's owner and Config.FreeCamUsers. Your character stands still while it's on; if you are
 -- driving, get out first (the car still reads W/A/S/D). Another test window can drive while you film.
 --
 -- Keys while on:
@@ -14,8 +14,12 @@ local RunService = game:GetService("RunService")
 local StarterGui = game:GetService("StarterGui")
 local UserInputService = game:GetService("UserInputService")
 
+local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
+
 local player = Players.LocalPlayer
 local FreeCam = {}
+local ALLOWED = RunService:IsStudio() or table.find(Config.FreeCamUsers, player.UserId) ~= nil
+	or (game.CreatorType == Enum.CreatorType.User and game.CreatorId == player.UserId)
 
 local ACTION = "DevFreeCam"
 local KEYS = {
@@ -218,7 +222,7 @@ function FreeCam.IsOn(): boolean
 end
 
 function FreeCam.Set(want: boolean)
-	if not RunService:IsStudio() or want == on then
+	if not ALLOWED or want == on then
 		return
 	end
 	on = want
@@ -279,7 +283,7 @@ end)
 
 -- no gameProcessed check: Roblox's core scripts mark F7 as processed, and F7 never types into a text box
 UserInputService.InputBegan:Connect(function(input)
-	if input.KeyCode == Enum.KeyCode.F7 and RunService:IsStudio() then
+	if input.KeyCode == Enum.KeyCode.F7 then
 		FreeCam.Toggle()
 	end
 end)
