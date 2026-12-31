@@ -3,6 +3,9 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-31 — iPad test of the bamboo forest (branch `map-v2`): good
+- **Result (owner):** went good. No details on frame rate or places. `TestSave` is off again in the open place; the owner still has to save it.
+
 ## 2026-12-31 — Bamboo forest built and tested in one go (branch `map-v2`). **For the map Claude: five corrections in `BuildBamboo`, please keep.** iPad test open
 - **Before:** the owner had saved, no car work, `TestSave` off. Backup `2026-12-31_Bamboo_before.rbxm` (`City`). The owner said yes to the uploads. Rojo serves `cars-hyper` (20 cars), not `map-v2`.
 - **Built:** 17 uploads, ids in `ImportBambooKit`; hashes of `Bamboo1` to `Bamboo3` right. First without, then with bamboo.
