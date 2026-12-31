@@ -213,16 +213,16 @@ local function carOfSeat(seat: Instance?): Model?
 	return node :: Model?
 end
 
--- Headlight switch (HeadlightController): only the driver, only their own car's lamps.
-local function onHeadlights(player: Player, on: unknown)
-	if typeof(on) ~= "boolean" or not RateLimit.Allow(player, "SetHeadlights", 0.15) then
+-- Lamps of the car you drive: only the driver, only their own car. Headlights (HeadlightController), Braking (CarLightsController).
+local function setLamps(player: Player, attribute: string, on: unknown, interval: number)
+	if typeof(on) ~= "boolean" or not RateLimit.Allow(player, "Set" .. attribute, interval) then
 		return
 	end
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	local seat = humanoid and humanoid.SeatPart
 	local model = seat and seat:IsA("VehicleSeat") and seat.Occupant == humanoid and carOfSeat(seat)
 	if model then
-		model:SetAttribute("Headlights", on)
+		model:SetAttribute(attribute, on)
 	end
 end
 
@@ -621,7 +621,12 @@ function VehicleService.Init()
 	end)
 
 	Remotes.FlipCar.OnServerEvent:Connect(onFlip)
-	Remotes.SetHeadlights.OnServerEvent:Connect(onHeadlights)
+	Remotes.SetHeadlights.OnServerEvent:Connect(function(player, on)
+		setLamps(player, "Headlights", on, 0.15)
+	end)
+	Remotes.SetBraking.OnServerEvent:Connect(function(player, on)
+		setLamps(player, "Braking", on, 0.1)
+	end)
 	task.spawn(function()
 		while true do
 			task.wait(0.2)

@@ -27,6 +27,22 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-31 — driving-12: new driving and look in CarGame_MapV2, tested in Studio (branch `driving-release`). Not published yet
+- **Pictures:** all 14 uploaded, ids in `LookAssets`, all load. `GlossPaint` run on 20 cars (4 to 6 painted parts each). `LightingStyle` Realistic (was Soft).
+- **Rolling out:** goes through the chassis brakes now (`Handling.CoastBrake` 0.32, built up over 0.3 s; Drive patch in `BuildCars` and in the 20 cars of the place). Shiden, real W let go: **143 → standing in 3.5 s, about 1.8 s from 70** (old way here: still 33 studs/s after 8 s from 145; on the laptop 4.8 s from 139). No locked wheels, no jerk, 0 while DRIFT is held.
+- **Brake lamps, two players:** dark while rolling out, on both screens. Rolling out slows a car nearly as hard as braking, so others could no longer work it out from the speed: the driver's client now sends the pedal (new remote `SetBraking`, driver only, attribute `Braking`). The other player sees red 0.1 to 0.2 s after the pedal (at 15 fps).
+- **Headlights:** off at spawn; L, button click, D-pad down and phone tap work; the other player sees them. Button moved clear of the spawn messages (PC) and SORA (phone).
+- **Ram in a chase, two players:** counts once (100 → 90 HP).
+- **Drift, boost, reverse, smoke, skid marks, garage out, repaint, showcase camera:** work.
+- **Spawn zone:** disc was still flooding streets (Neon glows whatever its transparency); SmoothPlastic now, no flood.
+- **Night and day:** readable, nothing blinding. The new night sky is nearly black, because Roblox dims sky pictures to about 15 % at night: needs brighter pictures. Black cars stay dark from the side at night.
+- **Frame rate, night, city, driving at 60:** graphics level 21: Realistic 39/41/36, Soft 35/40/44; level 3: Realistic 63 and 37, Soft 50 to 76 (PC in use meanwhile). No clear cost, Realistic stays.
+- **World cars vanish here too, on purpose:** `CarSpawnService` `update()` removes a spawn after `Spawn.DespawnAfter` = 120 s without bids. Not changed.
+- **Switched off:** nothing.
+- **Not tested:** the brake pedals on a real touch screen (the emulator hides them; same brake value as the keys), more than two players.
+- **Test save:** stays ON when publishing, against the task's text (owner's decision): the place shares the real player data.
+- **Open:** owner's yes, publish, 5 minutes on the iPad.
+
 ## 2026-12-31 — Everything for the online test place in one branch (`driving-release`, driving Claude). Compiled, not run
 - Merged: `driving-look-wip` (approved driving, lights, look, the owner's four findings) and `cars-hyper` (Puroton, Rengoku V12).
 - **Spawn zone disc:** nearly clear now; with Realistic lighting it flooded whole streets cyan (seen on the laptop, 31 Dec).

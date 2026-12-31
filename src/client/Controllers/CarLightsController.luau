@@ -1,28 +1,38 @@
 -- Brake and reverse lights of every driven car near you, on this screen only, with a red shine on the road behind.
 -- Owner, 2026-12-30: the lamps are red only while braking or reversing, day and night; otherwise dark glass. No indicators,
 -- no hazards. Reversing also lights the white lamps.
--- Your own car reads the brake key; for others it is worked out from how they slow down, so nothing goes over the network.
+-- Your own car reads the chassis's brake pedal (keys, gamepad or phone) and tells the server when it changes (attribute Braking
+-- on the car): rolling out slows a car nearly as hard as braking, so others can't work it out from the speed.
 -- LightingController repaints tagged lamps when night falls; this puts its own colours back at the next update.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
 
-local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
+local Remotes = require(game:GetService("ReplicatedStorage").Shared.Remotes)
 local Settings = require(script.Parent.Parent.Settings)
 
 local CarLightsController = {}
 
--- [TUNE] Range: studs from the camera. BrakeAccel: slowing (studs/s^2) that lights another car's brakes; Hold: s they stay on.
-local RATE, RANGE, SHINE_RANGE, SHINES, BRAKE_ACCEL, HOLD = 1 / 20, 350, 160, 6, 54, 0.15 -- BRAKE_ACCEL: rolling out slows by 43, the full brake by 65 studs/s^2
+-- [TUNE] Range: studs from the camera. Hold: s the brake lamps stay on. Send: s between messages to the server.
+local RATE, RANGE, SHINE_RANGE, SHINES, HOLD, SEND = 1 / 20, 350, 160, 6, 0.15, 0.2
 local RED = { off = Color3.fromRGB(70, 8, 11), on = Color3.fromRGB(255, 34, 34) }
 local WHITE = { off = Color3.fromRGB(150, 150, 150), on = Color3.fromRGB(255, 244, 225) }
 local SHINE = { brake = 2.6, reverse = 1.3 }
 
-type Car = { tails: { BasePart }, reverses: { BasePart }, light: SpotLight?, speed: number?, slowing: number, brakeUntil: number, state: string?, seat: VehicleSeat? }
+type Car = { tails: { BasePart }, reverses: { BasePart }, light: SpotLight?, brakeUntil: number, state: string?, seat: VehicleSeat? }
 local cars: { [Model]: Car } = {}
 
-local function key(a: Enum.KeyCode, b: Enum.KeyCode): boolean
-	return UserInputService:IsKeyDown(a) or UserInputService:IsKeyDown(b)
+local sentAt = 0
+
+-- Is the brake pedal of the car you drive pressed?
+local function pedalDown(model: Model): boolean
+	for _, gui in Players.LocalPlayer.PlayerGui:GetChildren() do
+		local car = gui.Name == "A-Chassis Interface" and gui:FindFirstChild("Car")
+		local values = car and car.Value == model and gui:FindFirstChild("Values")
+		if values and values:FindFirstChild("InputBrake") then
+			return values.InputBrake.Value > 0.1
+		end
+	end
+	return false
 end
 
 local function find(model: Model): Car?
@@ -61,7 +71,7 @@ local function find(model: Model): Car?
 	light.Enabled = false
 	light.Parent = attachment
 	attachment.Parent = primary
-	return { tails = tails, reverses = reverses, light = light, slowing = 0, brakeUntil = 0,
+	return { tails = tails, reverses = reverses, light = light, brakeUntil = 0,
 		seat = model:FindFirstChildWhichIsA("VehicleSeat", true) }
 end
 
@@ -72,7 +82,7 @@ local function paint(parts: { BasePart }, color: Color3, glow: boolean)
 	end
 end
 
-local function update(dt: number)
+local function update()
 	local folder, camera = workspace:FindFirstChild("Cars"), workspace.CurrentCamera
 	if not folder or not camera then
 		return
@@ -103,22 +113,21 @@ local function update(dt: number)
 		local seat = car.seat
 		local occupant = seat and seat.Occupant
 		local forward = primary.AssemblyLinearVelocity:Dot(primary.CFrame.LookVector)
-		local speed = primary.AssemblyLinearVelocity.Magnitude
-		-- Smoothed: other cars' speeds arrive in small steps. A drift bleeds up to a tenth per second, which is no braking.
-		car.slowing += ((if car.speed then (car.speed - speed) / dt else 0) - car.slowing) * 0.4
-		car.speed = speed
 		local mine = occupant and Players:GetPlayerFromCharacter(occupant.Parent) == Players.LocalPlayer
 		local reversing = occupant ~= nil and forward < -2
-		if mine and not UserInputService.TouchEnabled then
-			local pedal = not UserInputService:GetFocusedTextBox() and key(Enum.KeyCode.S, Enum.KeyCode.Down)
-			pedal = pedal or UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, Enum.KeyCode.ButtonL2)
-			if pedal and forward > 1 then
-				car.brakeUntil = now + HOLD
+		local braking = model:GetAttribute("Braking") == true
+		if mine then
+			local pedal = pedalDown(model)
+			-- Sent again until the server has it, so a lost message can't leave the lamps on
+			if (pedal and forward > 1) ~= braking and now - sentAt > SEND then
+				sentAt = now
+				Remotes.SetBraking:FireServer(not braking)
 			end
+			braking = pedal
 			-- Rolling back with the key let go is neutral in A-Chassis, not reverse: the lamps go dark
 			reversing = reversing and pedal
-		elseif occupant and forward > 2 and car.slowing > BRAKE_ACCEL then
-			-- more than letting go of the throttle does: rolling out is no braking
+		end
+		if braking and forward > 1 then
 			car.brakeUntil = now + HOLD
 		end
 		local state = if occupant and now < car.brakeUntil then "brake" elseif reversing then "reverse" else "off"
@@ -158,7 +167,7 @@ function CarLightsController.Start()
 	RunService.Heartbeat:Connect(function(dt)
 		acc += dt
 		if acc >= RATE then
-			update(acc)
+			update()
 			acc = 0
 		end
 	end)
