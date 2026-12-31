@@ -41,7 +41,7 @@ local LOOKS = {
 		night = {
 			lighting = { Ambient = rgb(104, 130, 146), OutdoorAmbient = rgb(112, 141, 158), Brightness = 2, ExposureCompensation = 1, EnvironmentSpecularScale = 1, ColorShift_Top = rgb(12, 18, 38) },
 			grade = { Saturation = 0.14, Contrast = 0.15, TintColor = rgb(246, 246, 255) },
-			atmosphere = { Density = 0.3, Color = rgb(40, 42, 70), Decay = rgb(24, 16, 40), Haze = 0.9, Glare = 0 },
+			atmosphere = { Density = 0.3, Color = rgb(24, 26, 46), Decay = rgb(14, 9, 26), Haze = 0.7, Glare = 0 },
 			bloom = { Intensity = 0.5, Size = 22, Threshold = 1.4 },
 		},
 	},

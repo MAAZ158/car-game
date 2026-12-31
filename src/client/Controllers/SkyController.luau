@@ -1,10 +1,11 @@
 -- The living part of the sky, on this screen only (owner, 2027-01-01: "midnight black with aesthetic color and not too
 -- bright"; his keywords: Assets/Look/KEYWORDS_SKY.md). The painted sky, air and colours are LookController's.
---   clouds   Roblox's volumetric clouds at night, dark violet, thin; cover and density wander slowly, so holes open and close
+--   clouds   Roblox's volumetric clouds BY DAY only (owner, 1 Jan); cover and density wander slowly, so holes open and
+--            close. At night the sky is clear
 --   stars    thousands of small ones from the engine over the painted ones, and the painted sky turns slowly
 --   moon     a little larger
 --   petals   a few cherry petals in the wind wherever nothing is overhead; thick drifts stay with the trees (map)
--- Low effects: no clouds, no petals. By day everything goes back to what the place had.
+-- Low effects: no petals, and only the clouds the place itself has. By day stars and moon go back to the place's own.
 local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -17,7 +18,7 @@ local SkyController = {}
 local rgb = Color3.fromRGB
 -- [TUNE] TURN: degrees per second, 0 = still. COVER and DENSE wander by the second number, WANDER = seconds per change.
 local STARS, MOON, TURN = 4500, 14, 0.04
-local COVER, DENSE, WANDER, CLOUD_COLOR = { 0.42, 0.14 }, { 0.09, 0.05 }, 75, rgb(38, 32, 58)
+local COVER, DENSE, WANDER, CLOUD_COLOR = { 0.5, 0.14 }, { 0.35, 0.12 }, 75, rgb(245, 246, 250)
 local FADE = 6 -- s for clouds to come and go
 local PETALS, PETAL_BOX, PETAL_HEIGHT, ROOF = 7, 120, 24, 90
 
@@ -44,26 +45,24 @@ local function findClouds(): Clouds
 	return c
 end
 
-local function updateClouds(on: boolean, now: number, dt: number)
-	amount = math.clamp(amount + (if on then dt else -dt) / FADE, 0, 1)
-	if amount == 0 then
-		if clouds and clouds.Enabled and not (place and place.Enabled) then
-			clouds.Enabled = false
-		elseif clouds and place and clouds.Cover ~= place.Cover then
-			clouds.Cover, clouds.Density, clouds.Color = place.Cover, place.Density, place.Color
-		end
-		return
-	end
+-- show: by day. low: the place's own clouds, unchanged. At night none at all.
+local function updateClouds(show: boolean, low: boolean, now: number, dt: number)
 	local c = clouds or findClouds()
 	clouds = c
-	-- Two slow waves over each other: one for how much sky is covered, one for how thick the cover is
-	local cover = COVER[1] + COVER[2] * math.noise(now / WANDER, 3.7) * 2
-	local dense = DENSE[1] + DENSE[2] * math.noise(now / WANDER * 1.6, 11.2) * 2
+	amount = math.clamp(amount + (if show then dt else -dt) / FADE, 0, 1)
 	local own = place and place.Enabled and place
-	c.Enabled = true
-	c.Cover = math.clamp((if own then own.Cover * (1 - amount) else 0) + cover * amount, 0, 1)
-	c.Density = math.clamp((if own then own.Density * (1 - amount) else 0) + dense * amount, 0, 1)
-	c.Color = (if own then own.Color else CLOUD_COLOR):Lerp(CLOUD_COLOR, amount)
+	c.Enabled = amount > 0 and (not low or own ~= nil)
+	if not c.Enabled then
+		return
+	end
+	-- Two slow waves over each other: one for how much sky is covered, one for how thick the cover is
+	local cover, dense = if own then own.Cover else COVER[1], if own then own.Density else DENSE[1]
+	if not low then
+		cover += COVER[2] * math.noise(now / WANDER, 3.7) * 2
+		dense += DENSE[2] * math.noise(now / WANDER * 1.6, 11.2) * 2
+	end
+	c.Cover, c.Density = math.clamp(cover * amount, 0, 1), math.clamp(dense * amount, 0, 1)
+	c.Color = if own then own.Color else CLOUD_COLOR
 end
 
 local function updateSky(night: boolean, dt: number)
@@ -145,7 +144,7 @@ function SkyController.Start()
 			return
 		end
 		local night, low = workspace:GetAttribute("IsNight") == true, Settings.Get("LowEffects") == true
-		updateClouds(night and not low, os.clock(), acc)
+		updateClouds(not night, low, os.clock(), acc)
 		updateSky(night, acc)
 		updatePetals(not low, acc)
 		acc = 0

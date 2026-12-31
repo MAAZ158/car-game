@@ -28,8 +28,8 @@
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
 ## 2027-01-01 — Midnight sky (branch `night-sky`, driving Claude). Compiled, not run in Studio
-- **Owner:** midnight black, aesthetic colour, not too bright; 10 keywords in `Assets/Look/KEYWORDS_SKY.md`. The two brighter skies of 31 Dec are dropped.
-- New `SkyController` (volumetric clouds that wander, engine stars, larger moon, slow turn, petals), `LookController`: darker violet-blue air, cool moonlight, a little more contrast, only in the cinema night. Four painted sky pictures in two strengths; light below the horizon for the sides of cars.
+- **Owner:** midnight black, aesthetic colour, not too bright; second word: darker, clouds by day only, shop colour Midnight stays; 10 keywords in `Assets/Look/KEYWORDS_SKY.md`. The two brighter skies of 31 Dec are dropped.
+- New `SkyController` (volumetric clouds that wander, by day only, engine stars, larger moon, slow turn, petals), `LookController`: darker violet-blue air, cool moonlight, a little more contrast, only in the cinema night. Four painted sky pictures in two strengths; light below the horizon for the sides of cars.
 - **Open:** everything in Studio (task `driving-18`), 5 pictures not uploaded. The petal and sky keys are empty or still the old sky until then.
 
 ## 2026-12-31 — driving-16: the owner's speeds and wall crashes in CarGame_MapV2, tested on the friend's PC (branch `wall-crash`)
