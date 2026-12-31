@@ -47,6 +47,12 @@
 - Merged: `driving-look-wip` (approved driving, lights, look, the owner's four findings) and `cars-hyper` (Puroton, Rengoku V12).
 - **Spawn zone disc:** nearly clear now; with Realistic lighting it flooded whole streets cyan (seen on the laptop, 31 Dec).
 - **Not solved:** rolling out is as long as before above 20 studs/s; A-Chassis's wheel motors cancel a push on the body. Task `driving-12` has the way to fix it.
+## 2026-12-31 — Free cam for reels (Studio only) [branch freecam]
+- New `src/client/FreeCam.luau` + a "Cam" row in the dev panel (F4) and F7 to toggle. Studio-only (RunService:IsStudio()).
+- WASD/EQ move, right mouse look, Shift/Ctrl/wheel speed, Z/X zoom, R level, Space freeze, H hides all UI,
+  F follows the next car (G stops, wheel/W/S distance), 1/2 save points and P glides between them (time in the panel),
+  smoothness Snappy/Smooth/Drone.
+- Written in chat, not yet run in Studio: first playtest is the test.
 
 ## 2026-12-31 — The owner's findings: camera, rolling out, paint, headlights (branch `driving-feel`, driving Claude). Compiled, not run in Studio
 - **Showcase camera** swings back round the car to the view from before; driving works at once.
