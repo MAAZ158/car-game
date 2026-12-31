@@ -62,6 +62,7 @@ local function sparkEmitter(parent: Instance): ParticleEmitter
 	e.Texture = if LookAssets.Spark ~= "" then LookAssets.Spark elseif LookAssets.Glow ~= "" then LookAssets.Glow
 		else "rbxasset://textures/particles/sparkles_main.dds"
 	e.Orientation = Enum.ParticleOrientation.VelocityParallel -- long streaks along the way they fly
+	e.Rotation = NumberRange.new(90) -- the streak stands upright in the picture
 	e.Squash = keys({ 0, 2.2 }, { 1, 1.2 })
 	e.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(255, 238, 190)), ColorSequenceKeypoint.new(0.35, rgb(255, 178, 70)),
 		ColorSequenceKeypoint.new(1, rgb(200, 50, 15)) })
@@ -367,7 +368,13 @@ local function step(dt: number)
 	if not all or not camera then
 		return
 	end
-	solid.FilterDescendantsInstances = { all, folder }
+	local skip: { Instance } = { all, folder }
+	for _, p in Players:GetPlayers() do -- a driver's body in the other car is no wall
+		if p.Character then
+			table.insert(skip, p.Character)
+		end
+	end
+	solid.FilterDescendantsInstances = skip
 	local near = {}
 	for _, model in all:GetChildren() do
 		local primary = model:IsA("Model") and model.PrimaryPart

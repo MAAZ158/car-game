@@ -27,6 +27,39 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-31 — driving-16: the owner's speeds and wall crashes in CarGame_MapV2, tested on the friend's PC (branch `wall-crash`). Publish and iPad open
+- Backups `2026-12-31_driving-16_scripts_before.rbxm`, `..._CarModels_before.rbxm`. Rojo for 101347881120570 only, `TestSave` on (local, not committed).
+- 4 pictures uploaded, ids in `LookAssets` (`Spark`, `ImpactColor`, `ImpactNormal`, `ImpactRough`).
+- **Fixed, three faults:**
+  1. Sparks flew sideways (the streak stands upright in the picture): `Rotation` 90 in `sparkEmitter`. `SPARK_SIZE` stays 0.3.
+  2. A ram also counted as a wall crash, against the other driver's body (`UpperTorso`): players' characters are left out now.
+  3. Puroton 0-100 2.76 to 2.81 s for 2.6: `CarStats.LAUNCH_K` 8 -> 10.
+
+| Speeds (real W, flat plate, 55 to 60 fps) | 0-100 s (target) | Top km/h (target) |
+|---|---|---|
+| Rengoku V12 | 2.40 to 2.43 (2.5) | 248.3 (250) |
+| Puroton | 2.50 to 2.55 (2.6) | 243.3 (245) |
+| Fujin | 2.88 (2.85) | 218.3 (220) |
+| Kaze RS | 5.50 to 5.52 (5.4) | 143.4 (145) |
+
+Top speeds were measured with `LAUNCH_K` 8; the push ends at 100 km/h.
+
+| Check | Result |
+|---|---|
+| Fujin, Rengoku V12: drift out of the start, on a 13 % slope, start in a curve | No jerk (speed step per frame at most 2.2 km/h), no spin (biggest slip 43 degrees, straight again afterwards) |
+| Wall at top speed (Rengoku V12, Puroton, Fujin) | Not through, not over (rise at most 1.0); one hit. Fujin: a second small one (33) with W held |
+| City rail at 45 degrees, 250 km/h (Rengoku V12) | One hit (164 into it), slides along, not through or over (rise 2.1). Then it really hit the rail across the roundabout |
+| False hits | None: kerb, 13 % slope, tunnel at 100 and 200, parked car at 100, own garage out over the floor. Kerb and garage ran at 40 to 42 fps. A closed shutter of an empty plot counts, it is a real hit |
+| Frame of a hit at 200, city wall | With effects 18 to 19 ms, twice 35; without 18 to 20 (laptop: 75 to 92). First crash after joining: 82 ms, with Studio at 33 fps |
+| Settings | Shake off: camera roll 0.00 (on: 1.1 to 1.6 degrees). Speed effects off: blur 0 (on: 8 to 10) |
+| Wall mark | Flat, right way out, gone after 40 s. No flicker close up; from 60 studs on it was not drawn at low graphics |
+| Second player | Sees 8 of 8 crashes (60 to 200), with chips and mark. In the first run, before the fix, one of four was missed |
+| Chase | Ram at about 200 counts once (100 -> 90). Wall crash, launch and drift exit beside the car: no ram |
+
+- Not tested: dealership showroom floor, scrape along a rail in the city, sparks seen from the second screen as a picture.
+- Pictures: `Assets/Previews/2026-12-31_crash/06` and `07`.
+- **Next:** publish on the owner's yes, iPad test.
+
 ## 2026-12-31 — driving-15: wall crashes tested in Studio on the owner's laptop and approved as driven (branch `wall-crash`) [task driving-15]
 - Local file `game file.rbxl`, Rojo for it only, owned cars on a flat test plate with concrete walls and a metal rail made in the
   playtest. Local only, not committed: LookAssets ids that load here (new crash keys empty), TestSave, DataService.
