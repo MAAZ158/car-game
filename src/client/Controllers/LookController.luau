@@ -2,11 +2,14 @@
 --   cinema   teal shadows and haze at night, signs and lamps stay warm (owner's reference, 2026-12-30, softer than it)
 --   classic  the violet night from before
 -- The teal sits in the ambient light and the air, not in a tint over everything: only what no lamp reaches turns teal.
--- EnvironmentSpecularScale 1: glossy paint mirrors the sky (LookAssets).
+-- EnvironmentSpecularScale 1: glossy paint mirrors the sky (LookAssets). Outdoors that is the skybox, and Roblox's night sky is
+-- nearly black: so at night a sky with city-lit clouds takes its place, which shows on every car without a single lamp.
+-- Its pictures are the same on all four sides, so which face is which can't go wrong.
 -- Both nights have the same ambient brightness, and bloom stays soft (owner: neon must not hurt the eyes).
 local Lighting = game:GetService("Lighting")
 local TweenService = game:GetService("TweenService")
 
+local LookAssets = require(game:GetService("ReplicatedStorage").Shared.LookAssets)
 local Settings = require(script.Parent.Parent.Settings)
 
 local LookController = {}
@@ -54,6 +57,27 @@ local function effect(class: string, name: string?): any
 	return e
 end
 
+local SIDES = { "SkyboxBk", "SkyboxFt", "SkyboxLf", "SkyboxRt" }
+local daySky: { [string]: string }? = nil -- the place's own sky
+local function applySky(night: boolean)
+	if LookAssets.NightSkySide == "" or LookAssets.NightSkyUp == "" or LookAssets.NightSkyDown == "" then
+		return
+	end
+	local sky = effect("Sky")
+	if not daySky then
+		daySky = { SkyboxUp = sky.SkyboxUp, SkyboxDn = sky.SkyboxDn }
+		for _, face in SIDES do
+			(daySky :: any)[face] = sky[face]
+		end
+	end
+	for face, picture in daySky :: any do
+		sky[face] = if not night then picture
+			elseif face == "SkyboxUp" then LookAssets.NightSkyUp
+			elseif face == "SkyboxDn" then LookAssets.NightSkyDown
+			else LookAssets.NightSkySide
+	end
+end
+
 local shown: any = nil
 local function apply(seconds: number)
 	local look = (if Settings.Get("CinemaLook") then LOOKS.cinema else LOOKS.classic)[if workspace:GetAttribute("IsNight") then "night" else "day"]
@@ -61,6 +85,7 @@ local function apply(seconds: number)
 		return -- another setting changed
 	end
 	shown = look
+	applySky(workspace:GetAttribute("IsNight") == true)
 	local info = TweenInfo.new(seconds)
 	TweenService:Create(Lighting, info, look.lighting):Play()
 	TweenService:Create(effect("ColorCorrectionEffect", "NightGrade"), info, look.grade):Play()

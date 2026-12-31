@@ -10,4 +10,7 @@ return {
 	Metal = "rbxassetid://135838800988594", -- Metal.png: plain white, "this surface is metal" (rims, chrome, brake discs; empty = a plain sky shine)
 	LightShaft = "rbxassetid://70723832126186", -- Light_Shaft.png: soft edges for the headlight beams (empty = no beams)
 	Glow = "rbxassetid://119002356484993", -- Glow.png: soft round light for lit headlamps and boost flames (empty = none)
+	NightSkySide = "", -- Sky_Side.png, all four sides; Sky_Up.png; Sky_Down.png: the night sky that paint mirrors (empty = Roblox's)
+	NightSkyUp = "",
+	NightSkyDown = "",
 }
