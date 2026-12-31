@@ -92,7 +92,7 @@ task.spawn(function()
 				end
 			end
 			-- turns round the fork of the trunk; a high crown moves about a third of a stud
-			return if #parts == 2 then entry(parts, foot + up * tall * 0.22, (if m:GetAttribute("Bamboo") then 0.7 else 0.34) / math.max(tall * 0.78, 12)) else nil -- tall bamboo sways about twice as far
+			return if #parts == 2 then entry(parts, foot + up * tall * 0.22, (if m:GetAttribute("Bamboo") then 0.7 elseif m:GetAttribute("Mountain") then 0.95 else 0.34) / math.max(tall * 0.78, 12)) else nil -- tall bamboo sways about twice as far
 		end)
 		task.wait()
 		local function pivot(m)

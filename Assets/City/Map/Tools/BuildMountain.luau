@@ -3,7 +3,7 @@
 -- Run in EDIT mode in CarGame_MapV2 after ImportMountainKit. Made from BuildBamboo.luau with all corrections of the friend's side.
 -- Reads ServerStorage.MapV2Data.MountainW1 / W2 / W3 (Data/mountain_w1.json, _w2, _w3 as text). A rerun replaces City.MountainW.
 -- Before: ServerStorage.MountainW_Terrain_before; a rerun starts from it. Moved originals (rails at the mouths): ServerStorage.MountainW_Removed.
-local PART = "W"
+local PART = "M"
 local ROOT = "Mountain" .. PART
 local LANES = "mountain_lanes_" .. PART:lower()
 assert(game.PlaceId == 101347881120570, "BuildMountain: wrong place, only CarGame_MapV2 (101347881120570)")
@@ -571,6 +571,9 @@ for _, s in B.stairs do
 		local t = q[4]
 		local k = math.clamp(math.min(t, 1 - t) * 5, 0, 1)
 		y[i] = (first * (1 - t) + last * t) * (1 - k) + (q[3] + 0.3) * k
+		if s.name == "dam" then -- beside the lake's wall: evenly up, on a solid base of stone
+			y[i] = first * (1 - t) + last * t
+		end
 	end
 	y[1], y[n] = first - 0.1, last + 0.1
 	for _ = 1, 200 do -- no step under the ground, none higher than 1.7
@@ -746,7 +749,7 @@ local PLACES = {
 			fire.Color = ColorSequence.new(rgb(255, 176, 84), rgb(255, 92, 32))
 			fire.Transparency, fire.SpreadAngle, fire.EmissionDirection, fire.Parent = NumberSequence.new(0.35, 1), Vector2.new(12, 12), Enum.NormalId.Top, flame
 			local light = Instance.new("PointLight")
-			light.Range, light.Brightness, light.Color, light.Shadows, light.Parent = 34, 1.1, rgb(255, 150, 70), false, flame
+			light.Range, light.Brightness, light.Color, light.Shadows, light.Parent = 54, 2.4, rgb(255, 150, 70), false, flame
 			for k, c in { rgb(152, 104, 54), rgb(70, 92, 74) } do -- tents: two slanted cloths over a ridge
 				local t = CFrame.new(x + 12 + k * 13, y, z - d + 9)
 				for _, s in { -1, 1 } do
@@ -772,6 +775,187 @@ local PLACES = {
 			end
 			place("KitaKit", "Kita_LanternPost", CFrame.new(x + w - 5, y, south - 6), 600)
 			glow(V3(x, y + 9, south - 8), 34, 0.5)
+		end
+	end,
+	M = function()
+		local function room(q) -- a level place: middle, half sizes, height
+			local x, z = (q[1] + q[3]) / 2, (q[2] + q[4]) / 2
+			return x, z, (q[3] - q[1]) / 2, (q[4] - q[2]) / 2, level(x, z, q[5])
+		end
+		local WOOD, ROOF = rgb(118, 88, 60), rgb(58, 62, 60)
+		local function cabin(cf, tone) -- log cabin 18 wide, 13 deep, porch towards -Z; walls of round logs, roof of dark shingles, chimney with smoke
+			local wood = WOOD:Lerp(BLACK, tone)
+			part("CabinCore", V3(17, 9.4, 12), cf * CFrame.new(0, 5.2, 1), wood:Lerp(BLACK, 0.25), M.WoodPlanks, { CastShadow = true }, things)
+			far(part("CabinFloor", V3(20, 1, 20), cf * CFrame.new(0, 0.35, -1.5), wood, M.WoodPlanks, nil, things), 700)
+			for k = 0, 7 do
+				local y = 1.4 + k * 1.15
+				for _, q in { { 0, -5.1, 19, 0 }, { 0, 7.1, 19, 0 }, { -8.6, 1, 14, 1 }, { 8.6, 1, 14, 1 } } do
+					if q[2] ~= -5.1 or k > 5 then -- the front stays free for door and window
+						far(part("CabinLog", V3(q[3], 1.15, 1.15), cf * CFrame.new(q[1], y + q[4] * 0.55, q[2]) * CFrame.Angles(0, q[4] * math.pi / 2, 0), wood:Lerp(STONE, k * 5 % 3 * 0.07), M.Wood, { Shape = Enum.PartType.Cylinder, CanCollide = false, CanQuery = false }, things), 420)
+					end
+				end
+			end
+			for _, sx in { -1, 1 } do -- roof over house and porch
+				part("CabinRoof", V3(12.6, 0.8, 21), cf * CFrame.new(sx * 5.1, 12.7, -1.2) * CFrame.Angles(0, 0, -sx * 0.6), ROOF, M.Slate, { CastShadow = true }, things)
+				far(part("CabinMoss", V3(5, 0.3, 9), cf * CFrame.new(sx * 6.6, 12.1, 3) * CFrame.Angles(0, 0, -sx * 0.6), MOSS, M.Grass, GHOST, things), 300)
+				log((cf * CFrame.new(sx * 8.6, 0.8, -10.6)).Position, (cf * CFrame.new(sx * 8.6, 10.6, -10.6)).Position, 0.8, wood, things, 500)
+			end
+			for k = 0, 3 do -- gables
+				for _, z in { -5.1, 7.1 } do
+					far(part("CabinGable", V3(15.4 - k * 4.2, 1.5, 0.8), cf * CFrame.new(0, 10.5 + k * 1.4, z), wood, M.WoodPlanks, GHOST, things), 700)
+				end
+			end
+			far(part("CabinDoor", V3(4, 7.4, 0.3), cf * CFrame.new(-4, 4.5, -5.2), rgb(86, 48, 34), M.Wood, nil, things), 400)
+			for _, q in { { 3.4, -5.2, 0 }, { -9.2, 1, 1 }, { 9.2, 1, 1 } } do
+				local w = part("CabinWindow", V3(4.6, 3.4, 0.3), cf * CFrame.new(q[1], 5.6, q[2]) * CFrame.Angles(0, q[3] * math.pi / 2, 0), rgb(214, 158, 92), M.Neon, { CanCollide = false, CanQuery = false }, things)
+				w:SetAttribute("NeonColor", w.Color)
+				CS:AddTag(w, "StreetLight")
+				far(w, 700)
+				for _, d in { V3(0.3, 3.6, 0.5), V3(4.8, 0.3, 0.5) } do
+					far(part("WindowBar", d, w.CFrame, BLACK, M.Wood, GHOST, things), 260)
+				end
+			end
+			part("Chimney", V3(2.6, 9, 2.6), cf * CFrame.new(5.6, 13.4, 5), rgb(112, 108, 102), M.Cobblestone, { CastShadow = true }, things)
+			local pot = part("SmokeSource", V3(1.6, 0.4, 1.6), cf * CFrame.new(5.6, 18, 5), BLACK, M.Slate, GHOST, things)
+			local e = Instance.new("ParticleEmitter")
+			e.Texture, e.Rate, e.Lifetime, e.Speed = "rbxasset://textures/particles/smoke_main.dds", 2, NumberRange.new(4, 6), NumberRange.new(2, 3)
+			e.Size, e.LightInfluence, e.WindAffectsDrag, e.Drag = NumberSequence.new(1.6, 6), 1, true, 0.4
+			e.Transparency, e.Color, e.Parent = NumberSequence.new(0.78, 1), ColorSequence.new(rgb(206, 208, 206)), pot
+			glow((cf * CFrame.new(0, 7.6, -8)).Position, 26, 0.6)
+		end
+		do -- cabins below the lake's wall: two houses, a fire, a pile of wood
+			local x, z, w, d, y = room(B.cabins)
+			cabin(CFrame.new(x - w + 11, y, z - 13) * CFrame.Angles(0, -math.pi / 2, 0), 0.05)
+			cabin(CFrame.new(x - w + 11, y, z + 14) * CFrame.Angles(0, -math.pi / 2, 0), 0.22)
+			for r = 0, 2 do
+				for k = 0, 4 - r do
+					log(V3(x - 14 + (k + r / 2) * 1.5, y + 0.75 + r * 1.3, z - d + 2), V3(x - 14 + (k + r / 2) * 1.5, y + 0.75 + r * 1.3, z - d + 8), 1.4, WOOD, things, 320)
+				end
+			end
+			place("CityKit", "Traffic_KeiVan_V2", CFrame.new(x + 6, y, z + d - 7) * CFrame.Angles(0, math.pi / 2, 0), 700)
+			place("CityKit", "Street_Bench_Wood", CFrame.new(x + w - 14, y, z - d + 4) * HOUSE, 350)
+			place("KitaKit", "Kita_LanternPost", CFrame.new(x + w - 22, y, z - d + 4) * HOUSE, 600)
+			glow(V3(x + w - 22, y + 8, z - d + 5), 34, 0.6)
+		end
+		do -- on the lake's wall: a small square and a jetty with two rowing boats
+			local x, z, w, d, y = table.unpack(D.terraces[1])
+			far(part("Paving", V3(w * 2 - 4, 1.2, d * 2 - 4), CFrame.new(x, y - 0.3, z), rgb(118, 120, 108), M.Cobblestone, nil, things), 900)
+			local hit = workspace:Raycast(V3(x, y + 40, z - 70), V3(0, -100, 0), ray)
+			if hit and hit.Material == M.Water then
+				local wet = hit.Position.Y
+				local top, a, b = wet + 1.9, z - d, z - 72
+				local first = CFrame.lookAt(V3(x, y + 0.2, z - d + 3), V3(x, top, a - 7))
+				local len = (V3(x, top, a - 7) - first.Position).Magnitude
+				far(part("JettyRamp", V3(7, 0.6, len + 0.6), first * CFrame.new(0, -0.3, -len / 2), WOOD, M.WoodPlanks, { CastShadow = true }, things), 900)
+				far(part("Jetty", V3(7, 0.6, a - 7 - b), CFrame.new(x, top - 0.3, (a - 7 + b) / 2), WOOD, M.WoodPlanks, { CastShadow = true }, things), 900)
+				far(part("Jetty", V3(22, 0.6, 7), CFrame.new(x, top - 0.3, b - 3.5), WOOD, M.WoodPlanks, { CastShadow = true }, things), 900)
+				for q = a - 10, b, -10 do
+					for _, s in { -3.4, 3.4 } do
+						local foot = math.max((bed(x + s, q) or wet - 12) - 1.5, wet - 30)
+						log(V3(x + s, foot, q), V3(x + s, top + 1.6, q), 0.9, rgb(84, 64, 46), things, 600)
+					end
+				end
+				place("KitaKit", "Kita_LanternPost", CFrame.new(x + 8, top, b - 4), 800)
+				glow(V3(x + 8, top + 7, b - 4), 34, 0.6)
+				for _, q in { { 9, b + 14, 8 }, { -9, b + 24, 172 } } do
+					local cf = CFrame.new(x + q[1], wet - 0.15, q[2]) * CFrame.Angles(0, math.rad(q[3]), 0)
+					local boat = place("ForestKit", "Rowing_Boat", cf, 800)
+					if boat then
+						boat:SetAttribute("Rest", cf) -- rocks on the water: LakeLife
+						CS:AddTag(boat, "LakeBoat")
+					end
+				end
+			else
+				missing["water at the jetty"] = 1
+			end
+			for _, s in { -1, 1 } do
+				place("CityKit", "Street_Bench_Wood", CFrame.new(x + s * 14, y + 0.3, z - d + 5), 350)
+				place("KitaKit", "Kita_LanternPost", CFrame.new(x + s * 20, y + 0.3, z - 2), 600)
+			end
+			glow(V3(x, y + 9, z), 40, 0.6)
+		end
+		do -- the old fire tower over the Skyline: 93 high, stairs to the top, wide view
+			local x, z, _, _, y = table.unpack(D.terraces[2])
+			local cf = CFrame.new(x, y + 0.3, z)
+			part("Paving", V3(31, 2, 31), CFrame.new(x, y - 0.7, z), rgb(118, 120, 108), M.Cobblestone, nil, things)
+			local m = place("KitaKit", "Kita_FireTower", cf, 3200)
+			if m and m:FindFirstChild("Body") then -- invisible boxes instead of the body, as in BuildKita: else the hatch is shut. In metres
+				m.Body.CanCollide, m.Body.CanQuery = false, false
+				local function block(x0, x1, y0, y1, z0, z1)
+					part("TowerBlock", V3(x1 - x0, y1 - y0, z1 - z0) / 0.28, cf * CFrame.new(V3(x0 + x1, y0 + y1, z0 + z1) / 0.56), STONE, M.SmoothPlastic, { Transparency = 1, CanQuery = false }, m)
+				end
+				block(-3.4, 3.4, 19.4, 19.6, -3.4, 1.84)
+				block(1, 3.4, 19.4, 19.6, 1.84, 3.4)
+				block(-3.4, -1.6, 19.4, 19.6, 1.84, 3.4)
+				block(-1.6, 1, 19.4, 19.6, 3.26, 3.4)
+				block(-1.75, 1.75, 19.6, 23, -1.75, 1.75)
+				block(1, 1.08, 19.6, 20.7, 1.8, 3.4)
+				for _, u in { -3.35, 3.25 } do
+					block(-3.4, 3.4, 19.6, 20.72, u, u + 0.1)
+					block(u, u + 0.1, 19.6, 20.72, -3.4, 3.4)
+				end
+				for _, u in { -1, 1 } do
+					for _, v in { -1, 1 } do
+						local a, b = cf * (V3(u * 3.18, 0, v * 3.18) / 0.28), cf * (V3(u * 2.4, 19.4, v * 2.4) / 0.28)
+						part("TowerBlock", V3(1.3, 1.3, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), STONE, M.SmoothPlastic, { Transparency = 1, CanQuery = false }, m)
+					end
+				end
+			end
+			glow(V3(x, y + 74, z), 50, 0.7)
+			glow(V3(x, y + 9, z + 12), 34, 0.5)
+		end
+		do -- paddock inside the ridge circuit: three open tents, tyres, bays, food truck
+			local x, z, w, d, y = room(B.paddock)
+			for k, c in { rgb(150, 58, 46), rgb(62, 84, 104), rgb(158, 122, 62) } do
+				local t = CFrame.new(x - 32 + (k - 1) * 17, y, z - d + 9)
+				for _, sx in { -1, 1 } do
+					for _, sz in { -1, 1 } do
+						far(part("TentPole", V3(0.4, 8.4, 0.4), t * CFrame.new(sx * 7, 4.2, sz * 6), rgb(176, 178, 176), M.Metal, nil, things), 420)
+					end
+					far(part("PitTent", V3(7.9, 0.25, 13.2), t * CFrame.new(sx * 3.65, 9.7, 0) * CFrame.Angles(0, 0, -sx * 0.32), c, M.Fabric, { CastShadow = true, CanCollide = false }, things), 800)
+				end
+				far(part("PitBench", V3(8, 3, 2.2), t * CFrame.new(0, 1.5, -5), rgb(92, 70, 50), M.WoodPlanks, nil, things), 350)
+				far(part("ToolBox", V3(2.6, 1.6, 1.5), t * CFrame.new(-2, 3.8, -5), c:Lerp(BLACK, 0.2), M.Metal, nil, things), 260)
+				for r = 0, 2 do
+					far(part("Tyre", V3(1, 2.8, 2.8), t * CFrame.new(5.4, 0.5 + r, -4.6) * LAY, rgb(34, 34, 36), M.Rubber, { Shape = Enum.PartType.Cylinder }, things), 300)
+				end
+				far(part("BayLine", V3(0.5, 0.1, 13), t * CFrame.new(-8.4, 0.05, 1), rgb(214, 208, 196), M.SmoothPlastic, GHOST, things), 450)
+			end
+			place("NishiKit", "Nishi_FoodTruck", CFrame.new(x + w - 15, y, z - d + 6) * HOUSE, 900)
+			place("NishiKit", "Nishi_StartLights", CFrame.new(x + w - 3, y, z + d - 4), 500)
+			for k = 0, 2 do
+				place("CityKit", "Race_TyreWall", CFrame.new(x + w - 2, y, z - 8 + k * 8.6) * CFrame.Angles(0, math.pi / 2, 0), 600)
+			end
+			place("CityKit", "Kiri_ParkingLamp", CFrame.new(x - w + 3, y, z + 2) * CFrame.Angles(0, -math.pi / 2, 0), 700, nil, true)
+			glow(V3(x - w + 6, y + 16, z + 2), 50, 0.7)
+			glow(V3(x + 4, y + 8, z - d + 8), 34, 0.6)
+		end
+		do -- rest stop on the highest point of the pass: tea house, drinks, bays, benches with a view over the bamboo. The ground follows the road (4 %)
+			local x, z, w, d = room(B.rest)
+			local south = B.rest[4]
+			local function at(px, pz)
+				return level(px, pz, B.rest[5])
+			end
+			local tx, tz = x + w - 23, south - 17
+			local ty = math.max(at(tx - 19, tz), at(tx + 19, tz))
+			part("Paving", V3(44, 4, 31), CFrame.new(tx, ty - 1.9, tz), rgb(118, 120, 108), M.Cobblestone, nil, things)
+			place("KitaKit", "Kita_TeaHouse", CFrame.new(tx, ty + 0.1, tz), 1100)
+			glow(V3(tx, ty + 8, tz - 18), 36, 0.6)
+			for k = 0, 1 do
+				local px = tx - 25 - k * 4.5
+				place("KiriKit", "Kiri_VendingMachine", CFrame.new(px, at(px, south - 4), south - 4), 450)
+			end
+			for k = 0, 1 do
+				local px = x - w + 10 + k * 13
+				place("CityKit", "Street_Bench_Wood", CFrame.new(px, at(px, south - 4), south - 4) * HOUSE, 400)
+			end
+			place("CityKit", "Cart_Soba", CFrame.new(x - w + 9, at(x - w + 9, z), z) * CFrame.Angles(0, -math.pi / 2, 0), 600)
+			for k = 0, 4 do
+				local px, pz = x - 26 + k * 10, B.rest[2] + 20
+				far(part("BayLine", V3(0.5, 0.1, 13), CFrame.new(px, at(px, pz) + 0.05, pz), rgb(214, 208, 196), M.SmoothPlastic, GHOST, things), 450)
+			end
+			place("KitaKit", "Kita_LanternPost", CFrame.new(x - w + 5, at(x - w + 5, south - 6), south - 6), 600)
+			glow(V3(x - w + 12, at(x - w + 12, south - 8) + 9, south - 8), 36, 0.6)
 		end
 	end,
 }
@@ -892,6 +1076,38 @@ local function overRoad(x, y, z, kind, size) -- which way the tree has to move, 
 	return away
 end
 local moved, hanging = 0, 0
+-- trees of a part built before that stand on or close to the new lanes: tree and card go to the Removed folder (a rerun brings them back first)
+local cleared = 0
+for _, name in { "MountainW", "MountainM", "MountainE" } do
+	local other = name ~= ROOT and city:FindFirstChild(name)
+	if other then
+		local gone_ = {}
+		for _, m in CS:GetTagged("TreeSwap") do
+			local f = m:IsDescendantOf(other) and m:GetAttribute("Foot")
+			if f and inBox(f) then
+				for a = 0, 8 do
+					if tar(f.X + (if a > 0 then math.cos(a * math.pi / 4) * 12 else 0), f.Z + (if a > 0 then math.sin(a * math.pi / 4) * 12 else 0)) then
+						gone_[tostring(f)] = true
+						table.insert(gone_, m)
+						break
+					end
+				end
+			end
+		end
+		local far_ = other:FindFirstChild("FarTrees")
+		for _, p in if far_ and #gone_ > 0 then far_:GetChildren() else {} do
+			if gone_[tostring(p:GetAttribute("Foot"))] then
+				table.insert(gone_, p)
+			end
+		end
+		for _, m in gone_ do
+			local h = Instance.new("ObjectValue")
+			h.Name, h.Value, h.Parent = "Home", m.Parent, m
+			m.Parent = removed
+			cleared += 1
+		end
+	end
+end
 local LEAVE = { ["-1662,-4071"] = true, ["-2305,-3025"] = true, ["-1690,-3116"] = true, ["-1969,-4732"] = true } -- measured after the build: a branch over a road, or a root in the air
 for i, t in if PLANTS then B.trees else {} do
 	local x, z = t[1], t[2]
@@ -1013,7 +1229,7 @@ end
 for n, k in missing do
 	table.insert(miss, n .. " x" .. k)
 end
-local msg = ("BuildMountain %s: %d triangles, %d pieces of road; mouths: %d corners on old roads (without a road: %d %s), at most %.2f off the plan; %d old rails opened; ground: %d columns moved, %.1f up, %.1f down, %d with a new floor; %d pieces of fence, %d of stone wall, %d drifts of needles; %d steps; %d of %d lanterns, %d rocks, %d trunks, %d bushes; trees: %d of %d (%d in the first rows), %d too steep or wet, %d moved away from a road, %d left out over a road, %d where something stands: %s; in the way on the lanes: %s; missing: %s"):format(
-	PART, #D.tri, #TAR, #seam, #noRoad, table.concat(noRoad, " ", 1, math.min(#noRoad, 12)), worst, cutRails, shaped, most[1], most[2], floored, fences, walls, drifts, steps, lamps, #B.lamp, rocks, trunks, bushes, count, #B.trees, firsts, steep, moved, hanging, #blocked, table.concat(blocked, " ", 1, math.min(#blocked, 15)), if #list > 0 then table.concat(list, ", ", 1, math.min(#list, 15)) else "nothing", if #miss > 0 then table.concat(miss, ", ") else "none")
+local msg = ("BuildMountain %s: %d triangles, %d pieces of road; mouths: %d corners on old roads (without a road: %d %s), at most %.2f off the plan; %d old rails opened; ground: %d columns moved, %.1f up, %.1f down, %d with a new floor; %d pieces of fence, %d of stone wall, %d drifts of needles; %d steps; %d of %d lanterns, %d rocks, %d trunks, %d bushes; trees: %d of %d (%d in the first rows), %d too steep or wet, %d moved away from a road, %d left out over a road, %d where something stands: %s; %d trees and cards of older parts cleared from the new lanes; in the way on the lanes: %s; missing: %s"):format(
+	PART, #D.tri, #TAR, #seam, #noRoad, table.concat(noRoad, " ", 1, math.min(#noRoad, 12)), worst, cutRails, shaped, most[1], most[2], floored, fences, walls, drifts, steps, lamps, #B.lamp, rocks, trunks, bushes, count, #B.trees, firsts, steep, moved, hanging, #blocked, table.concat(blocked, " ", 1, math.min(#blocked, 15)), cleared, if #list > 0 then table.concat(list, ", ", 1, math.min(#list, 15)) else "nothing", if #miss > 0 then table.concat(miss, ", ") else "none")
 print(msg)
 return msg
