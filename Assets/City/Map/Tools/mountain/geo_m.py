@@ -13,7 +13,7 @@ ROAD_Y=lambda x:float(ROADY('kagero_pass',x,-3150))
 def pad(x,z,hw,hd,names):                      # a level place beside a lane, joined to it by a short piece of lane
     B=box(x-hw,z-hd,x+hw,z+hd);k=min((k for k in LN if k[3] in names),key=lambda k:LN[k][0].distance(B));l,w,q=LN[k];p=l.interpolate(l.project(Point(x,z)));y=float(q[int(np.argmin(np.hypot(q[:,0]-p.x,q[:,2]-p.y))),1]);print('pad',k,round(y,1),'ground',[R1(gy(x+a*hw,z+b*hd)) for a in(-1,0,1) for b in(-1,1)])
     return B,LineString([(p.x,p.y),(x,z)]).buffer(17),(lambda a,b_,y=y:y),y
-CAB,PDK=pad(-776,-3420,48,30,'l'),pad(54,-3536,46,24,'r')
+CAB,PDK=pad(-776,-3420,48,30,'l'),pad(54,-3543,46,31,'r')
 RX=228;q_=RDX['kagero_pass'][0].interpolate(RDX['kagero_pass'][0].project(Point(RX,-3150)));REST=box(RX-50,q_.y+20,RX+50,q_.y+32+48);print('rest',REST.bounds,ROAD_Y(RX-50),ROAD_Y(RX),ROAD_Y(RX+50))
 PADS=[(CAB[0],CAB[2]),(PDK[0],PDK[2]),(REST,lambda x,z:ROAD_Y(x))]
 U=unary_union([l.buffer(w/2) for l,w,_ in LN.values()]+[g_.buffer(-6).buffer(6) for g_ in(CAB[0],PDK[0],REST.difference(E))]+[CAB[1],PDK[1]])
@@ -48,6 +48,7 @@ def ring(c):
     # long steps on straight pieces, short ones in bends
     while t<n-3:
         P.append(l.interpolate(t).coords[0]);st=12
+        if REST.buffer(6).distance(l.interpolate(t))<1: t+=4;continue # close to the old road's edge, no slivers of it
         for s_ in(12,9,6,4):
             m=LineString([l.interpolate(t),l.interpolate(min(t+s_,n))]);st=s_
             if l.interpolate(min(t+s_/2,n)).distance(m)<.35: break

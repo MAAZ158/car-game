@@ -1,63 +1,67 @@
-# NEXT: Mountain forests, part 2: the middle, all in one go. About 80 minutes
+# NEXT: Mountain forests, part 3: the east, the last one. With corrections to the middle. About 110 minutes
 
-Written by the owner's map Claude, 31 Dec 2026. The west is superb, thank you; all your corrections are kept. Pictures: `Assets/Previews/2026-12-31_mountain-middle-plan/`. No stop in between, one report at the end.
-
-**Start only when the car test (driving-16) is finished and the place is saved.**
+Written by the owner's map Claude, 1 Jan 2027. The middle is lovely, thank you; your five corrections are kept in `BuildMountain`. Pictures: `Assets/Previews/2026-12-31_mountain-east-plan/`. No stop in between, one report at the end.
 
 ## The owner's ten points come first (`Docs/REALISM.md`)
 **The report answers each one with yes or no, a number or a picture.**
 
 | # | Point | Here | How you check it |
 |---|---|---|---|
-| 1 | Instancing | No new tree model: the 18 of the west again | New MeshIds: only those of house, tower, carts, boat |
-| 2 | PBR materials | Bark, stone, log walls | Close-up of a cabin wall |
-| 3 | Weathering | Mossy roofs, needles, fallen trunks, bare rock on the lake's wall | Cabins by day |
+| 1 | Instancing | No new tree model, all from the kits | New MeshIds in the city: 0 |
+| 2 | PBR materials | Bark, rock, snow, rubble stone | Close-up of a pool's rim |
+| 3 | Weathering | Mossy bases under tall stairs, moss on the front of the cabin roofs, snow above the car park with bare rock where it is steep | The middle's lake stair by day, the summit |
 | 4 | Ambient occlusion | Contact shadows under the first rows | Foot of a cedar |
-| 5 | Water refraction | The lake stays as it is | From the jetty down into the water |
-| 6 | Caustics | `LakeLife` by itself | Bed beside the jetty; say honestly if it is too deep |
-| 7 | Subsurface scattering | As in the west, now without white leaves (step 1) | Needles towards a low sun, level 21 |
-| 8 | Wind | Mountain crowns move almost three times as far (`LakeLife`); boats rock | Two pictures of a near crown 2 s apart |
-| 9 | Volumetric light | Shafts between the trunks, mist, chimney smoke | Lane towards the sun |
-| 10 | Global illumination | Lit cabin windows, stronger camp fire, tower lamp | Cabins and the west's camp at night |
+| 5 | Water refraction | Hot pools with a surface of glass | Down into a pool |
+| 6 | Caustics | None here: the pools are parts, not terrain water | Say no |
+| 7 | Subsurface scattering | As in the middle | Needles towards a low sun |
+| 8 | Wind | As in the middle; steam and smoke drift | One picture of the steam |
+| 9 | Volumetric light | Shafts, mist, steam over the pools | Pools towards a low sun |
+| 10 | Global illumination | Lit pools, hut, fire, shrine at the top | Pools and summit at night |
 
 ## Rules
-Only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; branch `map-v2`, pull first; `src/` untouched; don't publish before the iPad test. **Never at the same time as a car task, and don't serve `map-v2` with Rojo.** `TestSave` off while building. Backup: `<date>_MountainM_before.rbxm` (`City` and `MountainKit`). Never delete `MountainM_Terrain_before`, `MountainM_Removed`, or those of the west.
+Only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; branch `map-v2`, pull first; `src/` untouched; don't publish before the iPad test. **Never at the same time as a car task, and don't serve `map-v2` with Rojo.** The place must be saved from last time; `TestSave` off while building. Backup: `<date>_MountainE_before.rbxm` (`City` and `MountainKit`). Never delete any `Mountain*_Terrain_before` or `Mountain*_Removed`.
 
-## 1. Corrections to the west (`Tools/PolishMountain.luau`)
-1. Upload two pictures from branch `props` (fetch first), same account as the other map uploads: `Assets/Props/Forest_Far/Export/Forest_Far_B.png` and `Matt.png`. Ids into the top of `PolishMountain.luau`; the first one also as `FAR_PICTURE` in `ImportMountainKit.luau`.
-2. Run it. It gives kit and west the lighter far picture, matt leaves, slightly darker broadleaf crowns, a stronger camp fire, and moves two trees away that hide the shrine (to `MountainW_Removed`, not deleted).
-3. **Look before you go on:** trees and cards side by side (numbers as last time: 57/86/64 against 37/59/56), and leaves towards a low sun at level 21. Is it worse with `Matt.png`? Set `MATT_ON = {}` and run again, the old pictures come back.
-4. New text for `LakeLife` in `ReplicatedStorage.MapV2Client`. `FarHide`, `TreeSwap` and `ForestLight` stay as they are.
+## 1. Lighter far trees
+Upload `Assets/Props/Forest_Far/Export/Forest_Far_C.png` from branch `props` (fetch first), same account as before. Its conifers are about 1.5 times as bright as in B. The id into `FAR_PICTURE` in `PolishMountain.luau` and `ImportMountainKit.luau`. Run `PolishMountain`: kit and west get it. Measure trees against cards as last time (72/92/55 and 45/61/44).
 
-## 2. Build
-1. As text into `ServerStorage.MapV2Data`: `Data/mountain_m1.json` as StringValue **`MountainM1`**, `mountain_m2.json` as **`MountainM2`**, `mountain_m3.json` as **`MountainM3`** (141,000 to 175,000 characters).
-2. **First with `PLANTS = false`** in `BuildMountain.luau` (`PART = "M"` is set): roads, ground, places. Checks 1 to 3. Then `PLANTS = true` and run again.
+## 2. The middle once more
+1. New texts in `MapV2Data`: `mountain_m1.json`, `_m2`, `_m3` over `MountainM1` to `3`.
+2. `BuildMountain.luau` with `PART = "M"`. **Before the east: once the east stands, a rerun of the middle would bring back old ground at the border.**
 
-**What it makes:** about 12,500 studs of lanes, 28 wide:
-- **Lake web** below the mountain lake: five mouths (four on Kagero Pass, one on K4).
-- **Pass web** above the bamboo forest: five mouths (four on Kagero Pass, one on Market St).
-- **Short cuts** between the Skyline and K2: three mouths.
-- **Way into the ridge circuit's bowl:** two mouths on the circuit's inner side.
+What is new: the lane at the hairpin (-1418, -3244) climbs more evenly, paddock 14 deeper, finer edge at the rest stop against the slivers, moss on the cabin roofs, and tall stairs are now slabs on a mossy base of rubble with hand rails (it looked like a grey wall). The trees are the same as built, less five at the paddock.
+Dry run: 88 corners on old roads (2 without), at most 0.34 off, 3,554 of 3,588 trees.
 
-**Places:** two log cabins (-776, -3420); from there a stone stair of 80 up the lake's wall to a small square with jetty and two boats (-915, -3503); fire tower over the Skyline with a stair from the road (542, -4180); paddock in the bowl (54, -3536); rest stop with tea house on the top of the pass (228, -3120). The bare patch you saw near (-1700, -3450) was the border between both parts (x -1500 to -1350): it has trees now. About 100 more stand on the meadow south of Shrine Road's end.
+## 3. The east
+1. Texts: `mountain_e1.json` to **`_e4.json`** as `MountainE1` to **`MountainE4`** (four this time; 72,000 to 169,000 characters).
+2. `PART = "E"`.
 
-My dry run: 2,603 triangles of road, 70 corners on old roads (2 without: (-1447, -3216) and (-1192, -3105)), at most 0.34 off the plan, 40 rails opened, 103,000 columns moved (26 up, 19 down), 1,769 pieces of fence, 277 of stone wall, 120 steps, 118 lanterns, 3,565 of 3,597 trees (1,177 in the first rows; the data has 3,593 now, I moved a few afterwards), nothing in the way. Twice the same result. My test has no water, so **the jetty is untested**. The trees of the west on the new lanes were not in it either; they go to `MountainM_Removed`.
+**What it makes:** about 15,400 studs of lanes, 28 wide:
+- **Plateau web** north of the Skyline: six mouths (four on the Skyline, two on the way to the summit).
+- **Web between K2 and K1:** five mouths (three on K2, one on K1, one on Kagero Pass). It reaches a little into the middle's box; trees of the middle on the new lanes go to `MountainE_Removed`.
+- **Slope lane** from K1's hairpin to the hill climb: two mouths.
 
-**Look at the report first.** More than 5 corners without a road, more than 2 off the plan, something "in the way on the lanes", anything "missing", or fewer than 3,400 trees: don't delete anything old, tell me.
+**Places:** camp with hut, fire and three tents (2104, -4472); hot spring (3164, -3300), hut and bays above, a stair down to three pools with steam (3166, -3224); summit of Mount Hakuren (3440, -4430), 916 high, with red gate, small shrine and telescopes; from the summit car park (3420, -3946) a stair of about 180 steps goes up through the snow.
+
+My dry run, twice the same: 3,192 triangles, 52 corners on old roads (7 without, all in bends, where my test's roads are only straight pieces), at most 0.34 off, 32 rails opened, 124,000 columns moved (24 up, 22 down), 2,239 pieces of fence, 305 of stone wall, 212 steps, 139 lanterns, 4,125 of 4,154 trees (1,488 in the first rows), nothing in the way, nothing missing. Not in my test: the clearing of the middle's trees, how the snow looks, the steam.
+
+**Look at both reports first.** More than 10 corners without a road, more than 2 off the plan, something "in the way on the lanes", anything "missing", or fewer than 3,900 trees in the east: don't delete anything old, tell me.
 
 ## Checks (only these)
-1. **Drive without trees at 40:** every lane once. Jolt below 1.5, no gap, no ground through the surface (I saw a hint of it at (-1425, -3199)). Steepest (14 to 15 %): (-1434, -3228), (-829, -3020), (-117, -3470): up from standing, down at 40.
-2. **All 15 mouths and the rest stop at 30,** in and out. No old rail left in the way.
-3. **Walls:** the car can't leave a lane; the edge of the paddock towards the bowl and the high bank under its eastern lane above all. Can you turn round at the cabins and in the paddock?
-4. **Ridge circuit race and Kagero Pass race:** the walls open only at the mouths, nothing new stands on them, checkpoints work.
-5. **Trees:** none lower than 14 over a road, none on one, no roots in the air. None left of the west on the new lanes near (-1430, -3230).
-6. **On foot:** the long stair at the cabins (smooth all the way, no step under the rock at its upper end?), jetty and boats at the right height over the water, stair and climb to the top of the fire tower.
-7. **Places, day and night:** cabins (roof closed, porch free, smoke), jetty, tower, paddock, rest stop. Honest words. If a house floats or stands in the ground, correct it in the script.
-8. **From far away:** the slopes from the Kumo Bridge, from the fire tower and from the bamboo forest. Bare patches?
-9. **Bamboo forest's north edge** (z -2690): no pines in the bamboo, no step in the ground. Mini map shows the lanes.
-10. **Frame rate, Studio in front, level 21 and 3:** cabins, pass web (300, -2900), Skyline (500, -3960) to the south, and once more the west's plateau (-1900, -4300). Both parts together have about 7,100 cards. Below 45 at level 3: first `CARDS_TO` 3200 -> 2400, then `CARD_AT` 240 -> 180, in both parts.
+**Middle:** hairpin (-1418, -3244) at 40, jolt below 1.5? Turn round in the paddock in one loop? Rest stop without slivers? Lake stair by day, picture. The two mouths and the lane next to each of these places.
+
+**East:**
+1. **Drive at 40:** every lane once. Jolt below 1.5, no gap, no ground through the surface (a hint of it at (1622, -4096)). Steepest: 13 %, less in tight bends.
+2. **All 13 mouths at 30,** in and out. No old rail left in the way.
+3. **Walls:** the car can't leave a lane, above all at the hot spring's yard (steep drop to the south) and on the slope lane. Can you turn round at the camp and at the hot spring?
+4. **On foot:** down to the pools, into each pool and out again; the whole way to the summit and back, no step too high, no step under rock or snow. The bollards at the car park keep cars out.
+5. **Trees:** none lower than 14 over a road, none on one, no roots in the air, none on the white part of the mountain.
+6. **Places, day and night:** camp, hot spring, summit, car park terrace. Honest words. If something floats or stands in the ground, correct it in the script.
+7. **From far away:** Mount Hakuren from the city and from the Skyline: does the snow look natural, or like a cap with a hard edge? The seam between middle and east at x 1560: bare strip, step in the ground?
+8. **Mini map** shows the lanes.
+9. **What costs the frame time?** Not the cards, as you found. Same spot in the plateau web (2300, -4270), level 3, Studio in front, one after the other, each time switched off only in the playtest and back on: (a) all tree models `Near`, (b) `Far`, (c) fences and rails (`Sides`), (d) `LeafDrift`, `Litter`, `ContactShadow`, (e) all `PostLight`, (f) `LightShafts` and `ForestPetals`, (g) `Lighting.GlobalShadows`. One table. Change nothing yet, unless one thing alone gives more than 5 frames: then tell me.
+10. **Frame rate** level 21 and 3: camp, hot spring, summit looking south over the map, and the west's plateau (-1900, -4300) once more.
 11. If you correct something, correct it in the script and tell me what.
 
 ## Finish
-The owner's friend saves. Then the **iPad test**: `TestSave = true` in the open place only, check `DataService.TestSave` in a playtest, publish only CarGame_MapV2, close old servers; pass web, lake web with cabins and jetty, fire tower, paddock, rest stop, the west's shrine and camp, once by day and once by night. Afterwards `TestSave` off, save, don't publish. If somebody sees his own money or cars: stop.
-Pictures in `Assets/Previews/<date>_mountain-middle/`. Log, one line in `MAP_WORKFLOW.md`, commit, push. Report with the table of the ten points.
+The owner's friend saves. Then the **iPad test**: `TestSave = true` in the open place only, check `DataService.TestSave` in a playtest, publish only CarGame_MapV2, close old servers; plateau web, camp, hot spring, the whole stair to the summit, looking down from the top, then once across all three parts on the Skyline; day and night. Afterwards `TestSave` off, save, don't publish. If somebody sees his own money or cars: stop.
+Pictures in `Assets/Previews/<date>_mountain-east/`. Log, one line in `MAP_WORKFLOW.md`, commit, push. Report with the table of the ten points.

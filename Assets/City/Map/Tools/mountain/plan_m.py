@@ -54,7 +54,9 @@ def tie():
 from scipy.spatial import cKDTree
 lid=np.concatenate([[k]*len(i) for k,i in enumerate(seg)]);pr=[(a,b) for a,b in cKDTree(pts).query_pairs(34) if lid[a]!=lid[b]]
 pa=np.array([p[0] for p in pr]);pb=np.array([p[1] for p in pr]);pl=np.maximum(np.hypot(*(pts[pa]-pts[pb]).T)*.8,2)
-Ea,Eb,El=np.r_[ea,pa],np.r_[eb,pb],np.r_[el,pl];cnt=np.zeros(len(h));np.add.at(cnt,Ea,1);np.add.at(cnt,Eb,1);wa,wb=.9/np.maximum(2,cnt[Ea]),.9/np.maximum(2,cnt[Eb])
+Ea,Eb,El=np.r_[ea,pa],np.r_[eb,pb],np.r_[el,pl];
+GRA=np.full(len(Ea),GR);GRA[:len(ea)][np.isin(lid[ea],[k for k,(i,w,L) in enumerate(W) if i=='mt_l1'])]=.121;
+cnt=np.zeros(len(h));np.add.at(cnt,Ea,1);np.add.at(cnt,Eb,1);wa,wb=.9/np.maximum(2,cnt[Ea]),.9/np.maximum(2,cnt[Eb])
 EXR=[(LineString([(q[0],q[-1]) for q in r['points']]),r['width'],np.array([[q[0],q[-1],q[1]] for q in r['points']])) for r in R if r['id'] in EXR_IDS]
 def roadh(x,z):
     best=(1e9,0)
@@ -78,7 +80,7 @@ for it in range(26000):
     for _ in range(1 if it<22000 else 1):
         l=np.zeros_like(h);c=np.zeros_like(h);np.add.at(l,ea,h[eb]);np.add.at(l,eb,h[ea]);np.add.at(c,ea,1);np.add.at(c,eb,1);h+=(.5 if it<22000 else .06 if it<24500 else .5)*(l/c-h)*(1 if it<24500 or it%25==0 else 0)
     for _ in range(4):
-        d=h[Eb]-h[Ea];ex=np.sign(d)*np.maximum(abs(d)-GR*El,0);mv=np.zeros_like(h);np.add.at(mv,Ea,ex*wa);np.add.at(mv,Eb,-ex*wb);h+=mv;tie()
+        d=h[Eb]-h[Ea];ex=np.sign(d)*np.maximum(abs(d)-GRA*El,0);mv=np.zeros_like(h);np.add.at(mv,Ea,ex*wa);np.add.at(mv,Eb,-ex*wb);h+=mv;tie()
 out=[]
 for (i,w,L),ids in zip(W,seg):
     q=pts[ids];y=h[ids];s=np.hypot(*np.diff(q,axis=0).T);gr=abs(np.diff(y))/s

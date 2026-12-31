@@ -3,7 +3,7 @@
 -- Run in EDIT mode in CarGame_MapV2 after ImportMountainKit. Made from BuildBamboo.luau with all corrections of the friend's side.
 -- Reads ServerStorage.MapV2Data.MountainW1 / W2 / W3 (Data/mountain_w1.json, _w2, _w3 as text). A rerun replaces City.MountainW.
 -- Before: ServerStorage.MountainW_Terrain_before; a rerun starts from it. Moved originals (rails at the mouths): ServerStorage.MountainW_Removed.
-local PART = "M"
+local PART = "E"
 local ROOT = "Mountain" .. PART
 local LANES = "mountain_lanes_" .. PART:lower()
 assert(game.PlaceId == 101347881120570, "BuildMountain: wrong place, only CarGame_MapV2 (101347881120570)")
@@ -15,6 +15,7 @@ local function read(name)
 	return HS:JSONDecode(assert(store.MapV2Data:FindFirstChild(name), "BuildMountain: MapV2Data." .. name .. " is missing").Value)
 end
 local D, G, B = read(ROOT .. "1"), read(ROOT .. "2"), read(ROOT .. "3")
+D.rails = D.rails or read(ROOT .. "4").rails -- the east is too long for three texts
 local kit = assert(store:FindFirstChild("MountainKit"), "BuildMountain: run ImportMountainKit first")
 local forestKit = assert(store:FindFirstChild("ForestKit"), "BuildMountain: no ForestKit")
 local LITTER = assert(store:FindFirstChild("BambooKit") and store.BambooKit:GetAttribute("LitterPicture"), "BuildMountain: BambooKit has no LitterPicture")
@@ -433,7 +434,8 @@ for _, t in tall do
 			-- the floor: needles and bare earth, moss and grass in the light, a little mud; bare rock where it is too steep for soil
 			local n = math.noise(q[6] / 41, q[7] / 41, 9) + 0.45 * math.noise(q[6] / 9, q[7] / 9, 2)
 			local rock = q[8] < 0.70 + 0.05 * n
-			local face = if rock then (if n > 0 then M.Rock else M.Slate) elseif n > 0.18 then M.LeafyGrass elseif n < -0.45 then M.Mud else M.Ground
+			local snow = PART == "E" and q[3] + 34 * n > 752 and q[8] > 0.55 -- Mount Hakuren: white above the car park, bare rock where it is steep
+			local face = if snow then M.Snow elseif rock then (if n > 0 then M.Rock else M.Slate) elseif n > 0.18 then M.LeafyGrass elseif n < -0.45 then M.Mud else M.Ground
 			for iy = 1, (c - a) // 4 do
 				local y0 = a + (iy - 1) * 4
 				local m = mats[q[1]][iy][q[2]]
@@ -446,7 +448,7 @@ for _, t in tall do
 					elseif m == M.Air or fill - y0 < 8 and GRASS[m] then
 						m = face
 					end
-				elseif m ~= M.Air and GRASS[m] and y0 > fill - 10 then -- only another floor
+				elseif m ~= M.Air and (GRASS[m] or snow) and y0 > fill - 10 then -- only another floor
 					m = face
 				end
 				mats[q[1]][iy][q[2]] = m
@@ -614,8 +616,32 @@ for _, s in B.stairs do
 	for i, q in pts do
 		local depth = math.max(1.4, y[i] - q[3] + 1.6)
 		local k = 126 + i * 7 % 22
-		local at = q[1] + up * (y[i] - depth / 2)
-		far(part("Step", V3(7.4 + i * 5 % 3 * 0.3, depth, 2.75), CFrame.lookAt(at, at + q[2]), rgb(k, k + 2, k - 12), M.Slate, { CastShadow = true }, stairs), 600)
+		local high = depth > 5 -- a tall stair: slabs on a base of old rubble stone with moss, hand rails of round timber
+		local wide, face = 7.4 + i * 5 % 3 * 0.3, CFrame.lookAt(q[1] + up * y[i], q[1] + up * y[i] + q[2])
+		local tone = if s.name == "peak" and y[i] > 770 then rgb(k + 62, k + 68, k + 74) else rgb(k, k + 2, k - 12)
+		local slab = if high then 1.5 else depth
+		far(part("Step", V3(wide, slab, 2.75), face * CFrame.new(0, -slab / 2, 0), tone, M.Slate, { CastShadow = true }, stairs), if s.name == "peak" then 1000 else 600)
+		if high then
+			local h = depth - 1.4
+			local broad = 6.5 + i * 7 % 4 * 0.35
+			far(part("StairBase", V3(broad, h, 2.8), face * CFrame.new(0, -1.4 - h / 2, 0), rgb(104 + i * 11 % 24, 100 + i * 11 % 22, 86 + i * 5 % 14), M.Cobblestone, { CastShadow = true }, stairs), 900)
+			for _, sx in { -1, 1 } do
+				if (i + sx) % 3 == 0 then
+					local m = math.min(h * 0.6, 3 + i * 13 % 7)
+					far(part("Moss", V3(0.35, m, 2.2 + i % 2), face * CFrame.new(sx * (broad / 2 + 0.05), -1.7 - (i * 17 % 10) / 10 * (h - m) - m / 2, 0), rgb(74 + i * 7 % 18, 96 + i * 5 % 16, 50), M.Grass, GHOST, stairs), 420)
+				end
+			end
+		end
+		if (high and i % 4 == 1 or s.name == "peak" and i % 7 == 3) and i < n - 2 and i > 2 then
+			local j = math.min(n, i + (if s.name == "peak" and not high then 7 else 4))
+			for _, sx in { -1, 1 } do
+				local a = (face * CFrame.new(sx * 3.5, 0, 0)).Position
+				local b = (CFrame.lookAt(pts[j][1] + up * y[j], pts[j][1] + up * y[j] + pts[j][2]) * CFrame.new(sx * 3.5, 0, 0)).Position
+				for _, l in { { a - up * 0.6, a + up * 3.4, 0.6 }, { a + up * 3, b + up * 3, if high then 0.45 else 0.22 } } do
+					far(part("StairRail", V3((l[2] - l[1]).Magnitude, l[3], l[3]), CFrame.lookAt((l[1] + l[2]) / 2, l[2], if l[1].X == l[2].X and l[1].Z == l[2].Z then Vector3.xAxis else up) * CFrame.Angles(0, math.pi / 2, 0), CANE, M.Wood, { Shape = Enum.PartType.Cylinder, CanCollide = false, CanQuery = false }, stairs), 420)
+				end
+			end
+		end
 		steps += 1
 	end
 	if s.name == "gates" then
@@ -706,6 +732,86 @@ end
 local function log(a, b, thick, colour, parent, limit)
 	return far(part("Log", V3((b - a).Magnitude, thick, thick), CFrame.lookAt((a + b) / 2, b) * CFrame.Angles(0, math.pi / 2, 0), colour, M.Wood, { Shape = Enum.PartType.Cylinder, CastShadow = true }, parent), limit)
 end
+	local function room(q) -- a level place: middle, half sizes, height
+		local x, z = (q[1] + q[3]) / 2, (q[2] + q[4]) / 2
+		return x, z, (q[3] - q[1]) / 2, (q[4] - q[2]) / 2, level(x, z, q[5])
+	end
+	local WOOD, ROOF = rgb(118, 88, 60), rgb(58, 62, 60)
+	local function cabin(cf, tone) -- log cabin 18 wide, 13 deep, porch towards -Z; walls of round logs, roof of dark shingles, chimney with smoke
+		local wood = WOOD:Lerp(BLACK, tone)
+		part("CabinCore", V3(17, 9.4, 12), cf * CFrame.new(0, 5.2, 1), wood:Lerp(BLACK, 0.25), M.WoodPlanks, { CastShadow = true }, things)
+		far(part("CabinFloor", V3(20, 1, 20), cf * CFrame.new(0, 0.35, -1.5), wood, M.WoodPlanks, nil, things), 700)
+		for k = 0, 7 do
+			local y = 1.4 + k * 1.15
+			for _, q in { { 0, -5.1, 19, 0 }, { 0, 7.1, 19, 0 }, { -8.6, 1, 14, 1 }, { 8.6, 1, 14, 1 } } do
+				if q[2] ~= -5.1 or k > 5 then -- the front stays free for door and window
+					far(part("CabinLog", V3(q[3], 1.15, 1.15), cf * CFrame.new(q[1], y + q[4] * 0.55, q[2]) * CFrame.Angles(0, q[4] * math.pi / 2, 0), wood:Lerp(STONE, k * 5 % 3 * 0.07), M.Wood, { Shape = Enum.PartType.Cylinder, CanCollide = false, CanQuery = false }, things), 420)
+				end
+			end
+		end
+		for _, sx in { -1, 1 } do -- roof over house and porch
+			part("CabinRoof", V3(12.6, 0.8, 21), cf * CFrame.new(sx * 5.1, 12.7, -1.2) * CFrame.Angles(0, 0, -sx * 0.6), ROOF, M.Slate, { CastShadow = true }, things)
+			far(part("CabinMoss", V3(4.6, 0.5, 8), cf * CFrame.new(sx * 7.4, 11.75, -5.5) * CFrame.Angles(0, 0, -sx * 0.6), rgb(86, 108, 56), M.Grass, GHOST, things), 420)
+			far(part("CabinMoss", V3(3, 0.5, 5.4), cf * CFrame.new(sx * 3, 14.75, 4) * CFrame.Angles(0, 0, -sx * 0.6), rgb(78, 100, 54), M.Grass, GHOST, things), 420)
+			log((cf * CFrame.new(sx * 8.6, 0.8, -10.6)).Position, (cf * CFrame.new(sx * 8.6, 10.6, -10.6)).Position, 0.8, wood, things, 500)
+		end
+		for k = 0, 3 do -- gables
+			for _, z in { -5.1, 7.1 } do
+				far(part("CabinGable", V3(15.4 - k * 4.2, 1.5, 0.8), cf * CFrame.new(0, 10.5 + k * 1.4, z), wood, M.WoodPlanks, GHOST, things), 700)
+			end
+		end
+		far(part("CabinDoor", V3(4, 7.4, 0.3), cf * CFrame.new(-4, 4.5, -5.2), rgb(86, 48, 34), M.Wood, nil, things), 400)
+		for _, q in { { 3.4, -5.2, 0 }, { -9.2, 1, 1 }, { 9.2, 1, 1 } } do
+			local w = part("CabinWindow", V3(4.6, 3.4, 0.3), cf * CFrame.new(q[1], 5.6, q[2]) * CFrame.Angles(0, q[3] * math.pi / 2, 0), rgb(214, 158, 92), M.Neon, { CanCollide = false, CanQuery = false }, things)
+			w:SetAttribute("NeonColor", w.Color)
+			CS:AddTag(w, "StreetLight")
+			far(w, 700)
+			for _, d in { V3(0.3, 3.6, 0.5), V3(4.8, 0.3, 0.5) } do
+				far(part("WindowBar", d, w.CFrame, BLACK, M.Wood, GHOST, things), 260)
+			end
+		end
+		part("Chimney", V3(2.6, 9, 2.6), cf * CFrame.new(5.6, 13.4, 5), rgb(112, 108, 102), M.Cobblestone, { CastShadow = true }, things)
+		local pot = part("SmokeSource", V3(1.6, 0.4, 1.6), cf * CFrame.new(5.6, 18, 5), BLACK, M.Slate, GHOST, things)
+		local e = Instance.new("ParticleEmitter")
+		e.Texture, e.Rate, e.Lifetime, e.Speed = "rbxasset://textures/particles/smoke_main.dds", 2, NumberRange.new(4, 6), NumberRange.new(2, 3)
+		e.Size, e.LightInfluence, e.WindAffectsDrag, e.Drag = NumberSequence.new(1.6, 6), 1, true, 0.4
+		e.Transparency, e.Color, e.Parent = NumberSequence.new(0.78, 1), ColorSequence.new(rgb(206, 208, 206)), pot
+		glow((cf * CFrame.new(0, 7.6, -8)).Position, 26, 0.6)
+	end
+local function campfire(f) -- stones, logs to sit on, flame and light
+	for k = 0, 8 do
+		local a = k * math.pi * 2 / 9
+		far(part("FireStone", V3(1.3, 1.1, 1), CFrame.new(f + V3(math.cos(a) * 2.6, 0.4, math.sin(a) * 2.6)) * CFrame.Angles(0, -a, 0.2), rgb(96 + k * 9 % 24, 94, 90), M.Slate, nil, things), 350)
+	end
+	for k = 0, 3 do
+		local a = k * math.pi / 2 + 0.4
+		local out = V3(math.cos(a), 0, math.sin(a))
+		log(f + out * 1.7 + up * 0.3, f - out * 0.2 + up * 2, 0.5, rgb(52, 38, 28), things, 350)
+		if k > 0 then
+			local side_ = V3(-out.Z, 0, out.X)
+			log(f + out * 8.5 - side_ * 4 + up * 0.8, f + out * 8.5 + side_ * 4 + up * 0.8, 1.6, rgb(92, 70, 50), things, 500)
+		end
+	end
+	local flame = part("CampFire", V3(1.6, 1.2, 1.6), CFrame.new(f + up * 0.9), rgb(255, 128, 40), M.Neon, { Transparency = 0.35, CanCollide = false, CanQuery = false }, things)
+	local fire = Instance.new("ParticleEmitter")
+	fire.Texture, fire.Rate, fire.Lifetime, fire.Speed = "rbxasset://textures/particles/fire_main.dds", 16, NumberRange.new(0.6, 1.1), NumberRange.new(3, 5)
+	fire.Size, fire.LightEmission, fire.LightInfluence = NumberSequence.new(2.2, 0.3), 0.8, 0
+	fire.Color = ColorSequence.new(rgb(255, 176, 84), rgb(255, 92, 32))
+	fire.Transparency, fire.SpreadAngle, fire.EmissionDirection, fire.Parent = NumberSequence.new(0.35, 1), Vector2.new(12, 12), Enum.NormalId.Top, flame
+	local light = Instance.new("PointLight")
+	light.Range, light.Brightness, light.Color, light.Shadows, light.Parent = 54, 2.4, rgb(255, 150, 70), false, flame
+end
+local function tent(t, c) -- two slanted cloths over a ridge, open towards -Z
+	for _, s in { -1, 1 } do
+		far(part("Tent", V3(0.25, 8.6, 11), t * CFrame.new(s * 2.7, 3.35, 0) * CFrame.Angles(0, 0, s * 0.68), c, M.Fabric, { CastShadow = true }, things), 700)
+	end
+	log((t * CFrame.new(0, 6.6, -6)).Position, (t * CFrame.new(0, 6.6, 6)).Position, 0.35, BLACK, things, 300)
+	far(part("TentFloor", V3(9.6, 0.15, 10.6), t * CFrame.new(0, 0.1, 0), c:Lerp(BLACK, 0.5), M.Fabric, GHOST, things), 300)
+end
+local function telescope(at, turn)
+	log(at, at + up * 4.2, 0.6, rgb(70, 76, 78), things, 350)
+	far(part("Telescope", V3(2.6, 1.1, 1.1), CFrame.new(at + up * 4.8) * CFrame.Angles(0, turn, 0) * CFrame.Angles(0, 0, 0.12), rgb(92, 104, 104), M.Metal, { Shape = Enum.PartType.Cylinder }, things), 350)
+end
 local PLACES = {
 	W = function()
 		do -- shrine in the cedars: hall at the back, paved court, looks south down the long stair of gates
@@ -794,51 +900,6 @@ local PLACES = {
 		end
 	end,
 	M = function()
-		local function room(q) -- a level place: middle, half sizes, height
-			local x, z = (q[1] + q[3]) / 2, (q[2] + q[4]) / 2
-			return x, z, (q[3] - q[1]) / 2, (q[4] - q[2]) / 2, level(x, z, q[5])
-		end
-		local WOOD, ROOF = rgb(118, 88, 60), rgb(58, 62, 60)
-		local function cabin(cf, tone) -- log cabin 18 wide, 13 deep, porch towards -Z; walls of round logs, roof of dark shingles, chimney with smoke
-			local wood = WOOD:Lerp(BLACK, tone)
-			part("CabinCore", V3(17, 9.4, 12), cf * CFrame.new(0, 5.2, 1), wood:Lerp(BLACK, 0.25), M.WoodPlanks, { CastShadow = true }, things)
-			far(part("CabinFloor", V3(20, 1, 20), cf * CFrame.new(0, 0.35, -1.5), wood, M.WoodPlanks, nil, things), 700)
-			for k = 0, 7 do
-				local y = 1.4 + k * 1.15
-				for _, q in { { 0, -5.1, 19, 0 }, { 0, 7.1, 19, 0 }, { -8.6, 1, 14, 1 }, { 8.6, 1, 14, 1 } } do
-					if q[2] ~= -5.1 or k > 5 then -- the front stays free for door and window
-						far(part("CabinLog", V3(q[3], 1.15, 1.15), cf * CFrame.new(q[1], y + q[4] * 0.55, q[2]) * CFrame.Angles(0, q[4] * math.pi / 2, 0), wood:Lerp(STONE, k * 5 % 3 * 0.07), M.Wood, { Shape = Enum.PartType.Cylinder, CanCollide = false, CanQuery = false }, things), 420)
-					end
-				end
-			end
-			for _, sx in { -1, 1 } do -- roof over house and porch
-				part("CabinRoof", V3(12.6, 0.8, 21), cf * CFrame.new(sx * 5.1, 12.7, -1.2) * CFrame.Angles(0, 0, -sx * 0.6), ROOF, M.Slate, { CastShadow = true }, things)
-				far(part("CabinMoss", V3(5, 0.3, 9), cf * CFrame.new(sx * 6.6, 12.1, 3) * CFrame.Angles(0, 0, -sx * 0.6), MOSS, M.Grass, GHOST, things), 300)
-				log((cf * CFrame.new(sx * 8.6, 0.8, -10.6)).Position, (cf * CFrame.new(sx * 8.6, 10.6, -10.6)).Position, 0.8, wood, things, 500)
-			end
-			for k = 0, 3 do -- gables
-				for _, z in { -5.1, 7.1 } do
-					far(part("CabinGable", V3(15.4 - k * 4.2, 1.5, 0.8), cf * CFrame.new(0, 10.5 + k * 1.4, z), wood, M.WoodPlanks, GHOST, things), 700)
-				end
-			end
-			far(part("CabinDoor", V3(4, 7.4, 0.3), cf * CFrame.new(-4, 4.5, -5.2), rgb(86, 48, 34), M.Wood, nil, things), 400)
-			for _, q in { { 3.4, -5.2, 0 }, { -9.2, 1, 1 }, { 9.2, 1, 1 } } do
-				local w = part("CabinWindow", V3(4.6, 3.4, 0.3), cf * CFrame.new(q[1], 5.6, q[2]) * CFrame.Angles(0, q[3] * math.pi / 2, 0), rgb(214, 158, 92), M.Neon, { CanCollide = false, CanQuery = false }, things)
-				w:SetAttribute("NeonColor", w.Color)
-				CS:AddTag(w, "StreetLight")
-				far(w, 700)
-				for _, d in { V3(0.3, 3.6, 0.5), V3(4.8, 0.3, 0.5) } do
-					far(part("WindowBar", d, w.CFrame, BLACK, M.Wood, GHOST, things), 260)
-				end
-			end
-			part("Chimney", V3(2.6, 9, 2.6), cf * CFrame.new(5.6, 13.4, 5), rgb(112, 108, 102), M.Cobblestone, { CastShadow = true }, things)
-			local pot = part("SmokeSource", V3(1.6, 0.4, 1.6), cf * CFrame.new(5.6, 18, 5), BLACK, M.Slate, GHOST, things)
-			local e = Instance.new("ParticleEmitter")
-			e.Texture, e.Rate, e.Lifetime, e.Speed = "rbxasset://textures/particles/smoke_main.dds", 2, NumberRange.new(4, 6), NumberRange.new(2, 3)
-			e.Size, e.LightInfluence, e.WindAffectsDrag, e.Drag = NumberSequence.new(1.6, 6), 1, true, 0.4
-			e.Transparency, e.Color, e.Parent = NumberSequence.new(0.78, 1), ColorSequence.new(rgb(206, 208, 206)), pot
-			glow((cf * CFrame.new(0, 7.6, -8)).Position, 26, 0.6)
-		end
 		do -- cabins below the lake's wall: two houses, a fire, a pile of wood
 			local x, z, w, d, y = room(B.cabins)
 			cabin(CFrame.new(x - w + 11, y, z - 13) * CFrame.Angles(0, -math.pi / 2, 0), 0.05)
@@ -974,6 +1035,109 @@ local PLACES = {
 			glow(V3(x - w + 12, at(x - w + 12, south - 8) + 9, south - 8), 36, 0.6)
 		end
 	end,
+	E = function()
+		do -- camp on the plateau: hut, three tents round a fire, wood, lanterns; the middle stays free for turning
+			local x, z, w, d, y = room(B.camp)
+			cabin(CFrame.new(x + w - 11, y, z - 14) * CFrame.Angles(0, math.pi / 2, 0), 0.12)
+			campfire(V3(x - w + 15, y, z - 4))
+			for k, c in { rgb(158, 84, 52), rgb(72, 92, 78), rgb(166, 130, 70) } do
+				tent(CFrame.new(x - w + 9 + (k - 1) * 13, y, z - d + 8) * HOUSE, c)
+			end
+			for r = 0, 2 do
+				for k = 0, 3 - r do
+					local q = V3(x + 10 + (k + r / 2) * 1.5, y + 0.75 + r * 1.3, z - d + 2)
+					log(q, q + V3(0, 0, 6), 1.4, WOOD, things, 320)
+				end
+			end
+			strings(V3(x - w + 3, y, z + 9), V3(x - w + 3, y, z - d + 17), 8)
+			place("CityKit", "Traffic_KeiVan_V1", CFrame.new(x + w - 8, y, z + 12), 700)
+		end
+		do -- hot spring. Above: hut, bays, drinks. Below, down a stair: three pools of rock with steam and a wide view
+			local x, z, w, d, y = room(B.spring)
+			cabin(CFrame.new(x + w - 11, y, z + 5) * CFrame.Angles(0, math.pi / 2, 0), 0.3)
+			place("KiriKit", "Kiri_VendingMachine", CFrame.new(x + w - 4, y, z - 11) * CFrame.Angles(0, math.pi / 2, 0), 450)
+			place("CityKit", "Street_Bench_Wood", CFrame.new(x + 8, y, z + d - 4) * HOUSE, 350)
+			place("KitaKit", "Kita_LanternPost", CFrame.new(x - w + 12, y, z + d - 4) * HOUSE, 600)
+			glow(V3(x - w + 12, y + 8, z + d - 5), 34, 0.6)
+			local px, pz, pw, pd, py = table.unpack(D.terraces[1])
+			far(part("Paving", V3(pw * 2 - 3, 1.2, pd * 2 - 3), CFrame.new(px, py - 0.35, pz), rgb(112, 112, 102), M.Slate, nil, things), 900)
+			for k, q in { { -13, 1, 8.5 }, { 6, -2, 6.5 }, { 23, 2, 8 } } do -- { x, z, radius }
+				local c = V3(px + q[1], py + 0.25, pz + q[2])
+				local n = math.floor(q[3] * 2.1)
+				for i = 0, n - 1 do -- the rim: boulders of different size, the front lower so that you can step in
+					local a = i / n * math.pi * 2
+					local size = 2.5 + (i * 7 + k * 3) % 5 * 0.24
+					local low = math.sin(a) > 0.75
+					far(part("PoolStone", V3(size + 0.9, if low then 1.5 else size, size), CFrame.new(c + V3(math.cos(a) * q[3], (if low then 0.5 else size * 0.38), math.sin(a) * q[3])) * CFrame.Angles((i % 3 - 1) * 0.14, -a + math.pi / 2, (i % 2 - 0.5) * 0.24), rgb(92 + i * 11 % 26, 92 + i * 11 % 24, 86 + i * 5 % 16), M.Rock, { CastShadow = true }, things), 700)
+				end
+				far(part("PoolBed", V3(0.3, q[3] * 2, q[3] * 2), CFrame.new(c + up * 0.1) * LAY, rgb(78, 96, 92), M.Pebble, { Shape = Enum.PartType.Cylinder }, things), 500)
+				far(part("HotWater", V3(0.5, q[3] * 2 - 0.6, q[3] * 2 - 0.6), CFrame.new(c + up * 1.15) * LAY, rgb(122, 186, 184), M.Glass, { Shape = Enum.PartType.Cylinder, Transparency = 0.3, CanCollide = false, CanQuery = false }, things), 700)
+				local s = part("SteamSource", V3(q[3], 0.4, q[3]), CFrame.new(c + up * 1.6), STONE, M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false }, things)
+				local e = Instance.new("ParticleEmitter")
+				e.Texture, e.Enabled, e.Rate, e.Lifetime, e.Speed = "rbxasset://textures/particles/smoke_main.dds", false, 5, NumberRange.new(3, 5), NumberRange.new(1, 2.4)
+				e.Size, e.RotSpeed, e.LightInfluence, e.WindAffectsDrag, e.Drag = NumberSequence.new(3, 8), NumberRange.new(-14, 14), 1, true, 0.5
+				e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.25, 0.8), NumberSequenceKeypoint.new(1, 1) })
+				e.Color, e.Parent = ColorSequence.new(rgb(232, 236, 234)), s
+				CS:AddTag(s, "ForestPetals") -- the client switches on only the nearest
+				glow(c + V3(0, 5, -q[3] - 1), 26, 0.6)
+			end
+			for i = 0, 22 do -- a screen of round timber against the slope
+				local sx = px - pw + 3 + i * 3
+				local h = 7 + i * 5 % 3 * 0.5
+				far(part("ScreenPole", V3(h, 0.9, 0.9), CFrame.new(sx, py + h / 2, pz - pd + 1.5) * LAY, CANE:Lerp(WOOD, i * 3 % 4 / 4), M.Wood, { Shape = Enum.PartType.Cylinder, CanQuery = false }, things), 420)
+			end
+			for _, h in { 2, 5.5 } do
+				log(V3(px - pw + 2, py + h, pz - pd + 2.2), V3(px - pw + 70, py + h, pz - pd + 2.2), 0.5, CANE, things, 420)
+			end
+			place("KitaKit", "Kita_LanternPost", CFrame.new(px - pw + 5, py + 0.25, pz + pd - 4) * HOUSE, 700)
+			place("KitaKit", "Kita_LanternPost", CFrame.new(px + pw - 4, py + 0.25, pz - pd + 5) * HOUSE, 700)
+		end
+		do -- the top of Mount Hakuren, 916 high: red gate, small shrine, telescopes. Highest point of the map
+			local x, z, w, d, y = table.unpack(D.terraces[2])
+			far(part("Paving", V3(w * 2 - 3, 1.6, d * 2 - 3), CFrame.new(x, y - 0.5, z), rgb(150, 154, 156), M.Cobblestone, nil, things), 1500)
+			local top = y + 0.3
+			local g = CFrame.new(x - 2, top, z + d - 5) -- the gate, over the stair's upper end
+			for _, sx in { -1, 1 } do
+				far(part("Torii", V3(17, 1.5, 1.5), g * CFrame.new(sx * 7, 8, 0) * LAY, RED, M.Wood, { Shape = Enum.PartType.Cylinder, CastShadow = true }, things), 2600)
+				far(part("ToriiFoot", V3(3, 2.1, 2.1), g * CFrame.new(sx * 7, 1.2, 0) * LAY, BLACK, M.Wood, { Shape = Enum.PartType.Cylinder }, things), 900)
+			end
+			far(part("Torii", V3(17.5, 1.2, 1.1), g * CFrame.new(0, 12.6, 0), RED, M.Wood, nil, things), 2600)
+			far(part("Torii", V3(21, 1.5, 1.6), g * CFrame.new(0, 16, 0), RED, M.Wood, nil, things), 2600)
+			far(part("Torii", V3(22.6, 0.7, 2.3), g * CFrame.new(0, 17.1, 0), BLACK, M.Wood, { CastShadow = true }, things), 2600)
+			far(part("SnowCap", V3(22, 0.4, 2), g * CFrame.new(0, 17.6, 0), rgb(236, 240, 244), M.Snow, GHOST, things), 1200)
+			local h = CFrame.new(x + 2, top, z - d + 7) * HOUSE -- the shrine looks to the gate
+			far(part("ShrineBase", V3(9, 2.4, 7.5), h * CFrame.new(0, 1.2, 0), rgb(126, 128, 126), M.Cobblestone, { CastShadow = true }, things), 900)
+			far(part("ShrineHouse", V3(5.6, 5, 4.4), h * CFrame.new(0, 4.9, 0.4), WOOD, M.WoodPlanks, { CastShadow = true }, things), 900)
+			local door = part("ShrineLight", V3(2.6, 3.4, 0.2), h * CFrame.new(0, 4.6, -1.9), rgb(214, 158, 92), M.Neon, { CanCollide = false, CanQuery = false }, things)
+			door:SetAttribute("NeonColor", door.Color)
+			CS:AddTag(door, "StreetLight")
+			far(door, 1500)
+			for _, sx in { -1, 1 } do
+				far(part("ShrineRoof", V3(5.4, 0.7, 7.6), h * CFrame.new(sx * 2.1, 8.6, 0) * CFrame.Angles(0, 0, -sx * 0.62), ROOF, M.Slate, { CastShadow = true }, things), 900)
+				far(part("SnowCap", V3(4.8, 0.35, 7), h * CFrame.new(sx * 2.25, 9.1, 0) * CFrame.Angles(0, 0, -sx * 0.62), rgb(236, 240, 244), M.Snow, GHOST, things), 900)
+				place("CityKit", "Street_Bench_Wood", CFrame.new(x + sx * 14, top, z - 2) * CFrame.Angles(0, sx * math.pi / 2, 0), 350)
+				telescope(V3(x + sx * 16, top, z + 7), if sx > 0 then 0 else math.pi)
+				place("KitaKit", "Kita_LanternPost", CFrame.new(x + 2 + sx * 8, top, z - d + 5), 900)
+			end
+			glow(V3(x + 2, top + 8, z - d + 1), 48, 0.8)
+			glow(V3(x - 2, top + 10, z + d - 5), 44, 0.7)
+			for i, q in { { 5, 0.9 }, { 4, 1.9 }, { 2.8, 2.8 }, { 1.7, 3.5 } } do -- a heap of stones: the very top
+				far(part("Cairn", V3(1.1, q[1], q[1] * 0.9), CFrame.new(x + 13, top + q[2] - 0.4, z - d + 5) * CFrame.Angles(0, i * 0.9, 0) * LAY, rgb(112 + i * 8, 114 + i * 8, 114 + i * 8), M.Rock, { Shape = Enum.PartType.Cylinder }, things), 600)
+			end
+		end
+		do -- beside the summit car park, at the foot of the stair
+			local x, z, w, d, y = table.unpack(D.terraces[3])
+			far(part("Paving", V3(w * 2 - 3, 1.2, d * 2 - 3), CFrame.new(x, y - 0.35, z), rgb(118, 120, 112), M.Cobblestone, nil, things), 900)
+			y += 0.25
+			place("KiriKit", "Kiri_VendingMachine", CFrame.new(x + 12, y, z - d + 4) * HOUSE, 450)
+			place("KiriKit", "Kiri_VendingMachine", CFrame.new(x + 7.5, y, z - d + 4) * HOUSE, 450)
+			place("CityKit", "Cart_Oden", CFrame.new(x + w - 7, y, z) * CFrame.Angles(0, math.pi / 2, 0), 600)
+			place("CityKit", "Street_Bench_Wood", CFrame.new(x + 1, y, z - d + 4) * HOUSE, 350)
+			place("KitaKit", "Kita_LanternPost", CFrame.new(x - w + 5, y, z + 2), 700)
+			glow(V3(x - w + 5, y + 8, z), 36, 0.6)
+			glow(V3(x + 14, y + 8, z), 36, 0.6)
+		end
+	end,
 }
 PLACES[PART]()
 local lamps = 0
@@ -1094,7 +1258,7 @@ end
 local moved, hanging = 0, 0
 -- trees of a part built before that stand on or close to the new lanes: tree and card go to the Removed folder (a rerun brings them back first)
 local cleared = 0
-for _, name in { "MountainW", "MountainM", "MountainE" } do
+for _, name in { "MountainW", "MountainM", "MountainE" } do -- (the east, once built, must be built again after the middle)
 	local other = name ~= ROOT and city:FindFirstChild(name)
 	if other then
 		local gone_ = {}

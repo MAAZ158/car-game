@@ -22,11 +22,11 @@ local MODELS = { -- id, look of bark and crown
 	Far_Zelkova_V1 = { 96311247284624, "Card" }, -- Forest_Far/Export/Far_Zelkova_V1.fbx
 	Far_Maple_V1 = { 115529333059975, "Card" }, -- Forest_Far/Export/Far_Maple_V1.fbx
 }
-local FAR_PICTURE = 138162277683781 -- Forest_Far/Export/Forest_Far_B.png
+local FAR_PICTURE = 0 -- Forest_Far/Export/Forest_Far_C.png (before: Forest_Far_B 138162277683781)
 for name, d in MODELS do
 	assert(d[1] > 0, "ImportMountainKit: fill in the id of " .. name)
 end
-assert(FAR_PICTURE > 0, "ImportMountainKit: fill in the id of Forest_Far_B.png")
+assert(FAR_PICTURE > 0, "ImportMountainKit: fill in the id of Forest_Far_C.png")
 local store, Assets = game:GetService("ServerStorage"), game:GetService("AssetService")
 local kit = store:FindFirstChild("MountainKit") or Instance.new("Folder")
 kit.Name, kit.Parent = "MountainKit", store

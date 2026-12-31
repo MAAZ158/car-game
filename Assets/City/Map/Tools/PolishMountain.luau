@@ -3,7 +3,7 @@
 -- 1. Cards for the distance get the lighter picture. 2. Leaves, needles and cards get a fully matt roughness picture: no more white against a low sun.
 -- 3. The broadleaf crowns a little darker. 4. A stronger camp fire. 5. Two trees that hide the shrine go to MountainW_Removed.
 assert(game.PlaceId == 101347881120570, "PolishMountain: wrong place, only CarGame_MapV2 (101347881120570)")
-local FAR_PICTURE = 138162277683781 -- Forest_Far/Export/Forest_Far_B.png
+local FAR_PICTURE = 0 -- Forest_Far/Export/Forest_Far_C.png (before: Forest_Far_B 138162277683781)
 local MATT = 121557467423193 -- Forest_Far/Export/Matt.png
 assert(FAR_PICTURE > 0 and MATT > 0, "PolishMountain: fill in the two ids")
 local MATT_ON = { Card = true, FarTree = true, Leaves = true, Needles = true } -- if the picture makes it worse: set this to {} and run again, the old pictures come back
