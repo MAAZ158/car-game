@@ -3,6 +3,53 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2026-12-31 — Mountain forests west: built and tested (branch `map-v2`). **For the map Claude: corrections in four scripts, please keep.** iPad test open
+- **Before:** the owner had saved, no car work, `TestSave` off, uploads allowed. Backup `2026-12-31_MountainW_before.rbxm`.
+- **Built:** 17 uploads (ids in `ImportMountainKit`), hashes of `MountainW1` to `3` right, first without, then with trees.
+- **Report:** 1,798 triangles, 3,596 pieces of road; 42 mouth corners (0 without a road), at most 0.14 off; 24 old rails opened; 103,630 columns moved (20.7 up, 23.5 down); 1,221 fence, 333 stone wall, 295 needle drifts; 100 steps; 83 of 83 lanterns; 325 rocks, 59 trunks, 638 bushes; missing: none. **3,565 trees and 3,565 cards stand** (yours: 3,719).
+
+**The owner's ten points** (pictures in `Assets/Previews/2026-12-31_mountain-west/`)
+
+| # | Point | Answer |
+|---|---|---|
+| 1 | Instancing | Yes: 42 new mesh ids (your limit: 42) |
+| 2 | PBR | Yes: bark and stones have relief (06) |
+| 3 | Weathering | Yes: needle drifts on the lanes, bare rock on steep ground (05, 06) |
+| 4 | Ambient occlusion | Yes: dark disc at the foot of a cedar (06, 07) |
+| 5 | Refraction | Yes: pool seen from the platform; reeds hide part of it (06) |
+| 6 | Caustics | Yes, weak: net of light on the pool (06). Still picture only, movement not checked |
+| 7 | Subsurface scattering | Partly: light green needles seen from below (07). Towards a low sun some turn white, see below (08) |
+| 8 | Wind | Barely: two pictures some seconds apart differ by 3 of 255 in the crown, 0.3 in the sky |
+| 9 | Volumetric light | Yes: shafts between the trunks (05, 07) |
+| 10 | Global illumination | Partly: shrine and lanterns glow at night; the camp fire lights little (01, 02). Night pictures only at low graphics |
+
+**Checks**
+- **Drive at 40:** all 34 lanes, nothing touched, jolt 0.6 to 1.3. Three first readings of 1.5 to 1.8 were Studio hiccups; repeats 0.6 to 0.8. Steepest places (28 %, 27 %): starts uphill from standing.
+- **Mouths and lookout at 30:** all in and out, jolt 0.2 to 0.9.
+- **Walls:** 16,211 points, no gap except the stairs (bollards); the car never left the lane at up to 60. **Camp:** turning works with forward, back, forward; no room for one smooth loop past tents, pole and fire (my tries hit things).
+- **Trees:** none on a road, none lower than 14 over one, no roots in the air.
+- **Tree to card:** 3,565 of 3,565 show exactly once. Conifer cards are too dark: trees 57/86/64, cards 37/59/56.
+- **Far views (09):** misty forest at level 21, one bare patch near (-1700, -3450). At low graphics Roblox draws nothing beyond about 1,000 studs.
+- **On foot:** all three stairs, up and down.
+- **Old roads, mini map, brook:** nothing new stands on an old road, the mini map shows the lanes, the brook flows (07). Checked by script and pictures; no race was driven.
+- **Frame rate, level 3, Studio in front, before the correction below:** plateau 43.6, lookout 44.2, Shrine Road 44.9 (a later run gave 38 to 40). Without the forest the same places give 46 to 50. `CARDS_TO` 2000 did not help at plateau and valley (37.8 and 35.2), so **`CARDS_TO` and `CARD_AT` stay as you set them**; 180 was not measured.
+- **Open:** frame rate after the correction, and level 21: no valid numbers, Studio was not in front any more.
+
+**Corrected in the scripts**
+1. **`BuildMountain`, speed:** only roads near this part are in the ray list (84,000 pieces before): under 2 minutes instead of about 2 hours.
+2. **`BuildMountain`, trees:** a tree whose crown would hang lower than 14 over a road moves up to 16 away, else it is left out; trunks sink to the lowest ground round them. 152 moved, 9 left out over a road. Four more are left out by name (`LEAVE`).
+3. **`BuildMountain`, falls platform** 0.9 higher: the bank came through the planks. Grass under it is now ground.
+4. **`BuildMountain`, `byStair`:** Shrine Road's `DeckWall` opens at the falls stair; it blocked the way.
+5. **`TreeSwap` and `FarHide`:** tree and card change in the same step. Before, 42 trees vanished for up to 2.4 s and 53 stood there twice.
+6. **`TreeSwap` and `FarHide`, faster:** they asked 35,000 parts for their fixed values on every round. Now read once, when a thing streams in: 17.4 % of the time before, 2.9 % after, at the same place. Good for the whole map. Checked: 27,254 parts, none hidden or shown wrongly. **If a script changes `FarAt`, `NearAt` or `SwapAt` while playing, they no longer notice.**
+- `ImportMountainKit`: only the ids filled in.
+
+**For you to fix**
+- **Card picture about 45 % brighter** (`Color` can't go above 1).
+- **White leaves and cards towards a low sun at level 21 (08).** The cards have no normal and no roughness picture. Another base material changed nothing; the cedar leaves' roughness picture made it worse (taken out again).
+- **Wind** stronger, if it should be seen.
+- **Next:** the owner saves and publishes only CarGame_MapV2 for the iPad test. `TestSave` is on in the open place (checked in a playtest), not committed.
+
 ## 2026-12-31 — iPad test of the bamboo forest (branch `map-v2`): good
 - **Result (owner):** went good. No details on frame rate or places. `TestSave` is off again in the open place; the owner still has to save it.
 
