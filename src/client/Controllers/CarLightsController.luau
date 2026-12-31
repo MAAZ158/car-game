@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
+local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
 local Settings = require(script.Parent.Parent.Settings)
 
 local CarLightsController = {}
@@ -116,7 +117,8 @@ local function update(dt: number)
 			end
 			-- Rolling back with the key let go is neutral in A-Chassis, not reverse: the lamps go dark
 			reversing = reversing and pedal
-		elseif occupant and forward > 2 and car.slowing > math.max(BRAKE_ACCEL, speed * 0.2) then
+		elseif occupant and forward > 2 and car.slowing > BRAKE_ACCEL + Config.Handling.Coast + (Config.Handling.CoastSpeed + 0.1) * speed then
+			-- more than letting go of the throttle does: rolling out is no braking
 			car.brakeUntil = now + HOLD
 		end
 		local state = if occupant and now < car.brakeUntil then "brake" elseif reversing then "reverse" else "off"

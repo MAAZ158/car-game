@@ -305,6 +305,10 @@ local function step(dt: number)
 	if keep and grounded and keep > velocity.Magnitude and travel.Magnitude > 1 then
 		accel += travel.Unit * math.min((keep - velocity.Magnitude) / 0.15, push)
 	end
+	-- Throttle let go: roll out like a real car in gear. Not in a drift, its exit or a boost, which keep their speed.
+	if not power and not held and not boosting and not floor and grounded and session.handling.mode == "grip" then
+		accel -= frame.LookVector * HandlingLogic.CoastAccel(hcfg, fwd)
+	end
 	local down, righting = stabilise(frame, velocity, below)
 	session.push.Force = (accel + down) * session.mass
 	session.lastPush = accel.Magnitude

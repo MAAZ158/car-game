@@ -27,6 +27,13 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-31 — The owner's findings: camera, rolling out, paint, headlights (branch `driving-feel`, driving Claude). Compiled, not run in Studio
+- **Showcase camera** swings back round the car to the view from before; driving works at once.
+- **Rolling out:** with the throttle let go the car slows by 14 + 0.16 x speed studs/s². Simulated from 120 studs/s: 4 to 5 s instead of 15 to 39 s (depends on A-Chassis's own drag, not measured). Drift checks (`SimHandling`) all pass.
+- **Paint:** deeper colours on the car (`CarLook.PaintTone`), a little metal in the paint and an uneven gloss (pictures not uploaded yet).
+- **Headlights:** off by default, L / D-pad down / button; new remote `SetHeadlights`, driver only.
+- **Open:** everything in Studio, task `driving-11`.
+
 ## 2026-12-30 — driving-9 round 3 of the car look: the real city at night, Realistic (branch `driving-look-wip`, owner's laptop). 45 minutes, not finished
 - **Where:** Midtown street south of the turnaround pad (car at 16, 22.5, 2635 facing south, street lamps on both sides), night, `LightingStyle` Realistic in the local copy only. Previews in `Assets/Previews/2026-12-30_beauty-city/`.
 - **Black car:** with the same lamps, the test colour (30,32,42) makes the front and side readable (`02`, `03`); Midnight (18,18,24) stays a silhouette from the side (`04`). Only reflections show on near-black paint, so I added light where its reflection reaches the camera: the key lamp now sits 7 studs toward the camera and 8 up. In the live prototype that made Midnight readable from the side and front (`05`, `06`).

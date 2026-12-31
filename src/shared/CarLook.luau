@@ -16,6 +16,14 @@ local BODY = { "Floor", "Shell", "SideL", "SideR", "Roof" } -- box cars
 local PAINT = { "Body_Paint", "Door_FL", "Door_FR", "Door_RL", "Door_RR", "Tailgate" }
 local LIGHTS = { Underglow = { "Underglow" }, Headlight = { "HeadlightL", "HeadlightR" } }
 
+-- Real car paint never throws back all the light: pure palette colours looked like glowing plastic (owner, 31 Dec: "really
+-- bright"). [TUNE] Bright colours lose up to DEEPER of their brightness, dark ones hardly any; all lose a little saturation.
+local DEEPER, CALMER = 0.26, 0.08
+function CarLook.PaintTone(c: Color3): Color3
+	local h, s, v = c:ToHSV()
+	return Color3.fromHSV(h, s * (1 - CALMER), v * (1 - DEEPER * v))
+end
+
 -- A real category and palette index.
 function CarLook.Valid(category: unknown, index: unknown): boolean
 	return typeof(category) == "string" and table.find(CarLook.Categories, category) ~= nil
@@ -64,7 +72,7 @@ function CarLook.Apply(model: Model, look: { [string]: number? }?)
 	for _, name in if body:FindFirstChild("Body_Paint") then PAINT else BODY do
 		local p, d = body:FindFirstChild(name), template.Body:FindFirstChild(name)
 		if p and d then
-			p.Color = colour("Paint", d.Color)
+			p.Color = CarLook.PaintTone(colour("Paint", d.Color))
 		end
 	end
 	local wheels = template:FindFirstChild("Wheels")

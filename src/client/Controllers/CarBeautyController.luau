@@ -7,7 +7,7 @@
 --   beams    soft headlight shafts and a glow around lit headlamps, seen from the front
 --   boost    flames and a warm light at the back of your own car during the drift boost
 --   camera   sit still for IDLE s: the camera circles your car slowly, blurred background. Any input ends it at once
---            (setting "Showcase camera")
+--            (setting "Showcase camera"), and the view swings back round the car to where it was, while you already drive
 -- Nothing touches physics or handling and nothing goes over the network. Low effects switches all but the camera off.
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
@@ -233,7 +233,7 @@ local function updateHeads(near: { { model: Model, primary: BasePart, d: number 
 		end
 		used[n.model] = true
 		for _, h in list do
-			local on = h.spot.Enabled -- LightingController: night
+			local on = h.spot.Enabled and workspace:GetAttribute("IsNight") == true -- switched on (LightingController), and dark enough to see it
 			local color = h.spot.Color
 			if h.beam then
 				h.beam.Enabled = on
@@ -324,22 +324,83 @@ end
 
 -- Showcase camera ----------------------------------------------------------------------------------------------------
 local lastInput = 0
-local showing: { since: number, angle: number }? = nil
+local showing: { since: number, angle: number, home: CFrame }? = nil
+-- The way back (owner, 31 Dec: no jump). The normal camera already runs underneath: `native` is its own view, given back to
+-- it before its scripts run (beforeCamera), and what you see swings from the last showcase view to it.
+type Back = { since: number, time: number, from: CFrame, fov: number, native: CFrame, nativeFov: number, primary: BasePart }
+local back: Back? = nil
+local BACK_TIME, BACK_TURN, BLUR = 0.8, 0.8, 0.45 -- s, extra s for half a circle, blur strength
 local blur: DepthOfFieldEffect
 local ray = RaycastParams.new()
 ray.FilterType = Enum.RaycastFilterType.Exclude
 
-local function endShow()
+local function flatAngle(v: Vector3): number
+	return math.atan2(v.X, v.Z)
+end
+
+local function endShow(primary: BasePart?)
 	if not showing then
 		return
 	end
+	local home = showing.home
 	showing = nil
-	blur.Enabled = false
 	local camera = workspace.CurrentCamera
-	if camera and camera.CameraType == Enum.CameraType.Scriptable then
-		camera.CameraType = Enum.CameraType.Custom
-		camera.FieldOfView = Settings.Get("FieldOfView")
+	if not camera or camera.CameraType ~= Enum.CameraType.Scriptable then
+		blur.Enabled = false
+		return
 	end
+	local from, fov = camera.CFrame, camera.FieldOfView
+	camera.CameraType = Enum.CameraType.Custom
+	camera.FieldOfView = Settings.Get("FieldOfView")
+	if not primary then -- out of the car
+		blur.Enabled = false
+		return
+	end
+	camera.CFrame = primary.CFrame * home
+	local a = primary.CFrame:PointToObjectSpace(from.Position)
+	local turn = math.abs((flatAngle(home.Position) - flatAngle(a) + math.pi) % (2 * math.pi) - math.pi)
+	back = { since = os.clock(), time = BACK_TIME + BACK_TURN * turn / math.pi, from = primary.CFrame:ToObjectSpace(from), fov = fov,
+		native = camera.CFrame, nativeFov = camera.FieldOfView, primary = primary }
+end
+
+local function beforeCamera()
+	local camera = workspace.CurrentCamera
+	if back and camera and camera.CameraType == Enum.CameraType.Custom then
+		camera.CFrame, camera.FieldOfView = back.native, back.nativeFov
+	end
+end
+
+-- Round the car, not through it: angle, distance and height each go from the last showcase view to the normal one.
+local function updateBack(model: Model?, primary: BasePart?, camera: Camera)
+	local b = back
+	if not b then
+		return
+	end
+	local t = (os.clock() - b.since) / b.time
+	if t >= 1 or primary ~= b.primary or not model or camera.CameraType ~= Enum.CameraType.Custom then
+		back = nil
+		blur.Enabled, blur.FarIntensity = false, BLUR
+		return
+	end
+	b.native, b.nativeFov = camera.CFrame, camera.FieldOfView
+	local e = t * t * t * (t * (6 * t - 15) + 10)
+	local center = Vector3.new(0, 1, 0)
+	local a, z = b.from.Position - center, b.primary.CFrame:PointToObjectSpace(b.native.Position) - center
+	local from = flatAngle(a)
+	local angle = from + ((flatAngle(z) - from + math.pi) % (2 * math.pi) - math.pi) * e
+	local r0, r1 = (a * FLAT).Magnitude, (z * FLAT).Magnitude
+	local r = math.max(r0 + (r1 - r0) * e, math.min(r0, r1))
+	local at = center + Vector3.new(math.sin(angle) * r, a.Y + (z.Y - a.Y) * e, math.cos(angle) * r)
+	local world, middle = b.primary.CFrame:PointToWorldSpace(at), b.primary.CFrame:PointToWorldSpace(center)
+	ray.FilterDescendantsInstances = { model, player.Character :: any }
+	local hit = workspace:Raycast(middle, world - middle, ray)
+	if hit and e < 0.9 then
+		world = middle + (world - middle).Unit * math.max(6, hit.Distance - 0.8)
+	end
+	local look = CFrame.lookAt(world, middle)
+	camera.CFrame = look:Lerp(CFrame.new(world) * b.native.Rotation, e)
+	camera.FieldOfView = b.fov + (b.nativeFov - b.fov) * e
+	blur.FarIntensity = BLUR * (1 - e)
 end
 
 local function updateCamera(model: Model?, primary: BasePart?, camera: Camera)
@@ -351,20 +412,20 @@ local function updateCamera(model: Model?, primary: BasePart?, camera: Camera)
 		return
 	end
 	if not free or not model or not primary then
-		endShow()
+		endShow(primary)
 		if not still then
 			lastInput = os.clock() -- counts from the moment the car stands
 		end
 		return
 	end
 	if not showing then
-		if camera.CameraType ~= Enum.CameraType.Custom then
+		if back or camera.CameraType ~= Enum.CameraType.Custom then
 			return -- a cutscene or a menu view has it
 		end
 		local from = primary.CFrame:PointToObjectSpace(camera.CFrame.Position)
-		showing = { since = os.clock(), angle = math.atan2(from.X, from.Z) }
+		showing = { since = os.clock(), angle = math.atan2(from.X, from.Z), home = primary.CFrame:ToObjectSpace(camera.CFrame) }
 		camera.CameraType = Enum.CameraType.Scriptable
-		blur.Enabled = not Settings.Get("LowEffects")
+		blur.Enabled, blur.FarIntensity = not Settings.Get("LowEffects"), 0
 	end
 	local s = showing :: { since: number, angle: number }
 	local t = os.clock() - s.since
@@ -380,7 +441,7 @@ local function updateCamera(model: Model?, primary: BasePart?, camera: Camera)
 	camera.CFrame = camera.CFrame:Lerp(goal, 0.02 + 0.98 * ease * ease * ease)
 	camera.FieldOfView += (ORBIT_FOV - camera.FieldOfView) * 0.03
 	camera.Focus = CFrame.new(center)
-	blur.FocusDistance = distance
+	blur.FocusDistance, blur.FarIntensity = distance, BLUR * ease
 end
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -414,6 +475,7 @@ local function update(dt: number)
 	updateHeads(if low then {} else near, camera)
 	updateBoost(if low then nil else mine, minePrimary)
 	updateCamera(mine, minePrimary, camera)
+	updateBack(mine, minePrimary, camera)
 end
 
 function CarBeautyController.Start()
@@ -447,6 +509,7 @@ function CarBeautyController.Start()
 	UserInputService.InputBegan:Connect(touched)
 	UserInputService.InputChanged:Connect(touched)
 	lastInput = os.clock()
+	RunService:BindToRenderStep("CarBeautyBefore", Enum.RenderPriority.Camera.Value - 1, beforeCamera)
 	RunService:BindToRenderStep("CarBeauty", Enum.RenderPriority.Camera.Value + 3, update)
 end
 

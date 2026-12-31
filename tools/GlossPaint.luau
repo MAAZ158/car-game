@@ -57,6 +57,7 @@ for id, car in CarCatalog do
 				look.Parent = p
 			end
 			look.RoughnessMap = LookAssets.PaintRough
+			look.MetalnessMap = LookAssets.PaintMetal -- deeper colour that shifts with the light
 			look.NormalMap = if FLAKE[car.Rarity] then LookAssets.PaintFlake else ""
 			count += 1
 		end

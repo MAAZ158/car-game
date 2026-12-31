@@ -251,6 +251,8 @@ return {
 		SlideMinSpeed = 12, DriftMinSpeed = 25, DriftBuild = 0.5, DriftSnap = 6, MaxDriftTurnRate = 3, DriftTurnAccel = 12,
 		DriftTurn = 1.1, DriftTurnFall = 0.45, DriftTurnMax = 1.6, DriftForce = 150, SwapTime = 0.15,
 		LooseTime = 0.1, GripTime = 0.3,
+		-- Throttle let go (owner, 31 Dec: the car rolled on far too long): slows by Coast + CoastSpeed x speed, studs/s^2.
+		Coast = 14, CoastSpeed = 0.16,
 		ExitTurn = 3.5, ExitForce = 500, ExitRamp = 0.1, ExitDone = 5, ExitMax = 1.2, ExitPull = 0.5, ExitAccel = 20, StrayAlign = 1.5, CrashTime = 0.6,
 		WheelSpeed = 0.32, WheelReturn = 0.3, WheelMinSteer = 12, WheelDriftSteer = 70 },
 

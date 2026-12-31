@@ -2,6 +2,7 @@
 return {
 	PaintRough = "rbxassetid://86534723365521", -- Paint_Rough.png: how smooth the paint is (dark = smooth)
 	PaintFlake = "rbxassetid://101352172816489", -- Paint_Flake.png: normal map, tiny tilted metal flakes
+	PaintMetal = "", -- Paint_Metal.png: how much metal is in the paint, one grey (empty = plain paint)
 	CarShadow = "rbxassetid://117197580434002", -- Car_Shadow.png: soft dark shape under a car
 	TyreSmoke = "rbxassetid://77130090942058", -- Tyre_Smoke.png: 4 x 4 pictures of one puff (empty = Roblox's own smoke)
 	SkidMark = "rbxassetid://132894000359849", -- Skid_Mark.png: rubber on the road (empty = plain dark strip)

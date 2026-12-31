@@ -46,6 +46,7 @@ local NAMES = {
 	"UnlockEnded", -- S->C carKey: the server ended the attempt (owner got away), close the bar without submitting
 	"JackWindow", -- S->C car model, open: a driven car you can break into right now (slow, close, you on foot)
 	"StealAlert", -- S->C { active, carName, thiefName }: someone is breaking into your car
+	"SetHeadlights", -- C->S on: headlights of the car you drive (attribute Headlights on the car, so everyone sees them)
 	"FlipCar", -- C->S: roll the car you're driving back onto its wheels (the server checks tilt, speed, cooldown)
 	"ChaseCutscene", -- S->C { chaseId, car, cars = { { uuid, carId } }, endsAt }: owner (picks) and thief, player-car chase
 	"PickChaseCar", -- C->S chaseId, uuid: the owner's chase car

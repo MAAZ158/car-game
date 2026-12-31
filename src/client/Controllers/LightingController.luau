@@ -1,6 +1,7 @@
 -- Switches tagged neon signs, streetlights and headlights on at night and off by day, on this device only.
 -- Works with streaming: parts that stream in later get the current state from the tag-added signal.
 -- Sign parts: NeonColor = glowing neon part; TextColor = dark panel whose SurfaceGui text glows at night.
+-- Headlights: only on while the car's Headlights attribute is true, day or night: the driver's choice (HeadlightController).
 -- NeonEffect = "Flicker" (drops out briefly now and then) or "Cycle" (hue drifts slowly), night only.
 local CollectionService = game:GetService("CollectionService")
 local RunService = game:GetService("RunService")
@@ -36,6 +37,13 @@ end
 local function apply(inst: Instance, night: boolean)
 	if not inst:IsA("BasePart") then
 		return
+	end
+	if inst.Name:match("^Headlight") then
+		local car = inst:FindFirstAncestorWhichIsA("Model")
+		while car and car:GetAttribute("CarId") == nil do
+			car = car:FindFirstAncestorWhichIsA("Model")
+		end
+		night = car ~= nil and car:GetAttribute("Headlights") == true
 	end
 	night = night and not inst.Name:match("^Taillight") -- red only while braking or reversing (CarLightsController)
 	local neon = inst:GetAttribute("NeonColor")
@@ -102,6 +110,15 @@ function LightingController.Start()
 	local watched: { [Instance]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 	local function track(inst: Instance)
 		apply(inst, isNight())
+		local node: Instance? = if inst.Name:match("^Headlight") then inst.Parent else nil
+		while node and node:GetAttribute("CarId") == nil do
+			node = node.Parent
+		end
+		if node and not watched[inst] then
+			node:GetAttributeChangedSignal("Headlights"):Connect(function()
+				apply(inst, isNight())
+			end)
+		end
 		if not watched[inst] then -- a car's underglow / headlight colour changes when painted
 			watched[inst] = true
 			inst:GetAttributeChangedSignal("NeonColor"):Connect(function()

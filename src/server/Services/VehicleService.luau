@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local PhysicsService = game:GetService("PhysicsService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local ServerScriptService = game:GetService("ServerScriptService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local CarCatalog = require(ReplicatedStorage.Shared.CarCatalog)
@@ -11,6 +12,7 @@ local CarStats = require(ReplicatedStorage.Shared.CarStats)
 local CarLook = require(ReplicatedStorage.Shared.CarLook)
 local DataService = require(script.Parent.DataService)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local RateLimit = require(ServerScriptService.Util.RateLimit)
 
 local VehicleService = {}
 
@@ -209,6 +211,19 @@ local function carOfSeat(seat: Instance?): Model?
 		node = node.Parent
 	end
 	return node :: Model?
+end
+
+-- Headlight switch (HeadlightController): only the driver, only their own car's lamps.
+local function onHeadlights(player: Player, on: unknown)
+	if typeof(on) ~= "boolean" or not RateLimit.Allow(player, "SetHeadlights", 0.15) then
+		return
+	end
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	local seat = humanoid and humanoid.SeatPart
+	local model = seat and seat:IsA("VehicleSeat") and seat.Occupant == humanoid and carOfSeat(seat)
+	if model then
+		model:SetAttribute("Headlights", on)
+	end
 end
 
 -- Flip button (FlipController): the driver only, nearly stopped, tilted, not while someone breaks in, 5 s cooldown.
@@ -606,6 +621,7 @@ function VehicleService.Init()
 	end)
 
 	Remotes.FlipCar.OnServerEvent:Connect(onFlip)
+	Remotes.SetHeadlights.OnServerEvent:Connect(onHeadlights)
 	task.spawn(function()
 		while true do
 			task.wait(0.2)
