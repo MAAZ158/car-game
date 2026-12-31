@@ -30,7 +30,10 @@
 ## 2026-12-31 — Free cam also online, for chosen accounts only (branch `driving-release`; the user's wish, changes the task's "Studio only")
 - F7 works in live servers for the place's owner and the ids in `Config.FreeCamUsers` (empty); nobody else. The panel's Cam row (smoothness, glide time) stays Studio only.
 - Tested in Studio: loads without errors, on and off, the owner is recognised. Online in CarGame_MapV2: F7 works (user).
-- **Background blurred all the time (user, online): fixed.** `SettingsController` switched on every DepthOfField whenever settings arrived, so also the showcase camera's blur and the map's own (set to off). Blur is now only on while the showcase camera runs. Checked: joining, changing a setting, showcase, free cam. Next publish still open.
+- **Background blurred all the time (user, online): fixed.** `SettingsController` switched on every DepthOfField whenever settings arrived, so also the showcase camera's blur and the map's own (set to off). Blur is now only on while the showcase camera runs. Checked: joining, changing a setting, showcase, free cam.
+- **Your car moved with W/A/S/D in the free cam (user, online): fixed.** A-Chassis's own `ControlsOpen` switch and `DriftController` ignore the keys while it is on; a moving car rolls out. Keys held one by one and Shift+W+A: car stands still; drives again after F7.
+- **New key C (user's wish): cinematic view.** The showcase camera's circle with blur, round the followed car, else yours, else the nearest. C or any moving key ends it. The idle showcase camera works as before.
+- Next publish still open.
 
 ## 2026-12-31 — freecam-pc: free cam checked in CarGame_MapV2 on the friend's PC (branch `driving-release`, Studio only)
 - **F7, F4 > Cam > Free cam:** on and off; normal camera and walking (or driving) back afterwards. F7 pressed by hand, the rest with real keys.

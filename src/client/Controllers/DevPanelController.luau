@@ -440,7 +440,7 @@ function DevPanelController.Start()
 	help.Font = Enum.Font.Gotham
 	help.TextColor3 = Color3.fromRGB(220, 220, 220)
 	help.TextXAlignment = Enum.TextXAlignment.Left
-	help.Text = "WASD/EQ move · right mouse look · Shift/Ctrl/wheel speed · Z/X zoom · R level · Space freeze · H hide UI · F follow car (G stop) · 1/2 save points, P glide · F7 on/off"
+	help.Text = "WASD/EQ move · right mouse look · Shift/Ctrl/wheel speed · Z/X zoom · R level · Space freeze · H hide UI · F follow car (G stop) · C cinematic view · 1/2 save points, P glide · F7 on/off"
 	help.Parent = r
 
 	-- ── 7b. Daily challenges and stats (SORA) ───────────────────────────────

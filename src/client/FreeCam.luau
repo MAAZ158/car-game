@@ -1,11 +1,12 @@
 -- Cinematic free camera for recording reels. Toggled with F7, in Studio also from the dev panel ("Cam" row).
--- In live servers only for the place's owner and Config.FreeCamUsers. Your character stands still while it's on; if you are
--- driving, get out first (the car still reads W/A/S/D). Another test window can drive while you film.
+-- In live servers only for the place's owner and Config.FreeCamUsers. Your character stands still while it's on, and
+-- the car you sit in ignores the keys (it rolls out). Another test window can drive while you film.
 --
 -- Keys while on:
 --   W/A/S/D move · E/Q up/down · hold right mouse to look · Shift faster · Ctrl slower · mouse wheel = speed
 --   Z/X zoom in/out (FOV) · R level the camera and reset zoom · Space freeze/unfreeze
 --   H hide/show ALL UI · F follow the next car (again = next car, G = stop following; wheel = distance)
+--   C cinematic view: circles the followed car, else yours, else the nearest (C or any moving key ends it)
 --   1 / 2 save point A / B · P glide from A to B (time set in the panel)
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
@@ -25,13 +26,15 @@ local ACTION = "DevFreeCam"
 local KEYS = {
 	Enum.KeyCode.W, Enum.KeyCode.A, Enum.KeyCode.S, Enum.KeyCode.D, Enum.KeyCode.E, Enum.KeyCode.Q,
 	Enum.KeyCode.Z, Enum.KeyCode.X, Enum.KeyCode.R, Enum.KeyCode.H, Enum.KeyCode.F, Enum.KeyCode.G,
-	Enum.KeyCode.Space, Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.P,
+	Enum.KeyCode.Space, Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.P, Enum.KeyCode.C,
 	Enum.KeyCode.LeftShift, Enum.KeyCode.LeftControl, Enum.KeyCode.Up, Enum.KeyCode.Down,
 }
 
 FreeCam.Smoothness = 2 -- 1 snappy, 2 smooth, 3 drone (panel cycles it)
 FreeCam.GlideSeconds = 6
 FreeCam.OnChanged = nil :: ((on: boolean) -> ())?
+-- Set by CarBeautyController: one frame of its showcase camera round the model; nil model = over, blur off
+FreeCam.Showcase = nil :: ((camera: Camera, model: Model?, s: { since: number, angle: number }?) -> ())?
 
 local on = false
 local held: { [Enum.KeyCode]: boolean } = {}
@@ -47,6 +50,7 @@ local hiddenGuis: { ScreenGui } = {}
 local follow: Model? = nil
 local followDist, followHeight = 22, 6
 local points: { [number]: { cf: CFrame, fov: number } } = {}
+local cine: { model: Model, since: number, angle: number }? = nil
 local glide: { from: CFrame, to: CFrame, f0: number, f1: number, t: number, dur: number }? = nil
 local saved: { cameraType: Enum.CameraType, fov: number, walk: number?, jump: number? }? = nil
 
@@ -121,10 +125,51 @@ local function nextFollow()
 	follow = list[(i % #list) + 1]
 end
 
+local function endCine()
+	if cine then
+		cine, targetFov = nil, 70
+		if FreeCam.Showcase then
+			FreeCam.Showcase(workspace.CurrentCamera, nil)
+		end
+	end
+end
+
+local function startCine()
+	local h = humanoid()
+	local seat = h and h.SeatPart
+	local model = follow or (seat and seat:IsA("VehicleSeat") and seat:FindFirstAncestorWhichIsA("Model")) or cars()[1]
+	if model and model.PrimaryPart and FreeCam.Showcase then
+		local from = model.PrimaryPart.CFrame:PointToObjectSpace(workspace.CurrentCamera.CFrame.Position)
+		glide = nil
+		cine = { model = model, since = os.clock(), angle = math.atan2(from.X, from.Z) }
+	end
+end
+
+-- The car you sit in ignores the keys while the free cam is on (A-Chassis's own switch; DriftController asks IsOn)
+local function blockCar(block: boolean)
+	for _, ui in player.PlayerGui:GetChildren() do
+		local value = ui.Name == "A-Chassis Interface" and ui:FindFirstChild("ControlsOpen")
+		if value then
+			value.Value = block
+		end
+	end
+end
+
+local ENDS_CINE = { W = true, A = true, S = true, D = true, E = true, Q = true, F = true, G = true, P = true, R = true }
+
 local function onKey(_: string, state: Enum.UserInputState, input: InputObject): Enum.ContextActionResult
 	local k = input.KeyCode
 	if state == Enum.UserInputState.Begin then
 		held[k] = true
+		if k == Enum.KeyCode.C then
+			if cine then
+				endCine()
+			else
+				startCine()
+			end
+		elseif ENDS_CINE[k.Name] then
+			endCine()
+		end
 		if k == Enum.KeyCode.H then
 			setUiHidden(not uiHidden)
 		elseif k == Enum.KeyCode.Space then
@@ -175,6 +220,18 @@ local function step(dt: number)
 	yaw += (targetYaw - yaw) * a
 	pitch += (targetPitch - pitch) * a
 	fov += (targetFov - fov) * a
+
+	if cine then
+		if cine.model.Parent and cine.model.PrimaryPart and FreeCam.Showcase then
+			FreeCam.Showcase(cam, cine.model, cine)
+			-- Flying goes on from here when it ends
+			local x, y = cam.CFrame:ToOrientation()
+			pos, pitch, yaw, targetPitch, targetYaw = cam.CFrame.Position, x, y, x, y
+			fov, vel = cam.FieldOfView, Vector3.zero
+			return
+		end
+		endCine()
+	end
 
 	if glide then
 		glide.t += dt
@@ -241,6 +298,7 @@ function FreeCam.Set(want: boolean)
 		vel, frozen, follow, glide = Vector3.zero, false, nil, nil
 		table.clear(held)
 		cam.CameraType = Enum.CameraType.Scriptable
+		blockCar(true)
 		ProximityPromptService.Enabled = false -- a prompt beside your character would take E (up) and open its menu
 		ContextActionService:BindActionAtPriority(ACTION, onKey, false, Enum.ContextActionPriority.High.Value + 50,
 			table.unpack(KEYS))
@@ -249,6 +307,8 @@ function FreeCam.Set(want: boolean)
 		RunService:UnbindFromRenderStep(ACTION)
 		ContextActionService:UnbindAction(ACTION)
 		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+		endCine()
+		blockCar(false)
 		setUiHidden(false)
 		ProximityPromptService.Enabled = true
 		table.clear(held)

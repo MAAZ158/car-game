@@ -17,6 +17,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local FreeCam = require(script.Parent.Parent.FreeCam)
 local Settings = require(script.Parent.Parent.Settings)
 local DriftLogic = require(ReplicatedStorage.Shared.DriftLogic)
 local HandlingLogic = require(ReplicatedStorage.Shared.HandlingLogic)
@@ -53,6 +54,9 @@ end
 -- its steering value follows the key late, and its throttle drops when traction control cuts in, which ended the help
 -- in the middle of a drift.
 local function controls(): (number, boolean, boolean)
+	if FreeCam.IsOn() then
+		return 0, false, false -- the keys fly the camera
+	end
 	local steer, power, drift = 0, false, padHeld or touchHeld
 	if not UserInputService:GetFocusedTextBox() then
 		steer = (if key(Enum.KeyCode.D, Enum.KeyCode.Right) then 1 else 0)

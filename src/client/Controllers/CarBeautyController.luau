@@ -17,6 +17,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local LookAssets = require(ReplicatedStorage.Shared.LookAssets)
 local DriftController = require(script.Parent.DriftController)
+local FreeCam = require(script.Parent.Parent.FreeCam)
 local Menus = require(script.Parent.Parent.Menus)
 local Settings = require(script.Parent.Parent.Settings)
 
@@ -403,6 +404,25 @@ local function updateBack(model: Model?, primary: BasePart?, camera: Camera)
 	blur.FarIntensity = BLUR * (1 - e)
 end
 
+-- One frame of the circle round a car, blurred background (also the free cam's cinematic view, key C)
+local function orbit(camera: Camera, model: Model, primary: BasePart, s: { since: number, angle: number })
+	local t = os.clock() - s.since
+	local angle = s.angle + t / ORBIT_TIME * math.pi * 2
+	local center = primary.Position + Vector3.new(0, 1, 0)
+	local offset = primary.CFrame:VectorToWorldSpace(Vector3.new(math.sin(angle), 0, math.cos(angle))) * ORBIT_RADIUS
+		+ Vector3.new(0, 2.6 - 1.6 * math.cos(t / ORBIT_TIME * math.pi * 4), 0)
+	ray.FilterDescendantsInstances = { model, player.Character :: any }
+	local hit = workspace:Raycast(center, offset, ray)
+	local distance = if hit then math.max(9, hit.Distance - 0.8) else offset.Magnitude
+	local goal = CFrame.lookAt(center + offset.Unit * distance, center)
+	local ease = math.clamp(t / 2.5, 0, 1)
+	camera.CFrame = camera.CFrame:Lerp(goal, 0.02 + 0.98 * ease * ease * ease)
+	camera.FieldOfView += (ORBIT_FOV - camera.FieldOfView) * 0.03
+	camera.Focus = CFrame.new(center)
+	blur.Enabled = not Settings.Get("LowEffects")
+	blur.FocusDistance, blur.FarIntensity = distance, BLUR * ease
+end
+
 local function updateCamera(model: Model?, primary: BasePart?, camera: Camera)
 	local still = primary ~= nil and primary.AssemblyLinearVelocity.Magnitude < 1.5
 	local free = still and model ~= nil and model:GetAttribute("ChaseId") == nil and Menus.Current() == nil and Settings.Get("ShowcaseCamera") and os.clock() - lastInput > IDLE
@@ -425,23 +445,8 @@ local function updateCamera(model: Model?, primary: BasePart?, camera: Camera)
 		local from = primary.CFrame:PointToObjectSpace(camera.CFrame.Position)
 		showing = { since = os.clock(), angle = math.atan2(from.X, from.Z), home = primary.CFrame:ToObjectSpace(camera.CFrame) }
 		camera.CameraType = Enum.CameraType.Scriptable
-		blur.Enabled, blur.FarIntensity = not Settings.Get("LowEffects"), 0
 	end
-	local s = showing :: { since: number, angle: number }
-	local t = os.clock() - s.since
-	local angle = s.angle + t / ORBIT_TIME * math.pi * 2
-	local center = primary.Position + Vector3.new(0, 1, 0)
-	local offset = primary.CFrame:VectorToWorldSpace(Vector3.new(math.sin(angle), 0, math.cos(angle))) * ORBIT_RADIUS
-		+ Vector3.new(0, 2.6 - 1.6 * math.cos(t / ORBIT_TIME * math.pi * 4), 0)
-	ray.FilterDescendantsInstances = { model, player.Character :: any }
-	local hit = workspace:Raycast(center, offset, ray)
-	local distance = if hit then math.max(9, hit.Distance - 0.8) else offset.Magnitude
-	local goal = CFrame.lookAt(center + offset.Unit * distance, center)
-	local ease = math.clamp(t / 2.5, 0, 1)
-	camera.CFrame = camera.CFrame:Lerp(goal, 0.02 + 0.98 * ease * ease * ease)
-	camera.FieldOfView += (ORBIT_FOV - camera.FieldOfView) * 0.03
-	camera.Focus = CFrame.new(center)
-	blur.FocusDistance, blur.FarIntensity = distance, BLUR * ease
+	orbit(camera, model, primary, showing :: any)
 end
 
 -- --------------------------------------------------------------------------------------------------------------------
@@ -494,6 +499,13 @@ function CarBeautyController.Start()
 	blur.Name = "ShowcaseBlur"
 	blur.InFocusRadius, blur.NearIntensity, blur.FarIntensity, blur.Enabled = 14, 0, 0.45, false
 	blur.Parent = Lighting
+	FreeCam.Showcase = function(camera, model, s)
+		if model and model.PrimaryPart and s then
+			orbit(camera, model, model.PrimaryPart, s)
+		else
+			blur.Enabled = false
+		end
+	end
 
 	local function touched(input: InputObject)
 		local kind = input.UserInputType
