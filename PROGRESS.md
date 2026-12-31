@@ -27,6 +27,17 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-31 — freecam-pc: free cam checked in CarGame_MapV2 on the friend's PC (branch `driving-release`, Studio only)
+- **F7, F4 > Cam > Free cam:** on and off; normal camera and walking (or driving) back afterwards. F7 pressed by hand, the rest with real keys.
+- **W A S D, Q, right mouse button, Shift, Ctrl:** work. **E did nothing** while your character stood beside a "press E" prompt (it spawns at the garage terminal): prompts are off while the free cam is on. Fixed.
+- **F, G:** follows a car driving 50 studs/s at a steady 31 studs; G stops.
+- **1, 2, P:** smooth 6 s glide between the two spots (by hand).
+- **H:** hides every menu and brings exactly the same ones back, on foot and in a car.
+- **Z, X, R, Space:** work.
+- **12 s without input, sitting in a car:** the showcase camera stays away, and still starts after the free cam is off.
+- **Also fixed:** F7 while the showcase camera was already circling left the camera stuck after switching off (`FreeCam.luau`).
+- Test save off again, nothing published. Not tested: filming from a second window in a two-player test (memory is tight on this PC).
+
 ## 2026-12-31 — driving-12: new driving and look in CarGame_MapV2, tested in Studio and on the iPad (branch `driving-release`). Done
 - **Pictures:** all 14 uploaded, ids in `LookAssets`, all load. `GlossPaint` run on 20 cars (4 to 6 painted parts each). `LightingStyle` Realistic (was Soft).
 - **Rolling out:** goes through the chassis brakes now (`Handling.CoastBrake` 0.32, built up over 0.3 s; Drive patch in `BuildCars` and in the 20 cars of the place). Shiden, real W let go: **143 → standing in 3.5 s, about 1.8 s from 70** (old way here: still 33 studs/s after 8 s from 145; on the laptop 4.8 s from 139). No locked wheels, no jerk, 0 while DRIFT is held.

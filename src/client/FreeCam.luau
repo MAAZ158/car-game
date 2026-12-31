@@ -9,6 +9,7 @@
 --   1 / 2 save point A / B · P glide from A to B (time set in the panel)
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local RunService = game:GetService("RunService")
 local StarterGui = game:GetService("StarterGui")
 local UserInputService = game:GetService("UserInputService")
@@ -150,6 +151,11 @@ end
 local function step(dt: number)
 	local cam = workspace.CurrentCamera
 	local a = 1 - math.exp(-rate() * dt)
+	if saved and cam.CameraType ~= Enum.CameraType.Scriptable then
+		-- Switched on during the showcase camera: that gives the normal view back a frame later. Keep it for the end.
+		saved.cameraType, saved.fov = cam.CameraType, cam.FieldOfView
+		cam.CameraType = Enum.CameraType.Scriptable
+	end
 
 	-- look: hold right mouse
 	if UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2) then
@@ -231,6 +237,7 @@ function FreeCam.Set(want: boolean)
 		vel, frozen, follow, glide = Vector3.zero, false, nil, nil
 		table.clear(held)
 		cam.CameraType = Enum.CameraType.Scriptable
+		ProximityPromptService.Enabled = false -- a prompt beside your character would take E (up) and open its menu
 		ContextActionService:BindActionAtPriority(ACTION, onKey, false, Enum.ContextActionPriority.High.Value + 50,
 			table.unpack(KEYS))
 		RunService:BindToRenderStep(ACTION, Enum.RenderPriority.Camera.Value + 1, step)
@@ -239,6 +246,7 @@ function FreeCam.Set(want: boolean)
 		ContextActionService:UnbindAction(ACTION)
 		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
 		setUiHidden(false)
+		ProximityPromptService.Enabled = true
 		table.clear(held)
 		if saved then
 			cam.CameraType = saved.cameraType
