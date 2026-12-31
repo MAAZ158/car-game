@@ -53,6 +53,11 @@
   F follows the next car (G stops, wheel/W/S distance), 1/2 save points and P glides between them (time in the panel),
   smoothness Snappy/Smooth/Drone.
 - Written in chat, not yet run in Studio: first playtest is the test.
+- **Studio check (2026-12-31, merged into `driving-look-wip`):** F4 shows the Cam row; the Free cam button reads ON/off.
+  F7 did nothing at first: Roblox's core scripts mark F7 as already handled, so the `not processed` check dropped it.
+  Fixed (F7 can't type into a text box). After the fix: F7 on → Scriptable camera, W/E fly; F7 off → normal camera,
+  walk speed back. No free-cam errors in the output. Tested in the local place file: this laptop's Studio account
+  can't open CarGame_MapV2 (only CarGame_LaptopTest is shared with it), so Rojo could not sync to MapV2 here.
 
 ## 2026-12-31 — The owner's findings: camera, rolling out, paint, headlights (branch `driving-feel`, driving Claude). Compiled, not run in Studio
 - **Showcase camera** swings back round the car to the view from before; driving works at once.

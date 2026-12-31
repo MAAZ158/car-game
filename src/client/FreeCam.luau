@@ -269,8 +269,9 @@ UserInputService.InputChanged:Connect(function(input)
 	end
 end)
 
-UserInputService.InputBegan:Connect(function(input, processed)
-	if not processed and input.KeyCode == Enum.KeyCode.F7 and RunService:IsStudio() then
+-- no gameProcessed check: Roblox's core scripts mark F7 as processed, and F7 never types into a text box
+UserInputService.InputBegan:Connect(function(input)
+	if input.KeyCode == Enum.KeyCode.F7 and RunService:IsStudio() then
 		FreeCam.Toggle()
 	end
 end)
