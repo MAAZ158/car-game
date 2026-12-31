@@ -14,4 +14,10 @@ return {
 	NightSkySide = "rbxassetid://136092403256819", -- Sky_Side.png, all four sides; Sky_Up.png; Sky_Down.png: the night sky that paint mirrors (empty = Roblox's)
 	NightSkyUp = "rbxassetid://114250366869552",
 	NightSkyDown = "rbxassetid://96956736562682",
+	Spark = "", -- Spark.png: one short bright streak (empty = the round glow)
+	ImpactColor = "", -- Impact_Color / _Normal / _Rough.png: broken surface where a car hit a wall (empty = no mark)
+	ImpactNormal = "",
+	ImpactRough = "",
+	ScratchColor = "", -- Scratch_Color / _Normal.png: bare metal on a dented car (empty = none)
+	ScratchNormal = "",
 }
