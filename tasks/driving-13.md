@@ -1,23 +1,34 @@
 Task: driving-13
 Branch: car-speeds (exists on origin)
-Status: READY
+Status: OWNER (the owner does this one on his own laptop; on any other PC there is no new task)
 
-# The owner's speeds for all 20 cars: measure, calibrate, publish
+# The owner tries his own car speeds and changes them
 
-For the friend's PC. The owner sent a top speed and a 0-100 km/h time for every car (31 Dec); they are in `CarCatalog` on `car-speeds` (= `driving-release` plus the numbers). Steering and drift are simulated up to 250 km/h, all checks pass. **Not run:** whether the engine really reaches them. Up to now nothing went above 210 km/h or below 3.2 s.
+His top speeds and 0-100 times for all 20 cars are in `CarCatalog` on `car-speeds`. He wants to drive them himself and change what he doesn't like, before the friend puts them online.
 
-## Steps
-1. Ask your user: is the free cam's online test finished, no map task running? Place CarGame_MapV2 (101347881120570) only; **STOP if `PlaceId == 118121598057756`**. Backup, serve `car-speeds` for this place only, `TestSave` on (local, never committed).
-2. **Measure** on a long flat plate made inside the playtest, real W, one car per class first: Kaze RS, Oni R, Hayate, Kitsune, Rengoku V12. 0 to 99.2 studs/s, and the top speed after it stops rising. Then the other 15.
-   Targets: 0-100 within 7 %, top speed within 2 %, reached within a sensible run (Rengoku V12: under 3,000 studs).
-3. **If a car misses:**
-   - 0-100 a little off for all: `CarStats.ACCEL_K`.
-   - Quick cars spin their wheels or traction control cuts in (likely below 3.0 s): first the rear grip (at most 2), then a launch push along the nose in `DriftController`, only with throttle, on the ground, not in a drift, below 100 km/h, only as much as is missing.
-   - Top speed not reached: gearing or redline in the `BuildCars` tune patch, for all cars alike, then measure 0-100 again.
-   No other handling change. At most 30 minutes for this step; report what still misses.
-4. **At the new speeds:** Rengoku V12 and Kaze RS in the real city: brake from full speed, Elevated Ring at full speed, one drift from full speed, a rail at 45 degrees at full speed (doesn't climb or go through), wall at full speed (doesn't go through), roads and buildings loaded in time on Sakura Coast Highway. Gauges show the speed correctly above 210.
-5. **Two players:** Rengoku V12 rams at about 200 studs/s: counts once; a hard drift exit at full speed next to another car counts as no ram.
-6. Report to your user, get his yes, then publish as in `driving-12` (`TestSave` as he decided there). He drives the Kaze RS and the Rengoku V12 on the iPad.
+## Set up (at most 25 minutes)
+1. Push any local work on `driving-look-wip` first. Backup of `game file.rbxl`. Check out `car-speeds`, Rojo for the local file only (PlaceId 0). Never publish, upload nothing.
+2. **Only on this laptop, never committed:**
+   - `LookAssets.luau` from `origin/driving-look-wip`: the pictures on `car-speeds` belong to the friend's account and may not load here.
+   - `Config.Dealership.TestSave = true`, so he owns every car. Don't use world spawns: they vanish after 120 s.
+3. The place's cars are older than the code: make the `Drive` changes of `tools/BuildCars.luau` in the 18 cars (reverse from any gear if missing, and `local brake = math.max(_GBrake, _Tune.CoastBrake or 0)`), without rebuilding them. Check that rolling out from 140 takes about 3.5 s.
+4. Puroton and Rengoku V12 aren't in this file. Leave them out of the garage here if they cause errors. To try their speeds, use the Shiden with their `TopSpeed`, `Acceleration` and `Weight` for that run (local only).
 
-## Report
-A table with all 20 cars: target and measured 0-100 and top speed; what was changed; results of 4 and 5; fps at full speed. `PROGRESS.md`, commit with `[task driving-13]`, push `car-speeds`.
+## Measure
+Long flat plate made inside the playtest, real W: Kaze RS, Oni R, Hayate, Kitsune, Shiden, then the Shiden with the Rengoku's numbers. 0 to 99.2 studs/s, top speed, distance to it. Targets: 0-100 within 7 %, top speed within 2 %.
+
+If a car misses:
+- 0-100 a little off for all: `CarStats.ACCEL_K`.
+- Quick cars spin their wheels or traction control cuts in: rear grip first (at most 2), then a push along the nose in `DriftController`, only with throttle, on the ground, not in a drift, below 100 km/h, only as much as is missing.
+- Top speed not reached: gearing or redline in the `BuildCars` tune patch, for all cars alike (and in the cars of this file), then 0-100 again.
+
+No other handling change. Then tell him he can drive.
+
+## With the owner
+He drives and says what to change, in his own words. Per round: change the numbers in `CarCatalog`, start a new playtest, tell him old and new number of the changed cars in one line. Keep the order of the classes (Stock < Street < Sport < Super < Hyper in top speed); if a wish breaks it, say so and do what he decides.
+Ask him about one open point: the Shiden (3.0 s) loses the start against Kitsune, Kurokami (2.9) and Fujin (2.85), which cost less than half; 2.7 would fix it.
+
+While he drives, watch for: going through a wall or rail at full speed, streets that load too late, a drift from full speed that ends in a spin.
+
+## Finish, when he says "Approved"
+Final table of all 20 cars (top speed, 0-100, measured where driven), what was calibrated, problems seen. `PROGRESS.md`, commit with `[task driving-13]` (without the local changes of step 2), push `car-speeds`. The friend's part comes after that (`tasks/driving-14.md`).
