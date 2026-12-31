@@ -149,6 +149,7 @@ local function startSession(seat: VehicleSeat)
 		frontGrip = car:GetAttribute("TuneFrontGrip"),
 		rearGrip = car:GetAttribute("TuneRearGrip"),
 		driftGrip = car:GetAttribute("TuneDriftGrip") or 0.6,
+		launch = car:GetAttribute("TuneLaunchPush") or 0,
 		logic = DriftLogic.new(Config.Drift),
 		handling = HandlingLogic.new(hcfg, { lat = car:GetAttribute("TuneTurnGrip") or 78,
 			angle = car:GetAttribute("TuneDriftAngle") or 38 }),
@@ -312,6 +313,10 @@ local function step(dt: number)
 	session.carTune.CoastBrake = if coast
 		then math.min(hcfg.CoastBrake, (session.carTune.CoastBrake or 0) + hcfg.CoastBrake * dt / hcfg.CoastRamp)
 		else 0
+	-- Launch push of the quickest cars (CarStats): throttle, on the ground, gripping, below 100 km/h (99.2 studs/s).
+	if power and not held and not boosting and not floor and grounded and session.handling.mode == "grip" and fwd > -1 and fwd < 99.2 then
+		accel += frame.LookVector * session.launch
+	end
 	local down, righting = stabilise(frame, velocity, below)
 	session.push.Force = (accel + down) * session.mass
 	session.lastPush = accel.Magnitude

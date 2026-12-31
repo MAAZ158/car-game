@@ -6,6 +6,10 @@ local CarStats = {}
 -- Calibrated in playtest against measured 0-100 km/h times (see PROGRESS.md): 0.0016 gave times 10-11% under target
 -- for both the slowest and the quickest car, so it was scaled by 0.895.
 CarStats.ACCEL_K = 0.00143
+-- Launch push (studs/s^2) for cars quicker than LAUNCH_FROM s: throttle ramp, gear changes and traction control cost the
+-- quickest cars most (driving-13: Shiden with the Rengoku V12's numbers did 2.73-2.82 s for 2.5, rear grip 2 did not help;
+-- 4 studs/s^2 made it 2.41-2.45, so about 0.085 s per 1).
+CarStats.LAUNCH_FROM, CarStats.LAUNCH_K = 2.9, 8
 
 function CarStats.TuneValues(car)
 	local steer = 16 + 1.2 * car.Handling -- outer wheel lock in degrees: Handling 5 = 22, 10 = 28
@@ -13,6 +17,7 @@ function CarStats.TuneValues(car)
 		TuneSpeedLimit = car.TopSpeed, -- km/h
 		TuneWeight = car.Weight,
 		TuneTorqueScale = CarStats.ACCEL_K * car.Weight / car.Acceleration,
+		TuneLaunchPush = math.max(0, CarStats.LAUNCH_K * (CarStats.LAUNCH_FROM - car.Acceleration)), -- DriftController
 		TuneSteerOuter = steer,
 		TuneSteerInner = steer * 1.1,
 		-- Tyre friction (Roblox caps it at 2). Rear a bit grippier than front so normal driving stays stable.

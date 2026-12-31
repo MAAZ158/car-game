@@ -27,6 +27,48 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-31 — driving-13: the owner drove his car speeds on his laptop and approved them (branch `car-speeds`) [task driving-13]
+- Set up in the local file `game file.rbxl` (PlaceId 0), Rojo for that file only. Local only, not committed: `LookAssets` from
+  `driving-look-wip`, `TestSave = true` (plus the place check, no Puroton/Rengoku and no locked displays in `DataService`),
+  and the `BuildCars` rolling-out brake line patched into the 18 cars of that file (reverse from any gear was already in them).
+- Measured on a 10,000-stud flat plate made in the playtest, real W held, own car (not a world spawn). 0-100 = 0 to 99.2 studs/s
+  from the key press (includes A-Chassis's 0.4 s throttle build-up).
+- **Calibrated:** Shiden with the Rengoku V12's numbers did 2.73-2.82 s for 2.5 (+9 %; TCS active 0.9-1.3 s, ~0.3 s per gear
+  change). Rear grip 2 did not help (2.82). Added a launch push: `CarStats.TuneLaunchPush = 8 x (2.9 - Acceleration)` studs/s²
+  (Rengoku 3.2, Puroton 2.4, Fujin 0.4, all others 0), applied in `DriftController` only with throttle, on the ground, in grip
+  mode, not drifting/boosting, below 99.2 studs/s. With it: 2.44 s. `ACCEL_K`, gearing and redline unchanged.
+- Rolling out from 140 studs/s to standing: 3.4-3.8 s (target ~3.5).
+- Open point asked, no change wished: Shiden stays 3.0 s (slower off the line than Kitsune, Kurokami, Fujin).
+
+| Car | Class | Top speed km/h (measured) | 0-100 s (measured) |
+|---|---|---|---|
+| Kaze RS | Stock | 145 (143.3) | 5.4 (5.67, +5 %) |
+| Shinobi | Stock | 140 | 5.8 |
+| Kuro | Stock | 135 | 6.5 |
+| Kuro Ryū | Street | 160 | 5.0 |
+| Kaminari GT | Street | 165 | 4.3 |
+| Oni R | Street | 170 (168.3) | 3.4 (3.39) |
+| Shogin | Street | 160 | 5.2 |
+| Raikou | Sport | 180 | 4.8 |
+| Oni V8 | Sport | 185 | 3.8 |
+| Ryūjin | Sport | 185 | 3.9 |
+| Raiden 8 | Sport | 180 | 4.6 |
+| Hayate | Sport | 190 (188.6) | 3.0 (3.03) |
+| Kitsune | Super | 225 (223.2) | 2.9 (2.92) |
+| Arashikage | Super | 200 | 3.2 |
+| Kurotora | Super | 210 | 3.1 |
+| Kurokami | Super | 215 | 2.9 |
+| Fujin | Super | 220 | 2.85 |
+| Shiden | Hyper | 240 (238.1) | 3.0 (3.05) |
+| Puroton | Hyper | 245 (243.3, Shiden with its numbers) | 2.6 (2.56, with push) |
+| Rengoku V12 | Hyper | 250 (248.3, Shiden with its numbers) | 2.5 (2.44, with push) |
+
+- Distance to top speed: Kaze RS 1,049 studs (12.5 s), Oni R 1,027 (9.6 s), Hayate 1,232 (10.2 s), Kitsune 3,315 (17.6 s),
+  Shiden 4,002 (23 s), Rengoku numbers 2,874-2,917 (17 s).
+- Problems seen: a car spawned far from the player (streaming) gets a broken A-Chassis interface (car does not drive); only with
+  the test rig's remote spawns, not in normal play. Fujin's 0.4 push and drifting with the push on were not measured.
+- Next: the friend's part (`tasks/driving-14.md`).
+
 ## 2026-12-31 — The owner's speeds for all 20 cars (branch `car-speeds`, driving Claude). Simulated, not run in Studio
 - `CarCatalog`: top speed 135 to 250 km/h (was 110 to 210), 0-100 in 6.5 to 2.5 s (was 7.5 to 3.2). Chases, contracts and driving income read the same numbers.
 - `SimHandling` now runs six cars up to 245 studs/s: all checks pass; highest ram measure 7.7 (limit 10).
