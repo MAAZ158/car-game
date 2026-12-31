@@ -27,6 +27,11 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2026-12-31 — The owner's speeds for all 20 cars (branch `car-speeds`, driving Claude). Simulated, not run in Studio
+- `CarCatalog`: top speed 135 to 250 km/h (was 110 to 210), 0-100 in 6.5 to 2.5 s (was 7.5 to 3.2). Chases, contracts and driving income read the same numbers.
+- `SimHandling` now runs six cars up to 245 studs/s: all checks pass; highest ram measure 7.7 (limit 10).
+- **Open:** whether engine, grip and gearing reach them; crashes and loading at 250 km/h. Task `driving-13`.
+
 ## 2026-12-31 — Free cam also online, for chosen accounts only (branch `driving-release`; the user's wish, changes the task's "Studio only")
 - F7 works in live servers for the place's owner and the ids in `Config.FreeCamUsers` (empty); nobody else. The panel's Cam row (smoothness, glide time) stays Studio only.
 - Tested in Studio: loads without errors, on and off, the owner is recognised. **Online not tested yet:** publish of CarGame_MapV2 (test save on) and F7 there are open.

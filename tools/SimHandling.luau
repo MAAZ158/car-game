@@ -80,12 +80,14 @@ local function run(new, car, v0, seconds, input, fps, tyre)
 end
 local function first(o, f, from) for _, r in o do if r.t >= (from or 0) and f(r) then return r.t - (from or 0) end end return -1 end
 local function at(o, t) for _, r in o do if r.t >= t then return r end end return o[#o] end
-local CARS = { Kaze = { H = 5, D = 5, acc = 13, top = 109 }, KuroRyu = { H = 7, D = 8, acc = 18, top = 134 }, Shiden = { H = 9, D = 7, acc = 31, top = 208 } }
+-- top and acc from CarCatalog (31 Dec): the slowest class, two light quick ones and the fastest
+local CARS = { Kaze = { H = 5, D = 5, acc = 18, top = 144 }, KuroRyu = { H = 7, D = 8, acc = 20, top = 159 }, OniR = { H = 8, D = 5, acc = 29, top = 169 },
+	Kitsune = { H = 9, D = 7, acc = 34, top = 223 }, Shiden = { H = 9, D = 7, acc = 33, top = 238 }, Rengoku = { H = 8, D = 7, acc = 40, top = 248 } }
 local fails = 0
 local function check(ok, what) if not ok then fails += 1; print("   FAIL " .. what) end end
-for _, name in { "Kaze", "KuroRyu", "Shiden" } do
+for _, name in { "Kaze", "KuroRyu", "OniR", "Kitsune", "Shiden", "Rengoku" } do
 	local car = CARS[name]
-	for _, v in { 50, 100, 200 } do
+	for _, v in { 50, 100, 140, 200, 245 } do
 		if v > car.top then continue end
 		print(("== %s at %d studs/s"):format(name, v))
 		for _, new in { false, true } do
