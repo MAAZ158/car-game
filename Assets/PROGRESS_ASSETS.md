@@ -36,7 +36,7 @@ Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an 
 - **Turning:** cabins yes, in one loop (brushes the van). Paddock not in one loop: 30 deep between tents and fence, needs forward and back.
 - **Races:** the place has only `RaceStart` markers, no race walls or checkpoints, so no race was driven. Nothing new stands on the circuit, the pass or the Skyline.
 - **Trees:** none on a road, no roots in the air, one 13.4 over a `DeckWall` (-349, -3959), else none below 14.
-- **On foot:** lake stair and jetty up and down; tower up in 14 s, down in 8 s (platform at 73). Stair to the tower: walked down; up got stuck, corrected (see 4), **not walked up again**, highest step now 1.81.
+- **On foot:** lake stair and jetty up and down; tower up in 14 s, down in 8 s (platform at 73). Stair to the tower: up got stuck at first, corrected (see 4); now up and down in 8 s each, highest step 1.81.
 - **Jetty:** 1.9 above the water, both boats float.
 - **Far away (08):** no bare patches from over the lake bridge, the tower and the bamboo. No pines in the bamboo. Mini map shows the lanes (11).
 - **Frame rate:** level 3, in front: cabins 45.8, Skyline 46.8, pass web 43 to 44, plateau 42 to 44. Level 21: 36.4, 35.3, 41.9, 46.3.
