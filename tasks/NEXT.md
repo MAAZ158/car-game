@@ -1,31 +1,20 @@
-Task: driving-9
-Branch: driving (exists on origin)
+Task: driving-10
+Branch: driving-look-wip (exists on origin)
 Status: OWNER (the owner does this one on his own laptop; on any other PC there is no new task)
 
-# The complete look, round 2: highlights, black cars, finer sparkle
+# A night sky the paint can mirror: a short proof (25 minutes)
 
-Continues `driving-8` in the same place copy (its limits and its "The look" part still hold: `tasks/driving-8.md` on `driving-beauty`). Round 1 verdict: with `LightingStyle` Soft, lamps leave no highlights on paint; black cars are a silhouette; sparkle too coarse; rims grey; no beams, glow or flames (ids were missing).
-
-## New on `origin/driving-beauty`
-- Finer, weaker `Paint_Flake`. Ids that are filled in `LookAssets` are final.
-- Studio lamps stand behind the car as the camera sees it and move with the view, stronger on dark paint, and stay on at 45 % while driving.
+Rounds 1 to 3 showed: more lamps mostly light the road. Outdoors Roblox paint mirrors the **skybox**, and at night that is nearly black. `origin/driving-sky` (made from `driving-look-wip`) brings a sky with city-lit clouds and a warm horizon. Pictures: `Assets/Look/Sky_Side.png` (all four sides), `Sky_Up.png`, `Sky_Down.png`. **Not uploaded:** prove it in edit mode first, where local pictures do load.
 
 ## Steps
-1. Commit your round 1 changes locally first (smoke 60, blur disc, passing lamps 1.1), then merge `origin/driving-beauty`, keep your numbers. Take its `LookAssets`. Upload and publish nothing.
-2. Backup, then set `LightingStyle` to **Realistic in the local copy only**. Before that, take the pictures below with Soft, so the owner can compare.
-3. Run `GlossPaint` again (new sparkle, metal rims). Fill `EXHAUST` per car.
-4. Same camera, night, black Kitsune, white Kaze RS, one coloured Shiden: front three-quarter, rear three-quarter, side at speed. Soft against Realistic.
-5. Tune yourself, at most 4 rounds, by looking at the pictures:
+1. Laptop, local copy, backup. Merge `origin/driving-sky` into `driving-look-wip`. Never publish, upload nothing.
+2. **Fix the graphics quality** in Studio (level 10 of 10 in edit and in Play, not Automatic) for all pictures. In round 3 the fresh playtest pictures `10` and `12` show no highlights and bright rims, as in Soft: a lower automatic quality may be the reason, and not the lamp code. Check that, and say yes or no.
+3. Copy the three pictures into Studio's `content/textures/carlook`. In **edit mode**: same Midtown street, night values of `LookController` set by hand, `LightingStyle` Realistic, studio lamps off. Black Kitsune in Midnight (18,18,24) and in (30,32,42), white Kaze RS, red Shiden.
+4. Pictures with Roblox's own night sky and with the new one (`Sky` faces as `rbxasset://textures/carlook/...`), same camera: front three-quarter, side, rear three-quarter; one wide street picture to judge the sky itself.
+5. If the sky helps but is too weak or too strong, try these and note what looks best: `ExposureCompensation` stays; brightness of the pictures x 1.5 and x 2 (a copy, local), paint roughness 0.17 against 0.3 (a copy of `Paint_Rough`).
+6. Put everything back: no `rbxasset://` id stays in the place or in git.
 
-| Problem | Turn |
-|---|---|
-| Black car still a silhouette | `STUDIO_RIM`, `STUDIO_DARK`, then the lamp positions |
-| Lit pool on the ground around the car | lower `STUDIO_KEY`, lamps higher |
-| White car too bright, or anything harsh | `STUDIO_RIM` down, `STUDIO_DARK` up |
-| City too bright or too dark with Realistic | only note it, the owner decides |
+Also check whether `Light_Shaft` (70723832126186) loads now; it failed on 30 Dec.
 
-6. Test what round 1 left open: passing lamps gliding over the body, beams, glow, flames, rim blur, smoke at 60, shadow under the car (picture from the side at road height), Low effects, chase and menu exclusion.
-7. Frame rate, same spot, 30 s each: Soft and Realistic; standing, driving, 4 cars drifting; also graphics quality 3 as a stand-in for a phone.
-8. Show the owner Soft and Realistic side by side.
-
-Stop after 45 minutes. Report like `driving-8`. After his approval: `PROGRESS.md`, previews, commit with `[task driving-9]`, push `driving`.
+## Report
+Does the black car's shape read from all sides without lamps: yes or no. Before and after side by side in `Assets/Previews/<date>_sky/`, answers to step 2 and 5, `PROGRESS.md`, push `driving-look-wip`. Then show the owner.
