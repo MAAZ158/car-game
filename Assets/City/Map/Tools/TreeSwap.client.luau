@@ -1,8 +1,8 @@
 --!nocheck
 -- Trees beside the sakura roads stand there twice: "Near" in full detail and "Far", the light model. Shows one of them, by the distance to the camera, and
--- neither beyond FarAt. Both change in the same step, so there is never a gap. Goes into ReplicatedStorage.MapV2Client as a Script with RunContext = Client.
+-- neither beyond FarAt (mountain trees: from there on their card, see FarHide). Both change in the same step, so there is never a gap. Goes into ReplicatedStorage.MapV2Client as a Script with RunContext = Client.
 local CS = game:GetService("CollectionService")
-local EDGE, SLICE = 50, 120 -- full detail again this much nearer than it went away; trees per step
+local EDGE, SLICE = 50, 260 -- full detail again this much nearer than it went away; trees per step
 local shown = setmetatable({}, { __mode = "k" })
 local function show(m, on)
 	for _, p in if m then m:GetChildren() else {} do

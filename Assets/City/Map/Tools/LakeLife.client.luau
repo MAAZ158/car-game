@@ -84,7 +84,7 @@ task.spawn(function()
 		crowns = found
 		follow(trees, if wind then found else {}, function(m, foot)
 			local near, parts, tall = m:FindFirstChild("Near"), {}, 0
-			for _, n in { "Branches", "Blossom", "Leaves" } do -- Leaves: bamboo
+			for _, n in { "Branches", "Blossom", "Leaves", "Needles" } do -- Leaves: bamboo
 				local p = near and near:FindFirstChild(n)
 				if p then
 					table.insert(parts, p)

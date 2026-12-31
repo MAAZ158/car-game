@@ -115,7 +115,7 @@ while true do
 		local q = trees[i * 2 - 1]
 		local on = q ~= nil and q[1] < 90 and day > 0 and script:GetAttribute("Bounce") == true
 		if on then
-			f[2].Color = if q[2]:GetAttribute("Bamboo") then Color3.fromRGB(206, 232, 158) else Color3.fromRGB(255, 212, 200) -- green light under bamboo
+			f[2].Color = if q[2]:GetAttribute("Bamboo") or q[2]:GetAttribute("Mountain") then Color3.fromRGB(206, 232, 158) else Color3.fromRGB(255, 212, 200) -- green light under bamboo
 			f[1].WorldPosition = q[3] + V3(5, 3, -4)
 			f[2].Brightness = 0.42 * day * strength * math.clamp((90 - q[1]) / 40, 0, 1)
 		end
