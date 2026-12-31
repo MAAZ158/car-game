@@ -12,10 +12,12 @@ return {
 	LightShaft = "rbxassetid://127814880513654", -- Light_Shaft.png: soft edges for the headlight beams (empty = no beams)
 	Glow = "rbxassetid://94880362443536", -- Glow.png: soft round light for lit headlamps and boost flames (empty = none)
 	NightSkySide = "rbxassetid://136092403256819", -- Sky_Side.png, all four sides; Sky_Up.png; Sky_Down.png: the night sky that paint mirrors (empty = Roblox's)
+	NightSkySide2 = "", -- midnight sky: left and right; NightSkySide is then front and back (empty = the same all round)
 	NightSkyUp = "rbxassetid://114250366869552",
 	NightSkyDown = "rbxassetid://96956736562682",
 	Spark = "rbxassetid://92629946588996", -- Spark.png: one short bright streak (empty = the round glow)
 	ImpactColor = "rbxassetid://84531342662016", -- Impact_Color / _Normal / _Rough.png: broken surface where a car hit a wall (empty = no mark)
 	ImpactNormal = "rbxassetid://102945319601518",
 	ImpactRough = "rbxassetid://73439291044804",
+	Petal = "", -- Petal.png: one cherry petal, for the few in the air everywhere (empty = none)
 }

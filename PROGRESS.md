@@ -27,6 +27,11 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2027-01-01 — Midnight sky (branch `night-sky`, driving Claude). Compiled, not run in Studio
+- **Owner:** midnight black, aesthetic colour, not too bright; 10 keywords in `Assets/Look/KEYWORDS_SKY.md`. The two brighter skies of 31 Dec are dropped.
+- New `SkyController` (volumetric clouds that wander, engine stars, larger moon, slow turn, petals), `LookController`: darker violet-blue air, cool moonlight, a little more contrast, only in the cinema night. Four painted sky pictures in two strengths; light below the horizon for the sides of cars.
+- **Open:** everything in Studio (task `driving-18`), 5 pictures not uploaded. The petal and sky keys are empty or still the old sky until then.
+
 ## 2026-12-31 — driving-16: the owner's speeds and wall crashes in CarGame_MapV2, tested on the friend's PC (branch `wall-crash`)
 - Backups `2026-12-31_driving-16_scripts_before.rbxm`, `..._CarModels_before.rbxm`. Rojo for 101347881120570 only, `TestSave` on (local, not committed).
 - 4 pictures uploaded, ids in `LookAssets` (`Spark`, `ImpactColor`, `ImpactNormal`, `ImpactRough`).
