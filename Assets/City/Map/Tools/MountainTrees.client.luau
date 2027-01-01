@@ -18,7 +18,8 @@ end
 local EDGE, BUDGET, MAKE = 22, 0.0025, 2 -- hysteresis; seconds per frame; trees made in one frame if the store runs out
 local LEAST = 0.8 -- DetailCare may not bring the trees nearer than this share
 -- the most trees of each kind that can be in reach at once, counted from Data/trees_placed.json along all roads, and some more: { light, full }
-local STORE = { Mountain_Pine_V1 = { 75, 14 }, Cedar_Tree_V2 = { 130, 34 }, Mountain_Pine_V2 = { 130, 24 }, Cedar_Tree_V1 = { 130, 34 }, Zelkova_Tree_V1 = { 85, 18 }, Maple_Tree_V1 = { 122, 18 } }
+local STORE = { Mountain_Pine_V1 = { 75, 14 }, Cedar_Tree_V2 = { 130, 34 }, Mountain_Pine_V2 = { 130, 24 }, Cedar_Tree_V1 = { 130, 34 }, Zelkova_Tree_V1 = { 85, 18 }, Maple_Tree_V1 = { 122, 18 },
+	Coast_Pine_V1 = { 60, 30 }, Coast_Pine_V2 = { 50, 26 }, Coast_Pine_V3 = { 36, 24 } } -- the beach
 local home = Instance.new("Folder")
 home.Name, home.Parent = "MountainTrees", workspace
 local AWAY = CFrame.new(0, 20000, 0)
