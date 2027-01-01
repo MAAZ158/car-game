@@ -33,7 +33,8 @@ local WARM, TEAL = rgb(255, 214, 165), rgb(110, 205, 225)
 local PASS_GAP, PASS_TIME, PASS_SIDE, PASS_HEIGHT, PASS_RANGE, PASS_LIGHT = 42, 0.65, 7, 8.5, 24, 1.1
 -- STUDIO_DRIVE: share of the studio light that stays at speed. STUDIO_DARK, STUDIO_KEY_DARK: how many times more rim and
 -- key light a black car gets than a white one (white paint is bright from the night light alone; black shows only reflections).
-local STUDIO_RANGE, STUDIO_KEY, STUDIO_RIM, STUDIO_SPEED, STUDIO_DRIVE, STUDIO_DARK, STUDIO_KEY_DARK = 45, 0.05, 0.2, 60, 0.45, 9, 22
+-- driving-21: STUDIO_KEY_DARK 22 turned black paint warm grey-brown in the three-quarter view; 8 keeps it black.
+local STUDIO_RANGE, STUDIO_KEY, STUDIO_RIM, STUDIO_SPEED, STUDIO_DRIVE, STUDIO_DARK, STUDIO_KEY_DARK = 45, 0.05, 0.2, 60, 0.45, 9, 8
 local BEAM_CARS, BEAM_RANGE, BEAM_LENGTH, BEAM_CLEAR, GLOW_SIZE = 4, 200, 20, 0.86, 2.4
 local IDLE, ORBIT_TIME, ORBIT_RADIUS, ORBIT_FOV = 8, 48, 17, 40
 local EXHAUST = {} :: { [string]: Vector3 } -- CarId -> right-hand exhaust from the DriveSeat; else from the body's size
@@ -150,9 +151,11 @@ end
 
 -- Dark paint at night ------------------------------------------------------------------------------------------------
 -- [TUNE] Paint darker than DARK_KNEE (brightness 0-1) is lifted, black the most, to DARK_FLOOR. Midnight becomes about
--- (50,50,53).
--- Owner, 1 Jan: 0.27 looked grey, not black. In Play the studio lamps add to it, so less is enough. Hardly any blue.
-local DARK_FLOOR, DARK_KNEE, DARK_GREY = 0.14, 0.35, 0.3
+-- (30,30,35).
+-- Owner, 1 Jan: 0.27 looked grey, not black. driving-21, beside Graphite: 0.18 grey, 0.14 charcoal with a blue hint,
+-- 0.10 black on foot but bronze when seated under a bright warm lamp; 0.06 stays black there and the studio lamps still
+-- show the door line, arches and vents.
+local DARK_FLOOR, DARK_KNEE, DARK_GREY = 0.06, 0.35, 0.3
 local PAINT = { "Body_Paint", "Door_FL", "Door_FR", "Door_RL", "Door_RR", "Tailgate" }
 local lifted: { [BasePart]: { own: Color3, shown: Color3 } } = {}
 

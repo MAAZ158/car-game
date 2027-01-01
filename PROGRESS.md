@@ -27,6 +27,40 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2027-01-01 - driving-21: black looks black again (task driving-21)
+
+**Done**
+- Merged origin/night-sky (127d8ae) into the local `game file.rbxl` through Rojo (local project file only). Backup:
+  `D:\Claude\projects\backups\2027-01-01_driving-21_game-file_before.rbxl`. Local ids, TestSave and DataService kept,
+  not committed. Skies not touched.
+- `CarBeautyController`: `DARK_FLOOR` 0.14 -> **0.06**, `STUDIO_KEY_DARK` 22 -> **8**. `DARK_KNEE` 0.35 and
+  `DARK_GREY` 0.3 unchanged. At night Midnight (18,18,24) now shows as about (30,30,35); Graphite about (72,74,82).
+
+**Tested (Play, local file, night 22-23 and day 12)**
+- Sheet `01_floor_compare`: Midnight beside Graphite, on foot, at a street lamp and on a dark road, floors 0.06 / 0.10 /
+  0.14 / 0.18. 0.18 grey (fails), 0.14 charcoal with a blue hint, 0.10 and 0.06 black at a glance, clearly darker than Graphite.
+- Seated (studio lamps on), sheet `02_seated_key`: with key dark 22 the three-quarter front turned warm grey-brown, so the
+  key was lowered first: 8 keeps it neutral black with a fender highlight. Under the bright warm lamp at the Kitsune spawn
+  point, 0.10 and 0.08 still looked bronze from the side, even with the key off; 0.06 stayed black with the door line visible.
+- Sheet `03_seated_chosen` (0.06 / 8): side, three-quarter front and behind, lamp-lit and dark: black, with the door line,
+  arches and bonnet vents just visible. In the dark three-quarter view the shape is faint (almost a silhouette): black
+  first, as asked.
+- Day: the same car is (18,18,24), true black, as in the shop.
+- Spawn ring: thin cyan circle, 1.1-1.2 studs above the ground at all 48 points (measured), hidden behind buildings, not
+  over roofs; each new spawn gets its own ring at its zone (the zone is placed near the spawn point on purpose and does not follow a
+  moved car). No tint on street or cars by day or night. SORA Settings "Car spawn alerts" OFF: 0 of 96 beams on;
+  ON again: all back.
+- Output: no errors from the game's scripts during the test. The errors listed came from my own test scripts, from the Leaderboard
+  (no DataStore in the local file, known) and from the sounds remote of my anchored test clone.
+
+**Not tested**
+- Driving at 100 at night: not done (the test cars were anchored or despawned by the spawn timer). Owner to check.
+- Seated views used an anchored clone of the Kitsune in `workspace.Cars` (same lift and studio lamps as a real car).
+
+**Next**: owner presses Play and checks black at night by eye, including at speed.
+
+Previews: `Assets/Previews/2027-01-01_black/`.
+
 ## 2027-01-01 — Cyan view found, black is black again (branch `night-sky`, driving Claude). Compiled, not run in Studio
 - **Owner:** sky approved ("you did great with the sky"); the black car looks grey.
 - **Cyan view (open in driving-20):** not from sitting in a car. It is the alert zone of a world spawn: a filled see-through disc, 600 studs wide, at roof height (the black roof stays untinted in `03_black_car_night.jpg`, everything below is tinted; each tinted picture has a Kitsune spawn within 130 studs). Online too. Now only a thin circle on the ground (`makeRing`, `fitRing` in `SpawnAlertController`).
