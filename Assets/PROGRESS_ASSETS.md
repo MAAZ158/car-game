@@ -3,6 +3,21 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2027-01-01 — Chishin X: battle pass car, season 1 (branch `cars`)
+**Done**
+- `Cars/Chishin_X/`: a new car for battle pass season 1 (build label Hyper) that replaces nothing. Closed black roof, two doors with mirrors; the engine hatch opens, hinged at the roof end, with the engine under it. The big rear wing stands on the body. One shop colour, no stripes. Branding is gone, the plate is blank.
+- Most of the body is Meshy's own shape: bumpers, front lip, diffuser, wing and rear grilles included. New: rims and tyres, headlights with light strips, side grilles and mouth net, windscreen cowl, door windows, engine hatch with louvres, ribbed spine and the engine, taillights, third brake light, four round exhausts, black lip on the bonnet vent, side blades around the door seam. All lines were measured by hand, so there is no check sheet.
+- Three builds: the second one cleaned the rear wheel arch, the bonnet vent, the mouth net and the side intakes; the third one set the headlights flush with the body and lets the front half of each side blade swing with its door.
+- Pipeline, only used when a car asks for it: a list for `width` on a strip (tapered strips) and `doors.black` (black parts on the door's skin swing with the door) (`_Pipeline/README.md`).
+
+**Tested**
+- Every check passes: 38 parts, 31,896 triangles of 32,000, 7.06 studs wide (7.30 with mirrors), Meshy identifiers kept, no branding. Approved by the owner. The other cars were not checked (owner rule).
+
+**Problems**
+- Left for Phase 12: the doors' and the hatch's trim brush the body while opening (fully open they touch nothing), and the small flaws in `Cars/Chishin_X/NOTES.md`. Not tested in Roblox.
+
+**Previews:** `Previews/2027-01-01_chishin_x/`. **Next:** upload as the battle pass car. No dealership price and no random spawn until the owner decides how the pass works.
+
 ## 2026-12-29 — Rengoku V12: additional Hyper car (branch `cars`)
 **Done**
 - `Cars/Rengoku_V12/`: a new Hyper car that replaces nothing. Closed roof, two doors with mirrors; the black engine cover opens, hinged at the roof end, with the engine under it. The tail with its spoiler lip stays on the body. One shop colour, no stripes. Branding is gone, the plate is blank.

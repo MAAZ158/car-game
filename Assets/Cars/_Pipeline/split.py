@@ -321,6 +321,9 @@ for s in (-1, 1):
         for l in np.unique(lab[m]):                                    # keep the pieces that hold a side window (the windscreen faces forward)
             k = lab == l; g = k & (part == "Glass")
             if ar[g].sum() > .05 and (ar[g]*abs(NX()[g])).sum()/ar[g].sum() > .5: part[g] = nm+"_G"; part[k & ~g] = nm+"_T"; print(nm, "window", ar[g].sum().round(3), "trim", ar[k & ~g].sum().round(3))
+        if "black" in C["doors"]:                                      # black parts on the door's skin below the window, like a side blade, swing with it
+            q = C["doors"]["black"]; bs = lambda: (part == "Trim") & (cc()[:, 0]*s > q["x"]) & (cc()[:, 1] > q["y"][0]) & (cc()[:, 1] < q["y"][1]) & (cc()[:, 2] > q["z"][0]) & (cc()[:, 2] < q["z"][1])
+            part = part[cut(seams.sdf(P[:, 1:], low), bs())]; k = bs() & (face(seams.sdf(P[:, 1:], low)) > 0); part[k] = nm+"_T"; print(nm, "black on the skin", area()[k].sum().round(3))
 i_ = GR["islands"]; rw = (part == "Trim") & (abs(cc()[:, 0]) < GR["half_width"]) & (cc()[:, 1] < i_[1]) & (cc()[:, 1] > i_[0]) & (cc()[:, 2] > i_[2]) & (A["N"][tri].mean(1)[:, 2] > .3); part[rw & (not CG and "outline" not in GR)] = "Glass"   # stray islands in the rear window
 TG = seams.T
 carve(lambda: seams.hatch(P), lambda: (part == "Paint") & (cc()[:, 1] < TG["paint"][0]) & (cc()[:, 2] > TG["paint"][1]), "Tailgate", 0 if TG.get("black") else .02)

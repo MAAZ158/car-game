@@ -106,7 +106,7 @@ def loft(M, q, on):
 def holes(q): return [[[x*s, y] for x, y in h] for h in q.get("holes", []) for s in ((1, -1) if q.get("whole") else (1,))]
 def ribbon(M, q, on):
     """a raised strip along a line: section [[across, depth], ...] in half widths"""
-    L = curve(q["line"], q.get("round", 2)); t = unit(np.gradient(L, axis=0)); n = np.c_[-t[:, 1], t[:, 0]]*q["width"]/2; R = np.array([on(L+n*u, d) for u, d in q["section"]]); F, _ = grid(R, False); V = R.reshape(-1, 3); _, F = facing(V, F, on.look); part, colour = q["bands"][0]; M(part).add(V, F, colour)
+    L = curve(q["line"], q.get("round", 2)); t = unit(np.gradient(L, axis=0)); w = np.interp(np.linspace(0, 1, len(L)), np.linspace(0, 1, np.size(q["width"])), np.ravel(q["width"])); n = np.c_[-t[:, 1], t[:, 0]]*w[:, None]/2; R = np.array([on(L+n*u, d) for u, d in q["section"]]); F, _ = grid(R, False); V = R.reshape(-1, 3); _, F = facing(V, F, on.look); part, colour = q["bands"][0]; M(part).add(V, F, colour)
     for i in (0, len(L)-1): e = R[:, i]; out = (e.mean(0)-R[:, 1 if i == 0 else i-1].mean(0)); M(part).add(*facing(e, [(0, j, j+1) for j in range(1, len(e)-1)], out), colour)
 def solid(M, q):
     """free shapes: rows of 3D points; "closed" rows make a tube (seen from "inside" it if set), "cap" [part, colour] closes its ends; bands by column; "look": the way an open sheet faces"""
