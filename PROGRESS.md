@@ -27,6 +27,16 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2027-01-01 — driving-18: midnight sky in Studio, edit mode (branch `night-sky`, owner's laptop)
+- `game file.rbxl`, backup `2027-01-01_driving-18_game-file_before.rbxl`, Rojo for the local file only. Nothing published or uploaded; place restored, no `rbxasset://` left.
+- **A or B:** B (closer), but both far darker than `Target.jpg`: sky B averages RGB 0,0,1 on screen against 19,17,35; B needs about 2.3 stops (~5x) more, A about 11x. B's bright parts are near full already, so more can't come from the pictures.
+- **Up / Up90:** neither joins; `Up` transposed (mirrored on its diagonal) joins all four edges. Side1 = Ft/Bk, Side2 = Lf/Rt is right (the corners join).
+- Black Kitsune (Midnight and blue-black): side black under today's sky and sky B. No light under the horizon from the highest road (196, 467, -4003); the sea not checked.
+- Horizon reads royal blue, the target violet (air 40,42,70, haze 0.9). Volumetric clouds not visible at night.
+- Keywords: 1 no (blue), 2 yes, 3 not tested, 4 moon yes / light on car sides no, 5 no, 6 yes, 7 no, 8 not tested, 9 applied, 10 no.
+- **Numbers changed:** none. **Not done:** Part 2 (Play) — over the 45 minutes.
+- Pictures: `Assets/Previews/2027-01-01_sky/` (target vs screen, street and skyline, black car, top-face seam).
+
 ## 2027-01-01 — Midnight sky (branch `night-sky`, driving Claude). Compiled, not run in Studio
 - **Owner:** midnight black, aesthetic colour, not too bright; 10 keywords in `Assets/Look/KEYWORDS_SKY.md`. The two brighter skies of 31 Dec are dropped.
 - New `SkyController` (volumetric clouds that wander, engine stars, larger moon, slow turn, petals), `LookController`: darker violet-blue air, cool moonlight, a little more contrast, only in the cinema night. Four painted sky pictures in two strengths; light below the horizon for the sides of cars.
