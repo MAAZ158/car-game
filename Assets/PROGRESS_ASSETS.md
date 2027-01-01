@@ -3,6 +3,24 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2027-01-02 — White leaves towards the sun: grey 75 (branch `map-v2`, place CarGame_MapV2). Publish open
+- **Result:** `Matt_75` is in (`CalmLeaves`, 24 pictures in `TreeKit` and `MountainKit`). About half of the white is gone, no blue sheen at noon. Not all white: a sun right behind the crowns still gives small white spots.
+- **Measured** in edit mode at level 21, same camera, near trees put there for the test and removed again. White = share of nearly white pixels in the crowns in front of the sun (the sun itself is in all of them). Blue = blue minus green at noon.
+
+| Leaf picture | White | Blue at noon |
+|---|---|---|
+| none | 1.25 % | +3.4 |
+| 65 | 1.55 % | +0.8 |
+| **75** | **2.11 %** | **-0.4** |
+| 85 | 2.65 % | -1.2 |
+| `Matt` (before) | 3.13 % | -2.0 |
+
+- **Places:** low sun on `skyline_mid` (7.1 h) and noon on `kagero_pass` (12.5 h), yesterday's two spots for white and for the sheen, instead of K2. K2 was looked at afterwards in a playtest (16.6 h), and the pass at night: near and far trees match.
+- **The ids are those of the images.** An upload returns the id of a decal; in a `SurfaceAppearance` that shows nothing, without an error. 65 is 76606933682506, 75 is 125772314882694, 85 is 118226452786200.
+- **The ten points:** 2 (materials): leaves a touch smoother, still matt to the eye. 7 (light through the leaves): crowns in front of the sun stay green instead of white; real light through leaves is not there. Others unchanged.
+- **Part 1:** mini map and sun rays are committed: `wall-crash` `a3d2730`, `main` `5ba1ccd`, `rain` `12d526c` and `772cc35` (there `LookController` switched the sun rays on again).
+- **Not done:** publish (the owner's friend), then laptop and iPad. Backup `2027-01-02_Leaves_before.rbxm`. Preview `2027-01-02_leaves/`.
+
 ## 2027-01-02 — No more white veil towards the sun (branch `map-v2`, place CarGame_MapV2)
 - **Owner:** the sun rays cover the whole screen and block the view while driving (Kirigaoka, near K2).
 - **Cause:** `FarmMood` made a `SunRaysEffect` for the fields, switched off elsewhere. The game's `SettingsController` switches every `SunRaysEffect` in Lighting on when a player joins, so it ran on the whole map with Roblox's default values (intensity 0.25, spread 1).

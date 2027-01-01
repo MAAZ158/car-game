@@ -5,17 +5,17 @@
 -- MountainTrees finds them: it makes the near trees for the beach, too.
 assert(game.PlaceId == 101347881120570, "ImportCoastKit: wrong place, only CarGame_MapV2 (101347881120570)")
 local MODELS = { -- .fbx
-	Coast_Cliff_V1 = 0, Coast_Cliff_V2 = 0, Coast_Stack_V1 = 0, Coast_Stack_V2 = 0, Coast_Boulder_V1 = 0, Coast_Boulder_V2 = 0, Coast_Slab_V1 = 0,
-	Coast_Pine_V1 = 0, Coast_Pine_V1_LOD = 0, Coast_Pine_V2 = 0, Coast_Pine_V2_LOD = 0, Coast_Pine_V3 = 0, Coast_Pine_V3_LOD = 0,
-	Coast_Pine_V1_Far_A = 0, Coast_Pine_V1_Far_B = 0, Coast_Pine_V2_Far_A = 0, Coast_Pine_V2_Far_B = 0, Coast_Pine_V3_Far_A = 0, Coast_Pine_V3_Far_B = 0,
-	Coast_Torii = 0, Driftwood_V1 = 0, Driftwood_V2 = 0, Beach_Grass = 0, Gull = 0,
-	Wave_Ridge_A = 0, Wave_Ridge_B = 0, Wave_Sheet_A = 0, Wave_Sheet_B = 0,
+	Coast_Cliff_V1 = 87289566191372, Coast_Cliff_V2 = 123205083799034, Coast_Stack_V1 = 130204555384288, Coast_Stack_V2 = 78197404078540, Coast_Boulder_V1 = 129314875030179, Coast_Boulder_V2 = 123091550474760, Coast_Slab_V1 = 80729131417066,
+	Coast_Pine_V1 = 110377187922506, Coast_Pine_V1_LOD = 117584149089893, Coast_Pine_V2 = 96072139214234, Coast_Pine_V2_LOD = 93869420977970, Coast_Pine_V3 = 73649912901393, Coast_Pine_V3_LOD = 137024887028374,
+	Coast_Pine_V1_Far_A = 81051928342781, Coast_Pine_V1_Far_B = 84834381080648, Coast_Pine_V2_Far_A = 70789937431086, Coast_Pine_V2_Far_B = 98490365442534, Coast_Pine_V3_Far_A = 98422968034888, Coast_Pine_V3_Far_B = 133035580361046,
+	Coast_Torii = 120651580550434, Driftwood_V1 = 71998573531872, Driftwood_V2 = 133689426319935, Beach_Grass = 93090971071701, Gull = 71278358973769,
+	Wave_Ridge_A = 122194340500200, Wave_Ridge_B = 132908412842571, Wave_Sheet_A = 81603043801271, Wave_Sheet_B = 124592163259994,
 }
-local PICTURES = { -- .png
-	Coast_Rock = 0, Coast_Rock_Normal = 0, Coast_Rock_Rough = 0, Coast_Rock_Wet = 0, Coast_Rock_Wet_Rough = 0,
-	Coast_Bark = 0, Coast_Bark_Normal = 0, Coast_Needles = 0, Coast_Leaf_Rough = 0, Coast_Pine_Far = 0, Beach_Grass = 0,
-	Coast_Red = 0, Coast_Red_Rough = 0, Coast_Dark = 0,
-	Foam_Swash = 0, Foam_Crest = 0, Foam_Old = 0, Coast_Caustic = 0, Sand_Track = 0, Sand_Foot = 0,
+local PICTURES = { -- .png; the ids of the images, not of the decals an upload returns (a decal's id shows nothing in a SurfaceAppearance)
+	Coast_Rock = 139846751860460, Coast_Rock_Normal = 97361591971514, Coast_Rock_Rough = 107844110165720, Coast_Rock_Wet = 127964081196685, Coast_Rock_Wet_Rough = 81360009201244,
+	Coast_Bark = 88160012594474, Coast_Bark_Normal = 124884826579382, Coast_Needles = 123784175763096, Coast_Leaf_Rough = 76277874746288, Coast_Pine_Far = 89700606464293, Beach_Grass = 91478718295398,
+	Coast_Red = 100322671934722, Coast_Red_Rough = 91996001972275, Coast_Dark = 89515159743539,
+	Foam_Swash = 72646132174730, Foam_Crest = 119307845878413, Foam_Old = 122171996151792, Coast_Caustic = 103461090355993, Sand_Track = 84540389722615, Sand_Foot = 81084490224646,
 }
 for _, list in { MODELS, PICTURES } do
 	for name, id in list do
