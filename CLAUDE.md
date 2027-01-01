@@ -33,6 +33,10 @@ The owner's other Claude follows this work on GitHub, so every step must be visi
 - **Commit and push to `asset-pipeline` at the end of every step**, with a clear message.
 
 ## Map v2 (`Assets/City/Map`)
+- **The PC belongs to the people who use it (owner, 2027-01-02).** Never ask anybody to keep Studio in front or to leave the PC alone, and never wait for that. No watcher that starts a test by itself when the PC is idle or Studio comes to the front; nothing may bring Studio to the front or move the mouse.
+  - Tests run in the background at the 15 fps Studio has there: heights, lips, getting stuck, collisions, tracks, errors, counts, script times. Drives up to 150 that way; say "tested at 15 fps" in the log.
+  - What really needs Studio in front (fps values, pictures): leave it out, write "open: needs Studio in front" in the log and **go on with the next step**. It never holds up a build, a save or a publish.
+  - These open points are collected and done in one go of at most 5 minutes, only when the owner or his friend says by himself that now is a good time. Otherwise fps and looks come from the iPad and laptop test after the publish.
 - Map work (`Assets/City/Map`) runs on branch `map-v2`, not `asset-pipeline`.
 - Place edits are allowed only in CarGame_MapV2 (place id 101347881120570), for map stages the owner approved (M1 approved 2026-12-17); never in the live place 118121598057756.
 - `Assets/City/Map/Tools/*.py` is run by Claude in chat to regenerate data, never on this PC.

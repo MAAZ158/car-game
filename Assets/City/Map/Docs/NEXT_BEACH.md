@@ -7,6 +7,8 @@ Written by the owner's map Claude, 2 Jan 2027. **First finish `Docs/NEXT.md` (wh
 Part 2 later: fishing village, pier, harbour, shrine, lanterns, beach street. Don't build any of it now.
 
 ## Rules
+**Changed 2 Jan, 01:10 (Riyadh), owner's order: the PC stays free for other work.** Stop every watcher that waits for an idle PC or for Studio in front, and don't start another. All tests below run in the background; steps 7 and 9 and the pictures need Studio in front: leave them open, they don't hold up the save and the publish. Rule: `CLAUDE.md`, Map v2.
+
 Only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; branch `map-v2`, pull first; `src/` untouched; not at the same time as a car task; no Rojo with `map-v2`; `TestSave` off. Backup `<date>_Beach_before.rbxm` (`City`, `MapV2Client`, `TreeKit`), the terrain keeps itself in `ServerStorage.Beach_Terrain_before`. Nothing is deleted: old things move to `Beach_Removed`. No `SunRaysEffect`. The owner's friend saves the place before and after.
 
 ## The brief's keywords: what each one becomes here
@@ -37,7 +39,7 @@ Only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; branch `ma
    - Do the wave ridges look like water, not like plastic tubes? Else change `WATER`, transparency and `Height` (2.3). **Water that looks fake is the one thing the owner has ruled out: better fewer and flatter waves.**
    - Is there a hard line where the real water ends at the dark sheet (`FarSea`), 500 beyond the map? Adjust its colour to the water, by day and at night.
    - Hard edges on the wet, shining sand?
-6. **Drive:** from Market Street's end at (-950, 4354) down the sand way through the passage in the middle rock to the west end and back, at 60, 150 and 250. Lips, jolts, height under the rock walls, tyre tracks. Then into the water up to the doors, and out again. What happens when a car drives into deep water? Say it, don't change game code.
+6. **Drive:** from Market Street's end at (-950, 4354) down the sand way through the passage in the middle rock to the west end and back, at 60 and 150 (250 is driven by the owner in the published version). Lips, jolts, height under the rock walls, tyre tracks. Then into the water up to the doors, and out again. What happens when a car drives into deep water? Say it, don't change game code.
 7. **Compare with 02 and 03** from the same places, sun as there: camera (-2520, 9.5, 4425) looking at (-2850, 15, 4548); (-2120, 46, 4330) looking at (-2900, -6, 4500). Then adjust colours of sand, rock, needles and water. Two rounds at most, then tell me what is missing.
 8. Night: do breaking waves glow blue softly (`Glow`)? It should be magic, not neon.
 9. **Cost,** several times alternating with `BeachLife.On` true and false: standing at the water, driving at 150, level 3 and 21. **At least 50 at level 3.** Too dear: first fewer pieces (`MOST`), then `REACH`, then the net of light.
