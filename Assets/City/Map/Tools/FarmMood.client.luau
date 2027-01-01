@@ -1,5 +1,5 @@
 --!nocheck
--- The farmland's light and air, on this screen only: by day always the last warm hour, dusty air, low sun with rays, wide clouds, dust in the wind; the wind pumps turn.
+-- The farmland's light and air, on this screen only: by day always the last warm hour, dusty air, low sun, wide clouds, dust in the wind; the wind pumps turn.
 -- It fades in over FADE studs at the edge of the fields and out again, the rest of the map keeps its own light. Nights stay nights.
 -- Goes into ReplicatedStorage.MapV2Client as a Script with RunContext = Client. Attributes, also while playing: On, Golden, Dust (true or false).
 local Lighting, Run, RS, CS = game:GetService("Lighting"), game:GetService("RunService"), game:GetService("ReplicatedStorage"), game:GetService("CollectionService")
@@ -71,7 +71,7 @@ local function effect(class, name)
 	e.Name, e.Enabled, e.Parent = name, false, Lighting
 	return e
 end
-local grade, rays = effect("ColorCorrectionEffect", "FarmGrade"), effect("SunRaysEffect", "FarmRays")
+local grade = effect("ColorCorrectionEffect", "FarmGrade") -- no SunRaysEffect: a white veil over the whole screen towards the sun (owner, 2027-01-02)
 local blur = if touch then nil else effect("DepthOfFieldEffect", "FarmDepth")
 if blur then
 	blur.FocusDistance, blur.InFocusRadius, blur.NearIntensity, blur.FarIntensity = 60, 420, 0, 0
@@ -135,10 +135,9 @@ Run:BindToRenderStep("FarmMood", Enum.RenderPriority.Camera.Value + 5, function(
 		end
 		show(q[1], q[2], q.key, target, k)
 	end
-	grade.Enabled, rays.Enabled = was, was and day > 0
+	grade.Enabled = was
 	grade.TintColor = Color3.new(1, 1, 1):Lerp(rgb(255, 238, 214), w * day)
 	grade.Saturation, grade.Contrast, grade.Brightness = -0.10 * w, 0.07 * w * day, 0.01 * w * day
-	rays.Intensity, rays.Spread = 0.13 * w * day, 0.85
 	if blur then
 		blur.Enabled, blur.FarIntensity = was, 0.16 * w
 	end

@@ -3,6 +3,14 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2027-01-02 — No more white veil towards the sun (branch `map-v2`, place CarGame_MapV2)
+- **Owner:** the sun rays cover the whole screen and block the view while driving (Kirigaoka, near K2).
+- **Cause:** `FarmMood` made a `SunRaysEffect` for the fields, switched off elsewhere. The game's `SettingsController` switches every `SunRaysEffect` in Lighting on when a player joins, so it ran on the whole map with Roblox's default values (intensity 0.25, spread 1).
+- **Change:** `FarmMood.client.luau` (script only, also set in the place) makes no sun rays any more, also not over the fields. In the game code `SettingsController` now keeps every `SunRaysEffect` off (in the working folder that Rojo serves, **not committed yet**).
+- **Tested** in a playtest at level 21, old and new from the same spot near K2, and a look towards the sun in the corn. Preview `2027-01-02_sun-rays/`. At low graphics quality the veil was hardly there. Not checked on a phone or iPad.
+- **Kept:** the soft shafts between the trees (`ForestLight`). **For the map Claude:** please no new `SunRaysEffect`.
+- Backup: `2027-01-02_SunRays_before.rbxm`.
+
 ## 2027-01-01 — Bamboo Lane: the mini map was the largest single cost while driving (branch `map-v2`, log only). **For the map Claude: numbers for the bamboo below**
 - **Found with the MicroProfiler** (Bamboo Lane, 200, level 21): `UI/Layout` 6.6 ms in every frame, only while moving. `MapController` moves a canvas with 5,544 road frames each frame, and Roblox lays all of them out again. So it cost fps in the whole city, not only here.
 - **Change in the game code, asked for by the owner** (`src/client/Controllers/MapController.luau`, in the working folder that Rojo serves; **not committed yet**): the mini map keeps only the pieces near the player (about 600), the big map has all. One folder per road colour keeps the drawing order. Tunnels are drawn lowest now, expressway and mountain roads on top.
