@@ -15,6 +15,10 @@ return {
 	NightSkySide2 = "", -- midnight sky: left and right; NightSkySide is then front and back (empty = the same all round)
 	NightSkyUp = "rbxassetid://114250366869552",
 	NightSkyDown = "rbxassetid://96956736562682",
+	DaySkySide = "", -- day sky, front and back; DaySkySide2 left and right (all four filled, or the place's own day sky stays)
+	DaySkySide2 = "",
+	DaySkyUp = "",
+	DaySkyDown = "",
 	Spark = "rbxassetid://92629946588996", -- Spark.png: one short bright streak (empty = the round glow)
 	ImpactColor = "rbxassetid://84531342662016", -- Impact_Color / _Normal / _Rough.png: broken surface where a car hit a wall (empty = no mark)
 	ImpactNormal = "rbxassetid://102945319601518",

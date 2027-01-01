@@ -4,6 +4,8 @@
 --   passing  at night lamps stand along your way, fixed in the world: their highlights slide over the body as you drive by
 --   studio   at night two teal lamps stand behind the nearest car as you see it, a warm one on your side: light that grazes
 --            the body towards the eye draws a bright edge even on black paint. They move with your view.
+--   dark     at night black and very dark paint is drawn a little lighter, on the road only: pure black swallows every
+--            lamp (owner, 1 Jan: "black cars aren't properly visible at night"). The colour itself, the shop and the day stay
 --   beams    soft headlight shafts and a glow around lit headlamps, seen from the front
 --   boost    flames and a warm light at the back of your own car during the drift boost
 --   camera   sit still for IDLE s: the camera circles your car slowly, blurred background. Any input ends it at once
@@ -144,6 +146,53 @@ local function updateStudio(nearest: BasePart?, night: boolean, dt: number, came
 	-- above the camera's line: its reflection lights the front and side of dark paint; short range keeps it off the road
 	keyAt.WorldPosition = car.Position - view * 7 + Vector3.new(0, 8, 0)
 	show(keyLight, STUDIO_KEY * paintGain(car, STUDIO_KEY_DARK) * studio)
+end
+
+-- Dark paint at night ------------------------------------------------------------------------------------------------
+-- [TUNE] Paint darker than DARK_KNEE (brightness 0-1) is lifted, black the most, to DARK_FLOOR. Midnight becomes about
+-- (38,38,48): an earlier test showed that (30,32,42) is readable under the same lamps and (18,18,24) is not.
+local DARK_FLOOR, DARK_KNEE = 0.14, 0.35
+local PAINT = { "Body_Paint", "Door_FL", "Door_FR", "Door_RL", "Door_RR", "Tailgate" }
+local lifted: { [BasePart]: { own: Color3, shown: Color3 } } = {}
+
+local function lift(c: Color3): Color3
+	local h, s, v = c:ToHSV()
+	return if v >= DARK_KNEE then c else Color3.fromHSV(h, s * 0.9, DARK_FLOOR + (DARK_KNEE - DARK_FLOOR) * v / DARK_KNEE)
+end
+
+-- A colour that isn't the one shown here came from the server or the paint shop: that is the car's own colour then.
+local function updateDark(cars: { Instance }, night: boolean)
+	for part, l in lifted do
+		if not night or not part:IsDescendantOf(workspace) then
+			if part.Color == l.shown then
+				part.Color = l.own
+			end
+			lifted[part] = nil
+		end
+	end
+	if not night then
+		return
+	end
+	for _, model in cars do
+		local body = model:FindFirstChild("Body")
+		for _, name in if body then PAINT else {} do
+			local part = (body :: Instance):FindFirstChild(name)
+			if not part or not part:IsA("BasePart") then
+				continue
+			end
+			local l = lifted[part]
+			if not l or part.Color ~= l.shown then
+				local own = part.Color
+				local c = lift(own)
+				if c ~= own then
+					part.Color = c
+					lifted[part] = { own = own, shown = part.Color } -- as stored: colours are rounded
+				else
+					lifted[part] = nil
+				end
+			end
+		end
+	end
 end
 
 -- Headlight beams ----------------------------------------------------------------------------------------------------
@@ -450,6 +499,7 @@ local function updateCamera(model: Model?, primary: BasePart?, camera: Camera)
 end
 
 -- --------------------------------------------------------------------------------------------------------------------
+local sinceDark = 1
 local function update(dt: number)
 	local folder, camera = workspace:FindFirstChild("Cars"), workspace.CurrentCamera
 	if not folder or not camera then
@@ -475,6 +525,11 @@ local function update(dt: number)
 	end)
 	local low = Settings.Get("LowEffects") == true
 	local night = workspace:GetAttribute("IsNight") == true and not low
+	sinceDark += dt
+	if sinceDark > 0.25 then
+		sinceDark = 0
+		updateDark(folder:GetChildren(), workspace:GetAttribute("IsNight") == true) -- with low effects too: it costs nothing
+	end
 	updatePassing(minePrimary, night)
 	updateStudio(if near[1] and near[1].d < STUDIO_RANGE then near[1].primary else nil, night, dt, camera)
 	updateHeads(if low then {} else near, camera)

@@ -27,6 +27,13 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2027-01-01 — Day sky, and black cars at night (branch `night-sky`, driving Claude). Compiled, not run in Studio
+- **Owner:** night sky approved ("looks amazing", "dark enough"); wants a realistic day sky (`Assets/Look/KEYWORDS_DAY.md`) and black cars that show at night.
+- **Day:** 4 painted pictures (`SkyTest/Day_*`), new `cinema.day`, new `cinema.golden` for morning and evening, sun rays; `SkyController`: weather shared by all players, wind, sun dims behind clouds (Roblox clouds cast no shadows), faint lens flare.
+- **Black cars:** very dark paint is drawn a little lighter at night, on each screen only (`updateDark` in `CarBeautyController`). Saved colour, shop and day unchanged.
+- **Fixed:** top and bottom pictures of the midnight sky were mirrored and could not join the sides (average difference at the edge 14-27 before, under 1 now).
+- **Open:** everything in Studio (task `driving-19`), 9 pictures not uploaded.
+
 ## 2027-01-01 — driving-18: midnight sky in Studio, edit mode (branch `night-sky`, owner's laptop)
 - `game file.rbxl`, backup `2027-01-01_driving-18_game-file_before.rbxl`, Rojo for the local file only. Nothing published or uploaded; place restored, no `rbxasset://` left.
 - **A or B:** B (closer), but both far darker than `Target.jpg`: sky B averages RGB 0,0,1 on screen against 19,17,35; B needs about 2.3 stops (~5x) more, A about 11x. B's bright parts are near full already, so more can't come from the pictures.
@@ -38,8 +45,8 @@
 - Pictures: `Assets/Previews/2027-01-01_sky/` (target vs screen, street and skyline, black car, top-face seam).
 
 ## 2027-01-01 — Midnight sky (branch `night-sky`, driving Claude). Compiled, not run in Studio
-- **Owner:** midnight black, aesthetic colour, not too bright; 10 keywords in `Assets/Look/KEYWORDS_SKY.md`. The two brighter skies of 31 Dec are dropped.
-- New `SkyController` (volumetric clouds that wander, engine stars, larger moon, slow turn, petals), `LookController`: darker violet-blue air, cool moonlight, a little more contrast, only in the cinema night. Four painted sky pictures in two strengths; light below the horizon for the sides of cars.
+- **Owner:** midnight black, aesthetic colour, not too bright; second word: darker, clouds by day only, shop colour Midnight stays; 10 keywords in `Assets/Look/KEYWORDS_SKY.md`. The two brighter skies of 31 Dec are dropped.
+- New `SkyController` (volumetric clouds that wander, by day only, engine stars, larger moon, slow turn, petals), `LookController`: darker violet-blue air, cool moonlight, a little more contrast, only in the cinema night. Four painted sky pictures in two strengths; light below the horizon for the sides of cars.
 - **Open:** everything in Studio (task `driving-18`), 5 pictures not uploaded. The petal and sky keys are empty or still the old sky until then.
 
 ## 2026-12-31 — driving-16: the owner's speeds and wall crashes in CarGame_MapV2, tested on the friend's PC (branch `wall-crash`)
