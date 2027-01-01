@@ -3,6 +3,9 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2027-01-01 — iPad test of the mountain forests east (branch `map-v2`): good
+- **Result (owner):** went good. No details on frame rate or places. `TestSave` is switched off again in the open place; the owner still has to save it. All three parts of the mountain forests are done.
+
 ## 2027-01-01 — Mountain forests east: built and tested (branch `map-v2`). **For the map Claude: corrections in `BuildMountain`, please keep.** iPad test open
 - **Before:** place saved, `TestSave` off while building. Backup `2027-01-01_MountainE_before.rbxm` (`City`, `MountainKit`). Hashes of all seven texts right. The owner was asked to save at the end; not published.
 - **Far picture:** `Forest_Far_C` = 73932459732785, 8,176 crowns and cards of kit and west. Same camera, plateau web: **trees 70/104/75, cards 74/114/77** (before 72/92/55 and 45/61/44, other spot). They match now (16).
