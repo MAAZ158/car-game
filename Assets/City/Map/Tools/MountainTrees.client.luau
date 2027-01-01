@@ -44,7 +44,15 @@ for _, card in kit:GetChildren() do
 	local kind = card:GetAttribute("Kind")
 	if kind then
 		local p = card:FindFirstChildWhichIsA("BasePart")
-		kinds[p.MeshId] = { name = kind, near = kit:WaitForChild(kind), far = kit:WaitForChild(kind .. "_LOD"), high = p.Size.Y, rel = card:GetPivot():ToObjectSpace(p.CFrame), nears = {}, fars = {} }
+		-- two cards of the same kind share one store
+		local twin = nil
+		for _, k in kinds do
+			twin = if k.name == kind then k else twin
+		end
+		kinds[p.MeshId] = { name = kind, near = kit:WaitForChild(kind), far = kit:WaitForChild(kind .. "_LOD"), high = p.Size.Y, rel = card:GetPivot():ToObjectSpace(p.CFrame), nears = {}, fars = {}, facing = card:GetAttribute("Facing") == true }
+		if twin then
+			kinds[p.MeshId].nears, kinds[p.MeshId].fars, kinds[p.MeshId].twin = twin.nears, twin.fars, true
+		end
 	end
 end
 local terrain = RaycastParams.new()
@@ -144,6 +152,24 @@ local function leave(q)
 	end
 end
 local cards = MapCells.new(64, 3)
+-- A far tree is one sheet that always faces the player, like in most games with big forests: crossed sheets had one white and one dark half in a low sun.
+-- It is turned again when the player has moved round it by about 12 to 17 degrees. Only the far ones, and only where that can have happened.
+local TURN = 0.25
+local seen = Vector3.zero -- the camera itself (distances are measured from a point ahead of it)
+local function face(q, p)
+	local x, z = seen.X - q.foot.X, seen.Z - q.foot.Z
+	local d = math.sqrt(x * x + z * z)
+	if d < 1 then
+		return 1
+	end
+	x, z = x / d, z / d
+	if not q.fx or q.fx * x + q.fz * z < 0.985 then
+		q.fx, q.fz = x, z
+		local at = q.cf.Position + up * (q.kind.rel.Position.Y * q.size)
+		move(p, CFrame.lookAt(at, at + V3(x, 0, z)))
+	end
+	return math.max(d * TURN, 8) -- studs until it has to be looked at again
+end
 local NEAR, FAR = 130, 300
 local function look(q, d, p)
 	local was = q.now
@@ -179,10 +205,19 @@ local function look(q, d, p)
 		end
 		q.now = now
 	end
+	if now == "card" and was ~= "card" and q.kind.facing then
+		face(q, p)
+	end
 	return if now == "near" then at + EDGE - d
 		elseif now == "far" then math.min(if at > 0 then d - at else math.huge, FAR + EDGE - d)
 		elseif now == "card" then math.min(d - FAR, q.last - d)
 		else d - (q.last - 80)
+end
+-- The turning has its own queue and its own time, so that it never holds up the trees close by
+local turns = MapCells.new(128, 8)
+local TURN_BUDGET = 0.001
+local function watch(q, d, p)
+	return if q.now == "card" then face(q, p) elseif q.now == "gone" then 200 else 40
 end
 -- at night the cards (one flat picture) looked pale beside the real trees
 local tint, tintJob = nil, 0
@@ -202,7 +237,11 @@ local function add(p)
 	if foot and kind then
 		local size = p.Size.Y / kind.high
 		local cf = p.CFrame * (CFrame.new(kind.rel.Position * size) * kind.rel.Rotation):Inverse()
-		cards:add(p, foot, { kind = kind, size = size, cf = cf, foot = foot, first = p:GetAttribute("First") == true, last = p:GetAttribute("FarAt") or 3200 })
+		local q = { kind = kind, size = size, cf = cf, foot = foot, first = p:GetAttribute("First") == true, last = p:GetAttribute("FarAt") or 3200 }
+		cards:add(p, foot, q)
+		if kind.facing then
+			turns:add(p, foot, q)
+		end
 		colour(p)
 	end
 end
@@ -212,6 +251,7 @@ CS:GetInstanceRemovedSignal("FarHide"):Connect(function(p)
 	if w then
 		leave(w[1].items[w[2]][3])
 		cards:remove(p)
+		turns:remove(p)
 	end
 end)
 for _, p in CS:GetTagged("FarHide") do
@@ -243,6 +283,9 @@ task.spawn(function()
 	local start = os.clock()
 	for _, full in { true, false } do
 		for _, kind in kinds do
+			if kind.twin then
+				continue
+			end
 			local n = (STORE[kind.name] or { 90, 20 })[if full then 2 else 1]
 			local list = if full then kind.nears else kind.fars
 			for _ = 1, n do
@@ -278,8 +321,9 @@ Run.PreRender:Connect(function(dt)
 			ahead = ahead.Unit * most
 		end
 	end
-	making = 0
+	making, seen = 0, eye
 	cards:step(eye + ahead, BUDGET, look)
+	turns:step(eye, TURN_BUDGET, watch)
 	flush()
 	home:SetAttribute("Made", made)
 end)

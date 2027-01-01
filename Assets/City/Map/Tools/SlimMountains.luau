@@ -1,7 +1,8 @@
 --!nocheck
 -- Makes the three mountain parts light for streaming: run once in EDIT mode in CarGame_MapV2 after BuildMountain (and again after every rerun of it). Safe to run again.
 -- Every tree keeps its card and its trunk (invisible, what cars hit). The two models of each tree move to ServerStorage.MountainW_Trees / M / E: moved, not deleted, and no
--- longer sent to the players. MountainTrees.client.luau makes the trees round the camera. UNDO = true puts everything back as it was.
+-- longer sent to the players. Afterwards always run FaceForest (far trees that turn to the player).
+-- MountainTrees.client.luau makes the trees round the camera. UNDO = true puts everything back as it was.
 assert(game.PlaceId == 101347881120570, "SlimMountains: wrong place, only CarGame_MapV2 (101347881120570)")
 local UNDO = false
 local CS, store, RS = game:GetService("CollectionService"), game:GetService("ServerStorage"), game:GetService("ReplicatedStorage")
