@@ -4,7 +4,9 @@
 -- The teal sits in the ambient light and the air, not in a tint over everything: only what no lamp reaches turns teal.
 -- EnvironmentSpecularScale 1: glossy paint mirrors the sky (LookAssets). Outdoors that is the skybox, and Roblox's night sky is
 -- nearly black: so at night a sky with city-lit clouds takes its place, which shows on every car without a single lamp.
--- Opposite sides share a picture, so which face is which can't go wrong. Clouds, moon, stars and petals: SkyController.
+-- By day (owner, 1 Jan: deep blue overhead, pale cyan at the horizon, realistic, never cartoonish) the painted DaySky pictures.
+-- cinema also has `golden`: warm air while the sun is low (GOLDEN_MORNING, GOLDEN_EVENING), so day and night meet softly.
+-- A value missing in a look keeps what the place has. Opposite sides share a picture, so which face is which can't go wrong. Clouds, moon, stars and petals: SkyController.
 -- Both nights have the same ambient brightness, and bloom stays soft (owner: neon must not hurt the eyes).
 local Lighting = game:GetService("Lighting")
 local TweenService = game:GetService("TweenService")
@@ -16,6 +18,7 @@ local LookController = {}
 
 local rgb = Color3.fromRGB
 -- [TUNE]
+local GOLDEN_MORNING, GOLDEN_EVENING = 7.3, 16.9 -- golden before / after these clock times, while it isn't night
 local LOOKS = {
 	classic = {
 		day = {
@@ -33,10 +36,19 @@ local LOOKS = {
 	},
 	cinema = {
 		day = {
-			lighting = { Ambient = rgb(66, 71, 82), OutdoorAmbient = rgb(122, 129, 143), Brightness = 2.2, ExposureCompensation = 0, EnvironmentSpecularScale = 1, ColorShift_Top = rgb(0, 0, 0) },
-			grade = { Saturation = -0.05, Contrast = 0.08, TintColor = rgb(255, 252, 247) },
-			atmosphere = { Density = 0.32, Color = rgb(190, 200, 210), Decay = rgb(98, 112, 130), Haze = 0.3, Glare = 0 },
-			bloom = { Intensity = 0.6, Size = 24, Threshold = 1.5 },
+			-- white sun, blue light from the sky in the shade: that difference is what makes a photo of a clear day
+			lighting = { Ambient = rgb(64, 72, 88), OutdoorAmbient = rgb(112, 125, 148), Brightness = 2.6, ExposureCompensation = 0, EnvironmentSpecularScale = 1, EnvironmentDiffuseScale = 0.6, ShadowSoftness = 0.25, ColorShift_Top = rgb(8, 5, 0) },
+			grade = { Saturation = 0.06, Contrast = 0.08, TintColor = rgb(255, 253, 249) },
+			atmosphere = { Density = 0.3, Color = rgb(196, 214, 228), Decay = rgb(106, 134, 166), Haze = 0.8, Glare = 0.2 },
+			bloom = { Intensity = 0.45, Size = 24, Threshold = 1.6 },
+			rays = { Intensity = 0.05, Spread = 0.7 },
+		},
+		golden = {
+			lighting = { Ambient = rgb(70, 68, 80), OutdoorAmbient = rgb(122, 114, 130), Brightness = 2.3, ExposureCompensation = 0.1, EnvironmentSpecularScale = 1, EnvironmentDiffuseScale = 0.6, ShadowSoftness = 0.35, ColorShift_Top = rgb(28, 14, 2) },
+			grade = { Saturation = 0.08, Contrast = 0.08, TintColor = rgb(255, 248, 238) },
+			atmosphere = { Density = 0.32, Color = rgb(224, 196, 172), Decay = rgb(168, 112, 92), Haze = 1.4, Glare = 0.35 },
+			bloom = { Intensity = 0.5, Size = 24, Threshold = 1.5 },
+			rays = { Intensity = 0.08, Spread = 0.8 },
 		},
 		night = {
 			lighting = { Ambient = rgb(104, 130, 146), OutdoorAmbient = rgb(112, 141, 158), Brightness = 2, ExposureCompensation = 1, EnvironmentSpecularScale = 1, ColorShift_Top = rgb(12, 18, 38) },
@@ -60,7 +72,10 @@ end
 local SIDES = { "SkyboxBk", "SkyboxFt", "SkyboxLf", "SkyboxRt" }
 local daySky: { [string]: string }? = nil -- the place's own sky
 local function applySky(night: boolean)
-	if LookAssets.NightSkySide == "" or LookAssets.NightSkyUp == "" or LookAssets.NightSkyDown == "" then
+	local a = LookAssets
+	local hasNight = a.NightSkySide ~= "" and a.NightSkyUp ~= "" and a.NightSkyDown ~= ""
+	local hasDay = a.DaySkySide ~= "" and a.DaySkySide2 ~= "" and a.DaySkyUp ~= "" and a.DaySkyDown ~= ""
+	if not hasNight and not hasDay then
 		return
 	end
 	local sky = effect("Sky")
@@ -71,7 +86,12 @@ local function applySky(night: boolean)
 		end
 	end
 	for face, picture in daySky :: any do
-		sky[face] = if not night then picture
+		sky[face] = if not night then (if not hasDay then picture
+				elseif face == "SkyboxUp" then a.DaySkyUp
+				elseif face == "SkyboxDn" then a.DaySkyDown
+				elseif face == "SkyboxLf" or face == "SkyboxRt" then a.DaySkySide2
+				else a.DaySkySide)
+			elseif not hasNight then picture
 			elseif face == "SkyboxUp" then LookAssets.NightSkyUp
 			elseif face == "SkyboxDn" then LookAssets.NightSkyDown
 			elseif LookAssets.NightSkySide2 ~= "" and (face == "SkyboxLf" or face == "SkyboxRt") then LookAssets.NightSkySide2
@@ -79,28 +99,53 @@ local function applySky(night: boolean)
 	end
 end
 
-local shown: any = nil
+local shown: any, settled = nil, 0
+
+-- The look on screen and the os.clock() from which its values stand still (SkyController dims the sun under clouds then)
+function LookController.Current(): (any, number)
+	return shown, settled
+end
+
 local function apply(seconds: number)
-	local look = (if Settings.Get("CinemaLook") then LOOKS.cinema else LOOKS.classic)[if workspace:GetAttribute("IsNight") then "night" else "day"]
+	local set: any = if Settings.Get("CinemaLook") then LOOKS.cinema else LOOKS.classic
+	local clock = Lighting.ClockTime
+	local low = clock < GOLDEN_MORNING or clock > GOLDEN_EVENING
+	local look = if workspace:GetAttribute("IsNight") then set.night elseif low and set.golden then set.golden else set.day
 	if look == shown then
 		return -- another setting changed
 	end
-	shown = look
+	shown, settled = look, os.clock() + seconds + 0.1
 	applySky(workspace:GetAttribute("IsNight") == true)
 	local info = TweenInfo.new(seconds)
 	TweenService:Create(Lighting, info, look.lighting):Play()
 	TweenService:Create(effect("ColorCorrectionEffect", "NightGrade"), info, look.grade):Play()
 	TweenService:Create(effect("Atmosphere"), info, look.atmosphere):Play()
 	TweenService:Create(effect("BloomEffect"), info, look.bloom):Play()
+	TweenService:Create(effect("SunRaysEffect"), info, look.rays or { Intensity = 0, Spread = 0.7 }):Play()
 end
 
 function LookController.Start()
+	-- What only some looks set goes back to the place's own value in the others
+	for _, name in { "EnvironmentDiffuseScale", "ShadowSoftness" } do
+		local own = (Lighting :: any)[name]
+		for _, set in LOOKS do
+			for _, look in set :: any do
+				if look.lighting[name] == nil then
+					look.lighting[name] = own
+				end
+			end
+		end
+	end
 	Settings.OnChanged(function(s)
 		apply(0.5)
 		effect("BloomEffect").Enabled = not s.LowEffects
+		effect("SunRaysEffect").Enabled = not s.LowEffects
 	end)
 	workspace:GetAttributeChangedSignal("IsNight"):Connect(function()
 		apply(4)
+	end)
+	Lighting:GetPropertyChangedSignal("ClockTime"):Connect(function()
+		apply(20) -- does nothing unless morning or evening light begins or ends
 	end)
 end
 

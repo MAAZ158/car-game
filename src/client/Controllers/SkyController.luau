@@ -1,16 +1,21 @@
 -- The living part of the sky, on this screen only (owner, 2027-01-01: "midnight black with aesthetic color and not too
 -- bright"; his keywords: Assets/Look/KEYWORDS_SKY.md). The painted sky, air and colours are LookController's.
---   clouds   Roblox's volumetric clouds BY DAY only (owner, 1 Jan); cover and density wander slowly, so holes open and
---            close. At night the sky is clear
+-- By day (owner, 1 Jan, keywords: Assets/Look/KEYWORDS_DAY.md):
+--   clouds   Roblox's volumetric clouds BY DAY only; the weather changes slowly between nearly clear and broken cloud and
+--            is the same for everyone (server time). No rain, no grey lid. They move with the wind. At night the sky is clear
+--   shade    Roblox clouds cast no shadows, so now and then one passes the sun: its light drops a little, for everyone
+--   flare    three faint discs when you look towards the sun and nothing is in front of it
+-- By night:
 --   stars    thousands of small ones from the engine over the painted ones, and the painted sky turns slowly
 --   moon     a little larger
 --   petals   a few cherry petals in the wind wherever nothing is overhead; thick drifts stay with the trees (map)
--- Low effects: no petals, and only the clouds the place itself has. By day stars and moon go back to the place's own.
+-- Low effects: no petals, shade or flare, and only the clouds the place itself has. By day stars and moon go back to the place's own.
 local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local LookAssets = require(ReplicatedStorage.Shared.LookAssets)
+local LookController = require(script.Parent.LookController)
 local Settings = require(script.Parent.Parent.Settings)
 
 local SkyController = {}
@@ -18,7 +23,12 @@ local SkyController = {}
 local rgb = Color3.fromRGB
 -- [TUNE] TURN: degrees per second, 0 = still. COVER and DENSE wander by the second number, WANDER = seconds per change.
 local STARS, MOON, TURN = 4500, 14, 0.04
-local COVER, DENSE, WANDER, CLOUD_COLOR = { 0.5, 0.14 }, { 0.35, 0.12 }, 75, rgb(245, 246, 250)
+-- Density: low = light and white, high = dark and stormy (Roblox docs). WEATHER: seconds per change of weather.
+local COVER, DENSE, WANDER, WEATHER, CLOUD_COLOR = { 0.56, 0.05 }, { 0.12, 0.03 }, 75, 260, rgb(250, 251, 255)
+local WEATHER_COVER, WEATHER_DENSE = 0.16, 0.08 -- how far the weather swings, up and down
+local WIND = Vector3.new(14, 0, 6) -- only if the place has no wind of its own
+local SUN_SIZE, SHADE, SHADE_TIME = 11, 0.2, 55 -- degrees; most the sun loses behind a cloud; s per cloud
+local FLARE = 0.1 -- opacity of the brightest disc
 local FADE = 6 -- s for clouds to come and go
 local PETALS, PETAL_BOX, PETAL_HEIGHT, ROOF = 7, 120, 24, 90
 
@@ -26,6 +36,7 @@ local clouds: Clouds? = nil
 local place: { Cover: number, Density: number, Color: Color3, Enabled: boolean }? = nil -- the place's own clouds
 local day: { stars: number, moon: number, turn: Vector3 }? = nil
 local amount, turned = 0, 0
+local shade = 0 -- 0 sun free .. 1 behind a cloud
 local petals: ParticleEmitter? = nil
 local petalBox: Part
 local sinceRoof, free = 1, false
@@ -55,14 +66,78 @@ local function updateClouds(show: boolean, low: boolean, now: number, dt: number
 	if not c.Enabled then
 		return
 	end
-	-- Two slow waves over each other: one for how much sky is covered, one for how thick the cover is
 	local cover, dense = if own then own.Cover else COVER[1], if own then own.Density else DENSE[1]
 	if not low then
-		cover += COVER[2] * math.noise(now / WANDER, 3.7) * 2
-		dense += DENSE[2] * math.noise(now / WANDER * 1.6, 11.2) * 2
+		-- slow weather, quicker drift on top of it
+		local weather = math.clamp(math.noise(now / WEATHER, 21.4) * 2, -1, 1)
+		cover = COVER[1] + WEATHER_COVER * weather + COVER[2] * math.noise(now / WANDER, 3.7) * 2
+		dense = DENSE[1] + WEATHER_DENSE * math.max(weather, -0.6) + DENSE[2] * math.noise(now / WANDER * 1.6, 11.2) * 2
+		-- a cloud before the sun: more often when there are more of them
+		shade = math.clamp(math.noise(now / SHADE_TIME, 7.9) * 4 + weather * 0.6 - 0.4, 0, 1)
 	end
 	c.Cover, c.Density = math.clamp(cover * amount, 0, 1), math.clamp(dense * amount, 0, 1)
-	c.Color = if own then own.Color else CLOUD_COLOR
+	c.Color = if own and low then own.Color else CLOUD_COLOR
+end
+
+local function updateSun(on: boolean)
+	local look, settled = LookController.Current()
+	if on and look and os.clock() > settled then
+		Lighting.Brightness = look.lighting.Brightness * (1 - SHADE * shade * amount)
+	end
+end
+
+-- Lens flare ---------------------------------------------------------------------------------------------------------
+-- Discs on the line from the sun through the middle of the screen: { place on it (1 = sun, -1 = opposite), size, opacity, colour }
+local DISCS = { { 0.45, 0.10, 0.6, rgb(255, 236, 205) }, { -0.35, 0.17, 1, rgb(205, 232, 255) }, { -0.8, 0.07, 0.8, rgb(255, 222, 190) } }
+local flareGui: ScreenGui? = nil
+local discs: { ImageLabel } = {}
+local flare, sunFree, sinceSun = 0, false, 1
+
+local function buildFlare()
+	local gui = Instance.new("ScreenGui")
+	gui.Name, gui.IgnoreGuiInset, gui.ResetOnSpawn, gui.DisplayOrder, gui.Enabled = "LensFlare", true, false, -10, false
+	for i, d in DISCS do
+		local image = Instance.new("ImageLabel")
+		image.AnchorPoint, image.BackgroundTransparency = Vector2.new(0.5, 0.5), 1
+		image.Size, image.SizeConstraint = UDim2.fromScale(d[2] :: number, d[2] :: number), Enum.SizeConstraint.RelativeYY
+		image.Image, image.ImageColor3, image.ImageTransparency = LookAssets.Glow, d[4] :: Color3, 1
+		image.Parent = gui
+		discs[i] = image
+	end
+	gui.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+	flareGui = gui
+end
+
+local function updateFlare(on: boolean, dt: number)
+	local gui, camera = flareGui, workspace.CurrentCamera
+	if not gui or not camera then
+		return
+	end
+	local sun = Lighting:GetSunDirection()
+	local facing = camera.CFrame.LookVector:Dot(sun)
+	local wanted = 0
+	if on and facing > 0.5 and sun.Y > 0.02 then
+		sinceSun += dt
+		if sinceSun > 0.15 then
+			sinceSun = 0
+			sunFree = workspace:Raycast(camera.CFrame.Position, sun * 3000) == nil
+		end
+		if sunFree then
+			wanted = math.clamp((facing - 0.5) / 0.4, 0, 1) * (1 - shade)
+		end
+	end
+	flare += (wanted - flare) * math.min(1, dt * 5)
+	gui.Enabled = flare > 0.02
+	if gui.Enabled and facing > 0.05 then
+		local p = camera:WorldToViewportPoint(camera.CFrame.Position + sun * 500)
+		local middle = camera.ViewportSize / 2
+		local line = Vector2.new(p.X, p.Y) - middle
+		for i, d in DISCS do
+			local at = middle + line * (d[1] :: number)
+			discs[i].Position = UDim2.fromOffset(at.X, at.Y)
+			discs[i].ImageTransparency = 1 - FLARE * (d[3] :: number) * flare
+		end
+	end
 end
 
 local function updateSky(night: boolean, dt: number)
@@ -70,6 +145,7 @@ local function updateSky(night: boolean, dt: number)
 	if not sky then
 		return
 	end
+	sky.SunAngularSize = SUN_SIZE
 	if night then
 		if not day then
 			day = { stars = sky.StarCount, moon = sky.MoonAngularSize, turn = sky.SkyboxOrientation }
@@ -137,6 +213,15 @@ function SkyController.Start()
 	if LookAssets.Petal ~= "" then
 		buildPetals()
 	end
+	if LookAssets.Glow ~= "" then
+		buildFlare()
+	end
+	if workspace.GlobalWind.Magnitude < 0.1 then
+		workspace.GlobalWind = WIND
+	end
+	RunService.RenderStepped:Connect(function(dt)
+		updateFlare(workspace:GetAttribute("IsNight") ~= true and Settings.Get("LowEffects") ~= true, dt)
+	end)
 	local acc = 0
 	RunService.Heartbeat:Connect(function(dt)
 		acc += dt
@@ -144,7 +229,8 @@ function SkyController.Start()
 			return
 		end
 		local night, low = workspace:GetAttribute("IsNight") == true, Settings.Get("LowEffects") == true
-		updateClouds(not night, low, os.clock(), acc)
+		updateClouds(not night, low, workspace:GetServerTimeNow() % 86400, acc) -- same weather for everyone
+		updateSun(not night and not low)
 		updateSky(night, acc)
 		updatePetals(not low, acc)
 		acc = 0

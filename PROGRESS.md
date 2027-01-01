@@ -27,6 +27,13 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2027-01-01 — Day sky, and black cars at night (branch `night-sky`, driving Claude). Compiled, not run in Studio
+- **Owner:** night sky approved ("looks amazing", "dark enough"); wants a realistic day sky (`Assets/Look/KEYWORDS_DAY.md`) and black cars that show at night.
+- **Day:** 4 painted pictures (`SkyTest/Day_*`), new `cinema.day`, new `cinema.golden` for morning and evening, sun rays; `SkyController`: weather shared by all players, wind, sun dims behind clouds (Roblox clouds cast no shadows), faint lens flare.
+- **Black cars:** very dark paint is drawn a little lighter at night, on each screen only (`updateDark` in `CarBeautyController`). Saved colour, shop and day unchanged.
+- **Fixed:** top and bottom pictures of the midnight sky were mirrored and could not join the sides (average difference at the edge 14-27 before, under 1 now).
+- **Open:** everything in Studio (task `driving-19`), 9 pictures not uploaded.
+
 ## 2027-01-01 — Midnight sky (branch `night-sky`, driving Claude). Compiled, not run in Studio
 - **Owner:** midnight black, aesthetic colour, not too bright; second word: darker, clouds by day only, shop colour Midnight stays; 10 keywords in `Assets/Look/KEYWORDS_SKY.md`. The two brighter skies of 31 Dec are dropped.
 - New `SkyController` (volumetric clouds that wander, by day only, engine stars, larger moon, slow turn, petals), `LookController`: darker violet-blue air, cool moonlight, a little more contrast, only in the cinema night. Four painted sky pictures in two strengths; light below the horizon for the sides of cars.
