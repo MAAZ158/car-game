@@ -19,10 +19,14 @@ for name, value in { On = true, Wind = true, Near = if low then 30 else 46, Mid 
 end
 local NEAR, MID, FAR, REGROW, WIND
 local function settings()
-	NEAR, MID, FAR, REGROW, WIND = script:GetAttribute("Near"), script:GetAttribute("Mid"), script:GetAttribute("Far"), script:GetAttribute("Regrow"), script:GetAttribute("Wind")
+	local detail = script.Parent and script.Parent:GetAttribute("Detail") or 1 -- DetailCare: less on a screen that can't keep up
+	NEAR, MID, FAR, REGROW, WIND = script:GetAttribute("Near") * detail, script:GetAttribute("Mid") * detail, script:GetAttribute("Far"), script:GetAttribute("Regrow"), script:GetAttribute("Wind")
 end
 settings()
 script.AttributeChanged:Connect(settings)
+if script.Parent then
+	script.Parent:GetAttributeChangedSignal("Detail"):Connect(settings)
+end
 local GROW = 0.9 -- seconds of growing
 local ROWS = if low then 420 else 800 -- rows of cards up to here
 local HOT_AT, HOT_MOST = 700, if low then 8 else 16 -- blocks far away in which a car drives are shown stalk by stalk as well
@@ -455,6 +459,7 @@ end
 -- Wind: waves run over the field in the direction of GlobalWind. Close plants move every frame, the cards behind them in turns
 local turn = 0
 local TURNS = if low then 6 else 3
+local CALM_AT = if low then 75 else 105 -- no wind in the corn beyond
 local function sway(t, at)
 	local g = workspace.GlobalWind
 	local speed = g.Magnitude
@@ -462,17 +467,22 @@ local function sway(t, at)
 	local axis = V3(dir.Z, 0, -dir.X)
 	local power = 0.35 + math.min(speed, 20) / 26
 	turn = (turn + 1) % TURNS
+	local look = workspace.CurrentCamera.CFrame.LookVector
 	for b in live do
-		local close = b.d and b.d < NEAR + BLOCK * 0.75
-		if close or (b.i + b.j) % TURNS == turn then
+		local close = b.d and b.d < NEAR
+		-- moving the pieces was the most expensive part: cards far away or behind the camera stand still, the sway fades out before
+		local calm = if close or not b.d then 1 else math.clamp((CALM_AT - b.d) / 30, 0, 1)
+		local seen = close or b.d and (b.x - at.X) * look.X + (b.z - at.Z) * look.Z > -BLOCK
+		if close or seen and (calm > 0 or b.calm ~= 0) and (b.i + b.j) % TURNS == turn then
+			b.calm = calm
 			for _, c in b.cells do
 				if c and c.part and not c.down then
 					local run = (c.x * dir.X + c.z * dir.Z)
 					local wave = math.sin(run * 0.045 - t * 1.5 + c.phase) -- a long wave, gusts on it, a small tremble
 					local gust = math.max(0, math.noise(run * 0.011 - t * 0.33, (c.x * axis.X + c.z * axis.Z) * 0.014, 5)) * 1.9
-					local a = power * (0.035 + 0.045 * wave + 0.13 * gust + 0.012 * math.sin(t * 5.3 + c.v))
+					local a = calm * power * (0.035 + 0.045 * wave + 0.13 * gust + 0.012 * math.sin(t * 5.3 + c.v))
 					local cf = CFrame.fromAxisAngle(axis, a)
-					if close then
+					if b.d and b.d < NEAR + BLOCK then
 						for _, q in near do -- plants beside a car lean away from it
 							local dx, dz = c.x - q[1].X, c.z - q[1].Z
 							local d = math.sqrt(dx * dx + dz * dz)

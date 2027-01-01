@@ -1,4 +1,4 @@
-# AFTER THE PERFORMANCE TASK (not yet): Farmland: endless corn that cars press flat and that grows back. All in one go, about 110 minutes
+# DONE on 1 Jan 2027, kept for reference: Farmland: endless corn that cars press flat and that grows back. All in one go, about 110 minutes
 
 Written by the owner's map Claude, 1 Jan 2027. The mountains are done, thank you. Pictures: `Assets/Previews/2027-01-01_farmland-plan/` (01 is a Blender render with the real models: that mood is the goal). No stop in between, one report at the end.
 

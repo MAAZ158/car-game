@@ -1,6 +1,8 @@
-# NEXT: Performance first: no lag between the houses, trees complete at high speed, one pit closed. About 90 minutes
+# NEXT: Performance first: no lag between the houses, trees complete at high speed, one pit closed. About 110 minutes
 
-Written by the owner's map Claude, 1 Jan 2027. **The farmland waits** (it lies untouched in `Docs/NEXT_FARMLAND.md`; don't start it, don't upload for it yet).
+Written by the owner's map Claude, 1 Jan 2027. **Changed at 13:40 (Riyadh): the farmland is built already, very good work, all your corrections stay. It is part of this task now: drive E and section 3b.** If you began with the version before: only these two are new.
+
+**First of all: has the place been saved since the farmland was built?** Your log says no. Ask the owner's friend to save before anything else.
 
 **The owner drove on his laptop and saw two things:** the map lags a bit between the houses, and at high speed the trees aren't drawn properly (pale cards between real trees). He expects it to be worse on weak phones. In the same evening a car fell into a pit beside the road and could not get out.
 
@@ -38,6 +40,7 @@ In a playtest, Studio in front, **level 3 and level 21**, each drive 40 s, secon
 - **B** Mountain road K1 at night at 300 studs/s
 - **C** Nishi or Shinbaya streets at 80
 - **D** Bamboo Lane into Kirigaoka at 200
+- **E** Farmland: standing on the hill where you measured 41, then through the corn of the big north field at 100
 
 MicroProfiler in A: which of our scripts, and what from the engine, stands in the slowest frames? Then hide in turn in A: small things, houses, mountains, bamboo, shadows (`GlobalShadows`). What does each cost?
 
@@ -49,19 +52,25 @@ Into `ReplicatedStorage.MapV2Client`: **ModuleScript** `MapCells` (from `MapCell
 2. `TagSmall.luau`. Say its whole line. It may not have caught anything that belongs to the skyline or hangs on something that stays; `UNDO = true` takes it back.
 3. `FixEdgePits.luau`: the pit from the owner's picture, where a bamboo lane comes out on Kirigaoka's west street, at about **(1372, -2345)**, beside the lane mouth. It also checks the rest of that road edge, with the mouth of Bamboo Lane near z -2242 and the one near z -1915. Say its whole line. **If it finds nothing at z -2370 to -2320, go there, look, and correct the script:** I know the place only from his mini map. Open drops without a rail: only tell me.
 
+## 3b. Farmland
+1. `CornField` new (your 150 studs per frame are in it). You found that it takes 22 to 27 % of the time, most of it moving pieces. Now the wind leaves corn beyond 105 studs and behind the camera still, fades out before, and only the nearest blocks move every frame; `Detail` counts here, too. In my simulation 450 pieces are moved per frame instead of 1,096. Does the wind still look whole, without an edge where it stops? If not: `CALM_AT` 105 -> 125.
+2. **Tracks t18 and t21** end in factory halls of Tekko, at (-3457, 2504) and (-2729, 2482): close each about 12 studs before the wall with a piece of the wooden fence and two bales, so that it looks like the end of a farm track. Drive **t6** once more (the pole was moved), and **t4** out of the barn: if a car can't get out, push its first point to the middle of the gate.
+3. **Lips of 1.3 to 2.7** along the west highway at (-4433, 2298 to 2444): fill the ground there as you did elsewhere.
+4. **One try for the mountains:** you found that the fully matt picture makes leaves *glow* towards a low sun. The mountains' trees got that same picture (`Matt`). In a playtest give one cedar and one card the old roughness picture back (attribute `OldRough` on their `SurfaceAppearance`; it has to go on a new one) and look at both side by side towards the evening sun. Picture and one sentence, nothing else changed.
+
 ## 4. Checks (only these)
-1. **Drives A to D again**, same table, before and after side by side. Honest also where it did not help.
+1. **Drives A to E again**, same table, before and after side by side. Honest also where it did not help.
 2. **B slowly and fast, day and night:** pale cards near the road? A tree and a card in one place? Holes? A visible jump at 95 or 240 studs? If trees still come late: `NEW` 3 -> 5. If cards are too dark or too bright at night: attribute `Night` of `MountainTrees`.
 3. **Trunks are still solid:** drive into three trees of the first row and one further back.
 4. **Jump** from Tekko Yard into the mountains (teleport): how long until all is right?
 5. **Streets:** do small things vanish visibly while you drive A and C? Then raise the steps in `TagSmall`. Lamp heads without a pole or signs without a wall?
 6. **The pit:** drive over the filled place at 20 and 60 in both directions, and park on it. No lip over 0.5.
 7. **`DetailCare`:** set its `Lock` to 0.5: does the map still look good? Then `Lock` 0. Does it stay at 1 on your PC?
-8. **A weak phone:** device emulator, level 1, `Lock` 0.5, drives A and B: how do they look? The emulator shows the picture, not a phone's speed, so say that.
+8. **A weak phone:** device emulator, level 1, `Lock` 0.5, drives A, B and E: how do they look? The emulator shows the picture, not a phone's speed, so say that.
 9. The table of ten points, with pictures.
 
 **Still under 50 fps in A at level 3?** Then don't go on guessing: give me the costs from step 1, and try once `StreamingTargetRadius` 1024 instead of 2048 in an unsaved playtest (say what goes missing in the distance). Don't change it for good; that is the owner's choice.
 
 ## Finish
-The owner's friend saves. Then **iPad test, and if anybody has one, a cheap or old Android phone too**: `TestSave = true` in the open place only, check `DataService.TestSave` in a playtest, publish only CarGame_MapV2, close old servers. Drive A and B for five minutes: lag, late trees, heat, a crash? Afterwards `TestSave` off, save, don't publish.
+The owner's friend saves. Then **iPad test, and if anybody has one, a cheap or old Android phone too**: `TestSave = true` in the open place only, check `DataService.TestSave` in a playtest, publish only CarGame_MapV2, close old servers. Drive A, B and through the cornfields for five minutes, **once with two devices in the corn** (this is the farmland's iPad test, too): lag, late trees, heat, a crash? Afterwards `TestSave` off, save, don't publish.
 Pictures in `Assets/Previews/<date>_performance/` (A and B before and after from the same place). Log with both tables, one line in `MAP_WORKFLOW.md`, commit, push.
