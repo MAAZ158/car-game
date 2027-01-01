@@ -89,13 +89,13 @@ local function rainLook(look: any, night: boolean): any
 			lighting.Ambient, lighting.OutdoorAmbient = grey(l.Ambient, rgb(84, 91, 101), 0.8), grey(l.OutdoorAmbient, rgb(124, 131, 141), 0.8)
 		end
 		local grade = { Saturation = g.Saturation - (if night then 0.06 else 0.16), Contrast = g.Contrast + 0.02, TintColor = grey(g.TintColor, rgb(238, 244, 252), 0.7) }
-		local air = if night then rgb(36, 41, 54) else rgb(168, 177, 187)
+		local air = if night then rgb(118, 126, 144) else rgb(168, 177, 187) -- night: the grey of lit wet air, the wet road mirrors it (Target_Rain.jpg)
 		local function atmosphere(density: number, haze: number)
 			return { Density = density, Color = grey(a.Color, air, 0.9), Decay = grey(a.Decay, air:Lerp(Color3.new(), 0.15), 0.9), Haze = haze, Glare = 0 }
 		end
 		-- lamps glow wider in wet air
 		local bloom = { Intensity = b.Intensity + (if night then 0.15 else 0), Size = b.Size + (if night then 10 else 0), Threshold = b.Threshold }
-		made = { rain = { lighting = lighting, grade = grade, atmosphere = atmosphere(0.37, 2), bloom = bloom },
+		made = { rain = { lighting = lighting, grade = grade, atmosphere = atmosphere(if night then 0.4 else 0.37, if night then 2.6 else 2), bloom = bloom },
 			veil = { lighting = lighting, grade = grade, atmosphere = atmosphere(0.45, 10), bloom = bloom } }
 		rainLooks[look] = made
 	end

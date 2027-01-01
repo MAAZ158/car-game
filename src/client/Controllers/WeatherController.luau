@@ -27,17 +27,18 @@ local rgb = Color3.fromRGB
 local FLAT = Vector3.new(1, 0, 1)
 -- [TUNE] studs, seconds, particles per second
 local RAIN_IN, RAIN_OUT, WET_TIME, DRY_TIME = 14, 12, 28, 75
-local FIELD, FIELD_RATE, NEAR_RATE, FAR_RATE, FALL = 44, 85, 170, 26, 95 -- size of one of the 9 fields; falling speed
+local FIELD, FIELD_RATE, NEAR_RATE, FAR_RATE, FALL = 44, 85, 170, 16, 95 -- size of one of the 9 fields; falling speed
 local SLANT, GUST = 6, 5 -- degrees the rain leans with the wind, and how much that swings
-local SPLASHES, SPLASH_FROM, SPLASH_TO = 70, 7, 55 -- per second; distance from the camera
-local SHINES, SHINE_RANGE, SHINE_CLEAR = 14, 260, 0.45 -- streaks at once; transparency of the brightest
+local SPLASHES, SPLASH_FROM, SPLASH_TO = 45, 7, 55 -- per second; distance from the camera
+local SHINES, SHINE_RANGE, SHINE_CLEAR, SHINE_LIGHT = 14, 260, 0, 0.3 -- streaks at once; transparency of the brightest; its light
 local SPRAY_RATE, SPRAY_FROM, SPRAY_FULL, SPRAY_CARS, SPRAY_RANGE = 75, 25, 130, 6, 180
-local MIST_RATE, SLOW, SOUND = 5, 42, 0.45
+local MIST_RATE, SLOW, SOUND = 3, 42, 0.45
 local WET = { { at = 0.12, name = "Wet1" }, { at = 0.45, name = "Wet2" }, { at = 0.8, name = "Wet3" } }
+local WET_NIGHT = 1 -- highest step at night
 local WET_MATERIALS = { Enum.Material.Asphalt, Enum.Material.Pavement }
 
 local amount, wet = 0, 0 -- how hard it rains, how wet the road is, 0..1
-local quality, frame = 1, 1 / 60
+local quality, frame, dryFrame = 1, 1 / 60, 1 / 60
 local root: Folder
 local overhead, ground = RaycastParams.new(), RaycastParams.new()
 overhead.FilterType, ground.FilterType = Enum.RaycastFilterType.Exclude, Enum.RaycastFilterType.Exclude
@@ -63,6 +64,7 @@ local function rainEmitter(parent: BasePart, texture: string, size: number, clea
 	e.Texture = texture
 	e.EmissionDirection = Enum.NormalId.Bottom
 	e.Orientation = Enum.ParticleOrientation.VelocityParallel
+	e.Rotation = NumberRange.new(90) -- VelocityParallel lays the picture's width along the fall: the streaks are drawn upright
 	e.Speed = NumberRange.new(FALL * 0.88, FALL * 1.12)
 	e.Lifetime = NumberRange.new(life * 0.9, life)
 	e.Size = keys({ 0, size, size * 0.25 }, { 1, size, size * 0.25 })
@@ -86,11 +88,11 @@ local function buildRain()
 	for x = -1, 1 do
 		for z = -1, 1 do
 			local part = box("RainField", Vector3.new(FIELD, 1, FIELD))
-			table.insert(fields, { part = part, rain = rainEmitter(part, LookAssets.RainGroup, 7, 0.5, 0.46), x = x, z = z, free = false })
+			table.insert(fields, { part = part, rain = rainEmitter(part, LookAssets.RainGroup, 5.5, 0.6, 0.46), x = x, z = z, free = false })
 		end
 	end
-	nearBox = box("RainNear", Vector3.new(24, 1, 24))
-	near = rainEmitter(nearBox, if LookAssets.RainDrop ~= "" then LookAssets.RainDrop else LookAssets.RainGroup, 2.4, 0.45, 0.24)
+	nearBox = box("RainNear", Vector3.new(22, 1, 22)) -- starts ~5 studs ahead: closer streaks fill the screen as white sticks
+	near = rainEmitter(nearBox, if LookAssets.RainDrop ~= "" then LookAssets.RainDrop else LookAssets.RainGroup, 1.7, 0.65, 0.24)
 	for i = 1, 6 do
 		local part = box("RainFar", Vector3.new(150, 1, 40))
 		table.insert(far, { part = part, rain = rainEmitter(part, LookAssets.RainGroup, 30, 0.78, 0.85), angle = i / 6 * math.pi * 2 })
@@ -128,7 +130,7 @@ local function updateRain(camera: Camera, lead: Vector3, low: boolean, now: numb
 		c.part.CFrame = CFrame.new(eye + lead * 0.35 + Vector3.new(c.x * FIELD, 23, c.z * FIELD)) * tilt
 		c.rain.Rate = if c.free then FIELD_RATE * strength else 0
 	end
-	nearBox.CFrame = CFrame.new(eye + lead * 0.2 + camera.CFrame.LookVector * FLAT * 9 + Vector3.new(0, 11, 0)) * tilt
+	nearBox.CFrame = CFrame.new(eye + lead * 0.2 + camera.CFrame.LookVector * FLAT * 16 + Vector3.new(0, 11, 0)) * tilt
 	near.Rate = if open and not low then NEAR_RATE * strength else 0
 	for _, c in far do
 		local out = Vector3.new(math.cos(c.angle), 0, math.sin(c.angle))
@@ -149,6 +151,9 @@ local function updateRoad()
 		if wet > w.at - (if i <= wetStep then 0.06 else 0) then
 			step = i
 		end
+	end
+	if workspace:GetAttribute("IsNight") == true then
+		step = math.min(step, WET_NIGHT) -- the smooth steps mirror only the dark night sky: the road turns black
 	end
 	if step == wetStep then
 		return
@@ -189,7 +194,7 @@ local function buildSplashes()
 		ring.Texture = LookAssets.RainRing
 		ring.Orientation, ring.EmissionDirection = Enum.ParticleOrientation.VelocityPerpendicular, Enum.NormalId.Top -- lies flat
 		ring.Lifetime, ring.Speed, ring.SpreadAngle = NumberRange.new(0.6, 0.9), NumberRange.new(0.02, 0.02), Vector2.zero
-		ring.Size, ring.Transparency = keys({ 0, 0.15 }, { 1, 1.7, 0.5 }), keys({ 0, 0.45 }, { 0.5, 0.7 }, { 1, 1 })
+		ring.Size, ring.Transparency = keys({ 0, 0.1 }, { 1, 0.8, 0.25 }), keys({ 0, 0.55 }, { 0.5, 0.78 }, { 1, 1 })
 		ring.LightInfluence, ring.LightEmission, ring.Brightness = 0.9, 0.1, 1.4
 		ring.Rate, ring.Parent = 0, at
 		splashes[i] = { at = at, crown = crown, ring = ring }
@@ -232,8 +237,9 @@ local function buildShines()
 		local a, b, beam = Instance.new("Attachment"), Instance.new("Attachment"), Instance.new("Beam")
 		a.Parent, b.Parent = holder, holder
 		beam.Attachment0, beam.Attachment1 = a, b
-		beam.Texture, beam.TextureMode, beam.TextureLength, beam.TextureSpeed = LookAssets.Glow, Enum.TextureMode.Stretch, 1, 0
-		beam.FaceCamera, beam.Segments = true, 1
+		-- plain and faint: a soft picture shrinks to a puff or a dot along such a long, flat streak
+		beam.Texture, beam.TextureMode, beam.TextureLength, beam.TextureSpeed = "", Enum.TextureMode.Stretch, 1, 0
+		beam.FaceCamera, beam.Segments, beam.Brightness = true, 10, SHINE_LIGHT -- one segment would only read the transparency at both (clear) ends
 		beam.LightEmission, beam.LightInfluence = 1, 0
 		beam.Enabled = false
 		beam.Parent = holder
@@ -275,7 +281,7 @@ local function findLamps(eye: Vector3)
 			lamps, lampAt, found = CollectionService:GetTagged("StreetLight") :: any, 0, {}
 			return
 		end
-		if lamp:IsA("BasePart") and lamp.Parent and math.max(lamp.Size.X, lamp.Size.Z) < 30 then
+		if lamp:IsA("BasePart") and lamp.Parent and math.max(lamp.Size.X, lamp.Size.Z) < 30 and lamp:FindFirstChildWhichIsA("Light") then
 			local d = (lamp.Position - eye).Magnitude
 			if d < SHINE_RANGE then
 				table.insert(found, { lamp = lamp, d = d })
@@ -316,14 +322,18 @@ local function updateShines(camera: Camera, on: boolean, dt: number, now: number
 		s.beam.Enabled = s.level > 0.02 and d > 3
 		if s.beam.Enabled then
 			local c, high = math.max(eye.Y - s.road, 0.5), math.max(lamp.Position.Y - s.road, 1)
-			local spot = eye * FLAT + way * (c / (c + high)) + Vector3.new(0, s.road + 0.12, 0)
-			local long = math.clamp(d * 0.34, 7, 60)
-			local dir = way / d
-			s.a.WorldPosition, s.b.WorldPosition = spot - dir * long * 0.45, spot + dir * long * 0.55
+			-- a wet road smears the mirror image of a lamp into a long streak: from the mirror point out to below the lamp
+			local near = c / (c + high)
+			-- lifted a little more with distance: flat on the road the far part loses against the road's depth
+			local base = eye * FLAT + Vector3.new(0, s.road + 0.3, 0)
+			local from, to = math.max(near - 0.04, 0.02), 0.93
+			s.a.WorldPosition = base + way * from + Vector3.new(0, d * from * 0.014, 0)
+			s.b.WorldPosition = base + way * to + Vector3.new(0, d * to * 0.014, 0)
 			local trouble = 1 + 0.16 * math.noise(now * 5, i * 7.3) * (1 + amount) -- drops disturb it
-			s.beam.Width0, s.beam.Width1 = (1.6 + d * 0.012) * trouble, (2.6 + d * 0.03) * trouble
+			s.beam.Width0, s.beam.Width1 = (1.2 + d * 0.005) * trouble, (2 + d * 0.012) * trouble
 			s.beam.Color = ColorSequence.new(s.color)
-			s.beam.Transparency = NumberSequence.new(1 - (1 - SHINE_CLEAR) * s.level)
+			local clear = 1 - (1 - SHINE_CLEAR) * s.level
+			s.beam.Transparency = keys({ 0, 1 }, { 0.08, clear }, { 0.55, clear + (1 - clear) * 0.35 }, { 1, 1 })
 		end
 	end
 end
@@ -417,7 +427,10 @@ local function update(dt: number)
 		return
 	end
 	frame += (dt - frame) * 0.03
-	quality = math.clamp(quality + (if frame > 1 / SLOW then -0.1 else 0.03) * dt, 0.35, 1)
+	if amount == 0 and wet == 0 then
+		dryFrame = frame -- what this screen manages without rain: only what the rain costs on top of it thins the rain
+	end
+	quality = math.clamp(quality + (if frame > math.max(1 / SLOW, dryFrame * 1.1) then -0.1 else 0.03) * dt, 0.35, 1)
 	local rain = wanted() and LookController.Cloudy() -- first the clouds
 	amount = math.clamp(amount + (if rain then dt / RAIN_IN else -dt / RAIN_OUT), 0, 1)
 	wet = math.clamp(wet + (if amount > 0.3 then dt * amount / WET_TIME elseif amount == 0 then -dt / DRY_TIME else 0), 0, 1)

@@ -27,6 +27,38 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2027-01-02 — [task driving-24] Rain tested in Studio on the owner's laptop (branch `rain`). Not published, nothing uploaded
+Picture ids only in the local LookAssets (not committed). Wet roads made with `tools/MakeWetRoads.luau` in Edit mode.
+Pictures (Play, next to `Target_Rain.jpg`): `Assets/Previews/2027-01-02_rain/`.
+
+**Fixed while testing**
+- Streaks lay on their side: `Rotation = 90` for VelocityParallel. Finer and fainter: fields 7 -> 5.5 studs, clear 0.5 -> 0.6; near layer 2.4 -> 1.7, clear 0.45 -> 0.65, box starts ~5 studs ahead (closer drops were white sticks).
+- Lamp reflections never showed: a Beam with 1 segment reads its transparency only at both ends (both clear). Now 10 segments, plain (a soft picture shrank to puffs or dots), Brightness `SHINE_LIGHT` 0.3, `SHINE_CLEAR` 0.45 -> 0, narrower, far end lifted with distance. Only lamps with a real Light count.
+- Night road was pitch black: smooth wet steps mirror only the dark night sky. New `WET_NIGHT = 1`: at night the road goes up to step 1 only (slate grey, small puddles). Day uses all three.
+- Night air rgb(36,41,54) -> rgb(118,126,144), density 0.37 -> 0.40, haze 2 -> 2.6 (grey lit air like the target).
+- Throttle compared with a fixed 42 fps: Studio runs below that even dry, so rain was thinned to 35 %. Now it compares with this screen's own dry frame time (+10 %).
+- Ripples smaller (0.1 -> 0.8 studs, fainter).
+- For fps: FAR_RATE 26 -> 16, SPLASHES 70 -> 45, MIST_RATE 5 -> 3.
+- RainSound: Roblox's own "Rain Effect" (in the local LookAssets; the committed line stays empty).
+
+**Pictures that stayed blank**
+- RainSkyUp never loaded (RainSkySide did): probably still in Roblox's check.
+- Rough2: step 2 renders as a black mirror, like an empty map.
+- This Studio session also failed to load Rough1 from the saved material until it was set again. After a Studio restart it should load by itself: check once.
+
+**Keyword rows** (visible: yes / no)
+- Fine streaks in depths, slightly slanting: yes. Still too bright near the camera compared with the target.
+- Wet materials in steps, drying slowly: yes. Dried ~97 s after rain ended.
+- Wet air, mist, wider lamp glow: yes.
+- Lamp reflections on the road: yes, but plain grey bars, far from the target's soft colour smears.
+- Tyre spray, road mist, distant curtains, clouds: curtains, mist and clouds yes; spray not checked (car stood still).
+- Start and end sequence: yes (day rain to dry checked).
+- Not checked: tunnel, garage, dealership, bridge inside; 60/240 km/h; setting off/on, Low effects, Classic colours; day/night swap during a shower; graphics levels 21 and 3.
+
+**fps** (Studio, Midtown, night, standing): dry 57, rain 45 (-21 %); earlier run dry 46, rain 37. Over the 10 % limit. Studio noise is about +-15 %, and turning all rain particles and beams off changed little (40 vs 37 fps), so the cost is probably the wet materials and the look, not the particles. Each wet step switch (`SetBaseMaterialOverride`) stalls ~6 s the first time.
+
+**Still wide of the target:** near streaks too bright; lamp reflections are hard-edged bars; no coloured light pools on the road (the street lamps light it weakly).
+
 ## 2027-01-02 — Rain and wet roads (branch `rain`, driving Claude). Compiled, not run in Studio
 - **Owner:** rain for 30 % of every night and 30 % of every day, photorealistic (`Assets/Look/KEYWORDS_RAIN.md`); the road does not get slippery.
 - **New:** `Raining` attribute from `LightingService` (one shower per night and day, about 3 min, random time), `WeatherController`, rain version of the looks in `LookController`, `tools/MakeWetRoads.luau`, setting "Rain", dev panel row "Rain".
