@@ -1,4 +1,4 @@
-# NEXT_BEACH: Yuhi Beach, part 1: the coast, the sea and the light. About 3 hours
+# DONE on 2 Jan 2027, kept for reference: Yuhi Beach, part 1: the coast, the sea and the light. About 3 hours
 
 Written by the owner's map Claude, 2 Jan 2027. **First finish `Docs/NEXT.md` (white leaves, publish). Then this.**
 
