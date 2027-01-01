@@ -27,6 +27,12 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2027-01-01 — Cyan view found, black is black again (branch `night-sky`, driving Claude). Compiled, not run in Studio
+- **Owner:** sky approved ("you did great with the sky"); the black car looks grey.
+- **Cyan view (open in driving-20):** not from sitting in a car. It is the alert zone of a world spawn: a filled see-through disc, 600 studs wide, at roof height (the black roof stays untinted in `03_black_car_night.jpg`, everything below is tinted; each tinted picture has a Kitsune spawn within 130 studs). Online too. Now only a thin circle on the ground (`makeRing`, `fitRing` in `SpawnAlertController`).
+- **Black paint at night:** `DARK_FLOOR` 0.27 -> 0.14, `DARK_KNEE` 0.45 -> 0.35.
+- **Open:** `driving-21` on the owner's laptop, then online.
+
 ## 2027-01-01 — driving-20: day and night sky in Play (branch `night-sky`, owner's laptop). Sky done; black car NOT solved
 
 Tested in Play on the local `game file.rbxl` (backup first, Rojo `servePlaceIds` [0]), with the 9 uploaded ids in the local `LookAssets` only (not committed). Nothing published or uploaded.

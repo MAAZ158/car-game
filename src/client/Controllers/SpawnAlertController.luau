@@ -1,5 +1,5 @@
 -- World car spawns on the client: an alert banner per spawn (the car's name and the distance to its alert zone; during its
--- countdown also the time and top bid), a see-through ring on the ground at the alert zone (not the exact spot), and the bid
+-- countdown also the time and top bid), a thin circle on the ground round the alert zone (not the exact spot), and the bid
 -- panel, which shows while you're on foot next to the car during its countdown. The server checks every bid (CarSpawnService).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -17,9 +17,8 @@ local player = Players.LocalPlayer
 local SpawnAlertController = {}
 
 local RING_COLOR = Color3.fromRGB(80, 200, 255)
-local RING_CLEAR = 0.75 -- [TUNE] a hint on the ground, never a wall of light
 
-type Entry = { info: any, banner: TextLabel, holder: Frame, ring: BasePart, timeLeft: number?, at: number, topBid: number?,
+type Entry = { info: any, banner: TextLabel, holder: Frame, ring: BasePart, ringOn: boolean?, timeLeft: number?, at: number, topBid: number?,
 	topBidder: string?, minNext: number }
 local entries: { [number]: Entry } = {}
 
@@ -218,6 +217,53 @@ local function entrance(banner: TextLabel, style: number)
 	end
 end
 
+-- Only the edge of the alert zone, lying on the ground. Never a filled disc: it hung at roof height, and everybody inside the
+-- 600-stud zone saw the street and every car through it, tinted cyan (owner's laptop, 1 Jan: black cars looked grey).
+local RING_POINTS, RING_WIDTH, RING_SEE, RING_FIT = 48, 2.5, 900, 1 -- points; studs; fitted to the ground within RING_SEE studs, every RING_FIT s
+local function makeRing(info): BasePart
+	local ring = Instance.new("Part")
+	ring.Name = "SpawnZone" .. info.id
+	ring.Anchored, ring.CanCollide, ring.CanQuery, ring.CanTouch, ring.CastShadow = true, false, false, false, false
+	ring.Size, ring.Transparency = Vector3.one, 1
+	ring.CFrame = CFrame.new(info.zone)
+	local points = {}
+	for i = 1, RING_POINTS do
+		local a = i / RING_POINTS * math.pi * 2
+		local at = Instance.new("Attachment")
+		at.CFrame = CFrame.Angles(0, 0, math.pi / 2) -- the beam lies flat
+		at.Position = Vector3.new(math.cos(a), 0, math.sin(a)) * info.radius
+		at.Parent = ring
+		points[i] = at
+	end
+	for i, at in points do
+		local beam = Instance.new("Beam")
+		beam.Attachment0, beam.Attachment1 = at, points[i % RING_POINTS + 1]
+		beam.Width0, beam.Width1, beam.Segments, beam.FaceCamera = RING_WIDTH, RING_WIDTH, 1, true
+		beam.Color, beam.Transparency = ColorSequence.new(RING_COLOR), NumberSequence.new(0.6)
+		beam.LightEmission, beam.LightInfluence = 0.3, 0
+		beam.Parent = ring
+	end
+	ring.Parent = workspace
+	return ring
+end
+
+local down = RaycastParams.new()
+down.FilterType = Enum.RaycastFilterType.Exclude
+local function fitRing(ring: BasePart, from: Vector3)
+	down.FilterDescendantsInstances = { workspace:FindFirstChild("Cars") :: any, player.Character :: any }
+	for _, at in ring:GetChildren() do
+		if at:IsA("Attachment") then
+			local p = at.WorldPosition
+			if ((p - from) * Vector3.new(1, 0, 1)).Magnitude < RING_SEE then
+				local hit = workspace:Raycast(Vector3.new(p.X, ring.Position.Y + 25, p.Z), Vector3.new(0, -90, 0), down)
+				if hit then
+					at.WorldPosition = hit.Position + Vector3.new(0, 1.2, 0)
+				end
+			end
+		end
+	end
+end
+
 local function onSpawned(info)
 	remove(info.id)
 	local holder = Instance.new("Frame") -- keeps the banner's place in the list while it slides in
@@ -240,16 +286,7 @@ local function onSpawned(info)
 	pad.Parent = banner
 	entrance(banner, Config.AlertStyle[info.rarity] or 1)
 
-	local ring = Instance.new("Part") -- client-only marker of the alert zone
-	ring.Name = "SpawnZone" .. info.id
-	ring.Shape = Enum.PartType.Cylinder
-	ring.Anchored, ring.CanCollide, ring.CanQuery, ring.CanTouch, ring.CastShadow = true, false, false, false, false
-	ring.Size = Vector3.new(0.4, info.radius * 2, info.radius * 2)
-	ring.CFrame = CFrame.new(info.zone + Vector3.new(0, 0.6, 0)) * CFrame.Angles(0, 0, math.pi / 2)
-	ring.Color = RING_COLOR
-	ring.Material = Enum.Material.SmoothPlastic -- ForceField and Neon glow however clear they are: a 600-stud disc flooded the whole street
-	ring.Transparency = RING_CLEAR
-	ring.Parent = workspace
+	local ring = makeRing(info)
 
 	entries[info.id] = { info = info, banner = banner, holder = holder, ring = ring, at = os.clock(), minNext = info.minBid }
 end
@@ -264,10 +301,27 @@ local function onCountdown(u)
 	end
 end
 
+local fitted = 0
 local function refresh()
 	list.Visible = Menus.Current() == nil and Settings.Get("SpawnAlerts") -- a menu covers them on phones; or switched off
+	local eye = workspace.CurrentCamera and workspace.CurrentCamera.CFrame.Position
+	local fit = os.clock() - fitted > RING_FIT
+	if fit then
+		fitted = os.clock()
+	end
 	for _, e in entries do
-		e.ring.Transparency = if Settings.Get("SpawnAlerts") then RING_CLEAR else 1
+		local on = Settings.Get("SpawnAlerts")
+		if e.ringOn ~= on then
+			e.ringOn = on
+			for _, b in e.ring:GetChildren() do
+				if b:IsA("Beam") then
+					b.Enabled = on
+				end
+			end
+		end
+		if fit and on and eye then
+			fitRing(e.ring, eye)
+		end
 	end
 	local bidId: number? = nil
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
