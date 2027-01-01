@@ -6,14 +6,14 @@
 assert(game.PlaceId == 101347881120570, "FaceForest: wrong place, only CarGame_MapV2 (101347881120570)")
 local UNDO = false
 local IDS = { -- branch props, Assets/Props/Forest_Far/Export/Facing_*.fbx: fill in
-	Far_Cedar_V1 = { 0, 0 }, -- Facing_Cedar_V1_A, _B
-	Far_Cedar_V2 = { 0, 0 },
-	Far_Pine_V1 = { 0, 0 },
-	Far_Pine_V2 = { 0, 0 },
-	Far_Zelkova_V1 = { 0, 0 },
-	Far_Maple_V1 = { 0, 0 },
+	Far_Cedar_V1 = { 94856267072223, 117424640251692 }, -- Facing_Cedar_V1_A, _B
+	Far_Cedar_V2 = { 118233509112722, 79209854230597 },
+	Far_Pine_V1 = { 136652504719594, 102704978909894 },
+	Far_Pine_V2 = { 76931274736847, 91193599937266 },
+	Far_Zelkova_V1 = { 112602137310176, 100502150284903 },
+	Far_Maple_V1 = { 87992553307420, 122216548749725 },
 }
-local PICTURE, OLD_PICTURE = 0, 73932459732785 -- Forest_Far_D.png (round top of the zelkova), Forest_Far_C.png
+local PICTURE, OLD_PICTURE = 86421868034493, 73932459732785 -- Forest_Far_D.png (round top of the zelkova), Forest_Far_C.png
 local KIND = { Far_Cedar_V1 = "Cedar_Tree_V1", Far_Cedar_V2 = "Cedar_Tree_V2", Far_Pine_V1 = "Mountain_Pine_V1", Far_Pine_V2 = "Mountain_Pine_V2", Far_Zelkova_V1 = "Zelkova_Tree_V1", Far_Maple_V1 = "Maple_Tree_V1" }
 local store, RS, Assets = game:GetService("ServerStorage"), game:GetService("ReplicatedStorage"), game:GetService("AssetService")
 local kit = assert(store:FindFirstChild("MountainKit"), "no MountainKit")

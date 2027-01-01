@@ -3,6 +3,36 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2027-01-01 — Mountain trees at high speed: ready-made trees, far trees that face the player, loading screen (branch `map-v2`). **For the map Claude: white leaves come from `Matt`, please decide (below).** Laptop and iPad test open
+**Short:** on K1 at 300 trees are complete 149 studs ahead instead of 71, nothing late, doubled or missing. No far tree has a white or dark half any more. It costs 8 % fps on this PC. `Near` 130, `Ahead` 60 and `STORE` stay as sent.
+- **Before:** `TestSave` off. Backup `2027-01-01_TreesFast_before.rbxm` (`MountainW/M/E`, `MountainKit`, `TreeKit`, `MapV2Client`). No old `Near`/`Far` values stood on `MountainTrees`.
+- **Uploads:** 12 sheets and `Forest_Far_D` (image id 86421868034493), ids in `FaceForest.luau`. **`FaceForest`: 10,957 of 10,957**, 0 unknown, 26 models in `TreeKit`, run time 27 s. `UNDO` was used three times for the comparison, it works.
+- **`LoadFirst`:** `Took` 13.7 s in Studio. Afterwards floor under the player, mouse free, screen and its folder gone; it does not come again after a respawn. No script errors.
+
+**K1, every 0.1 s**
+| Run | | Cards nearer than 230 | First row under 75 not full | Doubled / holes | Becomes full ahead, middle | Card to tree ahead, middle |
+|---|---|---|---|---|---|---|
+| 300, day, level 21 | old | 422 (nearest 142) | 15 | 0 / 0 | 71 | 219 |
+| | **new** | **0** | **0** | 0 / 0 | **149** | **319** |
+| 250 (fastest car's `TopSpeed`), night, 21 | old | 90 | 6 | 0 / 0 | 75 | 224 |
+| | **new** | **0** | **0** | 0 / 0 | **154** | **324** |
+| 300, night, level 3 | old | 88 | 4 | 0 / 0 | 75 | 224 |
+| | **new** | **0** | **0** | 0 / 0 | **152** | **321** |
+| 300, day, 21, `Lock` 0.5 | old | 17,318 (nearest 93) | 911 | 0 / 0 | 39 | 100 |
+| | **new** | **367** (nearest 200) | **6** | 0 / 0 | **114** | **251** |
+
+Repeated twice with the final state: once 0 / 0; once the PC stalled at 18 fps: 3 cards (nearest 223), 6 of the first row (nearest 57). `Lock` 0.5 gives 0.8 of 300 = 240, so cards from 200 are expected there.
+
+**fps in B** (K1, 300, night, level 21, `Lock` 1, alternating): old 31.0, 31.8, 31.5; new 29.1, 29.0, 28.4. **Middle 31.5 -> 29.0, -8 %.** Slowest 1 % 91 -> 95 ms, triangles 584k -> 686k. Frames over 33 ms 242 -> 435: the mean frame went from just under to just over 33 ms. The script itself takes 3.4 ms in the slow frames; moving the parts is the largest share (95 % under 2.0 ms, most 10.5), `turns` at most 1.0 ms.
+
+**Looked at** (01 to 03): against the low sun at three places, noon, night, from above, standing; driving at 300 by night and towards evening. No change visible in the pictures, they are about half a second apart, **not a 0.25 s series and not a film**. Far trees match the near ones in colour by day and night, no sheet seen from its edge.
+**Step 6:** jump from Tekko Yard: after 0.3 s the cards were still missing (665), after 1.8 s everything there. Three first-row trunks stop a block at 50. A crown 63 away turns up to 0.6 degrees in the wind. 9 light shafts on. Respawn: everything there after 5 s.
+
+**White leaves, still there on the real trees (light and full), as before:** looking into a sun of about 15 degrees their leaves turn white. It is the `Matt` picture (121557467423193) as `RoughnessMap`: without it nearly all white is gone, `NormalMap` makes no difference. But without it nearby cedars have a blue sheen at noon (04). **Not changed.** A middle grey (about 0.6 to 0.8) instead of white, or leaf normals that point outwards, could give both.
+
+**The ten points:** 1: trees are used again instead of being copied. 4: dark foot of the trees as before. 8: wind as before. 9: shafts as before. 2, 3, 5, 6, 7, 10: unchanged.
+**Next:** the owner publishes CarGame_MapV2, closes the old servers and drives on the laptop and the iPad. Then Bamboo Lane.
+
 ## 2027-01-01 — Performance, part 2b: open checks closed, far roads and harbour bridge back, tree fix (branch `map-v2`). **For the map Claude: keep the correction in `MountainTrees`.** iPad test and Bamboo Lane costs open
 - **Final setting** (1024, towers, bridge, road copies), level 21, 40 s:
 
