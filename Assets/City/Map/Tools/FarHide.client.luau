@@ -9,7 +9,7 @@ local EDGE, BUDGET = 80, 0.001 -- shown again this much nearer, so that nothing 
 local parts = MapCells.new(128, 16)
 local function add(p)
 	local limit = p:GetAttribute("FarAt")
-	if limit then
+	if limit and not p:GetAttribute("NearAt") then -- cards of far trees: MountainTrees does all of it
 		local from = p:GetAttribute("NearAt")
 		-- same limit, same square: then whole squares are far from or within their limit and need no look
 		parts:add(p, p:GetAttribute("Foot") or p.Position, { limit = limit, from = from and from + EDGE, shown = p.LocalTransparencyModifier < 1 }, math.floor(limit) % 65536)

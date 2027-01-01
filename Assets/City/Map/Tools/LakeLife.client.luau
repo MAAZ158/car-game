@@ -32,7 +32,7 @@ local function nearest(tag, spot, reach, most)
 end
 local function rest(list, m) -- back to exactly where it was
 	for i, p in list[m].parts do
-		if p.Parent then
+		if p.Parent and (not list[m].owner or p.Parent.Parent == list[m].owner) then
 			p.CFrame = list[m].rest[i]
 		end
 	end
@@ -77,7 +77,11 @@ task.spawn(function()
 				end
 			end
 			-- turns round the fork of the trunk; a high crown moves about a third of a stud
-			return if #parts == 2 then entry(parts, foot + up * tall * 0.22, (if m:GetAttribute("Bamboo") then 0.7 elseif m:GetAttribute("Mountain") then 0.95 else 0.34) / math.max(tall * 0.78, 12)) else nil -- tall bamboo sways about twice as far
+			local e = if #parts == 2 then entry(parts, foot + up * tall * 0.22, (if m:GetAttribute("Bamboo") then 0.7 elseif m:GetAttribute("Mountain") then 0.95 else 0.34) / math.max(tall * 0.78, 12)) else nil -- tall bamboo sways about twice as far
+			if e then
+				e.owner = m
+			end
+			return e
 		end)
 		task.wait()
 		local function pivot(m)
@@ -269,7 +273,8 @@ RS.PreRender:Connect(function(dt)
 			local b = e.far * force * gust * math.sin(t * 0.8 + 2) * 0.35
 			local turn = CFrame.new(e.pivot + up * (if lift then lift * math.sin(t * 0.9) else 0)) * CFrame.fromAxisAngle(axis, a) * CFrame.fromAxisAngle(to, b) * CFrame.new(-e.pivot)
 			for i, p in e.parts do
-				if p.Parent then
+				-- the mountains' trees are used again elsewhere: then they no longer belong to this entry
+				if p.Parent and (not e.owner or p.Parent.Parent == e.owner) then
 					table.insert(parts, p)
 					table.insert(frames, turn * e.rest[i])
 				end
