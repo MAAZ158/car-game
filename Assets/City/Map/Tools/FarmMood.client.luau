@@ -46,7 +46,7 @@ local clouds = workspace.Terrain:FindFirstChildOfClass("Clouds")
 local LOOK = { -- { thing, property, by day, at night }
 	{ Lighting, "Ambient", rgb(92, 76, 62) },
 	{ Lighting, "OutdoorAmbient", rgb(150, 124, 98) },
-	{ Lighting, "Brightness", 2.9 },
+	{ Lighting, "Brightness", 1.5 }, -- 2.9 made the cards white towards the sun
 	{ Lighting, "ColorShift_Top", rgb(70, 38, 8) },
 	{ Lighting, "ExposureCompensation", 0.12 },
 	{ Lighting, "EnvironmentDiffuseScale", 0.7 },

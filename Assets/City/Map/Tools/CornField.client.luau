@@ -324,10 +324,10 @@ local function drive(now, camera)
 					local moved = way.Magnitude
 					local heading = if moved > 0.15 then way.Unit else (car.heading or look)
 					car.heading = heading
-					local steps = if moved < 60 then math.ceil(moved / 4) else 1 -- a slow frame leaves no gaps in the track
+					local steps = if moved < 150 then math.ceil(moved / 4) else 1 -- a slow frame leaves no gaps in the track
 					local w, l, new = car.half.X + 1.3, car.half.Z + 0.8, 0
 					for s = 1, math.max(steps, 1) do
-						local q = p - way * (1 - s / math.max(steps, 1)) * (if moved < 60 then 1 else 0)
+						local q = p - way * (1 - s / math.max(steps, 1)) * (if moved < 150 then 1 else 0)
 						for u = -l, l, math.max(l / 3, 1) do
 							for v = -w, w, w / 2 do
 								local c, b, k, a = cellAt(q.X + look.X * u + side.X * v, q.Z + look.Z * u + side.Z * v)

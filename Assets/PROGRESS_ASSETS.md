@@ -3,6 +3,45 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2027-01-01 — Farmland: built and tested (branch `map-v2`). **For the map Claude: many corrections in `BuildFarmland`, please keep.** iPad test open
+- **Why although it was parked:** it was already uploaded and built when `NEXT.md` changed to performance. The owner asked for both, this one first.
+- **Before:** place saved (owner), `TestSave` off. Backup `2027-01-01_Farmland_before.rbxm` (`City`). 35 files uploaded, ids in `ImportFarmKit`. Hashes of the three texts right. Not published; **the place has not been saved since.**
+- **Import:** corn 8.7 to 9.3 high (near), 10.4 (cards), foot at 0; barn 49.5 x 70.8 x 42.5; 27 corn pieces, 6 buildings.
+- **Last run:** 497 rails opened, 296,161 columns (16.2 up, 10.9 down), ground 0.14 off on average, 0.33 at most; 18 bales, 5 silos, 5 wind pumps, 5 trees, barn, house, 3 sheds; nothing in the way, nothing missing, no rail opened within 20 of a dealership. First run with your script: 251 rails, 5 trees missing, 14 rails and a sign in the corn.
+
+**The owner's ten points** (pictures in `Assets/Previews/2027-01-01_farmland/`)
+
+| # | Point | Answer |
+|---|---|---|
+| 1 | Instancing | Yes: 126,900 cells (about 1.02 million stalks); `Pieces` 5,100 to 7,600 standing, at most 9,992 after long drives |
+| 2 | PBR | Yes: boards, paint, tin (01 to 03) |
+| 3 | Weathering | Yes: peeling paint, rust on the silos, crooked fence, leaning shed (03, 06) |
+| 4 | Ambient occlusion | Yes, by the pictures and the near shadows: dark foot of the rows (08) |
+| 5, 6 | Water, caustics | No, as planned |
+| 7 | Subsurface scattering | No real one. The cards were white towards the sun (10), now warm (11) |
+| 8 | Wind | Yes: 226 near plants turned 2.6 degrees on average in 2 s, 6.8 at most (12, 13) |
+| 9 | Volumetric light | Yes: haze, rays, motes (11) |
+| 10 | Global illumination | Yes: warm ambient, lit window and porch at night (06) |
+| + | Steps, pattern | Leaves to cards not visible from the ground (04). From 280 above the cells round the camera are brighter than the blocks (05). `TONES` not changed |
+
+**Checks**
+1. **Track:** at 30, 60, 100 and 160 no gap (5.4 = one cell), also at 13 fps; stands again after 5.1 to 5.9 s. In the last two runs at 160 (13 to 14 fps) one gap of 49, in the second at a crest: probably in the air, not proven. Standing car: 15 cells stay down. 14 above: none. **Two players:** both directions, seen from 60 and 400 away: 128 to 131 squares, no gap.
+2. **Road and field at 40:** nine places in, eight out (the last out and the tenth were not finished): nothing touched. In 0.7 to 1.4. Out first 2.9 to 5.4, after the correction 0.7 to 2.9 (four places again). The field does not slow the car. Crest at 160: jolt 11, at most 0.4 off its line.
+3. **Tracks at 40:** 18 of 22 clean from end to end, through the barn too. t4 starts inside the barn towards its side wall; t6 hit a pole (moved, not driven again); **t18 and t21 end in factory halls of Tekko** at (-3457, 2504) and (-2729, 2482). Most of these ran below 50 fps; no step over 1.2 by raycast except at those ends.
+4. Corn 1.34 in the ground at most, 0.49 in the air, 12 of 14,104 spots more than 0.5 off.
+5. **Light:** noon to evening glides, at most 1.3 hours of sun per second at 60. Left again: every value exactly as before. There was no `Clouds`: the script adds one (Cover 0.5, Density 0.3). **That changes the sky of the whole map.**
+6. **White cards: yes.** `rays` 0.05, 16.6 and specular 0 did not help. What helped: the leaf's roughness picture instead of `Matt` (fully rough leaves glow towards a low sun; perhaps the mountains' trees too), and `Brightness` 2.9 -> 1.5.
+7. **D09, D10, D11, D25:** no corn inside, ground 1.3 to 2.6 below the floor. Entrances not driven.
+8. **Places:** nothing floats in the pictures. The wind wheels' turning was not checked separately.
+9. **Frame rate** (Studio in front, level 21, with corn / without): farmhouse 57 / 60, north field 47 / 54, **hill 41 / 56**. Level 3: 60 at all three. `Near`, `Mid`, `Far` changed it by 3 at most, so they stay. The script took 22 to 27 % of the time, most of it `BulkMoveTo`. At 100 through corn no valid value (Studio was not in front).
+10. **Races and checkpoints:** not tested.
+
+**Corrected**
+- `BuildFarmland`: rails tested at 20, not 15, and opened where a track crosses; the roundabout's asphalt (tag `MapV2Junction`) counts as road; no corn on the roundabout, the turning pad, beside farm buildings or within 10 of a track (827 cells); ground filled up to and under the road's edge (there was a ditch of 1 to 2.8 along nearly all roads; 1,449 of 1,491 measured edges are below 0.5 now) and 24 further west and north; trees from `MidKit`; house, shed, two silos, four bales and one pole moved off the tracks (`MOVED`).
+- `ImportFarmKit`: roughness and normal picture of the leaf for the cards. `FarmMood`: `Brightness` 1.5. `CornField`: fills the track up to 150 studs per frame (was 60).
+
+**For you to look at:** lips of 1.3 to 2.7 along the west highway at (-4433, 2298 to 2444); the ends of t18 and t21; the bright patch from above.
+
 ## 2027-01-01 — iPad test of the mountain forests east (branch `map-v2`): good
 - **Result (owner):** went good. No details on frame rate or places. `TestSave` is switched off again in the open place; the owner still has to save it. All three parts of the mountain forests are done.
 

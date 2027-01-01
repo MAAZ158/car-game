@@ -58,6 +58,14 @@ local function inBox(q, more)
 	return q.X > BOX[1] - more and q.X < BOX[3] + more and q.Z > BOX[2] - more and q.Z < BOX[4] + more
 end
 
+-- Farm things that stood on a dirt track, or a silo on one: { x, z in the plan, new x, new z }
+local MOVED = {
+	{ -4096, 792, -4102, 782 }, -- house: a track ended in its porch
+	{ -2486, 316, -2472, 316 }, -- shed
+	{ -3484, 1434, -3488, 1428 }, { -3456, 1424, -3472, 1400 }, -- silos
+	{ -3512, 846, -3518, 842 }, { -3505, 852, -3497, 856 }, { -3430, 790, -3438, 786 }, { -2478, 284, -2478, 280 }, -- bales
+}
+
 -- The plan
 local CODE = {}
 for i = 0, 63 do
@@ -72,9 +80,10 @@ for j, row in G.rows do
 end
 local function plan(x, z) -- height, share of free ground (0 on a road, dealership or other district)
 	local u, v = (x - G.x0) / G.step, (z - G.z0) / G.step
-	if u < 0 or v < 0 or u >= columns - 1 or v >= rows - 1 then
+	if u < -2.2 or v < -2.2 or u >= columns - 1 or v >= rows - 1 then
 		return nil, 0
 	end
+	u, v = math.max(u, 0), math.max(v, 0) -- west and north the field goes on for 24 to the highway's edge
 	local i, j = math.floor(u), math.floor(v)
 	local p, q = u - i, v - j
 	local function at(a, b)
@@ -149,12 +158,17 @@ end
 -- 1. Roads near the fields, and their rails: open wherever a field lies behind
 local roads, rails = {}, {}
 for _, p in CS:GetTagged("MapV2Road") do
-	if p:IsA("BasePart") and p:IsDescendantOf(workspace) and inBox(p.Position, p.Size.Magnitude / 2) then
+	if p:IsA("BasePart") and p:IsDescendantOf(workspace) and inBox(p.Position, p.Size.Magnitude / 2 + 60) then
 		if p.Name == "GuardRail" then
 			table.insert(rails, p)
 		elseif p.Transparency < 1 and p.Name ~= "WallRail" and p.Name ~= "DeckWall" then
 			table.insert(roads, p)
 		end
+	end
+end
+for _, p in CS:GetTagged("MapV2Junction") do -- the roundabout's asphalt has its own tag
+	if p:IsA("BasePart") and p.Parent == city:FindFirstChild("Roads") and inBox(p.Position, p.Size.Magnitude / 2) then
+		table.insert(roads, p)
 	end
 end
 local onRoad = RaycastParams.new()
@@ -172,7 +186,7 @@ for _, p in rails do
 	for _, s in { -1, 1 } do
 		local yes, all = 0, 0
 		for _, t in { -0.8, 0, 0.8 } do
-			local q = p.Position + along * half * t + out * s * 15
+			local q = p.Position + along * half * t + out * s * 20 -- 15 is still the road's edge in the plan's coarse squares
 			local y, free = plan(q.X, q.Z)
 			all += 1
 			if y and free > 0.9 and math.abs(y - p.Position.Y) < 7 then
@@ -180,6 +194,11 @@ for _, p in rails do
 			end
 		end
 		field = field or yes == all
+	end
+	for t = -1, 1, 0.1 do -- a dirt track goes through here
+		local q = p.Position + along * half * t
+		local y = plan(math.clamp(q.X, BOX[1] + 1, BOX[3] - 1), math.clamp(q.Z, BOX[2] + 1, BOX[4] - 1))
+		field = field or track(q.X, q.Z) < 9 and y and math.abs(y - p.Position.Y) < 9
 	end
 	if field then
 		local home = Instance.new("ObjectValue")
@@ -198,6 +217,38 @@ for _, p in CS:GetTagged("DealershipPlot") do
 end
 local NATURE = { [M.Grass] = true, [M.LeafyGrass] = true, [M.Ground] = true, [M.Mud] = true, [M.Sand] = true, [M.Rock] = true, [M.Slate] = true, [M.Pavement] = true, [M.Asphalt] = true, [M.Concrete] = true, [M.Sandstone] = true }
 local shaped, most, wet = 0, { 0, 0 }, 0
+local AROUND = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 0.7, 0.7 }, { -0.7, 0.7 }, { 0.7, -0.7 }, { -0.7, -0.7 } }
+local memo = {}
+local function roadAt(x, z) -- road height over this column of ground, asked once
+	local k = x // 4 * 100000 + z // 4
+	if memo[k] == nil then
+		memo[k] = road(x // 4 * 4 + 2, z // 4 * 4 + 2) or false
+	end
+	return memo[k]
+end
+-- The next road at the same level as the field, within 12: its height and distance. Without this a ditch up to 3 deep stays between road and field.
+local function edgeOf(x, z, y)
+	for k = 1, 3 do
+		for _, o in AROUND do
+			local r = roadAt(x + o[1] * k * 4, z + o[2] * k * 4)
+			if r and math.abs(r - y) < 6 then
+				return r, k
+			end
+		end
+	end
+	return nil, 0
+end
+local function nextToField(x, z)
+	for k = 1, 4 do
+		for _, o in AROUND do
+			local _, free = plan(x + o[1] * k * 4, z + o[2] * k * 4)
+			if free > 0.35 and not roadAt(x + o[1] * k * 4, z + o[2] * k * 4) then
+				return true
+			end
+		end
+	end
+	return false
+end
 for x0 = lo.X, hi.X - 1, 256 do
 	for z0 = lo.Z, hi.Z - 1, 256 do
 		local set, a, c = {}, math.huge, -math.huge
@@ -205,7 +256,12 @@ for x0 = lo.X, hi.X - 1, 256 do
 			for iz = 1, 64 do
 				local x, z = x0 + ix * 4 - 2, z0 + iz * 4 - 2
 				local y, free = plan(x, z)
-				if y and free > 0.35 and not road(x, z) then
+				local over = y and roadAt(x, z)
+				local edge, steps = nil, 0
+				if y and not over then
+					edge, steps = edgeOf(x, z, y)
+				end
+				if y and (not over and (free > 0.35 or edge and nextToField(x, z)) or over and math.abs(over - y) < 6 and nextToField(x, z)) then
 					local keep = false
 					for _, p in pads do
 						local q = p.CFrame:PointToObjectSpace(V3(x, p.Position.Y, z))
@@ -215,14 +271,11 @@ for x0 = lo.X, hi.X - 1, 256 do
 					if was then
 						local d = track(x, z)
 						y += 0.16 * math.noise(x / 7, z / 7, 1) * math.clamp((d - 6) / 6, 0, 1) - 0.12 -- clods; the tracks are smooth
-						for _, o in { { 5, 0 }, { -5, 0 }, { 0, 5 }, { 0, -5 } } do -- beside a road: just below its real edge
-							local r = road(x + o[1], z + o[2])
-							if r and math.abs(r - y) < 6 then
-								y = r - 0.3
-								break
-							end
-						end
-						if free < 0.95 then
+						if over then
+							y = over - 0.5
+						elseif edge then -- beside a road: just below its real edge
+							y = (edge - 0.05) * (4 - steps) / 3 + y * (steps - 1) / 3
+						elseif free < 0.95 then
 							local k = math.clamp((free - 0.35) / 0.6, 0, 1)
 							y = was * (1 - k) + y * k
 						end
@@ -284,22 +337,7 @@ for x = BOX[1] + 30, BOX[3] - 30, 37 do
 	end
 end
 
--- 3. The plan for the corn, for every player's screen
-local data = RS:FindFirstChild("FarmData") or Instance.new("Folder")
-data.Name = "FarmData"
-data:ClearAllChildren()
-for name, text in { Ground = texts[1], Blocks = texts[2] } do
-	local v = Instance.new("StringValue")
-	v.Name, v.Value, v.Parent = name, text, data
-end
-data:SetAttribute("X0", BOX[1])
-data:SetAttribute("Z0", BOX[2])
-data:SetAttribute("X1", BOX[3])
-data:SetAttribute("Z1", BOX[4])
-data:SetAttribute("LeafPicture", forestKit and forestKit:GetAttribute("PetalPicture") or "")
-data.Parent = RS
-
--- 4. Farms, wind pumps, trees, bales
+-- 3. Farms, wind pumps, trees, bales
 local things, solid = sub("Places"), sub("Solid")
 local others = OverlapParams.new()
 others.FilterType, others.FilterDescendantsInstances = Enum.RaycastFilterType.Exclude, { terrain, root }
@@ -352,10 +390,16 @@ local SOLID = {
 local count, standing, hung = {}, {}, 0
 for _, q in B.items do
 	local name, x, z, turn, size = table.unpack(q)
+	for _, m in MOVED do
+		if m[1] == x and m[2] == z then
+			x, z = m[3], m[4]
+			break
+		end
+	end
 	local y = bed(x, z)
 	local src
 	if name == "Tree" then
-		src = forestKit and (forestKit:FindFirstChild("Zelkova_Tree_V3") or forestKit:FindFirstChild("Zelkova_Tree_V1"))
+		src = store:FindFirstChild("MidKit") and store.MidKit:FindFirstChild("Zelkova_Tree_V3") or store:FindFirstChild("MountainKit") and store.MountainKit:FindFirstChild("Zelkova_Tree_V1")
 	else
 		src = kit:FindFirstChild(name)
 	end
@@ -431,6 +475,11 @@ end
 -- telegraph poles along some tracks, wires hanging between them
 local poles = 0
 for _, line in B.poles do
+	for _, q in line do -- one pole stood in the middle of a track
+		if track(q[1], q[2]) < 6 then
+			q[1] -= 9
+		end
+	end
 	local last
 	for i, q in line do
 		local y = bed(q[1], q[2])
@@ -458,6 +507,70 @@ for _, line in B.poles do
 		end
 	end
 end
+-- 4. The plan for the corn, for every player's screen. No corn where something solid stands that the plan doesn't know (roundabout at -3160, 1100, turning pad at -3739, 153)
+local stands = OverlapParams.new()
+stands.FilterType, stands.FilterDescendantsInstances = Enum.RaycastFilterType.Exclude, { terrain, things }
+local cut = 0
+for j, line in P.blocks do
+	local i, out = 0, {}
+	for token in line:gmatch("[^,]+") do
+		local x0, z0 = P.x0 + i * 8 * P.cell, P.z0 + (j - 1) * 8 * P.cell
+		local half = 4 * P.cell
+		local solids = {}
+		if token ~= "0" then
+			local y = plan(x0 + half, z0 + half) or 0
+			for _, p in workspace:GetPartBoundsInBox(CFrame.new(x0 + half, y + 5, z0 + half), V3(half * 2 + 12, 40, half * 2 + 12), stands) do
+				if p.CanCollide then
+					table.insert(solids, p)
+				end
+			end
+		end
+		if token ~= "0" and (#solids > 0 or track(x0 + half, z0 + half) < 40) then
+			local only = OverlapParams.new()
+			only.FilterType, only.FilterDescendantsInstances = Enum.RaycastFilterType.Include, solids
+			local digits, any = {}, false
+			for a = 0, 7 do
+				for d = 0, 1 do
+					local v = if token == "1" then 15 else tonumber(token:sub(a * 2 + d + 1, a * 2 + d + 1), 16)
+					for b = 0, 3 do
+						local x, z = x0 + (d * 4 + b + 0.5) * P.cell, z0 + (a + 0.5) * P.cell
+						if bit32.extract(v, b) == 1 and (track(x, z) < 10 or #workspace:GetPartBoundsInBox(CFrame.new(x, (plan(x, z) or 0) + 4, z), V3(12, 14, 12), only) > 0) then
+							v -= 2 ^ b
+							cut += 1
+						end
+					end
+					any = any or v > 0
+					table.insert(digits, ("%x"):format(v))
+				end
+			end
+			token = if not any then "0" else table.concat(digits)
+			if token == ("f"):rep(16) then
+				token = "1"
+			end
+		end
+		table.insert(out, token)
+		i += 1
+	end
+	P.blocks[j] = table.concat(out, ",")
+end
+if not terrain:FindFirstChildOfClass("Clouds") then -- FarmMood makes them wider over the fields
+	local clouds = Instance.new("Clouds")
+	clouds.Cover, clouds.Density, clouds.Parent = 0.5, 0.3, terrain
+end
+local data = RS:FindFirstChild("FarmData") or Instance.new("Folder")
+data.Name = "FarmData"
+data:ClearAllChildren()
+for name, text in { Ground = texts[1], Blocks = HS:JSONEncode(P) } do
+	local v = Instance.new("StringValue")
+	v.Name, v.Value, v.Parent = name, text, data
+end
+data:SetAttribute("X0", BOX[1])
+data:SetAttribute("Z0", BOX[2])
+data:SetAttribute("X1", BOX[3])
+data:SetAttribute("Z1", BOX[4])
+data:SetAttribute("LeafPicture", forestKit and forestKit:GetAttribute("PetalPicture") or "")
+data.Parent = RS
+
 -- what stood in the fields before?
 local inCorn, j = {}, 0
 for _, line in P.blocks do
@@ -485,7 +598,7 @@ local function say(t)
 	table.sort(s)
 	return if #s > 0 then table.concat(s, ", ") else "nothing"
 end
-local msg = ("BuildFarmland: %d rails opened; %d columns of ground shaped, %.1f up, %.1f down, %d wet ones filled; ground off the plan: %.2f on average, %.2f at most (%d points); placed: %s; uneven under a house at most %.1f; %d fence boards, %d poles; on the spots stood: %s; solid things in the corn: %s; missing: %s"):format(
-	opened, shaped, most[1], most[2], wet, sum / math.max(tests, 1), worst, tests, say(count), hung, boards, poles, say(standing), say(inCorn), say(missing))
+local msg = ("BuildFarmland: %d rails opened; %d columns of ground shaped, %.1f up, %.1f down, %d wet ones filled; ground off the plan: %.2f on average, %.2f at most (%d points); placed: %s; uneven under a house at most %.1f; %d fence boards, %d poles; on the spots stood: %s; %d spots without corn because something stands there; solid things in the corn: %s; missing: %s"):format(
+	opened, shaped, most[1], most[2], wet, sum / math.max(tests, 1), worst, tests, say(count), hung, boards, poles, say(standing), cut, say(inCorn), say(missing))
 print(msg)
 return msg

@@ -4,45 +4,45 @@
 -- (the corn stands only on every player's own screen: CornField.client.luau takes it from there).
 assert(game.PlaceId == 101347881120570, "ImportFarmKit: wrong place, only CarGame_MapV2 (101347881120570)")
 local MODELS = {
-	Corn_Near_V1 = 0, -- Corn_Near_V1.fbx
-	Corn_Near_V2 = 0,
-	Corn_Near_V3 = 0,
-	Corn_Mid_V1 = 0,
-	Corn_Mid_V2 = 0,
-	Corn_Far = 0,
-	Corn_Flat_V1 = 0,
-	Corn_Flat_V2 = 0,
-	Farm_House = 0,
-	Farm_Barn = 0,
-	Farm_Silo = 0,
-	Farm_WindPump = 0,
-	Farm_Bale = 0,
-	Farm_Shed = 0,
+	Corn_Near_V1 = 82291554484193, -- Corn_Near_V1.fbx
+	Corn_Near_V2 = 96279106433699,
+	Corn_Near_V3 = 85022321932618,
+	Corn_Mid_V1 = 112891534571683,
+	Corn_Mid_V2 = 119700870783734,
+	Corn_Far = 138360139895470,
+	Corn_Flat_V1 = 137512128473864,
+	Corn_Flat_V2 = 84569064112513,
+	Farm_House = 83806009021613,
+	Farm_Barn = 81428218840930,
+	Farm_Silo = 70937988766648,
+	Farm_WindPump = 106697595899614,
+	Farm_Bale = 71711706777828,
+	Farm_Shed = 119008913336209,
 }
 local PICTURES = {
-	Corn_Leaf = 0, -- Corn_Leaf.png
-	Corn_Leaf_Normal = 0,
-	Corn_Leaf_Rough = 0,
-	Corn_Card = 0,
-	Corn_Row = 0,
-	Corn_Top = 0,
-	Farm_Wood = 0,
-	Farm_Wood_Normal = 0,
-	Farm_Wood_Rough = 0,
-	Farm_Paint = 0,
-	Farm_Paint_Normal = 0,
-	Farm_Paint_Rough = 0,
-	Farm_Red = 0,
-	Farm_Red_Normal = 0,
-	Farm_Red_Rough = 0,
-	Farm_Tin = 0,
-	Farm_Tin_Normal = 0,
-	Farm_Tin_Rough = 0,
-	Farm_Straw = 0,
-	Farm_Straw_Normal = 0,
-	Farm_Straw_Rough = 0,
+	Corn_Leaf = 99314556579089, -- Corn_Leaf.png
+	Corn_Leaf_Normal = 94460122686779,
+	Corn_Leaf_Rough = 71203352007341,
+	Corn_Card = 102022796992543,
+	Corn_Row = 70823591066339,
+	Corn_Top = 97374413010027,
+	Farm_Wood = 104098453317285,
+	Farm_Wood_Normal = 107998041190822,
+	Farm_Wood_Rough = 106304509754026,
+	Farm_Paint = 72090797092065,
+	Farm_Paint_Normal = 96097345621550,
+	Farm_Paint_Rough = 75647421012659,
+	Farm_Red = 84417847313575,
+	Farm_Red_Normal = 137937328910037,
+	Farm_Red_Rough = 122703279299885,
+	Farm_Tin = 72090262899348,
+	Farm_Tin_Normal = 121094360370081,
+	Farm_Tin_Rough = 78823552886606,
+	Farm_Straw = 88031102716858,
+	Farm_Straw_Normal = 90223668899510,
+	Farm_Straw_Rough = 135269635656747,
 }
-local MATT = 121557467423193 -- Forest_Far/Export/Matt.png, uploaded already
+-- Not Forest_Far's Matt.png for the cards: fully rough leaves turn white towards the low sun
 for _, list in { MODELS, PICTURES } do
 	for name, id in list do
 		assert(id > 0, "ImportFarmKit: fill in the id of " .. name)
@@ -111,7 +111,7 @@ for name, id in MODELS do
 			q.Name = (if p.Name == "Top" then "Corn_Top" else name) .. "_" .. k
 			q:SetAttribute("Center", p.Position) -- from the foot of the plant
 			q.DoubleSided, q.CastShadow = pic ~= "Corn_Top", leaf and not name:find("Flat")
-			look(pic, if leaf then PICTURES.Corn_Leaf_Normal else nil, if leaf then PICTURES.Corn_Leaf_Rough else MATT, pic ~= "Corn_Top", tone).Parent = q
+			look(pic, if pic ~= "Corn_Top" then PICTURES.Corn_Leaf_Normal else nil, PICTURES.Corn_Leaf_Rough, pic ~= "Corn_Top", tone).Parent = q
 			q.Parent = corn
 		end
 	end
