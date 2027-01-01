@@ -3,6 +3,31 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2027-01-01 — Performance, part 2: loading distance 1024, towers always loaded (branch `map-v2`). **For the map Claude: `SLIM` is not used, `KeepSkyline.luau` instead.** iPad test, drive E and Bamboo Lane costs open
+**Short:** `StreamingTargetRadius` 2048 -> **1024** (`Min` 512 as before), and 783 towers are `Persistent`, so the skyline stays. Kirigaoka about 35 -> 40 fps, Bamboo Lane about 23.5 -> 27. **Bamboo Lane still isn't smooth:** more than half of its frames are over 33 ms. The owner asked for a quick finish, so some parts of the task are open (list below).
+- **Before:** `TestSave` off. Backup `2027-01-01_Performance2_before.rbxm`. The owner has published the place after part 1. Values taken while a Blender render was running were thrown away.
+- **`SetSlim`:** 7,268 buildings, 32,000 parts. Sky tower, cargo ships and Kaiko bridge were skipped as "quarters", corrected in the script; no tower had to be grouped. **Taken back (UNDO), 0 left:** in Studio it makes 3 to 4 times the draw calls and is slower. Online the real light versions could behave differently; not tested.
+- **`trees_placed.json`:** 10,957 cards, 2,397 trees, 37 meshes, 6 kinds.
+
+Level 21, 40 s, Studio in front, alternating
+| Setting | Runs | A fps | A >33 ms | D fps | D >33 ms | Draw calls A / D |
+|---|---|---|---|---|---|---|
+| 2048 | 3 | 34.8, 34.6, 34.0 | 63, 63, 145 | 23.6, 23.3, 23.5 | 780, 758, 765 | 519 / 848 |
+| 2048 + `SLIM` | 2 | 20.4, 21.9 | 817, 875 (all) | 17.7, 17.5 | 707, 699 (all) | 1,622 / 3,749 |
+| 1536 | 3 | 38.7, 38.3, 39.0 | 39, 37, 34 | 25.5, 26.7, 25.6 | 716, 686, 730 | 411 / 683 |
+| 1024 | 4 | 46.2, 43.2, 43.1, 44.1 | 15, 19, 12, 25 | 29.3, 25.0, 28.9, 27.1 | 385, 471, 443, 520 | 363 / 525 |
+| **1024 + towers (chosen)** | **1** | 40.0 | 21 | 26.9 | 598 | 402 / 586 |
+
+Memory is 9.2 to 10.1 GB everywhere, in Studio, without a clear difference. The chosen row is **one run only**.
+- **Top speed 300**, one run each, without the towers: frames over 33 ms K1 337 -> 129, coast highway 414 -> 131, elevated ring 467 -> 192. The road 150, 300 and 500 ahead was there in every sample, at both radii. Houses were not measured.
+- **Why not 1024 alone:** most of Shinbaya was missing from Kirigaoka, and the whole skyline from the harbour bridge and the mountain (02).
+- **`KeepSkyline.luau` (new):** models higher than 110 in Shinbaya, Midtown, MidtownDistrict and Docks become `Persistent`: 783 towers, 7,789 parts. Nothing moves; `UNDO` inside. Run it again after a rebuild of these quarters. Same views as 2048 from Kirigaoka and the harbour bridge, day and night, and from the mountain by day (01).
+
+**The ten points:** 1: fewer draw calls (table). 2 to 4: near houses unchanged, no light versions used. 5, 6: the lake is there from the mountain; some roads and trees beyond it are gone (03). 7, 8: nothing changed, not looked at. 9, 10: no hole in the skyline in the five pairs; the Kaiko bridge towers are no longer seen from the mountain.
+
+**Open:** costs on Bamboo Lane (only valid with no render running); drive E with old and new `CornField`; more runs of the chosen setting; skyline from Tekko and the coast highway with the towers; **test on the iPad and a cheap phone** (the owner's own account, `TestSave` stays off by their wish).
+**Next:** large pieces of forest from `trees_placed.json`: Bamboo Lane needs them most.
+
 ## 2027-01-01 — Performance: built and tested (branch `map-v2`). **For the map Claude: corrections in `MapCells`, `MountainTrees`, `TagSmall`, `FixEdgePits`, please keep.** **Frame rate of drive E still open;** iPad and phone test open
 **Short:** trees are complete at 300 now, the pit is closed, 112,000 fewer instances for every player, our scripts cost a third. **The mean frame rate on this PC has hardly changed.**
 - **Before:** `TestSave` off. Backup `2027-01-01_Performance_before.rbxm` (`City`, `MapV2Client`). Not published; **the place has not been saved by hand since the farmland.**

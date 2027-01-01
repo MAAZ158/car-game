@@ -32,7 +32,7 @@ for _, region in workspace.City:GetChildren() do
 			if c:IsA("Model") then
 				local size = c:GetExtentsSize()
 				local long = math.max(size.X, size.Y, size.Z)
-				if long > MOST then
+				if long > MOST and c:FindFirstChildWhichIsA("Model", true) then -- the sky tower (614), the cargo ships and the Kaiko bridge are one building each
 					walk(c) -- a whole quarter in one model: its buildings one by one
 				elseif long >= LEAST then
 					if c.LevelOfDetail ~= SLIM then
