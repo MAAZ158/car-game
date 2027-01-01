@@ -123,8 +123,8 @@ function HandlingLogic.Rest(cfg, i, brake: number, holding: boolean): (number, b
 	holding = i.grounded and not pedal and i.speed < (if holding then cfg.HoldRelease else cfg.HoldSpeed)
 	-- forwards S is the brake anyway; backwards it is the throttle
 	local rolling = i.grounded and not i.free and ((i.fwd > 0.5 and not i.power) or (i.fwd < -0.5 and not pedal))
-	local most = if holding then cfg.HoldBrake elseif rolling then cfg.CoastBrake else 0
-	return math.min(most, brake + cfg.CoastBrake * i.dt / cfg.CoastRamp), holding
+	local most = if holding then cfg.HoldBrake elseif rolling then (if i.fwd < 0 then cfg.ReverseBrake else cfg.CoastBrake) else 0
+	return math.min(most, brake + math.max(most, cfg.CoastBrake) * i.dt / cfg.CoastRamp), holding
 end
 
 return HandlingLogic

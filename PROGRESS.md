@@ -27,6 +27,44 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2027-01-01 - driving-22: stops in reverse, holds on slopes (task driving-22)
+
+**Done**
+- Merged origin/driving-hold into the local `game file.rbxl` through Rojo (local project file only). Backup:
+  `D:\Claude\projects\backups\2027-01-01_driving-22_game-file_before.rbxl`. Local ids, TestSave and DataService kept, not committed.
+- All 18 car templates in `CarModels` have `_Tune.CoastBrake` in their Drive script (the 4 without are the chassis
+  source, two asset tests and a retired car, not used). No patch needed.
+- Reverse was braking, but only ~11 studs/s^2 at reverse speeds (CoastBrake 0.32 gives the same forwards; from 143 the
+  drag does most of it). New `Config.Handling.ReverseBrake = 0.7`, used by `HandlingLogic.Rest` when rolling backwards.
+  The chassis already brakes in gear R: no `BuildCars` swap needed. HoldAccel stays 45.
+
+**Tested in Play, real keys** (Kaze RS, Shiden, Ryujin 1750 kg; test slopes 10/20/30 degrees made in the playtest only)
+| Check | Before | After |
+|---|---|---|
+| Reverse 38-42 studs/s, let S go, flat | still 16 after 6 s, 7.7 after 14 s | Kaze 1.2-1.3 s (even, ~30 studs/s^2), Shiden 0.9 s, Ryujin 0.9 s |
+| Reverse down 20 degrees, let S go | 4.2 s (0.32) | 2.0 s |
+| At rest 10/20/30, nose up/down/across, 20 s | - | all 0.001-0.09 studs (Kaze, Shiden, Ryujin) |
+| Drive up / down, reverse up / down, let go (20, 30) | - | stop 0.7-3.4 s, then 0.04-0.15 studs in 20+ s |
+| Touge road (~12 degrees): rest, W up, S down | - | 0.001-0.02 studs |
+| Pull away after 5+ s standing, 30 degrees | - | rollback Kaze 0.1, Shiden 0.04, Ryujin 0.26; reverse up 0.2 |
+| Get out on the Touge, Shiden passes at 10.5 studs | - | empty car moved 0.005 (brake 17155 -> light 1501 while near) |
+| Shiden 143 -> standing, flat | 3.5 s | 3.5 s (160 -> 0 in 3.8 s) |
+| Ryujin rams empty Shiden at 78 | - | pushed 22 studs, rose 0.05, nobody stuck; slow push moves it too |
+| Wall at 57 | - | bounced to -20, stood in < 1 s, upright, WallCrash logged once |
+| W -> S -> W | - | brakes, reverses, drives forward again |
+| Free cam (F7) on 20 degrees, W/S fly the camera | - | car moved 0.015; pulls away normally after |
+
+**Not tested**
+- Hitting a *held* car (needs a second player) and a chase ram counting once.
+- Drift and let Shift go: the drift ran, but the car spun off the 120-stud test strip on exit; no fair comparison.
+  The change only acts with no pedal pressed and not in a drift, its exit or a boost (code unchanged there).
+- R flip on a slope: the car rights itself within 0.5 s when put on its roof, so the flip never showed; R on the slope
+  left the hold alone (0.009 studs).
+- `tools/SimHandling.luau` (no Luau runner on this laptop); its ReverseBrake value is updated.
+
+**Next**
+- Owner tries it: Touge mountain road, the steep part near (3460, 705, -3790).
+
 ## 2027-01-01 — Stops in reverse, stays on slopes (branch `driving-hold`, driving Claude). Simulated, not run in Studio
 - **Owner:** black approved. In reverse the car keeps its speed when S is let go; on a slope it keeps rolling.
 - **Cause:** the automatic braking only worked forwards and above 0.5 studs/s.

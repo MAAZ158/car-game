@@ -126,7 +126,7 @@ for _, name in { "Kaze", "KuroRyu", "OniR", "Kitsune", "Shiden", "Rengoku" } do
 	end
 end
 -- Letting go of the pedals: forwards, backwards and on slopes. 125 = studs/s^2 of the full brake (measured: 0.32 -> 143 in 3.5 s).
-local hc = { CoastBrake = 0.32, CoastRamp = 0.3, HoldSpeed = 3, HoldRelease = 8, HoldBrake = 0.6, HoldAccel = 45 } -- as in Config.Handling
+local hc = { CoastBrake = 0.32, CoastRamp = 0.3, HoldSpeed = 3, HoldRelease = 8, HoldBrake = 0.6, HoldAccel = 45, ReverseBrake = 0.7 } -- as in Config.Handling
 local function rest(v, slope, pedals, secs)
 	local b, hold, x, stopped = 0, false, 0, -1
 	for k = 1, math.floor(secs * 60) do

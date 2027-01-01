@@ -259,7 +259,9 @@ return {
 		-- The same in reverse, and the car stays where it stopped, also on a slope (owner, 1 Jan). No pedal and slower than
 		-- HoldSpeed (studs/s): held with HoldBrake (part of the full brake) and HoldAccel (studs/s^2 of the car's mass; 35 is
 		-- its whole weight) until a pedal is pressed or a hit makes it faster than HoldRelease.
-		HoldSpeed = 3, HoldRelease = 8, HoldBrake = 0.6, HoldAccel = 45,
+		-- ReverseBrake: the same roll-out backwards. Measured (driving-22): 0.32 brakes only ~11 studs/s^2 at reverse speeds
+		-- (forwards, drag does the rest), so reversing took 3.4 s to stand.
+		HoldSpeed = 3, HoldRelease = 8, HoldBrake = 0.6, HoldAccel = 45, ReverseBrake = 0.7,
 		ExitTurn = 3.5, ExitForce = 500, ExitRamp = 0.1, ExitDone = 5, ExitMax = 1.2, ExitPull = 0.5, ExitAccel = 20, StrayAlign = 1.5, CrashTime = 0.6,
 		WheelSpeed = 0.32, WheelReturn = 0.3, WheelMinSteer = 12, WheelDriftSteer = 70 },
 
