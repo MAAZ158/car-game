@@ -3,12 +3,21 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
-## 2027-01-01 — Performance: built and tested (branch `map-v2`). **For the map Claude: corrections in `MapCells`, `MountainTrees`, `TagSmall`, `FixEdgePits`, please keep.** iPad and phone test open
+## 2027-01-01 — Performance: built and tested (branch `map-v2`). **For the map Claude: corrections in `MapCells`, `MountainTrees`, `TagSmall`, `FixEdgePits`, please keep.** **Frame rate of drive E still open;** iPad and phone test open
 **Short:** trees are complete at 300 now, the pit is closed, 112,000 fewer instances for every player, our scripts cost a third. **The mean frame rate on this PC has hardly changed.**
 - **Before:** `TestSave` off. Backup `2027-01-01_Performance_before.rbxm` (`City`, `MapV2Client`). Not published; **the place has not been saved by hand since the farmland.**
 - **`SlimMountains`:** W 3,558 trees, 31,590 instances fewer; M 3,422 / 31,868; E 3,977 / 37,704; 0 without a card, 0 without a trunk. Workspace 633,952 -> 521,996.
 - **`TagSmall`:** 25,666 small parts (Docks 97, DriftTrack 192, Expressway 856, Ginmon 153, JunctionProps 521, KiriBuildings 9,221, Kita 971, Markers 35, Midtown 205, MidtownDistrict 786, Nishi 860, Roads 2, Shinbaya 7,100, ShinbayaLanes 1,386, ShinbayaPlaces 1,242, Tekko 2,039); 2,547 without a shadow; 2,293 windows and awnings without a shadow; 0 meshes lighter.
 - **`FixEdgePits`:** 159 pieces over pits up to 6.4 deep, between z -2404 and -1658; 3 places behind a rail; open drops without a rail: none.
+
+**3b. Farmland** (your version of 13:40 arrived after the four drives)
+- **Saved by hand? No.** The owner was away when it came. Second backup `2027-01-01_Performance_farmland_before.rbxm`.
+- **Drive E: no valid table.** The owner was back at the PC and Studio was not in front (15 fps then). One half-valid value: hill, level 21, new script, 42.5 fps (front at the start, not at the end). To be measured with old and new `CornField`.
+- **Wind in the new `CornField`:** largest turn in 4 s in front of the camera, by distance: 4.7 degrees at 0 to 30, 3 at 30 to 75, 1.7 at 75, 0.6 at 90, 0.2 at 105, 0 from 120. No edge in the numbers, `CALM_AT` stays 105; not judged by eye. No errors. Flat tracks were not tested again with this version.
+- **t18 and t21:** new `FinishFarmland.luau` closes them with fence and two bales at (-3459, 2498) and (-2730, 2467); a car at 40 stops at the bales (18, 19). t21 is closed 21 before the silos, not 12: an asphalt lane runs there.
+- **t6** clean in both directions. **t4:** its line goes through the barn's side wall, but a car gets out through the gate and onto the track at 30 (it brushed a bale at (-3431, 786)). So the data stays.
+- **Lips at the west highway:** they were a groove right beside the road, up to 1.6 deep, z 2286 to 2462. Filled at 45 places, now 0.0 to 0.3 below the road (20).
+- **Matt or old roughness** (17, left to right: tree now, tree old, card now, card old): towards the evening sun neither glows; the card is a little fresher green with `Matt`, the trees look the same. Seen over the farmland, so in `FarmMood`'s light. Nothing changed.
 
 **The four drives** (40 s, second run, `DetailCare` locked at 1). "After" is the last version, Studio in front. 1 % = slowest 1 % of frames in ms; >33 = frames over 33 ms
 | Drive | Level | fps before | after | 1 % before | after | >33 before | after | Draw calls | Triangles (k) | Memory (MB) |
