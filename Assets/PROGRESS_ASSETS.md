@@ -3,6 +3,25 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2027-01-01 — Performance, part 2b: open checks closed, far roads and harbour bridge back, tree fix (branch `map-v2`). **For the map Claude: keep the correction in `MountainTrees`.** iPad test and Bamboo Lane costs open
+- **Final setting** (1024, towers, bridge, road copies), level 21, 40 s:
+
+| Run | A fps | A >33 ms | D fps | D >33 ms |
+|---|---|---|---|---|
+| 1 (towers only) | 40.0 | 21 | 26.9 | 598 |
+| 2 | 40.3 | 28 | 26.3 | 623 |
+| 3 | 39.2 | 21 | 26.7 | 594 |
+| 4 (with the lake roads and the tree fix) | 38.2 | 44 | 25.7 | 671 |
+| **2048 before, middle value** | 34.6 | 63 | 23.5 | 765 |
+
+- **Top speed 300, final setting, one run each:** the road was there 150, 300 and 500 ahead in every sample. Houses 200 and 400 ahead: coast highway 421 of 421 parts, elevated ring 275 of 275 (K1 has none). Frames over 33 ms: K1 257, coast 200, ring 181 (2048: 337, 414, 467).
+- **`KeepSkyline`** now also keeps the Kaiko bridge model loaded and makes `City.FarRoads`: 2,347 copies of the large roads, the lake roads and Hanazono's streets, 0.05 below the real ones, without collision or queries. No real road was touched. **Run it again after `BuildRoads` too.**
+- **Bug from part 1, corrected in `MountainTrees.client.luau`:** after a jump from far away (join, respawn, teleport) cards between 240 and 320 stayed invisible: `FarHide` had hidden them and no longer felt responsible. Now 0 hidden of 1,452 between 245 and 900 (05). Before the fix 66 were missing in one view.
+- **Drive E, old and new `CornField`, three times alternating, level 21:** on the hill 40.5 -> 41.7 fps, through the corn at 100 39.1 -> 40.7 fps. The new one is not slower. Level 3 not measured.
+- **Skyline** from Tekko and the coast highway, day and night: whole, from the coast more complete than at 2048 (04; the coast by night has no picture at 2048).
+- **Seen once, not explained:** in one playtest some towers were missing in the mountain view for the whole session; in the next one all 783 were there. Look for it on the iPad.
+- **Still gone from the mountain:** the houses of Kirigaoka further than about 1,000, if the player comes from far away.
+
 ## 2027-01-01 — Performance, part 2: loading distance 1024, towers always loaded (branch `map-v2`). **For the map Claude: `SLIM` is not used, `KeepSkyline.luau` instead.** iPad test, drive E and Bamboo Lane costs open
 **Short:** `StreamingTargetRadius` 2048 -> **1024** (`Min` 512 as before), and 783 towers are `Persistent`, so the skyline stays. Kirigaoka about 35 -> 40 fps, Bamboo Lane about 23.5 -> 27. **Bamboo Lane still isn't smooth:** more than half of its frames are over 33 ms. The owner asked for a quick finish, so some parts of the task are open (list below).
 - **Before:** `TestSave` off. Backup `2027-01-01_Performance2_before.rbxm`. The owner has published the place after part 1. Values taken while a Blender render was running were thrown away.

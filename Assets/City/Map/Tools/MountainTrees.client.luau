@@ -136,6 +136,12 @@ local function look(q, d, p)
 		end
 		q.now = now
 	end
+	if now == "card" then
+		if d >= q.own then
+			return d - q.own
+		end
+		p.LocalTransparencyModifier = 0 -- after a jump from far away FarHide has left it hidden
+	end
 	return if now == "near" then at + EDGE - d elseif now == "far" then math.min(if at > 0 then d - at else math.huge, FAR + EDGE - d) else d - FAR
 end
 -- at night the cards (one flat picture) looked pale beside the real trees
@@ -156,7 +162,7 @@ local function add(p)
 	if foot and kind then
 		local size = p.Size.Y / kind.high
 		local cf = p.CFrame * (CFrame.new(kind.rel.Position * size) * kind.rel.Rotation):Inverse()
-		cards:add(p, foot, { kind = kind, size = size, cf = cf, foot = foot, first = p:GetAttribute("First") == true })
+		cards:add(p, foot, { kind = kind, size = size, cf = cf, foot = foot, first = p:GetAttribute("First") == true, own = p:GetAttribute("NearAt") + 80 })
 		colour(p)
 	end
 end
