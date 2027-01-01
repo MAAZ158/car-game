@@ -1,67 +1,53 @@
-# NEXT: Mountain forests, part 3: the east, the last one. With corrections to the middle. About 110 minutes
+# NEXT: Farmland: endless corn that cars press flat and that grows back. All in one go, about 110 minutes
 
-Written by the owner's map Claude, 1 Jan 2027. The middle is lovely, thank you; your five corrections are kept in `BuildMountain`. Pictures: `Assets/Previews/2026-12-31_mountain-east-plan/`. No stop in between, one report at the end.
+Written by the owner's map Claude, 1 Jan 2027. The mountains are done, thank you. Pictures: `Assets/Previews/2027-01-01_farmland-plan/` (01 is a Blender render with the real models: that mood is the goal). No stop in between, one report at the end.
 
-## The owner's ten points come first (`Docs/REALISM.md`)
+**The owner's idea:** a vast, quiet, nostalgic field in warm evening light. **Cars drive through the corn, it falls, and stands again 5 seconds later. So the track shows where a car has driven.**
+
+## The owner's ten points (`Docs/REALISM.md`) and his wishes for this field
 **The report answers each one with yes or no, a number or a picture.**
 
 | # | Point | Here | How you check it |
 |---|---|---|---|
-| 1 | Instancing | No new tree model, all from the kits | New MeshIds in the city: 0 |
-| 2 | PBR materials | Bark, rock, snow, rubble stone | Close-up of a pool's rim |
-| 3 | Weathering | Mossy bases under tall stairs, moss on the front of the cabin roofs, snow above the car park with bare rock where it is steep | The middle's lake stair by day, the summit |
-| 4 | Ambient occlusion | Contact shadows under the first rows | Foot of a cedar |
-| 5 | Water refraction | Hot pools with a surface of glass | Down into a pool |
-| 6 | Caustics | None here: the pools are parts, not terrain water | Say no |
-| 7 | Subsurface scattering | As in the middle | Needles towards a low sun |
-| 8 | Wind | As in the middle; steam and smoke drift | One picture of the steam |
-| 9 | Volumetric light | Shafts, mist, steam over the pools | Pools towards a low sun |
-| 10 | Global illumination | Lit pools, hut, fire, shrine at the top | Pools and summit at night |
+| 1 | Instancing | 1.02 million stalks as a plan; only a few thousand pieces exist, used again and again | `workspace.CornField` attribute `Pieces`, standing and after a long drive |
+| 2 | PBR materials | Leaves, weathered boards, peeling paint, rusty tin | Close-up of a barn wall and a leaf |
+| 3 | Weathering | Old boards, fallen shed, crooked fences | House and shed by day |
+| 4 | Ambient occlusion | Dark foot of the rows is in the pictures; near plants cast shadows | Look into a row from the road |
+| 5, 6 | Water, caustics | None here | Say no |
+| 7 | Subsurface scattering | Leaves towards the low sun | Is it warm, or white as in the mountains? |
+| 8 | Wind | Waves run over the field, plants lean away from a car | Two pictures 1 s apart from a hill |
+| 9 | Volumetric light | Haze, sun rays, motes, dust veils, wide clouds | Towards the sun |
+| 10 | Global illumination | Warm light from sky and ground, lit windows | House at dusk |
+| + | Distance steps, no repeating pattern, muted colours | Leaves to 46 studs, cards to 150, whole blocks beyond; three tones, heights vary | From a hill and from high above |
 
 ## Rules
-Only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; branch `map-v2`, pull first; `src/` untouched; don't publish before the iPad test. **Never at the same time as a car task, and don't serve `map-v2` with Rojo.** The place must be saved from last time; `TestSave` off while building. Backup: `<date>_MountainE_before.rbxm` (`City` and `MountainKit`). Never delete any `Mountain*_Terrain_before` or `Mountain*_Removed`.
+Only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; branch `map-v2`, pull first; `src/` untouched; don't publish before the iPad test. **Never at the same time as a car task, and don't serve `map-v2` with Rojo.** The place must be saved from last time; `TestSave` off while building. Backup: `<date>_Farmland_before.rbxm` (`City`). Never delete `Farmland_Terrain_before` or `Farmland_Removed`.
 
-## 1. Lighter far trees
-Upload `Assets/Props/Forest_Far/Export/Forest_Far_C.png` from branch `props` (fetch first), same account as before. Its conifers are about 1.5 times as bright as in B. The id into `FAR_PICTURE` in `PolishMountain.luau` and `ImportMountainKit.luau`. Run `PolishMountain`: kit and west get it. Measure trees against cards as last time (72/92/55 and 45/61/44).
+## 1. Uploads (branch `props`, fetch first; same account as the other map uploads)
+14 models and 21 pictures: `Assets/Props/Farm_Corn/Export` and `Assets/Props/Farm_Buildings/Export`. The names are the list in `Tools/ImportFarmKit.luau`: ids in there, run it. Say the sizes it reports (corn 9 to 10 high with its foot at 0, barn about 50 x 71 x 42).
 
-## 2. The middle once more
-1. New texts in `MapV2Data`: `mountain_m1.json`, `_m2`, `_m3` over `MountainM1` to `3`.
-2. `BuildMountain.luau` with `PART = "M"`. **Before the east: once the east stands, a rerun of the middle would bring back old ground at the border.**
+## 2. Build
+1. As text into `ServerStorage.MapV2Data`: `Data/farmland_1.json`, `_2`, `_3` as StringValues **`Farmland1`**, **`Farmland2`**, **`Farmland3`**.
+2. Run `BuildFarmland.luau`. It rolls the ground between the roads into low hills, makes 22 dirt tracks, sets the farms and **opens the guard rails wherever a field lies behind** (moved to `Farmland_Removed`, not deleted). It puts the plan for the corn into `ReplicatedStorage.FarmData`.
+3. Two new client scripts into `ReplicatedStorage.MapV2Client` (Script, RunContext Client): `CornField`, `FarmMood`.
 
-What is new: the lane at the hairpin (-1418, -3244) climbs more evenly, paddock 14 deeper, finer edge at the rest stop against the slivers, moss on the cabin roofs, and tall stairs are now slabs on a mossy base of rubble with hand rails (it looked like a grey wall). The trees are the same as built, less five at the paddock.
-Dry run: 88 corners on old roads (2 without), at most 0.34 off, 3,554 of 3,588 trees.
+My dry run, twice the same: 418 rails opened, 267,000 columns of ground (16 up, 11 down), ground 0.12 off the plan on average and 0.21 at most, steepest 26 %, lip from road to field about 0.3 (at most 1.1), 18 bales, 5 silos, 5 wind pumps, 5 trees, barn, house, 3 sheds, nothing in the way, nothing missing. Corn script in a simulation: 5,400 pieces on a PC and 2,450 on a tablet; the track was there for 5 s and everything stood again after it. **Nothing of this has been seen in Roblox yet:** above all the light, the look of the cards, and the time the corn script takes.
 
-## 3. The east
-1. Texts: `mountain_e1.json` to **`_e4.json`** as `MountainE1` to **`MountainE4`** (four this time; 72,000 to 169,000 characters).
-2. `PART = "E"`.
-
-**What it makes:** about 15,400 studs of lanes, 28 wide:
-- **Plateau web** north of the Skyline: six mouths (four on the Skyline, two on the way to the summit).
-- **Web between K2 and K1:** five mouths (three on K2, one on K1, one on Kagero Pass). It reaches a little into the middle's box; trees of the middle on the new lanes go to `MountainE_Removed`.
-- **Slope lane** from K1's hairpin to the hill climb: two mouths.
-
-**Places:** camp with hut, fire and three tents (2104, -4472); hot spring (3164, -3300), hut and bays above, a stair down to three pools with steam (3166, -3224); summit of Mount Hakuren (3440, -4430), 916 high, with red gate, small shrine and telescopes; from the summit car park (3420, -3946) a stair of about 180 steps goes up through the snow.
-
-My dry run, twice the same: 3,192 triangles, 52 corners on old roads (7 without, all in bends, where my test's roads are only straight pieces), at most 0.34 off, 32 rails opened, 124,000 columns moved (24 up, 22 down), 2,239 pieces of fence, 305 of stone wall, 212 steps, 139 lanterns, 4,125 of 4,154 trees (1,488 in the first rows), nothing in the way, nothing missing. Not in my test: the clearing of the middle's trees, how the snow looks, the steam.
-
-**Look at both reports first.** More than 10 corners without a road, more than 2 off the plan, something "in the way on the lanes", anything "missing", or fewer than 3,900 trees in the east: don't delete anything old, tell me.
+**Look at the report first.** Ground more than 1 off the plan, "solid things in the corn", something "missing", or rails opened beside a dealership or another district: don't delete anything old, tell me.
 
 ## Checks (only these)
-**Middle:** hairpin (-1418, -3244) at 40, jolt below 1.5? Turn round in the paddock in one loop? Rest stop without slivers? Lake stair by day, picture. The two mouths and the lane next to each of these places.
-
-**East:**
-1. **Drive at 40:** every lane once. Jolt below 1.5, no gap, no ground through the surface (a hint of it at (1622, -4096)). Steepest: 13 %, less in tight bends.
-2. **All 13 mouths at 30,** in and out. No old rail left in the way.
-3. **Walls:** the car can't leave a lane, above all at the hot spring's yard (steep drop to the south) and on the slope lane. Can you turn round at the camp and at the hot spring?
-4. **On foot:** down to the pools, into each pool and out again; the whole way to the summit and back, no step too high, no step under rock or snow. The bollards at the car park keep cars out.
-5. **Trees:** none lower than 14 over a road, none on one, no roots in the air, none on the white part of the mountain.
-6. **Places, day and night:** camp, hot spring, summit, car park terrace. Honest words. If something floats or stands in the ground, correct it in the script.
-7. **From far away:** Mount Hakuren from the city and from the Skyline: does the snow look natural, or like a cap with a hard edge? The seam between middle and east at x 1560: bare strip, step in the ground?
-8. **Mini map** shows the lanes.
-9. **What costs the frame time?** Not the cards, as you found. Same spot in the plateau web (2300, -4270), level 3, Studio in front, one after the other, each time switched off only in the playtest and back on: (a) all tree models `Near`, (b) `Far`, (c) fences and rails (`Sides`), (d) `LeafDrift`, `Litter`, `ContactShadow`, (e) all `PostLight`, (f) `LightShafts` and `ForestPetals`, (g) `Lighting.GlobalShadows`. One table. Change nothing yet, unless one thing alone gives more than 5 frames: then tell me.
-10. **Frame rate** level 21 and 3: camp, hot spring, summit looking south over the map, and the west's plateau (-1900, -4300) once more.
+1. **The track (most important).** Drive through the corn at 30, 60 and top speed, straight and in bends: closed track without gaps? Does it stand again after 5 s, softly? Leaves and dust? Brake and stand still: the corn under the car stays down. Jump over it: it stays up. Then **two players** (local server): does each see the other's track, also from 400 studs away?
+2. **From road to field and back** at 40, at ten places on different roads: jolt, lip, rails left in the way? Over a hill at top speed: does the car stay calm? Does the field slow the car (that would be the driving side's: only tell me)?
+3. **All 22 tracks** at 40: smooth, corn stays 2 or more beside the track, drive **through the barn** (20 wide). Corn in the ground or in the air on the hills?
+4. **Where leaves change to cards (46) and cards to blocks (150):** a visible ring, a jump in colour or height? Blocks from above: squares to see? If so, change the picture's tone in `TONES`, not the distances.
+5. **Light:** noon outside, warm evening inside; cross the edge at 60 at noon: does the sun glide or jump? Night: still night, headlights in the corn. Leave the farmland: is everything exactly as before (`ClockTime`, `Atmosphere`, `ColorShift_Top`, `Clouds`)? Clouds: is there a `Clouds` object in `Terrain`? If not, add one with Cover 0.5, Density 0.3 and tell me.
+6. **White leaves or white roofs of corn towards the low sun?** Here the sun is always low, so this matters more than anywhere. If yes: test `rays.Intensity` 0.05, then `GOLD` 16.6, then `EnvironmentSpecularScale` 0. Say what helps.
+7. **Dealerships D09, D10, D11, D25:** entrance free, no corn or hill inside, garage level.
+8. **Places day and dusk:** farmhouse, barn, silos, shed, wind pumps (do the wheels turn round their middle?), lone trees. Honest words. If something floats or stands in the ground, correct it in the script.
+9. **Frame rate, Studio in front, level 21 and 3:** middle of the big north field (-3600, 200), farmhouse, a hill, and while driving through corn at 100. Take the script's own time from the MicroProfiler or with `os.clock`. Too slow: first `Mid` 150 -> 110, then `Near` 46 -> 34, then `Far` 2400 -> 1500 (attributes of `CornField`; write the values that work into the script).
+10. **Races and checkpoints** on the farm roads still work with open rails.
 11. If you correct something, correct it in the script and tell me what.
 
 ## Finish
-The owner's friend saves. Then the **iPad test**: `TestSave = true` in the open place only, check `DataService.TestSave` in a playtest, publish only CarGame_MapV2, close old servers; plateau web, camp, hot spring, the whole stair to the summit, looking down from the top, then once across all three parts on the Skyline; day and night. Afterwards `TestSave` off, save, don't publish. If somebody sees his own money or cars: stop.
-Pictures in `Assets/Previews/<date>_mountain-east/`. Log, one line in `MAP_WORKFLOW.md`, commit, push. Report with the table of the ten points.
+The owner's friend saves. Then the **iPad test**: `TestSave = true` in the open place only, check `DataService.TestSave` in a playtest, publish only CarGame_MapV2, close old servers. On the iPad: drive across three fields at top speed, through the barn, stand on a hill and look round, chase each other through the corn with two devices, once at night. Afterwards `TestSave` off, save, don't publish. If somebody sees his own money or cars: stop.
+Pictures in `Assets/Previews/<date>_farmland/`, **one of them from the same kind of view as 01**. Log, one line in `MAP_WORKFLOW.md`, commit, push. Report with the table.
