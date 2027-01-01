@@ -80,8 +80,10 @@ function SettingsController.Start()
 		end
 		for _, e in Lighting:GetChildren() do
 			-- Not DepthOfField: this would switch on the map's (off) and the showcase camera's (CarBeautyController's own)
-			if e:IsA("BloomEffect") or e:IsA("SunRaysEffect") then
+			if e:IsA("BloomEffect") then
 				e.Enabled = not s.LowEffects
+			elseif e:IsA("SunRaysEffect") then
+				e.Enabled = false -- a white veil over the whole screen when you drive towards the sun (owner, 2027-01-02)
 			end
 		end
 		local ui = playerGui:FindFirstChild("A-Chassis Interface")

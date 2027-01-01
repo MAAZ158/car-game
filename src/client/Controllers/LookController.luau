@@ -196,7 +196,7 @@ function LookController.Start()
 	Settings.OnChanged(function(s)
 		apply(0.5)
 		effect("BloomEffect").Enabled = not s.LowEffects
-		effect("SunRaysEffect").Enabled = not s.LowEffects
+		effect("SunRaysEffect").Enabled = false -- a white veil over the whole screen when you drive towards the sun (owner, 2027-01-02)
 	end)
 	workspace:GetAttributeChangedSignal("IsNight"):Connect(function()
 		apply(4)
