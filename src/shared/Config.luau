@@ -190,6 +190,7 @@ return {
 		ButtonSize = { 1, 0.8, 1.4 }, LeftHanded = false, LowEffects = false,
 		CinemaLook = true, -- LookController
 		MotionEffects = true, -- MotionController: wider view and streaks at speed
+		RainEffects = true, -- WeatherController: rain, wet roads and the rain sky on this screen
 		ShowcaseCamera = true, -- CarBeautyController: circles your car when you sit still
 	},
 	SettingsCooldown = 2,
@@ -275,7 +276,8 @@ return {
 		HitTime = 0.5, HitTumble = 1, HitRise = 8 },
 
 	-- One full day takes CycleMinutes real minutes. Night is ClockTime >= NightStart or < NightEnd.
-	DayNight = { CycleMinutes = 20, NightStart = 18.5, NightEnd = 6.0 },
+	-- RainShare: one shower every night and every day, lasting this part of it, at a random time (owner, 2 Jan: 30 % and 30 %)
+	DayNight = { CycleMinutes = 20, NightStart = 18.5, NightEnd = 6.0, RainShare = 0.3 },
 
 	-- Changing lights of the two towers. At night each tower gets a new random set after ChangeEvery = { min, max } seconds;
 	-- players see it fade over FadeTime seconds. DaySet is shown by day. Sets: tower -> set name -> colour per zone, copied

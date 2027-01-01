@@ -233,7 +233,7 @@ function SkyController.Start()
 		workspace.GlobalWind = WIND
 	end
 	RunService.RenderStepped:Connect(function(dt)
-		updateFlare(workspace:GetAttribute("IsNight") ~= true and Settings.Get("LowEffects") ~= true, dt)
+		updateFlare(workspace:GetAttribute("IsNight") ~= true and not LookController.Cloudy() and Settings.Get("LowEffects") ~= true, dt)
 	end)
 	local acc = 0
 	RunService.Heartbeat:Connect(function(dt)
@@ -244,9 +244,9 @@ function SkyController.Start()
 		local night, low = workspace:GetAttribute("IsNight") == true, Settings.Get("LowEffects") == true
 		local now = workspace:GetServerTimeNow() % 86400 -- same weather for everyone
 		updateClouds(not night and (ROBLOX_CLOUDS or not painted), low, now, acc)
-		updateSun(not night and not low, now)
+		updateSun(not night and not low and not LookController.Cloudy(), now)
 		updateSky(night, acc)
-		updatePetals(not low, acc)
+		updatePetals(not low and not LookController.Cloudy(), acc) -- rain washes them out of the air
 		acc = 0
 	end)
 end

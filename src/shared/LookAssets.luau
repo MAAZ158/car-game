@@ -23,5 +23,13 @@ return {
 	ImpactColor = "rbxassetid://84531342662016", -- Impact_Color / _Normal / _Rough.png: broken surface where a car hit a wall (empty = no mark)
 	ImpactNormal = "rbxassetid://102945319601518",
 	ImpactRough = "rbxassetid://73439291044804",
+	-- Rain (WeatherController), all from Assets/Look/Rain. The wet road pictures are not here: they sit in the MaterialVariants (tools/MakeWetRoads.luau)
+	RainDrop = "", -- Rain_Drop.png: one streak
+	RainGroup = "", -- Rain_Group.png: a group of streaks, for further away (empty = no rain at all)
+	RainSplash = "", -- Rain_Splash.png: 4 x 4 pictures of one splash
+	RainRing = "", -- Rain_Ring.png: ripple
+	RainSkySide = "", -- Rain_Sky_Side.png, all four sides; Rain_Sky_Up.png (empty = the sky stays clear)
+	RainSkyUp = "",
+	RainSound = "", -- a loop of steady rain (empty = silent)
 	Petal = "", -- Petal.png: one cherry petal, for the few in the air everywhere (empty = none)
 }

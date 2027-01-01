@@ -27,6 +27,13 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2027-01-02 — Rain and wet roads (branch `rain`, driving Claude). Compiled, not run in Studio
+- **Owner:** rain for 30 % of every night and 30 % of every day, photorealistic (`Assets/Look/KEYWORDS_RAIN.md`); the road does not get slippery.
+- **New:** `Raining` attribute from `LightingService` (one shower per night and day, about 3 min, random time), `WeatherController`, rain version of the looks in `LookController`, `tools/MakeWetRoads.luau`, setting "Rain", dev panel row "Rain".
+- **Checked outside Studio:** schedule gives 30.0 % and 30.0 %; the sky pictures join.
+- **Not in Roblox:** real reflections of lamps (replaced by light streaks), global illumination. Later: drops on paint and glass.
+- **Open:** 12 uploads on the owner's yes, then `driving-24`.
+
 ## 2027-01-01 - driving-22: stops in reverse, holds on slopes (task driving-22)
 
 **Done**

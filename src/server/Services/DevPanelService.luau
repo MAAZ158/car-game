@@ -209,6 +209,8 @@ function DevPanelService.Init()
 	commands.Time = function(player, which)
 		if which == "Day" or which == "Night" then
 			LightingService.SetClock(if which == "Day" then 12 else 22)
+		elseif which == "Rain" or which == "Dry" or which == "AutoRain" then
+			LightingService.SetRain(if which == "AutoRain" then nil else which == "Rain")
 		end
 	end
 

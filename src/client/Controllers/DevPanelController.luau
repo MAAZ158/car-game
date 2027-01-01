@@ -406,6 +406,11 @@ function DevPanelController.Start()
 	button(r, "Night", 90, function() send("Time", "Night") end)
 	button(r, "Hit log", 90, function() send("HitLog") end) -- ram diagnostics (ChaseService.HitLog) to the output
 
+	r = row("Rain")
+	button(r, "Rain", 90, function() send("Time", "Rain") end)
+	button(r, "Dry", 90, function() send("Time", "Dry") end)
+	button(r, "As planned", 90, function() send("Time", "AutoRain") end)
+
 	-- ── 7a. Free cam for recording reels (src/client/FreeCam.luau; F7 toggles too) ──────────────────────
 	local FreeCam = require(script.Parent.Parent:WaitForChild("FreeCam"))
 	r = row("Cam")

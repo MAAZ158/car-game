@@ -69,13 +69,47 @@ local function effect(class: string, name: string?): any
 	return e
 end
 
+-- Rain: the same look with the colour taken out, soft shadows and wet air. The veil is thicker haze for the seconds in
+-- which the sky picture changes, so the change can't be seen. Only WeatherController calls SetRain.
+local VEIL = 11 -- s to close, then to open
+local raining, veil = false, false
+local rainLooks: { [any]: { rain: any, veil: any } } = {}
+local function grey(c: Color3, to: Color3, part: number): Color3
+	return c:Lerp(to, part)
+end
+local function rainLook(look: any, night: boolean): any
+	local made = rainLooks[look]
+	if not made then
+		local l, g, a, b = look.lighting, look.grade, look.atmosphere, look.bloom
+		local lighting = table.clone(l)
+		lighting.Brightness = l.Brightness * (if night then 0.6 else 0.42)
+		lighting.ShadowSoftness = 1
+		lighting.ColorShift_Top = rgb(0, 0, 0)
+		if not night then
+			lighting.Ambient, lighting.OutdoorAmbient = grey(l.Ambient, rgb(84, 91, 101), 0.8), grey(l.OutdoorAmbient, rgb(124, 131, 141), 0.8)
+		end
+		local grade = { Saturation = g.Saturation - (if night then 0.06 else 0.16), Contrast = g.Contrast + 0.02, TintColor = grey(g.TintColor, rgb(238, 244, 252), 0.7) }
+		local air = if night then rgb(36, 41, 54) else rgb(168, 177, 187)
+		local function atmosphere(density: number, haze: number)
+			return { Density = density, Color = grey(a.Color, air, 0.9), Decay = grey(a.Decay, air:Lerp(Color3.new(), 0.15), 0.9), Haze = haze, Glare = 0 }
+		end
+		-- lamps glow wider in wet air
+		local bloom = { Intensity = b.Intensity + (if night then 0.15 else 0), Size = b.Size + (if night then 10 else 0), Threshold = b.Threshold }
+		made = { rain = { lighting = lighting, grade = grade, atmosphere = atmosphere(0.37, 2), bloom = bloom },
+			veil = { lighting = lighting, grade = grade, atmosphere = atmosphere(0.45, 10), bloom = bloom } }
+		rainLooks[look] = made
+	end
+	return if veil then made.veil else made.rain
+end
+
 local SIDES = { "SkyboxBk", "SkyboxFt", "SkyboxLf", "SkyboxRt" }
 local daySky: { [string]: string }? = nil -- the place's own sky
 local function applySky(night: boolean)
 	local a = LookAssets
+	local cloudy = raining and a.RainSkySide ~= "" and a.RainSkyUp ~= ""
 	local hasNight = a.NightSkySide ~= "" and a.NightSkyUp ~= "" and a.NightSkyDown ~= ""
 	local hasDay = a.DaySkySide ~= "" and a.DaySkySide2 ~= "" and a.DaySkyUp ~= "" and a.DaySkyDown ~= ""
-	if not hasNight and not hasDay then
+	if not hasNight and not hasDay and a.RainSkySide == "" then
 		return
 	end
 	local sky = effect("Sky")
@@ -85,8 +119,10 @@ local function applySky(night: boolean)
 			(daySky :: any)[face] = sky[face]
 		end
 	end
+	sky.CelestialBodiesShown = not cloudy -- no sun, moon or stars through the clouds
 	for face, picture in daySky :: any do
-		sky[face] = if not night then (if not hasDay then picture
+		sky[face] = if cloudy and face ~= "SkyboxDn" then (if face == "SkyboxUp" then a.RainSkyUp else a.RainSkySide)
+			elseif not night then (if not hasDay then picture
 				elseif face == "SkyboxUp" then a.DaySkyUp
 				elseif face == "SkyboxDn" then a.DaySkyDown
 				elseif face == "SkyboxLf" or face == "SkyboxRt" then a.DaySkySide2
@@ -111,6 +147,9 @@ local function apply(seconds: number)
 	local clock = Lighting.ClockTime
 	local low = clock < GOLDEN_MORNING or clock > GOLDEN_EVENING
 	local look = if workspace:GetAttribute("IsNight") then set.night elseif low and set.golden then set.golden else set.day
+	if raining or veil then
+		look = rainLook(look, workspace:GetAttribute("IsNight") == true)
+	end
 	if look == shown then
 		return -- another setting changed
 	end
@@ -122,6 +161,24 @@ local function apply(seconds: number)
 	TweenService:Create(effect("Atmosphere"), info, look.atmosphere):Play()
 	TweenService:Create(effect("BloomEffect"), info, look.bloom):Play()
 	TweenService:Create(effect("SunRaysEffect"), info, look.rays or { Intensity = 0, Spread = 0.7 }):Play()
+end
+
+-- Clouds over (or the sky clears): haze closes, the sky changes behind it, haze opens. Yields until that is done.
+function LookController.SetRain(on: boolean, atOnce: boolean?)
+	if on == raining then
+		return
+	end
+	if not atOnce then
+		veil = true
+		apply(VEIL)
+		task.wait(VEIL + 0.2)
+	end
+	raining, veil = on, false
+	applySky(workspace:GetAttribute("IsNight") == true)
+	apply(if atOnce then 0.5 else VEIL)
+end
+function LookController.Cloudy(): boolean
+	return raining
 end
 
 function LookController.Start()
