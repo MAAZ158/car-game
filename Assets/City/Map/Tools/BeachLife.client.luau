@@ -7,7 +7,7 @@
 local RS, Run, HS, Players = game:GetService("ReplicatedStorage"), game:GetService("RunService"), game:GetService("HttpService"), game:GetService("Players")
 local touch = game:GetService("UserInputService").TouchEnabled
 local V3, rgb, up = Vector3.new, Color3.fromRGB, Vector3.yAxis
-for name, value in { On = true, Glow = true, Period = 6.5, Height = 2.3, Flip = false } do
+for name, value in { On = true, Glow = true, Period = 6.5, Height = 1.7, Flip = false } do
 	if script:GetAttribute(name) == nil then
 		script:SetAttribute(name, value)
 	end
@@ -73,20 +73,20 @@ local function piece(mesh, picture, color, clear, parent)
 	p.Parent = parent or home
 	return p, d
 end
-local WATER = rgb(70, 176, 168)
+local WATER = rgb(40, 104, 112)
 local store = { A = {}, B = {} }
 for half, list in store do
 	for _ = 1, MOST // 2 do
 		local q = { ridges = {} }
 		for _ = 1, 2 do
 			local p, d = piece("Wave_Ridge_" .. half, "Foam_Crest", WATER, 1)
-			p.Reflectance = 0.12
+			p.Reflectance = 0.25
 			table.insert(q.ridges, { p, d })
 		end
 		q.swash, q.foam = piece("Wave_Sheet_" .. half, "Foam_Swash", WATER, 1)
 		q.old, q.lace = piece("Wave_Sheet_" .. half, "Foam_Old", WATER, 1)
 		q.wet = piece("Wave_Sheet_" .. half, nil, rgb(104, 84, 62), 1)
-		q.wet.Reflectance = if touch then 0.12 else 0.3
+		q.wet.Reflectance = if touch then 0.06 else 0.12
 		if not touch or _ % 2 == 0 then
 			q.net, q.light = piece("Wave_Sheet_" .. half, "Coast_Caustic", WATER, 1)
 		end
@@ -183,7 +183,7 @@ local function wave(k, q, dt)
 		local h = high * size * (0.45 + 0.55 * rise) * (1 - 0.62 * broken ^ 2)
 		move(p, q.face * q.flip + k.mid + k.n * s + up * (h - 1.3 + 0.05))
 		local there = math.clamp((1.95 - to) * 5, 0, 1)
-		seen(p, 1 - there * (0.62 - 0.35 * broken))
+		seen(p, 1 - there * (0.34 - 0.2 * broken))
 		seen(d, 1 - there * (math.clamp((0.62 - to) * 3.2, 0, 1) * (0.55 + 0.45 * size) * (1 - 0.35 * broken)))
 		if r == 1 then
 			local glow = if script:GetAttribute("Glow") then night * math.clamp((0.5 - to) * 3, 0, 1) else 0
@@ -209,7 +209,7 @@ local function wave(k, q, dt)
 	seen(q.lace, 0.5 + 0.28 * math.cos((w - 0.25) * 2 * math.pi))
 	-- the sand shines while the water runs off and dries until the next wave
 	q.shine = if w < 0.34 then 1 else 1 - (w - 0.34) * 0.75
-	seen(q.wet, 1 - 0.42 * q.shine)
+	seen(q.wet, 1 - 0.2 * q.shine)
 	if q.net then
 		local on = q.d < 190 and night < 0.5
 		move(q.net, if on then q.face + k.mid + k.n * (34 + 3 * math.sin(clock * 0.31 + k.i)) + up * (0.07 + 0.02 * math.sin(clock + k.i)) else AWAY)

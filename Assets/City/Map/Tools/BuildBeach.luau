@@ -279,6 +279,7 @@ for name, list in D[4].items do
 end
 
 -- 5. The firm way along the water: smooth, a little darker than the dry sand. Cars can leave it everywhere.
+-- Concrete, not Sand: the cars' tyre script (A-Chassis, Tires.Simulated) brakes them to about 20 studs/s on Sand, Sandstone and Limestone.
 local way, W, high = sub("SandWay"), D[4].way, 0
 for i = 2, #W do
 	local a, b = W[i - 1], W[i]
@@ -286,8 +287,8 @@ for i = 2, #W do
 	if ya and yb then
 		high = math.max(high, math.abs(ya - a[3]))
 		local from, to = V3(a[1], a[3] + 0.06, a[2]), V3(b[1], b[3] + 0.06, b[2])
-		local p = part("FirmSand", V3(36, 1, (to - from).Magnitude + 1.6), CFrame.lookAt((from + to) / 2, to) * CFrame.new(0, -0.5, 0), rgb(176, 147, 108), M.Sand, way)
-		p.Reflectance = 0.03
+		local p = part("FirmSand", V3(36, 1, (to - from).Magnitude + 1.6), CFrame.lookAt((from + to) / 2, to) * CFrame.new(0, -0.5, 0), rgb(190, 183, 148), M.Concrete, way)
+		p.Reflectance = 0
 		CS:AddTag(p, "MapV2Road")
 	end
 end

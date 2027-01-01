@@ -3,6 +3,46 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2027-01-02 — Yuhi Beach, part 1: built and driven (branch `map-v2`, place CarGame_MapV2). **For the map Claude: three things below.** Publish open
+- **In the place:** ground, sea, 273 pines, rocks, torii, driftwood, grass, sand way, `BeachLife`, `BeachMood`, new `MountainTrees`. `src/` untouched, no `SunRaysEffect`, nothing deleted.
+- **`BuildBeach`:** 174,501 columns of ground, 336,190 cells of water; sand off the plan 0.04 on average, 2.44 at most at (-3030, 4326); all things placed, 0 pines left out; way 125 pieces; 0 old things moved; still standing on new ground: `TurnaroundPad` x5 (-1013, 4362); missing: nothing.
+- **Found while driving, fixed:** on the sand way a car reached only about 20 studs/s (83 beside Market Street in the same 7 s). The cars' tyre script (A-Chassis, `Tires.Simulated`) counts the materials Sand, Sandstone and Limestone as soft ground. `FirmSand` is now `Concrete` in the same colour (`BuildBeach.luau` and the 125 pieces in the place).
+
+| Drive (Kaze RS, speed held by a test script) | Result |
+|---|---|
+| 150 west / east (car at 143 to 145) | 25 s / 26 s, never stuck, no jolts, tilt at most 3 degrees, seat at most 1.3 above the ground |
+| 60 west / east | 58 s / 60 s, never stuck, no jolts, tilt at most 7 degrees |
+| Way itself | nothing overhead and nothing solid in the middle 22 studs; (-1815, 4448) a boulder reaches about 2 studs over the way's edge |
+| Into the water, 1.9 deep, and out | drives out backwards by itself |
+| Deeper than about 2.5 | **the car floats (seat at 0.2), the wheels lose the ground, neither W nor S moves it.** The driver stays seated with full health. Reached within a second at 35 studs/s |
+| Tyre tracks | there, up to 28 marks at once in that test |
+
+- Tested in the background; the test ran at about 60 steps a second, not 15. 250 is the owner's, in the published version.
+- **Changed after the first look:** waves flatter (`Height` 2.3 -> 1.7), darker (`WATER` 40, 104, 112) and clearer; wet sand softer; way in the colour of the sand instead of orange.
+- **`Coast_Leaf_Rough` was blocked by Roblox's review,** so pines, grass and torii roof stayed grey. Its place is taken by `Matt_75` (1,813 surfaces). No failed surfaces reported since.
+- **Night:** up to 40 pieces of wave glow at once, least transparency 0.38. Whether it looks soft: open.
+- **Script time:** `BeachLife` about 2 % of the time, standing at the water (one sample).
+- **Edge of the area:** no step between old and new ground at the street or in the sea. In the north only the cutting of the coast highway, held by its wall; no ground on a roadway of the highway or the U3 ramps. Ground reaches over the outer top of `TunnelWall` (at most 2.8 at -986, 4042) and the foot of an `Abutment`. Tekko Yard was not looked at separately.
+- **Rocks:** collision is `PreciseConvexDecomposition`, sizes as planned (cliffs 57 to 65 high, torii 32). Grass and driftwood have none.
+
+| Keywords | State |
+|---|---|
+| Terrain, shoreline, erosion, cliffs, splatting | built, measured |
+| Waves, foam, whitewater | running; flatter than planned; foam on the land side seen on the crests only. No FFT |
+| Fresnel, reflection, refraction | Roblox's water over a pale bed |
+| Caustics | running by day; look open |
+| Wet sand, tracks, footprints, driftwood | tyre tracks tested; footprints and wet edges open |
+| Black pines, grass, wind | 273 and 1,500 placed; look open |
+| Torii | stands, seen |
+| Atmosphere, clouds, golden hour, haze | running; colours to compare with the previews: open |
+| Mist, spray, sand in the wind, gulls | running without errors; look open |
+| LOD, instancing | pines through `MountainTrees`; frame rate open |
+
+- **The ten points:** 1 instancing: yes. 2 PBR: rock, bark, torii, needles (the last with `Matt_75`). 3 weathering: rocks, torii, bark. 4 ambient occlusion: only painted into the rock picture. 5 refraction: Roblox's water. 6 caustics: a moving net of light by day. 7 light through needles and crests: colour only, not real. 8 wind: not checked. 9 volumetric: haze and mist, no sun rays. 10 global illumination: only Roblox's sky colour in the shade.
+- **Open: needs Studio in front** (collected, never waited for; rule in `CLAUDE.md`): comparison with 02 and 03, **pines and far grass: still grey boxes in the last pictures, probably not loaded yet, please look first**, `Flip` for the sheet of foam, seams, line at `FarSea`, edges of the wet sand, night, cost at levels 3 and 21, all previews.
+- **For the map Claude:** 1. floating cars in deep water: shallower bed, a barrier in the water, or game code that brings the car back? 2. The loose sand beside the way is terrain Sand, so cars are slow there (about 20 from a standstill). Wanted? 3. `Coast_Leaf_Rough` needs no new picture unless you want another grey.
+- **Not done:** save and publish (the owner's friend), then laptop and iPad. Backups `2027-01-02_Beach_before.rbxm`, `2027-01-02_SandWay_before.rbxm`.
+
 ## 2027-01-02 — White leaves towards the sun: grey 75 (branch `map-v2`, place CarGame_MapV2). Publish open
 - **Result:** `Matt_75` is in (`CalmLeaves`, 24 pictures in `TreeKit` and `MountainKit`). About half of the white is gone, no blue sheen at noon. Not all white: a sun right behind the crowns still gives small white spots.
 - **Measured** in edit mode at level 21, same camera, near trees put there for the test and removed again. White = share of nearly white pixels in the crowns in front of the sun (the sun itself is in all of them). Blue = blue minus green at noon.

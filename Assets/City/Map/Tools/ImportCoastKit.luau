@@ -11,9 +11,10 @@ local MODELS = { -- .fbx
 	Coast_Torii = 120651580550434, Driftwood_V1 = 71998573531872, Driftwood_V2 = 133689426319935, Beach_Grass = 93090971071701, Gull = 71278358973769,
 	Wave_Ridge_A = 122194340500200, Wave_Ridge_B = 132908412842571, Wave_Sheet_A = 81603043801271, Wave_Sheet_B = 124592163259994,
 }
+-- Coast_Leaf_Rough.png was blocked by Roblox's review and every surface with it stayed grey: its id here is Matt_75's (Forest_Far), nearly the same grey
 local PICTURES = { -- .png; the ids of the images, not of the decals an upload returns (a decal's id shows nothing in a SurfaceAppearance)
 	Coast_Rock = 139846751860460, Coast_Rock_Normal = 97361591971514, Coast_Rock_Rough = 107844110165720, Coast_Rock_Wet = 127964081196685, Coast_Rock_Wet_Rough = 81360009201244,
-	Coast_Bark = 88160012594474, Coast_Bark_Normal = 124884826579382, Coast_Needles = 123784175763096, Coast_Leaf_Rough = 76277874746288, Coast_Pine_Far = 89700606464293, Beach_Grass = 91478718295398,
+	Coast_Bark = 88160012594474, Coast_Bark_Normal = 124884826579382, Coast_Needles = 123784175763096, Coast_Leaf_Rough = 125772314882694, Coast_Pine_Far = 89700606464293, Beach_Grass = 91478718295398,
 	Coast_Red = 100322671934722, Coast_Red_Rough = 91996001972275, Coast_Dark = 89515159743539,
 	Foam_Swash = 72646132174730, Foam_Crest = 119307845878413, Foam_Old = 122171996151792, Coast_Caustic = 103461090355993, Sand_Track = 84540389722615, Sand_Foot = 81084490224646,
 }
