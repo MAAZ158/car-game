@@ -32,7 +32,7 @@
 - **New:** `Raining` attribute from `LightingService` (one shower per night and day, about 3 min, random time), `WeatherController`, rain version of the looks in `LookController`, `tools/MakeWetRoads.luau`, setting "Rain", dev panel row "Rain".
 - **Checked outside Studio:** schedule gives 30.0 % and 30.0 %; the sky pictures join.
 - **Not in Roblox:** real reflections of lamps (replaced by light streaks), global illumination. Later: drops on paint and glass.
-- **Open:** 12 uploads on the owner's yes, then `driving-24`.
+- **Open:** `driving-24` on the owner's laptop. The 12 pictures are uploaded to his account (ids in the task).
 
 ## 2027-01-01 - driving-22: stops in reverse, holds on slopes (task driving-22)
 

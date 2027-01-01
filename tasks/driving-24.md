@@ -1,13 +1,34 @@
 Task: driving-24
 Branch: rain (exists on origin; = driving-hold + this)
-Status: WAITING (12 pictures must be uploaded first; the ids come in below)
+Status: OWNER (on the owner's laptop)
 
 # Rain and wet roads
 
 Read `Assets/Look/KEYWORDS_RAIN.md` first. Compiled, never run. Clear skies, black paint, steering, drift and braking are final: only how it looks **while it rains** may be tuned.
 
-## Ids (owner's account: local only, never commit)
--
+## Ids (owner's account, uploaded 1 Jan with his yes: local only, never commit)
+Into the local `LookAssets.luau`, over the same keys:
+
+```lua
+	RainDrop = "rbxassetid://110543676785053",
+	RainGroup = "rbxassetid://82118554779670",
+	RainSplash = "rbxassetid://132790130234246",
+	RainRing = "rbxassetid://111778278004697",
+	RainSkySide = "rbxassetid://90962598349110",
+	RainSkyUp = "rbxassetid://136893428241728",
+```
+
+For `tools/MakeWetRoads.luau`. The image id of Wet_Stone wasn't listed yet, only its decal (138479063774255); read it in edit mode first:
+
+```lua
+local stone = game:GetService("InsertService"):LoadAsset(138479063774255):FindFirstChildWhichIsA("Decal", true).Texture
+stone = "rbxassetid://" .. stone:match("%d+$")
+return require(game.ServerStorage.Tools.MakeWetRoads:Clone())({
+	Asphalt = "rbxassetid://115920020354173", Stone = stone, Normal = "rbxassetid://79018761904450",
+	Rough1 = "rbxassetid://136947082692751", Rough2 = "rbxassetid://107445436677048", Rough3 = "rbxassetid://101845156133210" })
+```
+
+(Roblox shows Rough3 as "##########": its filter. Checked by eye, it is the one with the big puddles.) A picture that stays blank may still be in Roblox's check: wait a few minutes, start Play again, then report which one.
 
 ## Do
 1. `game file.rbxl`, backup, Rojo for the local file only, merge `origin/rain`. Keep local ids, TestSave, DataService. Never publish, upload nothing.
