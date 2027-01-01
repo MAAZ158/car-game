@@ -3,6 +3,62 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2027-01-01 — Performance: built and tested (branch `map-v2`). **For the map Claude: corrections in `MapCells`, `MountainTrees`, `TagSmall`, `FixEdgePits`, please keep.** iPad and phone test open
+**Short:** trees are complete at 300 now, the pit is closed, 112,000 fewer instances for every player, our scripts cost a third. **The mean frame rate on this PC has hardly changed.**
+- **Before:** `TestSave` off. Backup `2027-01-01_Performance_before.rbxm` (`City`, `MapV2Client`). Not published; **the place has not been saved by hand since the farmland.**
+- **`SlimMountains`:** W 3,558 trees, 31,590 instances fewer; M 3,422 / 31,868; E 3,977 / 37,704; 0 without a card, 0 without a trunk. Workspace 633,952 -> 521,996.
+- **`TagSmall`:** 25,666 small parts (Docks 97, DriftTrack 192, Expressway 856, Ginmon 153, JunctionProps 521, KiriBuildings 9,221, Kita 971, Markers 35, Midtown 205, MidtownDistrict 786, Nishi 860, Roads 2, Shinbaya 7,100, ShinbayaLanes 1,386, ShinbayaPlaces 1,242, Tekko 2,039); 2,547 without a shadow; 2,293 windows and awnings without a shadow; 0 meshes lighter.
+- **`FixEdgePits`:** 159 pieces over pits up to 6.4 deep, between z -2404 and -1658; 3 places behind a rail; open drops without a rail: none.
+
+**The four drives** (40 s, second run, `DetailCare` locked at 1). "After" is the last version, Studio in front. 1 % = slowest 1 % of frames in ms; >33 = frames over 33 ms
+| Drive | Level | fps before | after | 1 % before | after | >33 before | after | Draw calls | Triangles (k) | Memory (MB) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| A Kirigaoka 80 | 21 | 34.6 | 37.3 (*) | 104 | 113 | 76 | 38 | 525 -> 469 | 717 -> 679 | 9,986 -> 10,766 |
+| A | 3 | 57.3 | 58.5 | 61 | 42 | 13 | 7 | 135 -> 135 | 275 -> 276 | 10,033 -> 9,711 |
+| B K1 night 300 | 21 | 33.8 | 33.3 (**) | 41 | 38 | 217 | 238 | 723 -> 665 | 732 -> 730 | 9,418 -> 9,790 |
+| B | 3 | 52.8 | 52.2 (**) | 26 | 27 | 0 | 0 | 149 -> 169 | 156 -> 228 | 9,441 -> 9,637 |
+| C Nishi 80 | 21 | 42.8 | 41.9 | 54 | 58 | 19 | 22 | 519 -> 520 | 771 -> 768 | 9,321 -> 9,788 |
+| C | 3 | 59.6 | 59.4 (*) | 27 | 33 | 3 | 7 | 243 -> 242 | 531 -> 530 | 9,304 -> 10,684 |
+| D Bamboo Lane 200 | 21 | 23.0 | 24.2 | 128 | 97 | 790 | 763 | 867 -> 814 | 2,125 -> 1,954 | 9,626 -> 9,720 |
+| D | 3 | 36.4 | 39.3 | 121 | 84 | 227 | 227 | 198 -> 208 | 349 -> 384 | 9,629 -> 9,703 |
+
+(*) From the run before the last change of `MountainTrees`: in the last run another window came in front of Studio (A 29.7, C level 3 56.7, not valid).
+(**) **The same drive B with the same version gave 42.5 and 60.0 in another playtest shortly before.** So the PC itself moves the value by up to a quarter: differences of a few fps prove nothing. Only the jerks in D (1 %: -24 to -31 %) look real, and those too are few runs.
+- **`DetailCare` left alone:** it does **not** stay at 1 on this PC at level 21: 0.6 in A (45.0 fps), 0.5 in D (28.8 fps). Single runs, so the gain is likely, not proven.
+- **Our scripts in A, level 21, ms per second:** old ones about 50; yours as sent `MountainTrees` 41 + `FarHide` 35 + `TreeSwap` 7; corrected `FarHide` 12, `MountainTrees` 1.4, `TreeSwap` 1.
+- **What costs in A** (before; fps with the thing hidden). At (1543, -2002) with all 48: houses 51, mountains 51, bamboo 51, small things 52, shadows 55. At (1386, -1561) with all 40: houses 46, **mountains 52**, bamboo 43, small 42, shadows 45. The graphics card needs 3 ms, the processor is the limit.
+- **The slowest frames (50 to 110 ms) are streaming**, before and after: `Network/processPacket` 17 to 28 ms, `Voxel/write` and `generateGeometry` up to 30 ms. No script of ours stands in them. A is over 50 fps at level 3, so `StreamingTargetRadius` was not tried.
+
+**Checks**
+1. **B at 300, day and night, and at 60:** with your numbers on average 11 to 19 cards nearer than 200 were still cards (38 to 93 at most, nearest 34). Corrected: **0 in 442 samples**; doubled 0, holes 0, at most 147 trees standing. `Night` unchanged, cards and trees match (07). Whether a jump shows at 95 or 240 was not judged in motion, only in pictures.
+2. **Trunks:** three first-row trees and one further back stop a car at 50. A small maple (trunk 5.2 high, so in the kit) was driven over from higher ground.
+3. **Jump** from (300, 300) into the mountains: 94 trees right after 1.0 s, ground at once. (Not exactly from Tekko Yard.)
+4. **Streets:** no small thing is longer than 6 px on a 1080 screen when it goes. Zoomed in by day and night in Kirigaoka, in Nishi by night: no lamp head without a pole, no sign without a wall (16). Shinbaya was not looked at.
+5. **Pit:** over all four places at 20 and 60 in both directions without getting stuck (the first place only northwards at 20 after the last correction); parked on three of them, 0.00 moved. Three steps of 0.6 to 0.75 remain at (1345, -2166 to -2162), down into the wood. A gap 2 wide stays at z -1936 beside a guard rail end.
+6. **`Lock` 0.5:** still looks good (08): tree shadows begin nearer, skyline complete.
+7. **Weak phone** (Galaxy A06 in the emulator, level 1, `Lock` 0.5): whole and readable (09, 10). The emulator shows the picture, **not a phone's speed**.
+
+**The owner's ten points** (pictures in `Assets/Previews/2027-01-01_performance/`)
+| # | Point | Answer |
+|---|---|---|
+| 1 | Instancing | Yes: 10,957 trees from 18 models, 112,000 instances fewer |
+| 2 | PBR | Same bark and needles (04, 05) |
+| 3 | Weathering | Unchanged (04, 05) |
+| 4 | Ambient occlusion | Yes: dark foot of the trees (05) |
+| 5, 6 | Water, caustics | Yes: 87 tiles of light at the shore, reeds move 3.6 degrees (13, 14) |
+| 7 | Subsurface scattering | Yes: petal glow in 3 crowns |
+| 8 | Wind | Yes: mountain trees move up to 0.9 degrees in 5 s; not all, as before only the nearest |
+| 9 | Volumetric light | Yes: shafts on the mountain road (15). Sakura road not looked at |
+| 10 | Global illumination | Bounce lights are there; not compared before and after |
+
+**Corrected**
+- `MapCells`: `step` went through every square every frame, and every part that streamed in had its whole square looked at again. Now squares wait in a queue by travelled distance, and a new part is looked at alone. Same functions. Against brute force on 11,000 things at 80 and 300, with a jump: 0 wrong, 0.6 -> 0.01 to 0.03 ms per frame. Squares that are not ready: nearest first.
+- `MountainTrees`: `NEW` 3 -> 6, `BUDGET` 1.5 -> 2 ms. At 300 about 95 trees a second come into reach; at 33 fps three per frame is just that, so it was always behind. One tree costs 0.3 ms.
+- `TagSmall`: no longer catches ground, rails, trunks, crowns and the road fillings (47,126 -> 25,666); lights stay until 1,500.
+- `FixEdgePits`: your version closed 31 pieces, but not the owner's pit at z -2314 to -2287. Now it looks behind a level strip of paving, 34 instead of 24 wide, every 2 studs, counts the hill's sideways fall, ignores lamps and posts (a ramp grew up to a lamp at -2382) and closes a single missed row.
+
+**For you:** the frame rate is streaming plus the engine's own work on the mountain cards (+12 fps without the mountains at (1386, -1561)). That is where the next gain lies, not in the scripts.
+
 ## 2027-01-01 — Farmland: built and tested (branch `map-v2`). **For the map Claude: many corrections in `BuildFarmland`, please keep.** iPad test open
 - **Why although it was parked:** it was already uploaded and built when `NEXT.md` changed to performance. The owner asked for both, this one first.
 - **Before:** place saved (owner), `TestSave` off. Backup `2027-01-01_Farmland_before.rbxm` (`City`). 35 files uploaded, ids in `ImportFarmKit`. Hashes of the three texts right. Not published; **the place has not been saved since.**

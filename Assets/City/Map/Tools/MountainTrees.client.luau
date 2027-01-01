@@ -13,7 +13,7 @@ for name, value in { Near = 95, Far = 240, Night = Color3.fromRGB(150, 160, 146)
 		script:SetAttribute(name, value)
 	end
 end
-local EDGE, BUDGET, NEW = 22, 0.0015, 3 -- hysteresis; seconds per frame; most new trees in one frame (more only right round the camera)
+local EDGE, BUDGET, NEW = 22, 0.002, 6 -- (at 300 studs/s 95 trees a second come into reach, and one costs 0.3 ms) hysteresis; seconds per frame; most new trees in one frame (more only right round the camera)
 local home = Instance.new("Folder")
 home.Name, home.Parent = "MountainTrees", workspace
 -- which kind a card is: by its mesh

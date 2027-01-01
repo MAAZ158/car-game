@@ -5,9 +5,12 @@
 assert(game.PlaceId == 101347881120570, "TagSmall: wrong place, only CarGame_MapV2 (101347881120570)")
 local UNDO = false
 local CS = game:GetService("CollectionService")
-local KEEP = { "Mountain", "Bamboo", "Forest", "Lake", "Hanamori", "Farm" } -- these set their own limits
+local KEEP = { "Mountain", "Bamboo", "Forest", "Lake", "Hanamori", "Farm", "EdgeFill" } -- these set their own limits
 local STEPS = { { 2, 400, true }, { 3.5, 550, true }, { 5.5, 800 }, { 8, 1100 }, { 11, 1500 } } -- longest side up to, limit, no shadow
-local GROUND = { "Road", "Ground", "Kerb", "Side", "Pave", "Street", "Floor", "Terrain", "Slab", "Stair", "Step", "Water", "Path" }
+local GROUND = { "Road", "Ground", "Kerb", "Side", "Pave", "Street", "Floor", "Terrain", "Slab", "Stair", "Step", "Water", "Path",
+	-- pieces of roads, walls and trees whose neighbours are longer and stay: junctions would get holes, crowns would float
+	"Pad", "Patch", "Joint", "Shoulder", "Skirt", "Tunnel", "Deck", "Driveway", "LotWall", "Rail", "Trunk", "Crown" }
+local LIGHTS = 1500 -- lit things make the night skyline: not before this
 local done, shadows, count = 0, 0, {}
 for _, p in CS:GetTagged("SmallThing") do
 	if UNDO then
@@ -77,7 +80,7 @@ for _, region in workspace.City:GetChildren() do
 			if long <= s[1] then
 				CS:AddTag(p, "FarHide")
 				CS:AddTag(p, "SmallThing")
-				p:SetAttribute("FarAt", s[2])
+				p:SetAttribute("FarAt", if p.Material == Enum.Material.Neon or p:GetAttribute("NeonColor") then LIGHTS else s[2])
 				if s[3] and p.CastShadow then
 					p.CastShadow = false
 					p:SetAttribute("HadShadow", true)
