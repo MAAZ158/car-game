@@ -3,6 +3,14 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2027-01-01 — Bamboo Lane: the mini map was the largest single cost while driving (branch `map-v2`, log only). **For the map Claude: numbers for the bamboo below**
+- **Found with the MicroProfiler** (Bamboo Lane, 200, level 21): `UI/Layout` 6.6 ms in every frame, only while moving. `MapController` moves a canvas with 5,544 road frames each frame, and Roblox lays all of them out again. So it cost fps in the whole city, not only here.
+- **Change in the game code, asked for by the owner** (`src/client/Controllers/MapController.luau`, in the working folder that Rojo serves; **not committed yet**): the mini map keeps only the pieces near the player (about 600), the big map has all. One folder per road colour keeps the drawing order. Tunnels are drawn lowest now, expressway and mountain roads on top.
+- **Six runs each, old and new alternating:** old 22.4, 20.6, 22.4, 23.0, 20.1, 21.0; new 26.4, 27.5, 25.0, 25.7, 26.1, 26.0. **Mean 21.6 -> 26.1 fps (+21 %), frames over 33 ms 98 % -> 58 %.** Mini map, big map (M) and closing it again looked at; not on a phone, and not with other players' dots or a waypoint.
+- **Bamboo Lane is still not smooth.** Standing at (-285, -2153), 20 ms a frame; taking things away saves: rest of the city 3.2, mountains 2.9, shadows 2.9, bamboo clumps 2.4, all hidden parts 1.0, map scripts 1.0, fences and edges (`Sides`) 0.9, light clumps 0.4, `Lanes` 0.3, lights 0.4. At (587, -2039) the clumps 2.3, mountains 1.5, `Sides` 0.6. **So no single thing is left, and pooling the bamboo would bring 2 ms at most.**
+- **While driving it is 35 ms:** terrain and meshes are built for the new view, and about 4.5 ms is `Part/Model Removals`, which is work of the server; in Studio both run on this PC, online it should not burden the player.
+- **Open:** the laptop and the iPad, online.
+
 ## 2027-01-01 — Mountain trees at high speed: ready-made trees, far trees that face the player, loading screen (branch `map-v2`). **For the map Claude: white leaves come from `Matt`, please decide (below).** Laptop and iPad test open
 **Short:** on K1 at 300 trees are complete 149 studs ahead instead of 71, nothing late, doubled or missing. No far tree has a white or dark half any more. It costs 8 % fps on this PC. `Near` 130, `Ahead` 60 and `STORE` stay as sent.
 - **Before:** `TestSave` off. Backup `2027-01-01_TreesFast_before.rbxm` (`MountainW/M/E`, `MountainKit`, `TreeKit`, `MapV2Client`). No old `Near`/`Far` values stood on `MountainTrees`.
