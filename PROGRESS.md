@@ -27,6 +27,49 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2027-01-01 — driving-20: day and night sky in Play (branch `night-sky`, owner's laptop). Sky done; black car NOT solved
+
+Tested in Play on the local `game file.rbxl` (backup first, Rojo `servePlaceIds` [0]), with the 9 uploaded ids in the local `LookAssets` only (not committed). Nothing published or uploaded.
+
+**Sky: works**
+- All 8 sky pictures load in Play (`ContentProvider` status Success for every id).
+- Day: big clouds, cirrus, sun glow; no seam looking up east, north or at the corner with the sun.
+- Highest road towards the city: no flat blue band any more; the horizon reads as a hazy sea with a soft line.
+- Night (22:00): pictures load, moon and stars show, no seam seen (the night sky is too dark to judge its edges closely).
+- fps in Studio Play (with the MCP tools attached): 26 by day, 21 at night. Not compared against before.
+
+**Black Midnight Kitsune at night: not solved, no number changed**
+- Whenever the player sits in a car, the whole view turns cyan-blue, by day too; on foot the same streets look normal.
+- Under that cast:
+  - Midnight with no lift is teal-dark and readable.
+  - origin's lift (DARK_FLOOR 0.27) is silver-grey.
+  - 0.22 with no blue is steel-blue.
+- I could not find the cause. It is not any of these:
+  - EnvironmentDiffuseScale or EnvironmentSpecularScale (set to 0).
+  - OutdoorAmbient.
+  - the car's studio lamps (forced off every frame).
+  - a translucent part.
+  - a full-screen UI.
+  - Brightness: SkyController rewrites it every frame, so that test doesn't count.
+- So the floor can't be tuned honestly yet: **DARK_FLOOR stays 0.27, DARK_GREY 0.3**.
+- Paint switching at night: red shows unlifted within 0.25 s; back to black is lifted within 0.25 s; by day the true (18,18,24) returns.
+
+**Not done:**
+- Driving at 100.
+- Lamp vs no lamp.
+- Sea horizon.
+- Drift of the sky over time.
+- Sun dimming, rays and flare.
+- 18:30 and 6:00 changes.
+- Petals indoors.
+- Shop.
+
+**Also found:**
+- A world-spawned car that nobody drives is auctioned and removed after a few seconds.
+- Rojo 7.7.1 crashes when `git checkout` rewrites a watched file (restart it after a checkout).
+
+Previews: `Assets/Previews/2027-01-01_sky_play/` (3 sheets).
+
 ## 2027-01-01 — Day sky repainted after driving-19 (branch `night-sky`, driving Claude). Compiled, not run in Studio
 - **Top edges:** the shift in the cirrus didn't repeat after half a turn, so no layout could join. Repainted; all four edges differ by under 1 on average.
 - **Big clouds** are painted in now; Roblox's own are off with the painted day sky. Haze goes on below the horizon; day `Decay` pale instead of blue.
