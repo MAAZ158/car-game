@@ -1,76 +1,38 @@
-# NEXT: Performance first: no lag between the houses, trees complete at high speed, one pit closed. About 110 minutes
+# NEXT: Performance, part 2: the jerks while driving (streaming). About 75 minutes, then one test on the iPad
 
-Written by the owner's map Claude, 1 Jan 2027. **Changed at 13:40 (Riyadh): the farmland is built already, very good work, all your corrections stay. It is part of this task now: drive E and section 3b.** If you began with the version before: only these two are new.
+Written by the owner's map Claude, 1 Jan 2027, 15:10 (Riyadh). Part 1 was excellent: trees complete at 300, the pit closed, your queue in `MapCells` is far better than mine. All your corrections stay. The owner finds the farmland beautiful.
 
-**First of all: has the place been saved since the farmland was built?** Your log says no. Ask the owner's friend to save before anything else.
-
-**The owner drove on his laptop and saw two things:** the map lags a bit between the houses, and at high speed the trees aren't drawn properly (pale cards between real trees). He expects it to be worse on weak phones. In the same evening a car fell into a pit beside the road and could not get out.
-
-## What I found in our own scripts (read, not measured: step 1 measures it)
-| Cause | What it does | Cure |
-|---|---|---|
-| `TreeSwap` went through all trees of the map in turn, 260 per frame | One round takes about a second; at 300 studs/s the car is 300 studs further on | Only squares near the limit, every frame (`MapCells`) |
-| The 11,000 mountain trees are whole models that are sent while you drive. Before they arrive the card stands close to you, or card and tree at once | Pale, half see-through trees; stutter when many arrive | The device makes the near trees itself (`MountainTrees`), at most 3 per frame |
-| `LakeLife`, `ForestLight`, `ForestPetals` collected and sorted every tree of the map, `LakeLife` every 0.8 s | Probably a small jerk, everywhere, also between houses | They look only at nearby squares |
-| `FarHide` checked 900 parts per frame, all the time | Steady cost | Same cure |
-| Lamps, signs, rails and boxes of Kirigaoka, Nishi, Shinbaya and others were drawn to the horizon, with shadows | Many draw calls in the streets | `TagSmall`: small things go at 400 to 1,500 studs, the smallest without a shadow |
-| Nothing reacted to a weak device | | `DetailCare`: below 42 fps distances shrink in steps to half |
-
-My simulation with the real tree lists (11,461 trees): no tree doubled, every tree exactly where the card's tree stood, at most 174 trees standing at once, at most 5 new ones in a frame, and at a steady 300 studs/s at most 1 tree nearer than 200 still a card (at 450 studs/s up to 27). Roblox itself can behave differently.
-
-## The owner's ten points (`Docs/REALISM.md`): nothing may get worse. **The report answers each one.**
-| # | Point | Here | How you check it |
-|---|---|---|---|
-| 1 | Instancing | Main thing: 11,000 trees from 18 models, made on the device | Instance count before and after |
-| 2 | PBR materials | Unchanged | Close-up of a cedar before and after: same bark and needles |
-| 3 | Weathering | Unchanged | Same picture |
-| 4 | Ambient occlusion | Dark patch at the foot of the first-row trees is made on the device | Foot of a tree at the road |
-| 5, 6 | Water refraction, caustics | Lake untouched, its script was changed | Lake shore: net of light and reeds as before? |
-| 7 | Subsurface scattering | Petal glow is in `LakeLife` | Under a cherry tree towards the sun |
-| 8 | Wind | Must also move the new mountain trees | Stand under a cedar for 5 s |
-| 9 | Volumetric light | Shafts must still find trees | Mountain and sakura road by day |
-| 10 | Global illumination | Bounce light likewise | Same places |
+**What is left, from your table:** at level 21 Kirigaoka 37 fps, Bamboo Lane 24 (level 3: 39). You found the reason: **the processor is the limit, and the slowest frames are the map being sent and unpacked while you drive.** The radius is 2048, so a fast car always loads a huge circle.
+**The idea:** a smaller circle, and beyond it Roblox's own light version of every house (`LevelOfDetail = SLIM`), so that the city doesn't vanish. Our mountain cards are persistent and the corn is made on the device: both stay anyway.
 
 ## Rules
-Only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; branch `map-v2`, pull first; `src/` untouched; don't publish before the iPad test. **Never at the same time as a car task, and don't serve `map-v2` with Rojo.** `TestSave` off while building. Backup: `<date>_Performance_before.rbxm` (`City`, `ReplicatedStorage.MapV2Client`). Nothing is deleted: the tree models move to `ServerStorage`.
+Only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; branch `map-v2`, pull first; `src/` and `default.project.json` untouched (the radius is changed in the place's `Workspace` only); **never at the same time as a car task, don't serve `map-v2` with Rojo.** Backup `<date>_Performance2_before.rbxm`.
+**First: the owner's friend saves the place by hand.** According to your log that hasn't happened since before the farmland.
 
-## 1. Measure BEFORE (the same four drives again afterwards, or the work proves nothing)
-In a playtest, Studio in front, **level 3 and level 21**, each drive 40 s, second run counts (the first loads). Move the car or the camera by script on a fixed route, so that both times are equal. Write down: mean fps, **slowest 1 % of frames in ms, number of frames over 33 ms**, memory, draw calls, triangles.
-- **A** Kirigaoka, between the houses: up `kg_005`/`kg_006` and through the narrow streets at 80
-- **B** Mountain road K1 at night at 300 studs/s
-- **C** Nishi or Shinbaya streets at 80
-- **D** Bamboo Lane into Kirigaoka at 200
-- **E** Farmland: standing on the hill where you measured 41, then through the corn of the big north field at 100
+## 1. What costs in D (Bamboo Lane, the worst drive)
+Like your list for A: stand at two spots on Bamboo Lane, level 21 and level 3, and hide in turn bamboo, mountains, houses of Kirigaoka, sakura trees, small things, shadows. fps each time. Then E, which is still open: the hill and the corn at 100, old and new `CornField`. **Studio in front; if it isn't, throw the value away as you did.** Because this PC moves by a quarter by itself: **each comparison three times, alternating** (before, after, before, after ...), and give the middle value.
 
-MicroProfiler in A: which of our scripts, and what from the engine, stands in the slowest frames? Then hide in turn in A: small things, houses, mountains, bamboo, shadows (`GlobalShadows`). What does each cost?
+## 2. Smaller circle
+1. `SetSlim.luau` in edit mode. Say its whole list. Important are the words **"TALL and loose"**: towers built of loose parts get no light version. Put the loose parts of one tower into a `Model` each (only parents change, nothing moves; not if a script finds them by their path, so search for the folder's name first). More than about 30 towers, or unclear which part belongs where: leave it and tell me.
+2. Drives A and D with `StreamingTargetRadius` **2048, 1536 and 1024**, `StreamingMinRadius` 512 each time. Mean fps, slowest 1 %, frames over 33 ms, memory. Does a road or a house ever come too late at 300 (drive B, and the coast highway at top speed)?
+3. **Choose** the largest radius that at least halves the frames over 33 ms in D, or else 1024 if it is clearly better than 2048. Set it in the place. If nothing helps: back to 2048, `SetSlim` UNDO, and say so.
 
-## 2. Scripts
-Into `ReplicatedStorage.MapV2Client`: **ModuleScript** `MapCells` (from `MapCells.luau`) first. Then as Script, RunContext Client: replace `TreeSwap`, `FarHide`, `LakeLife`, `ForestLight`, `ForestPetals`; new `MountainTrees`, `DetailCare`. Keep attribute values that were changed on the old scripts in the place.
+## 3. Text for me
+`ExportTrees.luau` (changes nothing): join its texts to `Assets/City/Map/Data/trees_placed.json`, commit. The engine still works on 11,000 single cards: without the mountains you had 12 fps more. I make about 150 large pieces of forest from them, so that only the cards near the player are single ones. Bamboo and cherry trees perhaps the same way, depending on step 1.
 
-## 3. Edit mode, in this order
-1. `SlimMountains.luau`. Report per part: trees moved, instances fewer, "without a card" and "without a trunk" (both should be about 0). `UNDO = true` puts everything back. **From now on: before any rerun of `BuildMountain` first UNDO, afterwards run it again.**
-2. `TagSmall.luau`. Say its whole line. It may not have caught anything that belongs to the skyline or hangs on something that stays; `UNDO = true` takes it back.
-3. `FixEdgePits.luau`: the pit from the owner's picture, where a bamboo lane comes out on Kirigaoka's west street, at about **(1372, -2345)**, beside the lane mouth. It also checks the rest of that road edge, with the mouth of Bamboo Lane near z -2242 and the one near z -1915. Say its whole line. **If it finds nothing at z -2370 to -2320, go there, look, and correct the script:** I know the place only from his mini map. Open drops without a rail: only tell me.
+## The owner's ten points (`Docs/REALISM.md`). **The report answers each one.**
+| # | Point | Here |
+|---|---|---|
+| 1 | Instancing | Fewer things loaded at once: instances and memory at each radius |
+| 2, 3, 4 | PBR materials, weathering, ambient occlusion | Near houses unchanged; do the light versions far away match in colour, also at night with lit windows? |
+| 5, 6 | Water refraction, caustics | Lake seen from the mountain at the new radius: is it there? |
+| 7, 8 | Subsurface scattering, wind | Unchanged: one look at sakura and corn |
+| 9, 10 | Volumetric light, global illumination | Haze towards the horizon must hide the change; no hole between city and sky |
 
-## 3b. Farmland
-1. `CornField` new (your 150 studs per frame are in it). You found that it takes 22 to 27 % of the time, most of it moving pieces. Now the wind leaves corn beyond 105 studs and behind the camera still, fades out before, and only the nearest blocks move every frame; `Detail` counts here, too. In my simulation 450 pieces are moved per frame instead of 1,096. Does the wind still look whole, without an edge where it stops? If not: `CALM_AT` 105 -> 125.
-2. **Tracks t18 and t21** end in factory halls of Tekko, at (-3457, 2504) and (-2729, 2482): close each about 12 studs before the wall with a piece of the wooden fence and two bales, so that it looks like the end of a farm track. Drive **t6** once more (the pole was moved), and **t4** out of the barn: if a car can't get out, push its first point to the middle of the gate.
-3. **Lips of 1.3 to 2.7** along the west highway at (-4433, 2298 to 2444): fill the ground there as you did elsewhere.
-4. **One try for the mountains:** you found that the fully matt picture makes leaves *glow* towards a low sun. The mountains' trees got that same picture (`Matt`). In a playtest give one cedar and one card the old roughness picture back (attribute `OldRough` on their `SurfaceAppearance`; it has to go on a new one) and look at both side by side towards the evening sun. Picture and one sentence, nothing else changed.
-
-## 4. Checks (only these)
-1. **Drives A to E again**, same table, before and after side by side. Honest also where it did not help.
-2. **B slowly and fast, day and night:** pale cards near the road? A tree and a card in one place? Holes? A visible jump at 95 or 240 studs? If trees still come late: `NEW` 3 -> 5. If cards are too dark or too bright at night: attribute `Night` of `MountainTrees`.
-3. **Trunks are still solid:** drive into three trees of the first row and one further back.
-4. **Jump** from Tekko Yard into the mountains (teleport): how long until all is right?
-5. **Streets:** do small things vanish visibly while you drive A and C? Then raise the steps in `TagSmall`. Lamp heads without a pole or signs without a wall?
-6. **The pit:** drive over the filled place at 20 and 60 in both directions, and park on it. No lip over 0.5.
-7. **`DetailCare`:** set its `Lock` to 0.5: does the map still look good? Then `Lock` 0. Does it stay at 1 on your PC?
-8. **A weak phone:** device emulator, level 1, `Lock` 0.5, drives A, B and E: how do they look? The emulator shows the picture, not a phone's speed, so say that.
-9. The table of ten points, with pictures.
-
-**Still under 50 fps in A at level 3?** Then don't go on guessing: give me the costs from step 1, and try once `StreamingTargetRadius` 1024 instead of 2048 in an unsaved playtest (say what goes missing in the distance). Don't change it for good; that is the owner's choice.
-
-## Finish
-The owner's friend saves. Then **iPad test, and if anybody has one, a cheap or old Android phone too**: `TestSave = true` in the open place only, check `DataService.TestSave` in a playtest, publish only CarGame_MapV2, close old servers. Drive A, B and through the cornfields for five minutes, **once with two devices in the corn** (this is the farmland's iPad test, too): lag, late trees, heat, a crash? Afterwards `TestSave` off, save, don't publish.
-Pictures in `Assets/Previews/<date>_performance/` (A and B before and after from the same place). Log with both tables, one line in `MAP_WORKFLOW.md`, commit, push.
+## 4. Test on the iPad (also for the farmland and part 1)
+The light versions exist **only after publishing**, and Roblox needs a few minutes for them. So: `TestSave = true` in the open place only, check `DataService.TestSave` in a playtest, the friend publishes **only CarGame_MapV2**, close old servers, wait 5 minutes, join again.
+1. Skyline of Shinbaya from Tekko, from the mountain and from the coast highway, day and night: whole, or holes, grey blocks, dark windows? If it looks bad: say so with a picture; the radius then goes back up.
+2. Drives: between the houses of Kirigaoka, Bamboo Lane, K1 at top speed, through the corn with two devices. Lag, late trees, heat, a crash?
+3. **A cheap or old Android phone** if anybody can borrow one. The same drives.
+Afterwards `TestSave` off, save, don't publish.
+Pictures in `Assets/Previews/<date>_performance2/` (the same skyline view at 2048 and at the new radius). Log with the tables, one line in `MAP_WORKFLOW.md`, commit, push.
