@@ -79,8 +79,10 @@ function SettingsController.Start()
 			camera.FieldOfView = s.FieldOfView
 		end
 		for _, e in Lighting:GetChildren() do
-			if e:IsA("BloomEffect") or e:IsA("SunRaysEffect") or e:IsA("DepthOfFieldEffect") then
+			if e:IsA("BloomEffect") or e:IsA("DepthOfFieldEffect") then
 				e.Enabled = not s.LowEffects
+			elseif e:IsA("SunRaysEffect") then
+				e.Enabled = false -- a white veil over the whole screen when you drive towards the sun (owner, 2027-01-02)
 			end
 		end
 		local ui = playerGui:FindFirstChild("A-Chassis Interface")

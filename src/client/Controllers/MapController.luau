@@ -266,6 +266,24 @@ function MapController.SetWaypoint(pos: Vector3?, label: string?)
 	waypoint = { pos = pos, label = label or "Waypoint", part = part, text = text }
 end
 
+-- Moving the canvas lays out every frame on it again: 5,500 road pieces cost about 6 ms per frame while driving. So the mini map keeps only the pieces
+-- near the player on the canvas; the big map has them all.
+local roadBits: { { frame: Frame, home: Instance, pos: Vector2, reach: number } } = {}
+local shownAt: Vector2?
+local shownCount, shownSize = 0, 0
+local function showRoads(me: Vector2?)
+	if #roadBits == shownCount and SIZE == shownSize and (if me and shownAt then (me - shownAt).Magnitude < 30 else me == shownAt) then
+		return
+	end
+	shownAt, shownCount, shownSize = me, #roadBits, SIZE
+	for _, b in roadBits do
+		local parent = if not me or (b.pos - me).Magnitude < SIZE * 0.75 + 40 + b.reach then b.home else nil
+		if b.frame.Parent ~= parent then
+			b.frame.Parent = parent
+		end
+	end
+end
+
 -- Roads and plots, BUILD_PER_FRAME frames per frame so joining doesn't hitch.
 local function buildCanvas()
 	local b = data.b
@@ -274,12 +292,19 @@ local function buildCanvas()
 	local roads = Instance.new("Folder")
 	roads.Name = "Roads"
 	roads.Parent = canvas
+	local layers = {} -- one per colour, so that the drawing order stays the same when a piece comes back
+	for _, kind in { 3, 0, 1, 2 } do -- tunnels lowest, expressway and mountain roads on top
+		layers[kind] = Instance.new("Folder")
+		layers[kind].Name, layers[kind].Parent = tostring(kind), roads
+	end
 	for i, r in data.r do
-		local f = box(roads, ROAD_COLOR[r[6]] or ROAD_COLOR[0])
+		local home = layers[r[6]] or layers[0]
+		local f = box(home, ROAD_COLOR[r[6]] or ROAD_COLOR[0])
 		local p = toCanvas(r[1], r[2])
 		f.Position = UDim2.fromOffset(p.X, p.Y)
 		f.Size = UDim2.fromOffset(math.max(r[3] / SPP, 1.5), math.max(r[4] / SPP, 1.5))
 		f.Rotation = r[5]
+		table.insert(roadBits, { frame = f, home = home, pos = Vector2.new(p.X, p.Y), reach = math.max(r[3], r[4]) / SPP })
 		if i % BUILD_PER_FRAME == 0 then
 			task.wait()
 		end
@@ -405,8 +430,10 @@ local function step(dt: number)
 	scale.Scale = s
 	if bigOpen then
 		canvas.Position = UDim2.fromOffset(pan.X, pan.Y)
+		showRoads(nil)
 	elseif me then
 		canvas.Position = UDim2.fromOffset(SIZE / 2 - me.X, SIZE / 2 - me.Y)
+		showRoads(Vector2.new(me.X, me.Y))
 	end
 	if me and root then
 		local look = (workspace.CurrentCamera :: Camera).CFrame.LookVector
