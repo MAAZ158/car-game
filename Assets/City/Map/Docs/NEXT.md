@@ -1,53 +1,67 @@
-# NEXT: Farmland: endless corn that cars press flat and that grows back. All in one go, about 110 minutes
+# NEXT: Performance first: no lag between the houses, trees complete at high speed, one pit closed. About 90 minutes
 
-Written by the owner's map Claude, 1 Jan 2027. The mountains are done, thank you. Pictures: `Assets/Previews/2027-01-01_farmland-plan/` (01 is a Blender render with the real models: that mood is the goal). No stop in between, one report at the end.
+Written by the owner's map Claude, 1 Jan 2027. **The farmland waits** (it lies untouched in `Docs/NEXT_FARMLAND.md`; don't start it, don't upload for it yet).
 
-**The owner's idea:** a vast, quiet, nostalgic field in warm evening light. **Cars drive through the corn, it falls, and stands again 5 seconds later. So the track shows where a car has driven.**
+**The owner drove on his laptop and saw two things:** the map lags a bit between the houses, and at high speed the trees aren't drawn properly (pale cards between real trees). He expects it to be worse on weak phones. In the same evening a car fell into a pit beside the road and could not get out.
 
-## The owner's ten points (`Docs/REALISM.md`) and his wishes for this field
-**The report answers each one with yes or no, a number or a picture.**
+## What I found in our own scripts (read, not measured: step 1 measures it)
+| Cause | What it does | Cure |
+|---|---|---|
+| `TreeSwap` went through all trees of the map in turn, 260 per frame | One round takes about a second; at 300 studs/s the car is 300 studs further on | Only squares near the limit, every frame (`MapCells`) |
+| The 11,000 mountain trees are whole models that are sent while you drive. Before they arrive the card stands close to you, or card and tree at once | Pale, half see-through trees; stutter when many arrive | The device makes the near trees itself (`MountainTrees`), at most 3 per frame |
+| `LakeLife`, `ForestLight`, `ForestPetals` collected and sorted every tree of the map, `LakeLife` every 0.8 s | Probably a small jerk, everywhere, also between houses | They look only at nearby squares |
+| `FarHide` checked 900 parts per frame, all the time | Steady cost | Same cure |
+| Lamps, signs, rails and boxes of Kirigaoka, Nishi, Shinbaya and others were drawn to the horizon, with shadows | Many draw calls in the streets | `TagSmall`: small things go at 400 to 1,500 studs, the smallest without a shadow |
+| Nothing reacted to a weak device | | `DetailCare`: below 42 fps distances shrink in steps to half |
 
+My simulation with the real tree lists (11,461 trees): no tree doubled, every tree exactly where the card's tree stood, at most 174 trees standing at once, at most 5 new ones in a frame, and at a steady 300 studs/s at most 1 tree nearer than 200 still a card (at 450 studs/s up to 27). Roblox itself can behave differently.
+
+## The owner's ten points (`Docs/REALISM.md`): nothing may get worse. **The report answers each one.**
 | # | Point | Here | How you check it |
 |---|---|---|---|
-| 1 | Instancing | 1.02 million stalks as a plan; only a few thousand pieces exist, used again and again | `workspace.CornField` attribute `Pieces`, standing and after a long drive |
-| 2 | PBR materials | Leaves, weathered boards, peeling paint, rusty tin | Close-up of a barn wall and a leaf |
-| 3 | Weathering | Old boards, fallen shed, crooked fences | House and shed by day |
-| 4 | Ambient occlusion | Dark foot of the rows is in the pictures; near plants cast shadows | Look into a row from the road |
-| 5, 6 | Water, caustics | None here | Say no |
-| 7 | Subsurface scattering | Leaves towards the low sun | Is it warm, or white as in the mountains? |
-| 8 | Wind | Waves run over the field, plants lean away from a car | Two pictures 1 s apart from a hill |
-| 9 | Volumetric light | Haze, sun rays, motes, dust veils, wide clouds | Towards the sun |
-| 10 | Global illumination | Warm light from sky and ground, lit windows | House at dusk |
-| + | Distance steps, no repeating pattern, muted colours | Leaves to 46 studs, cards to 150, whole blocks beyond; three tones, heights vary | From a hill and from high above |
+| 1 | Instancing | Main thing: 11,000 trees from 18 models, made on the device | Instance count before and after |
+| 2 | PBR materials | Unchanged | Close-up of a cedar before and after: same bark and needles |
+| 3 | Weathering | Unchanged | Same picture |
+| 4 | Ambient occlusion | Dark patch at the foot of the first-row trees is made on the device | Foot of a tree at the road |
+| 5, 6 | Water refraction, caustics | Lake untouched, its script was changed | Lake shore: net of light and reeds as before? |
+| 7 | Subsurface scattering | Petal glow is in `LakeLife` | Under a cherry tree towards the sun |
+| 8 | Wind | Must also move the new mountain trees | Stand under a cedar for 5 s |
+| 9 | Volumetric light | Shafts must still find trees | Mountain and sakura road by day |
+| 10 | Global illumination | Bounce light likewise | Same places |
 
 ## Rules
-Only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; branch `map-v2`, pull first; `src/` untouched; don't publish before the iPad test. **Never at the same time as a car task, and don't serve `map-v2` with Rojo.** The place must be saved from last time; `TestSave` off while building. Backup: `<date>_Farmland_before.rbxm` (`City`). Never delete `Farmland_Terrain_before` or `Farmland_Removed`.
+Only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; branch `map-v2`, pull first; `src/` untouched; don't publish before the iPad test. **Never at the same time as a car task, and don't serve `map-v2` with Rojo.** `TestSave` off while building. Backup: `<date>_Performance_before.rbxm` (`City`, `ReplicatedStorage.MapV2Client`). Nothing is deleted: the tree models move to `ServerStorage`.
 
-## 1. Uploads (branch `props`, fetch first; same account as the other map uploads)
-14 models and 21 pictures: `Assets/Props/Farm_Corn/Export` and `Assets/Props/Farm_Buildings/Export`. The names are the list in `Tools/ImportFarmKit.luau`: ids in there, run it. Say the sizes it reports (corn 9 to 10 high with its foot at 0, barn about 50 x 71 x 42).
+## 1. Measure BEFORE (the same four drives again afterwards, or the work proves nothing)
+In a playtest, Studio in front, **level 3 and level 21**, each drive 40 s, second run counts (the first loads). Move the car or the camera by script on a fixed route, so that both times are equal. Write down: mean fps, **slowest 1 % of frames in ms, number of frames over 33 ms**, memory, draw calls, triangles.
+- **A** Kirigaoka, between the houses: up `kg_005`/`kg_006` and through the narrow streets at 80
+- **B** Mountain road K1 at night at 300 studs/s
+- **C** Nishi or Shinbaya streets at 80
+- **D** Bamboo Lane into Kirigaoka at 200
 
-## 2. Build
-1. As text into `ServerStorage.MapV2Data`: `Data/farmland_1.json`, `_2`, `_3` as StringValues **`Farmland1`**, **`Farmland2`**, **`Farmland3`**.
-2. Run `BuildFarmland.luau`. It rolls the ground between the roads into low hills, makes 22 dirt tracks, sets the farms and **opens the guard rails wherever a field lies behind** (moved to `Farmland_Removed`, not deleted). It puts the plan for the corn into `ReplicatedStorage.FarmData`.
-3. Two new client scripts into `ReplicatedStorage.MapV2Client` (Script, RunContext Client): `CornField`, `FarmMood`.
+MicroProfiler in A: which of our scripts, and what from the engine, stands in the slowest frames? Then hide in turn in A: small things, houses, mountains, bamboo, shadows (`GlobalShadows`). What does each cost?
 
-My dry run, twice the same: 418 rails opened, 267,000 columns of ground (16 up, 11 down), ground 0.12 off the plan on average and 0.21 at most, steepest 26 %, lip from road to field about 0.3 (at most 1.1), 18 bales, 5 silos, 5 wind pumps, 5 trees, barn, house, 3 sheds, nothing in the way, nothing missing. Corn script in a simulation: 5,400 pieces on a PC and 2,450 on a tablet; the track was there for 5 s and everything stood again after it. **Nothing of this has been seen in Roblox yet:** above all the light, the look of the cards, and the time the corn script takes.
+## 2. Scripts
+Into `ReplicatedStorage.MapV2Client`: **ModuleScript** `MapCells` (from `MapCells.luau`) first. Then as Script, RunContext Client: replace `TreeSwap`, `FarHide`, `LakeLife`, `ForestLight`, `ForestPetals`; new `MountainTrees`, `DetailCare`. Keep attribute values that were changed on the old scripts in the place.
 
-**Look at the report first.** Ground more than 1 off the plan, "solid things in the corn", something "missing", or rails opened beside a dealership or another district: don't delete anything old, tell me.
+## 3. Edit mode, in this order
+1. `SlimMountains.luau`. Report per part: trees moved, instances fewer, "without a card" and "without a trunk" (both should be about 0). `UNDO = true` puts everything back. **From now on: before any rerun of `BuildMountain` first UNDO, afterwards run it again.**
+2. `TagSmall.luau`. Say its whole line. It may not have caught anything that belongs to the skyline or hangs on something that stays; `UNDO = true` takes it back.
+3. `FixEdgePits.luau`: the pit from the owner's picture, where a bamboo lane comes out on Kirigaoka's west street, at about **(1372, -2345)**, beside the lane mouth. It also checks the rest of that road edge, with the mouth of Bamboo Lane near z -2242 and the one near z -1915. Say its whole line. **If it finds nothing at z -2370 to -2320, go there, look, and correct the script:** I know the place only from his mini map. Open drops without a rail: only tell me.
 
-## Checks (only these)
-1. **The track (most important).** Drive through the corn at 30, 60 and top speed, straight and in bends: closed track without gaps? Does it stand again after 5 s, softly? Leaves and dust? Brake and stand still: the corn under the car stays down. Jump over it: it stays up. Then **two players** (local server): does each see the other's track, also from 400 studs away?
-2. **From road to field and back** at 40, at ten places on different roads: jolt, lip, rails left in the way? Over a hill at top speed: does the car stay calm? Does the field slow the car (that would be the driving side's: only tell me)?
-3. **All 22 tracks** at 40: smooth, corn stays 2 or more beside the track, drive **through the barn** (20 wide). Corn in the ground or in the air on the hills?
-4. **Where leaves change to cards (46) and cards to blocks (150):** a visible ring, a jump in colour or height? Blocks from above: squares to see? If so, change the picture's tone in `TONES`, not the distances.
-5. **Light:** noon outside, warm evening inside; cross the edge at 60 at noon: does the sun glide or jump? Night: still night, headlights in the corn. Leave the farmland: is everything exactly as before (`ClockTime`, `Atmosphere`, `ColorShift_Top`, `Clouds`)? Clouds: is there a `Clouds` object in `Terrain`? If not, add one with Cover 0.5, Density 0.3 and tell me.
-6. **White leaves or white roofs of corn towards the low sun?** Here the sun is always low, so this matters more than anywhere. If yes: test `rays.Intensity` 0.05, then `GOLD` 16.6, then `EnvironmentSpecularScale` 0. Say what helps.
-7. **Dealerships D09, D10, D11, D25:** entrance free, no corn or hill inside, garage level.
-8. **Places day and dusk:** farmhouse, barn, silos, shed, wind pumps (do the wheels turn round their middle?), lone trees. Honest words. If something floats or stands in the ground, correct it in the script.
-9. **Frame rate, Studio in front, level 21 and 3:** middle of the big north field (-3600, 200), farmhouse, a hill, and while driving through corn at 100. Take the script's own time from the MicroProfiler or with `os.clock`. Too slow: first `Mid` 150 -> 110, then `Near` 46 -> 34, then `Far` 2400 -> 1500 (attributes of `CornField`; write the values that work into the script).
-10. **Races and checkpoints** on the farm roads still work with open rails.
-11. If you correct something, correct it in the script and tell me what.
+## 4. Checks (only these)
+1. **Drives A to D again**, same table, before and after side by side. Honest also where it did not help.
+2. **B slowly and fast, day and night:** pale cards near the road? A tree and a card in one place? Holes? A visible jump at 95 or 240 studs? If trees still come late: `NEW` 3 -> 5. If cards are too dark or too bright at night: attribute `Night` of `MountainTrees`.
+3. **Trunks are still solid:** drive into three trees of the first row and one further back.
+4. **Jump** from Tekko Yard into the mountains (teleport): how long until all is right?
+5. **Streets:** do small things vanish visibly while you drive A and C? Then raise the steps in `TagSmall`. Lamp heads without a pole or signs without a wall?
+6. **The pit:** drive over the filled place at 20 and 60 in both directions, and park on it. No lip over 0.5.
+7. **`DetailCare`:** set its `Lock` to 0.5: does the map still look good? Then `Lock` 0. Does it stay at 1 on your PC?
+8. **A weak phone:** device emulator, level 1, `Lock` 0.5, drives A and B: how do they look? The emulator shows the picture, not a phone's speed, so say that.
+9. The table of ten points, with pictures.
+
+**Still under 50 fps in A at level 3?** Then don't go on guessing: give me the costs from step 1, and try once `StreamingTargetRadius` 1024 instead of 2048 in an unsaved playtest (say what goes missing in the distance). Don't change it for good; that is the owner's choice.
 
 ## Finish
-The owner's friend saves. Then the **iPad test**: `TestSave = true` in the open place only, check `DataService.TestSave` in a playtest, publish only CarGame_MapV2, close old servers. On the iPad: drive across three fields at top speed, through the barn, stand on a hill and look round, chase each other through the corn with two devices, once at night. Afterwards `TestSave` off, save, don't publish. If somebody sees his own money or cars: stop.
-Pictures in `Assets/Previews/<date>_farmland/`, **one of them from the same kind of view as 01**. Log, one line in `MAP_WORKFLOW.md`, commit, push. Report with the table.
+The owner's friend saves. Then **iPad test, and if anybody has one, a cheap or old Android phone too**: `TestSave = true` in the open place only, check `DataService.TestSave` in a playtest, publish only CarGame_MapV2, close old servers. Drive A and B for five minutes: lag, late trees, heat, a crash? Afterwards `TestSave` off, save, don't publish.
+Pictures in `Assets/Previews/<date>_performance/` (A and B before and after from the same place). Log with both tables, one line in `MAP_WORKFLOW.md`, commit, push.

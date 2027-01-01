@@ -26,24 +26,9 @@ end
 
 -- What moves: [thing] = { parts, their places at rest, pivot, how far, phase }
 local trees, reeds, boats = {}, {}, {}
+local MapCells = require(script.Parent:WaitForChild("MapCells")) -- looks only into the squares round the camera, not through every tree of the map
 local function nearest(tag, spot, reach, most)
-	local at, found = workspace.CurrentCamera.CFrame.Position, {}
-	for _, m in CS:GetTagged(tag) do
-		local p = spot(m)
-		if p then
-			local d = (p - at).Magnitude
-			if d < reach then
-				table.insert(found, { d, m, p })
-			end
-		end
-	end
-	table.sort(found, function(a, b)
-		return a[1] < b[1]
-	end)
-	for i = #found, most + 1, -1 do
-		found[i] = nil
-	end
-	return found
+	return MapCells.tagged(tag, spot):near(workspace.CurrentCamera.CFrame.Position, reach, most)
 end
 local function rest(list, m) -- back to exactly where it was
 	for i, p in list[m].parts do

@@ -31,21 +31,11 @@ for i = 1, FILLS do
 	l.Color, l.Range, l.Brightness, l.Shadows, l.Enabled, l.Parent = Color3.fromRGB(255, 212, 200), 46, 0, false, false, a
 	fills[i] = { a, l }
 end
+local MapCells = require(script.Parent:WaitForChild("MapCells"))
 local function near(at, reach) -- trees round the camera, nearest first
-	local list = {}
-	for _, m in CS:GetTagged("TreeSwap") do
-		local foot = m:GetAttribute("Foot")
-		if foot then
-			local d = (foot - at).Magnitude
-			if d < reach then
-				table.insert(list, { d, m, foot })
-			end
-		end
-	end
-	table.sort(list, function(p, q)
-		return p[1] < q[1]
-	end)
-	return list
+	return MapCells.tagged("TreeSwap", function(m)
+		return m:GetAttribute("Foot")
+	end):near(at, reach)
 end
 local trees, step = {}, 0
 while true do
