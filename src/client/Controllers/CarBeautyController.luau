@@ -151,13 +151,14 @@ end
 -- Dark paint at night ------------------------------------------------------------------------------------------------
 -- [TUNE] Paint darker than DARK_KNEE (brightness 0-1) is lifted, black the most, to DARK_FLOOR. Midnight becomes about
 -- (45,45,57) (driving-19: 0.14 left the side a flat slab; 0.18 shows the crease and door line, still black).
-local DARK_FLOOR, DARK_KNEE = 0.18, 0.35
+-- Owner, 1 Jan: still no change to see; the pictures show navy, not black, and dark: lifted more and with hardly any blue.
+local DARK_FLOOR, DARK_KNEE, DARK_GREY = 0.27, 0.45, 0.3
 local PAINT = { "Body_Paint", "Door_FL", "Door_FR", "Door_RL", "Door_RR", "Tailgate" }
 local lifted: { [BasePart]: { own: Color3, shown: Color3 } } = {}
 
 local function lift(c: Color3): Color3
 	local h, s, v = c:ToHSV()
-	return if v >= DARK_KNEE then c else Color3.fromHSV(h, s * 0.9, DARK_FLOOR + (DARK_KNEE - DARK_FLOOR) * v / DARK_KNEE)
+	return if v >= DARK_KNEE then c else Color3.fromHSV(h, s * (DARK_GREY + (1 - DARK_GREY) * v / DARK_KNEE), DARK_FLOOR + (DARK_KNEE - DARK_FLOOR) * v / DARK_KNEE)
 end
 
 -- A colour that isn't the one shown here came from the server or the paint shop: that is the car's own colour then.

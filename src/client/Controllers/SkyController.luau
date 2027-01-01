@@ -3,6 +3,8 @@
 -- By day (owner, 1 Jan, keywords: Assets/Look/KEYWORDS_DAY.md):
 --   clouds   Roblox's volumetric clouds BY DAY only; the weather changes slowly between nearly clear and broken cloud and
 --            is the same for everyone (server time). No rain, no grey lid. They move with the wind. At night the sky is clear
+--            Only while the painted day sky (LookAssets.DaySky...) is missing: that has its own big clouds (owner, 1 Jan:
+--            the engine's hardly showed) and drifts slowly round instead. ROBLOX_CLOUDS = true shows both
 --   shade    Roblox clouds cast no shadows, so now and then one passes the sun: its light drops a little, for everyone
 --   flare    three faint discs when you look towards the sun and nothing is in front of it
 -- By night:
@@ -26,6 +28,8 @@ local STARS, MOON, TURN = 4500, 14, 0.04
 -- Density: low = light and white, high = dark and stormy (Roblox docs). WEATHER: seconds per change of weather.
 local COVER, DENSE, WANDER, WEATHER, CLOUD_COLOR = { 0.56, 0.05 }, { 0.12, 0.03 }, 75, 260, rgb(250, 251, 255)
 local WEATHER_COVER, WEATHER_DENSE = 0.16, 0.08 -- how far the weather swings, up and down
+local ROBLOX_CLOUDS = false
+local DAY_TURN = 0.05 -- degrees per second the painted day sky drifts
 local WIND = Vector3.new(14, 0, 6) -- only if the place has no wind of its own
 local SUN_SIZE, SHADE, SHADE_TIME = 11, 0.2, 55 -- degrees; most the sun loses behind a cloud; s per cloud
 local FLARE = 0.1 -- opacity of the brightest disc
@@ -41,6 +45,7 @@ local petals: ParticleEmitter? = nil
 local petalBox: Part
 local sinceRoof, free = 1, false
 
+local painted = LookAssets.DaySkySide ~= "" and LookAssets.DaySkySide2 ~= "" and LookAssets.DaySkyUp ~= "" and LookAssets.DaySkyDown ~= ""
 local overhead = RaycastParams.new()
 overhead.FilterType = Enum.RaycastFilterType.Exclude
 
@@ -56,6 +61,10 @@ local function findClouds(): Clouds
 	return c
 end
 
+local function weatherAt(now: number): number
+	return math.clamp(math.noise(now / WEATHER, 21.4) * 2, -1, 1)
+end
+
 -- show: by day. low: the place's own clouds, unchanged. At night none at all.
 local function updateClouds(show: boolean, low: boolean, now: number, dt: number)
 	local c = clouds or findClouds()
@@ -69,20 +78,20 @@ local function updateClouds(show: boolean, low: boolean, now: number, dt: number
 	local cover, dense = if own then own.Cover else COVER[1], if own then own.Density else DENSE[1]
 	if not low then
 		-- slow weather, quicker drift on top of it
-		local weather = math.clamp(math.noise(now / WEATHER, 21.4) * 2, -1, 1)
+		local weather = weatherAt(now)
 		cover = COVER[1] + WEATHER_COVER * weather + COVER[2] * math.noise(now / WANDER, 3.7) * 2
 		dense = DENSE[1] + WEATHER_DENSE * math.max(weather, -0.6) + DENSE[2] * math.noise(now / WANDER * 1.6, 11.2) * 2
-		-- a cloud before the sun: more often when there are more of them
-		shade = math.clamp(math.noise(now / SHADE_TIME, 7.9) * 4 + weather * 0.6 - 0.4, 0, 1)
 	end
 	c.Cover, c.Density = math.clamp(cover * amount, 0, 1), math.clamp(dense * amount, 0, 1)
 	c.Color = if own and low then own.Color else CLOUD_COLOR
 end
 
-local function updateSun(on: boolean)
+local function updateSun(on: boolean, now: number)
+	-- a cloud before the sun: more often when there are more of them
+	shade = if on then math.clamp(math.noise(now / SHADE_TIME, 7.9) * 4 + weatherAt(now) * 0.6 - 0.4, 0, 1) else 0
 	local look, settled = LookController.Current()
 	if on and look and os.clock() > settled then
-		Lighting.Brightness = look.lighting.Brightness * (1 - SHADE * shade * amount)
+		Lighting.Brightness = look.lighting.Brightness * (1 - SHADE * shade)
 	end
 end
 
@@ -159,6 +168,10 @@ local function updateSky(night: boolean, dt: number)
 	elseif day then
 		sky.StarCount, sky.MoonAngularSize, sky.SkyboxOrientation = day.stars, day.moon, day.turn
 		day = nil
+		turned = 0
+	elseif painted then
+		turned = (turned + DAY_TURN * dt) % 360
+		sky.SkyboxOrientation = Vector3.new(0, turned, 0)
 	end
 end
 
@@ -229,8 +242,9 @@ function SkyController.Start()
 			return
 		end
 		local night, low = workspace:GetAttribute("IsNight") == true, Settings.Get("LowEffects") == true
-		updateClouds(not night, low, workspace:GetServerTimeNow() % 86400, acc) -- same weather for everyone
-		updateSun(not night and not low)
+		local now = workspace:GetServerTimeNow() % 86400 -- same weather for everyone
+		updateClouds(not night and (ROBLOX_CLOUDS or not painted), low, now, acc)
+		updateSun(not night and not low, now)
 		updateSky(night, acc)
 		updatePetals(not low, acc)
 		acc = 0

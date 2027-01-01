@@ -39,7 +39,7 @@ local LOOKS = {
 			-- white sun, blue light from the sky in the shade: that difference is what makes a photo of a clear day
 			lighting = { Ambient = rgb(64, 72, 88), OutdoorAmbient = rgb(112, 125, 148), Brightness = 2.6, ExposureCompensation = 0, EnvironmentSpecularScale = 1, EnvironmentDiffuseScale = 0.6, ShadowSoftness = 0.25, ColorShift_Top = rgb(8, 5, 0) },
 			grade = { Saturation = 0.06, Contrast = 0.08, TintColor = rgb(255, 253, 249) },
-			atmosphere = { Density = 0.3, Color = rgb(196, 214, 228), Decay = rgb(106, 134, 166), Haze = 0.8, Glare = 0.2 },
+			atmosphere = { Density = 0.3, Color = rgb(196, 214, 228), Decay = rgb(178, 200, 218), Haze = 0.8, Glare = 0.2 },
 			bloom = { Intensity = 0.45, Size = 24, Threshold = 1.6 },
 			rays = { Intensity = 0.05, Spread = 0.7 },
 		},
