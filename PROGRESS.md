@@ -31,7 +31,7 @@
 - **Top edges:** the shift in the cirrus didn't repeat after half a turn, so no layout could join. Repainted; all four edges differ by under 1 on average.
 - **Big clouds** are painted in now; Roblox's own are off with the painted day sky. Haze goes on below the horizon; day `Decay` pale instead of blue.
 - **Black paint at night:** 0.18 looked navy and still dark in the pictures: floor 0.27, almost no blue.
-- **Open:** 9 uploads on the owner's yes, then `driving-20`, judged in Play.
+- **Open:** `driving-20`, judged in Play. The 9 pictures are uploaded to the owner's account (ids in the task); the friend uploads his own for the online place.
 
 ## 2027-01-01 — driving-19: day sky pictures, night repair, black car at night (branch `night-sky`, owner's laptop, edit mode). Waiting for the owner
 

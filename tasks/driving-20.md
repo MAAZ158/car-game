@@ -1,6 +1,6 @@
 Task: driving-20
 Branch: night-sky (exists on origin)
-Status: WAITING (9 pictures must be uploaded first; the image ids come into the table below)
+Status: OWNER (on the owner's laptop)
 
 # Day and night sky in a playing game
 
@@ -13,11 +13,21 @@ The owner saw no change after driving-19: a playing game shows only uploaded pic
 - Black paint at night: floor 0.27, hardly any blue (`DARK_GREY` 0.3).
 
 ## Picture ids (owner's account: local only, never commit)
-| Key in `LookAssets` | Picture | Id |
-|---|---|---|
-| DaySkySide / DaySkySide2 / DaySkyUp / DaySkyDown | Day_Side1 / Side2 / Up / Down | - |
-| NightSkySide / NightSkySide2 / NightSkyUp / NightSkyDown | Midnight_Side1_B / Side2_B / Up90_B / Down_B | - |
-| Petal | Petal.png | - |
+Uploaded 1 Jan with the owner's yes. Paste over the same keys in the local `LookAssets.luau`:
+
+```lua
+	NightSkySide = "rbxassetid://109226604699011",
+	NightSkySide2 = "rbxassetid://140546661467933",
+	NightSkyUp = "rbxassetid://129941502555238",
+	NightSkyDown = "rbxassetid://120933058844655",
+	DaySkySide = "rbxassetid://84057441482155",
+	DaySkySide2 = "rbxassetid://116654871926005",
+	DaySkyUp = "rbxassetid://104277707822230",
+	DaySkyDown = "rbxassetid://79511102291336",
+	Petal = "rbxassetid://103056476356861",
+```
+
+Order: Side1, Side2, Up (night: Up90_B), Down. Some were still being checked by Roblox at 13:45: if one stays blank in Play, wait a few minutes, start Play again, then report which one. Never replace it with `rbxasset://`.
 
 ## Do
 1. `game file.rbxl`, backup, Rojo for the local file only. Merge `origin/night-sky`. Fill in the ids locally. Never publish.
