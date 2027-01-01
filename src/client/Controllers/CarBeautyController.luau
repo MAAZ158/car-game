@@ -150,8 +150,8 @@ end
 
 -- Dark paint at night ------------------------------------------------------------------------------------------------
 -- [TUNE] Paint darker than DARK_KNEE (brightness 0-1) is lifted, black the most, to DARK_FLOOR. Midnight becomes about
--- (38,38,48): an earlier test showed that (30,32,42) is readable under the same lamps and (18,18,24) is not.
-local DARK_FLOOR, DARK_KNEE = 0.14, 0.35
+-- (45,45,57) (driving-19: 0.14 left the side a flat slab; 0.18 shows the crease and door line, still black).
+local DARK_FLOOR, DARK_KNEE = 0.18, 0.35
 local PAINT = { "Body_Paint", "Door_FL", "Door_FR", "Door_RL", "Door_RR", "Tailgate" }
 local lifted: { [BasePart]: { own: Color3, shown: Color3 } } = {}
 

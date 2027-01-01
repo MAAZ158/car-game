@@ -27,6 +27,52 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2027-01-01 — driving-19: day sky pictures, night repair, black car at night (branch `night-sky`, owner's laptop, edit mode). Waiting for the owner
+
+Tested in Studio edit mode on the local `game file.rbxl` (backup first, Rojo `servePlaceIds` [0], pictures in `content/textures/carlook`). Place restored afterwards; no `rbxasset://` id left.
+
+**Choices**
+- Night: **B**, normal layout (Side1 = Ft/Bk, Side2 = Lf/Rt), top = **Up90**. Joins on all four top edges (checked at exposure 4). With `Up`, two edges break. Approved look unchanged (`cinema.night` not touched).
+- Day: **A**. Clear-sky RGB vs Target_Day: top 62,131,185 vs 98,142,188; mid 110,171,205 vs 112,164,210; low 145,193,212 vs 140,190,225. B's top is far too deep (31,101,171).
+- Day top picture: **no layout joins**. Tried normal (Up, Up90, rotated 90 cw, flipped) and sides swapped (Up, Up90, cw, flipped, transposed). Best is sides swapped + Up: the vertical corners join, but the cirrus is cut on the top edges. Day_Up's opposite edges cannot both match one side picture (edge error 0.4–0.6 on one edge, 2.4–3.8 on the other), so **Day_Up needs repainting** (or four different side pictures).
+
+**Checks (edit mode)**
+- Below the horizon: from the highest road looking toward the city, a pale strip at the horizon and a flat blue band beyond the map edge show: **fail**. Looking outward, terrain hides it. Not checked at the sea.
+- Cars by day (Kitsune, day A): white 0.70 not blown out, red reads well, black stays black; the sky shows faintly in the paint.
+- Golden 17:30 (`cinema.golden`): warm horizon, long shadows, but the sky above is still the blue day picture.
+- Black Midnight Kitsune at night: before = flat black slab; DARK_FLOOR 0.14 = front readable, side still a slab; **0.18** = side crease, door line and hood read, still black.
+
+**Changed numbers**
+- `CarBeautyController` DARK_FLOOR 0.14 → **0.18** (DARK_KNEE 0.35 unchanged).
+- Key lamp (`updateStudio`) not changed. Nothing in SkyController, `cinema.day` or `cinema.golden`.
+
+**Keyword rows (KEYWORDS_DAY.md), judged in edit mode**
+- Yes:
+  - Scattering and HDR skybox (picture A).
+  - Cirrus (painted, but cut at the top edges).
+  - Haze.
+  - Grading.
+  - Soft shadows 0.25.
+  - Ambient.
+- Not seen or not tested:
+  - Volumetric near cumulus: not distinct in edit; the target's big near clouds are missing.
+  - Cloud shadows.
+  - Weather.
+  - Sun rays, glare and lens flare: Play only.
+  - Sunrise/sunset: the golden sky stays blue.
+
+**Not done (time limit):** all Part 2 Play checks. That covers:
+- Cloud extremes.
+- Sun behind a cloud.
+- Flare and rays.
+- Streets before and after.
+- Golden at 16:54, 18:30, 6:00 and 7:18.
+- Black car at 100, lamp and no lamp, behind, shop.
+- Paint switching in 0.25 s.
+- fps.
+
+Previews: `Assets/Previews/2027-01-01_daysky/` (4 sheets).
+
 ## 2027-01-01 — Day sky, and black cars at night (branch `night-sky`, driving Claude). Compiled, not run in Studio
 - **Owner:** night sky approved ("looks amazing", "dark enough"); wants a realistic day sky (`Assets/Look/KEYWORDS_DAY.md`) and black cars that show at night.
 - **Day:** 4 painted pictures (`SkyTest/Day_*`), new `cinema.day`, new `cinema.golden` for morning and evening, sun rays; `SkyController`: weather shared by all players, wind, sun dims behind clouds (Roblox clouds cast no shadows), faint lens flare.
