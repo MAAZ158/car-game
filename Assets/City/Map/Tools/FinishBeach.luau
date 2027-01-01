@@ -1,7 +1,7 @@
 --!nocheck
 -- Edit mode, CarGame_MapV2 only, after every BuildBeach. Safe to run again.
 -- 1. Cars that got into water deeper than about 2.5 floated and could not get out any more. An invisible edge now stands in the sea where it is 2 deep: a car stops there with
---    its wheels on the ground and can back out. People swim or jump over it. 2. The boulder that reached over the sand way is moved off it.
+--    its wheels on the ground and can back out. People swim through it. 2. The boulder that reached over the sand way is moved off it.
 assert(game.PlaceId == 101347881120570, "FinishBeach: wrong place, only CarGame_MapV2 (101347881120570)")
 local root = assert(workspace.City:FindFirstChild("Beach"), "FinishBeach: run BuildBeach first")
 local V3, terrain = Vector3.new, workspace.Terrain
@@ -29,7 +29,8 @@ local LINE = { -- x, z: the line where the plan is 2 below the sea, from west to
 	{ -1183, 4727 }, { -1166, 4737 }, { -1147, 4731 }, { -1127, 4729 }, { -1107, 4727 }, { -1088, 4721 }, { -1070, 4711 }, { -1051, 4707 }, { -1031, 4709 }, { -1018, 4724 },
 	{ -1012, 4743 },
 }
-local TOP = 1.2 -- above the sea
+-- above the sea. At 1.2 a car at 150 jumped over; at 3 still where the beach is steep, west of the middle rock
+local TOP = 20
 if root:FindFirstChild("SeaEdge") then
 	root.SeaEdge:Destroy()
 end
@@ -56,6 +57,7 @@ for i = 2, #LINE do
 	p.Size = V3(1.5, TOP - low, (to - from).Magnitude + 1)
 	p.CFrame = CFrame.lookAt(mid, to) + V3(0, (TOP + low) / 2, 0)
 	p.CustomPhysicalProperties = PhysicalProperties.new(1, 0.1, 0) -- smooth and not bouncy: a car slides along it
+	p.CollisionGroup = "CarDoor" -- the showroom entrances' group (VehicleService makes it when a server starts): stops cars, not people
 	p.Parent = edge
 	n += 1
 end

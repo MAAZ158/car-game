@@ -3,6 +3,25 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2027-01-02 — Yuhi Beach: cars can't float away any more (branch `map-v2`, place CarGame_MapV2). Publish open
+- **`FinishBeach`:** edge of 210 pieces, sea there -0.1 to 3.9 deep; boulder moved to -1816, 4455. Of 630 points along the edge 579 are 1.5 to 2.6 deep, 20 shallower, 31 deeper (beside rocks).
+- **Changed in `FinishBeach.luau`:** `TOP` 1.2 -> 20 and the collision group `CarDoor` (the showroom entrances' group: stops cars, not people). At 1.2 a car at 150 got over it. At 3 it held in both bays, but not west of the middle rock, where the beach is steep: at 80 a car hung on top, at 150 it flew over. The group is made by `VehicleService` when a server starts; the saved edge picks it up (tested).
+
+| Place (final edge) | 35 | 80 | 150 |
+|---|---|---|---|
+| East bay (-2242) | tested at height 3 only | holds | holds |
+| Beside the middle rock, east (-2655) | not driven | holds | holds (straight) |
+| Beside the middle rock, west (-3221) | holds | holds | holds |
+| West bay (-3597) | holds (straight) | holds (straight) | holds |
+
+- Straight and at 45 degrees unless noted. The car stops in 1.2 to 1.8 of water. Straight: S alone brings it out. At 45 degrees it lies along the edge: a moment of S, then W and steering to land, and it is out (every time).
+- **No way round it:** a search over the ground from the sand way reaches no water deeper than 2.5.
+- **People** swim out through the edge and come back (-2250).
+- **Grey pines and grass: no fault found.** All six pictures are images, not decals. All meshes of `Needles`, `Trunk`, `Card` and `Grass` load with `Success`. `GetAssetFetchStatus` says `None` for most pictures in a `SurfaceAppearance`, but also for the rocks, the torii and the mountain pines, which look right. `MountainTrees`: `Ready`, store filled (30, 26 and 24 near trees), 17 near pines standing at the test place. No failed surface in the log. Most likely they had not loaded yet in those pictures. **Open: needs Studio in front** (or the laptop and iPad).
+- **Boulder:** 26 from the middle of the way, whose edge is at 18. Free.
+- **The ten points:** all unchanged.
+- **Not done:** save and publish (the owner's friend), then laptop and iPad. 250 not driven. Backup `2027-01-02_SeaEdge_before.rbxm`.
+
 ## 2027-01-02 — Yuhi Beach, part 1: built and driven (branch `map-v2`, place CarGame_MapV2). **For the map Claude: three things below.** Publish open
 - **In the place:** ground, sea, 273 pines, rocks, torii, driftwood, grass, sand way, `BeachLife`, `BeachMood`, new `MountainTrees`. `src/` untouched, no `SunRaysEffect`, nothing deleted.
 - **`BuildBeach`:** 174,501 columns of ground, 336,190 cells of water; sand off the plan 0.04 on average, 2.44 at most at (-3030, 4326); all things placed, 0 pines left out; way 125 pieces; 0 old things moved; still standing on new ground: `TurnaroundPad` x5 (-1013, 4362); missing: nothing.

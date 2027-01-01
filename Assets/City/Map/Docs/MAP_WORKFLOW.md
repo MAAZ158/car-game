@@ -290,6 +290,7 @@ Every number comes from raycasts and overlap queries in the built place, not fro
 | Loading distance | none | `StreamingTargetRadius` 1024 in the place, towers higher than 110, the Kaiko bridge and copies of the large roads stay loaded (`KeepSkyline.luau`; **run it again after a rebuild of the roads, the bridge, Shinbaya, Midtown or Docks**). `SetSlim.luau` is not used: slower in Studio |
 | Mountain trees, far and fast | none | Trees are made once at the start and only moved (`MountainTrees`), far trees are one sheet that faces the player (`FaceForest.luau`; **run it after every `BuildMountain` + `SlimMountains`**), loading screen after joining (`LoadFirst`) |
 | Yuhi Beach, part 1 | `Data/beach_1.json` to `_4` | `ImportCoastKit.luau`, `BuildBeach.luau`, `BeachLife`, `BeachMood`. **Nothing a car drives on may have the material Sand, Sandstone or Limestone:** the cars' tyre script slows them to about 20 studs/s there |
+| Edge in the sea for cars | line in the script | `FinishBeach.luau`, **after every `BuildBeach`**. Invisible, 20 high, collision group `CarDoor`: stops cars, people swim through |
 | Leaves towards the sun | none | `CalmLeaves.luau`: a grey roughness picture (`Matt_75`) instead of the fully matt one; **run it after every `PolishMountain` or `SlimMountains`**. Ids in a `SurfaceAppearance` are those of the images, not of the decals an upload returns |
 
 ### M4b results
