@@ -1,35 +1,47 @@
-Task: driving-16
-Branch: wall-crash (exists on origin)
+Task: driving-23
+Branch: driving-hold (exists on origin)
 Status: READY
 
-# The owner's car speeds and wall crashes into the online game
+# Day and night sky, black cars, stopping on slopes: into the online game
 
-For the friend's PC. Replaces `driving-14`. The owner drove and approved both on his laptop (31 Dec): top speed and 0-100 for all 20 cars, and the crashes into walls ("absolutely beautiful"). `wall-crash` = your newest version + speeds + crashes. **Final: the numbers in `CarCatalog` and how a crash looks and feels.** Calibrate and fix faults only. The car itself never changes visually in a crash.
+For the friend's PC. The owner tested and approved all of it on his laptop (1 Jan): both skies ("great"), the black paint, the car that stops in reverse and stays on a slope ("perfect"). `driving-hold` = your version from driving-16 plus these. **Final: how the skies, the black paint, steering, drift and braking look and feel.** Fix faults only.
 
 ## 1. Before
-Ask your user: no map task running? Place CarGame_MapV2 (101347881120570) only; **STOP if `PlaceId == 118121598057756`**. Pull `wall-crash`, `servePlaceIds` for this place only, `TestSave` on (local, never committed). Backup `<date>_driving-16_before`.
+Ask your user: is the map task finished and saved, and nothing running? Place CarGame_MapV2 (101347881120570) only; **STOP if `PlaceId == 118121598057756`**. Pull `driving-hold`, `servePlaceIds` for this place only, `TestSave` on (local, never committed). Backup `<date>_driving-23_before`. Rojo must bring only the changes in `src/`: check its list before you accept, the map and `MapV2Client` stay as they are.
 
-## 2. Pictures (ask your user: 4 small ones, same account as always)
-`Assets/Look/`: `Spark.png`, `Impact_Color.png`, `Impact_Normal.png`, `Impact_Rough.png` -> **image** ids into `Spark`, `ImpactColor`, `ImpactNormal`, `ImpactRough` in `LookAssets`. Never seen in the game so far: the mark lies flat on the wall, right way out, not flickering, gone after 40 s; sparks are warm streaks along their way (then maybe `SPARK_SIZE` back towards 0.22).
+## 2. Pictures (ask your user: 9, same account as always)
+The owner's ids don't load here. Upload, then the **image** ids into `LookAssets` (replace the old night ids):
 
-## 3. Speeds
-Long flat test plate, real W: Rengoku V12, Puroton, Fujin (never measured themselves), Kaze RS as a cross-check. Targets: 0-100 within 7 %, top speed within 2 %. If one misses: `LAUNCH_K` or `ACCEL_K` only. Fujin and Rengoku V12 also: start straight into a drift, on a slope, in a curve: no jerk, no spin.
+| Key | Picture in `Assets/Look/` |
+|---|---|
+| `DaySkySide`, `DaySkySide2`, `DaySkyUp`, `DaySkyDown` | `SkyTest/Day_Side1`, `Day_Side2`, `Day_Up`, `Day_Down` |
+| `NightSkySide`, `NightSkySide2`, `NightSkyUp`, `NightSkyDown` | `SkyTest/Midnight_Side1_B`, `Midnight_Side2_B`, `Midnight_Up90_B`, `Midnight_Down_B` |
+| `Petal` | `Petal.png` |
 
-## 4. Crashes in the real city
+Only these files: `_A` and `Midnight_Up_B` without 90 are the wrong ones. All four day keys must be filled, or the old day sky stays.
+
+## 3. Check in Play
 | Check | Target |
 |---|---|
-| Rengoku V12 at full speed: wall, rail at 45 degrees | Not through, not over; one hit |
-| No false hits | Kerb, slope, tunnel, garage door, parked car, dealership floor: nothing |
-| **The frame of a hit at 200** | On the laptop 75-92 ms even with the effects off. Measure here with and without `WallCrashController`; report, fix only what comes from the effects |
-| Settings | "Crash camera shake" and "Speed effects" really switch shake and blur off |
+| Both skies, all edges | No seam, nothing blank; like `SkyTest/Target_Day_Ingame.jpg` and `Target.jpg` |
+| 16:54, 18:30, 6:00, 7:18 (`LightingService.SetClock`) | Golden light fades in, no flash |
+| With the new map: far trees, mountain road, lake, by day and night | No black or white trees, nothing glares, haze fits the horizon |
+| World spawn | Thin circle on the ground, **no blue tint** inside the zone. It was online until now |
+| Midnight car at night | Black, shape visible; another paint and back: right colour |
+| Reverse, let S go; stop on the Touge near (3460, 705, -3790), nose up and down | About 1 s; stays. All 20 car templates have `_Tune.CoastBrake` in their Drive script |
+| fps | Day and night against before, levels 21 and 3, three times alternating. More than 5 % lost: say what costs it |
 
-## 5. Two players
-The other sees sparks, dust and chips. A ram in a chase at about 200 counts once; a wall crash, a launch or a drift exit next to another car counts as no ram.
+## 4. Two players (not tested by anyone yet)
+- Hit a car whose driver stands still on the flat and on a slope: it is pushed away, nobody is stuck or launched.
+- A chase ram at about 100 counts once, also against a car that stands; standing and pulling away on a slope counts as none.
+- Drift, let Shift go: goes on where the nose points, as before.
+- An empty car on a slope stays when the other drives past; a crash still pushes it.
+- The other player sees the black paint and the circle the same way.
 
-## 6. Publish
-Tell your user the result. On his yes publish 101347881120570 (`TestSave` as he decided in `driving-12`). iPad: Kaze RS and Rengoku V12, one hard wall crash, one scrape along a rail. If it's bad there, ask him, then go back to the version from before.
+## 5. Publish
+Tell your user the result. On his yes publish 101347881120570 (`TestSave` as he decided in `driving-12`), then close the old servers. iPad: day, evening, night, slope, reverse with the touch buttons (let go of the brake button: it must stop too), fps. If it's bad there, ask him, then go back to the version from before.
 
-At most 60 minutes. Don't publish a version in which cars go through walls.
+At most 75 minutes.
 
 ## Report
-Measured numbers, a line per check, fps, a picture of the wall mark in `Assets/Previews/<date>_crash/`. `PROGRESS.md`, commit with `[task driving-16]`, push `wall-crash`. It is then the newest version.
+A line per check, fps, pictures of day, evening and night from the online place in `Assets/Previews/<date>_sky_online/`. `PROGRESS.md`, commit with `[task driving-23]`, push `driving-hold`. It is then the newest version.
