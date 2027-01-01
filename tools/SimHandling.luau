@@ -125,4 +125,29 @@ for _, name in { "Kaze", "KuroRyu", "OniR", "Kitsune", "Shiden", "Rengoku" } do
 		end
 	end
 end
+-- Letting go of the pedals: forwards, backwards and on slopes. 125 = studs/s^2 of the full brake (measured: 0.32 -> 143 in 3.5 s).
+local hc = { CoastBrake = 0.32, CoastRamp = 0.3, HoldSpeed = 3, HoldRelease = 8, HoldBrake = 0.6, HoldAccel = 45 } -- as in Config.Handling
+local function rest(v, slope, pedals, secs)
+	local b, hold, x, stopped = 0, false, 0, -1
+	for k = 1, math.floor(secs * 60) do
+		local t = k / 60
+		local p = pedals and pedals(t) or {}
+		b, hold = HL.Rest(hc, { dt = 1 / 60, fwd = v, speed = math.abs(v), power = p.w, back = p.s, grounded = true, free = false }, b, hold)
+		v += (-35 * math.sin(math.rad(slope)) + (if p.w then 25 elseif p.s then -25 else 0)) / 60
+		local stop = (b * 125 + (if hold then hc.HoldAccel else 0)) / 60
+		v = math.sign(v) * math.max(0, math.abs(v) - stop)
+		x += v / 60
+		if stopped < 0 and math.abs(v) < 0.05 then stopped = t end
+	end
+	return stopped, x, v
+end
+for _, c in { { 143, 0 }, { 60, 15 }, { 60, -15 }, { -45, 0 }, { -45, 20 }, { -45, -20 }, { 0, 35 }, { 0, -35 } } do
+	local t, x, v = rest(c[1], c[2], nil, 8)
+	local _, x2 = rest(c[1], c[2], nil, 30)
+	print(("pedals let go at %d studs/s, slope %d: stands after %.1f s, then moves %.2f studs in 22 s"):format(c[1], c[2], t, x2 - x))
+	check(t > 0 and t < 4 and math.abs(v) < 0.05 and math.abs(x2 - x) < 0.1, "does not stop or creeps")
+end
+local _, _, away = rest(0, 20, function(t) return { w = t > 1 } end, 3)
+local _, _, back = rest(0, 0, function(t) return { s = t > 1 } end, 3)
+check(away > 20 and back < -20, "the hold does not let go")
 print(if fails == 0 then "all checks passed" else fails .. " checks failed")

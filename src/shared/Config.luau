@@ -256,6 +256,10 @@ return {
 		-- Throttle let go (owner, 31 Dec: the car rolled on far too long): the car brakes lightly by itself with CoastBrake
 		-- (part of the full brake), building up over CoastRamp s (Drive script patch in BuildCars).
 		CoastBrake = 0.32, CoastRamp = 0.3,
+		-- The same in reverse, and the car stays where it stopped, also on a slope (owner, 1 Jan). No pedal and slower than
+		-- HoldSpeed (studs/s): held with HoldBrake (part of the full brake) and HoldAccel (studs/s^2 of the car's mass; 35 is
+		-- its whole weight) until a pedal is pressed or a hit makes it faster than HoldRelease.
+		HoldSpeed = 3, HoldRelease = 8, HoldBrake = 0.6, HoldAccel = 45,
 		ExitTurn = 3.5, ExitForce = 500, ExitRamp = 0.1, ExitDone = 5, ExitMax = 1.2, ExitPull = 0.5, ExitAccel = 20, StrayAlign = 1.5, CrashTime = 0.6,
 		WheelSpeed = 0.32, WheelReturn = 0.3, WheelMinSteer = 12, WheelDriftSteer = 70 },
 
@@ -305,10 +309,11 @@ return {
 	-- OwnerRange: a car with no driver is simulated by the server and held by its parking brake (a walker can't push
 	-- it), unless a driven car is within this many studs: then that driver simulates it too and the brake lets go, so
 	-- their crash is worked out on one machine and the parked car gets shoved by mass and speed.
-	-- ParkBrakeAccel: the brake's hold (studs/s^2 of the car's mass). HullLift: studs from the ground to the bottom of
+	-- ParkBrakeAccel: the brake's hold (studs/s^2 of the car's mass). ParkHoldAccel: while a driver is near (OwnerRange):
+	-- enough for a slope, little enough to be pushed by a crash. HullLift: studs from the ground to the bottom of
 	-- the flat, invisible box cars hit each other with (so a bumper never rides up another car). BumperLift:
 	-- the same for the box that meets walls and rails (kerbs are up to 1.4 high, rails 3).
-	Vehicle = { EnterRange = 16, OwnerRange = 60, ParkBrakeAccel = 400, HullLift = 0.6, BumperLift = 1.5 },
+	Vehicle = { EnterRange = 16, OwnerRange = 60, ParkBrakeAccel = 400, ParkHoldAccel = 35, HullLift = 0.6, BumperLift = 1.5 },
 
 	-- The "Flip car [R]" button: shown when the car is tilted more than TiltDeg, slower than MaxSpeed studs/s, for
 	-- ShowAfter s. A flip rolls it upright over Duration s and lifts it Lift studs. Cooldown s per player.

@@ -115,4 +115,16 @@ function HandlingLogic:Step(i): (number, number, number, number, number?, number
 	return aFwd * scale, aLat * scale, turn * scale, self.slide, keep, push
 end
 
+-- No pedal: how hard the car brakes by itself and whether it is held on the spot. Called every step.
+-- i: dt, fwd, speed (studs/s), power, back (pedals), grounded, free (drift, its exit or a boost: the speed stays)
+-- Returns the part of the full brake (0..1) and holding.
+function HandlingLogic.Rest(cfg, i, brake: number, holding: boolean): (number, boolean)
+	local pedal = i.power or i.back
+	holding = i.grounded and not pedal and i.speed < (if holding then cfg.HoldRelease else cfg.HoldSpeed)
+	-- forwards S is the brake anyway; backwards it is the throttle
+	local rolling = i.grounded and not i.free and ((i.fwd > 0.5 and not i.power) or (i.fwd < -0.5 and not pedal))
+	local most = if holding then cfg.HoldBrake elseif rolling then cfg.CoastBrake else 0
+	return math.min(most, brake + cfg.CoastBrake * i.dt / cfg.CoastRamp), holding
+end
+
 return HandlingLogic

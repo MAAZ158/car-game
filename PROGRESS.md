@@ -27,6 +27,13 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2027-01-01 — Stops in reverse, stays on slopes (branch `driving-hold`, driving Claude). Simulated, not run in Studio
+- **Owner:** black approved. In reverse the car keeps its speed when S is let go; on a slope it keeps rolling.
+- **Cause:** the automatic braking only worked forwards and above 0.5 studs/s.
+- **New:** `HandlingLogic.Rest` (both directions, then held on the spot), `HillHold` on the driver's client. Empty cars keep a light parking brake when a driver is near (it was off within 60 studs).
+- **Simulated:** stands after 3.7 s from 143, 1.2 s from -45; no movement in 22 s at 35 degrees up and down.
+- **Open:** `driving-22` on the owner's laptop.
+
 ## 2027-01-01 - driving-21: black looks black again (task driving-21)
 
 **Done**

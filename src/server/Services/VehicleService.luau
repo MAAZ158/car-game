@@ -197,8 +197,9 @@ local function updateParkedCars()
 			end
 		end
 		-- Sized here: A-Chassis sets the weight brick's density after the car spawns.
-		brake.MaxForce = primary.AssemblyMass * Config.Vehicle.ParkBrakeAccel
-		brake.Enabled = owner == nil
+		-- With a driver near it holds lightly: off, the car rolled down a slope as soon as somebody drove by.
+		brake.MaxForce = primary.AssemblyMass * (if owner then Config.Vehicle.ParkHoldAccel else Config.Vehicle.ParkBrakeAccel)
+		brake.Enabled = true
 		if primary:CanSetNetworkOwnership() and primary:GetNetworkOwner() ~= owner then
 			primary:SetNetworkOwner(owner)
 		end

@@ -50,26 +50,29 @@ local function key(a: Enum.KeyCode, b: Enum.KeyCode): boolean
 	return UserInputService:IsKeyDown(a) or UserInputService:IsKeyDown(b)
 end
 
--- What the driver asks for right now: steer (-1 left .. 1 right), throttle pressed, DRIFT held. Not A-Chassis's values:
+-- What the driver asks for right now: steer (-1 left .. 1 right), throttle pressed, DRIFT held, brake/reverse pressed. Not A-Chassis's values:
 -- its steering value follows the key late, and its throttle drops when traction control cuts in, which ended the help
 -- in the middle of a drift.
-local function controls(): (number, boolean, boolean)
+local function controls(): (number, boolean, boolean, boolean)
 	if FreeCam.IsOn() then
-		return 0, false, false -- the keys fly the camera
+		return 0, false, false, false -- the keys fly the camera
 	end
-	local steer, power, drift = 0, false, padHeld or touchHeld
+	local steer, power, drift, back = 0, false, padHeld or touchHeld, false
 	if not UserInputService:GetFocusedTextBox() then
 		steer = (if key(Enum.KeyCode.D, Enum.KeyCode.Right) then 1 else 0)
 			- (if key(Enum.KeyCode.A, Enum.KeyCode.Left) then 1 else 0)
 		power = key(Enum.KeyCode.W, Enum.KeyCode.Up)
+		back = key(Enum.KeyCode.S, Enum.KeyCode.Down)
 		drift = drift or key(Enum.KeyCode.LeftShift, Enum.KeyCode.RightShift)
 	end
-	if steer == 0 and UserInputService.GamepadEnabled then
+	if UserInputService.GamepadEnabled then
 		for _, input in UserInputService:GetGamepadState(Enum.UserInputType.Gamepad1) do
-			if input.KeyCode == Enum.KeyCode.Thumbstick1 and math.abs(input.Position.X) > 0.12 then
+			if steer == 0 and input.KeyCode == Enum.KeyCode.Thumbstick1 and math.abs(input.Position.X) > 0.12 then
 				steer = math.clamp(input.Position.X * 1.1, -1, 1)
 			elseif input.KeyCode == Enum.KeyCode.ButtonR2 and input.Position.Z > 0.2 then
 				power = true
+			elseif input.KeyCode == Enum.KeyCode.ButtonL2 and input.Position.Z > 0.1 then
+				back = true
 			end
 		end
 	end
@@ -78,11 +81,12 @@ local function controls(): (number, boolean, boolean)
 			steer = session.steerValue.Value -- -1..1
 		end
 		power = power or (session.throttleValue ~= nil and session.throttleValue.Value > 0.2)
+		back = back or (session.brakeInput ~= nil and session.brakeInput.Value > 0.1)
 	end
 	if testHeld ~= nil then
 		drift = testHeld
 	end
-	return steer, power, drift
+	return steer, power, drift, back
 end
 
 local function endSession()
@@ -125,6 +129,16 @@ local function startSession(seat: VehicleSeat)
 	assist.RelativeTo = Enum.ActuatorRelativeTo.World
 	assist.Torque = Vector3.zero
 	assist.Parent = attachment
+	-- Hill hold: keeps the car where it stopped (the server's ParkBrake does the same for an empty car)
+	local hold = Instance.new("LinearVelocity")
+	hold.Name = "HillHold"
+	hold.Attachment0 = attachment
+	hold.RelativeTo = Enum.ActuatorRelativeTo.World
+	hold.VelocityConstraintMode = Enum.VelocityConstraintMode.Plane
+	hold.PrimaryTangentAxis, hold.SecondaryTangentAxis = Vector3.xAxis, Vector3.zAxis
+	hold.PlaneVelocity = Vector2.zero
+	hold.Enabled = false
+	hold.Parent = attachment
 	local mass = 0
 	for _, p in car:GetDescendants() do
 		if p:IsA("BasePart") and not p.Massless then
@@ -141,6 +155,8 @@ local function startSession(seat: VehicleSeat)
 	session = {
 		push = push,
 		assist = assist,
+		hold = hold,
+		holding = false,
 		yawInertia = mass * (size.X ^ 2 + size.Z ^ 2) / 12, -- box approximation
 		mass = mass,
 		rollInertia = mass * (size.X ^ 2 + size.Y ^ 2) / 12,
@@ -198,6 +214,7 @@ local function findWheelTune()
 	if ui:FindFirstChild("Values") then
 		session.steerValue = ui.Values:FindFirstChild("SteerT") -- the button itself; SteerC adds A-Chassis's own countersteer
 		session.throttleValue = ui.Values:FindFirstChild("Throttle") -- applied throttle 0..1
+		session.brakeInput = ui.Values:FindFirstChild("InputBrake") -- the pedal, also while it reverses the car
 	end
 	return tune and tune:IsA("ModuleScript") and require(tune) or nil
 end
@@ -261,8 +278,8 @@ local function step(dt: number)
 
 	dt = math.clamp(dt, 1 / 240, 0.1)
 	local cfg, hcfg = Config.Drift, Config.Handling
-	local steer, power
-	steer, power, held = controls()
+	local steer, power, back
+	steer, power, held, back = controls()
 	local frame = session.seat.CFrame
 	local velocity = session.seat.AssemblyLinearVelocity
 	local kmh = velocity.Magnitude * 1.008
@@ -313,10 +330,13 @@ local function step(dt: number)
 	end
 	-- Throttle let go: roll out like a real car in gear. Not in a drift, its exit or a boost, which keep their speed.
 	-- Through the brakes: a push on the body is cancelled by A-Chassis's wheel motors.
-	local coast = not power and not held and not boosting and not floor and grounded and session.handling.mode == "grip" and fwd > 0.5
-	session.carTune.CoastBrake = if coast
-		then math.min(hcfg.CoastBrake, (session.carTune.CoastBrake or 0) + hcfg.CoastBrake * dt / hcfg.CoastRamp)
-		else 0
+	-- In reverse too, and below a walking pace the car is held where it is, also on a slope (owner, 1 Jan).
+	local brake, holding = HandlingLogic.Rest(hcfg, { dt = dt, fwd = fwd, speed = velocity.Magnitude, power = power, back = back,
+		grounded = grounded, free = held or boosting or floor ~= nil or session.handling.mode ~= "grip" },
+		session.carTune.CoastBrake or 0, session.holding)
+	session.carTune.CoastBrake, session.holding = brake, holding
+	session.hold.MaxForce = session.seat.AssemblyMass * hcfg.HoldAccel
+	session.hold.Enabled = holding and not session.seat.Anchored
 	-- Launch push of the quickest cars (CarStats): throttle, on the ground, gripping, below 100 km/h (99.2 studs/s).
 	if power and not held and not boosting and not floor and grounded and session.handling.mode == "grip" and fwd > -1 and fwd < 99.2 then
 		accel += frame.LookVector * session.launch
