@@ -33,7 +33,7 @@
 - **Black road:** the wet picture was dark and Roblox multiplies it by the road colour (about 62). New light pictures `Road_Wet`, `Pave_Wet`, `Road_Gloss`.
 - **Stall at each wet step:** one step only (`WetAsphalt`, `WetPavement`), pictures loaded at the start.
 - Night rain air darker again. Spawn circle 2.5 -> 0.8 studs wide and lower: it was a broad blue band close by.
-- **Open:** 4 uploads on the owner's yes, then `driving-25`.
+- **Open:** `driving-25` on the owner's laptop. The 4 pictures are uploaded to his account (ids in the task).
 
 ## 2027-01-02 — [task driving-24] Rain tested in Studio on the owner's laptop (branch `rain`). Not published, nothing uploaded
 Picture ids only in the local LookAssets (not committed). Wet roads made with `tools/MakeWetRoads.luau` in Edit mode.

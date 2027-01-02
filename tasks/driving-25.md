@@ -1,13 +1,27 @@
 Task: driving-25
 Branch: rain (exists on origin)
-Status: WAITING (4 pictures must be uploaded first; the ids come in below)
+Status: OWNER (on the owner's laptop)
 
 # Reflections that look like reflections
 
 Owner on driving-24: "Reflection look weird." Read `Assets/Look/VFX_STANDARD.md`. Targets: `Rain/Target_Shine.jpg` (drawn with the same maths as the code) and `Rain/Target_Rain.jpg`. Clear skies, black paint and driving are final.
 
-## Ids (owner's account: local only, never commit)
--
+## Ids (owner's account, uploaded 2 Jan with his yes: local only, never commit)
+New line in the local `LookAssets.luau` (the other rain ids from driving-24 stay):
+
+```lua
+	RainShine = "rbxassetid://120179810213485",
+```
+
+Edit mode, wet materials (Normal is the one from driving-24):
+
+```lua
+return require(game.ServerStorage.Tools.MakeWetRoads:Clone())({
+	Road = "rbxassetid://78506890924409", Pave = "rbxassetid://74340074936090",
+	Normal = "rbxassetid://79018761904450", Gloss = "rbxassetid://131483380534248" })
+```
+
+A picture that stays blank may still be in Roblox's check: wait a few minutes, restart Play (or Studio for the materials), then report which one. Never replace it by a plain shape.
 
 ## Do
 1. `game file.rbxl`, backup, Rojo for the local file only, merge `origin/rain`. Keep local ids, TestSave, DataService. Never publish, upload nothing. Your streak code from driving-24 is replaced on purpose; your other fixes are kept.
