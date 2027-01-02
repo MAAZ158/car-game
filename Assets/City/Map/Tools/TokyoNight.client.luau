@@ -115,6 +115,45 @@ local function choose(camera, inside)
 		end
 	end
 end
+-- Pavers: the rain swaps the ground material Pavement for a wet one, but a part with a variant of its own doesn't follow. So while the wet one is set, the pavers give theirs back.
+local MS = game:GetService("MaterialService")
+local pavers, paveQueue, wet, paveClock = {}, {}, false, 0
+local function pave(p)
+	p.MaterialVariant = if wet then "" else "TokyoPavers"
+	p.Color = (if wet then p:GetAttribute("WetColor") else p:GetAttribute("DryColor")) or p.Color
+end
+CS:GetInstanceAddedSignal("TokyoPave"):Connect(function(p)
+	pavers[p] = true
+	if wet then
+		pave(p)
+	end
+end)
+CS:GetInstanceRemovedSignal("TokyoPave"):Connect(function(p)
+	pavers[p] = nil
+end)
+for _, p in CS:GetTagged("TokyoPave") do
+	pavers[p] = true
+end
+local function stepPave(dt)
+	paveClock += dt
+	if paveClock > 0.5 then
+		paveClock = 0
+		local now = MS:GetBaseMaterialOverride(Enum.Material.Pavement) ~= ""
+		if now ~= wet then
+			wet = now
+			table.clear(paveQueue)
+			for p in pavers do
+				table.insert(paveQueue, p)
+			end
+		end
+	end
+	for _ = 1, math.min(80, #paveQueue) do
+		local p = table.remove(paveQueue)
+		if pavers[p] then
+			pave(p)
+		end
+	end
+end
 -- 3. air: a factor on what the game shows, so day, night, rain and the player's choice stay
 local air = Lighting:FindFirstChildOfClass("Atmosphere") or Lighting:WaitForChild("Atmosphere")
 local base, mine = {}, {}
@@ -122,8 +161,8 @@ local function scale(c, r, g, b)
 	return Color3.new(math.clamp(c.R * r, 0, 1), math.clamp(c.G * g, 0, 1), math.clamp(c.B * b, 0, 1))
 end
 local LOOK = {
-	{ Lighting, "Ambient", function(c) return scale(c, 0.66, 0.60, 0.66) end },
-	{ Lighting, "OutdoorAmbient", function(c) return scale(c, 0.62, 0.58, 0.70) end },
+	{ Lighting, "Ambient", function(c) return scale(c, 0.95, 0.90, 1.00) end },
+	{ Lighting, "OutdoorAmbient", function(c) return scale(c, 0.88, 0.86, 1.02) end },
 	{ air, "Haze", function(x) return x + 0.7 end },
 	{ air, "Density", function(x) return math.min(x + 0.03, 0.42) end },
 }
@@ -135,6 +174,7 @@ local grade = Instance.new("ColorCorrectionEffect")
 grade.Name, grade.Enabled, grade.Parent = "TokyoGrade", false, Lighting
 local now, was, clock = 0, false, 0
 Run:BindToRenderStep("TokyoNight", Enum.RenderPriority.Camera.Value + 6, function(dt)
+	stepPave(dt)
 	if #queue > 0 then
 		due = math.min(due + dt * pace, PER_FRAME)
 		while due >= 1 and #queue > 0 do

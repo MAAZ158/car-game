@@ -3,6 +3,12 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2027-01-02: Shinbaya overhaul part 2 prepared, roads and pavements (map Claude, not built yet)
+- **Done:** `Street_Kit` on `props` (16 wear sheets, paint, drains, tactile strips, pavers), `Data/shinbaya_streets.json` (3,210 places), `ImportStreetKit`, `FinishShinbayaStreets` (TRIAL, UNDO), `TokyoNight`: brighter walls away from shops, pavers that follow the rain.
+- **Tested outside Studio:** placement without overlaps, inside the streets; the script with all places against a mock, `UNDO` too. Real slopes and bends: only Studio can tell.
+- **Previews:** `Assets/Previews/2027-01-02_shinbaya-streets-plan/`, Blender, not Roblox.
+- **Next:** `Assets/City/Map/Docs/NEXT.md`.
+
 ## 2027-01-02 — Shinbaya overhaul part 1: new fronts and light (branch `map-v2`, place CarGame_MapV2). **For the map Claude: notes at the end.** Publish open
 - **`ImportTokyoKit`:** 94 of 94 parts; wrong: nothing (your 78 and 16 new ones for houses beside the railway). 8 models and 8 pictures uploaded, image ids used, nothing blocked, `Tokyo_Lit_Rough` included.
 - **`DressShinbaya`, whole line:** "1277 buildings dressed, 14549 parts before, 3831 now; Corner_V1 35, Corner_V2 32, Corner_V3 29, Corner_V4 31, HighT_V1 1, High_V1 15, High_V2 12, Hotel_V1 34, Hotel_V2 32, Hotel_V3 34, OfficeT_V2 2, Office_V1 23, Office_V2 18, Office_V3 25, ShopsT_V2 2, ShopsT_V5 2, Shops_V1 67, Shops_V2 64, Shops_V3 62, Shops_V4 65, Shops_V5 63, Slim_V1 96, Slim_V2 92, Slim_V3 98, Slim_V4 98, Slim_V5 98, Slim_V6 95, TowerT_V1 2, TowerT_V2 3, Tower_V1 14, Tower_V2 17, Tower_V3 16".
