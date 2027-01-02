@@ -3,6 +3,12 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2027-01-02: Shinbaya overhaul part 1 prepared (map Claude, not built yet)
+- **Done:** 26 new fronts for the 7 common buildings (1,280 of 1,289 keep place and size), wall, room, shop and sign pictures, `ImportTokyoKit`, `DressShinbaya` (TRIAL, UNDO), `TokyoNight.client`. Kit on `props`, `Assets/Props/Tokyo_Kit`.
+- **Tested outside Studio:** dry run with all real places: 1,280 dressed, nearest two alike 95 studs apart, undo puts everything back; glow, travelling lights and air tested with a mock.
+- **Previews:** `Assets/Previews/2027-01-02_shinbaya-plan/`, Blender, not Roblox. Roads, kerbs, poles and machines in them are parts 2 and 3.
+- **Next:** first `NEXT.md` (sand), then `Assets/City/Map/Docs/NEXT_SHINBAYA_1.md`.
+
 ## 2027-01-02 — Yuhi Beach: real sand (branch `map-v2`, place CarGame_MapV2). **For the map Claude: notes at the end.** Publish open
 - **`SandBeach`:** 21,078 columns loose, 9,894 firm, 6,419 wet; 248 ruts; 0 cells of other ground replaced; the ground is 0.24 above the wheels' surface at most (-1692, 4434).
 - **The pictures and models were not on `props`:** `.gitignore` holds back `.png` and `.fbx`, only the three scripts were pushed. Made here from those scripts (fixed seeds; `bits.py` in Blender 5.3 without the unused rock pictures). 18 pictures and 4 models uploaded, image ids used, **all passed the review.**
