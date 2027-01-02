@@ -155,6 +155,58 @@ local function stepPave(dt)
 		end
 	end
 end
+-- Traffic signals: all from the same clock, so every player sees the same. 40 s: one street green 15, amber 3, all red 2, then the other
+local signals, signalClock = {}, 0
+CS:GetInstanceAddedSignal("TokyoSignal"):Connect(function(m)
+	signals[m] = ""
+end)
+CS:GetInstanceRemovedSignal("TokyoSignal"):Connect(function(m)
+	signals[m] = nil
+end)
+for _, m in CS:GetTagged("TokyoSignal") do
+	signals[m] = ""
+end
+local function stepSignals(dt)
+	signalClock += dt
+	if signalClock < 0.25 then
+		return
+	end
+	signalClock = 0
+	local time = workspace:GetServerTimeNow()
+	for m, was in signals do
+		local t = (time + (m:GetAttribute("Start") or 0) + 20 * (m:GetAttribute("Phase") or 0)) % 40
+		local now = if t < 15 then "Signal_Green" elseif t < 18 then "Signal_Amber" else "Signal_Red"
+		if now ~= was then
+			local all = true
+			for _, name in { "Signal_Green", "Signal_Amber", "Signal_Red" } do
+				local p = m:FindFirstChild(name)
+				if p then
+					p.Transparency = if name == now then 0 else 1
+				else
+					all = false -- not streamed in yet
+				end
+			end
+			if all then
+				signals[m] = now
+			end
+		end
+	end
+end
+-- Steam from the drains, only near the camera
+local steamClock = 0
+local function stepSteam(dt)
+	steamClock += dt
+	if steamClock > 0.7 then
+		steamClock = 0
+		local eye = workspace.CurrentCamera.CFrame.Position
+		for _, p in CS:GetTagged("TokyoSteam") do
+			local e = p:FindFirstChildOfClass("ParticleEmitter")
+			if e then
+				e.Enabled = (p.Position - eye).Magnitude < 170
+			end
+		end
+	end
+end
 -- 3. air: a factor on what the game shows, so day, night, rain and the player's choice stay
 local air = Lighting:FindFirstChildOfClass("Atmosphere") or Lighting:WaitForChild("Atmosphere")
 local base, mine = {}, {}
@@ -176,6 +228,8 @@ grade.Name, grade.Enabled, grade.Parent = "TokyoGrade", false, Lighting
 local now, was, clock = 0, false, 0
 Run:BindToRenderStep("TokyoNight", Enum.RenderPriority.Camera.Value + 6, function(dt)
 	stepPave(dt)
+	stepSignals(dt)
+	stepSteam(dt)
 	if #queue > 0 then
 		due = math.min(due + dt * pace, PER_FRAME)
 		while due >= 1 and #queue > 0 do

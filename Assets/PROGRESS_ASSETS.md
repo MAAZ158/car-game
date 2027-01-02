@@ -3,6 +3,12 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2027-01-02: Shinbaya overhaul part 3 prepared, street life (map Claude, not built yet)
+- **Done:** `Clutter_Kit` on `props` (40 meshes, one surface), `Data/shinbaya_clutter.json` (4,633 places), `ImportClutterKit`, `BuildShinbayaClutter` (TRIAL, UNDO), `TokyoNight`: signals that change, steam near the camera.
+- **Tested outside Studio:** placement without overlaps; the script with all places against a mock: every wire ends at a pole, `UNDO` works. Signals and steam only compiled, not run.
+- **Previews:** `Assets/Previews/2027-01-02_shinbaya-clutter-plan/`, Blender, not Roblox.
+- **Next:** `Assets/City/Map/Docs/NEXT.md`.
+
 ## 2027-01-02 — Shinbaya overhaul part 2: roads and pavements (branch `map-v2`, place CarGame_MapV2). **For the map Claude: notes at the end.** Publish open
 - **`ImportStreetKit`:** 25 of 25 sheets; wrong: nothing. 1 model and 10 pictures uploaded, image ids used, nothing blocked by the review.
 - **`FinishShinbayaStreets`, whole line:** "Arrow 12, Dash 673, Edge 5612, Grate 467, Long 1384, Short 769, Speed 320, Tactile 2445, Tomare 114; pavement pieces 8660; calmer windows 28; left out: Arrow: not flat 1, Edge: not flat or no road 312, Long: no road 5, Long: not flat 117, Short: no road 2, Short: not flat 30, Speed: no road 1, Speed: not flat 4, Tomare: not flat 10".

@@ -1,44 +1,54 @@
-# NEXT: Shinbaya overhaul, part 2: roads and pavements. About 45 minutes, in the background
+# NEXT: Shinbaya overhaul, part 3: street life. About 45 minutes, in the background
 
-Written by the owner's map Claude, 2 Jan 2027. Part 1 was very good: the trimmed looks at the railway, the light behind the glass and the steady dusk all stay.
-**If the place hasn't been saved by hand since part 1: ask the owner's friend to do that first.** Part 1 and 2 can be published together.
+Written by the owner's map Claude, 2 Jan 2027. Part 2 was excellent; finding the junction strips, the 0.02 transparency and the override name were real finds, and all your changes stay.
+**First: has the place been saved by hand since part 2? Studio closed once without saving. If not, ask the owner's friend to save before you begin.** This is the last part of the overhaul.
 
-**The owner's wish:** high-resolution asphalt, grain, subtle cracks, patches, tyre wear, manhole covers, drains, Japanese markings, detailed kerbs, tiled pavements, tactile paving, puddles. No flat asphalt, nothing plastic. Layout stays.
-**Target:** `Assets/Previews/2027-01-02_shinbaya-streets-plan/`, Blender, with these very sheets at their real places. Poles, cables, railings and machines there are **part 3**.
+**The owner's wish:** overhead cables, vending machines, izakaya fronts, narrow alleys, traffic signals, street signs, utility poles, bicycles, barriers, organic clutter; "neon-heavy commercial districts contrasting with warm inviting streets and darker quieter side streets". Layout stays.
+**Target:** `Assets/Previews/2027-01-02_shinbaya-clutter-plan/`, Blender, with these very meshes at their real places.
 
-**How it works:** the road parts are **not touched**. The rain script knows its roads by material Asphalt and their colour, so nobody may change either. Wear lies on top as thin see-through sheets (22 x 44, 22 x 20), ready-made with 3 to 9 pieces each, so 2,075 sheets of 16 kinds do the work of about 15,000 single pieces. Pavement parts get a tile material; `TokyoNight` gives it back while the rain has its wet pavement set, otherwise they'd stay dry.
+## What comes (4,633 places, 40 meshes, **one** surface for all)
+| Thing | Number | Collides |
+|---|---|---|
+| Power poles with transformers, boxes, small ads; wires between them; wires to houses | 698, 562, 209 | only the shaft |
+| Traffic signals at 15 crossings of wide streets, they change by themselves | 32 | only the shaft |
+| Railings on the kerb | 585 | no |
+| Glowing boards, flags, lanterns on walls | 360, 213, 377 | no |
+| Rows of lanterns over six busy alleys (`sb_068`, `sb_085`, `sb_133`, `sb_056`, `sb_061`, `sb_127`) | 41 | no |
+| Bicycles, plants, crates, rubbish under a net, bins, electric boxes, no-parking signs | 323, 411, 276, 139, 137, 132, 118 | no |
+| Steam from drains, only near the camera | 20 | no |
+
+Small things don't collide on purpose: pavements are only about 6 wide, and no car may get caught.
 
 ## The brief's keywords
 | Keywords | Here |
 |---|---|
-| Asphalt PBR, grain, roughness variation | every patch, tar line, tyre lane, cover has its own colour, normal, roughness (covers and grates also metalness); between them stays the game's asphalt |
-| Cracks, patches, tyre wear, manholes, drains | in the sheets; drains along the kerbs |
-| Japanese markings | 止まれ before junctions, 30 and 40, arrows, edge lines, broken middle line; worn paint. Cars drive on the left |
-| Kerbs, tiled sidewalks, tactile paving | kerbs stay; slabs in three tones; yellow strip on streets 48 and wider |
-| Puddles, wet reflections, Fresnel | smooth puddles in some sheets; they shine with lamps and sky. Real mirror images of signs: **not possible in Roblox**, the rain work draws streaks for them |
-| Balanced exposure | `TokyoNight`: walls away from shops were almost black (your note 1), the factors on Ambient are higher now |
-| No oversized glowing rectangles | orange windows of the screen blocks and the department store calmer (your note 2) |
+| Utility poles, overhead cables, layered streets | poles on one side of small and middle streets, ten wires each, hanging to the road side so that they miss signs and balconies |
+| Izakaya, warm streets against quiet ones | six lit alleys with lantern rows, flags and boards at every house; the others get little |
+| Signals, signs, barriers, bicycles, clutter | as in the table; words are everyday words, **no names or brands** |
+| Warm amber, no even brightness | the district's lamps become warmer and a quarter weaker (`UNDO` gives them back); the travelling lights also stand at lanterns and lamps on poles |
+| Haze, steam | thin steam, hardly visible on purpose |
+| Distant city | stays as it is, `KeepSkyline` |
 
-**The ten points:** 1 instancing, 2 PBR, 3 weathering, 4 ambient occlusion (dark seams, joints) change; 10 indirect light a little (ambient). 5 to 9: "unchanged, nothing of it in this task".
+**The ten points:** 1 instancing (40 meshes, one surface), 2 PBR, 3 weathering (dirt in the materials), 9 light in the air (steam), 10 indirect light (more spots for the travelling lights) change. 4 a little. 5 to 8: "unchanged, nothing of it in this task".
 
 ## Rules
-As in `NEXT_SHINBAYA_1.md`: only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; branch `map-v2`, pull first; `src/` untouched; no Rojo with `map-v2`; not at the same time as a car task; PC stays free. Backup `<date>_ShinbayaStreets_before.rbxm` (`City.Shinbaya`, `City.JunctionProps`, `ReplicatedStorage.MapV2Client`).
+As in `NEXT_SHINBAYA_1.md`: only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; branch `map-v2`, pull first; `src/` untouched; no Rojo with `map-v2`; not at the same time as a car task; PC stays free. Backup `<date>_ShinbayaClutter_before.rbxm`.
 
 ## Steps
-1. Upload from `props`, `Assets/Props/Street_Kit/Export`: `Street_Sheets.fbx`, 10 `.png`. **Image ids.** If the review blocks a grey one (Rough, Metal), say which and leave that map out.
-2. `ImportStreetKit`: 25 of 25, "wrong: nothing".
-3. `Data/shinbaya_streets.json` as text into `ServerStorage.MapV2Data.ShinbayaStreets` (StringValue, 141,000 characters). Update `TokyoNight`.
-4. `FinishShinbayaStreets` with `TRIAL = true` (Lane 39). Look by day and at night, close and from the driver's seat:
-   - 止まれ and numbers upright for the driver who comes towards the junction on the left, not mirrored.
-   - Patches a little lighter or darker than the road, not glowing: `TINT` in `ImportStreetKit`. Pavement neither white nor black: `PAVE`.
-   - No flicker between sheet and road, also from 100 studs. If there is: raise 0.04 in `bed`, at most to 0.08.
-   - See-through parts show no dark or light rims.
-5. `TRIAL = false`. Say its whole line, also "left out". Under about 15 % left out is fine (bends, joints); if much more, find out why before you go on.
-6. Drive 60 and 150 on five streets and two lanes: nothing may be felt, nothing collides. Tyre marks of the game still visible on top.
-7. Rain isn't in this place. Test the switch by hand in Play on the client: a MaterialVariant as override of `Pavement` on, then off: pavers change within about a second and come back.
-8. Numbers before and after at the scramble and in Lane 39, day and night: parts, draw calls, triangles, picture memory, script time. If draw calls rise by more than 40: lower `FAR` (Short, Grate, Tactile first) and measure again.
-9. `UNDO = true` once, then build again.
-10. Order for later: `BuildJunctions`, `BuildShinbayaLanes`, `FinishShinbayaStreets`.
+1. Upload from `props`, `Assets/Props/Clutter_Kit/Export`: `Clutter.fbx`, 4 `.png`. **Image ids.**
+2. `ImportClutterKit`: 40 of 40, "wrong: nothing".
+3. `Data/shinbaya_clutter.json` as text into `ServerStorage.MapV2Data.ShinbayaClutter` (195,000 characters, just under the limit). Update `TokyoNight`: the repo's version has your numbers from part 1 (`NIGHT` 0.9, steady dusk) and adds signals and steam. Your changes from part 2 are in it.
+4. `BuildShinbayaClutter` with `TRIAL = true` (Lane 39, one of the lit alleys). Check by day and at night:
+   - everything stands on the ground, backs to the wall, boards and flags readable from both ways of the street, lanterns outside of the wall;
+   - wires end at the insulators and hang over the road side; none goes through a glowing sign in plain sight;
+   - glow calm: lanterns are paper, not lamps.
+5. `TRIAL = false`. Say its whole line with "left out". Many "no ground" or "something in the way" (over about 15 % of a kind): find out why first.
+6. Check against the railway, ring, ramps and lanes: no pole or wire in the train's way or through a deck. Leave out what does (take its line out of the data, say which).
+7. Signals: stand at a crossing for 40 s: green one way only, amber, both red, then the other. The arm reaches over the driver's own side, front to the driver.
+8. Drive 60 and 150 on five streets, the six alleys and two crossings: only poles may stop a car.
+9. Numbers before and after at the scramble, in Lane 39 and on `sb_006`, day and night: parts, draw calls, triangles, script time. **Limit: 60 more draw calls in Lane 39.** Above it: lower `FAR` (Plants, Crates, Bags, Bins, Bikes to 110 first), then thin out.
+10. `UNDO = true` once, then build again.
+11. Order for later: part 1, part 2, then `BuildShinbayaClutter`.
 
 ## Finish
-The owner's friend **saves by hand, publishes only CarGame_MapV2, closes all old servers.** What needs Studio in front: "open". Log with both tables in `PROGRESS_ASSETS.md`, before/after pictures in `Assets/Previews/<date>_shinbaya-streets/`, push to `map-v2`. Then stop; part 3 (poles, cables, clutter, signals) comes from the map Claude.
+The owner's friend **saves by hand, publishes only CarGame_MapV2, closes all old servers.** What needs Studio in front: "open". Log with the tables in `PROGRESS_ASSETS.md`, before/after pictures in `Assets/Previews/<date>_shinbaya-clutter/`, push to `map-v2`. Then stop.
