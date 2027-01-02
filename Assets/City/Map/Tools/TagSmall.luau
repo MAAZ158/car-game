@@ -56,7 +56,7 @@ for _, region in workspace.City:GetChildren() do
 		if seen % 20000 == 0 then
 			task.wait()
 		end
-		if p:IsA("MeshPart") and p.Parent:IsA("Model") and p.Size.Magnitude < 200 then
+		if p:IsA("MeshPart") and p.Parent:IsA("Model") and p.Size.Magnitude < 200 and not p:GetAttribute("Tokyo") then -- Shinbaya's new fronts (DressShinbaya) must stay precise
 			if p.RenderFidelity ~= Enum.RenderFidelity.Automatic then -- the engine may draw it with fewer triangles in the distance
 				p:SetAttribute("OldFidelity", p.RenderFidelity.Name)
 				p.RenderFidelity = Enum.RenderFidelity.Automatic

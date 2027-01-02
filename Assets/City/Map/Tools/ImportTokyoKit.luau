@@ -143,7 +143,7 @@ for kind, id in MODELS do
 			m = Instance.new("Model")
 			m.Name, m.WorldPivot, m.Parent = look, CFrame.identity, kit
 		end
-		local p = Assets:CreateMeshPartAsync(Content.fromUri(raw.MeshId), { CollisionFidelity = Enum.CollisionFidelity.Box, RenderFidelity = Enum.RenderFidelity.Automatic })
+		local p = Assets:CreateMeshPartAsync(Content.fromUri(raw.MeshId), { CollisionFidelity = Enum.CollisionFidelity.Box, RenderFidelity = if what == "Details" then Enum.RenderFidelity.Automatic else Enum.RenderFidelity.Precise }) -- lighter versions of flat pieces turn into boxes (grass of the beach)
 		p.Name, p.Size, p.CFrame = what, size, CFrame.new(t[4], t[5], t[6])
 		p.Anchored, p.CanTouch, p.Color, p.Material = true, false, Color3.new(1, 1, 1), Enum.Material.SmoothPlastic
 		p.CanCollide, p.CanQuery, p.CastShadow = what == "Walls", what == "Walls", what == "Walls"
