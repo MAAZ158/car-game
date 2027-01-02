@@ -27,6 +27,39 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2027-01-02 — driving-25: reflections tested in Studio, wet road readable, neon reflections fixed (branch `rain`, driving Claude)
+Run on the owner's laptop, local place only. Ids stay in the local LookAssets (not committed); nothing published or uploaded.
+Previews, each next to `Target_Shine.jpg`: `Assets/Previews/2027-01-02_rain2/` (lamps, neon, car, day).
+
+**Weakest points found and fixed (WeatherController only):**
+1. **Wet road black at night.** The wet pictures are multiplied by the part colour, and the roads are `#1c1c20` (11 %).
+   Measured in Edit at night: wet 11 vs dry 61 brightness (target 55–67). A blank variant was equally dark, so the cause
+   is the colour, not the pictures. Fix: while wet, asphalt parts of that colour become `ROAD_WET = #545456` on this
+   screen only, `ROAD_BATCH = 2500` parts per frame (all at once was 350 ms for 30 000 parts). The road list is built
+   incrementally; new streamed parts are added. Now dark grey and readable.
+2. **No neon reflections on the neon street** (Expressway, 1725, 15, 915). Three causes:
+   - the nearest signs were behind the camera → `SHINE_AHEAD = 0.2`: only lamps and signs ahead (or within 12 studs);
+   - the street there is the Expressway's concrete `Deck` parts, which the road test refused → `Deck` counts as road;
+   - the 8 sign slots went to warm awning lights and black letters (`#080809`) → dark signs are skipped, and
+     `SIGN_VIVID = 0.5` makes a fully coloured sign count half as far. Now cyan, blue and green streaks show.
+
+**Checklist**
+- One reflection per light, soft sides, broken along the streak, pointing at you: yes. Picture direction correct (not on its side).
+- Colour: cream-warm under lamps (matches the target), cyan/blue/green under signs: yes. No white bar seen.
+- Puddles: yes, varied sizes. Wet road readable at night: yes (after fix 1).
+- Wet switch: no frame over 100 ms (first switch, logged). Second switch: not measured separately.
+- Night to day during a shower: rain continues, shines switch off, road stays grey-wet: yes.
+- RainSkyUp loads now: yes (checked with a test decal).
+- Day view: yes. Behind the car: yes, **parked** car (not driving). Driving at 60/200, spray while driving: **not checked**.
+- Tunnel, garage, bridge; setting "Rain" off/on; Low effects; spawn circle; side/above views: **not checked** (time box).
+
+**fps** (same spot, Studio client): dry vs rain three times: 44/38, 42/39, 38/31 → rain costs about 13 % (target 10 %).
+Each part off in turn (reflections, particles, wet material) changes less than 1 ms, within the noise: no single part
+to cut. Over the target; not solved.
+
+**Note for testing:** a minimized Studio window stops 3D rendering (captures come back blank), and the window kept
+being minimized during this run.
+
 ## 2027-01-02 — Reflections and wet road rebuilt (branch `rain`, driving Claude). Compiled and drawn as a preview, not run in Studio
 - **Owner:** "Reflection look weird" (hard white bars on a pitch black road). New standard for all effects: `Assets/Look/VFX_STANDARD.md`.
 - **Bars:** plain beams, wider towards the viewer. Now a soft picture with ripples (`Rain_Shine`), the same width for the eye at any distance, brightest at the mirror point, plus a wide faint glow; neon signs are reflected too, white lamps in a warm tone. Preview: `Rain/Target_Shine.jpg`.

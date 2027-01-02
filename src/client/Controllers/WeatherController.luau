@@ -5,6 +5,7 @@
 --            the rain outside; single drops close by; far curtains. One strength for everybody (server time), with gusts
 --   road     all asphalt and pavement gets a wet material at once: MaterialService override with the MaterialVariants that
 --            tools/MakeWetRoads.luau made. One step only, in the haze at the start: every switch redraws all roads
+--            (and the dark road parts a lighter grey, in portions: ROAD_WET)
 --   splash   splashes and ripples where a ray from above meets ground or roof
 --   shine    street lamps and neon signs reflected in the road. Roblox has no such reflections, so each is drawn where a wet
 --            road shows it: under the lamp, towards you, as wide as the eye sees it at any distance (a streak that gets
@@ -32,13 +33,17 @@ local RAIN_IN, RAIN_OUT, WET_TIME, DRY_TIME = 14, 12, 28, 75
 local FIELD, FIELD_RATE, NEAR_RATE, FAR_RATE, FALL = 44, 85, 170, 16, 95 -- size of one of the 9 fields; falling speed
 local SLANT, GUST = 6, 5 -- degrees the rain leans with the wind, and how much that swings
 local SPLASHES, SPLASH_FROM, SPLASH_TO = 45, 7, 55 -- per second; distance from the camera
-local LAMPS, SIGNS, SHINE_RANGE = 10, 8, 260 -- reflections at once: street lamps, neon signs
+local LAMPS, SIGNS, SHINE_RANGE, SHINE_AHEAD = 10, 8, 260, 0.2 -- reflections at once: street lamps, neon signs; cos of the widest angle off your view
+local SIGN_VIVID = 0.5 -- a fully coloured sign counts this much nearer than a white one, so awning lights and letters don't take every slot
 local SHINE_ANGLE, SIGN_ANGLE, GLOW_WIDE = 0.07, 0.11, 4.2 -- width as the eye sees it (radians); the glow is so much wider
 local SHINE_STRONG, GLOW_STRONG, SHINE_LIGHT, SHINE_TILE = 0.8, 0.17, 1.15, 16 -- opacity; light; studs per repeat of the ripples
 local SPRAY_RATE, SPRAY_FROM, SPRAY_FULL, SPRAY_CARS, SPRAY_RANGE = 75, 25, 130, 6, 180
 local MIST_RATE, SLOW, SOUND = 3, 42, 0.45
 local WET_FROM, WET_UNTIL = 0.2, 0.08 -- the road turns wet above the first, dry below the second
 local WET_MATERIALS = { Enum.Material.Asphalt, Enum.Material.Pavement }
+-- The wet pictures are multiplied by the part's own colour; the roads are #1c1c20 (11 %), so wet they went black at night.
+-- While wet they are this grey on this screen only, changed a portion per frame (all at once: ~350 ms for 30 000 parts)
+local ROAD_DRY, ROAD_WET, ROAD_BATCH = Color3.fromHex("1c1c20"), Color3.fromHex("545456"), 2500
 
 local amount, wet = 0, 0 -- how hard it rains, how wet the road is, 0..1
 local quality, frame, dryFrame = 1, 1 / 60, 1 / 60
@@ -148,7 +153,10 @@ end
 local wetStep = 0 -- 0 dry, 1 wet
 local warned = false
 local grains: { Part } = {}
+local roads: { BasePart } = {}
+local roadAt, roadWet = 1, false
 local function setRoad(on: boolean)
+	roadWet, roadAt = on, 1
 	for _, material in WET_MATERIALS do
 		local name = if on then "Wet" .. material.Name else ""
 		if on and not MaterialService:GetMaterialVariant(material, name) then
@@ -166,6 +174,60 @@ local function updateRoad()
 	if step ~= wetStep then
 		wetStep = step
 		setRoad(step == 1)
+	end
+	if roadAt > #roads then
+		return
+	end
+	local colour = if roadWet then ROAD_WET else ROAD_DRY
+	for _ = 1, ROAD_BATCH do
+		local road = roads[roadAt]
+		if not road then
+			break
+		end
+		if road.Parent then
+			road.Color = colour
+		end
+		roadAt += 1
+	end
+	if roadAt > #roads then -- a whole pass done: forget the parts streamed away meanwhile
+		local kept = {}
+		for _, road in roads do
+			if road.Parent then
+				table.insert(kept, road)
+			end
+		end
+		roads, roadAt = kept, #kept + 1
+	end
+end
+
+local function isRoad(p: Instance): boolean
+	return p:IsA("BasePart") and p.Material == Enum.Material.Asphalt and (p.Color == ROAD_DRY or p.Color == ROAD_WET)
+end
+-- Finds the road parts in small portions after the start (the whole city at once: ~200 ms), and the ones streamed in later
+local function findRoads()
+	local city = workspace:WaitForChild("City", 60)
+	if not city then
+		return
+	end
+	city.DescendantAdded:Connect(function(p)
+		if isRoad(p) then
+			table.insert(roads, p :: BasePart);
+			(p :: BasePart).Color = if roadWet then ROAD_WET else ROAD_DRY
+		end
+	end)
+	local stack, seen = { city }, 0
+	while #stack > 0 do
+		for _, child in (table.remove(stack) :: Instance):GetChildren() do
+			if isRoad(child) then
+				table.insert(roads, child :: BasePart);
+				(child :: BasePart).Color = if roadWet then ROAD_WET else ROAD_DRY
+			end
+			table.insert(stack, child)
+			seen += 1
+			if seen % 3000 == 0 then
+				task.wait()
+			end
+		end
 	end
 end
 
@@ -292,7 +354,7 @@ local function shineColor(lamp: BasePart): Color3
 end
 
 -- Goes through the lamps and signs in small portions and keeps the nearest of each kind
-local function findLamps(eye: Vector3)
+local function findLamps(eye: Vector3, look: Vector3)
 	for _ = 1, 80 do
 		lampAt += 1
 		if lampAt > #lamps then
@@ -334,8 +396,18 @@ local function findLamps(eye: Vector3)
 		if lamp:IsA("BasePart") and lamp.Parent and math.max(lamp.Size.X, lamp.Size.Z) < 45 then
 			local sign = lamp:FindFirstChildWhichIsA("Light") == nil
 			local d = (lamp.Position - eye).Magnitude
-			if d < SHINE_RANGE and (not sign or typeof(lamp:GetAttribute("NeonColor")) == "Color3") then
-				table.insert(found, { lamp = lamp, d = d, sign = sign })
+			-- only what lies ahead: the nearest signs are often behind you, and then none was left for the street in front
+			local ahead = d < 12 or ((lamp.Position - eye) * FLAT).Unit:Dot(look) > SHINE_AHEAD
+			local neon = lamp:GetAttribute("NeonColor")
+			if d < SHINE_RANGE and ahead and (not sign or typeof(neon) == "Color3") then
+				local sat, value = 0, 1
+				if sign then
+					local _, s, v = (neon :: Color3):ToHSV()
+					sat, value = s, v
+				end
+				if value > 0.3 then -- dark letters throw nothing
+					table.insert(found, { lamp = lamp, d = d * (1 - SIGN_VIVID * sat), sign = sign })
+				end
 			end
 		end
 	end
@@ -344,7 +416,8 @@ end
 local function updateShines(camera: Camera, on: boolean, dt: number, now: number)
 	local eye = camera.CFrame.Position
 	if on then
-		findLamps(eye)
+		local look = camera.CFrame.LookVector * FLAT
+		findLamps(eye, if look.Magnitude > 0.01 then look.Unit else Vector3.zAxis)
 	end
 	shineAt = shineAt % #shines + 1
 	for i, s in shines do
@@ -359,7 +432,9 @@ local function updateShines(camera: Camera, on: boolean, dt: number, now: number
 			local high, c = lamp.Position.Y - s.road, eye.Y - s.road
 			local part = if high > 1 and c > 0.3 then c / (c + high) else 0.3
 			local hit = workspace:Raycast(eye + way * part + Vector3.new(0, 4, 0), Vector3.new(0, -50, 0), ground)
-			local road = hit and hit.Normal.Y > 0.9 and (hit.Material == Enum.Material.Asphalt or hit.Material == Enum.Material.Pavement)
+			-- the expressway and its ramps are concrete "Deck" parts
+			local road = hit and hit.Normal.Y > 0.9 and (hit.Material == Enum.Material.Asphalt or hit.Material == Enum.Material.Pavement
+				or hit.Instance.Name == "Deck")
 			if hit then
 				s.road = hit.Position.Y
 			end
@@ -538,6 +613,7 @@ function WeatherController.Start()
 	buildSplashes()
 	buildShines()
 	loadRoad()
+	task.spawn(findRoads)
 	if LookAssets.RainSound ~= "" then
 		buildSound()
 	end
