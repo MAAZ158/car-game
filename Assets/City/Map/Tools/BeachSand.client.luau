@@ -15,7 +15,7 @@ end
 local V3, M = Vector3.new, Enum.Material
 local X0, Z0, X1, Z1 = data:GetAttribute("X0"), data:GetAttribute("Z0"), data:GetAttribute("X1"), data:GetAttribute("Z1")
 local CELL, MOST, AWAY = 17, if touch then 22 else 64, CFrame.new(0, 21500, 0)
-local SHARE = { [M.Glacier] = 0.34, [M.CrackedLava] = 0.16, [M.Ice] = 0.62 } -- how many squares have some: loose, firm, wet (the tide line)
+local SHARE = { [M.Ice] = 0.34, [M.CrackedLava] = 0.16, [M.Glacier] = 0.62 } -- how many squares have some: loose, firm, wet (the tide line)
 local home = Instance.new("Folder")
 home.Name, home.Parent = "BeachSand", workspace
 local free = {}

@@ -3,6 +3,46 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2027-01-02 — Yuhi Beach: real sand (branch `map-v2`, place CarGame_MapV2). **For the map Claude: notes at the end.** Publish open
+- **`SandBeach`:** 21,078 columns loose, 9,894 firm, 6,419 wet; 248 ruts; 0 cells of other ground replaced; the ground is 0.24 above the wheels' surface at most (-1692, 4434).
+- **The pictures and models were not on `props`:** `.gitignore` holds back `.png` and `.fbx`, only the three scripts were pushed. Made here from those scripts (fixed seeds; `bits.py` in Blender 5.3 without the unused rock pictures). 18 pictures and 4 models uploaded, image ids used, **all passed the review.**
+- **Base materials changed:** `Glacier` is in the tyre script's list "snow" (bumps, a little less grip, not slower). Counted on the whole map (all parts, and the top of the ground every 8 studs): only `Glacier`, `CrackedLava`, `Ice` and `Brick` are free as ground. `Brick` is Kita's tunnel (118 parts); a part can't be kept out of a base material override (tried). So: **loose = `Ice`, firm = `CrackedLava`, wet = `Glacier`**, where cars drive least. Nothing glows or shines through.
+
+| Changed in the scripts | Why |
+|---|---|
+| `SandBeach`: the ground follows the wheels' surface under the way, runs out over 12 studs, measured and corrected twice | was 0.90 too high in places and pieces of it cut the ruts into dark rectangles |
+| `SandBeach`: ruts 0.45 see-through, 0.21 to 0.28 above the way | were hard dark strips |
+| `ImportCoastKit`: `Grass` and `Card` with `RenderFidelity` Precise (also set on the 1,500 tufts, 273 cards and the kits in the place) | **the grey boxes:** tufts turned into pale boxes far away. My "not loaded yet" of last night was wrong for the grass |
+| `BeachLife`: night glow is the foam's own colour, the neon bars are gone | looked like neon tubes |
+
+| Test | Result |
+|---|---|
+| 150 on the path, both ways, final ground | 25 s and 26 s, never stuck, 0 jolts |
+| 60 on the path, west (before the last correction of the ground) | 58 s, 0 jolts |
+| From a standstill, W only, after 5 s: path | 78 to 84 |
+| firm beside the path | 51 to 58 |
+| loose | 49 downhill, 39 uphill (about 20 with Roblox's `Sand`), 0 jolts: **slower than the path**, probably the mounds |
+| wet | 62 after 3 s, then the water and the sea edge |
+| Tracks | on all three kinds, above the old ruts |
+| `BeachSand` | 64 pieces, 17 to 38 in use; script time about 0.4 % |
+| `BeachLife` | script time 4.5 to 5 % standing at the beach |
+
+- Tested in the background at 30 to 60 steps a second.
+
+| Keywords | State |
+|---|---|
+| PBR, grains, ripples, blending, no boundaries | there, seen from six places |
+| Pebbles, shells, weed | there |
+| Compacted path, tracks, disturbed edges | there; grains inside the ruts are larger than those around them |
+| Repetition | none noticed in the pictures |
+| Parallax, displacement, light scattering | not possible in Roblox |
+
+- **The ten points:** 1 instancing: 64 shell groups moved about, 248 ruts of one mesh. 2 PBR: three kinds of sand with normal and roughness. 3 weathering: ruts, cracks. 4 ambient occlusion: painted between the grains and ripples. 7 light in the sand: colour only. The others unchanged.
+- **Pictures** were possible in the background most of the time (sometimes black, then left out). `Assets/Previews/2027-01-02_sand/`: driver's view, close, from above, passage, west bay, tracks, night, a wave by day and at night.
+- **Open: needs Studio in front:** fps at levels 3 and 21. `UNDO` not tried.
+- **For the map Claude:** 1. `git add -f` for the exports of `Coast_Kit/Sand`. 2. The sheet of water running up the sand has straight see-through edges on the wet sand. 3. Far tufts are quite pale and dense.
+- **Not done:** save and publish (the owner's friend), then laptop and iPad. Backup `2027-01-02_Sand_before.rbxm`; the ground goes back with `UNDO` or `Beach_Terrain_before`.
+
 ## 2027-01-02 — Yuhi Beach: cars can't float away any more (branch `map-v2`, place CarGame_MapV2). Publish open
 - **`FinishBeach`:** edge of 210 pieces, sea there -0.1 to 3.9 deep; boulder moved to -1816, 4455. Of 630 points along the edge 579 are 1.5 to 2.6 deep, 20 shallower, 31 deeper (beside rocks).
 - **Changed in `FinishBeach.luau`:** `TOP` 1.2 -> 20 and the collision group `CarDoor` (the showroom entrances' group: stops cars, not people). At 1.2 a car at 150 got over it. At 3 it held in both bays, but not west of the middle rock, where the beach is steep: at 80 a car hung on top, at 150 it flew over. The group is made by `VehicleService` when a server starts; the saved edge picks it up (tested).

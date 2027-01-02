@@ -62,7 +62,7 @@ for name, id in MODELS do
 		local rock = raw.Name == "Body" and name:find("Coast_") == 1
 		local p = Assets:CreateMeshPartAsync(Content.fromUri(raw.MeshId), {
 			CollisionFidelity = if rock or raw.Name == "Foot" then Enum.CollisionFidelity.PreciseConvexDecomposition elseif name == "Coast_Torii" then Enum.CollisionFidelity.PreciseConvexDecomposition else Enum.CollisionFidelity.Box,
-			RenderFidelity = Enum.RenderFidelity.Automatic,
+			RenderFidelity = if raw.Name == "Grass" or raw.Name == "Card" then Enum.RenderFidelity.Precise else Enum.RenderFidelity.Automatic, -- simplified, the flat sheets turn into pale boxes far away
 		})
 		p.Name, p.Size, p.CFrame, p.PivotOffset = raw.Name, raw.Size, raw.CFrame, raw.PivotOffset
 		p.Anchored, p.CanTouch, p.Color, p.Material = true, false, white, M.SmoothPlastic

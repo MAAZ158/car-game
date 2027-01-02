@@ -61,6 +61,13 @@ local function seen(p, v) -- transparency, only when it can be noticed
 		p.Transparency = v
 	end
 end
+local function shine(d, v)
+	v = math.round(v * 20) / 20
+	local c = Color3.new(1 - 0.85 * v, 1 - 0.5 * v, 1 - 0.05 * v)
+	if d.Color3 ~= c then
+		d.Color3 = c
+	end
+end
 local function piece(mesh, picture, color, clear, parent)
 	local p = kit[mesh]:FindFirstChildWhichIsA("BasePart"):Clone()
 	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
@@ -90,10 +97,6 @@ for half, list in store do
 		if not touch or _ % 2 == 0 then
 			q.net, q.light = piece("Wave_Sheet_" .. half, "Coast_Caustic", WATER, 1)
 		end
-		local g = Instance.new("Part")
-		g.Name, g.Anchored, g.CanCollide, g.CanQuery, g.CanTouch, g.CastShadow = "Glow", true, false, false, false, false
-		g.Material, g.Color, g.Transparency, g.Size, g.CFrame, g.Parent = Enum.Material.Neon, rgb(64, 176, 255), 1, V3(20, 0.16, 0.5), AWAY, home
-		q.glow = g
 		table.insert(list, q)
 	end
 end
@@ -110,7 +113,7 @@ local function give(k)
 	for _, r in q.ridges do
 		move(r[1], AWAY)
 	end
-	for _, p in { q.swash, q.old, q.wet, q.net or q.wet, q.glow } do
+	for _, p in { q.swash, q.old, q.wet, q.net or q.wet } do
 		move(p, AWAY)
 	end
 	table.insert(store[k.half], q)
@@ -149,7 +152,6 @@ local function choose(at)
 				for _, r in q.ridges do
 					level(r[1], V3(k.wide, 2.6, 13))
 				end
-				level(q.glow, V3(k.wide, 0.16, 0.5))
 				level(q.swash, V3(k.gap + 0.6, 0.05, LEN))
 				level(q.old, V3(k.wide, 0.05, 38))
 				level(q.wet, V3(k.gap + 0.6, 0.05, 30))
@@ -185,11 +187,8 @@ local function wave(k, q, dt)
 		local there = math.clamp((1.95 - to) * 5, 0, 1)
 		seen(p, 1 - there * (0.34 - 0.2 * broken))
 		seen(d, 1 - there * (math.clamp((0.62 - to) * 3.2, 0, 1) * (0.55 + 0.45 * size) * (1 - 0.35 * broken)))
-		if r == 1 then
-			local glow = if script:GetAttribute("Glow") then night * math.clamp((0.5 - to) * 3, 0, 1) else 0
-			move(q.glow, q.face + k.mid + k.n * (s - 1.5) + up * (h + 0.05))
-			seen(q.glow, 1 - 0.62 * glow)
-		end
+		-- at night the foam itself shines blue (dimmer than white, or it looks like neon); neon bars had hard ends
+		shine(d, if script:GetAttribute("Glow") then night * math.clamp((0.6 - to) * 3, 0, 1) else 0)
 	end
 	-- the sheet of foam: up quickly, back slowly, thinner and thinner
 	local far = k.run * (0.75 + 0.5 * math.noise(n * 5.3, k.mid.X / 210, 3))
