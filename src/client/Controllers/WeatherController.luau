@@ -33,8 +33,8 @@ local RAIN_IN, RAIN_OUT, WET_TIME, DRY_TIME = 14, 12, 28, 75
 local FIELD, FIELD_RATE, NEAR_RATE, FAR_RATE, FALL = 44, 85, 170, 16, 95 -- size of one of the 9 fields; falling speed
 local SLANT, GUST = 6, 5 -- degrees the rain leans with the wind, and how much that swings
 local SPLASHES, SPLASH_FROM, SPLASH_TO = 45, 7, 55 -- per second; distance from the camera
-local LAMPS, SIGNS, SHINE_RANGE, SHINE_AHEAD = 10, 8, 260, 0.2 -- reflections at once: street lamps, neon signs; cos of the widest angle off your view
-local SIGN_VIVID = 0.5 -- a fully coloured sign counts this much nearer than a white one, so awning lights and letters don't take every slot
+local LAMPS, SIGNS, SHINE_RANGE, SHINE_AHEAD = 10, 12, 260, 0.2 -- reflections at once: street lamps, neon signs; cos of the widest angle off your view
+local SIGN_WIDE, SIGN_KEEP = 0.3, 1.35 -- widest reflection of a big sign or shopfront (radians); a sign that is shown counts this much more, or they'd jump about
 local SHINE_ANGLE, SIGN_ANGLE, GLOW_WIDE = 0.07, 0.11, 4.2 -- width as the eye sees it (radians); the glow is so much wider
 local SHINE_STRONG, GLOW_STRONG, SHINE_LIGHT, SHINE_TILE = 0.8, 0.17, 1.15, 16 -- opacity; light; studs per repeat of the ripples
 local SPRAY_RATE, SPRAY_FROM, SPRAY_FULL, SPRAY_CARS, SPRAY_RANGE = 75, 25, 130, 6, 180
@@ -311,11 +311,12 @@ local function updateSplashes(camera: Camera, lead: Vector3, dt: number)
 end
 
 -- Light on the road ------------------------------------------------------------------------------------------------------
-type Shine = { a: Attachment, b: Attachment, core: Beam, glow: Beam, sign: boolean, lamp: BasePart?, color: Color3, road: number, seen: boolean,
-	level: number, leaving: boolean }
+type Source = { key: Instance, pos: Vector3, size: number, color: Color3, sign: boolean, d: number, score: number, side: number }
+type Shine = { a: Attachment, b: Attachment, core: Beam, glow: Beam, sign: boolean, lamp: Instance?, pos: Vector3, size: number, color: Color3, road: number,
+	seen: boolean, level: number, leaving: boolean }
 local shines: { Shine } = {}
-local lamps: { BasePart } = {}
-local found: { { lamp: BasePart, d: number, sign: boolean } } = {}
+local lamps: { Instance } = {}
+local found: { Source } = {}
 local lampAt, shineAt = 0, 0
 local WARM = rgb(255, 214, 160)
 
@@ -340,7 +341,7 @@ local function buildShines()
 		local own = LookAssets.RainShine ~= ""
 		shines[i] = { a = a, b = b, core = shineBeam(holder, a, b, if own then LookAssets.RainShine else LookAssets.LightShaft, own),
 			glow = shineBeam(holder, a, b, LookAssets.LightShaft, false), sign = i > LAMPS,
-			color = WARM, road = 0, seen = false, level = 0, leaving = false }
+			color = WARM, pos = Vector3.zero, size = 1, road = 0, seen = false, level = 0, leaving = false }
 	end
 end
 
@@ -353,65 +354,144 @@ local function shineColor(lamp: BasePart): Color3
 	return if sat < 0.2 then WARM else Color3.fromHSV(h, math.min(1, sat * 1.15), 1)
 end
 
--- Goes through the lamps and signs in small portions and keeps the nearest of each kind
+-- One light that the road can show: a street lamp, a neon sign or the shopfront of a house (tag TokyoShop, attribute Shop)
+local function sourceOf(inst: Instance, eye: Vector3, look: Vector3): Source?
+	local pos: Vector3, size, area, color, sign = nil :: any, 1, 1, WARM, true
+	local sat = 0.35
+	if inst:IsA("BasePart") then
+		pos = inst.Position
+		size = math.max(inst.Size.X, inst.Size.Z)
+		sign = inst:FindFirstChildWhichIsA("Light") == nil
+		if size > (if sign then 90 else 45) then
+			return nil
+		end
+		if sign then
+			local neon = inst:GetAttribute("NeonColor")
+			if typeof(neon) ~= "Color3" then
+				return nil
+			end
+			local _, vivid, value = neon:ToHSV()
+			if value < 0.3 then
+				return nil -- dark letters throw nothing
+			end
+			sat = vivid
+			area = math.max(inst.Size.X * inst.Size.Y, inst.Size.Z * inst.Size.Y, inst.Size.X * inst.Size.Z)
+		end
+		color = shineColor(inst)
+	else
+		local at = inst:GetAttribute("Shop")
+		if typeof(at) ~= "Vector3" then
+			return nil
+		end
+		pos, size, area = at, 12, 110
+	end
+	local way = (pos - eye) * FLAT
+	local d = (pos - eye).Magnitude
+	local flat = way.Magnitude
+	-- only what lies ahead: the nearest signs are often behind you, and then none was left for the street in front
+	if d > SHINE_RANGE or flat < 1 or (d > 12 and way.Unit:Dot(look) < SHINE_AHEAD) then
+		return nil
+	end
+	local side = math.atan2(look.X * way.Z - look.Z * way.X, look:Dot(way))
+	local score = if sign then math.sqrt(math.clamp(area, 4, 600)) * (0.6 + 1.2 * sat) / (d + 15) else 1 / d
+	return { key = inst, pos = pos, size = size, color = color, sign = sign, d = d, score = score, side = side }
+end
+
+-- Lamps: the nearest. Signs: the strongest in each of as many directions as there are places, so that colour lies over the
+-- whole road and not all in one spot; places left over go to the next strongest that aren't right beside one already taken.
+local function pick(list: { Source }, shown: { [Instance]: boolean }): { [Instance]: Source }
+	local chosen: { [Instance]: Source } = {}
+	for _, f in list do
+		if shown[f.key] then
+			f.score *= SIGN_KEEP
+		end
+	end
+	table.sort(list, function(x, y)
+		return x.score > y.score
+	end)
+	local lampsLeft, signsLeft = LAMPS, SIGNS
+	local taken: { [number]: boolean } = {}
+	for _, f in list do
+		if not f.sign then
+			if lampsLeft > 0 then
+				lampsLeft -= 1
+				chosen[f.key] = f
+			end
+		elseif signsLeft > 0 then
+			local direction = math.floor((f.side + 1.2) / 2.4 * SIGNS)
+			if not taken[direction] then
+				taken[direction] = true
+				signsLeft -= 1
+				chosen[f.key] = f
+			end
+		end
+	end
+	for _, f in list do
+		if signsLeft <= 0 then
+			break
+		end
+		if f.sign and not chosen[f.key] then
+			local free = true
+			for _, c in chosen do
+				if c.sign and (c.pos - f.pos).Magnitude < 14 then
+					free = false
+					break
+				end
+			end
+			if free then
+				signsLeft -= 1
+				chosen[f.key] = f
+			end
+		end
+	end
+	return chosen
+end
+
+-- Goes through the lamps and signs in small portions
 local function findLamps(eye: Vector3, look: Vector3)
-	for _ = 1, 80 do
+	for _ = 1, 120 do
 		lampAt += 1
 		if lampAt > #lamps then
-			table.sort(found, function(x, y)
-				return x.d < y.d
-			end)
-			local wantedNow: { [BasePart]: boolean } = {}
-			local left = { [false] = LAMPS, [true] = SIGNS }
-			for _, f in found do
-				if left[f.sign] > 0 then
-					left[f.sign] -= 1
-					wantedNow[f.lamp] = f.sign
+			local shown: { [Instance]: boolean } = {}
+			for _, s in shines do
+				if s.lamp and not s.leaving then
+					shown[s.lamp] = true
 				end
 			end
+			local chosen = pick(found, shown)
 			for _, s in shines do
 				if s.lamp then
-					s.leaving = wantedNow[s.lamp] == nil -- fades out first
-					wantedNow[s.lamp] = nil
+					s.leaving = chosen[s.lamp] == nil -- fades out first
+					chosen[s.lamp] = nil
 				end
 			end
-			for lamp, sign in wantedNow do
+			for key, f in chosen do
 				for _, s in shines do
-					if s.sign == sign and (not s.lamp or (s.leaving and s.level < 0.02)) then
-						s.lamp, s.seen, s.level, s.leaving, s.color = lamp, false, 0, false, shineColor(lamp)
+					if s.sign == f.sign and (not s.lamp or (s.leaving and s.level < 0.02)) then
+						s.lamp, s.pos, s.size, s.color = key, f.pos, f.size, f.color
+						s.seen, s.level, s.leaving = false, 0, false
 						break
 					end
 				end
 			end
 			table.clear(lamps)
-			for _, tag in { "StreetLight", "NeonSign" } do
+			for _, tag in { "StreetLight", "NeonSign", "TokyoShop" } do
 				for _, lamp in CollectionService:GetTagged(tag) do
-					table.insert(lamps, lamp :: any)
+					table.insert(lamps, lamp)
 				end
 			end
 			lampAt, found = 0, {}
 			return
 		end
 		local lamp = lamps[lampAt]
-		if lamp:IsA("BasePart") and lamp.Parent and math.max(lamp.Size.X, lamp.Size.Z) < 45 then
-			local sign = lamp:FindFirstChildWhichIsA("Light") == nil
-			local d = (lamp.Position - eye).Magnitude
-			-- only what lies ahead: the nearest signs are often behind you, and then none was left for the street in front
-			local ahead = d < 12 or ((lamp.Position - eye) * FLAT).Unit:Dot(look) > SHINE_AHEAD
-			local neon = lamp:GetAttribute("NeonColor")
-			if d < SHINE_RANGE and ahead and (not sign or typeof(neon) == "Color3") then
-				local sat, value = 0, 1
-				if sign then
-					local _, s, v = (neon :: Color3):ToHSV()
-					sat, value = s, v
-				end
-				if value > 0.3 then -- dark letters throw nothing
-					table.insert(found, { lamp = lamp, d = d * (1 - SIGN_VIVID * sat), sign = sign })
-				end
-			end
+		local f = lamp.Parent and sourceOf(lamp, eye, look)
+		if f then
+			table.insert(found, f)
 		end
 	end
 end
+
+local WET_GROUND = { [Enum.Material.Asphalt] = true, [Enum.Material.Pavement] = true, [Enum.Material.Concrete] = true }
 
 local function updateShines(camera: Camera, on: boolean, dt: number, now: number)
 	local eye = camera.CFrame.Position
@@ -419,36 +499,35 @@ local function updateShines(camera: Camera, on: boolean, dt: number, now: number
 		local look = camera.CFrame.LookVector * FLAT
 		findLamps(eye, if look.Magnitude > 0.01 then look.Unit else Vector3.zAxis)
 	end
-	shineAt = shineAt % #shines + 1
+	shineAt = shineAt % #shines + 2 -- two per frame
 	for i, s in shines do
 		local lamp = s.lamp
 		if not lamp or not lamp.Parent then
 			s.lamp, s.level, s.core.Enabled, s.glow.Enabled = nil, 0, false, false
 			continue
 		end
-		local way = (lamp.Position - eye) * FLAT
+		local way = (s.pos - eye) * FLAT
 		local d = way.Magnitude
-		if i == shineAt and on then -- one per frame: can it be seen, and how high is the road where it would mirror
-			local high, c = lamp.Position.Y - s.road, eye.Y - s.road
+		if (i == shineAt or i == shineAt - 1) and on then -- can it be seen, and how high is the road where it would mirror
+			local high, c = s.pos.Y - s.road, eye.Y - s.road
 			local part = if high > 1 and c > 0.3 then c / (c + high) else 0.3
 			local hit = workspace:Raycast(eye + way * part + Vector3.new(0, 4, 0), Vector3.new(0, -50, 0), ground)
 			-- the expressway and its ramps are concrete "Deck" parts
-			local road = hit and hit.Normal.Y > 0.9 and (hit.Material == Enum.Material.Asphalt or hit.Material == Enum.Material.Pavement
-				or hit.Instance.Name == "Deck")
+			local road = hit and hit.Normal.Y > 0.9 and (WET_GROUND[hit.Material] == true or hit.Instance.Name == "Deck")
 			if hit then
 				s.road = hit.Position.Y
 			end
-			local blocked = workspace:Raycast(eye, (lamp.Position - eye) * 0.97, ground)
-			local own = math.max(8, lamp.Size.Magnitude / 2 + 3) -- its own pole, shade or wall doesn't count
-			s.seen = road == true and lamp.Position.Y > s.road + 3 and eye.Y > s.road + 0.5
-				and (blocked == nil or (blocked.Position - lamp.Position).Magnitude < own)
+			local blocked = workspace:Raycast(eye, (s.pos - eye) * 0.97, ground)
+			local own = math.max(8, s.size / 2 + 6) -- its own pole, shade or wall doesn't count
+			s.seen = road == true and s.pos.Y > s.road + 3 and eye.Y > s.road + 0.5
+				and (blocked == nil or (blocked.Position - s.pos).Magnitude < own)
 		end
 		local goal = if on and s.seen and not s.leaving then wet * math.clamp(1.3 - d / SHINE_RANGE * 1.3, 0, 1) else 0
 		s.level += (goal - s.level) * math.min(1, dt * 4)
 		local shown = s.level > 0.02 and d > 3
 		s.core.Enabled, s.glow.Enabled = shown, shown
 		if shown then
-			local c, high = math.max(eye.Y - s.road, 0.5), math.max(lamp.Position.Y - s.road, 1)
+			local c, high = math.max(eye.Y - s.road, 0.5), math.max(s.pos.Y - s.road, 1)
 			-- brightest where a mirror would show the lamp; the rough wet road draws it out towards you and towards the lamp
 			local mirror = c / (c + high)
 			local from, to = math.max(mirror * 0.45, 0.02), math.min(0.93, mirror + (1 - mirror) * 0.6)
@@ -457,14 +536,16 @@ local function updateShines(camera: Camera, on: boolean, dt: number, now: number
 			local base = eye * FLAT + Vector3.new(0, s.road + 0.2, 0)
 			s.a.WorldPosition = base + way * from + Vector3.new(0, d * from * 0.014, 0)
 			s.b.WorldPosition = base + way * to + Vector3.new(0, d * to * 0.014, 0)
-			local angle = (if s.sign then SIGN_ANGLE else SHINE_ANGLE) * (1 + 0.1 * math.noise(now * 3, i * 7.3) * (1 + amount)) -- drops disturb it
-			local w0, w1 = math.clamp(d * from * angle, 0.5, 14), math.clamp(d * to * angle, 0.5, 14)
+			local seenAs = if s.sign then math.clamp(s.size / d * 0.8, SIGN_ANGLE, SIGN_WIDE) else SHINE_ANGLE
+			local angle = seenAs * (1 + 0.1 * math.noise(now * 3, i * 7.3) * (1 + amount)) -- drops disturb it
+			local w0, w1 = math.clamp(d * from * angle, 0.5, if s.sign then 24 else 14), math.clamp(d * to * angle, 0.5, if s.sign then 24 else 14)
+			local thin = if s.sign then (SIGN_ANGLE / seenAs) ^ 0.4 else 1 -- the same light over more road
 			s.core.Width0, s.core.Width1 = w0, w1
 			s.glow.Width0, s.glow.Width1 = w0 * GLOW_WIDE, w1 * GLOW_WIDE
 			local color = ColorSequence.new(s.color)
 			s.core.Color, s.glow.Color = color, color
 			local function profile(strong: number): NumberSequence
-				local v = strong * s.level
+				local v = strong * s.level * thin
 				return keys({ 0, 1 }, { m * 0.5, 1 - v * 0.42 }, { m, 1 - v }, { m + (1 - m) * 0.4, 1 - v * 0.45 }, { 1, 1 })
 			end
 			s.core.Transparency, s.glow.Transparency = profile(SHINE_STRONG), profile(GLOW_STRONG)
@@ -630,6 +711,8 @@ function WeatherController.Start()
 		end
 	end
 end
+
+WeatherController._Pick = pick -- tests
 
 function WeatherController._State() -- tests
 	return { amount = amount, wet = wet, step = wetStep, quality = quality, cloudy = LookController.Cloudy() }

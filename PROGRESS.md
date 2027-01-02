@@ -27,6 +27,11 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2027-01-02 — Neon on the wet road (branch `rain`, driving Claude). Choice tested outside Studio, not run
+- **Owner approved the rain and the street lamp reflections:** "the game is mad smooth", "fantastic job". Don't change them.
+- **Neon street:** the 8 nearest signs stood in one spot and big windows were left out. Now 12, chosen by direction, size and colour; wide signs reflect wide and soft; the rebuilt Shinbaya's shopfronts (`TokyoShop`) count.
+- **Open:** `driving-26` on the owner's laptop, then online.
+
 ## 2027-01-02 — driving-25: reflections tested in Studio, wet road readable, neon reflections fixed (branch `rain`, driving Claude)
 Run on the owner's laptop, local place only. Ids stay in the local LookAssets (not committed); nothing published or uploaded.
 Previews, each next to `Target_Shine.jpg`: `Assets/Previews/2027-01-02_rain2/` (lamps, neon, car, day).
