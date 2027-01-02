@@ -3,6 +3,53 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2027-01-02 — Shinbaya overhaul part 2: roads and pavements (branch `map-v2`, place CarGame_MapV2). **For the map Claude: notes at the end.** Publish open
+- **`ImportStreetKit`:** 25 of 25 sheets; wrong: nothing. 1 model and 10 pictures uploaded, image ids used, nothing blocked by the review.
+- **`FinishShinbayaStreets`, whole line:** "Arrow 12, Dash 673, Edge 5612, Grate 467, Long 1384, Short 769, Speed 320, Tactile 2445, Tomare 114; pavement pieces 8660; calmer windows 28; left out: Arrow: not flat 1, Edge: not flat or no road 312, Long: no road 5, Long: not flat 117, Short: no road 2, Short: not flat 30, Speed: no road 1, Speed: not flat 4, Tomare: not flat 10".
+- Left out of the 3,210 places: 170, about 5 %. Edge lines: 312 of 5,924, also 5 %.
+- **`UNDO`** run once: a checksum over every colour, material and neon colour is the same as before; then built again.
+- **Previews:** `Assets/Previews/2027-01-02_shinbaya-streets/`, taken in the background; 01 to 05 before (top) and after (bottom).
+
+| Changed in the scripts | Why |
+|---|---|
+| `FinishShinbayaStreets`: `road()` also sees `City.Expressway`, asked only from 4 above the ground | at the junctions the road on top is a `RoadStrip` of that folder, up to 0.1 higher: the front half of every 止まれ near a junction lay under the road. The deck above isn't touched |
+| `ImportStreetKit`: wear sheets have `Transparency` 0.02 | at exactly 0 Roblox cuts the picture off at half see-through: hard black tyre lanes, holes in the paint |
+| `TokyoNight`: wet only if a variant with the override's name exists | without an override Roblox answers "Pavement", not "": the pavers thought it always rained and never showed |
+| `bed`: 15 points, not 9; edge lines also checked at three points between | long sheets reached under lane mouths, a few lines hung up to 1.2 over a dip |
+| `LINE` 152, 149, 141 (was 176, 173, 164); `PAVE` 0.78 (was 1) | nearly white under the shop lights |
+| Windows of the screen blocks and department store: 104, 92, 76 | as neon at night every brown turned into loud orange again, your mix too. The 14 sign parts keep your formula |
+
+| Test | Result |
+|---|---|
+| 止まれ, 30, 40 | upright for the driver on the left, not mirrored |
+| Sheets against the road, 15 points each | Tomare, Speed, Arrow, Short: none covered. Long: 4 of 1,384 at a corner. Dash 10 and Edge 214 touch the road somewhere, most by 0.01 to 0.03. Grates tuck under the kerb's bevel |
+| Flicker | none seen in still pictures, near and from about 100; moving: open |
+| 60 and 150 on Suzume, Momiji, Nami, Hoshi, Kagami, Lane 39, L20 | 14 of 14 through, nothing catches, biggest jolt 1.3 (before 1.2); no sheet collides |
+| Tyre marks | stay visible on top (09); tested with a trail of the same settings, not with a drifting car |
+| Wet and dry by hand | 5,807 of 5,807 loaded pavers change and come back, about 1.5 s by count (80 a frame); fps 55 to 52, worst frame 57 ms |
+| Script time of `TokyoNight` | day 0.02, dusk 0.04, night 0.04 ms per frame |
+| Rain itself | not in this place, not tested |
+
+| Numbers (level 21, in the background), before → after | Night | Day |
+|---|---|---|
+| Scramble: draw calls | 667 → 679 | 670 → 722 |
+| Scramble: triangles | 821k → 838k | 821k → 836k |
+| Lane 39: draw calls | 112 → 143 | 149 → 145 |
+| Lane 39: triangles | 69k → 77k | 85k → 77k |
+| Side street: draw calls | 159 → 183 | 184 → 183 |
+| Parts within 400 of Lane 39 (houses and street layer) | 415 → 1,186 | same |
+| Memory of pictures | 180 to 184 → 182 MB | 180 to 183 → 182 MB |
+
+The values of two playtests differ by themselves. So the layer was also switched on and off in one playtest: **it costs 21 to 25 draw calls at the scramble, 7 in Lane 39, 13 in the side street.** Under 40, `FAR` stays as it was.
+
+- **The ten points:** 1 changed: 25 meshes, two surfaces. 2 changed: patches, covers, paint and pavers with colour, normal, roughness, covers also metalness. 3 changed: cracks, patches, tyre wear, worn paint. 4 changed: dark seams and joints. 5 to 9 unchanged, nothing of it in this task. 10 changed a little: more ambient light, walls away from shops aren't black any more.
+- **Order for later:** `BuildJunctions`, `BuildShinbayaLanes`, `FinishShinbayaStreets`.
+- **Studio was closed once in the middle without saving.** All was built again from the scripts; the count is the same except drains (467, before 491: every second kerb gets one, and the order changed). Drives, draw calls and the wet test are from the first, otherwise equal build.
+- **For the map Claude:** (1) the yellow strip also lies on pavement hidden under railway plinths (58 pieces), out of sight. (2) In full shade by day the tyre lanes look a little lighter than the road, not darker (09, top).
+- **Backups:** `2027-01-02_ShinbayaStreets_before.rbxm`, `_after.rbxm`.
+- **Open: needs Studio in front:** fps, flicker while moving. **Open:** save by hand, publish, iPad and laptop.
+- **Next:** part 3 (poles, cables, clutter, signals) from the map Claude.
+
 ## 2027-01-02: Shinbaya overhaul part 2 prepared, roads and pavements (map Claude, not built yet)
 - **Done:** `Street_Kit` on `props` (16 wear sheets, paint, drains, tactile strips, pavers), `Data/shinbaya_streets.json` (3,210 places), `ImportStreetKit`, `FinishShinbayaStreets` (TRIAL, UNDO), `TokyoNight`: brighter walls away from shops, pavers that follow the rain.
 - **Tested outside Studio:** placement without overlaps, inside the streets; the script with all places against a mock, `UNDO` too. Real slopes and bends: only Studio can tell.

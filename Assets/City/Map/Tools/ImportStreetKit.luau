@@ -2,11 +2,11 @@
 -- Shinbaya's road wear and paving -> ServerStorage.StreetKit and two MaterialVariants. Run in EDIT mode in CarGame_MapV2 as the account that owns the uploads. Safe to run again.
 -- Files: branch props, Assets/Props/Street_Kit/Export (1 .fbx with 25 flat meshes, 10 .png).
 assert(game.PlaceId == 101347881120570, "ImportStreetKit: wrong place, only CarGame_MapV2 (101347881120570)")
-local MODEL = 0 -- Street_Sheets.fbx
+local MODEL = 139527610579425 -- Street_Sheets.fbx
 local PICTURES = { -- ids of the images, not of the decals
-	Road_Wear = 0, Road_Wear_Normal = 0, Road_Wear_Rough = 0, Road_Wear_Metal = 0,
-	Street_Pavers = 0, Street_Pavers_Normal = 0, Street_Pavers_Rough = 0,
-	Street_Tactile = 0, Street_Tactile_Normal = 0, Street_Tactile_Rough = 0,
+	Road_Wear = 139291987778849, Road_Wear_Normal = 106986366576429, Road_Wear_Rough = 115589818635722, Road_Wear_Metal = 121718652582759,
+	Street_Pavers = 97567564062621, Street_Pavers_Normal = 131715038567999, Street_Pavers_Rough = 112647326277436,
+	Street_Tactile = 124842881228353, Street_Tactile_Normal = 108727411627114, Street_Tactile_Rough = 84045448480436,
 }
 local TINT = Color3.new(1, 1, 1) -- [TUNE] of the road wear: darker if patches are much lighter than the road, never so dark that they vanish
 local TABLE = { -- size x, y, z, middle x, z in studs; lies flat, forward = -Z
@@ -73,6 +73,7 @@ for _, raw in game:GetObjects("rbxassetid://" .. MODEL)[1]:GetDescendants() do
 	p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow, p.Color, p.Material = true, false, false, false, false, Color3.new(1, 1, 1), Enum.Material.SmoothPlastic
 	local s = (if raw.Name:match("^Tactile") then tactile else wear):Clone()
 	s.Parent = p
+	p.Transparency = if raw.Name:match("^Tactile") then 0 else 0.02 -- at exactly 0 Roblox cuts the picture off at half see-through: hard edges, holes in the paint
 	p.Parent = kit
 	made += 1
 end

@@ -138,7 +138,8 @@ local function stepPave(dt)
 	paveClock += dt
 	if paveClock > 0.5 then
 		paveClock = 0
-		local now = MS:GetBaseMaterialOverride(Enum.Material.Pavement) ~= ""
+		-- without an override Roblox answers "Pavement", not "": only a variant that exists counts
+		local now = MS:GetMaterialVariant(Enum.Material.Pavement, MS:GetBaseMaterialOverride(Enum.Material.Pavement)) ~= nil
 		if now ~= wet then
 			wet = now
 			table.clear(paveQueue)
