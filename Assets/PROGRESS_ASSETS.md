@@ -3,6 +3,21 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2027-01-02 — Shinkaze: additional Street car (branch `cars`)
+**Done**
+- `Cars/Shinkaze/`: a new Street car that replaces nothing. Four doors with mirrors on the front ones, and a boot lid hinged at the rear window; the big wing is part of the lid and opens with it. One shop colour, no stripes. Branding is gone, the plate is blank.
+- Most of the body is Meshy's own shape: bumpers, sills, bonnet, wing and roof. New: 14-spoke rims and tyres, headlights, grille net, intercooler, nets in the bumper and the bonnet vent, front lip, the strip with the two slots under the grille, windscreen cowl and wipers, side windows, door handles, taillights, reflectors, exhaust, roof fins, wheel arch liners. All lines were measured by hand, so there is no check sheet.
+- Three builds: the second one removed the dents in the bonnet, boot lid and bumpers and gave the car an even front lip; the third one made the two slots under the grille even.
+- No pipeline changes.
+
+**Tested**
+- Every check passes: 44 parts, 35,374 triangles of 36,000 (this car's own limit, for its four doors and round body), 7.14 studs wide (7.55 with mirrors), Meshy identifiers kept, no branding. Approved by the owner. The other cars were not checked (owner rule).
+
+**Problems**
+- Left for Phase 12: the doors' and the boot lid's trim brush the body while opening (fully open they touch nothing), and the small flaws in `Cars/Shinkaze/NOTES.md`. Not tested in Roblox.
+
+**Previews:** `Previews/2027-01-02_shinkaze/`. **Next:** upload as a new Street car.
+
 ## 2027-01-01 — Chishin X: battle pass car, season 1 (branch `cars`)
 **Done**
 - `Cars/Chishin_X/`: a new car for battle pass season 1 (build label Hyper) that replaces nothing. Closed black roof, two doors with mirrors; the engine hatch opens, hinged at the roof end, with the engine under it. The big rear wing stands on the body. One shop colour, no stripes. Branding is gone, the plate is blank.
