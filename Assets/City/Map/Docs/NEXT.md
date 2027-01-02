@@ -1,19 +1,39 @@
-# NEXT: Beach: an edge in the sea for cars, then save and publish. About 20 minutes, all in the background
+# NEXT: Real sand for Yuhi Beach. About 75 minutes, in the background
 
-Written by the owner's map Claude, 2 Jan 2027, 04:00 (Karachi). Very good work; finding the tyre script's soft sand was important, and all your corrections stay. Answers to your three points:
-1. **Floating cars:** an invisible edge where the sea is 2 deep (`FinishBeach.luau`). No game code.
-2. **Slow loose sand:** the owner decides. Leave it for now.
-3. **`Coast_Leaf_Rough`:** `Matt_75` stays.
+Written by the owner's map Claude, 2 Jan 2027, 13:30 (Karachi). The sea edge with the group `CarDoor` is better than my version; it stays.
+**If the place hasn't been saved by hand since the beach was built: ask the owner's friend to do that first.**
 
-Rules as in `NEXT_BEACH_1.md` and `CLAUDE.md` (Map v2): the PC stays free, nothing waits for Studio in front. Backup `<date>_SeaEdge_before.rbxm` (`City.Beach`).
+**The owner's wish:** no flat sand any more. Grain by grain, wind ripples, pressed and loose patches, shells, a driving path of compacted sand with overlapping tracks. **"Absolutely no straight texture boundaries or artificial road-like strips."** No repeating pattern, no plastic look, no blown-up bumps.
+**Target:** `Assets/Previews/2027-01-02_sand-plan/01` (driver's view) and `02` (close to the ground), rendered in Blender with these very pictures, heights and places.
+
+## The brief's keywords
+| Keywords | Here |
+|---|---|
+| Multi-scale PBR, albedo, varied grains, mineral colours, micro bumps, roughness | Three pictures of about 330,000 grains each, every grain with its own size, colour and height; normal and roughness made from it |
+| Ripples, ridges, depressions, erosion, scattered grains | In the loose sand; mounds of up to about a stud as real ground |
+| Pebbles, shells, organic debris | `BeachSand`: real small models near the camera |
+| Compacted path, multi-material blending, no boundaries | The path is **ground**, not a part: its own material, 36 to 92 wide with a ragged edge; Roblox blends it. The old `FirmSand` parts only carry the wheels, invisible |
+| Tread, overlapping tracks, disturbed edges | 248 old ruts with relief and soft ends, new print behind every car, sand from the wheels |
+| Repetition | Pattern `Organic`, three materials in patches |
+| Ambient occlusion, micro shadows, grazing light | Painted into the colour and carried by the normal picture |
+| **Not possible in Roblox** | Parallax occlusion, real displacement by a picture, light scattering in sand. Only in the preview |
+
+**The ten points:** 1 instancing (shells), 2 PBR materials, 3 weathering (ruts), 4 ambient occlusion (hollows between grains), 7 light in the sand (colour only) can change; say how. The others: "unchanged".
+
+## Rules
+Only place 101347881120570, **STOP** if `PlaceId == 118121598057756`; branch `map-v2`, pull first; `src/` untouched; no Rojo with `map-v2`; not at the same time as a car task; PC stays free (`CLAUDE.md`, Map v2). Backup `<date>_Sand_before.rbxm` (`City.Beach`, `BeachKit`, `MapV2Client`). `UNDO = true` in `SandBeach` takes everything back.
 
 ## Steps
-1. `FinishBeach.luau` in edit mode. Say its whole line; the sea should be about 1.5 to 2.6 deep along the edge.
-2. Drive into the sea in both bays and beside the middle rock at 35, 80 and 150, straight and slanting: does the car stop with its wheels on the ground, and get out with S by itself? Does it ever jump over? Then `TOP` 1.2 -> 3. Can a person swim out and come back?
-3. **Grey boxes instead of pines and grass:** look for the reason without a picture. In a playtest beside a pine and a tuft: does `ContentProvider:GetAssetFetchStatus` give `Success` for the `MeshId` and each picture of `Needles`, `Trunk`, `Card`, `Grass`? Are the ids those of **images, not of decals** (you found that trap with the leaves)? Does `workspace.MountainTrees` hold near trees of `Coast_Pine_V1` to `_V3` there, with their store filled (`Ready`)? Fix what you find.
-4. Boulder at (-1815, 4448): free of the way now?
+1. **Check the three base materials before anything else:** `Glacier`, `CrackedLava`, `Ice`. (a) Count on the whole map: terrain and parts that use them already (in our scripts: none). (b) What do the cars' `Tires` do on them? They must not count as soft or slippery. If one fails either way: take another that nothing uses, and change it in `SandBeach` (`KINDS`, `OURS`), `BeachSand` (`SHARE`) and `BeachLife` (`SAND`).
+2. Upload from branch `props`, `Assets/Props/Coast_Kit/Sand`: 18 `.png`, 4 `.fbx`. **Image ids, not decal ids.** `Sand_Rut_Rough` is a plain grey square again: if the review blocks it, take `Matt_85`.
+3. Data: `beach_5.json`, `beach_6.json` as `Beach5`, `Beach6` in `MapV2Data`.
+4. `SandBeach` with `TRIAL = true`. Do all three show the sand's own picture? Does `CrackedLava` glow or `Ice` shine through? Is a grain small beside a car's tyre (else `StudsPerTile`)? That can be read from a screenshot of the view if it works in the background; otherwise go on and note it as open. Take the patches away.
+5. `TRIAL = false`. Say its whole line. "Above the wheels' surface" should be below about 0.2; else lay the ground there lower, not the parts higher. "Cells of other ground replaced" should be near 0.
+6. Scripts: new `BeachSand`, new version of `BeachLife` (keep your changes of the waves).
+7. Drive at 60 and 150, on the path, across into the loose sand and through the wet sand: same speed as on the path? No jolt at the edge of the invisible parts? Tracks on all three kinds, above the old ruts? Count the pieces of `BeachSand` (64 at most) and its script time.
+8. Order for later: `BuildBeach`, `FinishBeach`, `SandBeach`.
 
-**The ten points:** only 2 (materials of pines and grass) can change; the others "unchanged".
+**Change you should know:** loose sand no longer slows cars, because it isn't Roblox's `Sand` any more. The owner can still decide otherwise.
 
 ## Finish
-The owner's friend **saves by hand, publishes only CarGame_MapV2 and closes all old servers.** `TestSave` as before. Then the owner looks at the beach, the mountain trees and the leaves on his laptop and the iPad. Log, one line in `MAP_WORKFLOW.md`, commit, push.
+The owner's friend **saves by hand, publishes only CarGame_MapV2, closes all old servers.** Then the owner looks at it on the laptop and the iPad. Fps and comparison pictures: "open: needs Studio in front". Log with both tables, one line in `MAP_WORKFLOW.md`, commit, push.

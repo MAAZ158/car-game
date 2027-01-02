@@ -218,10 +218,11 @@ local function wave(k, q, dt)
 end
 
 -- Tyre tracks and footprints: laid behind every car and person near the camera, gone after a while or with the next wave
+local fine = kit:GetAttribute("Fine") -- the new print has its pushed-up edges in the picture
 local MARKS = if touch then 110 else 260
 local marks, nextMark = {}, 1
 for i = 1, MARKS do
-	local p, d = piece("Wave_Sheet_A", "Sand_Track", WATER, 1)
+	local p, d = piece(if fine then "Rut_Sheet" else "Wave_Sheet_A", "Sand_Track", WATER, 1)
 	local foot = Instance.new("Decal")
 	foot.Texture, foot.Transparency, foot.Parent = kit:GetAttribute("Sand_Foot"), 1, p
 	marks[i] = { p, d, foot, 0, nil, 0 }
@@ -238,9 +239,10 @@ local function inland(at) -- how far from the water, and which piece of shore
 	end
 	return k and -((at - k.mid):Dot(k.n)), k
 end
+local SAND = { [Enum.Material.Sand] = true, [Enum.Material.Glacier] = true, [Enum.Material.CrackedLava] = true, [Enum.Material.Ice] = true } -- the last three are the beach's own sand (SandBeach)
 local function mark(at, look, wide, long, foot)
 	local hit = workspace:Raycast(at + up * 3, up * -9, ground)
-	if not hit or hit.Instance == workspace.Terrain and hit.Material ~= Enum.Material.Sand or hit.Normal.Y < 0.8 then
+	if not hit or hit.Instance == workspace.Terrain and not SAND[hit.Material] or hit.Normal.Y < 0.8 then
 		return
 	end
 	local m = marks[nextMark]
@@ -251,7 +253,7 @@ local function mark(at, look, wide, long, foot)
 	end
 	right = right.Unit
 	level(m[1], V3(wide, 0.05, long))
-	move(m[1], CFrame.fromMatrix(hit.Position + hit.Normal * 0.05, right, hit.Normal, right:Cross(hit.Normal)))
+	move(m[1], CFrame.fromMatrix(hit.Position + hit.Normal * (if fine then 0.22 else 0.05), right, hit.Normal, right:Cross(hit.Normal)))
 	local d, k = inland(hit.Position)
 	m[8] = nil
 	m[4], m[5], m[6], m[7] = clock, if d and d < 34 then k else nil, d or 99, foot
@@ -288,8 +290,8 @@ local function follow(m, foot, eye)
 			mark(p + side * q[2] * q[3], dir, 0.9, 1.7, true)
 			q[2] = -q[2]
 		else
-			mark(p + side * q[3], dir, 1.7, step + 0.5)
-			mark(p - side * q[3], dir, 1.7, step + 0.5)
+			mark(p + side * q[3], dir, if fine then 2.6 else 1.7, step + 0.5)
+			mark(p - side * q[3], dir, if fine then 2.6 else 1.7, step + 0.5)
 		end
 	end
 	q[1] = q[1] + (at - q[1]) * (math.min(long // step, 8) * step / long)
