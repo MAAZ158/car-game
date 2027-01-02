@@ -1,6 +1,6 @@
 --!nocheck
 -- Shinbaya at night, on this screen only. (1) Rooms, shops and signs of the new fronts glow at night and are dim by day; they come on one after another at dusk. (2) A few lights travel
--- with the player and stand before the nearest shopfronts, so that warm light falls on pavement and cars; nothing is made while driving. (3) The air of the district: darker between the
+-- with the player and stand in the nearest shopfronts, so that warm light falls on pavement and cars; nothing is made while driving. (3) The air of the district: darker between the
 -- lights, less colour over everything, a little haze in the distance. The game's own look (day, night, rain, the player's setting) stays the base, here it is only changed a little.
 -- Goes into ReplicatedStorage.MapV2Client as a Script with RunContext = Client. Attributes, also while playing: On, Lights, Mood (0 to 1).
 local CS, Run, RS, Lighting = game:GetService("CollectionService"), game:GetService("RunService"), game:GetService("ReplicatedStorage"), game:GetService("Lighting")
@@ -15,9 +15,9 @@ local POOL, REACH, RATE = if touch then 6 else 12, 190, 0.3
 local X0, Z0, X1, Z1, FADE = 600, -350, 2800, 2250, 300 -- the district
 -- 1. glow
 local night = workspace:GetAttribute("IsNight") == true
-local lit, queue = {}, {}
+local lit, queue, pace = {}, {}, 0 -- pace: how many change in a second, so that DUSK holds with few and with many
 local function goal()
-	return if night then RS:GetAttribute("TokyoNight") or 1.1 else DAY
+	return if night then RS:GetAttribute("TokyoNight") or 0.9 else DAY
 end
 local function set(p)
 	local s = p:FindFirstChildOfClass("SurfaceAppearance")
@@ -44,13 +44,14 @@ workspace:GetAttributeChangedSignal("IsNight"):Connect(function()
 	for p in lit do
 		table.insert(queue, p)
 	end
+	pace = math.max(#queue, 200) / DUSK
 	for i = #queue, 2, -1 do -- any order
 		local k = math.random(i)
 		queue[i], queue[k] = queue[k], queue[i]
 	end
 end)
 local due = 0
--- 2. lights before the shops
+-- 2. lights in the shops
 local shops, holder = {}, Instance.new("Folder")
 local function shop(m)
 	local at = m:GetAttribute("Shop")
@@ -135,7 +136,7 @@ grade.Name, grade.Enabled, grade.Parent = "TokyoGrade", false, Lighting
 local now, was, clock = 0, false, 0
 Run:BindToRenderStep("TokyoNight", Enum.RenderPriority.Camera.Value + 6, function(dt)
 	if #queue > 0 then
-		due = math.min(due + dt * math.max(#queue, 200) / DUSK, PER_FRAME)
+		due = math.min(due + dt * pace, PER_FRAME)
 		while due >= 1 and #queue > 0 do
 			due -= 1
 			local p = table.remove(queue)

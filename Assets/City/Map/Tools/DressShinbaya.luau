@@ -12,6 +12,13 @@ local KINDS = { -- look, number of versions, details visible to (studs), depth o
 	Shin_SlimShops = { "Slim", 6, 450, 19 }, Shin_NeonShops = { "Shops", 5, 500, 23 }, Shin_NeonCorner = { "Corner", 4, 550, 22 }, Shin_Hotel = { "Hotel", 3, 600, 23 },
 	Shin_Office = { "Office", 3, 700, 28 }, Shin_NeonTower_V1 = { "Tower", 3, 900, 32 }, Shin_NeonTower_V2 = { "Tower", 3, 900, 32 }, Shin_GlassTower = { "High", 2, 1100, 40 },
 }
+-- Places (x, z of the building) where not every look fits: an awning or sign would hang lower than 9 over a lane, or reach into the train's way. Only these looks there; "T": without the far signs
+local ONLY = {
+	["2559,1740"] = { "Corner", 3 }, ["2875,2358"] = { "Office", 3 }, ["2476,410"] = { "TowerT", 1, 2 }, ["2641,917"] = { "ShopsT", 2, 4, 5 }, ["2517,1903"] = { "Hotel", 1 },
+	["860,197"] = { "Tower", 1, 3 }, ["2438,1755"] = { "OfficeT", 2, 3 }, ["2693,1241"] = { "ShopsT", 2, 4, 5 }, ["2671,1560"] = { "ShopsT", 2, 4, 5 }, ["1259,2481"] = { "Slim", 1, 2, 4, 5, 6 },
+	["1571,370"] = { "Tower", 1, 2 }, ["2772,1422"] = { "TowerT", 1, 2 }, ["2599,1398"] = { "TowerT", 1, 2 }, ["1222,2477"] = { "Hotel", 2, 3 }, ["2995,2390"] = { "Hotel", 3 },
+	["2619,-14"] = { "HighT", 1 }, ["2580,1337"] = { "OfficeT", 2, 3 }, ["2483,569"] = { "TowerT", 1, 2 }, ["2645,1516"] = { "TowerT", 1, 2 }, ["2745,1378"] = { "ShopsT", 2, 4, 5 },
+}
 local city = CS:GetTagged("MapV2Shinbaya")[1]
 assert(city, "DressShinbaya: no Shinbaya")
 local old = store:FindFirstChild("ShinbayaOld")
@@ -36,6 +43,7 @@ if UNDO then
 		end
 		m:SetAttribute("Dressed", nil)
 		m:SetAttribute("Shop", nil)
+		CS:RemoveTag(m, "TokyoShop")
 		box:Destroy()
 		back += 1
 	end
@@ -71,10 +79,14 @@ for i, m in list do
 	local kind = KINDS[m.Name]
 	local cf = m:GetPivot()
 	local at = cf.Position
+	local only = ONLY[("%d,%d"):format(math.round(at.X), math.round(at.Z))]
 	local best, far = 1, -1
 	local first = (math.floor(at.X) * 31 + math.floor(at.Z) * 17) % kind[2]
 	for k = 0, kind[2] - 1 do
 		local v = (first + k) % kind[2] + 1
+		if only and not table.find(only, v) then
+			continue
+		end
 		local near = math.huge
 		for _, p in used[kind[1] .. v] or {} do
 			near = math.min(near, (p - at).Magnitude)
@@ -84,7 +96,7 @@ for i, m in list do
 			best, far = v, near
 		end
 	end
-	local look = kind[1] .. "_V" .. best
+	local look = (if only then only[1] else kind[1]) .. "_V" .. best
 	used[kind[1] .. best] = used[kind[1] .. best] or {}
 	table.insert(used[kind[1] .. best], at)
 	local src = assert(kit:FindFirstChild(look), look)
@@ -119,7 +131,7 @@ for i, m in list do
 	end
 	m.WorldPivot = cf
 	m:SetAttribute("Dressed", look)
-	m:SetAttribute("Shop", (cf * CFrame.new(0, 9, -kind[4] - 3)).Position) -- where the light of the shopfront falls on the pavement
+	m:SetAttribute("Shop", (cf * CFrame.new(0, 9, -kind[4] + 1.5)).Position) -- the light of the shopfront: just behind the glass, so it falls on the pavement and isn't a white spot in the shop's own window
 	CS:AddTag(m, "TokyoShop")
 	count[look] = (count[look] or 0) + 1
 	if i % 40 == 0 then

@@ -4,12 +4,12 @@
 -- Every building is 3 parts: Walls (box, collides, throws the shadow), Details (pipes, AC units, rails, sign boxes: only to look at), Lit (rooms, shops, signs: one picture that glows).
 -- Places and sizes come from the table below, not from the import: the meshes of one file lie on top of each other.
 assert(game.PlaceId == 101347881120570, "ImportTokyoKit: wrong place, only CarGame_MapV2 (101347881120570)")
-local MODELS = { Slim = 0, Shops = 0, Corner = 0, Hotel = 0, Office = 0, Tower = 0, High = 0 } -- Tokyo_<name>.fbx
+local MODELS = { Slim = 97247528348965, Shops = 119136299031634, Corner = 119619799555736, Hotel = 71739078683080, Office = 130085287628826, Tower = 72410439002688, High = 75783748308103, Track = 123105143738825 } -- Tokyo_<name>.fbx; Track: made by trim_tokyo.py
 local PICTURES = { -- .png; ids of the images, not of the decals
-	Tokyo_Wall = 0, Tokyo_Wall_Normal = 0, Tokyo_Wall_Rough = 0,
-	Tokyo_Lit_A = 0, Tokyo_Lit_A_Glow = 0, Tokyo_Lit_B = 0, Tokyo_Lit_B_Glow = 0, Tokyo_Lit_Rough = 0,
+	Tokyo_Wall = 101824895357708, Tokyo_Wall_Normal = 115035261199201, Tokyo_Wall_Rough = 100679894507049,
+	Tokyo_Lit_A = 140344601901475, Tokyo_Lit_A_Glow = 82563710769669, Tokyo_Lit_B = 132201099492710, Tokyo_Lit_B_Glow = 111505940403436, Tokyo_Lit_Rough = 105842679848394,
 }
-local NIGHT = 1.1 -- [TUNE] EmissiveStrength at night; above about 2 the signs turn white
+local NIGHT = 0.9 -- [TUNE] EmissiveStrength at night; above about 2 the signs turn white
 local TABLE = { -- size x, y, z, middle x, y, z in studs; foot at 0, front -Z
 	Slim_V1_Walls = { 26, 72, 38, -0, 36, 0 },
 	Slim_V1_Details = { 28.893, 87.714, 44.636, -0, 44.214, -1.354 },
@@ -89,6 +89,23 @@ local TABLE = { -- size x, y, z, middle x, y, z in studs; foot at 0, front -Z
 	High_V2_Walls = { 80, 380, 80, -0, 190, 0 },
 	High_V2_Details = { 86.786, 393.929, 93.036, -0, 197.321, -4.554 },
 	High_V2_Lit = { 81.514, 374.464, 91.036, -0, 187.589, -5.411 },
+	-- beside the railway: the same looks without the signs that stick out more than 3.6 (the train would drive through them); walls are those of the look itself
+	ShopsT_V2_Details = { 37.411, 115.714, 51.357, -0.259, 58.214, -0.714 },
+	ShopsT_V2_Lit = { 32.429, 94.464, 45.971, -0, 47.589, -0.771 },
+	ShopsT_V4_Details = { 36.893, 115.714, 49.411, -0, 58.214, 0.259 },
+	ShopsT_V4_Lit = { 32.429, 95.071, 45.971, -0, 47.893, -0.771 },
+	ShopsT_V5_Details = { 37.411, 115.714, 51.357, -0.259, 58.214, -0.714 },
+	ShopsT_V5_Lit = { 33.643, 95.857, 45.971, -0, 48.286, -0.771 },
+	OfficeT_V2_Details = { 64.107, 205.714, 61.357, -1.339, 103.214, -0.714 },
+	OfficeT_V2_Lit = { 61.514, 185.857, 56.864, -0, 93.286, -0.325 },
+	OfficeT_V3_Details = { 66.786, 205.714, 61.357, -0, 103.214, -0.714 },
+	OfficeT_V3_Lit = { 61.514, 184.464, 56.864, -0, 92.589, -0.325 },
+	TowerT_V1_Details = { 68.393, 295.714, 66.964, 1.196, 148.214, 0.482 },
+	TowerT_V1_Lit = { 65.514, 274.464, 64.864, -0, 137.589, -0.325 },
+	TowerT_V2_Details = { 70.786, 295.714, 66.679, -0, 148.214, 0.625 },
+	TowerT_V2_Lit = { 65.514, 275.857, 64.864, -0, 138.286, -0.325 },
+	HighT_V1_Details = { 86.786, 395.714, 85.357, -0, 198.214, -0.714 },
+	HighT_V1_Lit = { 81.514, 375.857, 80.864, -0, 188.286, -0.325 },
 }
 for _, list in { MODELS, PICTURES } do
 	for name, id in list do
@@ -149,6 +166,12 @@ for kind, id in MODELS do
 		p.CanCollide, p.CanQuery, p.CastShadow = what == "Walls", what == "Walls", what == "Walls"
 		p.Parent = m
 		made += 1
+	end
+end
+for _, m in kit:GetChildren() do
+	local kind, v = m.Name:match("^(%a+)T_(V%d)$")
+	if kind then
+		kit[kind .. "_" .. v].Walls:Clone().Parent = m
 	end
 end
 local need = 0

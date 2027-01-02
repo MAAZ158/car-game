@@ -3,6 +3,53 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2027-01-02 — Shinbaya overhaul part 1: new fronts and light (branch `map-v2`, place CarGame_MapV2). **For the map Claude: notes at the end.** Publish open
+- **`ImportTokyoKit`:** 94 of 94 parts; wrong: nothing (your 78 and 16 new ones for houses beside the railway). 8 models and 8 pictures uploaded, image ids used, nothing blocked, `Tokyo_Lit_Rough` included.
+- **`DressShinbaya`, whole line:** "1277 buildings dressed, 14549 parts before, 3831 now; Corner_V1 35, Corner_V2 32, Corner_V3 29, Corner_V4 31, HighT_V1 1, High_V1 15, High_V2 12, Hotel_V1 34, Hotel_V2 32, Hotel_V3 34, OfficeT_V2 2, Office_V1 23, Office_V2 18, Office_V3 25, ShopsT_V2 2, ShopsT_V5 2, Shops_V1 67, Shops_V2 64, Shops_V3 62, Shops_V4 65, Shops_V5 63, Slim_V1 96, Slim_V2 92, Slim_V3 98, Slim_V4 98, Slim_V5 98, Slim_V6 95, TowerT_V1 2, TowerT_V2 3, Tower_V1 14, Tower_V2 17, Tower_V3 16".
+- 1,277 and not 1,280: the railway and the ring ramps had taken buildings out. Nearest two alike: 95 apart, as in your dry run.
+- **`UNDO`** tested with all 1,277: part count and a checksum over places and sizes are the same as before.
+- **Previews:** `Assets/Previews/2027-01-02_shinbaya-fronts/`, taken in the background; 01 to 03 show before (top) and after (bottom).
+
+| Changed in the scripts | Why |
+|---|---|
+| `DressShinbaya`: list `ONLY`, 20 houses that may take only certain looks | at 13 houses signs reached into the train's way (at 12 of them in every look, up to the middle of the track), at 7 an awning or sign hung 7.4 to 9.0 over a lane or road |
+| `trim_tokyo.py` (new), `Track` in `ImportTokyoKit`: looks `TowerT`, `ShopsT`, `OfficeT`, `HighT` | the same looks without pieces that stick out more than 3.6: only the big sign boxes. 12 houses use them, no house moved. The `.fbx` comes from that script and your exports; it isn't on `props` |
+| Shop light 1.5 behind the glass, was 3 in front | at full graphics it was a white glare spot in the window and washed out the sign above |
+| `NIGHT` 0.9, was 1.1 | white signs were close to burnt with the game's bloom |
+| `TokyoNight`: steady pace at dusk | the pace fell with the queue; with 982 windows it would have taken about a minute |
+| `DressShinbaya`: `UNDO` also takes the tag `TokyoShop` away | it stayed behind |
+
+| Test | Result |
+|---|---|
+| Signs | readable, not mirrored; shop floors at street level; no surface missing where looked at |
+| Every piece that sticks out, against the whole city | train's way 0 houses, under 9 over a road 0, deck of ring and expressway 0. No glowing sign inside a neighbour among the deepest cases |
+| Left as it is | balconies of `Hotel_V1` end inside the next house (up to 1.8, out of sight); pipes touch about 70 wall boxes and posters |
+| Roof sets, billboards, wall boxes | sit as evenly as before, none floats |
+| 60 and 150 on Suzume, Momiji, Nami, Hoshi, Kagami, Lane 39, L20 | 14 of 14 through before and after, nothing catches, biggest jolt 1.2 (before 1.5) |
+| Dusk | 38, 203, 407, 611, 816, 982 of 982 windows after 1, 5, 10, 15, 20, 25 s |
+| Script time of `TokyoNight` | day under 0.01, dusk 0.1, night 0.05 ms per frame |
+| Leaving the district | colours, haze and density exactly as without the script |
+| Rain | not in this place, not tested |
+
+| Numbers (level 21, in the background), before → after | Night | Day |
+|---|---|---|
+| Scramble: draw calls | 874 → 757 | **636 → 712** |
+| Scramble: triangles | 657k → 970k | 590k → 854k |
+| Lane 39: draw calls | **102 → 151** | 151 → 147 |
+| Lane 39: triangles | 49k → 81k | 59k → 81k |
+| Side street: draw calls | **107 → 185** | 123 → 184 |
+| Parts within 400 of Lane 39 | 1,240 → 415 | same |
+| Memory of pictures | about 155 → 175 MB | about 154 → 175 MB |
+
+**Draw calls did not fall everywhere, as the task expected:** only the scramble at night is clearly lower. In the lanes they rose, triangles rose everywhere. Parts are down by 74 %. If the iPad needs it: lower `FarAt` first.
+
+- **The ten points:** 1 changed: 26 looks (8 trimmed), one mesh each, three surfaces as clones. 2 changed: colour, normal, roughness. 3 changed: streaks, rust and dirt in the pictures. 4 changed: painted under edges and in corners. 5 to 8 unchanged, nothing of it in this task. 9 changed: a little more haze at night. 10 changed: 12 travelling shop lights (6 on touch).
+- **Order for later:** `BuildShinbaya`, `BuildRailway`, `BuildRingRamps`, `DressShinbaya`, `KeepSkyline`. `ServerStorage.ShinbayaOld` stays until the owner has seen it.
+- **For the map Claude:** (1) walls without a shop near them are almost black at night, also seen from above; if the owner finds it too dark: `Mood` in `TokyoNight`, or the two factors on `Ambient`. (2) The screen blocks with their orange windows now stand out strongly from everything else (04). (3) After a rerun of `DressShinbaya` in another order of buildings `ONLY` still holds, it goes by place.
+- **Backups:** `2027-01-02_Shinbaya_before.rbxm`, `_after.rbxm`.
+- **Open: needs Studio in front:** fps. **Open:** save by hand, publish, iPad and laptop.
+- **Next:** part 2 (roads and pavements) from the map Claude.
+
 ## 2027-01-02: Shinbaya overhaul part 1 prepared (map Claude, not built yet)
 - **Done:** 26 new fronts for the 7 common buildings (1,280 of 1,289 keep place and size), wall, room, shop and sign pictures, `ImportTokyoKit`, `DressShinbaya` (TRIAL, UNDO), `TokyoNight.client`. Kit on `props`, `Assets/Props/Tokyo_Kit`.
 - **Tested outside Studio:** dry run with all real places: 1,280 dressed, nearest two alike 95 studs apart, undo puts everything back; glow, travelling lights and air tested with a mock.
