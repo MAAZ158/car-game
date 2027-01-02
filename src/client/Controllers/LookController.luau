@@ -89,7 +89,7 @@ local function rainLook(look: any, night: boolean): any
 			lighting.Ambient, lighting.OutdoorAmbient = grey(l.Ambient, rgb(84, 91, 101), 0.8), grey(l.OutdoorAmbient, rgb(124, 131, 141), 0.8)
 		end
 		local grade = { Saturation = g.Saturation - (if night then 0.06 else 0.16), Contrast = g.Contrast + 0.02, TintColor = grey(g.TintColor, rgb(238, 244, 252), 0.7) }
-		local air = if night then rgb(118, 126, 144) else rgb(168, 177, 187) -- night: the grey of lit wet air, the wet road mirrors it (Target_Rain.jpg)
+		local air = if night then rgb(76, 83, 98) else rgb(168, 177, 187) -- night: the grey of lit wet air, darker again now that the road has its own brightness
 		local function atmosphere(density: number, haze: number)
 			return { Density = density, Color = grey(a.Color, air, 0.9), Decay = grey(a.Decay, air:Lerp(Color3.new(), 0.15), 0.9), Haze = haze, Glare = 0 }
 		end

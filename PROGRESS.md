@@ -27,6 +27,14 @@
 > - Cause: the hit car's own screen reacts to a *predicted* rammer 0.05–0.3 s early, so the real cars stop 4–13 studs apart. The server's reach is at most 8, so it never sees contact.
 > - Fix options and a recommendation are in that entry. The owner chose option 1 (built, entry below).
 
+## 2027-01-02 — Reflections and wet road rebuilt (branch `rain`, driving Claude). Compiled and drawn as a preview, not run in Studio
+- **Owner:** "Reflection look weird" (hard white bars on a pitch black road). New standard for all effects: `Assets/Look/VFX_STANDARD.md`.
+- **Bars:** plain beams, wider towards the viewer. Now a soft picture with ripples (`Rain_Shine`), the same width for the eye at any distance, brightest at the mirror point, plus a wide faint glow; neon signs are reflected too, white lamps in a warm tone. Preview: `Rain/Target_Shine.jpg`.
+- **Black road:** the wet picture was dark and Roblox multiplies it by the road colour (about 62). New light pictures `Road_Wet`, `Pave_Wet`, `Road_Gloss`.
+- **Stall at each wet step:** one step only (`WetAsphalt`, `WetPavement`), pictures loaded at the start.
+- Night rain air darker again. Spawn circle 2.5 -> 0.8 studs wide and lower: it was a broad blue band close by.
+- **Open:** 4 uploads on the owner's yes, then `driving-25`.
+
 ## 2027-01-02 — [task driving-24] Rain tested in Studio on the owner's laptop (branch `rain`). Not published, nothing uploaded
 Picture ids only in the local LookAssets (not committed). Wet roads made with `tools/MakeWetRoads.luau` in Edit mode.
 Pictures (Play, next to `Target_Rain.jpg`): `Assets/Previews/2027-01-02_rain/`.

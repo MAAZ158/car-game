@@ -37,3 +37,6 @@ The owner's other Claude follows this work on GitHub, so every step must be visi
 - Place edits are allowed only in CarGame_MapV2 (place id 101347881120570), for map stages the owner approved (M1 approved 2026-12-17); never in the live place 118121598057756.
 - `Assets/City/Map/Tools/*.py` is run by Claude in chat to regenerate data, never on this PC.
 - The map Claude pushes data and tasks to `map-v2` directly. The current task is `Assets/City/Map/Docs/NEXT.md`. The three terrain PNGs in `Assets/City/Map/Data/` are committed (exception in `.gitignore`); other map binaries stay out.
+
+## Visual effects
+Every effect follows `Assets/Look/VFX_STANDARD.md` (owner, 2027-01-02).

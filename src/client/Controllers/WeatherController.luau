@@ -4,9 +4,11 @@
 --   rain     3 x 3 fields round the camera, each only where nothing is overhead: so it is dry in a tunnel and you still see
 --            the rain outside; single drops close by; far curtains. One strength for everybody (server time), with gusts
 --   road     all asphalt and pavement gets a wet material at once: MaterialService override with the MaterialVariants that
---            tools/MakeWetRoads.luau made. Three steps up to puddles
+--            tools/MakeWetRoads.luau made. One step only, in the haze at the start: every switch redraws all roads
 --   splash   splashes and ripples where a ray from above meets ground or roof
---   shine    streaks of light on the road, where a mirror would show each lamp (Roblox has no reflections of lamps)
+--   shine    street lamps and neon signs reflected in the road. Roblox has no such reflections, so each is drawn where a wet
+--            road shows it: under the lamp, towards you, as wide as the eye sees it at any distance (a streak that gets
+--            wider towards you looks like paint: owner, 2 Jan), broken up by the ripples, with a faint glow round it
 --   spray    behind the rear wheels on a wet road; mist just above the ground
 -- Low effects: thin rain and the wet road only. Below SLOW fps everything gets thinner by itself. Setting "Rain" off: nothing.
 local CollectionService = game:GetService("CollectionService")
@@ -30,11 +32,12 @@ local RAIN_IN, RAIN_OUT, WET_TIME, DRY_TIME = 14, 12, 28, 75
 local FIELD, FIELD_RATE, NEAR_RATE, FAR_RATE, FALL = 44, 85, 170, 16, 95 -- size of one of the 9 fields; falling speed
 local SLANT, GUST = 6, 5 -- degrees the rain leans with the wind, and how much that swings
 local SPLASHES, SPLASH_FROM, SPLASH_TO = 45, 7, 55 -- per second; distance from the camera
-local SHINES, SHINE_RANGE, SHINE_CLEAR, SHINE_LIGHT = 14, 260, 0, 0.3 -- streaks at once; transparency of the brightest; its light
+local LAMPS, SIGNS, SHINE_RANGE = 10, 8, 260 -- reflections at once: street lamps, neon signs
+local SHINE_ANGLE, SIGN_ANGLE, GLOW_WIDE = 0.07, 0.11, 4.2 -- width as the eye sees it (radians); the glow is so much wider
+local SHINE_STRONG, GLOW_STRONG, SHINE_LIGHT, SHINE_TILE = 0.8, 0.17, 1.15, 16 -- opacity; light; studs per repeat of the ripples
 local SPRAY_RATE, SPRAY_FROM, SPRAY_FULL, SPRAY_CARS, SPRAY_RANGE = 75, 25, 130, 6, 180
 local MIST_RATE, SLOW, SOUND = 3, 42, 0.45
-local WET = { { at = 0.12, name = "Wet1" }, { at = 0.45, name = "Wet2" }, { at = 0.8, name = "Wet3" } }
-local WET_NIGHT = 1 -- highest step at night
+local WET_FROM, WET_UNTIL = 0.2, 0.08 -- the road turns wet above the first, dry below the second
 local WET_MATERIALS = { Enum.Material.Asphalt, Enum.Material.Pavement }
 
 local amount, wet = 0, 0 -- how hard it rains, how wet the road is, 0..1
@@ -70,7 +73,7 @@ local function rainEmitter(parent: BasePart, texture: string, size: number, clea
 	e.Size = keys({ 0, size, size * 0.25 }, { 1, size, size * 0.25 })
 	e.Transparency = keys({ 0, 1 }, { 0.12, clear, 0.1 }, { 0.9, clear, 0.1 }, { 1, 1 })
 	e.Color = ColorSequence.new(rgb(214, 224, 236))
-	e.LightInfluence, e.LightEmission, e.Brightness = 0.9, 0.12, 1.5 -- dark at night, lit up near a lamp or headlight
+	e.LightInfluence, e.LightEmission, e.Brightness = 0.9, 0.12, 1.1 -- dark at night, lit up near a lamp or headlight
 	e.SpreadAngle = Vector2.new(1.5, 1.5)
 	e.Rate = 0
 	e.Parent = parent
@@ -142,26 +145,13 @@ local function updateRain(camera: Camera, lead: Vector3, low: boolean, now: numb
 end
 
 -- Wet road -------------------------------------------------------------------------------------------------------------
-local wetStep = 0
+local wetStep = 0 -- 0 dry, 1 wet
 local warned = false
-local function updateRoad()
-	local step = 0
-	for i, w in WET do
-		-- a step back only a little lower, or it would flicker between two
-		if wet > w.at - (if i <= wetStep then 0.06 else 0) then
-			step = i
-		end
-	end
-	if workspace:GetAttribute("IsNight") == true then
-		step = math.min(step, WET_NIGHT) -- the smooth steps mirror only the dark night sky: the road turns black
-	end
-	if step == wetStep then
-		return
-	end
-	wetStep = step
+local grains: { Part } = {}
+local function setRoad(on: boolean)
 	for _, material in WET_MATERIALS do
-		local name = if step > 0 then WET[step].name .. material.Name else ""
-		if name ~= "" and not MaterialService:GetMaterialVariant(material, name) then
+		local name = if on then "Wet" .. material.Name else ""
+		if on and not MaterialService:GetMaterialVariant(material, name) then
 			if not warned then
 				warned = true
 				warn("[WeatherController] no MaterialVariant", name, "- run tools/MakeWetRoads.luau in edit mode")
@@ -170,6 +160,42 @@ local function updateRoad()
 		end
 		MaterialService:SetBaseMaterialOverride(material, name)
 	end
+end
+local function updateRoad()
+	local step = if wet > WET_FROM then 1 elseif wet < WET_UNTIL then 0 else wetStep
+	if step ~= wetStep then
+		wetStep = step
+		setRoad(step == 1)
+	end
+end
+
+-- The wet pictures are loaded while the game starts, or the first shower would stall the screen
+local function loadRoad()
+	local list = {}
+	for _, material in WET_MATERIALS do
+		local v = MaterialService:GetMaterialVariant(material, "Wet" .. material.Name)
+		if v then
+			table.insert(list, v :: any)
+			for _, map in { "ColorMap", "NormalMap", "RoughnessMap" } do
+				local ok, id = pcall(function()
+					return (v :: any)[map]
+				end)
+				if ok and typeof(id) == "string" and id ~= "" then
+					table.insert(list, id)
+				end
+			end
+			-- a grain of it always near the camera keeps the pictures in memory
+			local grain = Instance.new("Part")
+			grain.Name, grain.Size, grain.Anchored = "WetSample", Vector3.one * 0.05, true
+			grain.CanCollide, grain.CanQuery, grain.CanTouch, grain.CastShadow = false, false, false, false
+			grain.Material, grain.MaterialVariant = material, v.Name
+			grain.Parent = workspace
+			table.insert(grains, grain)
+		end
+	end
+	task.spawn(function()
+		game:GetService("ContentProvider"):PreloadAsync(list)
+	end)
 end
 
 -- Splashes -------------------------------------------------------------------------------------------------------------
@@ -223,68 +249,93 @@ local function updateSplashes(camera: Camera, lead: Vector3, dt: number)
 end
 
 -- Light on the road ------------------------------------------------------------------------------------------------------
-type Shine = { a: Attachment, b: Attachment, beam: Beam, lamp: BasePart?, color: Color3, road: number, seen: boolean, level: number }
+type Shine = { a: Attachment, b: Attachment, core: Beam, glow: Beam, sign: boolean, lamp: BasePart?, color: Color3, road: number, seen: boolean,
+	level: number, leaving: boolean }
 local shines: { Shine } = {}
 local lamps: { BasePart } = {}
-local found: { { lamp: BasePart, d: number } } = {}
-local nearest: { [BasePart]: boolean } = {}
+local found: { { lamp: BasePart, d: number, sign: boolean } } = {}
 local lampAt, shineAt = 0, 0
+local WARM = rgb(255, 214, 160)
+
+local function shineBeam(parent: BasePart, a: Attachment, b: Attachment, texture: string, wrap: boolean): Beam
+	local beam = Instance.new("Beam")
+	beam.Attachment0, beam.Attachment1 = a, b
+	beam.Texture, beam.TextureSpeed = texture, 0
+	beam.TextureMode, beam.TextureLength = if wrap then Enum.TextureMode.Wrap else Enum.TextureMode.Stretch, if wrap then SHINE_TILE else 1
+	beam.FaceCamera, beam.Segments, beam.Brightness = true, 12, SHINE_LIGHT -- one segment would only read the (clear) ends
+	beam.LightEmission, beam.LightInfluence = 1, 0
+	beam.Enabled = false
+	beam.Parent = parent
+	return beam
+end
 
 local function buildShines()
 	local holder = box("RainShine", Vector3.one)
 	holder.CFrame = CFrame.identity
-	for i = 1, SHINES do
-		local a, b, beam = Instance.new("Attachment"), Instance.new("Attachment"), Instance.new("Beam")
+	for i = 1, LAMPS + SIGNS do
+		local a, b = Instance.new("Attachment"), Instance.new("Attachment")
 		a.Parent, b.Parent = holder, holder
-		beam.Attachment0, beam.Attachment1 = a, b
-		-- plain and faint: a soft picture shrinks to a puff or a dot along such a long, flat streak
-		beam.Texture, beam.TextureMode, beam.TextureLength, beam.TextureSpeed = "", Enum.TextureMode.Stretch, 1, 0
-		beam.FaceCamera, beam.Segments, beam.Brightness = true, 10, SHINE_LIGHT -- one segment would only read the transparency at both (clear) ends
-		beam.LightEmission, beam.LightInfluence = 1, 0
-		beam.Enabled = false
-		beam.Parent = holder
-		shines[i] = { a = a, b = b, beam = beam, color = Color3.new(1, 1, 1), road = 0, seen = false, level = 0 }
+		local own = LookAssets.RainShine ~= ""
+		shines[i] = { a = a, b = b, core = shineBeam(holder, a, b, if own then LookAssets.RainShine else LookAssets.LightShaft, own),
+			glow = shineBeam(holder, a, b, LookAssets.LightShaft, false), sign = i > LAMPS,
+			color = WARM, road = 0, seen = false, level = 0, leaving = false }
 	end
 end
 
--- Goes through the street lamps in small portions and keeps the nearest
+-- The colour it throws on the road: clear, never a harsh white
+local function shineColor(lamp: BasePart): Color3
+	local light = lamp:FindFirstChildWhichIsA("Light")
+	local neon = lamp:GetAttribute("NeonColor")
+	local c: Color3 = if typeof(neon) == "Color3" then neon elseif light then light.Color else lamp.Color
+	local h, sat = c:ToHSV()
+	return if sat < 0.2 then WARM else Color3.fromHSV(h, math.min(1, sat * 1.15), 1)
+end
+
+-- Goes through the lamps and signs in small portions and keeps the nearest of each kind
 local function findLamps(eye: Vector3)
-	for _ = 1, 60 do
+	for _ = 1, 80 do
 		lampAt += 1
-		local lamp = lamps[lampAt]
 		if lampAt > #lamps then
 			table.sort(found, function(x, y)
 				return x.d < y.d
 			end)
-			nearest = {}
-			for i = 1, math.min(SHINES, #found) do
-				nearest[found[i].lamp] = true
-			end
-			for _, s in shines do
-				if s.lamp and nearest[s.lamp] then
-					nearest[s.lamp] = nil -- keeps its streak
-				elseif s.lamp and s.level < 0.02 then
-					s.lamp = nil
-				elseif s.lamp then
-					s.seen = false -- fades out first
+			local wantedNow: { [BasePart]: boolean } = {}
+			local left = { [false] = LAMPS, [true] = SIGNS }
+			for _, f in found do
+				if left[f.sign] > 0 then
+					left[f.sign] -= 1
+					wantedNow[f.lamp] = f.sign
 				end
 			end
 			for _, s in shines do
-				local lampNew = next(nearest)
-				if not s.lamp and lampNew then
-					local light = lampNew:FindFirstChildWhichIsA("Light", true)
-					s.lamp, s.seen, s.level = lampNew, false, 0
-					s.color = if light then light.Color else lampNew:GetAttribute("NeonColor") or lampNew.Color
-					nearest[lampNew] = nil
+				if s.lamp then
+					s.leaving = wantedNow[s.lamp] == nil -- fades out first
+					wantedNow[s.lamp] = nil
 				end
 			end
-			lamps, lampAt, found = CollectionService:GetTagged("StreetLight") :: any, 0, {}
+			for lamp, sign in wantedNow do
+				for _, s in shines do
+					if s.sign == sign and (not s.lamp or (s.leaving and s.level < 0.02)) then
+						s.lamp, s.seen, s.level, s.leaving, s.color = lamp, false, 0, false, shineColor(lamp)
+						break
+					end
+				end
+			end
+			table.clear(lamps)
+			for _, tag in { "StreetLight", "NeonSign" } do
+				for _, lamp in CollectionService:GetTagged(tag) do
+					table.insert(lamps, lamp :: any)
+				end
+			end
+			lampAt, found = 0, {}
 			return
 		end
-		if lamp:IsA("BasePart") and lamp.Parent and math.max(lamp.Size.X, lamp.Size.Z) < 30 and lamp:FindFirstChildWhichIsA("Light") then
+		local lamp = lamps[lampAt]
+		if lamp:IsA("BasePart") and lamp.Parent and math.max(lamp.Size.X, lamp.Size.Z) < 45 then
+			local sign = lamp:FindFirstChildWhichIsA("Light") == nil
 			local d = (lamp.Position - eye).Magnitude
-			if d < SHINE_RANGE then
-				table.insert(found, { lamp = lamp, d = d })
+			if d < SHINE_RANGE and (not sign or typeof(lamp:GetAttribute("NeonColor")) == "Color3") then
+				table.insert(found, { lamp = lamp, d = d, sign = sign })
 			end
 		end
 	end
@@ -295,16 +346,16 @@ local function updateShines(camera: Camera, on: boolean, dt: number, now: number
 	if on then
 		findLamps(eye)
 	end
-	shineAt = shineAt % SHINES + 1
+	shineAt = shineAt % #shines + 1
 	for i, s in shines do
 		local lamp = s.lamp
 		if not lamp or not lamp.Parent then
-			s.lamp, s.level, s.beam.Enabled = nil, 0, false
+			s.lamp, s.level, s.core.Enabled, s.glow.Enabled = nil, 0, false, false
 			continue
 		end
 		local way = (lamp.Position - eye) * FLAT
 		local d = way.Magnitude
-		if i == shineAt and on then -- one lamp per frame: can it be seen, and how high is the road where it would mirror
+		if i == shineAt and on then -- one per frame: can it be seen, and how high is the road where it would mirror
 			local high, c = lamp.Position.Y - s.road, eye.Y - s.road
 			local part = if high > 1 and c > 0.3 then c / (c + high) else 0.3
 			local hit = workspace:Raycast(eye + way * part + Vector3.new(0, 4, 0), Vector3.new(0, -50, 0), ground)
@@ -312,28 +363,36 @@ local function updateShines(camera: Camera, on: boolean, dt: number, now: number
 			if hit then
 				s.road = hit.Position.Y
 			end
-			local toLamp = lamp.Position - eye
-			local blocked = workspace:Raycast(eye, toLamp * 0.97, ground)
+			local blocked = workspace:Raycast(eye, (lamp.Position - eye) * 0.97, ground)
+			local own = math.max(8, lamp.Size.Magnitude / 2 + 3) -- its own pole, shade or wall doesn't count
 			s.seen = road == true and lamp.Position.Y > s.road + 3 and eye.Y > s.road + 0.5
-				and (blocked == nil or (blocked.Position - lamp.Position).Magnitude < 8) -- its own pole or shade doesn't count
+				and (blocked == nil or (blocked.Position - lamp.Position).Magnitude < own)
 		end
-		local goal = if on and s.seen then wet * math.clamp(1.3 - d / SHINE_RANGE * 1.3, 0, 1) else 0
+		local goal = if on and s.seen and not s.leaving then wet * math.clamp(1.3 - d / SHINE_RANGE * 1.3, 0, 1) else 0
 		s.level += (goal - s.level) * math.min(1, dt * 4)
-		s.beam.Enabled = s.level > 0.02 and d > 3
-		if s.beam.Enabled then
+		local shown = s.level > 0.02 and d > 3
+		s.core.Enabled, s.glow.Enabled = shown, shown
+		if shown then
 			local c, high = math.max(eye.Y - s.road, 0.5), math.max(lamp.Position.Y - s.road, 1)
-			-- a wet road smears the mirror image of a lamp into a long streak: from the mirror point out to below the lamp
-			local near = c / (c + high)
+			-- brightest where a mirror would show the lamp; the rough wet road draws it out towards you and towards the lamp
+			local mirror = c / (c + high)
+			local from, to = math.max(mirror * 0.45, 0.02), math.min(0.93, mirror + (1 - mirror) * 0.6)
+			local m = math.clamp((mirror - from) / (to - from), 0.1, 0.8)
 			-- lifted a little more with distance: flat on the road the far part loses against the road's depth
-			local base = eye * FLAT + Vector3.new(0, s.road + 0.3, 0)
-			local from, to = math.max(near - 0.04, 0.02), 0.93
+			local base = eye * FLAT + Vector3.new(0, s.road + 0.2, 0)
 			s.a.WorldPosition = base + way * from + Vector3.new(0, d * from * 0.014, 0)
 			s.b.WorldPosition = base + way * to + Vector3.new(0, d * to * 0.014, 0)
-			local trouble = 1 + 0.16 * math.noise(now * 5, i * 7.3) * (1 + amount) -- drops disturb it
-			s.beam.Width0, s.beam.Width1 = (1.2 + d * 0.005) * trouble, (2 + d * 0.012) * trouble
-			s.beam.Color = ColorSequence.new(s.color)
-			local clear = 1 - (1 - SHINE_CLEAR) * s.level
-			s.beam.Transparency = keys({ 0, 1 }, { 0.08, clear }, { 0.55, clear + (1 - clear) * 0.35 }, { 1, 1 })
+			local angle = (if s.sign then SIGN_ANGLE else SHINE_ANGLE) * (1 + 0.1 * math.noise(now * 3, i * 7.3) * (1 + amount)) -- drops disturb it
+			local w0, w1 = math.clamp(d * from * angle, 0.5, 14), math.clamp(d * to * angle, 0.5, 14)
+			s.core.Width0, s.core.Width1 = w0, w1
+			s.glow.Width0, s.glow.Width1 = w0 * GLOW_WIDE, w1 * GLOW_WIDE
+			local color = ColorSequence.new(s.color)
+			s.core.Color, s.glow.Color = color, color
+			local function profile(strong: number): NumberSequence
+				local v = strong * s.level
+				return keys({ 0, 1 }, { m * 0.5, 1 - v * 0.42 }, { m, 1 - v }, { m + (1 - m) * 0.4, 1 - v * 0.45 }, { 1, 1 })
+			end
+			s.core.Transparency, s.glow.Transparency = profile(SHINE_STRONG), profile(GLOW_STRONG)
 		end
 	end
 end
@@ -438,6 +497,9 @@ local function update(dt: number)
 		amount, wet = 0, 0
 	end
 	updateRoad()
+	for i, g in grains do
+		g.CFrame = camera.CFrame * CFrame.new(i * 0.2, -6, -9) -- just below the picture
+	end
 	local low = Settings.Get("LowEffects") == true
 	local night = workspace:GetAttribute("IsNight") == true
 	local now = workspace:GetServerTimeNow() % 86400
@@ -475,6 +537,7 @@ function WeatherController.Start()
 	buildRain()
 	buildSplashes()
 	buildShines()
+	loadRoad()
 	if LookAssets.RainSound ~= "" then
 		buildSound()
 	end

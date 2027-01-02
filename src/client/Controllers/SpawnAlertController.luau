@@ -219,7 +219,7 @@ end
 
 -- Only the edge of the alert zone, lying on the ground. Never a filled disc: it hung at roof height, and everybody inside the
 -- 600-stud zone saw the street and every car through it, tinted cyan (owner's laptop, 1 Jan: black cars looked grey).
-local RING_POINTS, RING_WIDTH, RING_SEE, RING_FIT = 48, 2.5, 900, 1 -- points; studs; fitted to the ground within RING_SEE studs, every RING_FIT s
+local RING_POINTS, RING_WIDTH, RING_SEE, RING_FIT = 48, 0.8, 900, 1 -- points; studs; fitted to the ground within RING_SEE studs, every RING_FIT s
 local function makeRing(info): BasePart
 	local ring = Instance.new("Part")
 	ring.Name = "SpawnZone" .. info.id
@@ -257,7 +257,7 @@ local function fitRing(ring: BasePart, from: Vector3)
 			if ((p - from) * Vector3.new(1, 0, 1)).Magnitude < RING_SEE then
 				local hit = workspace:Raycast(Vector3.new(p.X, ring.Position.Y + 25, p.Z), Vector3.new(0, -90, 0), down)
 				if hit then
-					at.WorldPosition = hit.Position + Vector3.new(0, 1.2, 0)
+					at.WorldPosition = hit.Position + Vector3.new(0, 0.35, 0) -- higher it was a broad blue band close by
 				end
 			end
 		end
