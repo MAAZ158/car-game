@@ -3,6 +3,49 @@
 Newest first. Routine (CLAUDE.md → "Asset pipeline"): after every step add an entry here, save previews to
 `Assets/Previews/<date>_<step>/`, then commit and push to `asset-pipeline`.
 
+## 2027-01-02 — Shinbaya overhaul part 3: street life (branch `map-v2`, place CarGame_MapV2). **For the map Claude: notes at the end.** Publish open
+- The place was saved at 13:47 UTC, after part 2.
+- **`ImportClutterKit`:** 40 of 40; wrong: nothing. 1 model and 4 pictures uploaded, image ids used, nothing blocked by the review.
+- **`BuildShinbayaClutter`, whole line:** "Bags 127, Bikes 286, Bins 132, Board 343, Cabinet 124, Crates 261, Flag 201, House 203, Lantern 374, Lanterns 41, Plants 380, Pole 690, Railing 507, Sign 118, Signal 30, Steam 20, Wires 552; lamps made warmer 308; left out: Bags: no ground 2, Bags: uneven ground 10, Bikes: no ground 5, Bikes: uneven ground 32, Bins: no ground 1, Bins: uneven ground 4, Board: no ground 3, Board: uneven ground 14, Cabinet: uneven ground 8, Crates: no ground 4, Crates: uneven ground 11, Flag: no ground 1, Flag: uneven ground 11, House: no ground 2, Lantern: no ground 3, Plants: no ground 3, Plants: uneven ground 28, Pole: no ground 3, Pole: something in the way 5, Railing: something in the way 61, Railing: uneven ground 17, Signal: something in the way 2, Wires: a pole is missing 9".
+- **`UNDO`** run once on the full build: folder gone, colour and brightness of all 312 lights give the same checksum as before; then built again.
+- **Previews:** `Assets/Previews/2027-01-02_shinbaya-clutter/`, taken in the background; 01, 02, 04, 05 without (top) and with (bottom) the new layer.
+
+| Changed | Why |
+|---|---|
+| A blocked pole goes half a stud back, away from the road | 145 of 698 poles (21 %) and with them 152 wires were missing: 141 stood 0.3 too close behind a guard rail. Now 8 poles and 9 wires are missing |
+| Railings follow the slope | they are 23 long and hung up to 1.8 over the ground at one end |
+| Small things step off a doorstep towards the road, or stay out if the ground differs by more than 0.5 | corners floated or sank in by up to 1.4 |
+| `ImportClutterKit`: lanterns have `EmissiveTint` 205, 160, 112 | the white ones burnt out like lamps |
+| `Data/shinbaya_clutter.json`: 3 lines taken out (4,633 → 4,630) | they went through the ring's ramps: `Wires` 1705, 993 to 1713, 920; `House` at 1705, 993 and at 1700, 1236 |
+
+| Test | Result |
+|---|---|
+| Railway, ring, ramps, lanes | nothing in the train's way or through a deck; two signals (1758, 2092 and 1754, 2095) stand under a rail beam and were left out |
+| Railings left out (61) | there is a guard rail already |
+| Wires | end at the insulators, hang over the road side; 53 pass close to a street lamp (by their outline) |
+| Lanterns, boards, flags | lanterns outside the wall, readable, backs to the wall |
+| Signals, 45 s at 2003, 1320 | green 15, amber 3, all red 2, then the other street; front to the driver, arm over their own side |
+| What collides | 690 pole shafts, 30 signal shafts, nothing else |
+| 60 and 150: five streets, L20, six lit alleys, two crossings | 28 of 28 through, nothing catches, biggest jolt 1.1. Two starts had landed on the elevated railway and were repeated from road level. Driven in the middle of the road |
+| Script time of `TokyoNight` | by day too small to show, dusk and night under 0.01 ms per frame, 60 fps in the background |
+
+| Draw calls / triangles, without → with the layer, same playtest, full graphics | Night | Day |
+|---|---|---|
+| Lane 39 | 149 / 80k → 177 / 103k | 149 / 80k → 177 / 103k |
+| `sb_006` | 314 / 275k → 321 / 276k | 311 / 275k → 318 / 276k |
+| Scramble | 638 / 791k → 646 / 793k | 638 / 791k → 646 / 794k |
+| Parts of the layer within 400 | Lane 39 429, `sb_006` 223, scramble 123 | same |
+| Memory of pictures | 171 MB | 171 MB |
+
+**28 more in Lane 39, the limit was 60:** `FAR` stays as it was. Measured by switching the layer off and on; the warmer lamps stayed in both.
+
+- **The ten points:** 1 changed: 40 meshes, one surface. 2 changed: colour, roughness, metalness. 3 changed: dirt in the materials. 4 a little: things stand in front of walls and make depth. 5 to 8 unchanged, nothing of it in this task. 9 changed: thin steam. 10 changed: the travelling lights also stand at lantern rows and lamps on poles, lamps warmer and a quarter weaker.
+- **Order for later:** part 1, part 2, then `BuildShinbayaClutter`.
+- **For the map Claude:** (1) the lights of the lantern rows mirror as a bright spot in the glossy windows of the pubs, for example at 1419, 727 from the road; it is a reflection, no lamp in the wall. If the owner minds: lower that light, or a rougher glass in `Tokyo_Lit_Rough`. (2) The old signals at the scramble still show red, amber and green at once; the new ones work. (3) At the crossing 2003, 1320 a pillar of the ring hides a signal from some places.
+- **Backups:** `2027-01-02_ShinbayaClutter_before.rbxm`, `_after.rbxm`.
+- **Open: needs Studio in front:** fps, steam and flicker while moving. **Open:** save by hand, publish, iPad and laptop.
+- **Next:** this was the last part of the overhaul.
+
 ## 2027-01-02: Shinbaya overhaul part 3 prepared, street life (map Claude, not built yet)
 - **Done:** `Clutter_Kit` on `props` (40 meshes, one surface), `Data/shinbaya_clutter.json` (4,633 places), `ImportClutterKit`, `BuildShinbayaClutter` (TRIAL, UNDO), `TokyoNight`: signals that change, steam near the camera.
 - **Tested outside Studio:** placement without overlaps; the script with all places against a mock: every wire ends at a pole, `UNDO` works. Signals and steam only compiled, not run.

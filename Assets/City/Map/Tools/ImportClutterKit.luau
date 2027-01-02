@@ -2,8 +2,8 @@
 -- Shinbaya's street clutter -> ServerStorage.ClutterKit. Run in EDIT mode in CarGame_MapV2 as the account that owns the uploads. Safe to run again.
 -- Files: branch props, Assets/Props/Clutter_Kit/Export (Clutter.fbx with all meshes, 4 .png). One surface for everything.
 assert(game.PlaceId == 101347881120570, "ImportClutterKit: wrong place, only CarGame_MapV2 (101347881120570)")
-local MODEL = 0 -- Clutter.fbx
-local PICTURES = { Clutter = 0, Clutter_Rough = 0, Clutter_Metal = 0, Clutter_Glow = 0 } -- ids of the images, not of the decals
+local MODEL = 126965872481791 -- Clutter.fbx
+local PICTURES = { Clutter = 85137045550425, Clutter_Rough = 120618150427110, Clutter_Metal = 77500083926944, Clutter_Glow = 112195723818273 } -- ids of the images, not of the decals
 local TABLE = { -- size x, y, z, middle x, y, z in studs; foot at 0, front -Z
 	Pole_Shaft = { 1.681, 39.286, 1.357, -0.195, 19.643, 0 },
 	Pole_Top_1 = { 3.421, 37.357, 7, -0.817, 18.678, -2.214 },
@@ -78,7 +78,11 @@ for _, raw in game:GetObjects("rbxassetid://" .. MODEL)[1]:GetDescendants() do
 	p:SetAttribute("Middle", Vector3.new(t[4], t[5], t[6]))
 	local solid = raw.Name:match("_Shaft$") ~= nil
 	p.Anchored, p.CanTouch, p.CanCollide, p.CanQuery, p.CastShadow, p.Color, p.Material = true, false, solid, solid, solid, Color3.new(1, 1, 1), Enum.Material.SmoothPlastic
-	look:Clone().Parent = p
+	local surface = look:Clone()
+	if raw.Name:match("^Lantern") then
+		surface.EmissiveTint = Color3.fromRGB(205, 160, 112) -- [TUNE] paper, not a lamp: white ones burnt out at night
+	end
+	surface.Parent = p
 	p.Parent = kit
 	made += 1
 end

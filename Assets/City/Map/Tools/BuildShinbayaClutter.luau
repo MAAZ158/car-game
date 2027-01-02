@@ -68,6 +68,22 @@ local function light(p, at) -- one of the travelling lights of TokyoNight may st
 	p:SetAttribute("Shop", at)
 	CS:AddTag(p, "TokyoShop")
 end
+-- Heights under the four corners of a thing: how much they differ (a doorstep, a slope)
+local function uneven(name, at, front)
+	local size, cf = kit[name].Size, CFrame.lookAlong(at, front)
+	local low, high = math.huge, -math.huge
+	for _, k in { -0.4, 0.4 } do
+		for _, m in { -0.4, 0.4 } do
+			local q = (cf * CFrame.new(size.X * k, 0, size.Z * m)).Position
+			local h = ground(q.X, q.Y, q.Z)
+			if not h then
+				return math.huge
+			end
+			low, high = math.min(low, h), math.max(high, h)
+		end
+	end
+	return high - low
+end
 local later = {}
 for i, q in D.items do
 	local name, x, y, z, front = q[1], q[2], q[3], q[4], V3(q[5], 0, q[6])
@@ -104,7 +120,10 @@ for i, q in D.items do
 		light(p, at + V3(0, 15, 0))
 		add(count, kind)
 	elseif kind == "Pole" then
-		if solidRoom(x, g, z, 1.2, 34) then
+		if not solidRoom(x, g, z, 1.2, 34) then -- mostly a guard rail 0.3 too close: half a stud back, away from the road
+			at -= front.Unit * 0.5
+		end
+		if solidRoom(at.X, g, at.Z, 1.2, 34) then
 			local cf = CFrame.lookAlong(at, front)
 			copy("Pole_Shaft", cf, FAR.Pole_Shaft)
 			local top = copy("Pole_Top_" .. name:match("%d$"), cf, FAR.Pole_Top)
@@ -143,7 +162,29 @@ for i, q in D.items do
 		local p = copy(name, CFrame.lookAlong(V3(x, math.max(g, y), z), front), FAR.Lantern)
 		CS:AddTag(p, "TokyoLit")
 		add(count, kind)
+	elseif kind == "Railing" then -- 23 long: it follows the slope
+		local side = CFrame.lookAlong(at, front).RightVector * 11
+		local a, b = ground(x - side.X, g, z - side.Z), ground(x + side.X, g, z + side.Z)
+		if not (a and b) or math.abs((a + b) / 2 - g) > 0.3 then
+			add(out, "Railing: uneven ground")
+		elseif solidRoom(x, g, z, 1, 1.5) then
+			local right = (side + V3(0, (b - a) / 2, 0)).Unit
+			copy(name, CFrame.fromMatrix(at, right, right:Cross(front.Unit)), FAR.Railing)
+			add(count, kind)
+		else
+			add(out, "Railing: something in the way")
+		end
 	elseif solidRoom(x, g, z, 1, 1.5) then
+		for _ = 1, 2 do -- off the doorstep, towards the road
+			if uneven(name, at, front) > 0.5 then
+				local q = at + front.Unit * 0.7
+				at = V3(q.X, ground(q.X, g, q.Z) or g, q.Z)
+			end
+		end
+		if uneven(name, at, front) > 0.5 then
+			add(out, kind .. ": uneven ground")
+			continue
+		end
 		local p = copy(name, CFrame.lookAlong(at, front), FAR[kind])
 		if GLOW[kind] then
 			CS:AddTag(p, "TokyoLit")
